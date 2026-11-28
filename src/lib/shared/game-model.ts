@@ -380,6 +380,7 @@ export interface ModelPick {
     | "early"
     | "academy"
     | "open-total"
+    | "snow-wind"
     | "rivalry";
   /** Points (spread/total) or probability (moneyline) by which the model beats the market. */
   edge: number;

@@ -151,6 +151,34 @@ function fetchSavedOpeners(): Promise<Record<string, number>> {
   );
 }
 
+/** Kickoff weather saved by the same workflow (scripts/cfb/kickoff-weather.mjs), one request. */
+function fetchSavedKickoffWeather(): Promise<Record<string, NonNullable<Game["kickoffWx"]>>> {
+  return cached(
+    `cfb-kickoff-weather-${SEASON}`,
+    async () => {
+      try {
+        const d = await fetchJson(
+          `https://raw.githubusercontent.com/RJMurph10/GamblingMurpphhhh/props-site/cfb/kickoff-weather-${SEASON}.json`,
+        );
+        return (d?.games ?? {}) as Record<string, NonNullable<Game["kickoffWx"]>>;
+      } catch {
+        return {};
+      }
+    },
+    30 * MINUTE,
+  );
+}
+
+function applySavedKickoffWeather(
+  games: Game[],
+  wx: Record<string, NonNullable<Game["kickoffWx"]>>,
+): Game[] {
+  return games.map((g) => {
+    const w = wx[g.id.replace(/^cfb-/, "")];
+    return w ? { ...g, kickoffWx: w } : g;
+  });
+}
+
 /** Puts a saved opener on each game that lost its own (new objects; cached weeks aren't touched). */
 function applySavedOpeners(games: Game[], openers: Record<string, number>): Game[] {
   return games.map((g) => {
@@ -432,7 +460,11 @@ export async function fetchCfbSchedule(): Promise<Game[]> {
     },
     MINUTE,
   );
-  const all = applySavedOpeners([...perWeek.flat(), ...bowls], await fetchSavedOpeners());
+  const [openers, weather] = await Promise.all([fetchSavedOpeners(), fetchSavedKickoffWeather()]);
+  const all = applySavedKickoffWeather(
+    applySavedOpeners([...perWeek.flat(), ...bowls], openers),
+    weather,
+  );
   const games = await fillTitleGames(all).catch(() => all);
   // Cached weeks still need their teams on a fresh server instance.
   for (const g of games) registerTeams(g.teamRefs);
