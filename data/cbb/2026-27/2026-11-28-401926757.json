@@ -7,18 +7,18 @@
   "id": "2329",
   "abbr": "LEH",
   "name": "Lehigh Mountain Hawks",
-  "score": 0
+  "score": 82
  },
  "home": {
   "id": "2492",
   "abbr": "PEPP",
   "name": "Pepperdine Waves",
-  "score": 0
+  "score": 88
  },
  "neutral": true,
  "venue": "Gilbert Arena",
  "seasonType": 2,
- "state": "pre",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-11-28T03:57:32.070Z",
@@ -477,5 +477,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 82,
+  "home": 88
+ }
 }

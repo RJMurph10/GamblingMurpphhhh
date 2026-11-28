@@ -7,18 +7,18 @@
   "id": "2016",
   "abbr": "ALCN",
   "name": "Alcorn State Braves",
-  "score": 0
+  "score": 77
  },
  "home": {
   "id": "59",
   "abbr": "GT",
   "name": "Georgia Tech Yellow Jackets",
-  "score": 0
+  "score": 97
  },
  "neutral": false,
  "venue": "McCamish Pavilion",
  "seasonType": 2,
- "state": "pre",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-11-27T23:44:48.074Z",
@@ -395,5 +395,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 77,
+  "home": 97
+ }
 }

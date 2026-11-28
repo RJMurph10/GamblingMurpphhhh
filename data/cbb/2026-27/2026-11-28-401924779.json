@@ -7,18 +7,18 @@
   "id": "2363",
   "abbr": "MAN",
   "name": "Manhattan Jaspers",
-  "score": 0
+  "score": 86
  },
  "home": {
   "id": "2415",
   "abbr": "MORG",
   "name": "Morgan State Bears",
-  "score": 0
+  "score": 60
  },
  "neutral": false,
  "venue": "Hill Field House",
  "seasonType": 2,
- "state": "pre",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-11-28T03:57:32.070Z",
@@ -477,5 +477,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 86,
+  "home": 60
+ }
 }

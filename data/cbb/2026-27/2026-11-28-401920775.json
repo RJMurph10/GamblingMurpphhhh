@@ -7,18 +7,18 @@
   "id": "261",
   "abbr": "UVM",
   "name": "Vermont Catamounts",
-  "score": 0
+  "score": 58
  },
  "home": {
   "id": "2142",
   "abbr": "COLG",
   "name": "Colgate Raiders",
-  "score": 0
+  "score": 63
  },
  "neutral": true,
  "venue": "David S. Mack Sports and Exhibition Complex",
  "seasonType": 2,
- "state": "pre",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-11-28T03:57:32.070Z",
@@ -477,5 +477,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 58,
+  "home": 63
+ }
 }
