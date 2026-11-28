@@ -129,6 +129,37 @@ export async function fetchFbsConferences(): Promise<CfbConference[]> {
   return conferences;
 }
 
+/**
+ * Opening totals of finished games, saved by the cfb-open-totals workflow (scripts/cfb/open-totals.mjs).
+ * The scoreboard drops the opener once a game starts, and the ★ "totals vs the opener" picks are graded
+ * at it; one request here instead of a lookup per game (Cloudflare caps requests per page load).
+ */
+function fetchSavedOpeners(): Promise<Record<string, number>> {
+  return cached(
+    `cfb-open-totals-${SEASON}`,
+    async () => {
+      try {
+        const d = await fetchJson(
+          `https://raw.githubusercontent.com/RJMurph10/GamblingMurpphhhh/props-site/cfb/open-totals-${SEASON}.json`,
+        );
+        return (d?.totals ?? {}) as Record<string, number>;
+      } catch {
+        return {};
+      }
+    },
+    30 * MINUTE,
+  );
+}
+
+/** Puts a saved opener on each game that lost its own (new objects; cached weeks aren't touched). */
+function applySavedOpeners(games: Game[], openers: Record<string, number>): Game[] {
+  return games.map((g) => {
+    const open = openers[g.id.replace(/^cfb-/, "")];
+    if (open === undefined || g.odds?.totalOpen !== undefined) return g;
+    return { ...g, odds: { ...g.odds, totalOpen: open } as Game["odds"] };
+  });
+}
+
 /** Raw FBS standings (conference and division membership) for the title-game races. 10-minute cache. */
 function fetchFbsStandingsRaw(): Promise<any> {
   return cached(
@@ -401,10 +432,8 @@ export async function fetchCfbSchedule(): Promise<Game[]> {
     },
     MINUTE,
   );
-  const games = await fillTitleGames([...perWeek.flat(), ...bowls]).catch(() => [
-    ...perWeek.flat(),
-    ...bowls,
-  ]);
+  const all = applySavedOpeners([...perWeek.flat(), ...bowls], await fetchSavedOpeners());
+  const games = await fillTitleGames(all).catch(() => all);
   // Cached weeks still need their teams on a fresh server instance.
   for (const g of games) registerTeams(g.teamRefs);
   return games.sort(
