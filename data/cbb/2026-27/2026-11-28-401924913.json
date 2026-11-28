@@ -7,18 +7,18 @@
   "id": "292",
   "abbr": "RGV",
   "name": "UT Rio Grande Valley Vaqueros",
-  "score": 29
+  "score": 76
  },
  "home": {
   "id": "2439",
   "abbr": "UNLV",
   "name": "UNLV Rebels",
-  "score": 48
+  "score": 99
  },
  "neutral": false,
  "venue": "Thomas & Mack Center",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-11-28T03:57:32.070Z",
@@ -395,5 +395,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 76,
+  "home": 99
+ }
 }
