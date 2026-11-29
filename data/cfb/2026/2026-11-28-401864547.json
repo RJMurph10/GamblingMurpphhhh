@@ -477,13 +477,14 @@
    ]
   },
   "close": {
-   "at": "2026-11-29T02:11:25.333Z",
+   "at": "2026-11-29T03:55:31.428Z",
    "scoreboard": [
     {
      "provider": {
       "id": "100",
       "name": "DraftKings",
-      "priority": 1
+      "priority": 1,
+      "displayName": "DraftKings"
      },
      "details": "HAW -13.5",
      "overUnder": 39.5,
@@ -519,7 +520,7 @@
       "shortDisplayName": "ML",
       "home": {
        "close": {
-        "odds": "-550",
+        "odds": "-575",
         "link": {
          "language": "en-US",
          "rel": [
@@ -551,7 +552,7 @@
       },
       "away": {
        "close": {
-        "odds": "+410",
+        "odds": "+425",
         "link": {
          "language": "en-US",
          "rel": [
@@ -778,7 +779,7 @@
      "awayTeamOdds": {
       "favorite": false,
       "underdog": true,
-      "moneyLine": 410,
+      "moneyLine": 425,
       "spreadOdds": -112,
       "open": {
        "favorite": false,
@@ -817,12 +818,12 @@
         "american": "-112"
        },
        "moneyLine": {
-        "value": 5.1,
-        "displayValue": "41/10",
-        "alternateDisplayValue": "+410",
-        "decimal": 5.1,
-        "fraction": "41/10",
-        "american": "+410"
+        "value": 5.25,
+        "displayValue": "17/4",
+        "alternateDisplayValue": "+425",
+        "decimal": 5.25,
+        "fraction": "17/4",
+        "american": "+425"
        }
       },
       "team": {
@@ -832,7 +833,7 @@
      "homeTeamOdds": {
       "favorite": true,
       "underdog": false,
-      "moneyLine": -550,
+      "moneyLine": -575,
       "spreadOdds": -108,
       "open": {
        "favorite": true,
@@ -871,12 +872,12 @@
         "american": "-108"
        },
        "moneyLine": {
-        "value": 1.18,
-        "displayValue": "2/11",
-        "alternateDisplayValue": "-550",
-        "decimal": 1.18,
-        "fraction": "2/11",
-        "american": "-550"
+        "value": 1.17,
+        "displayValue": "4/23",
+        "alternateDisplayValue": "-575",
+        "decimal": 1.17,
+        "fraction": "4/23",
+        "american": "-575"
        }
       },
       "team": {

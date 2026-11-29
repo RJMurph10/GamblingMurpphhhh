@@ -7,18 +7,18 @@
   "id": "20",
   "abbr": "PHI",
   "name": "Philadelphia 76ers",
-  "score": 29
+  "score": 93
  },
  "home": {
   "id": "10",
   "abbr": "HOU",
   "name": "Houston Rockets",
-  "score": 38
+  "score": 131
  },
  "neutral": false,
  "venue": "Toyota Center (Houston)",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-11-28T04:56:31.437Z",
@@ -2888,5 +2888,9 @@
    "VJ Edgecombe",
    "PHI"
   ]
+ },
+ "final": {
+  "away": 93,
+  "home": 131
  }
 }

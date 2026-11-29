@@ -7,18 +7,18 @@
   "id": "25",
   "abbr": "CAL",
   "name": "California Golden Bears",
-  "score": 36
+  "score": 66
  },
  "home": {
   "id": "135",
   "abbr": "MINN",
   "name": "Minnesota Golden Gophers",
-  "score": 32
+  "score": 54
  },
  "neutral": true,
  "venue": "Sanford Pentagon",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-11-27T22:02:19.095Z",
@@ -851,5 +851,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 66,
+  "home": 54
+ }
 }
