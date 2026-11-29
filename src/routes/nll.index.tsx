@@ -13,7 +13,7 @@ import {
   type NllStanding,
 } from "@/lib/nll/nll";
 import { useNllClinch, useNllLines, useNllSeason } from "@/lib/nll/use-nll";
-import { sameNllTeam, type NllFeedStanding } from "@/lib/nll/nll-match";
+import { sameNllTeam, trustedClinch, type NllFeedStanding } from "@/lib/nll/nll-match";
 
 export const Route = createFileRoute("/nll/")({
   head: () => ({
@@ -33,19 +33,19 @@ const fmt = (v: number | null) => (v === null ? "—" : v.toFixed(1));
 const pct = (v: number | null) => (v === null ? "—" : String(Math.round(v * 100)));
 
 const CLINCH: Record<string, string> = {
-  x: "Clinched a playoff spot",
-  y: "Clinched a home playoff game",
   z: "Clinched first overall",
+  x: "Clinched a playoff spot",
+  y: "Eliminated",
 };
 
 function StandingsPanel({ rows, clinch }: { rows: NllStanding[]; clinch?: NllFeedStanding[] }) {
+  const trusted = useMemo(() => trustedClinch(clinch ?? []), [clinch]);
   const markOf = (team: NllStanding["team"]) => {
-    const c = clinch?.find((x) =>
-      sameNllTeam({ displayName: x.name, nickname: x.nickname }, team),
-    )?.clinch;
-    return c && CLINCH[c] ? c : "";
+    for (const [name, c] of trusted)
+      if (sameNllTeam({ displayName: name, nickname: name.split(" ").pop() }, team)) return c;
+    return "";
   };
-  const marks = [...new Set(rows.map((r) => markOf(r.team)).filter(Boolean))].sort();
+  const marks = [...new Set(rows.map((r) => markOf(r.team)).filter(Boolean))].sort().reverse();
   return (
     <Panel padded={false}>
       <PanelHeader title="Standings" aside={<span className="label-mono">W-L · diff</span>} />

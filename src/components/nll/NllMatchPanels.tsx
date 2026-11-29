@@ -367,7 +367,7 @@ function NllPenalties({
 const SLOT_ORDER = ["SR1", "SR2", "SR3", "SR4"];
 const POS_SHORT: Record<string, string> = { F: "F", D: "D", T: "T", G: "G" };
 
-/** Each team's starting goalie, starting four and backup goalie (the feed's lineup slots). */
+/** Each team's starting goalie, five starting runners and backup goalie (the feed's lineup slots). */
 function NllLineups({ match, home, away }: { match: NllMatch; home?: NllTeam; away?: NllTeam }) {
   const side = (code: string) => {
     const ps = match.players.filter((p) => p.team === code);
@@ -376,7 +376,11 @@ function NllLineups({ match, home, away }: { match: NllMatch; home?: NllTeam; aw
       backup: ps.find((p) => p.dressed === "BGT"),
       starters: ps
         .filter((p) => p.dressed && SLOT_ORDER.includes(p.dressed))
-        .sort((a, b) => SLOT_ORDER.indexOf(a.dressed!) - SLOT_ORDER.indexOf(b.dressed!)),
+        .sort(
+          (a, b) =>
+            SLOT_ORDER.indexOf(a.dressed!) - SLOT_ORDER.indexOf(b.dressed!) ||
+            (a.name ?? "").localeCompare(b.name ?? ""),
+        ),
     };
   };
   const A = side(match.away.code);
@@ -416,7 +420,7 @@ function NllLineups({ match, home, away }: { match: NllMatch; home?: NllTeam; aw
     <Panel padded={false}>
       <PanelHeader
         title="Lineups"
-        aside={<span className="label-mono">starting goalie · starting four</span>}
+        aside={<span className="label-mono">starting goalie · starting five</span>}
       />
       <div className="flex divide-x divide-line/5">
         {col(away, match.away.code, A)}
