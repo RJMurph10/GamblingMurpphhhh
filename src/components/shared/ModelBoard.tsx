@@ -45,6 +45,7 @@ const MARKET_LABEL: Record<Market, string> = {
   spread: "Spread",
   total: "Total",
   moneyline: "Moneyline",
+  "team-total": "Team total",
 };
 
 const oddsText = (o?: number) => (o === undefined ? "—" : o > 0 ? `+${o}` : String(o));
@@ -58,6 +59,7 @@ function pickLabel(pick: ModelPick, game: Game): string {
   const team = pick.side === "home" ? home : away;
   if (pick.market === "spread") return `${team?.abbr ?? ""} ${lineText(pick.line ?? 0)}`;
   if (pick.market === "total") return `${pick.side === "over" ? "Over" : "Under"} ${pick.line}`;
+  if (pick.market === "team-total") return `${team?.abbr ?? ""} over ${pick.line}`;
   return `${team?.abbr ?? ""} ML`;
 }
 
@@ -70,7 +72,11 @@ function PickLabel({ pick, game }: { pick: ModelPick; game: Game }) {
     <span className="inline-flex items-center gap-1" title={`${team.city} ${team.name}`}>
       <TeamLogo team={team} className="size-4" />
       <span className="sr-only">{team.abbr} </span>
-      {pick.market === "spread" ? lineText(pick.line ?? 0) : "ML"}
+      {pick.market === "spread"
+        ? lineText(pick.line ?? 0)
+        : pick.market === "team-total"
+          ? `o${pick.line}`
+          : "ML"}
     </span>
   );
 }
@@ -173,31 +179,42 @@ function bestBetItems(rows: GameModelRow[]): BestBetItem[] {
     for (const p of r.picks) {
       if (!p.best || p.market === "moneyline" || p.line === undefined) continue;
       const spread = p.market === "spread";
-      const open = spread
-        ? g.odds?.homeSpreadOpen === undefined
-          ? null
-          : p.side === "home"
-            ? g.odds.homeSpreadOpen
-            : -g.odds.homeSpreadOpen
-        : (g.odds?.totalOpen ?? null);
+      const teamTotal = p.market === "team-total";
+      const open = teamTotal
+        ? null
+        : spread
+          ? g.odds?.homeSpreadOpen === undefined
+            ? null
+            : p.side === "home"
+              ? g.odds.homeSpreadOpen
+              : -g.odds.homeSpreadOpen
+          : (g.odds?.totalOpen ?? null);
       items.push({
         id: `${g.id}-${p.market}`,
         matchup: `${away} @ ${home}`,
         when: g.kickoffIso,
-        pick: spread ? (p.side === "home" ? home : away) : p.side === "over" ? "Over" : "Under",
+        pick:
+          spread || teamTotal
+            ? `${p.side === "home" ? home : away}${teamTotal ? " team total over" : ""}`
+            : p.side === "over"
+              ? "Over"
+              : "Under",
         open,
         now: p.line,
         model: null,
-        dir: spread ? -1 : p.side === "over" ? 1 : -1,
+        dir: spread ? -1 : teamTotal || p.side === "over" ? 1 : -1,
         timing: timingOf(p),
         note:
           p.reason === "wind" && p.wind !== undefined
             ? windNote(g, p)
-            : p.reason
-              ? REASON_TEXT[p.reason]
-              : undefined,
+            : p.reason === "rivalry" && open !== null && p.line - open >= 0.5
+              ? `${REASON_TEXT.rivalry} · moved ${Math.round((p.line - open) * 10) / 10} toward the home team: add`
+              : p.reason
+                ? REASON_TEXT[p.reason]
+                : undefined,
         spread,
         shop:
+          !teamTotal &&
           homeTeam &&
           awayTeam &&
           (p.side === "home" || p.side === "away" || p.side === "over" || p.side === "under")
@@ -220,6 +237,7 @@ function timingOf(pick: ModelPick): BetTimingKind | null {
     return "now";
   if (pick.reason === "underdog" || pick.reason === "bounce" || pick.reason === "qb-style")
     return "late";
+  if (pick.reason === "rivalry") return "add";
   return null;
 }
 
@@ -235,6 +253,7 @@ const REASON_TEXT: Record<NonNullable<ModelPick["reason"]>, string> = {
   "open-total": "model 4+ off the opening total",
   rivalry: "road team in a rivalry game",
   "snow-wind": "snow + wind under",
+  heisman: "Heisman contender's last game",
 };
 
 const NOTE_ICON: Record<PickNote["kind"], string> = {
@@ -467,6 +486,7 @@ export function ModelBoard({
     moneyline: "Winner · every game",
     spread: "Against the spread",
     total: "Over / under",
+    "team-total": "Team totals",
   };
   const card = (m: Market) => {
     const r = summary.byMarket[m];
@@ -729,7 +749,18 @@ export function ModelBoard({
                     </button>
                   ))}
                   <span className="mx-1 w-px self-stretch bg-line/10" aria-hidden />
-                  {(["all", "spread", "total", "moneyline"] as const).map((m) => (
+                  {(
+                    [
+                      "all",
+                      "spread",
+                      "total",
+                      ...(bets.byMarket["team-total"].wins + bets.byMarket["team-total"].losses >
+                        0 || rows.some((r) => r.picks.some((p) => p.market === "team-total"))
+                        ? (["team-total"] as const)
+                        : []),
+                      "moneyline",
+                    ] as const
+                  ).map((m) => (
                     <button
                       key={m}
                       type="button"

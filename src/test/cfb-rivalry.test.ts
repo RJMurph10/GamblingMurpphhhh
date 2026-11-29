@@ -57,3 +57,23 @@ describe("college ★: road team in a rivalry game", () => {
     ).toBe(false);
   });
 });
+
+describe("college ★ rivalry: line movement", () => {
+  it("records the opener and how far the line moved toward the home team", () => {
+    // Auburn opened +9.5, now +12.5: the home team took 3 points of money
+    const picks = cfbBestBets([
+      g("iron2", "cfb-333", "cfb-2", -12.5, null, null, { odds: { homeSpreadOpen: -9.5 } }),
+    ]);
+    const p = picks.find((x) => x.rule === "rivalry")!;
+    expect(p.open).toBe(9.5);
+    expect(p.moved).toBe(3);
+  });
+  it("a move toward the road team is negative, and no opener means no move", () => {
+    const toward = cfbBestBets([
+      g("i3", "cfb-333", "cfb-2", -7, null, null, { odds: { homeSpreadOpen: -9.5 } }),
+    ]);
+    expect(toward.find((x) => x.rule === "rivalry")!.moved).toBe(-2.5);
+    const none = cfbBestBets([g("i4", "cfb-333", "cfb-2", -7, null, null)]);
+    expect(none.find((x) => x.rule === "rivalry")!.moved).toBeUndefined();
+  });
+});

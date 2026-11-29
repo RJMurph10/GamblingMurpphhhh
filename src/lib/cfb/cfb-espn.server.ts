@@ -134,7 +134,13 @@ export async function fetchFbsConferences(): Promise<CfbConference[]> {
  * The scoreboard drops the opener once a game starts, and the ★ "totals vs the opener" picks are graded
  * at it; one request here instead of a lookup per game (Cloudflare caps requests per page load).
  */
-function fetchSavedOpeners(): Promise<Record<string, number>> {
+interface SavedOpeners {
+  totals: Record<string, number>;
+  /** Opening home spreads (the rivalry ★'s line-move note). */
+  spreads: Record<string, number>;
+}
+
+function fetchSavedOpeners(): Promise<SavedOpeners> {
   return cached(
     `cfb-open-totals-${SEASON}`,
     async () => {
@@ -142,9 +148,9 @@ function fetchSavedOpeners(): Promise<Record<string, number>> {
         const d = await fetchJson(
           `https://raw.githubusercontent.com/RJMurph10/GamblingMurpphhhh/props-site/cfb/open-totals-${SEASON}.json`,
         );
-        return (d?.totals ?? {}) as Record<string, number>;
+        return { totals: d?.totals ?? {}, spreads: d?.spreads ?? {} } as SavedOpeners;
       } catch {
-        return {};
+        return { totals: {}, spreads: {} };
       }
     },
     30 * MINUTE,
@@ -179,12 +185,21 @@ function applySavedKickoffWeather(
   });
 }
 
-/** Puts a saved opener on each game that lost its own (new objects; cached weeks aren't touched). */
-function applySavedOpeners(games: Game[], openers: Record<string, number>): Game[] {
+/** Puts saved openers on each game that lost its own (new objects; cached weeks aren't touched). */
+function applySavedOpeners(games: Game[], openers: SavedOpeners): Game[] {
   return games.map((g) => {
-    const open = openers[g.id.replace(/^cfb-/, "")];
-    if (open === undefined || g.odds?.totalOpen !== undefined) return g;
-    return { ...g, odds: { ...g.odds, totalOpen: open } as Game["odds"] };
+    const id = g.id.replace(/^cfb-/, "");
+    const total = g.odds?.totalOpen === undefined ? openers.totals[id] : undefined;
+    const spread = g.odds?.homeSpreadOpen === undefined ? openers.spreads[id] : undefined;
+    if (total === undefined && spread === undefined) return g;
+    return {
+      ...g,
+      odds: {
+        ...g.odds,
+        ...(total !== undefined ? { totalOpen: total } : {}),
+        ...(spread !== undefined ? { homeSpreadOpen: spread } : {}),
+      } as Game["odds"],
+    };
   });
 }
 
