@@ -2,18 +2,14 @@
 import json, time, urllib.request, sys
 from datetime import datetime, timezone, timedelta
 K = "https://api.elections.kalshi.com/trade-api/v2"
-ESPN = {"nba": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard",
-        "ncaam": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=50&limit=300",
-        "wcbb": "https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/scoreboard?groups=50&limit=300",
-        "nfl": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard",
-        "cfb": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?groups=80&limit=300"}
+ESPN = {"nfl": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard"}
 def get(u):
     t = time.time()
     r = urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0", "Cache-Control": "no-cache"}), timeout=15)
     return json.loads(r.read()), time.time() - t
 now = datetime.now(timezone.utc)
 ms = []
-for typ in ("basketball_game", "football_game"):
+for typ in ("football_game",):  # Sunday NFL test
     cur = None
     for _ in range(10):
         q = f"{K}/milestones?limit=500&type={typ}&minimum_start_date={(now - timedelta(hours=4)).strftime('%Y-%m-%dT%H:%M:%SZ')}" + (f"&cursor={cur}" if cur else "")
