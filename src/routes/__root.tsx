@@ -72,6 +72,7 @@ const nllNav = [
   { to: "/nll", label: "Dashboard" },
   { to: "/nll/teams", label: "Teams" },
   { to: "/nll/games", label: "Games" },
+  { to: "/nll/players", label: "Players" },
 ] as const;
 
 const wnbaNav = [

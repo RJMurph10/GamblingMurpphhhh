@@ -5,6 +5,7 @@ import { PageTitle, Panel, StatCard } from "@/components/shared/booth";
 import { NllLogo, NllSourceNote } from "@/components/nll/NllBits";
 import { NllDashGames } from "@/components/nll/NllDashGames";
 import { NllTeamTrends } from "@/components/nll/NllTeamTrends";
+import { NllRoster } from "@/components/nll/NllRoster";
 import { getNllSeason } from "@/lib/nll/nll.functions";
 import { homeArena, nllSeasonLabel, nllSeasonOf, nllStandings, teamOf } from "@/lib/nll/nll";
 import { NLL_SEASONS, useNllLines } from "@/lib/nll/use-nll";
@@ -50,7 +51,7 @@ function NllTeamPage() {
   };
   const n = row ? row.w + row.l : 0;
   const arena = data ? homeArena(data, teamId) : undefined;
-  const [tab, setTab] = useState<"schedule" | "trends">("schedule");
+  const [tab, setTab] = useState<"schedule" | "trends" | "roster">("schedule");
   return (
     <>
       <PageTitle
@@ -99,7 +100,7 @@ function NllTeamPage() {
             <StatCard label="Home / away" value={`${split("home")} / ${split("away")}`} />
           </div>
           <div
-            className="mt-6 grid grid-cols-2 gap-1 rounded-lg border border-line/10 p-1"
+            className="mt-6 grid grid-cols-3 gap-1 rounded-lg border border-line/10 p-1"
             role="tablist"
             aria-label="Team view"
           >
@@ -107,6 +108,7 @@ function NllTeamPage() {
               [
                 ["schedule", "Schedule"],
                 ["trends", "Trends"],
+                ["roster", "Roster"],
               ] as const
             ).map(([v, label]) => (
               <button
@@ -131,6 +133,10 @@ function NllTeamPage() {
                 emptyText={loading ? "Loading…" : "No games this season."}
                 aside={<span className="label-mono">{games.length} games</span>}
               />
+            ) : tab === "roster" ? (
+              team ? (
+                <NllRoster season={season} team={team} teams={data?.teams} />
+              ) : null
             ) : data ? (
               <NllTeamTrends season={data} teamId={teamId} lines={linesQ.data} />
             ) : null}

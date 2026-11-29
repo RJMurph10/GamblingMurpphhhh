@@ -4,7 +4,10 @@ import {
   getNllLines,
   getNllMatch,
   getNllNews,
+  getNllPlayer,
+  getNllPlayers,
   getNllSeason,
+  getNllStandingsFeed,
 } from "./nll.functions";
 import { nllSeasonOf } from "./nll";
 
@@ -62,8 +65,35 @@ export const useNllMatch = (season: number, gameId: string, status: string | und
   useQuery({
     queryKey: ["nll-match", gameId],
     queryFn: () => getNllMatch({ data: { season, gameId } }),
-    staleTime: status === "live" ? 10_000 : 30 * 60_000,
-    refetchInterval: status === "live" ? 15_000 : false,
-    enabled: Boolean(status) && status !== "scheduled",
+    staleTime: status === "final" ? 30 * 60_000 : 10_000,
+    refetchInterval: status === "live" ? 15_000 : status === "scheduled" ? 5 * 60_000 : false,
+    // a scheduled game is asked too: the feed can post lineups before faceoff
+    enabled: Boolean(status),
+    retry: 1,
+  });
+
+/** A season's players (totals, bios, photos) from the daily player file. */
+export const useNllPlayers = (season: number) =>
+  useQuery({
+    queryKey: ["nll-players", season],
+    queryFn: () => getNllPlayers({ data: { season } }),
+    staleTime: 15 * 60_000,
+  });
+
+/** One player's seasons and game logs. */
+export const useNllPlayer = (id: number) =>
+  useQuery({
+    queryKey: ["nll-player", id],
+    queryFn: () => getNllPlayer({ data: { id } }),
+    staleTime: 15 * 60_000,
+    enabled: id > 0,
+  });
+
+/** Clinch marks from the league's own standings, by feed team code. */
+export const useNllClinch = (season: number) =>
+  useQuery({
+    queryKey: ["nll-clinch", season],
+    queryFn: () => getNllStandingsFeed({ data: { season } }),
+    staleTime: 10 * 60_000,
     retry: 1,
   });

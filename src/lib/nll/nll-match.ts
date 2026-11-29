@@ -227,3 +227,12 @@ export const goalieSecs = (min: number | string | undefined): number => {
 /** Feed season id for a season start year (2026 = 2026-27 = 226); null where the feed has none. */
 export const nllFeedSeasonId = (season: number): number | null =>
   season >= 2022 || season === 2017 ? 200 + (season % 100) : null;
+
+/** A row of the league's own standings. */
+export interface NllFeedStanding {
+  name: string;
+  nickname: string;
+  /** "x" clinched playoffs, "y" clinched a home playoff game, "z" first overall; "" none. */
+  clinch: string;
+  position: number;
+}
