@@ -7,18 +7,18 @@
   "id": "2697",
   "abbr": "UWF",
   "name": "West Florida Argonauts",
-  "score": 0
+  "score": 72
  },
  "home": {
   "id": "52",
   "abbr": "FSU",
   "name": "Florida State Seminoles",
-  "score": 0
+  "score": 93
  },
  "neutral": true,
  "venue": "Pensacola Bay Center",
  "seasonType": 2,
- "state": "pre",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-11-29T02:11:25.333Z",
@@ -933,5 +933,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 72,
+  "home": 93
+ }
 }

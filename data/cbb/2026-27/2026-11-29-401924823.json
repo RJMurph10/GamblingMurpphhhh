@@ -7,18 +7,18 @@
   "id": "261",
   "abbr": "UVM",
   "name": "Vermont Catamounts",
-  "score": 0
+  "score": 64
  },
  "home": {
   "id": "2275",
   "abbr": "HOF",
   "name": "Hofstra Pride",
-  "score": 0
+  "score": 82
  },
  "neutral": false,
  "venue": "David S. Mack Sports and Exhibition Complex",
  "seasonType": 2,
- "state": "pre",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-11-29T02:11:25.333Z",
@@ -933,5 +933,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 64,
+  "home": 82
+ }
 }

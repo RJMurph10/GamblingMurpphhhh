@@ -7,18 +7,18 @@
   "id": "2330",
   "abbr": "LEM",
   "name": "Le Moyne Dolphins",
-  "score": 0
+  "score": 64
  },
  "home": {
   "id": "322",
   "abbr": "LAF",
   "name": "Lafayette Leopards",
-  "score": 0
+  "score": 75
  },
  "neutral": false,
  "venue": "Kirby Sports Center",
  "seasonType": 2,
- "state": "pre",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-11-29T02:11:25.333Z",
@@ -933,5 +933,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 64,
+  "home": 75
+ }
 }

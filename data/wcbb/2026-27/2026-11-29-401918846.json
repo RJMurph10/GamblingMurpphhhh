@@ -7,18 +7,18 @@
   "id": "251",
   "abbr": "TEX",
   "name": "Texas Longhorns",
-  "score": 0
+  "score": 112
  },
  "home": {
   "id": "2546",
   "abbr": "SEMO",
   "name": "Southeast Missouri State Redhawks",
-  "score": 0
+  "score": 40
  },
  "neutral": false,
  "venue": "Show Me Center",
  "seasonType": 2,
- "state": "pre",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-11-29T19:21:37.263Z",
@@ -771,5 +771,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 112,
+  "home": 40
+ }
 }
