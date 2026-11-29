@@ -7,18 +7,18 @@
   "id": "2771",
   "abbr": "MRMK",
   "name": "Merrimack Warriors",
-  "score": 0
+  "score": 54
  },
  "home": {
   "id": "2142",
   "abbr": "COLG",
   "name": "Colgate Raiders",
-  "score": 0
+  "score": 61
  },
  "neutral": true,
  "venue": "David S. Mack Sports and Exhibition Complex",
  "seasonType": 2,
- "state": "pre",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-11-29T02:11:25.333Z",
@@ -395,5 +395,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 54,
+  "home": 61
+ }
 }
