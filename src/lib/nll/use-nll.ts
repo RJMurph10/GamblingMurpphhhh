@@ -1,5 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
-import { getNllGameMedia, getNllLines, getNllNews, getNllSeason } from "./nll.functions";
+import {
+  getNllGameMedia,
+  getNllLines,
+  getNllMatch,
+  getNllNews,
+  getNllSeason,
+} from "./nll.functions";
 import { nllSeasonOf } from "./nll";
 
 /** Seasons offered in the pickers (start years): ESPN has NLL games from 2024-25 (none for 2023-24). */
@@ -48,5 +54,16 @@ export const useNllGameMedia = (gameId: string, enabled: boolean) =>
     queryFn: () => getNllGameMedia({ data: { gameId } }),
     staleTime: 10 * 60_000,
     enabled,
+    retry: 1,
+  });
+
+/** A game's full record from the NLL feed; refreshes every 15 s while the game is live. */
+export const useNllMatch = (season: number, gameId: string, status: string | undefined) =>
+  useQuery({
+    queryKey: ["nll-match", gameId],
+    queryFn: () => getNllMatch({ data: { season, gameId } }),
+    staleTime: status === "live" ? 10_000 : 30 * 60_000,
+    refetchInterval: status === "live" ? 15_000 : false,
+    enabled: Boolean(status) && status !== "scheduled",
     retry: 1,
   });

@@ -11,14 +11,26 @@ import {
   type NllTeam,
   type NllVideo,
 } from "./nll";
+import {
+  compactNllMatch,
+  nllFeedSeasonId,
+  sameNllTeam,
+  type NllFeedSquad,
+  type NllMatch,
+} from "./nll-match";
 
 const BASE = "https://site.api.espn.com/apis/site/v2/sports/lacrosse/nll";
 
+const FEED_HEADERS = { "User-Agent": "Mozilla/5.0", Referer: "https://www.nll.com/" };
+
 async function get<T>(url: string): Promise<T | null> {
+  const feed = url.includes("aordev.com");
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
       const res = await fetch(url, {
-        headers: { "User-Agent": "GamblingNFL/1.0", Accept: "application/json" },
+        headers: feed
+          ? { ...FEED_HEADERS, Accept: "application/json" }
+          : { "User-Agent": "GamblingNFL/1.0", Accept: "application/json" },
         signal: AbortSignal.timeout(12_000),
       });
       if (res.ok) return (await res.json()) as T;
@@ -202,13 +214,11 @@ export async function fetchNllGameMedia(
   );
 }
 
-/** The NLL's own stats feed (what nll.com's scores page reads): season ids by start year. */
-const NLL_FEED_SEASON: Record<number, number> = { 2026: 226 };
-
 type NllFeedMatch = {
+  id?: number;
   squads?: {
-    home?: { code?: string; score?: { score?: number } };
-    away?: { code?: string; score?: { score?: number } };
+    home?: NllFeedSquad & { score?: { score?: number } };
+    away?: NllFeedSquad & { score?: { score?: number } };
   };
   date?: { utcMatchStart?: string };
   status?: { typeName?: string; name?: string; remainingDisplay?: string; period?: number };
@@ -216,7 +226,7 @@ type NllFeedMatch = {
 
 /** This week's games from the NLL's feed (15-second cache). Empty when it can't be reached. */
 function fetchNllFeed(season: number): Promise<NllFeedMatch[]> {
-  const id = NLL_FEED_SEASON[season];
+  const id = nllFeedSeasonId(season);
   if (!id) return Promise.resolve([]);
   return cached(
     `nll-feed-${id}`,
@@ -243,6 +253,63 @@ const inWindow = (g: NllGame, now: number) => {
  * is laid over them. The NLL feed runs ~20 seconds ahead of ESPN with the live clock, so its score
  * wins when it shows more goals, and it can mark a game live or final before ESPN does.
  */
+/** Whether a feed match is this ESPN game: both teams and a start within 3 hours. */
+function feedIsGame(f: NllFeedMatch, g: NllGame, team: Map<string, NllTeam>): boolean {
+  return (
+    sameNllTeam(f.squads?.home, team.get(g.home.teamId)) &&
+    sameNllTeam(f.squads?.away, team.get(g.away.teamId)) &&
+    Math.abs(Date.parse(f.date?.utcMatchStart ?? "") - Date.parse(g.date)) < 3 * HOUR
+  );
+}
+
+/** The whole season's schedule from the NLL feed, regular season and playoffs (10-minute cache). */
+function fetchNllFeedSeason(season: number) {
+  const id = nllFeedSeasonId(season);
+  if (!id) return Promise.resolve([] as (NllFeedMatch & { phase: "REG" | "PO" })[]);
+  return cached(
+    `nll-feed-season-${id}`,
+    async () => {
+      const phases = await Promise.all(
+        (["REG", "PO"] as const).map(async (phase) => {
+          const weeks = await get<{ matches?: NllFeedMatch[] }[]>(
+            `https://nllstatsapp.aordev.com/?data_type=schedule&mode=rest_of_season&phase=${phase}&season_id=${id}&week=1`,
+          ).catch(() => null);
+          return (Array.isArray(weeks) ? weeks : []).flatMap((w) =>
+            (w.matches ?? []).map((m) => ({ ...m, phase })),
+          );
+        }),
+      );
+      return phases.flat();
+    },
+    10 * 60_000,
+  );
+}
+
+/**
+ * One game's full record from the NLL feed: team stats, every player's line, every goal and penalty.
+ * Null when the feed has no such game (before 2022-23) or can't be reached. Live games cache 15 s.
+ */
+export async function fetchNllMatch(season: number, gameId: string): Promise<NllMatch | null> {
+  const base = await fetchNllSeasonLive(season);
+  const g = base.games.find((x) => x.id === gameId);
+  if (!g || g.status === "scheduled") return null;
+  const team = new Map(base.teams.map((t) => [t.id, t]));
+  const sched = await fetchNllFeedSeason(season);
+  const f = sched.find((m) => feedIsGame(m, g, team));
+  const id = nllFeedSeasonId(season);
+  if (!f?.id || !id) return null;
+  return cached(
+    `nll-match-${f.id}`,
+    async () => {
+      const raw = await get<Record<string, unknown>>(
+        `https://nllstatsapp.aordev.com/?data_type=match&season_id=${id}&match_id=${f.id}`,
+      ).catch(() => null);
+      return raw && (raw as { details?: unknown }).details ? compactNllMatch(raw, f.phase) : null;
+    },
+    g.status === "live" ? 15_000 : 60 * 60_000,
+  );
+}
+
 export async function fetchNllSeasonLive(season: number): Promise<NllSeason> {
   const base = await fetchNllSeason(season);
   const now = Date.now();
@@ -265,15 +332,10 @@ export async function fetchNllSeasonLive(season: number): Promise<NllSeason> {
       const g = mapNllEvent(e);
       if (g) fresh.set(g.id, g);
     }
-  const abbr = new Map(base.teams.map((t) => [t.id, t.abbr.toUpperCase()]));
+  const team = new Map(base.teams.map((t) => [t.id, t]));
   const games = base.games.map((g0): NllGame => {
-    let g = fresh.get(g0.id) ?? g0;
-    const m = feed.find(
-      (f) =>
-        f.squads?.home?.code?.toUpperCase() === abbr.get(g.home.teamId) &&
-        f.squads?.away?.code?.toUpperCase() === abbr.get(g.away.teamId) &&
-        Math.abs(Date.parse(f.date?.utcMatchStart ?? "") - Date.parse(g.date)) < 3 * HOUR,
-    );
+    const g = fresh.get(g0.id) ?? g0;
+    const m = feed.find((f) => feedIsGame(f, g, team));
     if (!m?.status) return g;
     const state = (m.status.typeName ?? "").toLowerCase();
     const live = state === "live";

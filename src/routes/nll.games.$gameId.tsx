@@ -16,7 +16,8 @@ import {
   type NllGame,
   type NllSide,
 } from "@/lib/nll/nll";
-import { NLL_SEASONS, useNllGameMedia, useNllLines } from "@/lib/nll/use-nll";
+import { NLL_SEASONS, useNllGameMedia, useNllLines, useNllMatch } from "@/lib/nll/use-nll";
+import { NllMatchPanels } from "@/components/nll/NllMatchPanels";
 import { NllHighlights, NllNewsPanel } from "@/components/nll/NllMedia";
 
 export const Route = createFileRoute("/nll/games/$gameId")({
@@ -55,6 +56,7 @@ function NllGamePage() {
   const { game, season, loading } = useGame(gameId);
   const linesQ = useNllLines(season?.season ?? NLL_SEASONS[NLL_SEASONS.length - 1]);
   const media = useNllGameMedia(gameId, Boolean(game));
+  const match = useNllMatch(season?.season ?? 0, gameId, season ? game?.status : undefined);
   if (!game || !season)
     return (
       <Panel>
@@ -237,6 +239,8 @@ function NllGamePage() {
           </div>
         </Panel>
       ) : null}
+
+      {match.data ? <NllMatchPanels match={match.data} home={home} away={away} /> : null}
 
       <NllBookLines game={game} season={season} snaps={snaps} />
       <NllHighlights videos={media.data?.videos ?? []} />
