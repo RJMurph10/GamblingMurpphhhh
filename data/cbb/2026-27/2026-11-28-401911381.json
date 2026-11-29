@@ -7,18 +7,18 @@
   "id": "2413",
   "abbr": "MORE",
   "name": "Morehead State Eagles",
-  "score": 0
+  "score": 86
  },
  "home": {
   "id": "2127",
   "abbr": "CHSO",
   "name": "Charleston Southern Buccaneers",
-  "score": 0
+  "score": 88
  },
  "neutral": true,
  "venue": "Freedom Hall (TN)",
  "seasonType": 2,
- "state": "pre",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-11-28T03:57:32.070Z",
@@ -933,5 +933,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 86,
+  "home": 88
+ }
 }
