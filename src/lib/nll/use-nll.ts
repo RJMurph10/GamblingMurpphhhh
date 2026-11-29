@@ -1,12 +1,15 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQueries, useQuery } from "@tanstack/react-query";
 import {
   getNllGameMedia,
   getNllLines,
   getNllMatch,
   getNllNews,
+  getNllPlayer,
+  getNllPlayers,
   getNllSeason,
+  getNllStandingsFeed,
 } from "./nll.functions";
-import { nllSeasonOf } from "./nll";
+import { nllSeasonOf, type NllTeam } from "./nll";
 
 /** Seasons offered in the pickers (start years): ESPN has NLL games from 2024-25 (none for 2023-24). */
 export const NLL_SEASONS = Array.from({ length: nllSeasonOf() - 2023 }, (_, i) => 2024 + i);
@@ -62,8 +65,54 @@ export const useNllMatch = (season: number, gameId: string, status: string | und
   useQuery({
     queryKey: ["nll-match", gameId],
     queryFn: () => getNllMatch({ data: { season, gameId } }),
-    staleTime: status === "live" ? 10_000 : 30 * 60_000,
-    refetchInterval: status === "live" ? 15_000 : false,
-    enabled: Boolean(status) && status !== "scheduled",
+    staleTime: status === "final" ? 30 * 60_000 : 10_000,
+    refetchInterval: status === "live" ? 15_000 : status === "scheduled" ? 5 * 60_000 : false,
+    // a scheduled game is asked too: the feed can post lineups before faceoff
+    enabled: Boolean(status),
     retry: 1,
   });
+
+/** A season's players (totals, bios, photos) from the daily player file. */
+export const useNllPlayers = (season: number) =>
+  useQuery({
+    queryKey: ["nll-players", season],
+    queryFn: () => getNllPlayers({ data: { season } }),
+    staleTime: 15 * 60_000,
+  });
+
+/** One player's seasons and game logs. */
+export const useNllPlayer = (id: number) =>
+  useQuery({
+    queryKey: ["nll-player", id],
+    queryFn: () => getNllPlayer({ data: { id } }),
+    staleTime: 15 * 60_000,
+    enabled: id > 0,
+  });
+
+/** Clinch marks from the league's own standings, by feed team code. */
+export const useNllClinch = (season: number) =>
+  useQuery({
+    queryKey: ["nll-clinch", season],
+    queryFn: () => getNllStandingsFeed({ data: { season } }),
+    staleTime: 10 * 60_000,
+    retry: 1,
+  });
+
+/**
+ * Every team ESPN has listed in any season, newest first, so a player page can show the logo of a team
+ * that's since moved or folded (Philadelphia, Ottawa). Shares the season queries the other pages use.
+ */
+export function useNllAllTeams(): NllTeam[] {
+  const qs = useQueries({
+    queries: NLL_SEASONS.map((season) => ({
+      queryKey: ["nll-season", season],
+      queryFn: () => getNllSeason({ data: { season } }),
+      staleTime: 5 * 60_000,
+    })),
+  });
+  const seen = new Map<string, NllTeam>();
+  for (const q of [...qs].reverse())
+    for (const t of q.data?.teams ?? [])
+      if (!seen.has(t.abbr.toUpperCase())) seen.set(t.abbr.toUpperCase(), t);
+  return [...seen.values()];
+}

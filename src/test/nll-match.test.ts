@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { compactNllMatch, goalieSecs, nllFeedSeasonId, sameNllTeam } from "@/lib/nll/nll-match";
+import {
+  compactNllMatch,
+  goalieSecs,
+  nllFeedSeasonId,
+  sameNllTeam,
+  trustedClinch,
+} from "@/lib/nll/nll-match";
 
 const v = (n: number) => ({ valueDisplay: String(n), value: n });
 // shaped like the feed's data_type=match record (Fri 11/27 SSK @ OSH, trimmed)
@@ -170,5 +176,30 @@ describe("NLL feed helpers", () => {
     expect(nllFeedSeasonId(2022)).toBe(222);
     expect(nllFeedSeasonId(2019)).toBeNull();
     expect(goalieSecs("59:30")).toBe(3570);
+  });
+});
+
+describe("NLL clinch marks", () => {
+  const rows = (s: string) =>
+    s
+      .split(" ")
+      .map((x, i) => ({
+        name: `Team ${i + 1}`,
+        nickname: "",
+        clinch: x === "-" ? "" : x,
+        position: i + 1,
+      }));
+  it("keeps a finished season's marks (2025-26 final: z, seven x, six y)", () => {
+    const m = trustedClinch(rows("z x x x x x x x y y y y y y"));
+    expect(m.size).toBe(14);
+    expect(m.get("Team 1")).toBe("z");
+    expect(m.get("Team 14")).toBe("y");
+  });
+  it("drops stale marks that don't fit the table (2026-27 after one game)", () => {
+    expect(trustedClinch(rows("y x y x x x y y x x z x")).size).toBe(0);
+  });
+  it("keeps partial marks mid-season", () => {
+    const m = trustedClinch(rows("x x - - - - - - - - - y"));
+    expect([...m.values()]).toEqual(["x", "x", "y"]);
   });
 });

@@ -227,3 +227,31 @@ export const goalieSecs = (min: number | string | undefined): number => {
 /** Feed season id for a season start year (2026 = 2026-27 = 226); null where the feed has none. */
 export const nllFeedSeasonId = (season: number): number | null =>
   season >= 2022 || season === 2017 ? 200 + (season % 100) : null;
+
+/** A row of the league's own standings. */
+export interface NllFeedStanding {
+  name: string;
+  nickname: string;
+  /** "z" clinched first overall, "x" clinched a playoff spot, "y" eliminated; "" none. */
+  clinch: string;
+  position: number;
+}
+
+/**
+ * The feed's clinch marks, only when they fit the table: early in a season the feed carries stale marks
+ * (every team marked after one game), so they're shown only if z is first place and every x sits
+ * above every y. Keyed by team name.
+ */
+export function trustedClinch(rows: NllFeedStanding[]): Map<string, "x" | "y" | "z"> {
+  const marked = rows.filter((r) => r.clinch === "x" || r.clinch === "y" || r.clinch === "z");
+  const out = new Map<string, "x" | "y" | "z">();
+  if (!marked.length) return out;
+  const pos = (c: string) => marked.filter((r) => r.clinch === c).map((r) => r.position);
+  const z = pos("z");
+  const x = pos("x");
+  const y = pos("y");
+  if (z.some((p) => p !== 1)) return out;
+  if (x.length && y.length && Math.max(...x) > Math.min(...y)) return out;
+  for (const r of marked) out.set(r.name, r.clinch as "x" | "y" | "z");
+  return out;
+}

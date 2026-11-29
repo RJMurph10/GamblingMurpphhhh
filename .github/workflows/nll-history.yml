@@ -3,14 +3,15 @@ name: NLL game history
 # Every NLL game from the league's own stats feed (scripts/nll/export-feed.mjs): goals by quarter, team
 # stats, each player's line, every goal and penalty. Saved to the nll-history branch for the quarter-
 # totals, props and goalie research and the team/player pages. The current season is refreshed every
-# morning during the season; a manual run (or the trigger file) rebuilds every season.
+# morning during the season; a manual run (or the trigger file) rebuilds every season. It also writes
+# site/players-<season>.json (bios, photos, totals, game logs) for the NLL player pages.
 
 on:
   schedule:
     - cron: "20 11 * 1-5,11,12 *" # every morning, after the night's games
   workflow_dispatch:
   push:
-    branches: [nll-feed]
+    branches: [nll-feed, nll-players]
     paths: [scripts/nll/nll-history.trigger]
 
 permissions:
@@ -58,6 +59,8 @@ jobs:
               mkdir dst && git -C dst init -q -b nll-history && git -C dst remote add origin "$url"
             fi
             mkdir -p dst/seasons && cp out/seasons/*.json dst/seasons/
+            # the site's player file: bios, photos, season totals and game logs
+            [ "${{ matrix.season }}" != "2017" ] && node app/scripts/nll/build-players.mjs --dir dst --season "${{ matrix.season }}"
             cd dst
             git config user.name "line-history-bot"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

@@ -16,6 +16,7 @@ import {
   nllFeedSeasonId,
   sameNllTeam,
   type NllFeedSquad,
+  type NllFeedStanding,
   type NllMatch,
 } from "./nll-match";
 
@@ -292,7 +293,8 @@ function fetchNllFeedSeason(season: number) {
 export async function fetchNllMatch(season: number, gameId: string): Promise<NllMatch | null> {
   const base = await fetchNllSeasonLive(season);
   const g = base.games.find((x) => x.id === gameId);
-  if (!g || g.status === "scheduled") return null;
+  // a game more than two hours out has no lineup yet
+  if (!g || (g.status === "scheduled" && Date.parse(g.date) - Date.now() > 2 * HOUR)) return null;
   const team = new Map(base.teams.map((t) => [t.id, t]));
   const sched = await fetchNllFeedSeason(season);
   const f = sched.find((m) => feedIsGame(m, g, team));
@@ -306,7 +308,7 @@ export async function fetchNllMatch(season: number, gameId: string): Promise<Nll
       ).catch(() => null);
       return raw && (raw as { details?: unknown }).details ? compactNllMatch(raw, f.phase) : null;
     },
-    g.status === "live" ? 15_000 : 60 * 60_000,
+    g.status === "final" ? 60 * 60_000 : g.status === "live" ? 15_000 : 5 * 60_000,
   );
 }
 
@@ -359,4 +361,29 @@ export async function fetchNllSeasonLive(season: number): Promise<NllSeason> {
     };
   });
   return { ...base, games };
+}
+
+/** The league's own standings (10-minute cache), for the clinch marks ESPN doesn't carry. */
+export function fetchNllFeedStandings(season: number): Promise<NllFeedStanding[]> {
+  const id = nllFeedSeasonId(season);
+  if (!id) return Promise.resolve([]);
+  return cached(
+    `nll-feed-standings-${id}`,
+    async () => {
+      const r = await get<{ standings_pretty?: Record<string, Record<string, unknown>[]> }>(
+        `https://nllstatsapp.aordev.com/?data_type=standings&season_id=${id}`,
+      ).catch(() => null);
+      return Object.values(r?.standings_pretty ?? {})
+        .flat()
+        .map((x) => ({
+          name: String(x.name ?? ""),
+          nickname: String(x.nickname ?? ""),
+          clinch: String(x.clinch_text ?? "")
+            .trim()
+            .toLowerCase(),
+          position: Number(x.position ?? 0),
+        }));
+    },
+    10 * 60_000,
+  );
 }

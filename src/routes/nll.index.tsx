@@ -12,8 +12,8 @@ import {
   snapshotsFor,
   type NllStanding,
 } from "@/lib/nll/nll";
-import { useNllLines, useNllNews, useNllSeason } from "@/lib/nll/use-nll";
-import { NllNewsPanel } from "@/components/nll/NllMedia";
+import { useNllClinch, useNllLines, useNllSeason } from "@/lib/nll/use-nll";
+import { sameNllTeam, trustedClinch, type NllFeedStanding } from "@/lib/nll/nll-match";
 
 export const Route = createFileRoute("/nll/")({
   head: () => ({
@@ -32,7 +32,20 @@ export const Route = createFileRoute("/nll/")({
 const fmt = (v: number | null) => (v === null ? "—" : v.toFixed(1));
 const pct = (v: number | null) => (v === null ? "—" : String(Math.round(v * 100)));
 
-function StandingsPanel({ rows }: { rows: NllStanding[] }) {
+const CLINCH: Record<string, string> = {
+  z: "Clinched first overall",
+  x: "Clinched a playoff spot",
+  y: "Eliminated",
+};
+
+function StandingsPanel({ rows, clinch }: { rows: NllStanding[]; clinch?: NllFeedStanding[] }) {
+  const trusted = useMemo(() => trustedClinch(clinch ?? []), [clinch]);
+  const markOf = (team: NllStanding["team"]) => {
+    for (const [name, c] of trusted)
+      if (sameNllTeam({ displayName: name, nickname: name.split(" ").pop() }, team)) return c;
+    return "";
+  };
+  const marks = [...new Set(rows.map((r) => markOf(r.team)).filter(Boolean))].sort().reverse();
   return (
     <Panel padded={false}>
       <PanelHeader title="Standings" aside={<span className="label-mono">W-L · diff</span>} />
@@ -48,7 +61,17 @@ function StandingsPanel({ rows }: { rows: NllStanding[] }) {
             >
               <span className="w-4 font-mono text-[10px] text-faint">{i + 1}</span>
               <NllLogo team={r.team} className="size-5" />
-              <span className="min-w-0 flex-1 truncate text-sm">{r.team.short}</span>
+              <span className="min-w-0 flex-1 truncate text-sm">
+                {r.team.short}
+                {markOf(r.team) ? (
+                  <span
+                    className="ml-1 font-mono text-[10px] text-acc"
+                    title={CLINCH[markOf(r.team)]}
+                  >
+                    {markOf(r.team)}
+                  </span>
+                ) : null}
+              </span>
               <span className="font-mono text-xs tabular-nums text-mute">
                 {r.w}-{r.l}
               </span>
@@ -62,6 +85,11 @@ function StandingsPanel({ rows }: { rows: NllStanding[] }) {
           );
         })}
       </div>
+      {marks.length ? (
+        <p className="border-t border-line/5 px-4 py-2 font-mono text-[10px] text-faint">
+          {marks.map((m) => `${m} ${CLINCH[m].toLowerCase()}`).join(" · ")}
+        </p>
+      ) : null}
     </Panel>
   );
 }
@@ -70,7 +98,7 @@ function NllDashboard() {
   const [season, setSeason] = useState(nllSeasonOf());
   const q = useNllSeason(season);
   const linesQ = useNllLines(season);
-  const news = useNllNews();
+  const clinchQ = useNllClinch(season);
   const s = q.data;
   const lines = linesQ.data ?? null;
   const p = useMemo(() => nllPulse(s?.games ?? []), [s]);
@@ -226,11 +254,7 @@ function NllDashboard() {
               + all teams
             </Link>
           </Panel>
-          <StandingsPanel rows={table} />
-          <NllNewsPanel
-            items={(news.data ?? []).slice(0, 6)}
-            empty={news.isLoading ? "Loading…" : undefined}
-          />
+          <StandingsPanel rows={table} clinch={clinchQ.data} />
         </aside>
       </div>
     </>

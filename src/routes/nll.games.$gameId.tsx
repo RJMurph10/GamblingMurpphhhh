@@ -18,7 +18,7 @@ import {
 } from "@/lib/nll/nll";
 import { NLL_SEASONS, useNllGameMedia, useNllLines, useNllMatch } from "@/lib/nll/use-nll";
 import { NllMatchPanels } from "@/components/nll/NllMatchPanels";
-import { NllHighlights, NllNewsPanel } from "@/components/nll/NllMedia";
+import { NllHighlights } from "@/components/nll/NllMedia";
 
 export const Route = createFileRoute("/nll/games/$gameId")({
   head: () => ({ meta: [{ title: "Game — GamblingNLL" }] }),
@@ -244,7 +244,6 @@ function NllGamePage() {
 
       <NllBookLines game={game} season={season} snaps={snaps} />
       <NllHighlights videos={media.data?.videos ?? []} />
-      {media.data?.news.length ? <NllNewsPanel items={media.data.news} title="Stories" /> : null}
       <NllSourceNote />
     </div>
   );

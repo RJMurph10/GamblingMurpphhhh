@@ -3,6 +3,7 @@ import { Panel, PanelHeader } from "@/components/shared/booth";
 import { NllLogo } from "@/components/nll/NllBits";
 import type { NllTeam } from "@/lib/nll/nll";
 import { goalieSecs, type NllMatch, type NllMatchPlayer } from "@/lib/nll/nll-match";
+import { NllPlayerLink } from "@/components/nll/NllPlayerBits";
 
 const qLabel = (q: number) =>
   q <= 4
@@ -29,12 +30,18 @@ export function NllMatchPanels({
 }) {
   const teamOf = (code: string | null) =>
     code === match.home.code ? home : code === match.away.code ? away : undefined;
+  const started =
+    match.status !== "Fixture" &&
+    (match.goals.length > 0 || /live|complete/i.test(match.status ?? ""));
   return (
     <>
-      <NllTeamStats match={match} home={home} away={away} />
+      <NllLineups match={match} home={home} away={away} />
+      {started ? <NllTeamStats match={match} home={home} away={away} /> : null}
       {match.goals.length ? <NllScoring match={match} teamOf={teamOf} /> : null}
-      {match.players.length ? <NllBoxScore match={match} home={home} away={away} /> : null}
-      {match.penalties.length ? <NllPenalties match={match} teamOf={teamOf} /> : null}
+      {started && match.players.length ? (
+        <NllBoxScore match={match} home={home} away={away} />
+      ) : null}
+      {started && match.penalties.length ? <NllPenalties match={match} teamOf={teamOf} /> : null}
     </>
   );
 }
@@ -148,7 +155,7 @@ function NllScoring({
                       </span>
                       <NllLogo team={t} className="size-5" />
                       <span className="min-w-0 flex-1">
-                        <span className="font-medium">{g.by ?? "Goal"}</span>
+                        <NllPlayerLink id={g.byId} name={g.by ?? "Goal"} className="font-medium" />
                         {g.pp ? (
                           <span className="ml-1.5 rounded bg-line/10 px-1 font-mono text-[9px] uppercase tracking-wider">
                             PP
@@ -253,7 +260,7 @@ function NllBoxScore({ match, home, away }: { match: NllMatch; home?: NllTeam; a
             {skaters.map((p) => (
               <tr key={p.id}>
                 <td className="whitespace-nowrap px-4 py-1.5">
-                  {p.name}
+                  <NllPlayerLink id={p.id} name={p.name} />
                   {p.pos ? (
                     <span className="ml-1.5 font-mono text-[10px] text-faint">{p.pos}</span>
                   ) : null}
@@ -288,7 +295,9 @@ function NllBoxScore({ match, home, away }: { match: NllMatch; home?: NllTeam; a
                 const ga = p.ga ?? 0;
                 return (
                   <tr key={p.id}>
-                    <td className="whitespace-nowrap px-4 py-1.5">{p.name}</td>
+                    <td className="whitespace-nowrap px-4 py-1.5">
+                      <NllPlayerLink id={p.id} name={p.name} />
+                    </td>
                     <td className="px-2 py-1.5 text-right font-mono tabular-nums text-mute">
                       {mmss(goalieSecs(p.min))}
                     </td>
@@ -351,6 +360,72 @@ function NllPenalties({
           {open ? "Show fewer" : `Show all ${match.penalties.length}`}
         </button>
       ) : null}
+    </Panel>
+  );
+}
+
+const SLOT_ORDER = ["SR1", "SR2", "SR3", "SR4"];
+const POS_SHORT: Record<string, string> = { F: "F", D: "D", T: "T", G: "G" };
+
+/** Each team's starting goalie, five starting runners and backup goalie (the feed's lineup slots). */
+function NllLineups({ match, home, away }: { match: NllMatch; home?: NllTeam; away?: NllTeam }) {
+  const side = (code: string) => {
+    const ps = match.players.filter((p) => p.team === code);
+    return {
+      goalie: ps.find((p) => p.dressed === "GT"),
+      backup: ps.find((p) => p.dressed === "BGT"),
+      starters: ps
+        .filter((p) => p.dressed && SLOT_ORDER.includes(p.dressed))
+        .sort(
+          (a, b) =>
+            SLOT_ORDER.indexOf(a.dressed!) - SLOT_ORDER.indexOf(b.dressed!) ||
+            (a.name ?? "").localeCompare(b.name ?? ""),
+        ),
+    };
+  };
+  const A = side(match.away.code);
+  const H = side(match.home.code);
+  if (!A.goalie && !H.goalie && !A.starters.length && !H.starters.length) return null;
+  const col = (t: NllTeam | undefined, code: string, x: ReturnType<typeof side>) => (
+    <div className="min-w-0 flex-1 px-4 py-3">
+      <div className="mb-2 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-faint">
+        <NllLogo team={t} className="size-4" />
+        {t?.abbr ?? code}
+      </div>
+      <ul className="space-y-1 text-sm">
+        {x.goalie ? (
+          <li className="flex items-center gap-2">
+            <span className="w-6 font-mono text-[10px] text-acc">G</span>
+            <NllPlayerLink id={x.goalie.id} name={x.goalie.name} className="truncate font-medium" />
+          </li>
+        ) : null}
+        {x.starters.map((p) => (
+          <li key={p.id} className="flex items-center gap-2">
+            <span className="w-6 font-mono text-[10px] text-faint">
+              {POS_SHORT[p.pos ?? ""] ?? ""}
+            </span>
+            <NllPlayerLink id={p.id} name={p.name} className="truncate" />
+          </li>
+        ))}
+        {x.backup ? (
+          <li className="flex items-center gap-2 text-mute">
+            <span className="w-6 font-mono text-[10px] text-faint">BG</span>
+            <NllPlayerLink id={x.backup.id} name={x.backup.name} className="truncate text-xs" />
+          </li>
+        ) : null}
+      </ul>
+    </div>
+  );
+  return (
+    <Panel padded={false}>
+      <PanelHeader
+        title="Lineups"
+        aside={<span className="label-mono">starting goalie · starting five</span>}
+      />
+      <div className="flex divide-x divide-line/5">
+        {col(away, match.away.code, A)}
+        {col(home, match.home.code, H)}
+      </div>
     </Panel>
   );
 }

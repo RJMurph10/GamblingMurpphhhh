@@ -79,6 +79,8 @@ import { Route as NhlTeamsIndexRouteImport } from './routes/nhl.teams.index'
 import { Route as NhlTeamsTeamIdRouteImport } from './routes/nhl.teams.$teamId'
 import { Route as NllGamesIndexRouteImport } from './routes/nll.games.index'
 import { Route as NllGamesGameIdRouteImport } from './routes/nll.games.$gameId'
+import { Route as NllPlayersIndexRouteImport } from './routes/nll.players.index'
+import { Route as NllPlayersPlayerIdRouteImport } from './routes/nll.players.$playerId'
 import { Route as NllTeamsIndexRouteImport } from './routes/nll.teams.index'
 import { Route as NllTeamsTeamIdRouteImport } from './routes/nll.teams.$teamId'
 import { Route as PllGamesIndexRouteImport } from './routes/pll.games.index'
@@ -446,6 +448,16 @@ const NllGamesGameIdRoute = NllGamesGameIdRouteImport.update({
   path: '/nll/games/$gameId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NllPlayersIndexRoute = NllPlayersIndexRouteImport.update({
+  id: '/nll/players/',
+  path: '/nll/players/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NllPlayersPlayerIdRoute = NllPlayersPlayerIdRouteImport.update({
+  id: '/nll/players/$playerId',
+  path: '/nll/players/$playerId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const NllTeamsIndexRoute = NllTeamsIndexRouteImport.update({
   id: '/nll/teams/',
   path: '/nll/teams/',
@@ -582,6 +594,7 @@ export interface FileRoutesByFullPath {
   '/nhl/players/$playerId': typeof NhlPlayersPlayerIdRoute
   '/nhl/teams/$teamId': typeof NhlTeamsTeamIdRoute
   '/nll/games/$gameId': typeof NllGamesGameIdRoute
+  '/nll/players/$playerId': typeof NllPlayersPlayerIdRoute
   '/nll/teams/$teamId': typeof NllTeamsTeamIdRoute
   '/pll/games/$gameId': typeof PllGamesGameIdRoute
   '/pll/players/$playerId': typeof PllPlayersPlayerIdRoute
@@ -606,6 +619,7 @@ export interface FileRoutesByFullPath {
   '/nhl/players/': typeof NhlPlayersIndexRoute
   '/nhl/teams/': typeof NhlTeamsIndexRoute
   '/nll/games/': typeof NllGamesIndexRoute
+  '/nll/players/': typeof NllPlayersIndexRoute
   '/nll/teams/': typeof NllTeamsIndexRoute
   '/pll/games/': typeof PllGamesIndexRoute
   '/pll/players/': typeof PllPlayersIndexRoute
@@ -670,6 +684,7 @@ export interface FileRoutesByTo {
   '/nhl/players/$playerId': typeof NhlPlayersPlayerIdRoute
   '/nhl/teams/$teamId': typeof NhlTeamsTeamIdRoute
   '/nll/games/$gameId': typeof NllGamesGameIdRoute
+  '/nll/players/$playerId': typeof NllPlayersPlayerIdRoute
   '/nll/teams/$teamId': typeof NllTeamsTeamIdRoute
   '/pll/games/$gameId': typeof PllGamesGameIdRoute
   '/pll/players/$playerId': typeof PllPlayersPlayerIdRoute
@@ -694,6 +709,7 @@ export interface FileRoutesByTo {
   '/nhl/players': typeof NhlPlayersIndexRoute
   '/nhl/teams': typeof NhlTeamsIndexRoute
   '/nll/games': typeof NllGamesIndexRoute
+  '/nll/players': typeof NllPlayersIndexRoute
   '/nll/teams': typeof NllTeamsIndexRoute
   '/pll/games': typeof PllGamesIndexRoute
   '/pll/players': typeof PllPlayersIndexRoute
@@ -759,6 +775,7 @@ export interface FileRoutesById {
   '/nhl/players/$playerId': typeof NhlPlayersPlayerIdRoute
   '/nhl/teams/$teamId': typeof NhlTeamsTeamIdRoute
   '/nll/games/$gameId': typeof NllGamesGameIdRoute
+  '/nll/players/$playerId': typeof NllPlayersPlayerIdRoute
   '/nll/teams/$teamId': typeof NllTeamsTeamIdRoute
   '/pll/games/$gameId': typeof PllGamesGameIdRoute
   '/pll/players/$playerId': typeof PllPlayersPlayerIdRoute
@@ -783,6 +800,7 @@ export interface FileRoutesById {
   '/nhl/players/': typeof NhlPlayersIndexRoute
   '/nhl/teams/': typeof NhlTeamsIndexRoute
   '/nll/games/': typeof NllGamesIndexRoute
+  '/nll/players/': typeof NllPlayersIndexRoute
   '/nll/teams/': typeof NllTeamsIndexRoute
   '/pll/games/': typeof PllGamesIndexRoute
   '/pll/players/': typeof PllPlayersIndexRoute
@@ -849,6 +867,7 @@ export interface FileRouteTypes {
     | '/nhl/players/$playerId'
     | '/nhl/teams/$teamId'
     | '/nll/games/$gameId'
+    | '/nll/players/$playerId'
     | '/nll/teams/$teamId'
     | '/pll/games/$gameId'
     | '/pll/players/$playerId'
@@ -873,6 +892,7 @@ export interface FileRouteTypes {
     | '/nhl/players/'
     | '/nhl/teams/'
     | '/nll/games/'
+    | '/nll/players/'
     | '/nll/teams/'
     | '/pll/games/'
     | '/pll/players/'
@@ -937,6 +957,7 @@ export interface FileRouteTypes {
     | '/nhl/players/$playerId'
     | '/nhl/teams/$teamId'
     | '/nll/games/$gameId'
+    | '/nll/players/$playerId'
     | '/nll/teams/$teamId'
     | '/pll/games/$gameId'
     | '/pll/players/$playerId'
@@ -961,6 +982,7 @@ export interface FileRouteTypes {
     | '/nhl/players'
     | '/nhl/teams'
     | '/nll/games'
+    | '/nll/players'
     | '/nll/teams'
     | '/pll/games'
     | '/pll/players'
@@ -1025,6 +1047,7 @@ export interface FileRouteTypes {
     | '/nhl/players/$playerId'
     | '/nhl/teams/$teamId'
     | '/nll/games/$gameId'
+    | '/nll/players/$playerId'
     | '/nll/teams/$teamId'
     | '/pll/games/$gameId'
     | '/pll/players/$playerId'
@@ -1049,6 +1072,7 @@ export interface FileRouteTypes {
     | '/nhl/players/'
     | '/nhl/teams/'
     | '/nll/games/'
+    | '/nll/players/'
     | '/nll/teams/'
     | '/pll/games/'
     | '/pll/players/'
@@ -1114,6 +1138,7 @@ export interface RootRouteChildren {
   NhlPlayersPlayerIdRoute: typeof NhlPlayersPlayerIdRoute
   NhlTeamsTeamIdRoute: typeof NhlTeamsTeamIdRoute
   NllGamesGameIdRoute: typeof NllGamesGameIdRoute
+  NllPlayersPlayerIdRoute: typeof NllPlayersPlayerIdRoute
   NllTeamsTeamIdRoute: typeof NllTeamsTeamIdRoute
   PllGamesGameIdRoute: typeof PllGamesGameIdRoute
   PllPlayersPlayerIdRoute: typeof PllPlayersPlayerIdRoute
@@ -1138,6 +1163,7 @@ export interface RootRouteChildren {
   NhlPlayersIndexRoute: typeof NhlPlayersIndexRoute
   NhlTeamsIndexRoute: typeof NhlTeamsIndexRoute
   NllGamesIndexRoute: typeof NllGamesIndexRoute
+  NllPlayersIndexRoute: typeof NllPlayersIndexRoute
   NllTeamsIndexRoute: typeof NllTeamsIndexRoute
   PllGamesIndexRoute: typeof PllGamesIndexRoute
   PllPlayersIndexRoute: typeof PllPlayersIndexRoute
@@ -1640,6 +1666,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NllGamesGameIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/nll/players/': {
+      id: '/nll/players/'
+      path: '/nll/players'
+      fullPath: '/nll/players/'
+      preLoaderRoute: typeof NllPlayersIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/nll/players/$playerId': {
+      id: '/nll/players/$playerId'
+      path: '/nll/players/$playerId'
+      fullPath: '/nll/players/$playerId'
+      preLoaderRoute: typeof NllPlayersPlayerIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/nll/teams/': {
       id: '/nll/teams/'
       path: '/nll/teams'
@@ -1810,6 +1850,7 @@ const rootRouteChildren: RootRouteChildren = {
   NhlPlayersPlayerIdRoute: NhlPlayersPlayerIdRoute,
   NhlTeamsTeamIdRoute: NhlTeamsTeamIdRoute,
   NllGamesGameIdRoute: NllGamesGameIdRoute,
+  NllPlayersPlayerIdRoute: NllPlayersPlayerIdRoute,
   NllTeamsTeamIdRoute: NllTeamsTeamIdRoute,
   PllGamesGameIdRoute: PllGamesGameIdRoute,
   PllPlayersPlayerIdRoute: PllPlayersPlayerIdRoute,
@@ -1834,6 +1875,7 @@ const rootRouteChildren: RootRouteChildren = {
   NhlPlayersIndexRoute: NhlPlayersIndexRoute,
   NhlTeamsIndexRoute: NhlTeamsIndexRoute,
   NllGamesIndexRoute: NllGamesIndexRoute,
+  NllPlayersIndexRoute: NllPlayersIndexRoute,
   NllTeamsIndexRoute: NllTeamsIndexRoute,
   PllGamesIndexRoute: PllGamesIndexRoute,
   PllPlayersIndexRoute: PllPlayersIndexRoute,

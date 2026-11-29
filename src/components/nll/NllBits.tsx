@@ -29,13 +29,16 @@ export function NllLogo({ team, className = "size-6" }: { team?: NllTeam; classN
 export function NllSeasonPicker({
   season,
   onChange,
+  seasons = NLL_SEASONS,
 }: {
   season: number;
   onChange: (s: number) => void;
+  /** Defaults to the seasons ESPN has games for. */
+  seasons?: number[];
 }) {
   return (
     <div className="flex flex-wrap gap-1" role="tablist" aria-label="Season">
-      {NLL_SEASONS.map((s) => (
+      {seasons.map((s) => (
         <button
           key={s}
           type="button"
