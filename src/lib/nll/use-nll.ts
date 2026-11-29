@@ -10,8 +10,18 @@ export const useNllSeason = (season: number) =>
     queryKey: ["nll-season", season],
     queryFn: () => getNllSeason({ data: { season } }),
     staleTime: 5 * 60_000,
-    refetchInterval: (q) =>
-      q.state.data?.games.some((g) => g.status === "live") ? 60_000 : 10 * 60_000,
+    // every 15 s while a game is on (or about to start), else every 10 minutes
+    refetchInterval: (q) => {
+      const now = Date.now();
+      const on = q.state.data?.games.some((g) => {
+        const t = Date.parse(g.date);
+        return (
+          g.status === "live" ||
+          (g.status === "scheduled" && t - 20 * 60_000 <= now && now - t <= 6 * 3600_000)
+        );
+      });
+      return on ? 15_000 : 10 * 60_000;
+    },
     retry: 1,
   });
 

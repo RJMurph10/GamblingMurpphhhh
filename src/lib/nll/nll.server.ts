@@ -201,3 +201,100 @@ export async function fetchNllGameMedia(
     10 * 60_000,
   );
 }
+
+/** The NLL's own stats feed (what nll.com's scores page reads): season ids by start year. */
+const NLL_FEED_SEASON: Record<number, number> = { 2026: 226 };
+
+type NllFeedMatch = {
+  squads?: {
+    home?: { code?: string; score?: { score?: number } };
+    away?: { code?: string; score?: { score?: number } };
+  };
+  date?: { utcMatchStart?: string };
+  status?: { typeName?: string; name?: string; remainingDisplay?: string; period?: number };
+};
+
+/** This week's games from the NLL's feed (15-second cache). Empty when it can't be reached. */
+function fetchNllFeed(season: number): Promise<NllFeedMatch[]> {
+  const id = NLL_FEED_SEASON[season];
+  if (!id) return Promise.resolve([]);
+  return cached(
+    `nll-feed-${id}`,
+    async () => {
+      const weeks = await get<{ matches?: NllFeedMatch[] }[]>(
+        `https://nllstatsapp.aordev.com/?data_type=schedule&season_id=${id}`,
+      );
+      return (weeks ?? []).flatMap((w) => w.matches ?? []);
+    },
+    15_000,
+  );
+}
+
+const HOUR = 3600_000;
+/** A game that has started or starts within 20 minutes and isn't known to be over. */
+const inWindow = (g: NllGame, now: number) => {
+  const t = Date.parse(g.date);
+  return g.status !== "final" && t - 20 * 60_000 <= now && now - t <= 6 * HOUR;
+};
+
+/**
+ * The season with today's games kept current: the season list is cached for 5 minutes, so games
+ * around now are re-read from ESPN's scoreboard for the day (15-second cache), then the NLL's own feed
+ * is laid over them. The NLL feed runs ~20 seconds ahead of ESPN with the live clock, so its score
+ * wins when it shows more goals, and it can mark a game live or final before ESPN does.
+ */
+export async function fetchNllSeasonLive(season: number): Promise<NllSeason> {
+  const base = await fetchNllSeason(season);
+  const now = Date.now();
+  const around = base.games.filter((g) => inWindow(g, now));
+  if (!around.length) return base;
+  const days = [...new Set(around.map((g) => g.date.slice(0, 10).replace(/-/g, "")))];
+  const [feed, ...espnDays] = await Promise.all([
+    fetchNllFeed(season).catch(() => [] as NllFeedMatch[]),
+    ...days.map((d) =>
+      cached(
+        `nll-day-${d}`,
+        () => get<{ events?: EspnEvent[] }>(`${BASE}/scoreboard?dates=${d}`),
+        15_000,
+      ).catch(() => null),
+    ),
+  ]);
+  const fresh = new Map<string, NllGame>();
+  for (const r of espnDays)
+    for (const e of r?.events ?? []) {
+      const g = mapNllEvent(e);
+      if (g) fresh.set(g.id, g);
+    }
+  const abbr = new Map(base.teams.map((t) => [t.id, t.abbr.toUpperCase()]));
+  const games = base.games.map((g0): NllGame => {
+    let g = fresh.get(g0.id) ?? g0;
+    const m = feed.find(
+      (f) =>
+        f.squads?.home?.code?.toUpperCase() === abbr.get(g.home.teamId) &&
+        f.squads?.away?.code?.toUpperCase() === abbr.get(g.away.teamId) &&
+        Math.abs(Date.parse(f.date?.utcMatchStart ?? "") - Date.parse(g.date)) < 3 * HOUR,
+    );
+    if (!m?.status) return g;
+    const state = (m.status.typeName ?? "").toLowerCase();
+    const live = state === "live";
+    const over = /final|complete|post|result/.test(state);
+    if (!live && !over) return g;
+    const hs = m.squads?.home?.score?.score ?? 0;
+    const as = m.squads?.away?.score?.score ?? 0;
+    const espnGoals = (g.home.score ?? 0) + (g.away.score ?? 0);
+    const feedAhead = hs + as >= espnGoals;
+    if (g.status === "final" && !over) return g; // ESPN already has it final
+    return {
+      ...g,
+      status: over ? "final" : g.status === "final" ? "final" : "live",
+      detail: live
+        ? (m.status.remainingDisplay ?? g.detail)
+        : g.status === "final"
+          ? g.detail
+          : "Final",
+      home: feedAhead ? { ...g.home, score: hs } : g.home,
+      away: feedAhead ? { ...g.away, score: as } : g.away,
+    };
+  });
+  return { ...base, games };
+}
