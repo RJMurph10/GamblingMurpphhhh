@@ -1,0 +1,71 @@
+name: NLL game history
+
+# Every NLL game from the league's own stats feed (scripts/nll/export-feed.mjs): goals by quarter, team
+# stats, each player's line, every goal and penalty. Saved to the nll-history branch for the quarter-
+# totals, props and goalie research and the team/player pages. The current season is refreshed every
+# morning during the season; a manual run (or the trigger file) rebuilds every season.
+
+on:
+  schedule:
+    - cron: "20 11 * 1-5,11,12 *" # every morning, after the night's games
+  workflow_dispatch:
+  push:
+    branches: [nll-feed]
+    paths: [scripts/nll/nll-history.trigger]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nll-history
+  cancel-in-progress: false
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        season: [2017, 2022, 2023, 2024, 2025, 2026]
+    steps:
+      - name: Skip finished seasons on the daily run
+        id: go
+        run: |
+          y=$(date -u +%Y); m=$(date -u +%-m)
+          cur=$([ "$m" -ge 8 ] && echo "$y" || echo "$((y-1))")
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "${{ matrix.season }}" != "$cur" ]; then echo "run=no" >> $GITHUB_OUTPUT; else echo "run=yes" >> $GITHUB_OUTPUT; fi
+      - uses: actions/checkout@v4
+        if: steps.go.outputs.run == 'yes'
+        with:
+          path: app
+      - uses: actions/setup-node@v4
+        if: steps.go.outputs.run == 'yes'
+        with:
+          node-version: 22
+      - name: Export and publish
+        if: steps.go.outputs.run == 'yes'
+        run: |
+          set -e
+          node app/scripts/nll/export-feed.mjs --season "${{ matrix.season }}" --out out
+          url="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          for attempt in 1 2 3 4 5; do
+            rm -rf dst
+            if git ls-remote --exit-code --heads "$url" nll-history >/dev/null; then
+              git clone -q --depth 1 --branch nll-history "$url" dst
+            else
+              mkdir dst && git -C dst init -q -b nll-history && git -C dst remote add origin "$url"
+            fi
+            mkdir -p dst/seasons && cp out/seasons/*.json dst/seasons/
+            cd dst
+            git config user.name "line-history-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git diff --cached --quiet && { echo "nothing new"; exit 0; }
+            git commit -q -m "NLL history ${{ matrix.season }} $(date -u +%Y-%m-%d)"
+            git push -q origin nll-history && exit 0
+            cd ..
+            sleep $((attempt * 15))
+          done
+          exit 1
