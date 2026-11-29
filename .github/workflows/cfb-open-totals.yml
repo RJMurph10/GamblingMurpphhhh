@@ -12,7 +12,7 @@ on:
     - cron: "17 10 * 8-12,1 1,2,3"
   workflow_dispatch:
   push:
-    branches: [cfb-openers-job, cfb-snow-wind]
+    branches: [cfb-openers-job, cfb-snow-wind, cfb-heisman]
     paths: [scripts/cfb/open-totals.trigger]
 
 permissions:
