@@ -47,8 +47,7 @@ describe("PLL team stats (2026)", () => {
   });
 
   it.each([
-    // 2024: before the All-Star break so far
-    [2024, ts2024, pbp2024, 20],
+    [2024, ts2024, pbp2024, 45],
     [2025, ts2025, pbp2025, 45],
     [2026, ts2026, pbp2026, 53],
   ])(
