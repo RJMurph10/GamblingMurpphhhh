@@ -18,6 +18,7 @@
 import { gameScore, type Game } from "@/data/shared/games";
 import { CFB_CLIMATE_F, CFB_HIGH_ALTITUDE } from "@/data/cfb/cfb-climate";
 import { CFB_RIVALRIES } from "@/data/cfb/cfb-rivalries";
+import { cfbSeasonOf, heismanContender } from "@/data/cfb/cfb-heisman";
 import { CFB_STADIUMS } from "@/data/cfb/cfb-stadiums";
 import {
   isSnowy,
@@ -35,7 +36,7 @@ import { homeLine } from "../shared/season-pulse";
 import { OPEN_TOTAL, openTotalProjections } from "./cfb-open-total";
 
 export type CfbRuleId =
-  "bounce" | "travel" | "early" | "academy" | "open-total" | "rivalry" | "snow-wind";
+  "bounce" | "travel" | "early" | "academy" | "open-total" | "rivalry" | "snow-wind" | "heisman";
 
 export interface CfbRule {
   id: CfbRuleId;
@@ -104,6 +105,14 @@ export const CFB_RULES: CfbRule[] = [
     found: "9-0 · 100% · +8.2u (2013–18)",
     tested: "7-4 · 63.6% · +2.4u (2019–25)",
   },
+  {
+    id: "heisman",
+    title: "Heisman contender's last game",
+    bet: "The contender's team: team total over and the spread, in its last regular-season game (top 5 in the Heisman odds the week before; not when the opponent has one too)",
+    why: "Since the 12-team playoff, a team with a Heisman contender uses its last regular-season game to build his case, playoff spot or not (Ohio State threw to Jeremiah Smith on 4th-and-13 up 38 with 1:45 left). Books price the game like any other: good teams without a contender hit their team total 50% of the time in the same games. Two picks per game. Takes the spread over the rivalry rule, which went 0-3 against a contender at home.",
+    found: "21-3 · 87.5% · +16.1u (2024–25, Heisman top-10 voting; team total + spread)",
+    tested: "9-1 · 90.0% (2026, pre-game odds; team total 5-0, spread 4-1)",
+  },
 ];
 
 /** Snow + wind ★: snow during the game (in), and wind (mph) or gusts (mph). Open-Meteo units, as researched. */
@@ -152,9 +161,12 @@ export type PickResult = "win" | "loss" | "push" | "pending";
 export interface CfbPick {
   game: Game;
   rule: CfbRuleId;
-  market: "spread" | "total";
+  market: "spread" | "total" | "team-total";
   side: "home" | "away" | "under" | "over";
-  /** The picked team's spread (+7.5 = getting 7.5), or the total. */
+  /**
+   * The picked team's spread (+7.5 = getting 7.5), the total, or the team's points total (its share of
+   * the spread and total; team totals always go over).
+   */
   line: number;
   result: PickResult;
   /** Units at -110 (0 while pending). */
@@ -165,6 +177,8 @@ export interface CfbPick {
   miles?: number;
   /** Opening total rule: the model's projected total. */
   model?: number;
+  /** Heisman rule: the contender. */
+  heisman?: string;
 }
 
 const WIN_UNITS = 100 / 110;
@@ -188,11 +202,42 @@ function gamesByTeam(games: Game[]) {
   return map;
 }
 
+/** First season the Heisman rule bets (2026 was its out-of-sample test, before it was added). */
+export const HEISMAN_FROM = 2027;
+
+/**
+ * The side with a Heisman contender in its last regular-season game, when only one side has one
+ * (two contenders cancel out: Georgia–Georgia Tech 2025 finished 16-9). Not academy games.
+ */
+function heismanSide(
+  g: Game,
+  lastRegular: Map<string, string>,
+  academy: boolean,
+): { side: "home" | "away"; player: string } | null {
+  if (academy || g.postseason || /championship/i.test(g.note ?? "")) return null;
+  const season = cfbSeasonOf(g.kickoffIso);
+  // live from 2027: added after 2026's last regular-season games, which stay as the rule's test
+  if (season === null || season < HEISMAN_FROM) return null;
+  const home = heismanContender(g.homeTeamId, season);
+  const away = heismanContender(g.awayTeamId, season);
+  if (home && !away && lastRegular.get(g.homeTeamId) === g.id)
+    return { side: "home", player: home.player };
+  if (away && !home && lastRegular.get(g.awayTeamId) === g.id)
+    return { side: "away", player: away.player };
+  return null;
+}
+
 /** Every ★ best bet in a schedule (finished games graded, upcoming ones pending). */
 export function cfbBestBets(games: Game[], priorSeason: PriorResult[] = []): CfbPick[] {
   const byTeam = gamesByTeam(games);
   const picks: CfbPick[] = [];
   const projected = openTotalProjections(games, priorSeason);
+  // each team's last regular-season game (title games carry "Championship" in their note)
+  const lastRegular = new Map<string, string>();
+  for (const [team, list] of byTeam) {
+    const reg = list.filter((x) => !x.postseason && !/championship/i.test(x.note ?? ""));
+    if (reg.length) lastRegular.set(team, reg[reg.length - 1].id);
+  }
   for (const g of games) {
     // FCS opponents and bowls weren't in the history the rules were tested on.
     if (g.fcs || g.postseason) continue;
@@ -245,12 +290,40 @@ export function cfbBestBets(games: Game[], priorSeason: PriorResult[] = []): Cfb
       }
     }
 
-    // Spreads: the road team in a rivalry game (takes precedence: same side as bounce-back, and a
-    // rivalry trip is never cross-country); otherwise the road team after a blowout loss, or the home
-    // team against a cross-country visitor. When those two fire they point at opposite teams, so
-    // neither is bet.
+    // Spreads: the Heisman contender's team in its last regular-season game first (it also gets a
+    // team-total over); then the road team in a rivalry game (same side as bounce-back, and a rivalry
+    // trip is never cross-country); otherwise the road team after a blowout loss, or the home team
+    // against a cross-country visitor. When those two fire they point at opposite teams, so neither
+    // is bet.
     const home = homeLine(g);
     if (home === null) continue;
+    const heisman = heismanSide(g, lastRegular, academy);
+    if (heisman) {
+      const { side, player } = heisman;
+      const spread = side === "home" ? home : -home;
+      if (g.total && g.total > 0) {
+        const teamTotal = Math.round(((g.total - spread) / 2) * 100) / 100;
+        picks.push({
+          game: g,
+          rule: "heisman",
+          market: "team-total",
+          side,
+          line: teamTotal,
+          heisman: player,
+          ...grade(s ? (side === "home" ? s.home : s.away) - teamTotal : null),
+        });
+      }
+      picks.push({
+        game: g,
+        rule: "heisman",
+        market: "spread",
+        side,
+        line: spread,
+        heisman: player,
+        ...grade(s ? (side === "home" ? s.home - s.away : s.away - s.home) + spread : null),
+      });
+      continue;
+    }
     if (!g.neutralSite && isRivalry(g.homeTeamId, g.awayTeamId)) {
       const trip = tripMiles(g.awayTeamId, g.homeTeamId);
       if (trip !== null && trip < RIVALRY_MAX_MILES) {
@@ -641,6 +714,9 @@ function ruleNote(p: CfbPick): string {
   if (p.rule === "early") return "Early-season under (weeks 1–2)";
   if (p.rule === "open-total")
     return `Model ${p.model} vs opening total ${p.line} · bet at the opener`;
+  if (p.rule === "snow-wind") return "Snow + wind under · bet when the forecast shows it";
+  if (p.rule === "heisman")
+    return `Heisman contender's last game · ${p.heisman ?? ""} · team total over and the spread`;
   return "Service academies under";
 }
 
@@ -701,10 +777,11 @@ export function runCfbModel(
       // The rule decides the side; it replaces the model's lean on that market.
       row.predictions = [...row.predictions.filter((x) => x.market !== market), pick];
     }
-    const order: Record<string, number> = { spread: 0, total: 1, moneyline: 2 };
+    const order: Record<string, number> = { spread: 0, total: 1, "team-total": 2, moneyline: 3 };
     row.predictions.sort((a, b) => order[a.market] - order[b.market]);
     row.picks = row.predictions.filter((x) => x.best);
-    row.ruleNotes = bets.map(ruleNote);
+    // one note per rule (the Heisman rule makes two picks)
+    row.ruleNotes = [...new Set(bets.map(ruleNote))];
     // Early-season games have no ratings yet, but the ★ still stands.
     if (row.skipped) row.skipped = undefined;
   }

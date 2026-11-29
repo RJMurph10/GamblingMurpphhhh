@@ -1858,13 +1858,21 @@ function CfbBestBetBanner({ picks }: { picks: CfbPick[] }) {
         const rule = CFB_RULES.find((r) => r.id === p.rule);
         const line = p.line === 0 ? "PK" : p.line > 0 ? `+${p.line}` : String(p.line);
         return (
-          <div key={p.rule} className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+          <div
+            key={`${p.rule}-${p.market}`}
+            className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm"
+          >
             <span className="font-mono text-[11px] uppercase tracking-wider text-acc">
               ★ Best bet
             </span>
             <span className="inline-flex items-center gap-1.5 font-mono font-semibold">
               {p.market === "total" ? (
                 `${p.side === "over" ? "Over" : "Under"} ${p.line}`
+              ) : p.market === "team-total" ? (
+                <>
+                  {team ? <TeamLogo team={team} className="size-4" /> : null}
+                  {team?.abbr} team total over {p.line}
+                </>
               ) : (
                 <>
                   {team ? <TeamLogo team={team} className="size-4" /> : null}
@@ -1877,6 +1885,7 @@ function CfbBestBetBanner({ picks }: { picks: CfbPick[] }) {
               {p.lastLoss ? ` · lost by ${Math.abs(p.lastLoss.margin)} last game` : ""}
               {p.miles ? ` · visitor traveled ${p.miles.toLocaleString()} mi` : ""}
               {p.model !== undefined ? ` · model ${p.model} · bet at the opener` : ""}
+              {p.heisman ? ` · ${p.heisman}` : ""}
             </span>
             <Link to="/cfb/model" className="font-mono text-[11px] text-acc hover:underline">
               Why →

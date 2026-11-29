@@ -346,7 +346,8 @@ export const impliedProb = (odds: number) =>
 
 /* ---------------- picks ---------------- */
 
-export type Market = "spread" | "total" | "moneyline";
+/** "team-total": one team's points (college Heisman ★ only; graded from the spread and total). */
+export type Market = "spread" | "total" | "moneyline" | "team-total";
 export type PickResult = "win" | "loss" | "push" | "pending";
 
 export interface ModelPick {
@@ -381,7 +382,8 @@ export interface ModelPick {
     | "academy"
     | "open-total"
     | "snow-wind"
-    | "rivalry";
+    | "rivalry"
+    | "heisman";
   /** Points (spread/total) or probability (moneyline) by which the model beats the market. */
   edge: number;
   /** Model's win probability for moneyline picks. */
@@ -915,7 +917,7 @@ function record(picks: ModelPick[]): MarketRecord {
   };
 }
 
-const MARKETS: Market[] = ["spread", "total", "moneyline"];
+const MARKETS: Market[] = ["spread", "total", "moneyline", "team-total"];
 
 /**
  * Record and units. "predictions" grades the model's call on every game (the dashboard numbers);
