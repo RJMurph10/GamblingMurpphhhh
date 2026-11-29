@@ -12,7 +12,7 @@ import {
   savePct,
   type NllLeaderStat,
 } from "@/lib/nll/nll-players";
-import { useNllPlayers, useNllSeason } from "@/lib/nll/use-nll";
+import { useNllAllTeams, useNllPlayers } from "@/lib/nll/use-nll";
 
 export const Route = createFileRoute("/nll/players/")({
   head: () => ({ meta: [{ title: "Players — GamblingNLL" }] }),
@@ -38,9 +38,8 @@ function NllPlayersPage() {
   const [team, setTeam] = useState<string>("");
   const [search, setSearch] = useState("");
   const q = useNllPlayers(season);
-  // logos come from the current season's teams (ESPN has no team list before 2024-25)
-  const teamsQ = useNllSeason(Math.max(season, 2024));
-  const teams = teamsQ.data?.teams;
+  // logos from every season ESPN lists, so moved or folded teams keep theirs
+  const teams = useNllAllTeams();
   const all = useMemo(() => q.data?.players ?? [], [q.data]);
   const codes = useMemo(
     () =>

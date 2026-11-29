@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQueries, useQuery } from "@tanstack/react-query";
 import {
   getNllGameMedia,
   getNllLines,
@@ -9,7 +9,7 @@ import {
   getNllSeason,
   getNllStandingsFeed,
 } from "./nll.functions";
-import { nllSeasonOf } from "./nll";
+import { nllSeasonOf, type NllTeam } from "./nll";
 
 /** Seasons offered in the pickers (start years): ESPN has NLL games from 2024-25 (none for 2023-24). */
 export const NLL_SEASONS = Array.from({ length: nllSeasonOf() - 2023 }, (_, i) => 2024 + i);
@@ -97,3 +97,22 @@ export const useNllClinch = (season: number) =>
     staleTime: 10 * 60_000,
     retry: 1,
   });
+
+/**
+ * Every team ESPN has listed in any season, newest first, so a player page can show the logo of a team
+ * that's since moved or folded (Philadelphia, Ottawa). Shares the season queries the other pages use.
+ */
+export function useNllAllTeams(): NllTeam[] {
+  const qs = useQueries({
+    queries: NLL_SEASONS.map((season) => ({
+      queryKey: ["nll-season", season],
+      queryFn: () => getNllSeason({ data: { season } }),
+      staleTime: 5 * 60_000,
+    })),
+  });
+  const seen = new Map<string, NllTeam>();
+  for (const q of [...qs].reverse())
+    for (const t of q.data?.teams ?? [])
+      if (!seen.has(t.abbr.toUpperCase())) seen.set(t.abbr.toUpperCase(), t);
+  return [...seen.values()];
+}

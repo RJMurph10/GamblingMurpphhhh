@@ -13,7 +13,7 @@ import {
   savePct,
   type NllLogGame,
 } from "@/lib/nll/nll-players";
-import { useNllPlayer, useNllSeason } from "@/lib/nll/use-nll";
+import { useNllAllTeams, useNllPlayer } from "@/lib/nll/use-nll";
 
 export const Route = createFileRoute("/nll/players/$playerId")({
   head: () => ({ meta: [{ title: "Player — GamblingNLL" }] }),
@@ -62,8 +62,8 @@ function NllPlayerPage() {
   const { playerId } = Route.useParams();
   const id = Number(playerId);
   const q = useNllPlayer(id);
-  const teamsQ = useNllSeason(nllSeasonOf());
-  const teams = teamsQ.data?.teams;
+  // logos from every season ESPN lists, so moved or folded teams keep theirs
+  const teams = useNllAllTeams();
   const seasons = useMemo(() => q.data ?? [], [q.data]);
   const latest = seasons[seasons.length - 1];
   const [pick, setPick] = useState<number | null>(null);
