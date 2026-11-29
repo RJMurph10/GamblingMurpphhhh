@@ -1,0 +1,56 @@
+name: CFB opening totals
+
+# Saves the opening total of every finished FBS game (scripts/cfb/open-totals.mjs) to
+# props-site/cfb/open-totals-<season>.json, so the college ★ "totals vs the opener" picks stay in the
+# record after kickoff, and each outdoor game's kickoff weather (scripts/cfb/kickoff-weather.mjs:
+# forecast until kickoff, then frozen) to props-site/cfb/kickoff-weather-<season>.json for the ★ snow
+# + wind unders. Every 2 hours Thursday-Sunday in season, daily otherwise.
+
+on:
+  schedule:
+    - cron: "17 */2 * 8-12,1 4,5,6,0"
+    - cron: "17 10 * 8-12,1 1,2,3"
+  workflow_dispatch:
+  push:
+    branches: [cfb-openers-job, cfb-snow-wind]
+    paths: [scripts/cfb/open-totals.trigger]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: props-site-cfb-open-totals
+  cancel-in-progress: false
+
+jobs:
+  openers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: app
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Opening totals
+        run: |
+          set -e
+          url="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          git clone -q --depth 1 --branch props-site "$url" site
+          mkdir -p site/cfb
+          season=$(date -u +%Y); [ "$(date -u +%m)" = "01" ] && season=$((season - 1))
+          node app/scripts/cfb/open-totals.mjs "site/cfb/open-totals-$season.json" "$season"
+          node app/scripts/cfb/kickoff-weather.mjs "site/cfb/kickoff-weather-$season.json" "$season" app/src/data/cfb/cfb-stadiums.ts
+          cd site
+          git config user.name "line-history-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -q -m "CFB opening totals + kickoff weather $(date -u +%Y-%m-%dT%H:%MZ)"
+          for attempt in 1 2 3 4 5; do
+            if git push -q origin props-site; then exit 0; fi
+            git pull -q --rebase origin props-site
+            sleep $((attempt * 10))
+          done
+          exit 1

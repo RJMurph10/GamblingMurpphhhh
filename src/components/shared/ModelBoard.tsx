@@ -5,7 +5,14 @@
 
 import { useMemo, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { MatchupLink, PageTitle, Panel, PanelHeader, StatCard, TeamLogo } from "@/components/shared/booth";
+import {
+  MatchupLink,
+  PageTitle,
+  Panel,
+  PanelHeader,
+  StatCard,
+  TeamLogo,
+} from "@/components/shared/booth";
 import { BetTiming, type BetTimingKind } from "@/components/shared/BetTiming";
 import { BestBetsNow, type BestBetItem } from "@/components/shared/BestBetsNow";
 import { gameScore, type Game } from "@/data/shared/games";
@@ -191,7 +198,9 @@ function bestBetItems(rows: GameModelRow[]): BestBetItem[] {
               : undefined,
         spread,
         shop:
-          homeTeam && awayTeam && (p.side === "home" || p.side === "away" || p.side === "over" || p.side === "under")
+          homeTeam &&
+          awayTeam &&
+          (p.side === "home" || p.side === "away" || p.side === "over" || p.side === "under")
             ? {
                 home: `${homeTeam.city} ${homeTeam.name}`,
                 away: `${awayTeam.city} ${awayTeam.name}`,
@@ -207,8 +216,10 @@ function bestBetItems(rows: GameModelRow[]): BestBetItem[] {
 
 /** NFL ★ timing (2023-26 opener replay): wind unders early, the spread rules near kickoff. */
 function timingOf(pick: ModelPick): BetTimingKind | null {
-  if (pick.reason === "wind" || pick.reason === "open-total") return "now";
-  if (pick.reason === "underdog" || pick.reason === "bounce" || pick.reason === "qb-style") return "late";
+  if (pick.reason === "wind" || pick.reason === "open-total" || pick.reason === "snow-wind")
+    return "now";
+  if (pick.reason === "underdog" || pick.reason === "bounce" || pick.reason === "qb-style")
+    return "late";
   return null;
 }
 
@@ -223,6 +234,7 @@ const REASON_TEXT: Record<NonNullable<ModelPick["reason"]>, string> = {
   academy: "service academies",
   "open-total": "model 4+ off the opening total",
   rivalry: "road team in a rivalry game",
+  "snow-wind": "snow + wind under",
 };
 
 const NOTE_ICON: Record<PickNote["kind"], string> = {

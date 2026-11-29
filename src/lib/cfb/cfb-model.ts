@@ -34,7 +34,8 @@ import {
 import { homeLine } from "../shared/season-pulse";
 import { OPEN_TOTAL, openTotalProjections } from "./cfb-open-total";
 
-export type CfbRuleId = "bounce" | "travel" | "early" | "academy" | "open-total" | "rivalry";
+export type CfbRuleId =
+  "bounce" | "travel" | "early" | "academy" | "open-total" | "rivalry" | "snow-wind";
 
 export interface CfbRule {
   id: CfbRuleId;
@@ -95,7 +96,25 @@ export const CFB_RULES: CfbRule[] = [
     found: "234-189-3 · 55.3% · +23.7u (2018–21)",
     tested: "337-248-3 · 57.6% · +58.4u (2022–25)",
   },
+  {
+    id: "snow-wind",
+    title: "Snow + wind unders",
+    bet: "Under at the opening total when the kickoff forecast has 0.1+ in of snow with 10+ mph wind or 20+ mph gusts (bet when the forecast shows it)",
+    why: "Snow alone doesn't slow scoring, but snow with wind does: touchdowns fall about a third and drives shrink, while books take only ~3 pts off the total (true drop ~14). Rare: 1–2 games a season. Older seasons were weaker (2007–12: 7-5 with lines from another source), so 2007–25 is 23-9 (72%).",
+    found: "9-0 · 100% · +8.2u (2013–18)",
+    tested: "7-4 · 63.6% · +2.4u (2019–25)",
+  },
 ];
+
+/** Snow + wind ★: snow during the game (in), and wind (mph) or gusts (mph). Open-Meteo units, as researched. */
+export const SNOW_WIND = { snowIn: 0.1, wind: 9.2, gust: 20 };
+
+/** True when the saved kickoff weather is snow with wind. */
+export function isSnowWind(w: Game["kickoffWx"] | undefined): boolean {
+  return (
+    !!w && w.snowIn >= SNOW_WIND.snowIn && (w.wind >= SNOW_WIND.wind || w.gust >= SNOW_WIND.gust)
+  );
+}
 
 /** Army, Navy, Air Force (ESPN team ids). */
 export const ACADEMY_IDS = new Set(["cfb-349", "cfb-2426", "cfb-2005"]);
@@ -191,11 +210,28 @@ export function cfbBestBets(games: Game[], priorSeason: PriorResult[] = []): Cfb
         line: g.total,
         ...grade(s ? g.total - (s.home + s.away) : null),
       });
+    } else if (isSnowWind(g.kickoffWx) && (g.odds?.totalOpen || g.total)) {
+      // snow + wind: under at the opener (the current total when no opener); takes the game's total
+      // slot ahead of the model, so a game never gets two total picks
+      const line = g.odds?.totalOpen && g.odds.totalOpen > 0 ? g.odds.totalOpen : g.total!;
+      picks.push({
+        game: g,
+        rule: "snow-wind",
+        market: "total",
+        side: "under",
+        line,
+        ...grade(s ? line - (s.home + s.away) : null),
+      });
     } else {
       // the model 4+ points off the opening total (from week 3), graded at the opener
       const open = g.odds?.totalOpen;
       const m = projected.get(g.id);
-      if (open !== undefined && open > 0 && m !== undefined && Math.abs(m - open) >= OPEN_TOTAL.minEdge) {
+      if (
+        open !== undefined &&
+        open > 0 &&
+        m !== undefined &&
+        Math.abs(m - open) >= OPEN_TOTAL.minEdge
+      ) {
         const over = m > open;
         picks.push({
           game: g,
@@ -319,13 +355,7 @@ export const recordText = (r: CfbRecord) =>
 /* ---------------- watch list (tracked, not bet) ---------------- */
 
 export type CfbWatchId =
-  | "late"
-  | "eastlate"
-  | "weather"
-  | "wmu-calm"
-  | "under60"
-  | "under65"
-  | "tz3";
+  "late" | "eastlate" | "weather" | "wmu-calm" | "under60" | "under65" | "tz3";
 
 export interface CfbWatchAngle {
   id: CfbWatchId;
@@ -445,7 +475,13 @@ export function weatherUnder(w: KickoffWeather | null | undefined): boolean {
 
 /** Calm, dry forecast: under 10 mph, gusts under 20, no rain or snow. */
 export const calmDry = (w: KickoffWeather | null | undefined) =>
-  !!w && w.outdoor && w.wind !== null && w.wind < 10 && (w.gustMph ?? 0) < 20 && !isWet(w) && !isSnowy(w);
+  !!w &&
+  w.outdoor &&
+  w.wind !== null &&
+  w.wind < 10 &&
+  (w.gustMph ?? 0) < 20 &&
+  !isWet(w) &&
+  !isSnowy(w);
 
 const WMU = "cfb-2711";
 
@@ -454,7 +490,13 @@ function weatherText(w: KickoffWeather): string {
   return [
     w.wind !== null ? `${Math.round(w.wind)} mph` : null,
     w.gustMph ? `gusts ${w.gustMph}` : null,
-    isSnowy(w) ? `snow ${w.snowIn} in` : isWet(w) ? (w.precipIn ? `rain ${w.precipIn} in` : "rain") : null,
+    isSnowy(w)
+      ? `snow ${w.snowIn} in`
+      : isWet(w)
+        ? w.precipIn
+          ? `rain ${w.precipIn} in`
+          : "rain"
+        : null,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -514,7 +556,9 @@ export function cfbWatchHits(
           line: open,
           weather:
             weatherText(w) +
-            (g.homeTeamId === WMU && !g.neutralSite ? " · Western Michigan: windy/wet unders 24-10" : ""),
+            (g.homeTeamId === WMU && !g.neutralSite
+              ? " · Western Michigan: windy/wet unders 24-10"
+              : ""),
           ...grade(s ? open - (s.home + s.away) : null),
         });
       if (w && g.homeTeamId === WMU && !g.neutralSite && calmDry(w))
@@ -590,7 +634,8 @@ export function outdoorStadium(teamId: string): { lat: number; lon: number } | n
 function ruleNote(p: CfbPick): string {
   if (p.rule === "bounce" && p.lastLoss)
     return `Road bounce-back · lost by ${Math.abs(p.lastLoss.margin)} last game`;
-  if (p.rule === "rivalry") return `Rivalry game · road team${p.miles ? ` (${p.miles} mi trip)` : ""}`;
+  if (p.rule === "rivalry")
+    return `Rivalry game · road team${p.miles ? ` (${p.miles} mi trip)` : ""}`;
   if (p.rule === "travel" && p.miles)
     return `Cross-country trip · visitor traveled ${p.miles.toLocaleString()} mi`;
   if (p.rule === "early") return "Early-season under (weeks 1–2)";
@@ -633,7 +678,8 @@ export function runCfbModel(
     homeAdjust: cfg.homeAdjust ?? climateHomeEdge,
   });
   const byGame = new Map<string, CfbPick[]>();
-  for (const p of cfbBestBets(games, priorSeason)) byGame.set(p.game.id, [...(byGame.get(p.game.id) ?? []), p]);
+  for (const p of cfbBestBets(games, priorSeason))
+    byGame.set(p.game.id, [...(byGame.get(p.game.id) ?? []), p]);
   for (const row of rows) {
     const bets = byGame.get(row.game.id);
     if (!bets) continue;

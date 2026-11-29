@@ -219,6 +219,19 @@ export interface Game {
   postseason?: boolean;
   /** College: ESPN's note for the game, e.g. "Rose Bowl - CFP Quarterfinal". */
   note?: string;
+  /**
+   * College: kickoff weather at the home stadium (kickoff to +3 h) saved by the cfb-open-totals
+   * workflow: the forecast until kickoff, then frozen ("forecast"), or measured for games before
+   * the job existed ("actual"). Inches of snow / rain, mph.
+   */
+  kickoffWx?: {
+    snowIn: number;
+    rainIn: number;
+    wind: number;
+    gust: number;
+    temp: number;
+    src: "forecast" | "actual";
+  };
   /** College: ESPN counts it as a conference game. */
   conferenceGame?: boolean;
   /**
