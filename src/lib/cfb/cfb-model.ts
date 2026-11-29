@@ -179,6 +179,9 @@ export interface CfbPick {
   model?: number;
   /** Heisman rule: the contender. */
   heisman?: string;
+  /** Rivalry rule: the road team's opening spread, and points the line has moved its way since. */
+  open?: number;
+  moved?: number;
 }
 
 const WIN_UNITS = 100 / 110;
@@ -201,6 +204,21 @@ function gamesByTeam(games: Game[]) {
   for (const list of map.values()) list.sort((a, b) => kickoff(a) - kickoff(b));
   return map;
 }
+
+/**
+ * How far a rivalry road team's line has moved its way since the open (positive: more points, the
+ * home team took money). Rivalry road teams covered 88-49 (64.2%) at the close when it moved 0.5+
+ * toward the home team, 2013–25, steady in every era (claude/cfb-rivalries.md).
+ */
+function rivalryMove(g: Game, roadLine: number): { open?: number; moved?: number } {
+  const homeOpen = g.odds?.homeSpreadOpen;
+  if (homeOpen === undefined) return {};
+  const open = -homeOpen;
+  return { open, moved: Math.round((roadLine - open) * 10) / 10 };
+}
+
+/** A move of this many points toward the home team marks the rivalry rule's best spot. */
+export const RIVALRY_STEAM = 0.5;
 
 /** First season the Heisman rule bets (2026 was its out-of-sample test, before it was added). */
 export const HEISMAN_FROM = 2027;
@@ -334,6 +352,7 @@ export function cfbBestBets(games: Game[], priorSeason: PriorResult[] = []): Cfb
           side: "away",
           line: -home,
           miles: Math.round(trip),
+          ...rivalryMove(g, -home),
           ...grade(s ? s.away - s.home - home : null),
         });
         continue;
@@ -707,8 +726,12 @@ export function outdoorStadium(teamId: string): { lat: number; lon: number } | n
 function ruleNote(p: CfbPick): string {
   if (p.rule === "bounce" && p.lastLoss)
     return `Road bounce-back · lost by ${Math.abs(p.lastLoss.margin)} last game`;
-  if (p.rule === "rivalry")
-    return `Rivalry game · road team${p.miles ? ` (${p.miles} mi trip)` : ""}`;
+  if (p.rule === "rivalry") {
+    const trip = `Rivalry game · road team${p.miles ? ` (${p.miles} mi trip)` : ""}`;
+    if (p.moved !== undefined && p.moved >= RIVALRY_STEAM)
+      return `${trip} · line moved ${p.moved} toward the home team since it opened: the best spot (64% since 2013), add at this number`;
+    return `${trip} · bet at the opener, add if the home team takes money`;
+  }
   if (p.rule === "travel" && p.miles)
     return `Cross-country trip · visitor traveled ${p.miles.toLocaleString()} mi`;
   if (p.rule === "early") return "Early-season under (weeks 1–2)";

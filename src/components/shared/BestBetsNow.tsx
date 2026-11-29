@@ -44,6 +44,11 @@ const whenText = (iso: string) =>
 
 function status(b: BestBetItem): { text: string; tone: string } {
   if (b.timing === "late") return { text: "Wait", tone: "text-mute" };
+  // rivalry road teams: more points than the opener means the home team took money, the best spot
+  if (b.timing === "add")
+    return b.open !== null && b.now !== null && b.now - b.open >= 0.5
+      ? { text: "Add now", tone: "text-win" }
+      : { text: "Still good", tone: "text-win" };
   if (b.model === null || b.now === null || b.bestEdge === undefined)
     return { text: b.timing === "now" ? "Still good" : "Any time", tone: "text-win" };
   // spread picks: the line is from the picked side, where a bigger number is better (dir -1 means lower is better)

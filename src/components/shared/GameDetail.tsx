@@ -1886,6 +1886,11 @@ function CfbBestBetBanner({ picks }: { picks: CfbPick[] }) {
               {p.miles ? ` · visitor traveled ${p.miles.toLocaleString()} mi` : ""}
               {p.model !== undefined ? ` · model ${p.model} · bet at the opener` : ""}
               {p.heisman ? ` · ${p.heisman}` : ""}
+              {p.rule === "rivalry" && p.open !== undefined
+                ? p.moved !== undefined && p.moved >= 0.5
+                  ? ` · opened ${p.open > 0 ? "+" : ""}${p.open}, moved ${p.moved} toward the home team: add at this number`
+                  : ` · opened ${p.open > 0 ? "+" : ""}${p.open} · add if the home team takes money`
+                : ""}
             </span>
             <Link to="/cfb/model" className="font-mono text-[11px] text-acc hover:underline">
               Why →

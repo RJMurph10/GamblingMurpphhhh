@@ -207,9 +207,11 @@ function bestBetItems(rows: GameModelRow[]): BestBetItem[] {
         note:
           p.reason === "wind" && p.wind !== undefined
             ? windNote(g, p)
-            : p.reason
-              ? REASON_TEXT[p.reason]
-              : undefined,
+            : p.reason === "rivalry" && open !== null && p.line - open >= 0.5
+              ? `${REASON_TEXT.rivalry} · moved ${Math.round((p.line - open) * 10) / 10} toward the home team: add`
+              : p.reason
+                ? REASON_TEXT[p.reason]
+                : undefined,
         spread,
         shop:
           !teamTotal &&
@@ -235,6 +237,7 @@ function timingOf(pick: ModelPick): BetTimingKind | null {
     return "now";
   if (pick.reason === "underdog" || pick.reason === "bounce" || pick.reason === "qb-style")
     return "late";
+  if (pick.reason === "rivalry") return "add";
   return null;
 }
 
