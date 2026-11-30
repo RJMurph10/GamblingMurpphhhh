@@ -1,4 +1,4 @@
-name: cold visitor context
+name: linc qb
 on: { push: { branches: [ccg-probe4] } }
 jobs:
   p:
@@ -14,61 +14,38 @@ jobs:
               except: return None
           G = [r for r in csv.DictReader(open("games.csv")) if r["result"] not in ("", "NA")]
           G.sort(key=lambda r: (r["gameday"], r["gametime"]))
-          WARM = {"MIA","TB","JAX","CAR","ATL","NO","HOU","DAL","ARI","LV","OAK","LA","LAR","LAC","SD","SF"}
-          DOMECOLD = {"DET","MIN","IND","STL"}
-          # running state per team-season
-          rec = collections.defaultdict(lambda: [0, 0]); cold = collections.Counter(); qbs = collections.defaultdict(collections.Counter)
+          qbs = collections.defaultdict(collections.Counter)      # season starts so far, by team
+          pa = collections.defaultdict(lambda: [0, 0])            # points allowed so far: total, games
+          lastseason_primary = {}
           rows = []
           for r in G:
-              s = r["season"]; h, a = r["home_team"], r["away_team"]; t = f(r["temp"]); res = f(r["result"]); sp = f(r["spread_line"])
-              outdoor = r["roof"] in ("outdoors", "open")
-              if outdoor and t is not None and t <= 32 and sp is not None and (a in WARM or a in DOMECOLD) and h not in WARM and h not in DOMECOLD and r["game_type"] == "REG":
-                  aw, al = rec[(s, a)]; hw, hl = rec[(s, h)]
-                  prior_qb = qbs[(s, a)].most_common(1)[0][0] if sum(qbs[(s, a)].values()) >= 3 else None
-                  margin = res - sp   # home covers if > 0
-                  rows.append(dict(season=int(s), a=a, h=h, t=t, sp=sp, m=margin, apct=aw / max(aw + al, 1), hpct=hw / max(hw + hl, 1), ag=aw + al,
-                                   kind="warm" if a in WARM else "dome-cold", coldexp=cold[(s, a)], qbchg=(prior_qb is not None and r["away_qb_name"] != prior_qb),
-                                   qb=r["away_qb_name"], prior=prior_qb, wk=r["week"]))
-              # update state after the game
-              if res is not None:
-                  hwin = res > 0; awin = res < 0
-                  rec[(s, h)][0] += hwin; rec[(s, h)][1] += awin; rec[(s, a)][0] += awin; rec[(s, a)][1] += hwin
-              if outdoor and t is not None and t <= 40:
-                  cold[(s, h)] += 1; cold[(s, a)] += 1
+              s = int(r["season"]); h, a = r["home_team"], r["away_team"]
+              tot = f(r["home_score"]) + f(r["away_score"]); line = f(r["total_line"]); wind = f(r["wind"])
+              if h == "PHI" and s >= 2003 and r["roof"] in ("outdoors", "open") and wind is not None and wind < 10 and line is not None and line < 45:
+                  c = qbs[(s, "PHI")]
+                  primary = c.most_common(1)[0][0] if sum(c.values()) >= 2 else lastseason_primary.get(s - 1)
+                  opp_pa = pa[(s, a)][0] / pa[(s, a)][1] if pa[(s, a)][1] >= 3 else None
+                  rows.append(dict(s=s, wk=r["week"], opp=a, qb=r["home_qb_name"], primary=primary, usual=(r["home_qb_name"] == primary), line=line, tot=tot, d=tot - line, opp_pa=opp_pa, oqb=r["away_qb_name"]))
               qbs[(s, h)][r["home_qb_name"]] += 1; qbs[(s, a)][r["away_qb_name"]] += 1
-          def line(xs, lab):
-              w = sum(x["m"] > 0 for x in xs); l = sum(x["m"] < 0 for x in xs); p = sum(x["m"] == 0 for x in xs)
-              print(f"{lab:<58} n {len(xs):>3} {w}-{l}-{p} {100*w/max(w+l,1):5.1f}% {w*W-l:+6.1f}u")
-          print("HOME TEAM ATS when a warm/dome visitor plays at 32F or colder, 1999-2026")
-          line(rows, "all (the site's angle)")
-          for a, b in ((1999, 2008), (2009, 2017), (2018, 2026)): line([x for x in rows if a <= x["season"] <= b], f"  {a}-{b}")
-          print("BY VISITOR TYPE")
-          line([x for x in rows if x["kind"] == "warm"], "  warm-climate visitor (MIA, TB, JAX, ...)")
-          line([x for x in rows if x["kind"] == "dome-cold"], "  dome team in a cold region (DET, MIN, IND, STL)")
-          for a, b in ((1999, 2008), (2009, 2017), (2018, 2026)):
-              line([x for x in rows if x["kind"] == "warm" and a <= x["season"] <= b], f"    warm {a}-{b}")
-          print("BY THE VISITOR'S COLD GAMES ALREADY THAT SEASON (40F or colder, outdoors)")
-          for lo, hi, lab in ((0, 1, "none"), (1, 2, "one"), (2, 99, "two or more")):
-              line([x for x in rows if lo <= x["coldexp"] < hi], f"  {lab}")
-          line([x for x in rows if x["kind"] == "warm" and x["coldexp"] == 0], "  warm visitor, first cold game of the year")
-          print("VISITOR QB")
-          line([x for x in rows if x["qbchg"]], "  visitor without its usual starter")
-          line([x for x in rows if not x["qbchg"] and x["prior"]], "  visitor with its usual starter")
-          print("TEAM QUALITY (records before the game)")
-          line([x for x in rows if x["apct"] >= .65 and x["ag"] >= 4], "  good visitor (.650+)")
-          line([x for x in rows if x["apct"] < .5 and x["ag"] >= 4], "  losing visitor (under .500)")
-          line([x for x in rows if x["hpct"] >= .6], "  good home team (.600+)")
-          print("SPREAD")
-          line([x for x in rows if x["sp"] > 0], "  home favored"); line([x for x in rows if x["sp"] <= 0], "  home underdog / pick")
-          line([x for x in rows if x["sp"] >= 7], "  home favored by 7+")
-          print("TEMPERATURE")
-          for lo, hi in ((-50, 20), (20, 27), (27, 33)): line([x for x in rows if lo <= x["t"] < hi], f"  {lo}-{hi}F")
-          print("COMBINED: warm visitor + (first cold game or no usual QB)")
-          combo = [x for x in rows if x["kind"] == "warm" and (x["coldexp"] == 0 or x["qbchg"])]
-          line(combo, "  combo")
-          for a, b in ((1999, 2008), (2009, 2017), (2018, 2026)): line([x for x in combo if a <= x["season"] <= b], f"    {a}-{b}")
-          print("THE OWNER'S EXAMPLES")
+              pa[(s, h)][0] += f(r["away_score"]); pa[(s, h)][1] += 1; pa[(s, a)][0] += f(r["home_score"]); pa[(s, a)][1] += 1
+              if r["game_type"] == "REG": lastseason_primary[s] = qbs[(s, "PHI")].most_common(1)[0][0] if qbs[(s, "PHI")] else None
+          def rec(xs, lab):
+              w = sum(x["d"] > 0 for x in xs); l = sum(x["d"] < 0 for x in xs); p = sum(x["d"] == 0 for x in xs)
+              avg = sum(x["d"] for x in xs) / max(len(xs), 1)
+              print(f"{lab:<52} n {len(xs):>2} {w}-{l}-{p} {100*w/max(w+l,1):5.1f}% {w*W-l:+6.1f}u avg {avg:+5.1f}")
+          rec(rows, "Linc ★ games (calm, total under 45), 2003-26")
+          rec([x for x in rows if x["usual"]], "  Eagles with their usual starter")
+          rec([x for x in rows if not x["usual"]], "  Eagles with a backup / new starter")
+          for a, b in ((2003, 2011), (2012, 2018), (2019, 2026)):
+              rec([x for x in rows if a <= x["s"] <= b and x["usual"]], f"    usual {a}-{b}"); rec([x for x in rows if a <= x["s"] <= b and not x["usual"]], f"    backup {a}-{b}")
+          known = [x for x in rows if x["opp_pa"] is not None]
+          med = sorted(x["opp_pa"] for x in known)[len(known) // 2]
+          print(f"opponent points allowed per game before the game (median {med:.1f})")
+          rec([x for x in known if x["opp_pa"] >= med], "  opponent defense worse than median")
+          rec([x for x in known if x["opp_pa"] < med], "  opponent defense better than median")
+          rec([x for x in known if not x["usual"] and x["opp_pa"] < med], "  backup QB vs a good defense")
+          rec([x for x in known if not x["usual"] and x["opp_pa"] >= med], "  backup QB vs a bad defense")
+          print("every game:")
           for x in rows:
-              if (x["a"] == "DET" and x["season"] == 2024) or (x["a"] == "MIA" and x["season"] >= 2022) or (x["a"] == "KC"):
-                  print("  ", x["season"], "wk", x["wk"], x["a"], "@", x["h"], f"{x['t']:.0f}F", "home spread", x["sp"], "home cover" if x["m"] > 0 else "visitor cover" if x["m"] < 0 else "push", "| visitor qb", x["qb"], "usual", x["prior"], "| cold games before", x["coldexp"])
+              print(f"  {x['s']} wk{x['wk']:>2} {x['opp']:<4} o{x['line']:<5} {int(x['tot']):>3} {'OVER ' if x['d']>0 else 'UNDER' if x['d']<0 else 'PUSH '} PHI QB {x['qb']:<22} usual {str(x['primary']):<22} opp allowed {('%.1f' % x['opp_pa']) if x['opp_pa'] else '-'}")
           PY
