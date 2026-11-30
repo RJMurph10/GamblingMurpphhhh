@@ -26,12 +26,16 @@ jobs:
                   t = r[f"{side}_team"]; playoff[s].add(t)
                   first_po_qb.setdefault((s, t), r[f"{side}_qb_name"])
           starts = collections.defaultdict(collections.Counter); rec = collections.defaultdict(lambda: [0, 0])
+          pf = collections.defaultdict(lambda: [0.0, 0.0, 0])   # points for, against, games
           for r in reg:
               if int(r["week"]) < last_wk[r["season"]]:
                   s = r["season"]; res = f(r["result"])
                   starts[(s, r["home_team"])][r["home_qb_name"]] += 1; starts[(s, r["away_team"])][r["away_qb_name"]] += 1
                   rec[(s, r["home_team"])][0] += res > 0; rec[(s, r["home_team"])][1] += res < 0
                   rec[(s, r["away_team"])][0] += res < 0; rec[(s, r["away_team"])][1] += res > 0
+                  hs, as_ = f(r["home_score"]), f(r["away_score"])
+                  for t, a_, b_ in ((r["home_team"], hs, as_), (r["away_team"], as_, hs)):
+                      pf[(s, t)][0] += a_; pf[(s, t)][1] += b_; pf[(s, t)][2] += 1
           def mlu(odds, won):
               if odds is None: return None
               return (100 / abs(odds) if odds < 0 else odds / 100) if won else -1.0
@@ -50,7 +54,10 @@ jobs:
                   me, op = info[side], info[oside]
                   if not me["rest"] or op["rest"] or sp is None: continue
                   margin = res if side == "home" else -res; line = -sp if side == "home" else sp
-                  rows.append(dict(s=int(s), t=me["t"], o=op["t"], home=side == "home", qb=me["qb"], usual=me["usual"], confirmed=me["confirmed"],
+                  P = lambda t, i: pf[(s, t)][i] / max(pf[(s, t)][2], 1)
+                  rows.append(dict(opp_off=P(op["t"], 0), opp_def=P(op["t"], 1), my_def=P(me["t"], 1), my_off=P(me["t"], 0),
+                                   wind=f(r["wind"]), temp=f(r["temp"]), roof=r["roof"], opp_backup=op["usual"] is not None and op["qb"] != op["usual"],
+                                   s=int(s), t=me["t"], o=op["t"], home=side == "home", qb=me["qb"], usual=me["usual"], confirmed=me["confirmed"],
                                    margin=margin, line=line, opp_ats=-(margin + line), under=(tl - tot) if tl else None, tl=tl, tot=tot,
                                    opp_po=op["po"], opp_pct=op["w"] / max(op["w"] + op["l"], 1), opp_ml=op["ml"], my_ml=me["ml"]))
           def rec_(xs, key, lab):
@@ -62,6 +69,45 @@ jobs:
               print(f"{lab:<62} n {len(u):>3} won {sum(v > 0 for v in u)} units {sum(u):+.1f}u")
           ats = lambda x: x["opp_ats"]
           conf = [x for x in rows if x["confirmed"]]; inj = [x for x in rows if not x["confirmed"]]
+          conf = [x for x in rows if x["confirmed"]]
+          ov = lambda x: -x["under"] if x["under"] is not None else None
+          print("OVERS, confirmed rest (n %d)" % len(conf))
+          rec_(conf, ov, "all")
+          print("BY TOTAL")
+          for lo, hi in ((0, 39), (39, 42), (42, 45), (45, 99)): rec_([x for x in conf if lo <= x["tl"] < hi], ov, f"  total {lo}-{hi}")
+          print("BY WEATHER / ROOF")
+          indoor = lambda x: x["roof"] in ("dome", "closed")
+          rec_([x for x in conf if indoor(x)], ov, "  dome / closed roof")
+          rec_([x for x in conf if not indoor(x) and x["wind"] is not None and x["wind"] < 10], ov, "  outdoors, wind under 10")
+          rec_([x for x in conf if not indoor(x) and x["wind"] is not None and x["wind"] >= 10], ov, "  outdoors, wind 10+")
+          rec_([x for x in conf if not indoor(x) and x["wind"] is None], ov, "  outdoors, wind unknown")
+          rec_([x for x in conf if not indoor(x) and x["temp"] is not None and x["temp"] < 32], ov, "  outdoors, below freezing")
+          print("BY OPPONENT (season averages before the game)")
+          import statistics as st
+          mo = st.median(x["opp_off"] for x in conf); md = st.median(x["opp_def"] for x in conf)
+          print(f"  medians: opp scores {mo:.1f}, opp allows {md:.1f}")
+          rec_([x for x in conf if x["opp_def"] >= md], ov, "  opponent defense worse than median")
+          rec_([x for x in conf if x["opp_def"] < md], ov, "  opponent defense better than median")
+          rec_([x for x in conf if x["opp_off"] >= mo], ov, "  opponent offense better than median")
+          rec_([x for x in conf if x["opp_off"] < mo], ov, "  opponent offense worse than median")
+          rec_([x for x in conf if x["opp_backup"]], ov, "  opponent also starting a backup")
+          rec_([x for x in conf if not x["opp_backup"]], ov, "  opponent with its usual QB")
+          print("BY RESTING TEAM")
+          md2 = st.median(x["my_def"] for x in conf)
+          rec_([x for x in conf if x["home"]], ov, "  resting team at home"); rec_([x for x in conf if not x["home"]], ov, "  resting team on the road")
+          rec_([x for x in conf if x["my_def"] >= md2], ov, "  resting team's defense worse than median")
+          rec_([x for x in conf if x["my_def"] < md2], ov, "  resting team's defense better than median")
+          print("CANDIDATE RULES (with era splits)")
+          def era(xs, lab):
+              rec_(xs, ov, lab)
+              for a, b in ((1999, 2009), (2010, 2017), (2018, 2025)): rec_([x for x in xs if a <= x["s"] <= b], ov, f"      {a}-{b}")
+          era([x for x in conf if not x["opp_po"] and x["opp_pct"] < .5], "A: opponent a losing team")
+          era([x for x in conf if not (not indoor(x) and x["wind"] is not None and x["wind"] >= 10)], "B: not windy (dome or wind under 10)")
+          era([x for x in conf if not x["opp_po"] and x["opp_pct"] < .5 and not (not indoor(x) and x["wind"] is not None and x["wind"] >= 10)], "C: losing opponent + not windy")
+          era([x for x in conf if x["tl"] < 42], "D: total under 42")
+          print("ALL CONFIRMED GAMES, over/under:")
+          for x in sorted(conf, key=lambda x: x["s"]):
+              print(f"   {x['s']} {x['t']}-{x['o']} total {x['tl']} scored {x['tot']:.0f} {'OVER' if x['tot']>x['tl'] else 'UNDER'} | opp {('losing' if not x['opp_po'] and x['opp_pct']<.5 else 'playoff' if x['opp_po'] else '.500+')} | {x['roof']} wind {x['wind']} | opp backup {x['opp_backup']}")
           print("OPPONENT ATS vs a resting playoff team (final week 1999-2025)")
           rec_(rows, ats, "all (old definition)")
           rec_(conf, ats, "CONFIRMED rest (usual QB started their first playoff game)")
