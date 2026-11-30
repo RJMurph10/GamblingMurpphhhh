@@ -50,6 +50,12 @@ export const WATCH_ANGLE_SETTINGS = {
 } as const;
 
 /** Teams that play home games in a dome or a warm climate (by abbreviation). */
+/**
+ * Warm-climate teams for the cold-visitor angle. Dome teams in cold regions (DET, MIN, IND) were
+ * dropped (Nov 29, 2026): they play cold division games every year, and at 32°F or colder their
+ * hosts covered only 17-18 (1999-26), against 55-36-4 (60.4%) for warm-climate visitors, positive in
+ * every era (61.0 / 53.6 / 68.2%). claude/nfl-cold-visitor.md.
+ */
 export const WARM_OR_DOME_TEAMS = new Set([
   "MIA",
   "TB",
@@ -64,17 +70,14 @@ export const WARM_OR_DOME_TEAMS = new Set([
   "LAR",
   "LAC",
   "SF",
-  "DET",
-  "MIN",
-  "IND",
 ]);
 
 export const WATCH_ANGLES: AngleDefinition[] = [
   {
     id: "cold-visitor",
-    title: `Warm/dome team in the cold (${WATCH_ANGLE_SETTINGS.coldF}°F or colder) → home team`,
+    title: `Warm-climate team in the cold (${WATCH_ANGLE_SETTINGS.coldF}°F or colder) → home team`,
     bet: "Home team against the spread",
-    why: "Teams built for domes and warm weather, visiting a freezing outdoor stadium, may play below their line.",
+    why: "Warm-weather teams visiting a freezing outdoor stadium play below their line: hosts covered 55-36-4 (60.4%) in 1999-26, positive in every era. Dome teams in cold regions (Detroit, Minnesota, Indianapolis) play cold division games every year and showed nothing (17-18), so they're out. Strongest when the visitor is without its usual starting QB (15-7) or hasn't played a cold game yet that season.",
   },
   {
     id: "qb-change",
