@@ -1,22 +1,42 @@
-name: nba pbp format
+name: nba pbp pull
 on: { push: { branches: [ccg-probe4] } }
 jobs:
   p:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
+      - uses: actions/checkout@v4
+        with: { ref: props-history, path: ph }
       - run: |
-          curl -s "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401809243" -o s.json
-          python3 - <<'PY'
-          import json
-          d = json.load(open("s.json"))
-          print(list(d.keys()))
-          P = d.get("plays", [])
-          print("plays", len(P))
-          n = 0
-          for p in P:
-              if p.get("scoringPlay") and "assist" in p.get("text", "").lower():
-                  print(json.dumps({k: p.get(k) for k in ("text", "scoreValue", "shootingPlay", "participants", "team", "type", "pointsAttempted")})[:500])
-                  n += 1
-                  if n >= 3: break
-          print("assisted makes:", sum(1 for p in P if p.get("scoringPlay") and "assist" in p.get("text","").lower()))
-          PY
+          cat > pull.mjs <<'JS'
+          import fs from "fs"; import zlib from "zlib";
+          const seasons = ["2021-22","2022-23","2023-24","2024-25","2025-26"];
+          for (const s of seasons) {
+            const ids = zlib.gunzipSync(fs.readFileSync(`ph/nba/${s}.jsonl.gz`)).toString().trim().split("\n").map(l => JSON.parse(l)).map(g => g.id);
+            const out = []; let i = 0, bad = 0;
+            async function one(id) {
+              for (let t = 0; t < 4; t++) {
+                try {
+                  const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=${id}`);
+                  if (!r.ok) throw new Error(r.status);
+                  const d = await r.json();
+                  for (const p of d.plays ?? []) {
+                    if (!p.shootingPlay || p.pointsAttempted === 1 || !p.participants?.length) continue;
+                    const made = p.scoringPlay ? 1 : 0;
+                    const ast = made && /assists\)/.test(p.text ?? "") ? p.participants[1]?.athlete?.id ?? "" : "";
+                    out.push([id, p.team?.id ?? "", p.participants[0].athlete.id, ast, p.pointsAttempted, made, p.period?.number ?? ""].join(","));
+                  }
+                  return;
+                } catch (e) { await new Promise(r => setTimeout(r, 1500 * (t + 1))); }
+              }
+              bad++;
+            }
+            const q = [...ids];
+            await Promise.all(Array.from({ length: 10 }, async () => { while (q.length) { await one(q.shift()); i++; } }));
+            fs.writeFileSync(`shots-${s}.csv.gz`, zlib.gzipSync("gid,team,shooter,assister,pts,made,period\n" + out.join("\n")));
+            console.log(s, ids.length, "games", out.length, "shots", bad, "failed");
+          }
+          JS
+          node pull.mjs
+      - uses: actions/upload-artifact@v4
+        with: { name: shots, path: "shots-*.csv.gz" }
