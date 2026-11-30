@@ -1,14 +1,43 @@
-name: fts raw probe
+name: fts backfill
 on: { push: { branches: [ccg-probe4] } }
+permissions: { contents: write }
 jobs:
   p:
     runs-on: ubuntu-latest
+    timeout-minutes: 120
     steps:
+      - uses: actions/checkout@v4
+        with: { ref: nba-tipoff, path: tip }
       - run: |
-          for id in 401909317 401909318; do
-            curl -s "https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events/$id/competitions/$id/odds/100/propBets?limit=1000" -o p.json
-            python3 -c "
-          import json; d=json.load(open('p.json')); it=[x for x in d.get('items',[]) if str((x.get('type') or {}).get('id'))=='150']
-          print('$id', len(d.get('items',[])), 'fts', len(it))
-          for x in it[:2]: print(json.dumps(x)[:1500])"
-          done
+          cat > pull.mjs <<'JS'
+          import fs from "fs"; import zlib from "zlib";
+          const G = JSON.parse(zlib.gunzipSync(fs.readFileSync("tip/tipoff-games.json.gz")));
+          async function get(u) { for (let t = 0; t < 3; t++) { try { const r = await fetch(u); if (r.ok) return await r.json(); if (r.status === 404) return null; } catch {} await new Promise(r => setTimeout(r, 1200 * (t + 1))); } return null; }
+          const out = []; let done = 0, withM = 0;
+          async function one(g) {
+            for (const pid of ["100", "58"]) {
+              const base = `https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events/${g.id}/competitions/${g.id}/odds/${pid}/propBets?limit=1000`;
+              const first = await get(base + "&page=1"); if (!first?.items?.length) continue;
+              const items = [...first.items];
+              for (let p = 2; p <= Math.min(Number(first.pageCount) || 1, 6); p++) items.push(...((await get(base + `&page=${p}`))?.items ?? []));
+              const fts = items.filter(x => String(x?.type?.id) === "150");
+              for (const x of fts) {
+                const team = /\/teams\/(\d+)/.exec(x?.team?.$ref ?? "")?.[1] ?? null;
+                const am = x?.odds?.american ?? {};
+                const cur = x?.current?.odds?.american ?? x?.current?.american ?? am.value, open = x?.open?.odds?.american ?? am.open;
+                out.push([g.id, pid, team, String(cur ?? ""), String(open ?? ""), JSON.stringify(x?.current ?? {}).slice(0, 80)]);
+              }
+              if (fts.length) withM++;
+            }
+            done++;
+          }
+          const q = [...G];
+          await Promise.all(Array.from({ length: 12 }, async () => { while (q.length) await one(q.shift()); }));
+          console.log("games", done, "with market", withM, "rows", out.length);
+          console.log(out.slice(0, 6).map(r => r.join(" | ")).join("\n"));
+          fs.mkdirSync("o", { recursive: true });
+          fs.writeFileSync("o/fts.csv", "gid,provider,team,cur,open,raw\n" + out.map(r => r.map(v => `"${String(v).replace(/"/g, "'")}"`).join(",")).join("\n"));
+          JS
+          node pull.mjs
+          cp tip/* o/ && cd o && git init -q -b nba-tipoff && git config user.name "github-actions" && git config user.email "actions@github.com"
+          git add -A && git commit -qm "NBA tip-off data + labeled first-team-to-score prices" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" nba-tipoff
