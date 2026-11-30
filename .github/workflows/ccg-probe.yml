@@ -1,0 +1,31 @@
+name: nfl flip
+on: { push: { branches: [ccg-probe4] } }
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile >/dev/null 2>&1 || bun install >/dev/null 2>&1
+      - run: |
+          cat > t.ts <<'TS'
+          import { fetchSchedule, fetchPriorSeasonResults } from "./src/lib/nfl/nfl-schedule.server";
+          import { fetchNflHistory } from "./src/lib/nfl/nfl-history.server";
+          import { readHistory, runModelWithHistory } from "./src/lib/nfl/model-history";
+          import { teamById } from "./src/data/shared/teams";
+          const games = await fetchSchedule();
+          const prior = await fetchPriorSeasonResults();
+          const { games: all, currentSeason, upcoming, qbRows } = readHistory(await fetchNflHistory());
+          const history = all.filter((h) => h.season < currentSeason);
+          const current = { season: currentSeason, games: all.filter((h) => h.season === currentSeason), upcoming, forecasts: {} };
+          const rows = runModelWithHistory(games, prior, history, current, { qbRows });
+          for (const r of rows as any[]) {
+            const g = r.game;
+            if (teamById(g.homeTeamId)?.abbr !== "CLE" || g.week < 12) continue;
+            console.log("GAME", g.id, g.week, g.status, JSON.stringify({ spread: g.spread, total: g.total, odds: g.odds }).slice(0, 300));
+            console.log("ROWKEYS", Object.keys(r).join(","));
+            console.log("ROW", JSON.stringify(Object.fromEntries(Object.entries(r).filter(([k, v]) => typeof v !== "object"))).slice(0, 500));
+            for (const p of r.predictions ?? []) console.log("PICK", JSON.stringify(p).slice(0, 400));
+          }
+          TS
+          bun run t.ts
