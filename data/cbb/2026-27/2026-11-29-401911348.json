@@ -395,13 +395,14 @@
    ]
   },
   "close": {
-   "at": "2026-11-29T22:43:47.454Z",
+   "at": "2026-11-30T00:48:32.613Z",
    "scoreboard": [
     {
      "provider": {
       "id": "100",
-      "name": "Draft Kings",
-      "priority": 1
+      "name": "DraftKings",
+      "priority": 1,
+      "displayName": "DraftKings"
      },
      "details": "GCU -30.5",
      "overUnder": 152.5,
@@ -530,7 +531,7 @@
       "over": {
        "close": {
         "line": "o152.5",
-        "odds": "-110",
+        "odds": "-106",
         "link": {
          "language": "en-US",
          "rel": [
@@ -564,7 +565,7 @@
       "under": {
        "close": {
         "line": "u152.5",
-        "odds": "-110",
+        "odds": "-114",
         "link": {
          "language": "en-US",
          "rel": [
@@ -637,14 +638,14 @@
     {
      "provider": {
       "id": "100",
-      "name": "Draft Kings",
+      "name": "DraftKings",
       "priority": 1
      },
      "details": "GCU -30.5",
      "overUnder": 152.5,
      "spread": -30.5,
-     "overOdds": -110,
-     "underOdds": -110,
+     "overOdds": -106,
+     "underOdds": -114,
      "awayTeamOdds": {
       "favorite": false,
       "underdog": true,
@@ -745,20 +746,20 @@
      },
      "current": {
       "over": {
-       "value": 1.9,
-       "displayValue": "10/11",
-       "alternateDisplayValue": "-110",
-       "decimal": 1.9,
-       "fraction": "10/11",
-       "american": "-110"
+       "value": 1.94,
+       "displayValue": "50/53",
+       "alternateDisplayValue": "-106",
+       "decimal": 1.94,
+       "fraction": "50/53",
+       "american": "-106"
       },
       "under": {
-       "value": 1.9,
-       "displayValue": "10/11",
-       "alternateDisplayValue": "-110",
-       "decimal": 1.9,
-       "fraction": "10/11",
-       "american": "-110"
+       "value": 1.87,
+       "displayValue": "50/57",
+       "alternateDisplayValue": "-114",
+       "decimal": 1.87,
+       "fraction": "50/57",
+       "american": "-114"
       },
       "total": {
        "alternateDisplayValue": "152.5",
