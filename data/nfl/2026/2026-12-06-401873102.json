@@ -477,5 +477,727 @@
    ]
   }
  },
- "props": {}
+ "props": {
+  "open": {
+   "at": "2026-11-30T11:27:44.310Z",
+   "provider": 100,
+   "count": 12,
+   "rows": [
+  {"a":null,"t":"1st Half Total","ti":"72","op":[24.5,null,null],"cur":[24.5,null,null]},
+  {"a":null,"t":"1st Half Total","ti":"72","op":[24.5,null,null],"cur":[24.5,null,null]},
+  {"a":null,"tm":"10","t":"1st Half Moneyline","ti":"73"},
+  {"a":null,"tm":"28","t":"1st Half Moneyline","ti":"73"},
+  {"a":null,"tm":"10","t":"1st Half Spread","ti":"74","op":[3.5,null,null],"cur":[3.5,null,null]},
+  {"a":null,"tm":"28","t":"1st Half Spread","ti":"74","op":[-3.5,null,null],"cur":[-3.5,null,null]},
+  {"a":null,"t":"1st Quarter Total","ti":"75","op":[9.5,null,null],"cur":[9.5,null,null]},
+  {"a":null,"t":"1st Quarter Total","ti":"75","op":[9.5,null,null],"cur":[9.5,null,null]},
+  {"a":null,"tm":"10","t":"1st Quarter Moneyline","ti":"76"},
+  {"a":null,"tm":"28","t":"1st Quarter Moneyline","ti":"76"},
+  {"a":null,"tm":"10","t":"1st Quarter Spread","ti":"77","op":[0.5,null,null],"cur":[0.5,null,null]},
+  {"a":null,"tm":"28","t":"1st Quarter Spread","ti":"77","op":[-0.5,null,null],"cur":[-0.5,null,null]}
+ ],
+   "sample": [
+    {
+     "competition": {
+      "id": "401873102"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "72",
+      "name": "1st Half Total"
+     },
+     "lastUpdated": "2026-11-30T10:03Z",
+     "current": {
+      "target": {
+       "value": 24.5,
+       "displayValue": "24.5"
+      }
+     },
+     "open": {
+      "target": {
+       "value": 24.5,
+       "displayValue": "24.5"
+      }
+     }
+    },
+    {
+     "competition": {
+      "id": "401873102"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "72",
+      "name": "1st Half Total"
+     },
+     "lastUpdated": "2026-11-30T10:03Z",
+     "current": {
+      "target": {
+       "value": 24.5,
+       "displayValue": "24.5"
+      }
+     },
+     "open": {
+      "target": {
+       "value": 24.5,
+       "displayValue": "24.5"
+      }
+     }
+    }
+   ]
+  }
+ },
+ "names": {
+  "12701": [
+   "Thomas Morstead",
+   "TEN"
+  ],
+  "13848": [
+   "Morgan Cox",
+   "TEN"
+  ],
+  "16166": [
+   "Tress Way",
+   "WSH"
+  ],
+  "17378": [
+   "Tyler Ott",
+   "WSH"
+  ],
+  "2576736": [
+   "Lucas Patrick",
+   "WSH"
+  ],
+  "2576980": [
+   "Marcus Mariota",
+   "WSH"
+  ],
+  "2971586": [
+   "Fabian Moreau",
+   "WSH"
+  ],
+  "2976212": [
+   "Stefon Diggs",
+   "WSH"
+  ],
+  "2980080": [
+   "Deatrich Wise Jr.",
+   "WSH"
+  ],
+  "3039707": [
+   "Mitchell Trubisky",
+   "TEN"
+  ],
+  "3042702": [
+   "Andrew Wylie",
+   "WSH"
+  ],
+  "3051890": [
+   "Laremy Tunsil",
+   "WSH"
+  ],
+  "3052059": [
+   "Daniel Ekuale",
+   "WSH"
+  ],
+  "3068267": [
+   "Austin Ekeler",
+   "WSH"
+  ],
+  "3115922": [
+   "Nick Allegretti",
+   "WSH"
+  ],
+  "3117258": [
+   "Solomon Thomas",
+   "TEN"
+  ],
+  "3120464": [
+   "John Franklin-Myers",
+   "TEN"
+  ],
+  "3121414": [
+   "Jalyn Holmes",
+   "TEN"
+  ],
+  "3121422": [
+   "Terry McLaurin",
+   "WSH"
+  ],
+  "3123303": [
+   "Trent Scott",
+   "WSH"
+  ],
+  "3124084": [
+   "Joey Slye",
+   "TEN"
+  ],
+  "3125248": [
+   "Jeremy Reaves",
+   "WSH"
+  ],
+  "3127273": [
+   "Frankie Luvu",
+   "WSH"
+  ],
+  "3127586": [
+   "Jeremy McNichols",
+   "WSH"
+  ],
+  "3128444": [
+   "Matthew Wright",
+   "TEN"
+  ],
+  "3138764": [
+   "Jacob Martin",
+   "TEN"
+  ],
+  "3886601": [
+   "Shy Tuttle",
+   "WSH"
+  ],
+  "3915398": [
+   "Tommy Townsend",
+   "TEN"
+  ],
+  "3915437": [
+   "Isaiah Oliver",
+   "TEN"
+  ],
+  "3916148": [
+   "Tony Pollard",
+   "TEN"
+  ],
+  "3916566": [
+   "K.J. Osborn",
+   "TEN"
+  ],
+  "3916922": [
+   "Byron Cowart",
+   "WSH"
+  ],
+  "3917949": [
+   "Julian Good-Jones",
+   "WSH"
+  ],
+  "3925354": [
+   "Daron Payne",
+   "WSH"
+  ],
+  "3925357": [
+   "Calvin Ridley",
+   "TEN"
+  ],
+  "3926229": [
+   "Cody Barton",
+   "TEN"
+  ],
+  "3928979": [
+   "Dorance Armstrong",
+   "WSH"
+  ],
+  "3929865": [
+   "Charles Omenihu",
+   "WSH"
+  ],
+  "3929956": [
+   "Tim Settle",
+   "WSH"
+  ],
+  "3930066": [
+   "Van Jefferson",
+   "WSH"
+  ],
+  "3943270": [
+   "Rasul Douglas",
+   "WSH"
+  ],
+  "4035663": [
+   "Terrell Burgess",
+   "TEN"
+  ],
+  "4038544": [
+   "Austin Schlottmann",
+   "TEN"
+  ],
+  "4039160": [
+   "Kylen Granson",
+   "TEN"
+  ],
+  "4045701": [
+   "Timmy Horne",
+   "TEN"
+  ],
+  "4048228": [
+   "John Bates",
+   "WSH"
+  ],
+  "4239694": [
+   "Amik Robertson",
+   "WSH"
+  ],
+  "4240532": [
+   "Tony Adams",
+   "TEN"
+  ],
+  "4240657": [
+   "Michael Carter",
+   "TEN"
+  ],
+  "4240858": [
+   "Hendon Hooker",
+   "TEN"
+  ],
+  "4240920": [
+   "Dan Moore Jr.",
+   "TEN"
+  ],
+  "4242205": [
+   "K'Lavon Chaisson",
+   "WSH"
+  ],
+  "4244615": [
+   "Chris Paul",
+   "WSH"
+  ],
+  "4258181": [
+   "James Hudson III",
+   "TEN"
+  ],
+  "4258209": [
+   "Ambry Thomas",
+   "WSH"
+  ],
+  "4259491": [
+   "Javon Kinlaw",
+   "WSH"
+  ],
+  "4261606": [
+   "Darren Hall",
+   "WSH"
+  ],
+  "4262199": [
+   "Sam Cosmi",
+   "WSH"
+  ],
+  "4360318": [
+   "Mario Goodrich III",
+   "TEN"
+  ],
+  "4360378": [
+   "Quan Martin",
+   "WSH"
+  ],
+  "4360438": [
+   "Brandon Aiyuk",
+   "WSH"
+  ],
+  "4360635": [
+   "Chig Okonkwo",
+   "WSH"
+  ],
+  "4360978": [
+   "David Martin-Robinson",
+   "TEN"
+  ],
+  "4361088": [
+   "Colson Yankoff",
+   "WSH"
+  ],
+  "4361090": [
+   "Ale Kaho",
+   "WSH"
+  ],
+  "4361100": [
+   "Jack Westover",
+   "WSH"
+  ],
+  "4361357": [
+   "Javontae Jean-Baptiste",
+   "WSH"
+  ],
+  "4361422": [
+   "Odafe Oweh",
+   "WSH"
+  ],
+  "4361516": [
+   "Daniel Bellinger",
+   "TEN"
+  ],
+  "4361577": [
+   "Dyami Brown",
+   "WSH"
+  ],
+  "4361994": [
+   "Sam Hartman",
+   "WSH"
+  ],
+  "4362570": [
+   "Joel Wilson",
+   "TEN"
+  ],
+  "4363097": [
+   "Percy Butler",
+   "WSH"
+  ],
+  "4367202": [
+   "Atonio Mafi",
+   "TEN"
+  ],
+  "4367567": [
+   "Julius Chestnut",
+   "TEN"
+  ],
+  "4367828": [
+   "Truman Jones",
+   "TEN"
+  ],
+  "4369835": [
+   "Alontae Taylor",
+   "TEN"
+  ],
+  "4373320": [
+   "Erick Hallett II",
+   "TEN"
+  ],
+  "4373956": [
+   "Jonah Laulu",
+   "TEN"
+  ],
+  "4426348": [
+   "Jayden Daniels",
+   "WSH"
+  ],
+  "4426403": [
+   "Nick Cross",
+   "WSH"
+  ],
+  "4426901": [
+   "Leo Chenal",
+   "WSH"
+  ],
+  "4426948": [
+   "Luke McCaffrey",
+   "WSH"
+  ],
+  "4426987": [
+   "Brandon Crenshaw-Dickson",
+   "TEN"
+  ],
+  "4427984": [
+   "Kain Medrano",
+   "WSH"
+  ],
+  "4428343": [
+   "Ricky Barber",
+   "WSH"
+  ],
+  "4428414": [
+   "Mike Sainristil",
+   "WSH"
+  ],
+  "4428557": [
+   "Tyjae Spears",
+   "TEN"
+  ],
+  "4428678": [
+   "Jamari Thrash",
+   "TEN"
+  ],
+  "4429058": [
+   "Jaylen Harrell",
+   "TEN"
+  ],
+  "4429100": [
+   "Peter Skoronski",
+   "TEN"
+  ],
+  "4429121": [
+   "Kalel Mullings",
+   "TEN"
+  ],
+  "4429142": [
+   "Nazir Stackhouse",
+   "TEN"
+  ],
+  "4429185": [
+   "Austin Keys",
+   "WSH"
+  ],
+  "4429366": [
+   "Derrick Canteen",
+   "TEN"
+  ],
+  "4429607": [
+   "Cor'Dale Flott",
+   "TEN"
+  ],
+  "4429834": [
+   "Cedric Gray",
+   "TEN"
+  ],
+  "4430560": [
+   "Jer'Zhan Newton",
+   "WSH"
+  ],
+  "4431252": [
+   "Garrett Dellinger",
+   "TEN"
+  ],
+  "4431268": [
+   "Chimere Dike",
+   "TEN"
+  ],
+  "4431353": [
+   "Xavier Restrepo",
+   "TEN"
+  ],
+  "4431426": [
+   "Corey Thornton",
+   "TEN"
+  ],
+  "4431437": [
+   "JC Latham",
+   "TEN"
+  ],
+  "4431613": [
+   "James Williams Sr.",
+   "TEN"
+  ],
+  "4432333": [
+   "Kyle Kennard",
+   "WSH"
+  ],
+  "4432722": [
+   "Athan Kaliakmanis",
+   "WSH"
+  ],
+  "4567156": [
+   "Treylon Burks",
+   "WSH"
+  ],
+  "4567403": [
+   "Mohamoud Diabate",
+   "TEN"
+  ],
+  "4567962": [
+   "Jermaine Johnson II",
+   "TEN"
+  ],
+  "4568617": [
+   "Jordan Magee",
+   "WSH"
+  ],
+  "4568699": [
+   "Rasheed Miller",
+   "TEN"
+  ],
+  "4569587": [
+   "Wan'Dale Robinson",
+   "TEN"
+  ],
+  "4570469": [
+   "Marcus Harris",
+   "TEN"
+  ],
+  "4572460": [
+   "Tyler Owens",
+   "WSH"
+  ],
+  "4573318": [
+   "Dorian Mausi",
+   "TEN"
+  ],
+  "4574689": [
+   "Trey Amos",
+   "WSH"
+  ],
+  "4575131": [
+   "Jacory Croskey-Merritt",
+   "WSH"
+  ],
+  "4585317": [
+   "Kendell Brooks",
+   "TEN"
+  ],
+  "4596542": [
+   "Pat Coogan",
+   "TEN"
+  ],
+  "4602667": [
+   "Jaylin Lane",
+   "WSH"
+  ],
+  "4605488": [
+   "Tanoa Togiai",
+   "WSH"
+  ],
+  "4612272": [
+   "Jakob Robinson",
+   "TEN"
+  ],
+  "4682652": [
+   "Devin Neal",
+   "WSH"
+  ],
+  "4683111": [
+   "Jaden Bradley",
+   "WSH"
+  ],
+  "4683455": [
+   "Jalen McMurray",
+   "TEN"
+  ],
+  "4683463": [
+   "Matt Gulbin",
+   "WSH"
+  ],
+  "4685030": [
+   "Brandon Coleman",
+   "WSH"
+  ],
+  "4685145": [
+   "Jaylon Jones",
+   "TEN"
+  ],
+  "4685326": [
+   "Josh Conerly Jr.",
+   "WSH"
+  ],
+  "4685555": [
+   "Nicholas Singleton",
+   "TEN"
+  ],
+  "4685617": [
+   "Kevin Winston Jr.",
+   "TEN"
+  ],
+  "4686092": [
+   "Fred Davis II",
+   "WSH"
+  ],
+  "4686728": [
+   "Gunnar Helm",
+   "TEN"
+  ],
+  "4688380": [
+   "Cam Ward",
+   "TEN"
+  ],
+  "4689988": [
+   "Jason Brownlee",
+   "TEN"
+  ],
+  "4690923": [
+   "Ben Sinnott",
+   "WSH"
+  ],
+  "4692796": [
+   "Nick DeGennaro",
+   "WSH"
+  ],
+  "4695280": [
+   "Micah Robinson",
+   "TEN"
+  ],
+  "4697815": [
+   "Rachaad White",
+   "WSH"
+  ],
+  "4710000": [
+   "Fernando Carmona",
+   "TEN"
+  ],
+  "4710661": [
+   "Chandler Zavala",
+   "TEN"
+  ],
+  "4870707": [
+   "Keldric Faulk",
+   "TEN"
+  ],
+  "4870805": [
+   "Anthony Hill Jr.",
+   "TEN"
+  ],
+  "4871023": [
+   "Carnell Tate",
+   "TEN"
+  ],
+  "4875350": [
+   "Quentin Moore",
+   "WSH"
+  ],
+  "4876057": [
+   "Oluwafemi Oladejo",
+   "TEN"
+  ],
+  "4876319": [
+   "Jackson Slater",
+   "TEN"
+  ],
+  "4877034": [
+   "Jaren Kanak",
+   "TEN"
+  ],
+  "4879480": [
+   "Drew Moss",
+   "TEN"
+  ],
+  "4883647": [
+   "Elic Ayomanor",
+   "TEN"
+  ],
+  "4917635": [
+   "Joshua Williams",
+   "TEN"
+  ],
+  "5081335": [
+   "Drew Stevens",
+   "WSH"
+  ],
+  "5081392": [
+   "Joshua Josephs",
+   "WSH"
+  ],
+  "5081432": [
+   "Antonio Williams",
+   "WSH"
+  ],
+  "5081785": [
+   "Jackie Marshall",
+   "TEN"
+  ],
+  "5081807": [
+   "Sonny Styles",
+   "WSH"
+  ],
+  "5103197": [
+   "Tyren Montgomery",
+   "TEN"
+  ],
+  "5151317": [
+   "Robert Henry Jr.",
+   "WSH"
+  ],
+  "5151810": [
+   "Bishop Fitzgerald",
+   "TEN"
+  ],
+  "5153070": [
+   "Esa Pole",
+   "WSH"
+  ],
+  "5278092": [
+   "T.J. Maguranyanga",
+   "WSH"
+  ],
+  "5278710": [
+   "Laki Tasi",
+   "TEN"
+  ]
+ }
 }

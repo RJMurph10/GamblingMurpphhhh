@@ -477,5 +477,731 @@
    ]
   }
  },
- "props": {}
+ "props": {
+  "open": {
+   "at": "2026-11-30T11:27:44.310Z",
+   "provider": 100,
+   "count": 18,
+   "rows": [
+  {"a":"3916433","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":"4259545","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":"4362619","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":"4431299","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":"4608686","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":"4685278","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":null,"t":"1st Half Total","ti":"72","op":[24.5,null,null],"cur":[24.5,null,null]},
+  {"a":null,"t":"1st Half Total","ti":"72","op":[24.5,null,null],"cur":[24.5,null,null]},
+  {"a":null,"tm":"3","t":"1st Half Moneyline","ti":"73"},
+  {"a":null,"tm":"30","t":"1st Half Moneyline","ti":"73"},
+  {"a":null,"tm":"3","t":"1st Half Spread","ti":"74","op":[-2.5,null,null],"cur":[-2.5,null,null]},
+  {"a":null,"tm":"30","t":"1st Half Spread","ti":"74","op":[2.5,null,null],"cur":[2.5,null,null]},
+  {"a":null,"t":"1st Quarter Total","ti":"75","op":[9.5,null,null],"cur":[9.5,null,null]},
+  {"a":null,"t":"1st Quarter Total","ti":"75","op":[9.5,null,null],"cur":[9.5,null,null]},
+  {"a":null,"tm":"3","t":"1st Quarter Moneyline","ti":"76"},
+  {"a":null,"tm":"30","t":"1st Quarter Moneyline","ti":"76"},
+  {"a":null,"tm":"3","t":"1st Quarter Spread","ti":"77","op":[-0.5,null,null],"cur":[-0.5,null,null]},
+  {"a":null,"tm":"30","t":"1st Quarter Spread","ti":"77","op":[0.5,null,null],"cur":[0.5,null,null]}
+ ],
+   "sample": [
+    {
+     "competition": {
+      "id": "401873100"
+     },
+     "athlete": {
+      "id": "3916433"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "31",
+      "name": "Anytime Touchdown Scorer"
+     },
+     "lastUpdated": "2026-11-30T14:13Z",
+     "current": {},
+     "open": {}
+    },
+    {
+     "competition": {
+      "id": "401873100"
+     },
+     "athlete": {
+      "id": "4259545"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "31",
+      "name": "Anytime Touchdown Scorer"
+     },
+     "lastUpdated": "2026-11-30T13:13Z",
+     "current": {},
+     "open": {}
+    }
+   ]
+  }
+ },
+ "names": {
+  "15168": [
+   "Case Keenum",
+   "CHI"
+  ],
+  "17427": [
+   "Cairo Santos",
+   "CHI"
+  ],
+  "2576336": [
+   "Ameer Abdullah",
+   "JAX"
+  ],
+  "2576492": [
+   "Grady Jarrett",
+   "CHI"
+  ],
+  "2577773": [
+   "Joe Thuney",
+   "CHI"
+  ],
+  "2970716": [
+   "Eric Murray",
+   "JAX"
+  ],
+  "2971275": [
+   "Arik Armstead",
+   "JAX"
+  ],
+  "2973405": [
+   "Kalif Raymond",
+   "CHI"
+  ],
+  "2979591": [
+   "Austin Johnson",
+   "JAX"
+  ],
+  "2980138": [
+   "Scott Daly",
+   "CHI"
+  ],
+  "3045207": [
+   "Jourdan Lewis",
+   "JAX"
+  ],
+  "3050073": [
+   "Foyesade Oluokun",
+   "JAX"
+  ],
+  "3059989": [
+   "Nick Mullens",
+   "JAX"
+  ],
+  "3115383": [
+   "Davon Godchaux",
+   "JAX"
+  ],
+  "3115480": [
+   "Logan Cooke",
+   "JAX"
+  ],
+  "3116726": [
+   "Kentavius Street",
+   "CHI"
+  ],
+  "3116729": [
+   "Garrett Bradbury",
+   "CHI"
+  ],
+  "3121544": [
+   "T.J. Edwards",
+   "CHI"
+  ],
+  "3122797": [
+   "Isaac Yiadom",
+   "CHI"
+  ],
+  "3124058": [
+   "Marcus Davenport",
+   "CHI"
+  ],
+  "3124587": [
+   "Jahlani Tavai",
+   "JAX"
+  ],
+  "3129307": [
+   "Sam Mustipher",
+   "JAX"
+  ],
+  "3134316": [
+   "Matt Dickerson",
+   "JAX"
+  ],
+  "3134690": [
+   "Montez Sweat",
+   "CHI"
+  ],
+  "3863820": [
+   "Patrick Mekari",
+   "JAX"
+  ],
+  "3892883": [
+   "Neville Gallimore",
+   "CHI"
+  ],
+  "3914397": [
+   "Scotty Miller",
+   "CHI"
+  ],
+  "3915239": [
+   "Josh Hines-Allen",
+   "JAX"
+  ],
+  "3915520": [
+   "DaVon Hamilton",
+   "JAX"
+  ],
+  "3916414": [
+   "Geron Christian",
+   "JAX"
+  ],
+  "3916433": [
+   "Jakobi Meyers",
+   "JAX"
+  ],
+  "3916577": [
+   "Cam Lewis",
+   "CHI"
+  ],
+  "3919512": [
+   "Jessie Bates III",
+   "JAX"
+  ],
+  "3928931": [
+   "Ross Matiscik",
+   "JAX"
+  ],
+  "3929814": [
+   "Josh Butler",
+   "CHI"
+  ],
+  "3930040": [
+   "Jonah Jackson",
+   "CHI"
+  ],
+  "3948283": [
+   "Stephen Carlson",
+   "CHI"
+  ],
+  "4035369": [
+   "Jeffery Simmons",
+   "CHI"
+  ],
+  "4035791": [
+   "Cole Van Lanen",
+   "JAX"
+  ],
+  "4036032": [
+   "Brittain Brown",
+   "CHI"
+  ],
+  "4036261": [
+   "Devin Bush",
+   "CHI"
+  ],
+  "4047655": [
+   "Jaylon Jones",
+   "JAX"
+  ],
+  "4048231": [
+   "Ezra Cleveland",
+   "JAX"
+  ],
+  "4239094": [
+   "Coby Bryant",
+   "CHI"
+  ],
+  "4240459": [
+   "Josh Blackwell",
+   "CHI"
+  ],
+  "4240610": [
+   "Ventrell Miller",
+   "JAX"
+  ],
+  "4240900": [
+   "Buddy Johnson",
+   "CHI"
+  ],
+  "4241007": [
+   "D'Marco Jackson",
+   "CHI"
+  ],
+  "4241611": [
+   "Nephi Sewell",
+   "CHI"
+  ],
+  "4242149": [
+   "Montaric Brown",
+   "JAX"
+  ],
+  "4242292": [
+   "Earnest Brown IV",
+   "CHI"
+  ],
+  "4242391": [
+   "Robert Hainsey",
+   "JAX"
+  ],
+  "4242402": [
+   "Elijah Hicks",
+   "CHI"
+  ],
+  "4242554": [
+   "Walker Little",
+   "JAX"
+  ],
+  "4242659": [
+   "Dayo Odeyingbo",
+   "CHI"
+  ],
+  "4243253": [
+   "Jaylon Johnson",
+   "CHI"
+  ],
+  "4243315": [
+   "Salvon Ahmed",
+   "CHI"
+  ],
+  "4244049": [
+   "Quintin Morris",
+   "JAX"
+  ],
+  "4244856": [
+   "Austin Trammell",
+   "JAX"
+  ],
+  "4245131": [
+   "Tim Jones",
+   "JAX"
+  ],
+  "4245655": [
+   "Tony Fields II",
+   "CHI"
+  ],
+  "4251007": [
+   "Braxton Jones",
+   "CHI"
+  ],
+  "4257364": [
+   "Zavier Scott",
+   "CHI"
+  ],
+  "4258595": [
+   "Cole Kmet",
+   "CHI"
+  ],
+  "4259181": [
+   "James Lynch",
+   "CHI"
+  ],
+  "4259545": [
+   "D'Andre Swift",
+   "CHI"
+  ],
+  "4334300": [
+   "Dennis Gardeck",
+   "JAX"
+  ],
+  "4360203": [
+   "Elijah Jones",
+   "CHI"
+  ],
+  "4360310": [
+   "Trevor Lawrence",
+   "JAX"
+  ],
+  "4360319": [
+   "Jordan McFadden",
+   "CHI"
+  ],
+  "4360502": [
+   "Kaevon Merriweather",
+   "JAX"
+  ],
+  "4360964": [
+   "Daniel Faalele",
+   "JAX"
+  ],
+  "4361093": [
+   "Kyler Gordon",
+   "CHI"
+  ],
+  "4362103": [
+   "Christian Jones",
+   "CHI"
+  ],
+  "4362603": [
+   "Brenden Bates",
+   "JAX"
+  ],
+  "4362619": [
+   "Chris Rodriguez Jr.",
+   "JAX"
+  ],
+  "4365629": [
+   "Daniel Hardy",
+   "CHI"
+  ],
+  "4372418": [
+   "Keidron Smith",
+   "CHI"
+  ],
+  "4372576": [
+   "Jack Sanborn",
+   "CHI"
+  ],
+  "4379769": [
+   "Qadir Ismail",
+   "CHI"
+  ],
+  "4381558": [
+   "Jordan Davis",
+   "JAX"
+  ],
+  "4426349": [
+   "Travon Walker",
+   "JAX"
+  ],
+  "4426358": [
+   "Darnell Wright",
+   "CHI"
+  ],
+  "4426374": [
+   "Tyrique Stevenson Sr.",
+   "CHI"
+  ],
+  "4426386": [
+   "Roschon Johnson",
+   "CHI"
+  ],
+  "4426448": [
+   "Jarrian Jones",
+   "JAX"
+  ],
+  "4426646": [
+   "Jared Bartlett",
+   "JAX"
+  ],
+  "4426981": [
+   "Eli Cox",
+   "JAX"
+  ],
+  "4427479": [
+   "Jamal Hill",
+   "JAX"
+  ],
+  "4429067": [
+   "Clark Phillips III",
+   "CHI"
+  ],
+  "4429111": [
+   "BJ Ojulari",
+   "JAX"
+  ],
+  "4429168": [
+   "Antonio Johnson",
+   "JAX"
+  ],
+  "4429970": [
+   "Ruben Hyppolite II",
+   "CHI"
+  ],
+  "4430271": [
+   "Ruke Orhorhoro",
+   "JAX"
+  ],
+  "4430481": [
+   "Jonah Monheim",
+   "JAX"
+  ],
+  "4430539": [
+   "Brenton Strange",
+   "JAX"
+  ],
+  "4430822": [
+   "Noah Sewell",
+   "CHI"
+  ],
+  "4431162": [
+   "T.J. Bollers",
+   "JAX"
+  ],
+  "4431299": [
+   "Rome Odunze",
+   "CHI"
+  ],
+  "4431463": [
+   "Wyatt Milum",
+   "JAX"
+  ],
+  "4431611": [
+   "Caleb Williams",
+   "CHI"
+  ],
+  "4432440": [
+   "Jabbar Muhammad",
+   "JAX"
+  ],
+  "4432595": [
+   "Ozzy Trapilo",
+   "CHI"
+  ],
+  "4432620": [
+   "Parker Washington",
+   "JAX"
+  ],
+  "4432773": [
+   "Brian Thomas Jr.",
+   "JAX"
+  ],
+  "4432804": [
+   "Shemar Turner",
+   "CHI"
+  ],
+  "4434153": [
+   "Tyson Bagent",
+   "CHI"
+  ],
+  "4572704": [
+   "Branson Combs",
+   "JAX"
+  ],
+  "4573319": [
+   "Danny Striggow",
+   "JAX"
+  ],
+  "4575862": [
+   "Trebor Pena",
+   "JAX"
+  ],
+  "4576129": [
+   "Jalen McLeod",
+   "JAX"
+  ],
+  "4577494": [
+   "Alijah Huzzie",
+   "JAX"
+  ],
+  "4608686": [
+   "Kyle Monangai",
+   "CHI"
+  ],
+  "4608929": [
+   "Emmanuel Pregnon",
+   "JAX"
+  ],
+  "4612298": [
+   "Albert Regis",
+   "JAX"
+  ],
+  "4682641": [
+   "Marlen Sewell",
+   "CHI"
+  ],
+  "4683347": [
+   "Caleb Ransaw",
+   "JAX"
+  ],
+  "4683553": [
+   "Austin Booker",
+   "CHI"
+  ],
+  "4684542": [
+   "Garrett DiGiorgio",
+   "JAX"
+  ],
+  "4684963": [
+   "Wayne Matthews III",
+   "CHI"
+  ],
+  "4684970": [
+   "Jimto Obidegwu",
+   "JAX"
+  ],
+  "4685183": [
+   "JP Richardson",
+   "CHI"
+  ],
+  "4685278": [
+   "Luther Burden III",
+   "CHI"
+  ],
+  "4685415": [
+   "Travis Hunter",
+   "JAX"
+  ],
+  "4685504": [
+   "Sam Roush",
+   "CHI"
+  ],
+  "4686248": [
+   "Nate Boerkircher",
+   "JAX"
+  ],
+  "4686361": [
+   "Cam Little",
+   "JAX"
+  ],
+  "4686889": [
+   "Tory Taylor",
+   "CHI"
+  ],
+  "4686907": [
+   "Logan Jones",
+   "CHI"
+  ],
+  "4689088": [
+   "Kilian Zierer",
+   "JAX"
+  ],
+  "4692525": [
+   "Anton Harrison",
+   "JAX"
+  ],
+  "4695895": [
+   "Luke Newman",
+   "CHI"
+  ],
+  "4696723": [
+   "Beau Gardner",
+   "CHI"
+  ],
+  "4709983": [
+   "Caden Barnett",
+   "CHI"
+  ],
+  "4713118": [
+   "J'Mari Taylor",
+   "JAX"
+  ],
+  "4723086": [
+   "Colston Loveland",
+   "CHI"
+  ],
+  "4832922": [
+   "Wesley Williams",
+   "JAX"
+  ],
+  "4836472": [
+   "Bryan Thomas Jr.",
+   "JAX"
+  ],
+  "4869748": [
+   "Zavion Thomas",
+   "CHI"
+  ],
+  "4870953": [
+   "Malik Muhammad II",
+   "CHI"
+  ],
+  "4875266": [
+   "B.J. Green II",
+   "JAX"
+  ],
+  "4875381": [
+   "Jordan van den Berg",
+   "CHI"
+  ],
+  "4877376": [
+   "Jayden Loving",
+   "CHI"
+  ],
+  "4877475": [
+   "Cam'Ron Silmon-Craig",
+   "JAX"
+  ],
+  "4879194": [
+   "Josh Cameron",
+   "JAX"
+  ],
+  "4879561": [
+   "Skyler Thomas",
+   "CHI"
+  ],
+  "4880675": [
+   "Rayuan Lane III",
+   "JAX"
+  ],
+  "4880861": [
+   "Parker Hughes",
+   "JAX"
+  ],
+  "4882093": [
+   "Bhayshul Tuten",
+   "JAX"
+  ],
+  "4889929": [
+   "Quinn Ewers",
+   "JAX"
+  ],
+  "4911851": [
+   "LeQuint Allen Jr.",
+   "JAX"
+  ],
+  "4911952": [
+   "Keyshaun Elliott",
+   "CHI"
+  ],
+  "4912185": [
+   "Jalen Huskey",
+   "JAX"
+  ],
+  "4916349": [
+   "Nikola Kalinic",
+   "CHI"
+  ],
+  "4917427": [
+   "Tanner Koziol",
+   "JAX"
+  ],
+  "4917592": [
+   "Dallis Flowers",
+   "CHI"
+  ],
+  "4954445": [
+   "Dillon Thieneman",
+   "CHI"
+  ],
+  "5065495": [
+   "Kaden Davis",
+   "CHI"
+  ],
+  "5083287": [
+   "Devon Marshall",
+   "JAX"
+  ],
+  "5085024": [
+   "CJ Williams",
+   "JAX"
+  ],
+  "5121433": [
+   "Zach Durfee",
+   "JAX"
+  ],
+  "5125873": [
+   "Theo Benedet",
+   "CHI"
+  ],
+  "5150662": [
+   "Hayden Large",
+   "CHI"
+  ],
+  "5152117": [
+   "Michael Wortham",
+   "JAX"
+  ],
+  "5160110": [
+   "Jahdae Walker",
+   "CHI"
+  ]
+ }
 }

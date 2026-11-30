@@ -477,5 +477,755 @@
    ]
   }
  },
- "props": {}
+ "props": {
+  "open": {
+   "at": "2026-11-30T11:27:44.310Z",
+   "provider": 100,
+   "count": 12,
+   "rows": [
+  {"a":null,"t":"1st Half Total","ti":"72","op":[23.5,null,null],"cur":[23.5,null,null]},
+  {"a":null,"t":"1st Half Total","ti":"72","op":[23.5,null,null],"cur":[23.5,null,null]},
+  {"a":null,"tm":"19","t":"1st Half Moneyline","ti":"73"},
+  {"a":null,"tm":"25","t":"1st Half Moneyline","ti":"73"},
+  {"a":null,"tm":"19","t":"1st Half Spread","ti":"74","op":[3.5,null,null],"cur":[3.5,null,null]},
+  {"a":null,"tm":"25","t":"1st Half Spread","ti":"74","op":[-3.5,null,null],"cur":[-3.5,null,null]},
+  {"a":null,"t":"1st Quarter Total","ti":"75","op":[9.5,null,null],"cur":[9.5,null,null]},
+  {"a":null,"t":"1st Quarter Total","ti":"75","op":[9.5,null,null],"cur":[9.5,null,null]},
+  {"a":null,"tm":"19","t":"1st Quarter Moneyline","ti":"76"},
+  {"a":null,"tm":"25","t":"1st Quarter Moneyline","ti":"76"},
+  {"a":null,"tm":"19","t":"1st Quarter Spread","ti":"77","op":[0.5,null,null],"cur":[0.5,null,null]},
+  {"a":null,"tm":"25","t":"1st Quarter Spread","ti":"77","op":[-0.5,null,null],"cur":[-0.5,null,null]}
+ ],
+   "sample": [
+    {
+     "competition": {
+      "id": "401873095"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "72",
+      "name": "1st Half Total"
+     },
+     "lastUpdated": "2026-11-30T10:03Z",
+     "current": {
+      "target": {
+       "value": 23.5,
+       "displayValue": "23.5"
+      }
+     },
+     "open": {
+      "target": {
+       "value": 23.5,
+       "displayValue": "23.5"
+      }
+     }
+    },
+    {
+     "competition": {
+      "id": "401873095"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "72",
+      "name": "1st Half Total"
+     },
+     "lastUpdated": "2026-11-30T10:03Z",
+     "current": {
+      "target": {
+       "value": 23.5,
+       "displayValue": "23.5"
+      }
+     },
+     "open": {
+      "target": {
+       "value": 23.5,
+       "displayValue": "23.5"
+      }
+     }
+    }
+   ]
+  }
+ },
+ "names": {
+  "13241": [
+   "Trent Williams",
+   "SF"
+  ],
+  "13729": [
+   "Jon Weeks",
+   "SF"
+  ],
+  "15818": [
+   "Keenan Allen",
+   "SF"
+  ],
+  "16002": [
+   "Kyle Juszczyk",
+   "SF"
+  ],
+  "16731": [
+   "Brandin Cooks",
+   "SF"
+  ],
+  "16737": [
+   "Mike Evans",
+   "SF"
+  ],
+  "16837": [
+   "Shelby Harris",
+   "NYG"
+  ],
+  "2531358": [
+   "Chris Manhertz",
+   "NYG"
+  ],
+  "2574891": [
+   "Roy Robertson-Harris",
+   "NYG"
+  ],
+  "2577185": [
+   "Jake Brendel",
+   "SF"
+  ],
+  "2969939": [
+   "Jameis Winston",
+   "NYG"
+  ],
+  "2971282": [
+   "DeForest Buckner",
+   "SF"
+  ],
+  "2974348": [
+   "Dean Lowry",
+   "NYG"
+  ],
+  "2975417": [
+   "Patrick Ricard",
+   "NYG"
+  ],
+  "2977670": [
+   "DJ Reader",
+   "NYG"
+  ],
+  "3040151": [
+   "George Kittle",
+   "SF"
+  ],
+  "3042476": [
+   "Dawuane Smoot",
+   "NYG"
+  ],
+  "3043116": [
+   "Demarcus Robinson",
+   "SF"
+  ],
+  "3047876": [
+   "KhaDarel Hodge",
+   "SF"
+  ],
+  "3049339": [
+   "Aaron Stinnie",
+   "NYG"
+  ],
+  "3052667": [
+   "Ogbo Okoronkwo",
+   "SF"
+  ],
+  "3057524": [
+   "Siran Neal",
+   "SF"
+  ],
+  "3115303": [
+   "Jermaine Eluemunor",
+   "NYG"
+  ],
+  "3116097": [
+   "Luke Gifford",
+   "SF"
+  ],
+  "3117251": [
+   "Christian McCaffrey",
+   "SF"
+  ],
+  "3123075": [
+   "Braxton Berrios",
+   "NYG"
+  ],
+  "3125280": [
+   "Corliss Waitman",
+   "SF"
+  ],
+  "3126486": [
+   "Deebo Samuel Sr.",
+   "SF"
+  ],
+  "3129116": [
+   "Brett Toth",
+   "SF"
+  ],
+  "3138826": [
+   "Fred Warner",
+   "SF"
+  ],
+  "3858271": [
+   "Ashtyn Davis",
+   "SF"
+  ],
+  "3895856": [
+   "Christian Kirk",
+   "SF"
+  ],
+  "3916075": [
+   "Colton McKivitz",
+   "SF"
+  ],
+  "3916903": [
+   "Dre Greenlaw",
+   "SF"
+  ],
+  "3920814": [
+   "Austen Pleasants",
+   "SF"
+  ],
+  "3929936": [
+   "Jon Runyan",
+   "NYG"
+  ],
+  "3929950": [
+   "Tremaine Edmunds",
+   "NYG"
+  ],
+  "3932901": [
+   "Elijah Campbell",
+   "NYG"
+  ],
+  "4034949": [
+   "Eddy Pineiro",
+   "SF"
+  ],
+  "4035631": [
+   "Brian Burns",
+   "NYG"
+  ],
+  "4035686": [
+   "Jack Jones",
+   "SF"
+  ],
+  "4035840": [
+   "Osa Odighizuwa",
+   "SF"
+  ],
+  "4036132": [
+   "Chauncey Golston",
+   "NYG"
+  ],
+  "4039029": [
+   "Khalid Kareem",
+   "SF"
+  ],
+  "4039243": [
+   "Josh Sills",
+   "NYG"
+  ],
+  "4040605": [
+   "Nick Bosa",
+   "SF"
+  ],
+  "4040612": [
+   "Luke Farrell",
+   "SF"
+  ],
+  "4040615": [
+   "Malik Harrison",
+   "NYG"
+  ],
+  "4040655": [
+   "Darnell Mooney",
+   "NYG"
+  ],
+  "4040761": [
+   "Devin Singletary",
+   "NYG"
+  ],
+  "4239088": [
+   "Darrick Forrest",
+   "SF"
+  ],
+  "4240542": [
+   "Nate Hobbs",
+   "SF"
+  ],
+  "4240548": [
+   "Kendrick Green",
+   "NYG"
+  ],
+  "4240554": [
+   "Vederian Lowe",
+   "SF"
+  ],
+  "4240706": [
+   "Jason Pinnock",
+   "NYG"
+  ],
+  "4240771": [
+   "John Michael Schmitz Jr.",
+   "NYG"
+  ],
+  "4241464": [
+   "Mac Jones",
+   "SF"
+  ],
+  "4241807": [
+   "Garret Wallow",
+   "SF"
+  ],
+  "4242488": [
+   "Deommodore Lenoir",
+   "SF"
+  ],
+  "4242547": [
+   "Paulson Adebo",
+   "NYG"
+  ],
+  "4242555": [
+   "Foster Sarell",
+   "SF"
+  ],
+  "4243322": [
+   "Jake Haener",
+   "NYG"
+  ],
+  "4243389": [
+   "Calvin Austin III",
+   "NYG"
+  ],
+  "4243493": [
+   "Keion White",
+   "SF"
+  ],
+  "4247590": [
+   "Nick Zakelj",
+   "SF"
+  ],
+  "4257188": [
+   "Charlie Jones",
+   "NYG"
+  ],
+  "4258237": [
+   "Raheem Layne",
+   "NYG"
+  ],
+  "4259147": [
+   "Jake Tonges",
+   "SF"
+  ],
+  "4259566": [
+   "Andrew Thomas",
+   "NYG"
+  ],
+  "4260224": [
+   "Jordan Stout",
+   "NYG"
+  ],
+  "4334405": [
+   "Tavierre Thomas",
+   "NYG"
+  ],
+  "4360290": [
+   "Brayden Willis",
+   "SF"
+  ],
+  "4360516": [
+   "Tyrone Tracy Jr.",
+   "NYG"
+  ],
+  "4361050": [
+   "Isaiah Likely",
+   "NYG"
+  ],
+  "4361266": [
+   "Greg Newsome II",
+   "NYG"
+  ],
+  "4361741": [
+   "Brock Purdy",
+   "SF"
+  ],
+  "4361834": [
+   "Jarrick Bernard-Converse",
+   "NYG"
+  ],
+  "4362234": [
+   "Zaire Barnes",
+   "NYG"
+  ],
+  "4362492": [
+   "Ar'Darius Washington",
+   "NYG"
+  ],
+  "4368350": [
+   "Rico Payton",
+   "NYG"
+  ],
+  "4371961": [
+   "Micah McFadden",
+   "NYG"
+  ],
+  "4372561": [
+   "Isaac Guerendo",
+   "SF"
+  ],
+  "4372774": [
+   "Jarrett Patterson",
+   "SF"
+  ],
+  "4373809": [
+   "Jevon Holland",
+   "NYG"
+  ],
+  "4374032": [
+   "Jaden Robinson",
+   "NYG"
+  ],
+  "4374148": [
+   "Viliami Fehoko Jr.",
+   "SF"
+  ],
+  "4394894": [
+   "Andrew Farmer II",
+   "SF"
+  ],
+  "4424106": [
+   "Gunner Olszewski",
+   "NYG"
+  ],
+  "4426326": [
+   "Kayvon Thibodeaux",
+   "NYG"
+  ],
+  "4426489": [
+   "Bryan Hudson",
+   "NYG"
+  ],
+  "4426542": [
+   "Darius Alexander",
+   "NYG"
+  ],
+  "4427207": [
+   "Trace Ford",
+   "NYG"
+  ],
+  "4427278": [
+   "Xavier Gipson",
+   "NYG"
+  ],
+  "4427325": [
+   "Renardo Green",
+   "SF"
+  ],
+  "4427636": [
+   "Nic Jones",
+   "NYG"
+  ],
+  "4428144": [
+   "Drake Nugent",
+   "SF"
+  ],
+  "4428209": [
+   "Ricky Pearsall",
+   "SF"
+  ],
+  "4428328": [
+   "Deonte Banks",
+   "NYG"
+  ],
+  "4429148": [
+   "Theo Johnson",
+   "NYG"
+  ],
+  "4429281": [
+   "Korie Black",
+   "NYG"
+  ],
+  "4429891": [
+   "DJ James",
+   "NYG"
+  ],
+  "4430104": [
+   "Sincere McCormick",
+   "SF"
+  ],
+  "4430261": [
+   "Tyler Nubin",
+   "NYG"
+  ],
+  "4430431": [
+   "Kurtis Rourke",
+   "SF"
+  ],
+  "4430835": [
+   "Alfred Collins",
+   "SF"
+  ],
+  "4431321": [
+   "Dru Phillips",
+   "NYG"
+  ],
+  "4431466": [
+   "Jordan Watkins",
+   "SF"
+  ],
+  "4431523": [
+   "Connor Colby",
+   "SF"
+  ],
+  "4431562": [
+   "Phil Mafah",
+   "NYG"
+  ],
+  "4432244": [
+   "Romello Height",
+   "SF"
+  ],
+  "4433970": [
+   "J.J. McCarthy",
+   "NYG"
+  ],
+  "4565200": [
+   "Upton Stout",
+   "SF"
+  ],
+  "4565297": [
+   "Dontae Fleming",
+   "NYG"
+  ],
+  "4565779": [
+   "Carver Willis",
+   "SF"
+  ],
+  "4569497": [
+   "Sam Okuayinonu",
+   "SF"
+  ],
+  "4570296": [
+   "Dalen Cambre",
+   "NYG"
+  ],
+  "4570410": [
+   "Jalen Graham",
+   "SF"
+  ],
+  "4573188": [
+   "Nick Martin",
+   "SF"
+  ],
+  "4575665": [
+   "Jacob Cowing",
+   "SF"
+  ],
+  "4576069": [
+   "Brandon Codrington",
+   "SF"
+  ],
+  "4590292": [
+   "Thomas Fidone II",
+   "NYG"
+  ],
+  "4595348": [
+   "Malik Nabers",
+   "NYG"
+  ],
+  "4682648": [
+   "Malachi Fields",
+   "NYG"
+  ],
+  "4683114": [
+   "Will Pauling",
+   "SF"
+  ],
+  "4683155": [
+   "Jalen Stroman",
+   "SF"
+  ],
+  "4685369": [
+   "Gracen Halton",
+   "SF"
+  ],
+  "4685397": [
+   "Jordan James",
+   "SF"
+  ],
+  "4685523": [
+   "Ephesians Prysock",
+   "SF"
+  ],
+  "4685623": [
+   "Mykel Williams",
+   "SF"
+  ],
+  "4686308": [
+   "C.J. West",
+   "SF"
+  ],
+  "4686362": [
+   "Marcus Mbow",
+   "NYG"
+  ],
+  "4686629": [
+   "Isaac Alarcon",
+   "SF"
+  ],
+  "4687706": [
+   "Josh Gesky",
+   "NYG"
+  ],
+  "4689114": [
+   "Jaxson Dart",
+   "NYG"
+  ],
+  "4691043": [
+   "Nikko Reed",
+   "NYG"
+  ],
+  "4691556": [
+   "Enrique Cruz Jr.",
+   "SF"
+  ],
+  "4691889": [
+   "Greg Desrosiers Jr.",
+   "NYG"
+  ],
+  "4692590": [
+   "Jalin Hyatt",
+   "NYG"
+  ],
+  "4692680": [
+   "McKinnley Jackson",
+   "SF"
+  ],
+  "4693337": [
+   "Marques Sigle",
+   "SF"
+  ],
+  "4693371": [
+   "James Thompson Jr.",
+   "SF"
+  ],
+  "4693644": [
+   "Ji'Ayir Brown",
+   "SF"
+  ],
+  "4695086": [
+   "Chandler Martin",
+   "NYG"
+  ],
+  "4696044": [
+   "Kaelon Black",
+   "SF"
+  ],
+  "4696051": [
+   "Mikail Kamara",
+   "SF"
+  ],
+  "4696211": [
+   "Malik Mustapha",
+   "SF"
+  ],
+  "4696981": [
+   "Cam Skattebo",
+   "NYG"
+  ],
+  "4699678": [
+   "Khalil Dinkins",
+   "SF"
+  ],
+  "4710714": [
+   "De'Zhaun Stribling",
+   "SF"
+  ],
+  "4725996": [
+   "Abdul Carter",
+   "NYG"
+  ],
+  "4775220": [
+   "Sebastian Valdez",
+   "SF"
+  ],
+  "4870914": [
+   "Francis Mauigoa",
+   "NYG"
+  ],
+  "4875123": [
+   "Vincent Anthony Jr.",
+   "SF"
+  ],
+  "4875981": [
+   "Geno VanDeMark",
+   "NYG"
+  ],
+  "4876380": [
+   "Jack Kelly",
+   "NYG"
+  ],
+  "4883114": [
+   "Ben Mann",
+   "NYG"
+  ],
+  "4888723": [
+   "Wesley Grimes",
+   "SF"
+  ],
+  "4921249": [
+   "Colton Hood",
+   "NYG"
+  ],
+  "4950400": [
+   "Arvell Reese",
+   "NYG"
+  ],
+  "5082353": [
+   "J.C. Davis",
+   "NYG"
+  ],
+  "5082424": [
+   "Dominic Zvada",
+   "NYG"
+  ],
+  "5086161": [
+   "Jaden Dugger",
+   "SF"
+  ],
+  "5092959": [
+   "Dominick Puni",
+   "SF"
+  ],
+  "5144942": [
+   "CJ Okoye",
+   "NYG"
+  ],
+  "5151880": [
+   "Thaddeus Dixon",
+   "NYG"
+  ],
+  "5159928": [
+   "Bobby Jamison-Travis",
+   "NYG"
+  ],
+  "5344428": [
+   "Ryan Schernecke",
+   "NYG"
+  ],
+  "5360470": [
+   "Jarrod Gray",
+   "NYG"
+  ],
+  "5393270": [
+   "Grant Finley",
+   "NYG"
+  ]
+ }
 }
