@@ -227,6 +227,28 @@ export interface AngleHit {
 
 const abbrOf = (teamId: string) => teamById(teamId)?.abbr ?? "";
 
+/** "Under 44.5" → total/under; "KC -3.5" → spread/KC. */
+function betOf(label: string): { market: "total" | "spread"; side: string } {
+  const m = /^(Over|Under)\b/i.exec(label);
+  if (m) return { market: "total", side: m[1].toLowerCase() };
+  return { market: "spread", side: label.split(" ")[0] };
+}
+
+/**
+ * Other upcoming watch angles on the same game that take the other side of the same market, e.g.
+ * the quarterback-change angle on the home team and the west-coast-east angle on the road team.
+ * Both stay on the list (each angle keeps its own record), but neither is a clean bet.
+ */
+export function opposingHits(hit: AngleHit, hits: AngleHit[]): AngleHit[] {
+  const mine = betOf(hit.label);
+  return hits.filter((h) => {
+    if (h === hit || h.game.id !== hit.game.id || h.result !== "pending" || h.angle === hit.angle)
+      return false;
+    const other = betOf(h.label);
+    return other.market === mine.market && other.side !== mine.side;
+  });
+}
+
 /** Watch-list bets are graded at the standard -110 (margin > 0 = the bet won). */
 function settle(margin: number | null, final: boolean) {
   if (!final || margin === null) return { result: "pending" as const, units: 0 };
