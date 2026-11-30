@@ -1,61 +1,74 @@
-name: snf angles
+name: cold visitor context
 on: { push: { branches: [ccg-probe4] } }
 jobs:
   p:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
-      - run: bun install --frozen-lockfile >/dev/null 2>&1 || bun install >/dev/null 2>&1
       - run: |
-          cat > t.ts <<'TS'
-          import { fetchSchedule, fetchPriorSeasonResults } from "./src/lib/nfl/nfl-schedule.server";
-          import { fetchNflHistory } from "./src/lib/nfl/nfl-history.server";
-          import { readHistory, runModelWithHistory, pastSeasonRuns } from "./src/lib/nfl/model-history";
-          import { buildWatchList, easternHour } from "./src/lib/nfl/watch-angles";
-          import { teamById } from "./src/data/shared/teams";
-          const games = await fetchSchedule();
-          const prior = await fetchPriorSeasonResults();
-          const { games: all, currentSeason, upcoming, qbRows } = readHistory(await fetchNflHistory());
-          const history = all.filter((h) => h.season < currentSeason);
-          const current = { season: currentSeason, games: all.filter((h) => h.season === currentSeason), upcoming, forecasts: {} };
-          const rows = runModelWithHistory(games, prior, history, current, { qbRows });
-          const runs = [...pastSeasonRuns(history, { qbRows }), { season: currentSeason, rows }];
-          const list = buildWatchList(all, currentSeason, games, {}, runs);
-          // kickoff hour (ET) from history rows for past games
-          const ko = new Map(all.map((h: any) => [`${h.season}-${h.week}-${h.home}`, h.kickoffEt]));
-          const out = list.hits.filter((h) => h.angle === "qb-change" || h.angle === "west-coast-east").map((h) => {
-            const home = teamById(h.game.homeTeamId)?.abbr, away = teamById(h.game.awayTeamId)?.abbr;
-            const hr = easternHour(h.game.kickoffIso) ?? Number(String(ko.get(`${h.season}-${h.game.week}-${home}`) ?? "").split(":")[0]);
-            return { a: h.angle, s: h.season, wk: h.game.week, home, away, l: h.label, note: h.note ?? "", r: h.result, hr: Number.isFinite(hr) ? hr : null, sp: h.game.spread };
-          });
-          await Bun.write("hits.json", JSON.stringify(out));
-          console.log("N", out.length, "sample", JSON.stringify(out.filter((x) => x.a === "qb-change").slice(-3)));
-          TS
-          bun run t.ts
+          curl -sSL -o games.csv https://github.com/nflverse/nfldata/raw/master/data/games.csv
           python3 - <<'PY'
-          import json
-          H = [h for h in json.load(open("hits.json")) if h["r"] != "pending"]
+          import csv, collections
           W = 100/110
-          def rec(xs):
-              w = sum(x["r"] == "win" for x in xs); l = sum(x["r"] == "loss" for x in xs); p = sum(x["r"] == "push" for x in xs)
-              return f"n {len(xs):>3} {w}-{l}-{p} {100*w/max(w+l,1):5.1f}% {w*W-l:+6.1f}u"
-          wc = [h for h in H if h["a"] == "west-coast-east"]; qb = [h for h in H if h["a"] == "qb-change"]
-          print("WEST COAST TEAM GOING EAST, by kickoff (ET)")
-          print("  all", rec(wc)); print("  1 pm", rec([h for h in wc if h["hr"] is not None and h["hr"] < 15]))
-          print("  4 pm", rec([h for h in wc if h["hr"] is not None and 15 <= h["hr"] < 19])); print("  night (7pm+)", rec([h for h in wc if h["hr"] is not None and h["hr"] >= 19]))
-          print("  unknown hour", rec([h for h in wc if h["hr"] is None]))
-          dog = lambda h: "+" in h["l"]
-          print("  traveler as dog", rec([h for h in wc if dog(h)])); print("  traveler as fav", rec([h for h in wc if not dog(h)]))
-          print("  night + dog", rec([h for h in wc if h["hr"] is not None and h["hr"] >= 19 and dog(h)]))
-          for s in sorted({h["s"] for h in wc}): print(f"  {s}", rec([h for h in wc if h["s"] == s]))
-          print("QB CHANGE")
-          print("  all", rec(qb))
-          side_home = lambda h: h["l"].split(" ")[0] == h["home"]
-          print("  bet on home team", rec([h for h in qb if side_home(h)])); print("  bet on road team", rec([h for h in qb if not side_home(h)]))
-          print("  bet as favorite", rec([h for h in qb if "-" in h["l"].split(" ")[1]])); print("  bet as dog", rec([h for h in qb if "+" in h["l"]]))
-          print("  night games", rec([h for h in qb if h["hr"] is not None and h["hr"] >= 19])); print("  day games", rec([h for h in qb if h["hr"] is not None and h["hr"] < 19]))
-          print("  bet home fav (tonight's shape: CLE -6.5)", rec([h for h in qb if side_home(h) and "-" in h["l"].split(" ")[1]]))
-          for s in sorted({h["s"] for h in qb}): print(f"  {s}", rec([h for h in qb if h["s"] == s]))
-          print("  notes sample:", [h["note"] for h in qb][-8:])
+          def f(x):
+              try: return float(x)
+              except: return None
+          G = [r for r in csv.DictReader(open("games.csv")) if r["result"] not in ("", "NA")]
+          G.sort(key=lambda r: (r["gameday"], r["gametime"]))
+          WARM = {"MIA","TB","JAX","CAR","ATL","NO","HOU","DAL","ARI","LV","OAK","LA","LAR","LAC","SD","SF"}
+          DOMECOLD = {"DET","MIN","IND","STL"}
+          # running state per team-season
+          rec = collections.defaultdict(lambda: [0, 0]); cold = collections.Counter(); qbs = collections.defaultdict(collections.Counter)
+          rows = []
+          for r in G:
+              s = r["season"]; h, a = r["home_team"], r["away_team"]; t = f(r["temp"]); res = f(r["result"]); sp = f(r["spread_line"])
+              outdoor = r["roof"] in ("outdoors", "open")
+              if outdoor and t is not None and t <= 32 and sp is not None and (a in WARM or a in DOMECOLD) and h not in WARM and h not in DOMECOLD and r["game_type"] == "REG":
+                  aw, al = rec[(s, a)]; hw, hl = rec[(s, h)]
+                  prior_qb = qbs[(s, a)].most_common(1)[0][0] if sum(qbs[(s, a)].values()) >= 3 else None
+                  margin = res - sp   # home covers if > 0
+                  rows.append(dict(season=int(s), a=a, h=h, t=t, sp=sp, m=margin, apct=aw / max(aw + al, 1), hpct=hw / max(hw + hl, 1), ag=aw + al,
+                                   kind="warm" if a in WARM else "dome-cold", coldexp=cold[(s, a)], qbchg=(prior_qb is not None and r["away_qb_name"] != prior_qb),
+                                   qb=r["away_qb_name"], prior=prior_qb, wk=r["week"]))
+              # update state after the game
+              if res is not None:
+                  hwin = res > 0; awin = res < 0
+                  rec[(s, h)][0] += hwin; rec[(s, h)][1] += awin; rec[(s, a)][0] += awin; rec[(s, a)][1] += hwin
+              if outdoor and t is not None and t <= 40:
+                  cold[(s, h)] += 1; cold[(s, a)] += 1
+              qbs[(s, h)][r["home_qb_name"]] += 1; qbs[(s, a)][r["away_qb_name"]] += 1
+          def line(xs, lab):
+              w = sum(x["m"] > 0 for x in xs); l = sum(x["m"] < 0 for x in xs); p = sum(x["m"] == 0 for x in xs)
+              print(f"{lab:<58} n {len(xs):>3} {w}-{l}-{p} {100*w/max(w+l,1):5.1f}% {w*W-l:+6.1f}u")
+          print("HOME TEAM ATS when a warm/dome visitor plays at 32F or colder, 1999-2026")
+          line(rows, "all (the site's angle)")
+          for a, b in ((1999, 2008), (2009, 2017), (2018, 2026)): line([x for x in rows if a <= x["season"] <= b], f"  {a}-{b}")
+          print("BY VISITOR TYPE")
+          line([x for x in rows if x["kind"] == "warm"], "  warm-climate visitor (MIA, TB, JAX, ...)")
+          line([x for x in rows if x["kind"] == "dome-cold"], "  dome team in a cold region (DET, MIN, IND, STL)")
+          for a, b in ((1999, 2008), (2009, 2017), (2018, 2026)):
+              line([x for x in rows if x["kind"] == "warm" and a <= x["season"] <= b], f"    warm {a}-{b}")
+          print("BY THE VISITOR'S COLD GAMES ALREADY THAT SEASON (40F or colder, outdoors)")
+          for lo, hi, lab in ((0, 1, "none"), (1, 2, "one"), (2, 99, "two or more")):
+              line([x for x in rows if lo <= x["coldexp"] < hi], f"  {lab}")
+          line([x for x in rows if x["kind"] == "warm" and x["coldexp"] == 0], "  warm visitor, first cold game of the year")
+          print("VISITOR QB")
+          line([x for x in rows if x["qbchg"]], "  visitor without its usual starter")
+          line([x for x in rows if not x["qbchg"] and x["prior"]], "  visitor with its usual starter")
+          print("TEAM QUALITY (records before the game)")
+          line([x for x in rows if x["apct"] >= .65 and x["ag"] >= 4], "  good visitor (.650+)")
+          line([x for x in rows if x["apct"] < .5 and x["ag"] >= 4], "  losing visitor (under .500)")
+          line([x for x in rows if x["hpct"] >= .6], "  good home team (.600+)")
+          print("SPREAD")
+          line([x for x in rows if x["sp"] > 0], "  home favored"); line([x for x in rows if x["sp"] <= 0], "  home underdog / pick")
+          line([x for x in rows if x["sp"] >= 7], "  home favored by 7+")
+          print("TEMPERATURE")
+          for lo, hi in ((-50, 20), (20, 27), (27, 33)): line([x for x in rows if lo <= x["t"] < hi], f"  {lo}-{hi}F")
+          print("COMBINED: warm visitor + (first cold game or no usual QB)")
+          combo = [x for x in rows if x["kind"] == "warm" and (x["coldexp"] == 0 or x["qbchg"])]
+          line(combo, "  combo")
+          for a, b in ((1999, 2008), (2009, 2017), (2018, 2026)): line([x for x in combo if a <= x["season"] <= b], f"    {a}-{b}")
+          print("THE OWNER'S EXAMPLES")
+          for x in rows:
+              if (x["a"] == "DET" and x["season"] == 2024) or (x["a"] == "MIA" and x["season"] >= 2022) or (x["a"] == "KC"):
+                  print("  ", x["season"], "wk", x["wk"], x["a"], "@", x["h"], f"{x['t']:.0f}F", "home spread", x["sp"], "home cover" if x["m"] > 0 else "visitor cover" if x["m"] < 0 else "push", "| visitor qb", x["qb"], "usual", x["prior"], "| cold games before", x["coldexp"])
           PY
