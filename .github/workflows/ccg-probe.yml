@@ -1,5 +1,6 @@
 name: nba pbp pull
 on: { push: { branches: [ccg-probe4] } }
+permissions: { contents: write }
 jobs:
   p:
     runs-on: ubuntu-latest
@@ -38,5 +39,8 @@ jobs:
           }
           JS
           node pull.mjs
-      - uses: actions/upload-artifact@v4
-        with: { name: shots, path: "shots-*.csv.gz" }
+      - run: |
+          mkdir out && mv shots-*.csv.gz out/ && cd out && git init -q -b nba-pbp-shots
+          git config user.name "github-actions" && git config user.email "actions@github.com"
+          git add -A && git commit -qm "NBA shots with passer (ESPN play-by-play)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" nba-pbp-shots
