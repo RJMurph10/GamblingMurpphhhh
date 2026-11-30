@@ -1,4 +1,4 @@
-name: linc qb
+name: final week rest
 on: { push: { branches: [ccg-probe4] } }
 jobs:
   p:
@@ -7,9 +7,76 @@ jobs:
       - run: |
           curl -sSL -o games.csv https://github.com/nflverse/nfldata/raw/master/data/games.csv
           python3 - <<'PY'
-          import csv
-          for r in csv.DictReader(open("games.csv")):
-              if r["home_team"] == "PHI" and ((r["season"] == "2025" and int(r["week"]) >= 18) or r["season"] == "2026"):
-                  tot = (int(r["home_score"]) + int(r["away_score"])) if r["home_score"] not in ("", "NA") else None
-                  print("G", r["season"], "wk", r["week"], r["away_team"], "total", r["total_line"], "scored", tot, "wind", r["wind"], "temp", r["temp"], "roof", r["roof"], "PHI QB", r["home_qb_name"], "|", ("OVER" if tot is not None and tot > float(r["total_line"]) else "UNDER" if tot is not None else "-"))
+          import csv, collections
+          W = 100/110
+          def f(x):
+              try: return float(x)
+              except: return None
+          G = [r for r in csv.DictReader(open("games.csv")) if r["result"] not in ("", "NA")]
+          reg = [r for r in G if r["game_type"] == "REG"]
+          last_wk = {}
+          for r in reg: last_wk[r["season"]] = max(last_wk.get(r["season"], 0), int(r["week"]))
+          playoff = collections.defaultdict(set)
+          for r in G:
+              if r["game_type"] != "REG": playoff[r["season"]] |= {r["home_team"], r["away_team"]}
+          starts = collections.defaultdict(collections.Counter)
+          for r in reg:
+              if int(r["week"]) < last_wk[r["season"]]:
+                  starts[(r["season"], r["home_team"])][r["home_qb_name"]] += 1; starts[(r["season"], r["away_team"])][r["away_qb_name"]] += 1
+          def ml_units(odds, won):
+              if odds is None: return None
+              if not won: return -1.0
+              return 100 / abs(odds) if odds < 0 else odds / 100
+          rows = []
+          for r in reg:
+              s = r["season"]
+              if int(r["week"]) != last_wk[s] or s == "2026": continue
+              res, sp, tl = f(r["result"]), f(r["spread_line"]), f(r["total_line"])
+              tot = f(r["home_score"]) + f(r["away_score"])
+              for side in ("home", "away"):
+                  t = r[f"{side}_team"]; o = r["away_team" if side == "home" else "home_team"]
+                  usual = starts[(s, t)].most_common(1)[0][0] if starts[(s, t)] else None
+                  rest = t in playoff[s] and usual is not None and r[f"{side}_qb_name"] != usual
+                  if not rest: continue
+                  ousual = starts[(s, o)].most_common(1)[0][0] if starts[(s, o)] else None
+                  orest = o in playoff[s] and ousual is not None and r[("away" if side == "home" else "home") + "_qb_name"] != ousual
+                  margin = res if side == "home" else -res          # resting team's margin
+                  line = -sp if side == "home" else sp              # resting team's spread (negative = favored)
+                  ats = margin + line if sp is not None else None
+                  mlr = f(r[f"{side}_moneyline"]); mlo = f(r[("away" if side == "home" else "home") + "_moneyline"])
+                  rows.append(dict(s=int(s), t=t, o=o, side=side, qb=r[f"{side}_qb_name"], usual=usual, margin=margin, line=line, ats=ats, tot=tot, tl=tl,
+                                   oplay=o in playoff[s], orest=orest, mlr=mlr, mlo=mlo))
+          def rec(xs, key, lab):
+              w = sum(key(x) > 0 for x in xs); l = sum(key(x) < 0 for x in xs); p = sum(key(x) == 0 for x in xs)
+              print(f"{lab:<60} n {len(xs):>3} {w}-{l}-{p} {100*w/max(w+l,1):5.1f}% {w*W-l:+6.1f}u")
+          def mlrec(xs, which, lab):
+              u = [ml_units(x["mlo"] if which == "opp" else x["mlr"], (x["margin"] < 0) if which == "opp" else (x["margin"] > 0)) for x in xs]
+              u = [v for v in u if v is not None]
+              w = sum(v > 0 for v in u)
+              print(f"{lab:<60} n {len(u):>3} won {w} ({100*w/max(len(u),1):.1f}%) units {sum(u):+.1f}u")
+          one = [x for x in rows if not x["orest"]]   # only one side resting
+          print("FINAL REGULAR-SEASON WEEK: playoff team starting a non-usual QB (1999-2025)")
+          print("  games", len(rows), "| one side resting", len(one), "| both resting", len(rows) - len(one))
+          a = [x for x in one if x["ats"] is not None]
+          rec(a, lambda x: -x["ats"], "OPPONENT of the resting team ATS")
+          for lo, hi in ((1999, 2009), (2010, 2017), (2018, 2025)): rec([x for x in a if lo <= x["s"] <= hi], lambda x: -x["ats"], f"  {lo}-{hi}")
+          rec([x for x in a if x["oplay"]], lambda x: -x["ats"], "  opponent also a playoff team (playing starters)")
+          rec([x for x in a if not x["oplay"]], lambda x: -x["ats"], "  opponent not a playoff team")
+          rec([x for x in a if x["line"] > 0], lambda x: -x["ats"], "  resting team is the underdog")
+          rec([x for x in a if x["line"] <= 0], lambda x: -x["ats"], "  resting team still favored")
+          rec([x for x in a if x["line"] >= 7], lambda x: -x["ats"], "  resting team a dog of 7+")
+          print("TOTALS in those games")
+          t = [x for x in one if x["tl"] is not None]
+          rec(t, lambda x: x["tl"] - x["tot"], "  UNDER")
+          for lo, hi in ((1999, 2009), (2010, 2017), (2018, 2025)): rec([x for x in t if lo <= x["s"] <= hi], lambda x: x["tl"] - x["tot"], f"    under {lo}-{hi}")
+          rec([x for x in t if not x["oplay"]], lambda x: x["tl"] - x["tot"], "    under, opponent not a playoff team")
+          print("MONEYLINE (prices since ~2006 in the data)")
+          mlrec(one, "opp", "  opponent of the resting team"); mlrec(one, "rest", "  resting team")
+          mlrec([x for x in one if x["line"] > 0], "rest", "  resting team as underdog")
+          print("BOTH TEAMS RESTING")
+          b = [x for x in rows if x["orest"] and x["side"] == "home"]
+          rec([x for x in b if x["tl"] is not None], lambda x: x["tl"] - x["tot"], "  under")
+          print("RECENT GAMES (2021-25):")
+          for x in sorted(one, key=lambda x: x["s"]):
+              if x["s"] >= 2021: print(f"   {x['s']} {x['t']} ({x['qb']} for {x['usual']}) vs {x['o']}: line {x['line']:+.1f}, margin {x['margin']:+.0f}, opp ATS {'W' if x['ats'] is not None and x['ats']<0 else 'L' if x['ats'] is not None and x['ats']>0 else 'P'}, total {x['tl']} scored {x['tot']:.0f}")
           PY
