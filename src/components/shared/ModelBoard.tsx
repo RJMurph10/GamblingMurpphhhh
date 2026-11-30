@@ -260,6 +260,7 @@ const REASON_TEXT: Record<NonNullable<ModelPick["reason"]>, string> = {
   "snow-wind": "snow + wind under",
   heisman: "Heisman contender's last game",
   linc: "calm day at the Linc, total under 45: over",
+  rest: "week 18: a playoff team resting its QB (at home, or vs a defense allowing 23+): over",
 };
 
 const NOTE_ICON: Record<PickNote["kind"], string> = {

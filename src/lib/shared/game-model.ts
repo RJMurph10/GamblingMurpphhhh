@@ -13,6 +13,7 @@ import { gameScore, type Game } from "@/data/shared/games";
 import { homeLine } from "./season-pulse";
 import { teamById } from "@/data/shared/teams";
 import { getStadiumForGame } from "../nfl/stadiums";
+import { NFL_RESTING, nflSeasonOfGame } from "@/data/nfl/nfl-resting";
 import type { QbAdjustment } from "../nfl/qb-ratings";
 import type { QbStyleProfile } from "../nfl/qb-style";
 
@@ -88,6 +89,13 @@ export const MODEL_SETTINGS = {
    */
   lincCalmMph: 10,
   lincCalmMaxTotal: 45,
+  /**
+   * ★ Resting team → over: week 18, one playoff team resting its starting QB (NFL_RESTING), and
+   * either that team is at home or its opponent allows restOppAllowed+ points a game. Confirmed
+   * rests 1999-2025: overs 31-11 (73.8%, +17.2u), 11-5 / 7-3 / 13-3 by era (claude/nfl-final-week-rest.md).
+   */
+  restFinalWeek: 18,
+  restOppAllowed: 23,
   /** The Linc rule bets games from this kickoff on in 2026 (added Nov 30); earlier seasons replay it. */
   lincCalmFrom: "2026-11-30T00:00:00Z",
   /**
@@ -396,7 +404,8 @@ export interface ModelPick {
     | "snow-wind"
     | "rivalry"
     | "heisman"
-    | "linc";
+    | "linc"
+    | "rest";
   /** Points (spread/total) or probability (moneyline) by which the model beats the market. */
   edge: number;
   /** Model's win probability for moneyline picks. */
@@ -524,6 +533,11 @@ export function predictionsForGame(
   nflRules = true,
   /** The road team's margin in its previous game this season (negative = lost), when final. */
   awayLastMargin?: number | null,
+  /**
+   * ★ resting-team over: which side rests its starting QB in week 18, when the rule's context fits
+   * (resting team at home, or its opponent allows 23+ a game).
+   */
+  restOver?: "home" | "away" | null,
 ): ModelPick[] {
   const out: ModelPick[] = [];
   const base = { gameId: game.id, week: game.week };
@@ -593,7 +607,8 @@ export function predictionsForGame(
     const windy =
       !!weather?.outdoor && weather.wind !== null && weather.wind >= MODEL_SETTINGS.windUnderMph;
     const linc = nflRules && !windy && lincCalm(game, weather);
-    const lean = windy ? -1 : linc ? 1 : sign(edge) || sign(raw.total - game.total) || 1;
+    const rest = nflRules && !windy && !linc && !!restOver;
+    const lean = windy ? -1 : linc || rest ? 1 : sign(edge) || sign(raw.total - game.total) || 1;
     out.push(
       grade(
         {
@@ -603,8 +618,8 @@ export function predictionsForGame(
           line: game.total,
           odds: MODEL_SETTINGS.defaultPrice,
           edge: Math.abs(edge),
-          best: windy || linc,
-          reason: windy ? "wind" : linc ? "linc" : undefined,
+          best: windy || linc || rest,
+          reason: windy ? "wind" : linc ? "linc" : rest ? "rest" : undefined,
           wind: windy ? weather!.wind! : undefined,
           rain: windy && isWet(weather) ? true : undefined,
           snow: windy && isSnowy(weather) ? true : undefined,
@@ -776,6 +791,38 @@ export function anchorToMarket(
 }
 
 /**
+ * ★ resting-team over: for each week-18 game where exactly one team is on NFL_RESTING, the resting
+ * side, when that team is at home or its opponent allowed restOppAllowed+ points a game in its
+ * earlier games this season.
+ */
+export function restingOverSides(schedule: Game[]): Map<string, "home" | "away"> {
+  const out = new Map<string, "home" | "away">();
+  const abbr = (id: string) => teamById(id)?.abbr ?? "";
+  for (const g of schedule) {
+    if (g.week !== MODEL_SETTINGS.restFinalWeek || g.postseason) continue;
+    const list = NFL_RESTING[nflSeasonOfGame(g.kickoffIso ?? g.date)] ?? [];
+    const rests = (id: string) => list.some((r) => r.team === abbr(id));
+    const home = rests(g.homeTeamId);
+    const away = rests(g.awayTeamId);
+    if (home === away) continue; // neither, or both resting
+    const side = home ? "home" : "away";
+    const opp = home ? g.awayTeamId : g.homeTeamId;
+    let allowed = 0;
+    let n = 0;
+    for (const x of schedule) {
+      if (x.status !== "final" || x.week >= g.week || x.postseason) continue;
+      if (x.homeTeamId !== opp && x.awayTeamId !== opp) continue;
+      const s = gameScore(x);
+      allowed += x.homeTeamId === opp ? s.away : s.home;
+      n++;
+    }
+    const badDefense = n > 0 && allowed / n >= MODEL_SETTINGS.restOppAllowed;
+    if (side === "home" || badDefense) out.set(g.id, side);
+  }
+  return out;
+}
+
+/**
  * For each game: the road team's margin in its previous game this season (negative = it lost),
  * or nothing when that game isn't final yet (or it's the team's first game).
  */
@@ -827,6 +874,7 @@ export function runModel(
   const weeks = [...new Set(schedule.map((g) => g.week))].sort((a, b) => a - b);
   const rows: GameModelRow[] = [];
   const lastMargin = nflRules ? previousGameMargins(schedule) : null;
+  const restSides = nflRules ? restingOverSides(schedule) : null;
   for (const week of weeks) {
     const ratings = fitRatings(
       finals.filter((g) => g.week < week),
@@ -881,6 +929,7 @@ export function runModel(
         styles,
         nflRules,
         awayLast,
+        restSides?.get(game.id) ?? null,
       );
       const spreadPick = predictions.find((pick) => pick.market === "spread");
       const ruleNotes =

@@ -29,6 +29,7 @@ const NFL_GROUPS: { label: string; test: (p: LivePick) => boolean }[] = [
   { label: "All ★ best bets", test: (p) => p.best },
   { label: "★ Wind / weather unders", test: (p) => p.best && p.tag === "wind" },
   { label: "★ Linc calm overs", test: (p) => p.best && p.tag === "linc" },
+  { label: "★ Week 18 resting overs", test: (p) => p.best && p.tag === "rest" },
   { label: "★ Home underdogs", test: (p) => p.best && p.tag === "underdog" },
   { label: "★ QB styles", test: (p) => p.best && p.tag === "qb-style" },
   { label: "Watch · weather angles", test: (p) => !p.best && WEATHER_ANGLES.has(p.tag ?? "") },
@@ -209,10 +210,14 @@ function ModelPage() {
                 had never seen). And the over in Eagles home games at Lincoln Financial Field with
                 under {MODEL_SETTINGS.lincCalmMph} mph of wind and a total under{" "}
                 {MODEL_SETTINGS.lincCalmMaxTotal} (33-13-2 at closing totals since 2003, winning in
-                every era; added November 30, 2026, so this season counts it from then on). Upcoming
-                wind uses the National Weather Service forecast; finished games use the wind
-                recorded at kickoff, or the stadium&apos;s weather record when none was recorded.
-                Past results don&apos;t guarantee future ones; the track record above keeps score.
+                every era; added November 30, 2026, so this season counts it from then on). And in
+                week 18, the over when a playoff team rests its starting quarterback and either
+                plays at home or faces a defense allowing {MODEL_SETTINGS.restOppAllowed}+ points a
+                game (31-11 since 1999, 69%+ in every era; resting teams are entered by hand as
+                they're announced). Upcoming wind uses the National Weather Service forecast;
+                finished games use the wind recorded at kickoff, or the stadium&apos;s weather
+                record when none was recorded. Past results don&apos;t guarantee future ones; the
+                track record above keeps score.
               </li>
               <li>
                 Changed in November 2026: the scrambler-vs-pocket-passer ★ best bet was turned off.
