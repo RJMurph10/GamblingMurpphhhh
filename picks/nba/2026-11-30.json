@@ -1,5 +1,54 @@
 {
  "day": "2026-11-30",
- "updated": "2026-11-29T21:57:06.895Z",
- "picks": []
+ "updated": "2026-11-30T03:45:24.582Z",
+ "picks": [
+  {
+   "id": "401910061-spread",
+   "game": "WSH @ CHA",
+   "tip": "2026-12-01T00:00Z",
+   "market": "spread",
+   "pick": "CHA -2.5",
+   "line": -2.5,
+   "open": -2.5,
+   "model": 5.1,
+   "edge": 2.6,
+   "best": false,
+   "firstSeen": "2026-11-30T03:45:24.582Z",
+   "latest": -2.5,
+   "latestAt": "2026-11-30T03:45:24.582Z",
+   "alerted": false
+  },
+  {
+   "id": "401910061-total",
+   "game": "WSH @ CHA",
+   "tip": "2026-12-01T00:00Z",
+   "market": "total",
+   "pick": "Over 214.5",
+   "line": 214.5,
+   "open": 214.5,
+   "model": 224.7,
+   "edge": 10.2,
+   "best": true,
+   "firstSeen": "2026-11-30T03:45:24.582Z",
+   "latest": 214.5,
+   "latestAt": "2026-11-30T03:45:24.582Z",
+   "alerted": false
+  },
+  {
+   "id": "401910063-spread",
+   "game": "OKC @ BKN",
+   "tip": "2026-12-01T00:30Z",
+   "market": "spread",
+   "pick": "OKC -8.5",
+   "line": 8.5,
+   "open": 7.5,
+   "model": -10.3,
+   "edge": 1.8,
+   "best": false,
+   "firstSeen": "2026-11-30T03:45:24.582Z",
+   "latest": 8.5,
+   "latestAt": "2026-11-30T03:45:24.582Z",
+   "alerted": false
+  }
+ ]
 }
