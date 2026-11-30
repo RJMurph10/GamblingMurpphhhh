@@ -1,6 +1,6 @@
 {
  "day": "2026-11-30",
- "updated": "2026-11-30T03:45:24.582Z",
+ "updated": "2026-11-30T16:15:58.486Z",
  "picks": [
   {
    "id": "401910061-spread",
@@ -14,8 +14,8 @@
    "edge": 2.6,
    "best": false,
    "firstSeen": "2026-11-30T03:45:24.582Z",
-   "latest": -2.5,
-   "latestAt": "2026-11-30T03:45:24.582Z",
+   "latest": -3.5,
+   "latestAt": "2026-11-30T16:15:58.486Z",
    "alerted": false
   },
   {
@@ -30,8 +30,40 @@
    "edge": 10.2,
    "best": true,
    "firstSeen": "2026-11-30T03:45:24.582Z",
-   "latest": 214.5,
-   "latestAt": "2026-11-30T03:45:24.582Z",
+   "latest": 213.5,
+   "latestAt": "2026-11-30T16:15:58.486Z",
+   "alerted": false
+  },
+  {
+   "id": "401910062-spread",
+   "game": "DEN @ DET",
+   "tip": "2026-12-01T00:00Z",
+   "market": "spread",
+   "pick": "DET -1.5",
+   "line": -1.5,
+   "open": -1.5,
+   "model": 5.5,
+   "edge": 4,
+   "best": true,
+   "firstSeen": "2026-11-30T16:15:58.486Z",
+   "latest": -1.5,
+   "latestAt": "2026-11-30T16:15:58.486Z",
+   "alerted": false
+  },
+  {
+   "id": "401910062-total",
+   "game": "DEN @ DET",
+   "tip": "2026-12-01T00:00Z",
+   "market": "total",
+   "pick": "Over 216.5",
+   "line": 216.5,
+   "open": 216.5,
+   "model": 227.1,
+   "edge": 10.6,
+   "best": true,
+   "firstSeen": "2026-11-30T16:15:58.486Z",
+   "latest": 218.5,
+   "latestAt": "2026-11-30T16:15:58.486Z",
    "alerted": false
   },
   {
@@ -47,7 +79,55 @@
    "best": false,
    "firstSeen": "2026-11-30T03:45:24.582Z",
    "latest": 8.5,
-   "latestAt": "2026-11-30T03:45:24.582Z",
+   "latestAt": "2026-11-30T16:15:58.486Z",
+   "alerted": false
+  },
+  {
+   "id": "401910064-spread",
+   "game": "LAL @ HOU",
+   "tip": "2026-12-01T00:30Z",
+   "market": "spread",
+   "pick": "LAL +7.5",
+   "line": -7.5,
+   "open": -7.5,
+   "model": 6,
+   "edge": 1.5,
+   "best": false,
+   "firstSeen": "2026-11-30T16:15:58.486Z",
+   "latest": -7.5,
+   "latestAt": "2026-11-30T16:15:58.486Z",
+   "alerted": false
+  },
+  {
+   "id": "401910065-spread",
+   "game": "BOS @ DAL",
+   "tip": "2026-12-01T01:00Z",
+   "market": "spread",
+   "pick": "BOS -2.5",
+   "line": 2.5,
+   "open": 4.5,
+   "model": -4.4,
+   "edge": 1.9,
+   "best": false,
+   "firstSeen": "2026-11-30T16:15:58.486Z",
+   "latest": 2.5,
+   "latestAt": "2026-11-30T16:15:58.486Z",
+   "alerted": false
+  },
+  {
+   "id": "401910067-spread",
+   "game": "NO @ SAC",
+   "tip": "2026-12-01T03:00Z",
+   "market": "spread",
+   "pick": "SAC +2.5",
+   "line": 2.5,
+   "open": 1.5,
+   "model": -1.2,
+   "edge": 1.3,
+   "best": false,
+   "firstSeen": "2026-11-30T16:15:58.486Z",
+   "latest": 2.5,
+   "latestAt": "2026-11-30T16:15:58.486Z",
    "alerted": false
   }
  ]
