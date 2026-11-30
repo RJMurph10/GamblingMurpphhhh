@@ -73,6 +73,10 @@ jobs:
           print("MONEYLINE (prices since ~2006 in the data)")
           mlrec(one, "opp", "  opponent of the resting team"); mlrec(one, "rest", "  resting team")
           mlrec([x for x in one if x["line"] > 0], "rest", "  resting team as underdog")
+          mlrec([x for x in one if x["line"] > 0], "opp", "  OPPONENT ML when the resting team is the underdog")
+          mlrec([x for x in one if x["line"] >= 7], "opp", "  OPPONENT ML when the resting team is a dog of 7+")
+          for lo, hi in ((1999, 2009), (2010, 2017), (2018, 2025)): rec([x for x in a if lo <= x["s"] <= hi and x["line"] >= 7], lambda x: -x["ats"], f"  dog 7+ ATS {lo}-{hi}")
+          for lo, hi in ((2006, 2013), (2014, 2019), (2020, 2025)): mlrec([x for x in one if lo <= x["s"] <= hi and x["line"] > 0], "opp", f"  opp ML vs resting dog {lo}-{hi}")
           print("BOTH TEAMS RESTING")
           b = [x for x in rows if x["orest"] and x["side"] == "home"]
           rec([x for x in b if x["tl"] is not None], lambda x: x["tl"] - x["tot"], "  under")
