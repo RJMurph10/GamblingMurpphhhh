@@ -7,18 +7,18 @@
   "id": "2450",
   "abbr": "NORF",
   "name": "Norfolk State Spartans",
-  "score": 39
+  "score": 59
  },
  "home": {
   "id": "264",
   "abbr": "WASH",
   "name": "Washington Huskies",
-  "score": 46
+  "score": 68
  },
  "neutral": false,
  "venue": "Alaska Airlines Arena",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-11-29T02:11:25.333Z",
@@ -933,5 +933,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 59,
+  "home": 68
+ }
 }
