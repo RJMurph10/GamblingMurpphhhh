@@ -7,18 +7,18 @@
   "id": "249",
   "abbr": "UNT",
   "name": "North Texas Mean Green",
-  "score": 34
+  "score": 62
  },
  "home": {
   "id": "2181",
   "abbr": "DRKE",
   "name": "Drake Bulldogs",
-  "score": 30
+  "score": 47
  },
  "neutral": true,
  "venue": "Mountain America Center",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-11-29T02:11:25.333Z",
@@ -922,5 +922,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 62,
+  "home": 47
+ }
 }

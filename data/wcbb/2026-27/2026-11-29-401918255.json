@@ -7,18 +7,18 @@
   "id": "258",
   "abbr": "UVA",
   "name": "Virginia Cavaliers",
-  "score": 54
+  "score": 63
  },
  "home": {
   "id": "2567",
   "abbr": "SMU",
   "name": "SMU Mustangs",
-  "score": 65
+  "score": 73
  },
  "neutral": false,
  "venue": "Moody Coliseum (Dallas)",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-11-29T19:21:37.263Z",
@@ -934,5 +934,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 63,
+  "home": 73
+ }
 }
