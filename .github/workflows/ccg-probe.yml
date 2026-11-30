@@ -1,101 +1,22 @@
-name: midseason rookie
+name: nba pbp format
 on: { push: { branches: [ccg-probe4] } }
 jobs:
   p:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with: { ref: nfl-weather-data, path: w }
       - run: |
-          curl -sSL -o games.csv https://github.com/nflverse/nfldata/raw/master/data/games.csv
-          curl -sSL -o players.csv https://github.com/nflverse/nflverse-data/releases/download/players/players.csv
-          gunzip -c w/game_weather.csv.gz > gw.csv
+          curl -s "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401809243" -o s.json
           python3 - <<'PY'
-          import csv, collections
-          W = 100/110
-          def f(x):
-              try: return float(x)
-              except: return None
-          P = {}; RD = {}
-          for r in csv.DictReader(open("players.csv")):
-              rs = r.get("rookie_season") or r.get("draft_year") or ""
-              if r.get("gsis_id") and rs not in ("", "NA"): P[r["gsis_id"]] = int(float(rs))
-              if r.get("gsis_id"): RD[r["gsis_id"]] = r.get("draft_round") or ""
-          print("players with rookie season:", len(P))
-          WX = {r["game_id"]: r for r in csv.DictReader(open("gw.csv"))}
-          G = [r for r in csv.DictReader(open("games.csv")) if r["result"] not in ("", "NA") and r["game_type"] == "REG"]
-          G.sort(key=lambda r: r["gameday"])
-          first = {}
-          for r in G:
-              for s in ("home", "away"):
-                  q = r[f"{s}_qb_id"]
-                  if q and q != "NA": first.setdefault(q, int(r["season"]))
-          # dome team = most home games that season under dome/closed roof
-          roof = collections.defaultdict(collections.Counter)
-          for r in G: roof[(r["season"], r["home_team"])][r["roof"]] += 1
-          dome = {k for k, c in roof.items() if c["dome"] + c["closed"] > c["outdoors"] + c["open"]}
-          rows = []; miss = 0
-          for r in G:
-              wx = WX.get(r["game_id"])
-              if not wx: continue
-              sp, tot = f(r["spread_line"]), f(r["total_line"])
-              if sp is None or tot is None: continue
-              rain, wet, snow = f(wx["rain_in"]) or 0, f(wx["wet_hours"]) or 0, f(wx["snow_in"]) or 0
-              wind = f(wx["wind_mph"]) or 0
-              if snow >= 0.1: continue
-              cls = "heavy" if rain >= 0.15 else "rain" if rain >= 0.05 or wet >= 2 else "light" if rain >= 0.02 else "dry"
-              hs, as_ = int(r["home_score"]), int(r["away_score"])
-              for s in ("home", "away"):
-                  q = r[f"{s}_qb_id"]; season = int(r["season"])
-                  rs = P.get(q)
-                  if rs is None: miss += 1; rs = first.get(q)
-                  margin = (hs - as_) if s == "home" else (as_ - hs)
-                  line = sp if s == "home" else -sp
-                  tt = (tot + sp) / 2 if s == "home" else (tot - sp) / 2
-                  pts = hs if s == "home" else as_
-                  rows.append(dict(season=season, wk=r["week"], team=r[f"{s}_team"], opp=r[f"{'away' if s=='home' else 'home'}_team"],
-                      qb=r[f"{s}_qb_name"], qbid=q, rookie=rs == season, yr2=rs == season - 1, rd1=RD.get(q) in ("1", "1.0"), rain=rain, weth=wet, dome=(r["season"], r[f"{s}_team"]) in dome,
-                      road=s == "away", cls=cls, wet=cls in ("rain", "heavy"), wind=wind,
-                      cover=(margin > line) - (margin < line), tt=pts - tt, under=(hs + as_ < tot) - (hs + as_ > tot),
-                      dog=line < 0, line=line, total=tot, pts=pts, gid=r["game_id"]))
-          print("team-games:", len(rows), "QB rookie season from games fallback:", miss)
-          def rec(L, key):
-              w = sum(1 for x in L if x[key] > 0); l = sum(1 for x in L if x[key] < 0); p = len(L) - w - l
-              return f"{w}-{l}-{p} ({100*w/max(1,w+l):.1f}%) {w*W-l:+.1f}u"
-          def ttr(L):
-              u = sum(1 for x in L if x["tt"] < 0); o = sum(1 for x in L if x["tt"] > 0)
-              return f"TT under {u}-{o} ({100*u/max(1,u+o):.1f}%) avg {sum(x['tt'] for x in L)/max(1,len(L)):+.1f}"
-          def show(name, L):
-              print(f"{name:<52} n={len(L):<4} ATS {rec(L,'cover'):<26} {ttr(L):<34} game U {rec(L,'under')}")
-          R = rows
-          # career start number and first start week of the rookie season
-          R.sort(key=lambda x: x["gid"])
-          GD = {r["game_id"]: r["gameday"] for r in G}
-          R.sort(key=lambda x: GD[x["gid"]])
-          nstart = collections.Counter(); firstwk = {}
-          for x in R:
-              k = x["qbid"]; nstart[k] += 1; x["n"] = nstart[k]
-              firstwk.setdefault((k, x["season"]), int(x["wk"]))
-          for x in R: x["fw"] = firstwk[(x["qbid"], x["season"])]
-          RK = [x for x in R if x["rookie"]]
-          print("\n== rookie QBs by when they took over (all games that season) ==")
-          for lab, fn in [("took over week 1-2", lambda x: x["fw"] <= 2), ("took over week 3-6", lambda x: 3 <= x["fw"] <= 6),
-                          ("took over week 7+ (like Mendoza)", lambda x: x["fw"] >= 7), ("took over week 5+", lambda x: x["fw"] >= 5)]:
-              L = [x for x in RK if fn(x)]
-              show(lab, L); show("   ... as underdog", [x for x in L if x["dog"]]); show("   ... in rain", [x for x in L if x["wet"]])
-              show("   ... underdog in rain", [x for x in L if x["wet"] and x["dog"]])
-          print("\n== week-7+ takeover rookies, by era ==")
-          L7 = [x for x in RK if x["fw"] >= 7]
-          for a, b in [(2000,2006),(2007,2013),(2014,2019),(2020,2026)]:
-              E = [x for x in L7 if a <= x["season"] <= b]
-              show(f"{a}-{b} all", E); show(f"{a}-{b} underdog", [x for x in E if x["dog"]])
-          print("\n== week-7+ takeover rookies by their start number ==")
-          for lab, lo, hi in [("starts 1-3", 1, 3), ("starts 4-6", 4, 6), ("starts 7+", 7, 99)]:
-              show(lab, [x for x in L7 if lo <= x["n"] <= hi])
-          print("\n== any rookie by career start number (experience) ==")
-          for lab, lo, hi in [("starts 1-3", 1, 3), ("starts 4-6", 4, 6), ("starts 7-10", 7, 10), ("starts 11+", 11, 99)]:
-              L = [x for x in RK if lo <= x["n"] <= hi]
-              show(lab, L); show("   ... in rain", [x for x in L if x["wet"]])
-          print("\n== week-7+ takeover rookies, 2018-2026 list (underdogs) ==")
-          for x in [x for x in L7 if x["season"] >= 2018 and x["dog"]]:
-              print(x["gid"], x["team"], x["qb"], f"start {x['n']}", f"line {-x['line']:+}", "W" if x["cover"] > 0 else "L" if x["cover"] < 0 else "P", f"tt {x['tt']:+.1f}", "rain" if x["wet"] else "")
+          import json
+          d = json.load(open("s.json"))
+          print(list(d.keys()))
+          P = d.get("plays", [])
+          print("plays", len(P))
+          n = 0
+          for p in P:
+              if p.get("scoringPlay") and "assist" in p.get("text", "").lower():
+                  print(json.dumps({k: p.get(k) for k in ("text", "scoreValue", "shootingPlay", "participants", "team", "type", "pointsAttempted")})[:500])
+                  n += 1
+                  if n >= 3: break
+          print("assisted makes:", sum(1 for p in P if p.get("scoringPlay") and "assist" in p.get("text","").lower()))
+          PY
