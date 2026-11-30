@@ -105,6 +105,11 @@ jobs:
           era([x for x in conf if not (not indoor(x) and x["wind"] is not None and x["wind"] >= 10)], "B: not windy (dome or wind under 10)")
           era([x for x in conf if not x["opp_po"] and x["opp_pct"] < .5 and not (not indoor(x) and x["wind"] is not None and x["wind"] >= 10)], "C: losing opponent + not windy")
           era([x for x in conf if x["tl"] < 42], "D: total under 42")
+          era([x for x in conf if x["home"]], "E: resting team at home")
+          era([x for x in conf if x["opp_def"] >= md], "F: opponent defense worse than median")
+          era([x for x in conf if x["opp_backup"]], "G: opponent also starting a backup")
+          era([x for x in conf if x["home"] or x["opp_def"] >= md], "H: resting team at home OR bad opponent defense")
+          era([x for x in conf if x["home"] and not x["opp_po"] and x["opp_pct"] < .5], "I: resting team at home vs a losing team")
           print("ALL CONFIRMED GAMES, over/under:")
           for x in sorted(conf, key=lambda x: x["s"]):
               print(f"   {x['s']} {x['t']}-{x['o']} total {x['tl']} scored {x['tot']:.0f} {'OVER' if x['tot']>x['tl'] else 'UNDER'} | opp {('losing' if not x['opp_po'] and x['opp_pct']<.5 else 'playoff' if x['opp_po'] else '.500+')} | {x['roof']} wind {x['wind']} | opp backup {x['opp_backup']}")
