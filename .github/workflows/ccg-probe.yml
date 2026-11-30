@@ -1,4 +1,4 @@
-name: rookie qb rain
+name: rookie qb rain 2
 on: { push: { branches: [ccg-probe4] } }
 jobs:
   p:
@@ -16,10 +16,11 @@ jobs:
           def f(x):
               try: return float(x)
               except: return None
-          P = {}
+          P = {}; RD = {}
           for r in csv.DictReader(open("players.csv")):
               rs = r.get("rookie_season") or r.get("draft_year") or ""
               if r.get("gsis_id") and rs not in ("", "NA"): P[r["gsis_id"]] = int(float(rs))
+              if r.get("gsis_id"): RD[r["gsis_id"]] = r.get("draft_round") or ""
           print("players with rookie season:", len(P))
           WX = {r["game_id"]: r for r in csv.DictReader(open("gw.csv"))}
           G = [r for r in csv.DictReader(open("games.csv")) if r["result"] not in ("", "NA") and r["game_type"] == "REG"]
@@ -53,7 +54,7 @@ jobs:
                   tt = (tot + sp) / 2 if s == "home" else (tot - sp) / 2
                   pts = hs if s == "home" else as_
                   rows.append(dict(season=season, wk=r["week"], team=r[f"{s}_team"], opp=r[f"{'away' if s=='home' else 'home'}_team"],
-                      qb=r[f"{s}_qb_name"], rookie=rs == season, dome=(r["season"], r[f"{s}_team"]) in dome,
+                      qb=r[f"{s}_qb_name"], rookie=rs == season, yr2=rs == season - 1, rd1=RD.get(q) in ("1", "1.0"), rain=rain, weth=wet, dome=(r["season"], r[f"{s}_team"]) in dome,
                       road=s == "away", cls=cls, wet=cls in ("rain", "heavy"), wind=wind,
                       cover=(margin > line) - (margin < line), tt=pts - tt, under=(hs + as_ < tot) - (hs + as_ > tot),
                       dog=line < 0, line=line, total=tot, pts=pts, gid=r["game_id"]))
@@ -67,34 +68,42 @@ jobs:
           def show(name, L):
               print(f"{name:<52} n={len(L):<4} ATS {rec(L,'cover'):<26} {ttr(L):<34} game U {rec(L,'under')}")
           R = rows
-          print("\n== ALL ERAS 2000-2026 ==")
-          for lab, fn in [
-              ("rookie QB, dry", lambda x: x["rookie"] and x["cls"] == "dry"),
-              ("rookie QB, rain (0.05+ in or 2+ wet hrs)", lambda x: x["rookie"] and x["wet"]),
-              ("rookie QB, heavy rain (0.15+)", lambda x: x["rookie"] and x["cls"] == "heavy"),
-              ("veteran QB, rain", lambda x: not x["rookie"] and x["wet"]),
-              ("veteran QB, heavy rain", lambda x: not x["rookie"] and x["cls"] == "heavy"),
-              ("dome-team QB, rain (road, outdoors)", lambda x: x["dome"] and x["wet"]),
-              ("dome-team QB, heavy rain", lambda x: x["dome"] and x["cls"] == "heavy"),
-              ("outdoor-team QB, rain", lambda x: not x["dome"] and x["wet"]),
-              ("ROOKIE + DOME team, rain", lambda x: x["rookie"] and x["dome"] and x["wet"]),
-              ("rookie, rain, on the road", lambda x: x["rookie"] and x["wet"] and x["road"]),
-              ("rookie, rain, at home", lambda x: x["rookie"] and x["wet"] and not x["road"]),
-              ("rookie, rain, underdog", lambda x: x["rookie"] and x["wet"] and x["dog"]),
-              ("rookie, rain, favored", lambda x: x["rookie"] and x["wet"] and not x["dog"]),
-              ("rookie, rain, wind < 10", lambda x: x["rookie"] and x["wet"] and x["wind"] < 10),
-              ("rookie, rain, wind 10+", lambda x: x["rookie"] and x["wet"] and x["wind"] >= 10),
-              ("rookie road dog, rain", lambda x: x["rookie"] and x["wet"] and x["road"] and x["dog"]),
-          ]:
-              show(lab, [x for x in R if fn(x)])
-          print("\n== by era: rookie QB rain / dome-team QB rain ==")
-          for a, b in [(2000, 2009), (2010, 2017), (2018, 2026)]:
-              E = [x for x in R if a <= x["season"] <= b]
-              show(f"{a}-{b} rookie rain", [x for x in E if x["rookie"] and x["wet"]])
-              show(f"{a}-{b} rookie dry", [x for x in E if x["rookie"] and x["cls"] == "dry"])
-              show(f"{a}-{b} dome QB rain", [x for x in E if x["dome"] and x["wet"]])
-          print("\n== rookie QB rain games 2018-2026 ==")
-          for x in [x for x in R if x["rookie"] and x["wet"] and x["season"] >= 2018]:
-              print(x["gid"], x["team"], x["qb"], "road" if x["road"] else "home", "dome" if x["dome"] else "", x["cls"], f"wind {x['wind']:.0f}",
-                    f"line {x['line']:+}", f"tot {x['total']}", "cover" if x["cover"] > 0 else "loss" if x["cover"] < 0 else "push", f"tt {x['tt']:+.1f}", "U" if x["under"] > 0 else "O" if x["under"] < 0 else "P")
-          PY
+          def sub(L): return L
+          base = lambda x, wet: x["rookie"] and x["dog"] and wet(x)
+          WETS = {
+            "rain 0.05+ in or 2+ wet hrs (main)": lambda x: x["wet"],
+            "any rain 0.02+": lambda x: x["cls"] != "dry",
+            "rain 0.10+ in": lambda x: x["rain"] >= 0.10,
+            "heavy 0.15+": lambda x: x["cls"] == "heavy",
+            "3+ wet hours": lambda x: x["weth"] >= 3,
+          }
+          print("\n== rookie underdog, by rain definition (favorite ATS = flip of rookie ATS) ==")
+          for k, fn in WETS.items():
+              show(k, [x for x in R if base(x, fn)])
+          M = [x for x in R if base(x, WETS["rain 0.05+ in or 2+ wet hrs (main)"])]
+          print("\n== rookie underdog in rain, by era ==")
+          for a, b in [(2000,2004),(2005,2009),(2010,2014),(2015,2019),(2020,2026)]:
+              show(f"{a}-{b}", [x for x in M if a <= x["season"] <= b])
+          print("\n== by season ==")
+          for y in sorted({x["season"] for x in M}):
+              L = [x for x in M if x["season"] == y]
+              c = sum(1 for x in L if x["cover"] < 0); w = sum(1 for x in L if x["cover"] > 0)
+              u = sum(1 for x in L if x["tt"] < 0); o = sum(1 for x in L if x["tt"] > 0)
+              print(y, f"fav ATS {c}-{w}", f"rookie TT under {u}-{o}")
+          print("\n== controls ==")
+          show("veteran underdog, rain", [x for x in R if not x["rookie"] and x["dog"] and x["wet"]])
+          show("rookie underdog, dry", [x for x in R if x["rookie"] and x["dog"] and x["cls"] == "dry"])
+          show("2nd-year QB underdog, rain", [x for x in R if x["yr2"] and x["dog"] and x["wet"]])
+          show("rookie dog, rain, dog of 7+", [x for x in M if x["line"] <= -7])
+          show("rookie dog, rain, dog under 7", [x for x in M if x["line"] > -7])
+          show("rookie dog, rain, weeks 1-9", [x for x in M if int(x["wk"]) <= 9])
+          show("rookie dog, rain, weeks 10+", [x for x in M if int(x["wk"]) >= 10])
+          show("rookie dog, rain, first-round pick", [x for x in M if x["rd1"]])
+          show("rookie dog, rain, not first round", [x for x in M if not x["rd1"]])
+          import random
+          random.seed(1)
+          # permutation: how often does a random 63-game set of underdogs (any QB, rain) cover 38.7% or worse
+          pool = [x for x in R if x["dog"] and x["wet"] and x["cover"] != 0]
+          n = len([x for x in M if x["cover"] != 0]); k = sum(1 for x in M if x["cover"] > 0)
+          hits = sum(1 for _ in range(20000) if sum(1 for x in random.sample(pool, n) if x["cover"] > 0) <= k)
+          print(f"\npermutation: random {n} rain underdogs covering <= {k}: {hits/20000:.4f}")
