@@ -1,66 +1,14 @@
-name: nba tipoff pull 2
+name: fts raw probe
 on: { push: { branches: [ccg-probe4] } }
-permissions: { contents: write }
 jobs:
   p:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
-        with: { ref: props-history, path: ph }
-      - uses: actions/checkout@v4
-        with: { ref: props-site, path: ps, sparse-checkout: nba/2026-27 }
       - run: |
-          cat > pull.mjs <<'JS'
-          import fs from "fs"; import zlib from "zlib";
-          const ids = [];
-          for (const s of ["2022-23","2023-24","2024-25","2025-26"]) {
-            for (const l of zlib.gunzipSync(fs.readFileSync(`ph/nba/${s}.jsonl.gz`)).toString().trim().split("\n")) { const g = JSON.parse(l); ids.push([s, g.id]); }
-          }
-          for (const f of fs.readdirSync("ps/nba/2026-27")) for (const g of JSON.parse(fs.readFileSync(`ps/nba/2026-27/${f}`))) ids.push(["2026-27", g.id]);
-          const seen = new Set(); const games = []; const people = new Set(); let bad = 0;
-          async function get(u) { for (let t = 0; t < 4; t++) { try { const r = await fetch(u); if (r.ok) return await r.json(); } catch {} await new Promise(r => setTimeout(r, 1500 * (t + 1))); } return null; }
-          async function one([season, id]) {
-            if (seen.has(id)) return; seen.add(id);
-            const d = await get(`https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=${id}`);
-            if (!d) { bad++; return; }
-            const comp = d.header?.competitions?.[0];
-            const home = comp?.competitors?.find(c => c.homeAway === "home")?.team?.id, away = comp?.competitors?.find(c => c.homeAway === "away")?.team?.id;
-            const team = {}; const starters = {};
-            for (const tp of d.boxscore?.players ?? []) {
-              const tid = tp.team?.id; starters[tid] = [];
-              for (const a of tp.statistics?.[0]?.athletes ?? []) { team[a.athlete?.id] = tid; if (a.starter) { starters[tid].push(a.athlete.id); people.add(a.athlete.id); } }
-            }
-            const plays = d.plays ?? [];
-            const core = await get(`https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events/${id}/competitions/${id}/plays?limit=4`);
-            const cj = (core?.items ?? []).find(p => p.type?.id === "615" || /jumpball/i.test(p.type?.text ?? ""));
-            const jb = cj ? { text: cj.text, period: { number: cj.period?.number }, clock: { displayValue: cj.clock?.displayValue },
-              participants: (cj.participants ?? []).map(x => ({ athlete: { id: (x.athlete?.$ref ?? "").match(/athletes\/(\d+)/)?.[1] } })) } : null;
-            const firstShot = plays.find(p => p.shootingPlay && p.pointsAttempted !== 1);
-            const firstMade = plays.find(p => p.scoringPlay && p.pointsAttempted !== 1);
-            const firstPts = plays.find(p => p.scoringPlay);
-            const parts = (jb?.participants ?? []).map(p => p.athlete?.id);
-            parts.forEach(x => x && people.add(x));
-            games.push({ season, id, date: comp?.date, type: d.header?.season?.type, home, away,
-              jb: jb ? { text: jb.text, period: jb.period?.number, clock: jb.clock?.displayValue, parts, teams: parts.map(x => team[x] ?? null) } : null,
-              firstShotTeam: firstShot?.team?.id ?? null, firstFgTeam: firstMade?.team?.id ?? null, firstPtsTeam: firstPts?.team?.id ?? null,
-              starters });
-          }
-          const q = [...ids];
-          await Promise.all(Array.from({ length: 10 }, async () => { while (q.length) await one(q.shift()); }));
-          console.log("games", games.length, "failed", bad, "with jump ball", games.filter(g => g.jb).length, "people", people.size);
-          const ppl = {}; const pq = [...people].filter(Boolean);
-          await Promise.all(Array.from({ length: 10 }, async () => { while (pq.length) { const id = pq.shift();
-            const d = await get(`https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/${id}`);
-            const a = d?.athlete; if (a) ppl[id] = { n: a.displayName, h: a.height ?? null, w: a.weight ?? null, pos: a.position?.abbreviation ?? null, dh: a.displayHeight ?? null }; } }));
-          console.log("heights", Object.values(ppl).filter(p => p.h).length, "of", Object.keys(ppl).length);
-          console.log("sample jump balls:", JSON.stringify(games.filter(g => g.jb).slice(0, 3).map(g => g.jb)));
-          fs.mkdirSync("out", { recursive: true });
-          fs.writeFileSync("out/tipoff-games.json.gz", zlib.gzipSync(JSON.stringify(games)));
-          fs.writeFileSync("out/people.json", JSON.stringify(ppl));
-          JS
-          node pull.mjs
-      - run: |
-          cd out && git init -q -b nba-tipoff && git config user.name "github-actions" && git config user.email "actions@github.com"
-          git add -A && git commit -qm "NBA opening jump balls, first scores, starters, heights (ESPN)"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" nba-tipoff
+          for id in 401910061 401910062 401910063 ; do
+            curl -s "https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events/$id/competitions/$id/odds/100/propBets?limit=1000" -o p.json
+            python3 -c "
+          import json; d=json.load(open('p.json')); it=[x for x in d.get('items',[]) if str((x.get('type') or {}).get('id'))=='150']
+          print('$id', len(d.get('items',[])), 'fts', len(it))
+          for x in it[:2]: print(json.dumps(x)[:1500])"
+          done
