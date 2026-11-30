@@ -1,0 +1,61 @@
+name: snf angles
+on: { push: { branches: [ccg-probe4] } }
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile >/dev/null 2>&1 || bun install >/dev/null 2>&1
+      - run: |
+          cat > t.ts <<'TS'
+          import { fetchSchedule, fetchPriorSeasonResults } from "./src/lib/nfl/nfl-schedule.server";
+          import { fetchNflHistory } from "./src/lib/nfl/nfl-history.server";
+          import { readHistory, runModelWithHistory, pastSeasonRuns } from "./src/lib/nfl/model-history";
+          import { buildWatchList, easternHour } from "./src/lib/nfl/watch-angles";
+          import { teamById } from "./src/data/shared/teams";
+          const games = await fetchSchedule();
+          const prior = await fetchPriorSeasonResults();
+          const { games: all, currentSeason, upcoming, qbRows } = readHistory(await fetchNflHistory());
+          const history = all.filter((h) => h.season < currentSeason);
+          const current = { season: currentSeason, games: all.filter((h) => h.season === currentSeason), upcoming, forecasts: {} };
+          const rows = runModelWithHistory(games, prior, history, current, { qbRows });
+          const runs = [...pastSeasonRuns(history, { qbRows }), { season: currentSeason, rows }];
+          const list = buildWatchList(all, currentSeason, games, {}, runs);
+          // kickoff hour (ET) from history rows for past games
+          const ko = new Map(all.map((h: any) => [`${h.season}-${h.week}-${h.home}`, h.kickoffEt]));
+          const out = list.hits.filter((h) => h.angle === "qb-change" || h.angle === "west-coast-east").map((h) => {
+            const home = teamById(h.game.homeTeamId)?.abbr, away = teamById(h.game.awayTeamId)?.abbr;
+            const hr = easternHour(h.game.kickoffIso) ?? Number(String(ko.get(`${h.season}-${h.game.week}-${home}`) ?? "").split(":")[0]);
+            return { a: h.angle, s: h.season, wk: h.game.week, home, away, l: h.label, note: h.note ?? "", r: h.result, hr: Number.isFinite(hr) ? hr : null, sp: h.game.spread };
+          });
+          await Bun.write("hits.json", JSON.stringify(out));
+          console.log("N", out.length, "sample", JSON.stringify(out.filter((x) => x.a === "qb-change").slice(-3)));
+          TS
+          bun run t.ts
+          python3 - <<'PY'
+          import json
+          H = [h for h in json.load(open("hits.json")) if h["r"] != "pending"]
+          W = 100/110
+          def rec(xs):
+              w = sum(x["r"] == "win" for x in xs); l = sum(x["r"] == "loss" for x in xs); p = sum(x["r"] == "push" for x in xs)
+              return f"n {len(xs):>3} {w}-{l}-{p} {100*w/max(w+l,1):5.1f}% {w*W-l:+6.1f}u"
+          wc = [h for h in H if h["a"] == "west-coast-east"]; qb = [h for h in H if h["a"] == "qb-change"]
+          print("WEST COAST TEAM GOING EAST, by kickoff (ET)")
+          print("  all", rec(wc)); print("  1 pm", rec([h for h in wc if h["hr"] is not None and h["hr"] < 15]))
+          print("  4 pm", rec([h for h in wc if h["hr"] is not None and 15 <= h["hr"] < 19])); print("  night (7pm+)", rec([h for h in wc if h["hr"] is not None and h["hr"] >= 19]))
+          print("  unknown hour", rec([h for h in wc if h["hr"] is None]))
+          dog = lambda h: "+" in h["l"]
+          print("  traveler as dog", rec([h for h in wc if dog(h)])); print("  traveler as fav", rec([h for h in wc if not dog(h)]))
+          print("  night + dog", rec([h for h in wc if h["hr"] is not None and h["hr"] >= 19 and dog(h)]))
+          for s in sorted({h["s"] for h in wc}): print(f"  {s}", rec([h for h in wc if h["s"] == s]))
+          print("QB CHANGE")
+          print("  all", rec(qb))
+          side_home = lambda h: h["l"].split(" ")[0] == h["home"]
+          print("  bet on home team", rec([h for h in qb if side_home(h)])); print("  bet on road team", rec([h for h in qb if not side_home(h)]))
+          print("  bet as favorite", rec([h for h in qb if "-" in h["l"].split(" ")[1]])); print("  bet as dog", rec([h for h in qb if "+" in h["l"]]))
+          print("  night games", rec([h for h in qb if h["hr"] is not None and h["hr"] >= 19])); print("  day games", rec([h for h in qb if h["hr"] is not None and h["hr"] < 19]))
+          print("  bet home fav (tonight's shape: CLE -6.5)", rec([h for h in qb if side_home(h) and "-" in h["l"].split(" ")[1]]))
+          for s in sorted({h["s"] for h in qb}): print(f"  {s}", rec([h for h in qb if h["s"] == s]))
+          print("  notes sample:", [h["note"] for h in qb][-8:])
+          PY
