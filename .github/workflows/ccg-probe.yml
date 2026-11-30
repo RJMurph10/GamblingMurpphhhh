@@ -1,18 +1,13 @@
-name: nba cdn probe
+name: espn core plays probe
 on: { push: { branches: [ccg-probe4] } }
 jobs:
   p:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          for id in 0022200001 0022400500 0022600200; do
-            code=$(curl -s -o p.json -w "%{http_code}" "https://cdn.nba.com/static/json/liveData/playbyplay/playbyplay_${id}.json" -H "User-Agent: Mozilla/5.0" -H "Referer: https://www.nba.com/")
-            echo "$id $code"
-            [ "$code" = 200 ] && python3 -c "
-          import json; d=json.load(open('p.json'))['game']; A=d['actions']
-          j=[a for a in A if a.get('actionType')=='jumpball'][:1]
-          print(json.dumps(j)[:900]); print('first shot', [ (a.get('teamTricode'), a.get('actionType'), a.get('shotResult')) for a in A if a.get('isFieldGoal')==1][:2])"
+          for id in 401809243 401585000 401704500; do
+            curl -s "https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events/$id/competitions/$id/plays?limit=6" -o c.json
+            python3 -c "
+          import json; d=json.load(open('c.json')); print('$id', d.get('count'))
+          for p in d.get('items', [])[:6]: print('  ', p.get('type'), '|', p.get('text'), '|', [x.get('athlete',{}).get('\$ref','')[-30:] for x in p.get('participants',[])], '|', p.get('team',{}).get('\$ref','')[-12:])"
           done
-          code=$(curl -s -o b.json -w "%{http_code}" "https://cdn.nba.com/static/json/liveData/boxscore/boxscore_0022400500.json" -H "User-Agent: Mozilla/5.0"); echo box $code
-          python3 -c "
-          import json; d=json.load(open('b.json'))['game']; print(d['gameCode'], d['homeTeam']['teamTricode'], [ (p['name'], p.get('starter'), p.get('position')) for p in d['homeTeam']['players'][:6]])"
