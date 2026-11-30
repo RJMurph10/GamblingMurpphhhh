@@ -5,7 +5,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          for id in 401910061 401910062 401910063 ; do
+          for id in 401909317 401909318; do
             curl -s "https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events/$id/competitions/$id/odds/100/propBets?limit=1000" -o p.json
             python3 -c "
           import json; d=json.load(open('p.json')); it=[x for x in d.get('items',[]) if str((x.get('type') or {}).get('id'))=='150']
