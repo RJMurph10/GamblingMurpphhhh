@@ -233,7 +233,12 @@ function bestBetItems(rows: GameModelRow[]): BestBetItem[] {
 
 /** NFL ★ timing (2023-26 opener replay): wind unders early, the spread rules near kickoff. */
 function timingOf(pick: ModelPick): BetTimingKind | null {
-  if (pick.reason === "wind" || pick.reason === "open-total" || pick.reason === "snow-wind")
+  if (
+    pick.reason === "wind" ||
+    pick.reason === "open-total" ||
+    pick.reason === "snow-wind" ||
+    pick.reason === "linc"
+  )
     return "now";
   if (pick.reason === "underdog" || pick.reason === "bounce" || pick.reason === "qb-style")
     return "late";
@@ -254,6 +259,7 @@ const REASON_TEXT: Record<NonNullable<ModelPick["reason"]>, string> = {
   rivalry: "road team in a rivalry game",
   "snow-wind": "snow + wind under",
   heisman: "Heisman contender's last game",
+  linc: "calm day at the Linc, total under 45: over",
 };
 
 const NOTE_ICON: Record<PickNote["kind"], string> = {

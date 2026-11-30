@@ -11,6 +11,8 @@
 
 import { gameScore, type Game } from "@/data/shared/games";
 import { homeLine } from "./season-pulse";
+import { teamById } from "@/data/shared/teams";
+import { getStadiumForGame } from "../nfl/stadiums";
 import type { QbAdjustment } from "../nfl/qb-ratings";
 import type { QbStyleProfile } from "../nfl/qb-style";
 
@@ -78,6 +80,16 @@ export const MODEL_SETTINGS = {
   bounceLossMargin: 28,
   /** Outdoor wind at kickoff (mph) at or above this makes the under a ★ best bet. */
   windUnderMph: 10,
+  /**
+   * ★ Linc calm over: Eagles home games at Lincoln Financial Field with wind under this and a
+   * total under lincCalmMaxTotal. Overs 33-13-2 (71.7%, +17.0u) at closing totals 2003-26, winning
+   * in every era (16-9-2 / 5-1 / 12-3); other parks on calm days with the same totals 52.4%.
+   * claude/nfl-linc-calm-overs.md.
+   */
+  lincCalmMph: 10,
+  lincCalmMaxTotal: 45,
+  /** The Linc rule bets games from this kickoff on in 2026 (added Nov 30); earlier seasons replay it. */
+  lincCalmFrom: "2026-11-30T00:00:00Z",
   /**
    * The scrambler-vs-pocket-passer ★ best bet, off since November 2026: QB "styles" proved too
    * subjective (Justin Herbert read as a scrambler) and the rule went 7-18-1 in 2026, its first
@@ -383,7 +395,8 @@ export interface ModelPick {
     | "open-total"
     | "snow-wind"
     | "rivalry"
-    | "heisman";
+    | "heisman"
+    | "linc";
   /** Points (spread/total) or probability (moneyline) by which the model beats the market. */
   edge: number;
   /** Model's win probability for moneyline picks. */
@@ -579,7 +592,8 @@ export function predictionsForGame(
     // chosen on 2012–2021 and confirmed on 2022–2026 games it never saw).
     const windy =
       !!weather?.outdoor && weather.wind !== null && weather.wind >= MODEL_SETTINGS.windUnderMph;
-    const lean = windy ? -1 : sign(edge) || sign(raw.total - game.total) || 1;
+    const linc = nflRules && !windy && lincCalm(game, weather);
+    const lean = windy ? -1 : linc ? 1 : sign(edge) || sign(raw.total - game.total) || 1;
     out.push(
       grade(
         {
@@ -589,8 +603,8 @@ export function predictionsForGame(
           line: game.total,
           odds: MODEL_SETTINGS.defaultPrice,
           edge: Math.abs(edge),
-          best: windy,
-          reason: windy ? "wind" : undefined,
+          best: windy || linc,
+          reason: windy ? "wind" : linc ? "linc" : undefined,
           wind: windy ? weather!.wind! : undefined,
           rain: windy && isWet(weather) ? true : undefined,
           snow: windy && isSnowy(weather) ? true : undefined,
@@ -704,6 +718,23 @@ export function calibrateToMarket(history: GameModelRow[]): MarketCalibration {
     totalCenter,
     samples: Math.max(spreads.length, totals.length),
   };
+}
+
+/**
+ * ★ Linc calm over: an Eagles home game at Lincoln Financial Field (not a game abroad), outdoor
+ * wind under 10 mph, total under 45. In 2026 it only bets games from Nov 30 on.
+ */
+function lincCalm(game: Game, weather: KickoffWeather | undefined | null): boolean {
+  if (teamById(game.homeTeamId)?.abbr !== "PHI") return false;
+  if (!weather?.outdoor || weather.wind === null || weather.wind >= MODEL_SETTINGS.lincCalmMph)
+    return false;
+  if (!(game.total > 0) || game.total >= MODEL_SETTINGS.lincCalmMaxTotal) return false;
+  if (getStadiumForGame(game.homeTeamId, game.venue)?.international) return false;
+  const kick = game.kickoffIso ?? game.date;
+  const year = Number(String(kick).slice(0, 4));
+  const month = Number(String(kick).slice(5, 7));
+  const season = month <= 2 ? year - 1 : year;
+  return season !== 2026 || String(kick) >= MODEL_SETTINGS.lincCalmFrom;
 }
 
 /** The line the model bets on: the market, moved toward the model by the learned weights. */
