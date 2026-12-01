@@ -479,10 +479,36 @@
  },
  "props": {
   "open": {
-   "at": "2026-12-01T02:23:08.899Z",
+   "at": "2026-12-01T06:08:46.153Z",
    "provider": 100,
-   "count": 8,
+   "count": 95,
    "rows": [
+  {"a":"3852","t":"To Score 2+ Goals","ti":"39","cur":[null,3000,null]},
+  {"a":"3946","t":"To Score 2+ Goals","ti":"39","cur":[null,10000,null]},
+  {"a":"5219","t":"To Score 2+ Goals","ti":"39","cur":[null,3000,null]},
+  {"a":"2590389","t":"To Score 2+ Goals","ti":"39","cur":[null,11000,null]},
+  {"a":"2593131","t":"To Score 2+ Goals","ti":"39","cur":[null,7000,null]},
+  {"a":"3041970","t":"To Score 2+ Goals","ti":"39","cur":[null,3500,null]},
+  {"a":"3042002","t":"To Score 2+ Goals","ti":"39","cur":[null,1400,null]},
+  {"a":"3042088","t":"To Score 2+ Goals","ti":"39","cur":[null,2000,null]},
+  {"a":"3114722","t":"To Score 2+ Goals","ti":"39","cur":[null,1400,null]},
+  {"a":"3114732","t":"To Score 2+ Goals","ti":"39","cur":[null,2500,null]},
+  {"a":"3151763","t":"To Score 2+ Goals","ti":"39","cur":[null,10000,null]},
+  {"a":"3899946","t":"To Score 2+ Goals","ti":"39","cur":[null,3000,null]},
+  {"a":"4024854","t":"To Score 2+ Goals","ti":"39","cur":[null,2000,null]},
+  {"a":"4233877","t":"To Score 2+ Goals","ti":"39","cur":[null,8000,null]},
+  {"a":"4319858","t":"To Score 2+ Goals","ti":"39","cur":[null,1500,null]},
+  {"a":"4565244","t":"To Score 2+ Goals","ti":"39","cur":[null,2200,null]},
+  {"a":"4587580","t":"To Score 2+ Goals","ti":"39","cur":[null,5000,null]},
+  {"a":"4697395","t":"To Score 2+ Goals","ti":"39","cur":[null,4000,null]},
+  {"a":"4697447","t":"To Score 2+ Goals","ti":"39","cur":[null,6000,null]},
+  {"a":"5103599","t":"To Score 2+ Goals","ti":"39","cur":[null,8000,null]},
+  {"a":"5149210","t":"To Score 2+ Goals","ti":"39","cur":[null,5500,null]},
+  {"a":"5291933","t":"To Score 2+ Goals","ti":"39","cur":[null,2800,null]},
+  {"a":"5291952","t":"To Score 2+ Goals","ti":"39","cur":[null,4000,null]},
+  {"a":"3042002","t":"To Score 3+ Goals","ti":"40","cur":[null,7500,null]},
+  {"a":"3114722","t":"To Score 3+ Goals","ti":"40","cur":[null,7500,null]},
+  {"a":"4319858","t":"To Score 3+ Goals","ti":"40","cur":[null,9000,null]},
   {"a":null,"tm":"12","t":"1st Period Moneyline","ti":"139","cur":[null,210,null]},
   {"a":null,"tm":"26","t":"1st Period Moneyline","ti":"139","cur":[null,170,null]},
   {"a":null,"t":"1st Period Moneyline","ti":"139","cur":[null,165,null]},
@@ -490,39 +516,100 @@
   {"a":null,"tm":"26","t":"1st Period Spread","ti":"140","op":[-0.5,null,null],"cur":[-0.5,null,null],"px":[165,165]},
   {"a":null,"t":"1st Period Total Goals","ti":"141","op":[1.5,null,null],"cur":[1.5,null,null],"px":[-110,-110]},
   {"a":null,"t":"1st Period Total Goals","ti":"141","op":[1.5,null,null],"cur":[1.5,null,null],"px":[-120,-120]},
-  {"a":null,"t":"Will There Be Overtime?","ti":"153","cur":[null,245,null]}
+  {"a":null,"t":"Will There Be Overtime?","ti":"153","cur":[null,245,null]},
+  {"a":"3852","t":"Anytime Goalscorer","ti":"230","cur":[null,310,null]},
+  {"a":"3946","t":"Anytime Goalscorer","ti":"230","cur":[null,800,null]},
+  {"a":"5219","t":"Anytime Goalscorer","ti":"230","cur":[null,330,null]},
+  {"a":"5262","t":"Anytime Goalscorer","ti":"230","cur":[null,850,null]},
+  {"a":"5328","t":"Anytime Goalscorer","ti":"230","cur":[null,2200,null]},
+  {"a":"2590389","t":"Anytime Goalscorer","ti":"230","cur":[null,700,null]},
+  {"a":"2593131","t":"Anytime Goalscorer","ti":"230","cur":[null,500,null]},
+  {"a":"3041970","t":"Anytime Goalscorer","ti":"230","cur":[null,340,null]},
+  {"a":"3041992","t":"Anytime Goalscorer","ti":"230","cur":[null,750,null]},
+  {"a":"3042002","t":"Anytime Goalscorer","ti":"230","cur":[null,185,null]},
+  {"a":"3042088","t":"Anytime Goalscorer","ti":"230","cur":[null,240,null]},
+  {"a":"3069621","t":"Anytime Goalscorer","ti":"230","cur":[null,1900,null]},
+  {"a":"3114717","t":"Anytime Goalscorer","ti":"230","cur":[null,1300,null]},
+  {"a":"3114722","t":"Anytime Goalscorer","ti":"230","cur":[null,185,null]},
+  {"a":"3114732","t":"Anytime Goalscorer","ti":"230","cur":[null,280,null]},
+  {"a":"3114769","t":"Anytime Goalscorer","ti":"230","cur":[null,1200,null]},
+  {"a":"3151763","t":"Anytime Goalscorer","ti":"230","cur":[null,650,null]},
+  {"a":"3151784","t":"Anytime Goalscorer","ti":"230","cur":[null,1400,null]},
+  {"a":"3571762","t":"Anytime Goalscorer","ti":"230","cur":[null,1400,null]},
+  {"a":"3899946","t":"Anytime Goalscorer","ti":"230","cur":[null,310,null]},
+  {"a":"3939856","t":"Anytime Goalscorer","ti":"230","cur":[null,1300,null]},
+  {"a":"3942354","t":"Anytime Goalscorer","ti":"230","cur":[null,1800,null]},
+  {"a":"4024854","t":"Anytime Goalscorer","ti":"230","cur":[null,230,null]},
+  {"a":"4024968","t":"Anytime Goalscorer","ti":"230","cur":[null,1400,null]},
+  {"a":"4233877","t":"Anytime Goalscorer","ti":"230","cur":[null,650,null]},
+  {"a":"4319858","t":"Anytime Goalscorer","ti":"230","cur":[null,195,null]},
+  {"a":"4565244","t":"Anytime Goalscorer","ti":"230","cur":[null,280,null]},
+  {"a":"4587580","t":"Anytime Goalscorer","ti":"230","cur":[null,425,null]},
+  {"a":"4697395","t":"Anytime Goalscorer","ti":"230","cur":[null,360,null]},
+  {"a":"4697447","t":"Anytime Goalscorer","ti":"230","cur":[null,500,null]},
+  {"a":"4697719","t":"Anytime Goalscorer","ti":"230","cur":[null,2500,null]},
+  {"a":"5103599","t":"Anytime Goalscorer","ti":"230","cur":[null,650,null]},
+  {"a":"5142461","t":"Anytime Goalscorer","ti":"230","cur":[null,2000,null]},
+  {"a":"5149210","t":"Anytime Goalscorer","ti":"230","cur":[null,450,null]},
+  {"a":"5291933","t":"Anytime Goalscorer","ti":"230","cur":[null,300,null]},
+  {"a":"5291952","t":"Anytime Goalscorer","ti":"230","cur":[null,380,null]},
+  {"a":"3852","t":"Goals Milestones","ti":"232","op":[2,null,null],"cur":[2,null,null],"px":[3000,3000]},
+  {"a":"3946","t":"Goals Milestones","ti":"232","op":[2,null,null],"cur":[2,null,null],"px":[10000,10000]},
+  {"a":"5219","t":"Goals Milestones","ti":"232","op":[2,null,null],"cur":[2,null,null],"px":[3000,3000]},
+  {"a":"2590389","t":"Goals Milestones","ti":"232","op":[2,null,null],"cur":[2,null,null],"px":[11000,10000]},
+  {"a":"2593131","t":"Goals Milestones","ti":"232","op":[2,null,null],"cur":[2,null,null],"px":[6500,6500]},
+  {"a":"3041970","t":"Goals Milestones","ti":"232","op":[2,null,null],"cur":[2,null,null],"px":[3500,4000]},
+  {"a":"3042002","t":"Goals Milestones","ti":"232","op":[2,null,null],"cur":[2,null,null],"px":[1400,1400]},
+  {"a":"3042088","t":"Goals Milestones","ti":"232","op":[2,null,null],"cur":[2,null,null],"px":[2000,2000]},
+  {"a":"3114722","t":"Goals Milestones","ti":"232","op":[2,null,null],"cur":[2,null,null],"px":[1400,1300]},
+  {"a":"3114722","t":"Goals Milestones","ti":"232","op":[2,null,null],"cur":[3,null,null],"px":[8000,1300]},
+  {"a":"3114732","t":"Goals Milestones","ti":"232","op":[2,null,null],"cur":[2,null,null],"px":[2200,2200]},
+  {"a":"3151763","t":"Goals Milestones","ti":"232","op":[2,null,null],"cur":[2,null,null],"px":[10000,10000]},
+  {"a":"3899946","t":"Goals Milestones","ti":"232","op":[2,null,null],"cur":[2,null,null],"px":[3000,3000]},
+  {"a":"4024854","t":"Goals Milestones","ti":"232","op":[2,null,null],"cur":[2,null,null],"px":[1900,1900]},
+  {"a":"4233877","t":"Goals Milestones","ti":"232","op":[2,null,null],"cur":[2,null,null],"px":[9000,9000]},
+  {"a":"4319858","t":"Goals Milestones","ti":"232","op":[2,null,null],"cur":[2,null,null],"px":[1500,1500]},
+  {"a":"4319858","t":"Goals Milestones","ti":"232","op":[2,null,null],"cur":[3,null,null],"px":[9000,1500]},
+  {"a":"4565244","t":"Goals Milestones","ti":"232","op":[2,null,null],"cur":[2,null,null],"px":[2500,2500]},
+  {"a":"4587580","t":"Goals Milestones","ti":"232","op":[2,null,null],"cur":[2,null,null],"px":[5000,5000]},
+  {"a":"4697395","t":"Goals Milestones","ti":"232","op":[2,null,null],"cur":[2,null,null],"px":[4000,4000]},
+  {"a":"4697447","t":"Goals Milestones","ti":"232","op":[2,null,null],"cur":[2,null,null],"px":[6500,6500]},
+  {"a":"5103599","t":"Goals Milestones","ti":"232","op":[2,null,null],"cur":[2,null,null],"px":[9000,9000]},
+  {"a":"5149210","t":"Goals Milestones","ti":"232","op":[2,null,null],"cur":[2,null,null],"px":[5000,5000]},
+  {"a":"5291933","t":"Goals Milestones","ti":"232","op":[2,null,null],"cur":[2,null,null],"px":[2800,2800]},
+  {"a":"5291952","t":"Goals Milestones","ti":"232","op":[2,null,null],"cur":[2,null,null],"px":[4000,4000]}
  ],
    "sample": [
     {
      "competition": {
       "id": "401892833"
      },
-     "team": {
-      "id": "12"
+     "athlete": {
+      "id": "3852"
      },
      "provider": {
       "id": "100"
      },
      "type": {
-      "id": "139",
-      "name": "1st Period Moneyline"
+      "id": "39",
+      "name": "To Score 2+ Goals"
      },
      "odds": {
       "american": {
-       "value": "+210",
-       "open": "+210"
+       "value": "+3000",
+       "open": "+3000"
       },
       "decimal": {
-       "value": "3.10",
-       "open": "3.10"
+       "value": "31.00",
+       "open": "31.00"
       },
       "fraction": {
-       "value": "21/10",
-       "open": "21/10"
+       "value": "30/1",
+       "open": "30/1"
       },
       "total": {}
      },
-     "lastUpdated": "2026-12-01T02:07Z",
+     "lastUpdated": "2026-12-01T07:45Z",
      "current": {},
      "open": {}
     },
@@ -530,41 +617,67 @@
      "competition": {
       "id": "401892833"
      },
-     "team": {
-      "id": "26"
+     "athlete": {
+      "id": "3946"
      },
      "provider": {
       "id": "100"
      },
      "type": {
-      "id": "139",
-      "name": "1st Period Moneyline"
+      "id": "39",
+      "name": "To Score 2+ Goals"
      },
      "odds": {
       "american": {
-       "value": "+170",
-       "open": "+170"
+       "value": "+10000",
+       "open": "+10000"
       },
       "decimal": {
-       "value": "2.70",
-       "open": "2.70"
+       "value": "101.00",
+       "open": "101.00"
       },
       "fraction": {
-       "value": "17/10",
-       "open": "17/10"
+       "value": "100/1",
+       "open": "100/1"
       },
       "total": {}
      },
-     "lastUpdated": "2026-12-01T02:07Z",
+     "lastUpdated": "2026-12-01T07:45Z",
      "current": {},
      "open": {}
     }
    ]
   },
   "latest": {
-   "at": "2026-12-01T02:23:08.899Z",
-   "count": 8,
+   "at": "2026-12-01T06:08:46.153Z",
+   "count": 95,
    "rows": [
+  {"a":"3852","t":"To Score 2+ Goals","ti":"39","cur":[null,3000,null]},
+  {"a":"3946","t":"To Score 2+ Goals","ti":"39","cur":[null,10000,null]},
+  {"a":"5219","t":"To Score 2+ Goals","ti":"39","cur":[null,3000,null]},
+  {"a":"2590389","t":"To Score 2+ Goals","ti":"39","cur":[null,11000,null]},
+  {"a":"2593131","t":"To Score 2+ Goals","ti":"39","cur":[null,7000,null]},
+  {"a":"3041970","t":"To Score 2+ Goals","ti":"39","cur":[null,3500,null]},
+  {"a":"3042002","t":"To Score 2+ Goals","ti":"39","cur":[null,1400,null]},
+  {"a":"3042088","t":"To Score 2+ Goals","ti":"39","cur":[null,2000,null]},
+  {"a":"3114722","t":"To Score 2+ Goals","ti":"39","cur":[null,1400,null]},
+  {"a":"3114732","t":"To Score 2+ Goals","ti":"39","cur":[null,2500,null]},
+  {"a":"3151763","t":"To Score 2+ Goals","ti":"39","cur":[null,10000,null]},
+  {"a":"3899946","t":"To Score 2+ Goals","ti":"39","cur":[null,3000,null]},
+  {"a":"4024854","t":"To Score 2+ Goals","ti":"39","cur":[null,2000,null]},
+  {"a":"4233877","t":"To Score 2+ Goals","ti":"39","cur":[null,8000,null]},
+  {"a":"4319858","t":"To Score 2+ Goals","ti":"39","cur":[null,1500,null]},
+  {"a":"4565244","t":"To Score 2+ Goals","ti":"39","cur":[null,2200,null]},
+  {"a":"4587580","t":"To Score 2+ Goals","ti":"39","cur":[null,5000,null]},
+  {"a":"4697395","t":"To Score 2+ Goals","ti":"39","cur":[null,4000,null]},
+  {"a":"4697447","t":"To Score 2+ Goals","ti":"39","cur":[null,6000,null]},
+  {"a":"5103599","t":"To Score 2+ Goals","ti":"39","cur":[null,8000,null]},
+  {"a":"5149210","t":"To Score 2+ Goals","ti":"39","cur":[null,5500,null]},
+  {"a":"5291933","t":"To Score 2+ Goals","ti":"39","cur":[null,2800,null]},
+  {"a":"5291952","t":"To Score 2+ Goals","ti":"39","cur":[null,4000,null]},
+  {"a":"3042002","t":"To Score 3+ Goals","ti":"40","cur":[null,7500,null]},
+  {"a":"3114722","t":"To Score 3+ Goals","ti":"40","cur":[null,7500,null]},
+  {"a":"4319858","t":"To Score 3+ Goals","ti":"40","cur":[null,9000,null]},
   {"a":null,"tm":"12","t":"1st Period Moneyline","ti":"139","cur":[null,210,null]},
   {"a":null,"tm":"26","t":"1st Period Moneyline","ti":"139","cur":[null,170,null]},
   {"a":null,"t":"1st Period Moneyline","ti":"139","cur":[null,165,null]},
@@ -572,7 +685,68 @@
   {"a":null,"tm":"26","t":"1st Period Spread","ti":"140","op":[-0.5,null,null],"cur":[-0.5,null,null],"px":[165,165]},
   {"a":null,"t":"1st Period Total Goals","ti":"141","op":[1.5,null,null],"cur":[1.5,null,null],"px":[-110,-110]},
   {"a":null,"t":"1st Period Total Goals","ti":"141","op":[1.5,null,null],"cur":[1.5,null,null],"px":[-120,-120]},
-  {"a":null,"t":"Will There Be Overtime?","ti":"153","cur":[null,245,null]}
+  {"a":null,"t":"Will There Be Overtime?","ti":"153","cur":[null,245,null]},
+  {"a":"3852","t":"Anytime Goalscorer","ti":"230","cur":[null,310,null]},
+  {"a":"3946","t":"Anytime Goalscorer","ti":"230","cur":[null,800,null]},
+  {"a":"5219","t":"Anytime Goalscorer","ti":"230","cur":[null,330,null]},
+  {"a":"5262","t":"Anytime Goalscorer","ti":"230","cur":[null,850,null]},
+  {"a":"5328","t":"Anytime Goalscorer","ti":"230","cur":[null,2200,null]},
+  {"a":"2590389","t":"Anytime Goalscorer","ti":"230","cur":[null,700,null]},
+  {"a":"2593131","t":"Anytime Goalscorer","ti":"230","cur":[null,500,null]},
+  {"a":"3041970","t":"Anytime Goalscorer","ti":"230","cur":[null,340,null]},
+  {"a":"3041992","t":"Anytime Goalscorer","ti":"230","cur":[null,750,null]},
+  {"a":"3042002","t":"Anytime Goalscorer","ti":"230","cur":[null,185,null]},
+  {"a":"3042088","t":"Anytime Goalscorer","ti":"230","cur":[null,240,null]},
+  {"a":"3069621","t":"Anytime Goalscorer","ti":"230","cur":[null,1900,null]},
+  {"a":"3114717","t":"Anytime Goalscorer","ti":"230","cur":[null,1300,null]},
+  {"a":"3114722","t":"Anytime Goalscorer","ti":"230","cur":[null,185,null]},
+  {"a":"3114732","t":"Anytime Goalscorer","ti":"230","cur":[null,280,null]},
+  {"a":"3114769","t":"Anytime Goalscorer","ti":"230","cur":[null,1200,null]},
+  {"a":"3151763","t":"Anytime Goalscorer","ti":"230","cur":[null,650,null]},
+  {"a":"3151784","t":"Anytime Goalscorer","ti":"230","cur":[null,1400,null]},
+  {"a":"3571762","t":"Anytime Goalscorer","ti":"230","cur":[null,1400,null]},
+  {"a":"3899946","t":"Anytime Goalscorer","ti":"230","cur":[null,310,null]},
+  {"a":"3939856","t":"Anytime Goalscorer","ti":"230","cur":[null,1300,null]},
+  {"a":"3942354","t":"Anytime Goalscorer","ti":"230","cur":[null,1800,null]},
+  {"a":"4024854","t":"Anytime Goalscorer","ti":"230","cur":[null,230,null]},
+  {"a":"4024968","t":"Anytime Goalscorer","ti":"230","cur":[null,1400,null]},
+  {"a":"4233877","t":"Anytime Goalscorer","ti":"230","cur":[null,650,null]},
+  {"a":"4319858","t":"Anytime Goalscorer","ti":"230","cur":[null,195,null]},
+  {"a":"4565244","t":"Anytime Goalscorer","ti":"230","cur":[null,280,null]},
+  {"a":"4587580","t":"Anytime Goalscorer","ti":"230","cur":[null,425,null]},
+  {"a":"4697395","t":"Anytime Goalscorer","ti":"230","cur":[null,360,null]},
+  {"a":"4697447","t":"Anytime Goalscorer","ti":"230","cur":[null,500,null]},
+  {"a":"4697719","t":"Anytime Goalscorer","ti":"230","cur":[null,2500,null]},
+  {"a":"5103599","t":"Anytime Goalscorer","ti":"230","cur":[null,650,null]},
+  {"a":"5142461","t":"Anytime Goalscorer","ti":"230","cur":[null,2000,null]},
+  {"a":"5149210","t":"Anytime Goalscorer","ti":"230","cur":[null,450,null]},
+  {"a":"5291933","t":"Anytime Goalscorer","ti":"230","cur":[null,300,null]},
+  {"a":"5291952","t":"Anytime Goalscorer","ti":"230","cur":[null,380,null]},
+  {"a":"3852","t":"Goals Milestones","ti":"232","op":[2,null,null],"cur":[2,null,null],"px":[3000,3000]},
+  {"a":"3946","t":"Goals Milestones","ti":"232","op":[2,null,null],"cur":[2,null,null],"px":[10000,10000]},
+  {"a":"5219","t":"Goals Milestones","ti":"232","op":[2,null,null],"cur":[2,null,null],"px":[3000,3000]},
+  {"a":"2590389","t":"Goals Milestones","ti":"232","op":[2,null,null],"cur":[2,null,null],"px":[11000,10000]},
+  {"a":"2593131","t":"Goals Milestones","ti":"232","op":[2,null,null],"cur":[2,null,null],"px":[6500,6500]},
+  {"a":"3041970","t":"Goals Milestones","ti":"232","op":[2,null,null],"cur":[2,null,null],"px":[3500,4000]},
+  {"a":"3042002","t":"Goals Milestones","ti":"232","op":[2,null,null],"cur":[2,null,null],"px":[1400,1400]},
+  {"a":"3042088","t":"Goals Milestones","ti":"232","op":[2,null,null],"cur":[2,null,null],"px":[2000,2000]},
+  {"a":"3114722","t":"Goals Milestones","ti":"232","op":[2,null,null],"cur":[2,null,null],"px":[1400,1300]},
+  {"a":"3114722","t":"Goals Milestones","ti":"232","op":[2,null,null],"cur":[3,null,null],"px":[8000,1300]},
+  {"a":"3114732","t":"Goals Milestones","ti":"232","op":[2,null,null],"cur":[2,null,null],"px":[2200,2200]},
+  {"a":"3151763","t":"Goals Milestones","ti":"232","op":[2,null,null],"cur":[2,null,null],"px":[10000,10000]},
+  {"a":"3899946","t":"Goals Milestones","ti":"232","op":[2,null,null],"cur":[2,null,null],"px":[3000,3000]},
+  {"a":"4024854","t":"Goals Milestones","ti":"232","op":[2,null,null],"cur":[2,null,null],"px":[1900,1900]},
+  {"a":"4233877","t":"Goals Milestones","ti":"232","op":[2,null,null],"cur":[2,null,null],"px":[9000,9000]},
+  {"a":"4319858","t":"Goals Milestones","ti":"232","op":[2,null,null],"cur":[2,null,null],"px":[1500,1500]},
+  {"a":"4319858","t":"Goals Milestones","ti":"232","op":[2,null,null],"cur":[3,null,null],"px":[9000,1500]},
+  {"a":"4565244","t":"Goals Milestones","ti":"232","op":[2,null,null],"cur":[2,null,null],"px":[2500,2500]},
+  {"a":"4587580","t":"Goals Milestones","ti":"232","op":[2,null,null],"cur":[2,null,null],"px":[5000,5000]},
+  {"a":"4697395","t":"Goals Milestones","ti":"232","op":[2,null,null],"cur":[2,null,null],"px":[4000,4000]},
+  {"a":"4697447","t":"Goals Milestones","ti":"232","op":[2,null,null],"cur":[2,null,null],"px":[6500,6500]},
+  {"a":"5103599","t":"Goals Milestones","ti":"232","op":[2,null,null],"cur":[2,null,null],"px":[9000,9000]},
+  {"a":"5149210","t":"Goals Milestones","ti":"232","op":[2,null,null],"cur":[2,null,null],"px":[5000,5000]},
+  {"a":"5291933","t":"Goals Milestones","ti":"232","op":[2,null,null],"cur":[2,null,null],"px":[2800,2800]},
+  {"a":"5291952","t":"Goals Milestones","ti":"232","op":[2,null,null],"cur":[2,null,null],"px":[4000,4000]}
  ]
   }
  },
