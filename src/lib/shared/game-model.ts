@@ -11,6 +11,9 @@
 
 import { gameScore, type Game } from "@/data/shared/games";
 import { homeLine } from "./season-pulse";
+import { teamById } from "@/data/shared/teams";
+import { getStadiumForGame } from "../nfl/stadiums";
+import { NFL_RESTING, nflSeasonOfGame } from "@/data/nfl/nfl-resting";
 import type { QbAdjustment } from "../nfl/qb-ratings";
 import type { QbStyleProfile } from "../nfl/qb-style";
 
@@ -78,6 +81,23 @@ export const MODEL_SETTINGS = {
   bounceLossMargin: 28,
   /** Outdoor wind at kickoff (mph) at or above this makes the under a ★ best bet. */
   windUnderMph: 10,
+  /**
+   * ★ Linc calm over: Eagles home games at Lincoln Financial Field with wind under this and a
+   * total under lincCalmMaxTotal. Overs 33-13-2 (71.7%, +17.0u) at closing totals 2003-26, winning
+   * in every era (16-9-2 / 5-1 / 12-3); other parks on calm days with the same totals 52.4%.
+   * claude/nfl-linc-calm-overs.md.
+   */
+  lincCalmMph: 10,
+  lincCalmMaxTotal: 45,
+  /**
+   * ★ Resting team → over: week 18, one playoff team resting its starting QB (NFL_RESTING), and
+   * either that team is at home or its opponent allows restOppAllowed+ points a game. Confirmed
+   * rests 1999-2025: overs 31-11 (73.8%, +17.2u), 11-5 / 7-3 / 13-3 by era (claude/nfl-final-week-rest.md).
+   */
+  restFinalWeek: 18,
+  restOppAllowed: 23,
+  /** The Linc rule bets games from this kickoff on in 2026 (added Nov 30); earlier seasons replay it. */
+  lincCalmFrom: "2026-11-30T00:00:00Z",
   /**
    * The scrambler-vs-pocket-passer ★ best bet, off since November 2026: QB "styles" proved too
    * subjective (Justin Herbert read as a scrambler) and the rule went 7-18-1 in 2026, its first
@@ -383,7 +403,9 @@ export interface ModelPick {
     | "open-total"
     | "snow-wind"
     | "rivalry"
-    | "heisman";
+    | "heisman"
+    | "linc"
+    | "rest";
   /** Points (spread/total) or probability (moneyline) by which the model beats the market. */
   edge: number;
   /** Model's win probability for moneyline picks. */
@@ -511,6 +533,11 @@ export function predictionsForGame(
   nflRules = true,
   /** The road team's margin in its previous game this season (negative = lost), when final. */
   awayLastMargin?: number | null,
+  /**
+   * ★ resting-team over: which side rests its starting QB in week 18, when the rule's context fits
+   * (resting team at home, or its opponent allows 23+ a game).
+   */
+  restOver?: "home" | "away" | null,
 ): ModelPick[] {
   const out: ModelPick[] = [];
   const base = { gameId: game.id, week: game.week };
@@ -579,7 +606,9 @@ export function predictionsForGame(
     // chosen on 2012–2021 and confirmed on 2022–2026 games it never saw).
     const windy =
       !!weather?.outdoor && weather.wind !== null && weather.wind >= MODEL_SETTINGS.windUnderMph;
-    const lean = windy ? -1 : sign(edge) || sign(raw.total - game.total) || 1;
+    const linc = nflRules && !windy && lincCalm(game, weather);
+    const rest = nflRules && !windy && !linc && !!restOver;
+    const lean = windy ? -1 : linc || rest ? 1 : sign(edge) || sign(raw.total - game.total) || 1;
     out.push(
       grade(
         {
@@ -589,8 +618,8 @@ export function predictionsForGame(
           line: game.total,
           odds: MODEL_SETTINGS.defaultPrice,
           edge: Math.abs(edge),
-          best: windy,
-          reason: windy ? "wind" : undefined,
+          best: windy || linc || rest,
+          reason: windy ? "wind" : linc ? "linc" : rest ? "rest" : undefined,
           wind: windy ? weather!.wind! : undefined,
           rain: windy && isWet(weather) ? true : undefined,
           snow: windy && isSnowy(weather) ? true : undefined,
@@ -706,6 +735,23 @@ export function calibrateToMarket(history: GameModelRow[]): MarketCalibration {
   };
 }
 
+/**
+ * ★ Linc calm over: an Eagles home game at Lincoln Financial Field (not a game abroad), outdoor
+ * wind under 10 mph, total under 45. In 2026 it only bets games from Nov 30 on.
+ */
+function lincCalm(game: Game, weather: KickoffWeather | undefined | null): boolean {
+  if (teamById(game.homeTeamId)?.abbr !== "PHI") return false;
+  if (!weather?.outdoor || weather.wind === null || weather.wind >= MODEL_SETTINGS.lincCalmMph)
+    return false;
+  if (!(game.total > 0) || game.total >= MODEL_SETTINGS.lincCalmMaxTotal) return false;
+  if (getStadiumForGame(game.homeTeamId, game.venue)?.international) return false;
+  const kick = game.kickoffIso ?? game.date;
+  const year = Number(String(kick).slice(0, 4));
+  const month = Number(String(kick).slice(5, 7));
+  const season = month <= 2 ? year - 1 : year;
+  return season !== 2026 || String(kick) >= MODEL_SETTINGS.lincCalmFrom;
+}
+
 /** The line the model bets on: the market, moved toward the model by the learned weights. */
 export function anchorToMarket(
   game: Game,
@@ -742,6 +788,38 @@ export function anchorToMarket(
     total,
     homeWinProb,
   };
+}
+
+/**
+ * ★ resting-team over: for each week-18 game where exactly one team is on NFL_RESTING, the resting
+ * side, when that team is at home or its opponent allowed restOppAllowed+ points a game in its
+ * earlier games this season.
+ */
+export function restingOverSides(schedule: Game[]): Map<string, "home" | "away"> {
+  const out = new Map<string, "home" | "away">();
+  const abbr = (id: string) => teamById(id)?.abbr ?? "";
+  for (const g of schedule) {
+    if (g.week !== MODEL_SETTINGS.restFinalWeek || g.postseason) continue;
+    const list = NFL_RESTING[nflSeasonOfGame(g.kickoffIso ?? g.date)] ?? [];
+    const rests = (id: string) => list.some((r) => r.team === abbr(id));
+    const home = rests(g.homeTeamId);
+    const away = rests(g.awayTeamId);
+    if (home === away) continue; // neither, or both resting
+    const side = home ? "home" : "away";
+    const opp = home ? g.awayTeamId : g.homeTeamId;
+    let allowed = 0;
+    let n = 0;
+    for (const x of schedule) {
+      if (x.status !== "final" || x.week >= g.week || x.postseason) continue;
+      if (x.homeTeamId !== opp && x.awayTeamId !== opp) continue;
+      const s = gameScore(x);
+      allowed += x.homeTeamId === opp ? s.away : s.home;
+      n++;
+    }
+    const badDefense = n > 0 && allowed / n >= MODEL_SETTINGS.restOppAllowed;
+    if (side === "home" || badDefense) out.set(g.id, side);
+  }
+  return out;
 }
 
 /**
@@ -796,6 +874,7 @@ export function runModel(
   const weeks = [...new Set(schedule.map((g) => g.week))].sort((a, b) => a - b);
   const rows: GameModelRow[] = [];
   const lastMargin = nflRules ? previousGameMargins(schedule) : null;
+  const restSides = nflRules ? restingOverSides(schedule) : null;
   for (const week of weeks) {
     const ratings = fitRatings(
       finals.filter((g) => g.week < week),
@@ -850,6 +929,7 @@ export function runModel(
         styles,
         nflRules,
         awayLast,
+        restSides?.get(game.id) ?? null,
       );
       const spreadPick = predictions.find((pick) => pick.market === "spread");
       const ruleNotes =

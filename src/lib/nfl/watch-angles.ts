@@ -105,9 +105,9 @@ export const WATCH_ANGLES: AngleDefinition[] = [
   },
   {
     id: "linc-calm",
-    title: "Calm day at the Linc → over",
-    bet: "Over in Eagles home games with under 10 mph wind",
-    why: "Books seem to knock wind off every Lincoln Financial Field total. On windy days (10+ mph) unders went 50-28 (31-8 since 2016); on calm days overs went 65-41 since the Linc opened (2003-26) vs ~50% at other parks. Found by scanning every stadium, so tracked here rather than as a ★.",
+    title: "Calm day at the Linc, total 45+ → over",
+    bet: "Over in Eagles home games with under 10 mph wind and a total of 45 or more (under 45 is now a ★ best bet)",
+    why: "Books seem to knock wind off every Lincoln Financial Field total. Calm-day totals under 45 went 33-13-2 over since 2003 and became a ★ best bet (Nov 30, 2026); 45 and up went 29-30-1 at closing totals 2003-26, so those stay here to keep tracking.",
   },
   {
     id: "gusty-rain",
@@ -274,7 +274,7 @@ export function angleHitsForGame(game: Game, season: number, c: GameConditions |
     season >= 2003 &&
     c.wind !== null &&
     c.wind < LINC_CALM_MPH &&
-    game.total > 0 &&
+    game.total >= MODEL_SETTINGS.lincCalmMaxTotal &&
     !getStadiumForGame(game.homeTeamId, game.venue)?.international
   ) {
     out.push({

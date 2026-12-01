@@ -29,14 +29,18 @@ describe("park wind notes", () => {
   });
 });
 
-describe("Linc calm-day overs", () => {
-  it("flags Eagles home games under 10 mph and grades the over", () => {
-    const hits = angleHitsForGame(game("eagles"), 2026, c(6)).filter(
+describe("Linc calm-day overs, total 45+ (watch; under 45 is a ★ best bet)", () => {
+  it("flags Eagles home games under 10 mph with a total of 45+ and grades the over", () => {
+    const hits = angleHitsForGame(game("eagles", { total: 45.5 }), 2026, c(6)).filter(
       (h) => h.angle === "linc-calm",
     );
     expect(hits).toHaveLength(1);
-    expect(hits[0].label).toBe("Over 44.5");
-    expect(hits[0].result).toBe("win");
+    expect(hits[0].label).toBe("Over 45.5");
+  });
+  it("leaves totals under 45 to the ★ best bet", () => {
+    expect(angleHitsForGame(game("eagles"), 2026, c(6)).some((h) => h.angle === "linc-calm")).toBe(
+      false,
+    );
   });
   it("not on windy days or for other teams", () => {
     expect(angleHitsForGame(game("eagles"), 2026, c(12)).some((h) => h.angle === "linc-calm")).toBe(
