@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-29T19:33:38.670Z",
+ "updated": "2026-12-01T00:24:42.283Z",
  "note": "Kickoff wind (mph, Open-Meteo 10 m wind x 1.09) for finished outdoor NFL games nflverse left without weather; keyed by ESPN game id.",
  "factor": 1.09,
  "games": {
@@ -1897,10 +1897,10 @@
    "game": "2026_11_CIN_WAS",
    "wind": 8,
    "raw": 7.6,
-   "gust": 21.9,
-   "precip": 0,
-   "temp": 56,
-   "source": "forecast"
+   "gust": 21,
+   "precip": 0.063,
+   "temp": 54,
+   "source": "archive"
   },
   "401873082": {
    "game": "2026_12_KC_BUF",
@@ -1918,6 +1918,60 @@
    "gust": 30.9,
    "precip": 0.028,
    "temp": 38,
+   "source": "forecast"
+  },
+  "401873086": {
+   "game": "2026_12_LV_CLE",
+   "wind": 7,
+   "raw": 6.5,
+   "gust": 27.3,
+   "precip": 0.158,
+   "temp": 47,
+   "source": "forecast"
+  },
+  "401873087": {
+   "game": "2026_12_NO_CIN",
+   "wind": 10,
+   "raw": 9.2,
+   "gust": 30.4,
+   "precip": 0.169,
+   "temp": 46,
+   "source": "forecast"
+  },
+  "401873089": {
+   "game": "2026_12_NYJ_MIA",
+   "wind": 10,
+   "raw": 9.2,
+   "gust": 15.4,
+   "precip": 0,
+   "temp": 79,
+   "source": "forecast"
+  },
+  "401873090": {
+   "game": "2026_12_TEN_JAX",
+   "wind": 5,
+   "raw": 4.4,
+   "gust": 11.4,
+   "precip": 0,
+   "temp": 66,
+   "source": "forecast"
+  },
+  "401873091": {
+   "game": "2026_12_SEA_SF",
+   "wind": 12,
+   "raw": 11.1,
+   "gust": 24.4,
+   "precip": 0.032,
+   "temp": 66,
+   "source": "forecast"
+  },
+  "401873092": {
+   "game": "2026_12_WAS_ARI",
+   "wind": 4,
+   "raw": 3.7,
+   "gust": 6.5,
+   "precip": 0,
+   "temp": 74,
    "source": "forecast"
   }
  }
