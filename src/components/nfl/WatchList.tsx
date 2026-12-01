@@ -15,6 +15,7 @@ import {
   WATCH_ANGLES,
   angleRecord,
   buildWatchList,
+  opposingHits,
   type AngleHit,
   type AngleRecord,
   type GameConditions,
@@ -31,7 +32,7 @@ function conditionsText(c: GameConditions) {
   return parts.join(" · ") + (c.source === "forecast" ? " (forecast)" : "");
 }
 
-function HitRow({ hit }: { hit: AngleHit }) {
+function HitRow({ hit, against = [] }: { hit: AngleHit; against?: AngleHit[] }) {
   const away = teamById(hit.game.awayTeamId);
   const home = teamById(hit.game.homeTeamId);
   const s = gameScore(hit.game);
@@ -54,6 +55,19 @@ function HitRow({ hit }: { hit: AngleHit }) {
       <span className="font-mono text-[11px] text-mute">
         {hit.conditions ? conditionsText(hit.conditions) : hit.note}
       </span>
+      {against.length ? (
+        <span
+          className="font-mono text-[11px] text-loss"
+          title="Another watch angle takes the other side of this game, so neither is a clean bet"
+        >
+          vs{" "}
+          {against
+            .map(
+              (a) => `${WATCH_ANGLES.find((w) => w.id === a.angle)?.title ?? a.angle} (${a.label})`,
+            )
+            .join(", ")}
+        </span>
+      ) : null}
       <span
         className={`ml-auto font-mono text-[11px] uppercase ${
           hit.result === "win" ? "text-win" : hit.result === "loss" ? "text-loss" : "text-mute"
@@ -203,7 +217,11 @@ export function WatchList({
                 {thisWeek.length ? (
                   <ul>
                     {thisWeek.map((h) => (
-                      <HitRow key={`${h.angle}-${h.game.id}`} hit={h} />
+                      <HitRow
+                        key={`${h.angle}-${h.game.id}`}
+                        hit={h}
+                        against={opposingHits(h, list.hits)}
+                      />
                     ))}
                   </ul>
                 ) : (
