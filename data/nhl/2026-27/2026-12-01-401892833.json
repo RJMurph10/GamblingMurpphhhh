@@ -1,0 +1,785 @@
+{
+ "id": "401892833",
+ "league": "nhl",
+ "date": "2026-12-02T00:00Z",
+ "name": "FLA @ NYI",
+ "away": {
+  "id": "26",
+  "abbr": "FLA",
+  "name": "Florida Panthers",
+  "score": 0
+ },
+ "home": {
+  "id": "12",
+  "abbr": "NYI",
+  "name": "New York Islanders",
+  "score": 0
+ },
+ "neutral": false,
+ "venue": "UBS Arena",
+ "seasonType": 2,
+ "state": "pre",
+ "lines": {
+  "open": {
+   "at": "2026-12-01T02:23:08.899Z",
+   "scoreboard": [
+    {
+     "provider": {
+      "id": "100",
+      "name": "Draft Kings",
+      "priority": 1
+     },
+     "details": "FLA -135",
+     "overUnder": 5.5,
+     "spread": 1.5,
+     "awayTeamOdds": {
+      "favorite": true,
+      "underdog": false,
+      "team": {
+       "id": "26",
+       "uid": "s:70~l:90~t:26",
+       "abbreviation": "FLA",
+       "name": "Panthers",
+       "displayName": "Florida Panthers",
+       "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/fla.png"
+      },
+      "favoriteAtOpen": true
+     },
+     "homeTeamOdds": {
+      "favorite": false,
+      "underdog": true,
+      "team": {
+       "id": "12",
+       "uid": "s:70~l:90~t:12",
+       "abbreviation": "NYI",
+       "name": "Islanders",
+       "displayName": "New York Islanders",
+       "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/nyi.png"
+      },
+      "favoriteAtOpen": false
+     },
+     "moneyline": {
+      "displayName": "Moneyline",
+      "shortDisplayName": "ML",
+      "home": {
+       "close": {
+        "odds": "+114",
+        "link": {
+         "language": "en-US",
+         "rel": [
+          "home",
+          "desktop",
+          "bets",
+          "draft-kings"
+         ],
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35106857%3Foutcomes%3D0ML87468597_1",
+         "text": "Home Bet",
+         "shortText": "Home Bet",
+         "isExternal": true,
+         "isPremium": false,
+         "tracking": {
+          "campaign": "betting-integrations",
+          "tags": {
+           "league": "nhl",
+           "sport": "hockey",
+           "gameId": 401892833,
+           "betSide": "home",
+           "betType": "straight"
+          }
+         }
+        }
+       },
+       "open": {
+        "odds": "+114"
+       }
+      },
+      "away": {
+       "close": {
+        "odds": "-135",
+        "link": {
+         "language": "en-US",
+         "rel": [
+          "away",
+          "desktop",
+          "bets",
+          "draft-kings"
+         ],
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35106857%3Foutcomes%3D0ML87468597_3",
+         "text": "Away Bet",
+         "shortText": "Away Bet",
+         "isExternal": true,
+         "isPremium": false,
+         "tracking": {
+          "campaign": "betting-integrations",
+          "tags": {
+           "league": "nhl",
+           "sport": "hockey",
+           "gameId": 401892833,
+           "betSide": "away",
+           "betType": "straight"
+          }
+         }
+        }
+       },
+       "open": {
+        "odds": "-135"
+       }
+      }
+     },
+     "pointSpread": {
+      "displayName": "Spread",
+      "shortDisplayName": "Spread",
+      "home": {
+       "close": {
+        "line": "+1.5",
+        "odds": "-218",
+        "link": {
+         "language": "en-US",
+         "rel": [
+          "homeSpread",
+          "desktop",
+          "bets"
+         ],
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35106857%3Foutcomes%3D0HC87468597P150_1",
+         "text": "Home Point Spread",
+         "shortText": "Home Point Spread",
+         "isExternal": true,
+         "isPremium": false,
+         "tracking": {
+          "campaign": "betting-integrations",
+          "tags": {
+           "league": "nhl",
+           "sport": "hockey",
+           "gameId": 401892833,
+           "betSide": "none",
+           "betType": "straight",
+           "betDetails": "Spread:NYI+1.5"
+          }
+         }
+        }
+       },
+       "open": {
+        "line": "+1.5",
+        "odds": "-218"
+       }
+      },
+      "away": {
+       "close": {
+        "line": "-1.5",
+        "odds": "+180",
+        "link": {
+         "language": "en-US",
+         "rel": [
+          "awaySpread",
+          "desktop",
+          "bets"
+         ],
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35106857%3Foutcomes%3D0HC87468597N150_3",
+         "text": "Away Point Spread",
+         "shortText": "Away Point Spread",
+         "isExternal": true,
+         "isPremium": false,
+         "tracking": {
+          "campaign": "betting-integrations",
+          "tags": {
+           "league": "nhl",
+           "sport": "hockey",
+           "gameId": 401892833,
+           "betSide": "none",
+           "betType": "straight",
+           "betDetails": "Spread:FLA-1.5"
+          }
+         }
+        }
+       },
+       "open": {
+        "line": "-1.5",
+        "odds": "+180"
+       }
+      }
+     },
+     "total": {
+      "displayName": "Total",
+      "shortDisplayName": "Total",
+      "over": {
+       "close": {
+        "line": "o5.5",
+        "odds": "-118",
+        "link": {
+         "language": "en-US",
+         "rel": [
+          "over",
+          "desktop",
+          "bets"
+         ],
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35106857%3Foutcomes%3D0OU87468597O550_1",
+         "text": "Over Odds",
+         "shortText": "Over Odds",
+         "isExternal": true,
+         "isPremium": false,
+         "tracking": {
+          "campaign": "betting-integrations",
+          "tags": {
+           "league": "nhl",
+           "sport": "hockey",
+           "gameId": 401892833,
+           "betSide": "over",
+           "betType": "straight",
+           "betDetails": "Over:5.5"
+          }
+         }
+        }
+       },
+       "open": {
+        "line": "o5.5",
+        "odds": "-118"
+       }
+      },
+      "under": {
+       "close": {
+        "line": "u5.5",
+        "odds": "-102",
+        "link": {
+         "language": "en-US",
+         "rel": [
+          "under",
+          "desktop",
+          "bets"
+         ],
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35106857%3Foutcomes%3D0OU87468597U550_3",
+         "text": "Under Odds",
+         "shortText": "Under Odds",
+         "isExternal": true,
+         "isPremium": false,
+         "tracking": {
+          "campaign": "betting-integrations",
+          "tags": {
+           "league": "nhl",
+           "sport": "hockey",
+           "gameId": 401892833,
+           "betSide": "under",
+           "betType": "straight",
+           "betDetails": "Under:5.5"
+          }
+         }
+        }
+       },
+       "open": {
+        "line": "u5.5",
+        "odds": "-102"
+       }
+      }
+     },
+     "link": {
+      "language": "en-US",
+      "rel": [
+       "game",
+       "desktop",
+       "bets"
+      ],
+      "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35106857",
+      "text": "See More Odds",
+      "shortText": "Game",
+      "isExternal": true,
+      "isPremium": false,
+      "tracking": {
+       "campaign": "betting-integrations",
+       "tags": {
+        "league": "nhl",
+        "sport": "hockey",
+        "gameId": 401892833,
+        "betSide": "none",
+        "betType": "straight"
+       }
+      }
+     },
+     "header": {
+      "logo": {
+       "dark": "https://a.espncdn.com/i/espnbet/dark/espn-bet-square-off.svg",
+       "light": "https://a.espncdn.com/i/espnbet/espn-bet-square-off.svg",
+       "exclusivesLogoDark": "https://a.espncdn.com/i/espnbet/espn-bet-square-mint.svg",
+       "exclusivesLogoLight": "https://a.espncdn.com/i/espnbet/espn-bet-square-mint.svg"
+      },
+      "text": "Game Odds"
+     },
+     "footer": {
+      "disclaimer": "GAMBLING PROBLEM? CALL 1-800-GAMBLER or 1-800-MY-RESET, (800) 327-5050 or visit gamblinghelplinema.org (MA). Call 877-8-HOPENY/text HOPENY (467369) (NY). Call 888-789-7777/visit ccpg.org (CT), or visit www.mdgamblinghelp.org (MD), 1-800-981-0023 (PR). 21+ and present in most states. (18+ DC/KY/NH/PR/WY). Void in ONT. Eligibility restrictions apply. Terms: draftkings.com/sportsbook. On behalf of Boot Hill Casino (KS). Pass-thru of per wager tax may apply in IL."
+     }
+    }
+   ],
+   "books": [
+    {
+     "provider": {
+      "id": "100",
+      "name": "Draft Kings",
+      "priority": 1
+     },
+     "details": "FLA -135",
+     "overUnder": 5.5,
+     "spread": 1.5,
+     "overOdds": -118,
+     "underOdds": -102,
+     "awayTeamOdds": {
+      "favorite": true,
+      "underdog": false,
+      "moneyLine": -135,
+      "spreadOdds": 180,
+      "open": {
+       "favorite": true,
+       "pointSpread": {
+        "alternateDisplayValue": "-1.5",
+        "american": "-1.5"
+       },
+       "spread": {
+        "value": 2.8,
+        "displayValue": "9/5",
+        "alternateDisplayValue": "+180",
+        "decimal": 2.8,
+        "fraction": "9/5",
+        "american": "+180"
+       },
+       "moneyLine": {
+        "value": 1.74,
+        "displayValue": "20/27",
+        "alternateDisplayValue": "-135",
+        "decimal": 1.74,
+        "fraction": "20/27",
+        "american": "-135"
+       }
+      },
+      "current": {
+       "pointSpread": {
+        "alternateDisplayValue": "-1.5",
+        "american": "-1.5"
+       },
+       "spread": {
+        "value": 2.8,
+        "displayValue": "9/5",
+        "alternateDisplayValue": "+180",
+        "decimal": 2.8,
+        "fraction": "9/5",
+        "american": "+180"
+       },
+       "moneyLine": {
+        "value": 1.74,
+        "displayValue": "20/27",
+        "alternateDisplayValue": "-135",
+        "decimal": 1.74,
+        "fraction": "20/27",
+        "american": "-135"
+       }
+      },
+      "team": {
+       "id": "26"
+      }
+     },
+     "homeTeamOdds": {
+      "favorite": false,
+      "underdog": true,
+      "moneyLine": 114,
+      "spreadOdds": -218,
+      "open": {
+       "favorite": false,
+       "pointSpread": {
+        "alternateDisplayValue": "+1.5",
+        "american": "+1.5"
+       },
+       "spread": {
+        "value": 1.45,
+        "displayValue": "50/109",
+        "alternateDisplayValue": "-218",
+        "decimal": 1.45,
+        "fraction": "50/109",
+        "american": "-218"
+       },
+       "moneyLine": {
+        "value": 2.14,
+        "displayValue": "57/50",
+        "alternateDisplayValue": "+114",
+        "decimal": 2.14,
+        "fraction": "57/50",
+        "american": "+114"
+       }
+      },
+      "current": {
+       "pointSpread": {
+        "alternateDisplayValue": "+1.5",
+        "american": "+1.5"
+       },
+       "spread": {
+        "value": 1.45,
+        "displayValue": "50/109",
+        "alternateDisplayValue": "-218",
+        "decimal": 1.45,
+        "fraction": "50/109",
+        "american": "-218"
+       },
+       "moneyLine": {
+        "value": 2.14,
+        "displayValue": "57/50",
+        "alternateDisplayValue": "+114",
+        "decimal": 2.14,
+        "fraction": "57/50",
+        "american": "+114"
+       }
+      },
+      "team": {
+       "id": "12"
+      }
+     },
+     "moneylineWinner": false,
+     "spreadWinner": false,
+     "open": {
+      "over": {
+       "value": 1.84,
+       "displayValue": "50/59",
+       "alternateDisplayValue": "-118",
+       "decimal": 1.84,
+       "fraction": "50/59",
+       "american": "-118"
+      },
+      "under": {
+       "value": 1.98,
+       "displayValue": "50/51",
+       "alternateDisplayValue": "-102",
+       "decimal": 1.98,
+       "fraction": "50/51",
+       "american": "-102"
+      },
+      "total": {
+       "alternateDisplayValue": "5.5",
+       "american": "5.5"
+      }
+     },
+     "current": {
+      "over": {
+       "value": 1.84,
+       "displayValue": "50/59",
+       "alternateDisplayValue": "-118",
+       "decimal": 1.84,
+       "fraction": "50/59",
+       "american": "-118"
+      },
+      "under": {
+       "value": 1.98,
+       "displayValue": "50/51",
+       "alternateDisplayValue": "-102",
+       "decimal": 1.98,
+       "fraction": "50/51",
+       "american": "-102"
+      },
+      "total": {
+       "alternateDisplayValue": "5.5",
+       "american": "5.5"
+      }
+     }
+    }
+   ]
+  }
+ },
+ "props": {
+  "open": {
+   "at": "2026-12-01T02:23:08.899Z",
+   "provider": 100,
+   "count": 8,
+   "rows": [
+  {"a":null,"tm":"12","t":"1st Period Moneyline","ti":"139","cur":[null,210,null]},
+  {"a":null,"tm":"26","t":"1st Period Moneyline","ti":"139","cur":[null,170,null]},
+  {"a":null,"t":"1st Period Moneyline","ti":"139","cur":[null,165,null]},
+  {"a":null,"tm":"12","t":"1st Period Spread","ti":"140","op":[0.5,null,null],"cur":[0.5,null,null],"px":[-215,-215]},
+  {"a":null,"tm":"26","t":"1st Period Spread","ti":"140","op":[-0.5,null,null],"cur":[-0.5,null,null],"px":[165,165]},
+  {"a":null,"t":"1st Period Total Goals","ti":"141","op":[1.5,null,null],"cur":[1.5,null,null],"px":[-110,-110]},
+  {"a":null,"t":"1st Period Total Goals","ti":"141","op":[1.5,null,null],"cur":[1.5,null,null],"px":[-120,-120]},
+  {"a":null,"t":"Will There Be Overtime?","ti":"153","cur":[null,245,null]}
+ ],
+   "sample": [
+    {
+     "competition": {
+      "id": "401892833"
+     },
+     "team": {
+      "id": "12"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "139",
+      "name": "1st Period Moneyline"
+     },
+     "odds": {
+      "american": {
+       "value": "+210",
+       "open": "+210"
+      },
+      "decimal": {
+       "value": "3.10",
+       "open": "3.10"
+      },
+      "fraction": {
+       "value": "21/10",
+       "open": "21/10"
+      },
+      "total": {}
+     },
+     "lastUpdated": "2026-12-01T02:07Z",
+     "current": {},
+     "open": {}
+    },
+    {
+     "competition": {
+      "id": "401892833"
+     },
+     "team": {
+      "id": "26"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "139",
+      "name": "1st Period Moneyline"
+     },
+     "odds": {
+      "american": {
+       "value": "+170",
+       "open": "+170"
+      },
+      "decimal": {
+       "value": "2.70",
+       "open": "2.70"
+      },
+      "fraction": {
+       "value": "17/10",
+       "open": "17/10"
+      },
+      "total": {}
+     },
+     "lastUpdated": "2026-12-01T02:07Z",
+     "current": {},
+     "open": {}
+    }
+   ]
+  },
+  "latest": {
+   "at": "2026-12-01T02:23:08.899Z",
+   "count": 8,
+   "rows": [
+  {"a":null,"tm":"12","t":"1st Period Moneyline","ti":"139","cur":[null,210,null]},
+  {"a":null,"tm":"26","t":"1st Period Moneyline","ti":"139","cur":[null,170,null]},
+  {"a":null,"t":"1st Period Moneyline","ti":"139","cur":[null,165,null]},
+  {"a":null,"tm":"12","t":"1st Period Spread","ti":"140","op":[0.5,null,null],"cur":[0.5,null,null],"px":[-215,-215]},
+  {"a":null,"tm":"26","t":"1st Period Spread","ti":"140","op":[-0.5,null,null],"cur":[-0.5,null,null],"px":[165,165]},
+  {"a":null,"t":"1st Period Total Goals","ti":"141","op":[1.5,null,null],"cur":[1.5,null,null],"px":[-110,-110]},
+  {"a":null,"t":"1st Period Total Goals","ti":"141","op":[1.5,null,null],"cur":[1.5,null,null],"px":[-120,-120]},
+  {"a":null,"t":"Will There Be Overtime?","ti":"153","cur":[null,245,null]}
+ ]
+  }
+ },
+ "names": {
+  "3759": [
+   "Semyon Varlamov",
+   "NYI"
+  ],
+  "3852": [
+   "Brad Marchand",
+   "FLA"
+  ],
+  "3946": [
+   "Lars Eller",
+   "FLA"
+  ],
+  "5219": [
+   "Brayden Schenn",
+   "NYI"
+  ],
+  "5262": [
+   "Casey Cizikas",
+   "NYI"
+  ],
+  "5328": [
+   "Dmitry Kulikov",
+   "FLA"
+  ],
+  "5452": [
+   "Jacob Markstrom",
+   "FLA"
+  ],
+  "5502": [
+   "Radko Gudas",
+   "FLA"
+  ],
+  "5517": [
+   "Kyle Palmieri",
+   "NYI"
+  ],
+  "2563069": [
+   "Scott Mayfield",
+   "NYI"
+  ],
+  "2590389": [
+   "Ondrej Palat",
+   "NYI"
+  ],
+  "2593131": [
+   "Jean-Gabriel Pageau",
+   "NYI"
+  ],
+  "3041970": [
+   "Aleksander Barkov",
+   "FLA"
+  ],
+  "3041992": [
+   "Seth Jones",
+   "FLA"
+  ],
+  "3042002": [
+   "Bo Horvat",
+   "NYI"
+  ],
+  "3042019": [
+   "Ryan Pulock",
+   "NYI"
+  ],
+  "3042086": [
+   "Anthony Duclair",
+   "NYI"
+  ],
+  "3042088": [
+   "Carter Verhaeghe",
+   "FLA"
+  ],
+  "3069621": [
+   "Adam Pelech",
+   "NYI"
+  ],
+  "3114717": [
+   "Aaron Ekblad",
+   "FLA"
+  ],
+  "3114722": [
+   "Sam Reinhart",
+   "FLA"
+  ],
+  "3114732": [
+   "Sam Bennett",
+   "FLA"
+  ],
+  "3114769": [
+   "Tony DeAngelo",
+   "NYI"
+  ],
+  "3149633": [
+   "Garnet Hathaway",
+   "FLA"
+  ],
+  "3151784": [
+   "Gustav Forsling",
+   "FLA"
+  ],
+  "3151981": [
+   "Ilya Sorokin",
+   "NYI"
+  ],
+  "3571762": [
+   "Ben Hutton",
+   "NYI"
+  ],
+  "3899946": [
+   "Mathew Barzal",
+   "NYI"
+  ],
+  "3939856": [
+   "Bokondji Imama",
+   "FLA"
+  ],
+  "3942354": [
+   "Niko Mikkola",
+   "FLA"
+  ],
+  "4024854": [
+   "Matthew Tkachuk",
+   "FLA"
+  ],
+  "4024968": [
+   "Logan Stanley",
+   "NYI"
+  ],
+  "4233877": [
+   "Eetu Luostarinen",
+   "FLA"
+  ],
+  "4233890": [
+   "Jonah Gadjovich",
+   "FLA"
+  ],
+  "4319858": [
+   "Brady Tkachuk",
+   "FLA"
+  ],
+  "4419646": [
+   "Mitchell Chaffee",
+   "NYI"
+  ],
+  "4565244": [
+   "Simon Holmstrom",
+   "NYI"
+  ],
+  "4587580": [
+   "Matias Maccelli",
+   "NYI"
+  ],
+  "4587845": [
+   "Akira Schmid",
+   "FLA"
+  ],
+  "4587854": [
+   "Alexander Romanov",
+   "NYI"
+  ],
+  "4697395": [
+   "Anton Lundell",
+   "FLA"
+  ],
+  "4697447": [
+   "Emil Heineman",
+   "NYI"
+  ],
+  "4697719": [
+   "Matthew Kessel",
+   "NYI"
+  ],
+  "4845286": [
+   "Cole Schwindt",
+   "FLA"
+  ],
+  "4997013": [
+   "Jack Devine",
+   "FLA"
+  ],
+  "5103599": [
+   "Sandis Vilmanis",
+   "FLA"
+  ],
+  "5142461": [
+   "Uvis Balinskis",
+   "FLA"
+  ],
+  "5149210": [
+   "Calum Ritchie",
+   "NYI"
+  ],
+  "5206956": [
+   "Cooper Black",
+   "FLA"
+  ],
+  "5291933": [
+   "Matthew Schaefer",
+   "NYI"
+  ],
+  "5291952": [
+   "Victor Eklund",
+   "NYI"
+  ]
+ }
+}

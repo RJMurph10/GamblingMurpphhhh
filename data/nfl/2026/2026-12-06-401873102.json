@@ -479,80 +479,15 @@
  },
  "props": {
   "open": {
-   "at": "2026-11-30T11:27:44.310Z",
+   "at": "2026-12-01T02:23:08.899Z",
    "provider": 100,
-   "count": 12,
+   "count": 107,
    "rows": [
-  {"a":null,"t":"1st Half Total","ti":"72","op":[24.5,null,null],"cur":[24.5,null,null]},
-  {"a":null,"t":"1st Half Total","ti":"72","op":[24.5,null,null],"cur":[24.5,null,null]},
-  {"a":null,"tm":"10","t":"1st Half Moneyline","ti":"73"},
-  {"a":null,"tm":"28","t":"1st Half Moneyline","ti":"73"},
-  {"a":null,"tm":"10","t":"1st Half Spread","ti":"74","op":[3.5,null,null],"cur":[3.5,null,null]},
-  {"a":null,"tm":"28","t":"1st Half Spread","ti":"74","op":[-3.5,null,null],"cur":[-3.5,null,null]},
-  {"a":null,"t":"1st Quarter Total","ti":"75","op":[9.5,null,null],"cur":[9.5,null,null]},
-  {"a":null,"t":"1st Quarter Total","ti":"75","op":[9.5,null,null],"cur":[9.5,null,null]},
-  {"a":null,"tm":"10","t":"1st Quarter Moneyline","ti":"76"},
-  {"a":null,"tm":"28","t":"1st Quarter Moneyline","ti":"76"},
-  {"a":null,"tm":"10","t":"1st Quarter Spread","ti":"77","op":[0.5,null,null],"cur":[0.5,null,null]},
-  {"a":null,"tm":"28","t":"1st Quarter Spread","ti":"77","op":[-0.5,null,null],"cur":[-0.5,null,null]}
- ],
-   "sample": [
-    {
-     "competition": {
-      "id": "401873102"
-     },
-     "provider": {
-      "id": "100"
-     },
-     "type": {
-      "id": "72",
-      "name": "1st Half Total"
-     },
-     "lastUpdated": "2026-11-30T10:03Z",
-     "current": {
-      "target": {
-       "value": 24.5,
-       "displayValue": "24.5"
-      }
-     },
-     "open": {
-      "target": {
-       "value": 24.5,
-       "displayValue": "24.5"
-      }
-     }
-    },
-    {
-     "competition": {
-      "id": "401873102"
-     },
-     "provider": {
-      "id": "100"
-     },
-     "type": {
-      "id": "72",
-      "name": "1st Half Total"
-     },
-     "lastUpdated": "2026-11-30T10:03Z",
-     "current": {
-      "target": {
-       "value": 24.5,
-       "displayValue": "24.5"
-      }
-     },
-     "open": {
-      "target": {
-       "value": 24.5,
-       "displayValue": "24.5"
-      }
-     }
-    }
-   ]
-  },
-  "latest": {
-   "at": "2026-11-30T11:44:52.133Z",
-   "count": 49,
-   "rows": [
+  {"a":"2976212","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":"3916148","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":"4426348","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":"4575131","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":"4871023","t":"Anytime Touchdown Scorer","ti":"31"},
   {"a":null,"t":"1st Half Total","ti":"72","op":[24.5,null,null],"cur":[24.5,null,null]},
   {"a":null,"t":"1st Half Total","ti":"72","op":[24.5,null,null],"cur":[24.5,null,null]},
   {"a":null,"tm":"10","t":"1st Half Moneyline","ti":"73"},
@@ -565,9 +500,11 @@
   {"a":null,"tm":"28","t":"1st Quarter Moneyline","ti":"76"},
   {"a":null,"tm":"10","t":"1st Quarter Spread","ti":"77","op":[0.5,null,null],"cur":[0.5,null,null]},
   {"a":null,"tm":"28","t":"1st Quarter Spread","ti":"77","op":[-0.5,null,null],"cur":[-0.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[10.5,null,null]},
   {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[11.5,null,null]},
   {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[12.5,null,null]},
   {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[13.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[14.5,null,null]},
   {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[15.5,null,null]},
   {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[16.5,null,null]},
   {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[17.5,null,null]},
@@ -576,26 +513,228 @@
   {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[20.5,null,null]},
   {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[21.5,null,null]},
   {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[22.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[23.5,null,null]},
   {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[24.5,null,null]},
   {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[25.5,null,null]},
   {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[26.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[27.5,null,null]},
   {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[28.5,null,null]},
   {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[29.5,null,null]},
-  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[31.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[30.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[10.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[11.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[12.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[13.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[14.5,null,null]},
   {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[15.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[16.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[17.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[18.5,null,null]},
   {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[19.5,null,null]},
   {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[20.5,null,null]},
   {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[21.5,null,null]},
   {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[22.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[23.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[24.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[25.5,null,null]},
   {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[26.5,null,null]},
   {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[27.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[28.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[29.5,null,null]},
   {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[30.5,null,null]},
-  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[25.5,null,null]},
-  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[27.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[17.5,null,null]},
   {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[18.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[19.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[20.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[21.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[22.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[23.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[24.5,null,null]},
   {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[25.5,null,null]},
   {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[26.5,null,null]},
   {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[27.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[28.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[29.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[30.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[31.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[32.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[33.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[34.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[35.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[36.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[37.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[17.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[18.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[19.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[20.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[21.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[22.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[23.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[24.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[25.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[26.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[27.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[28.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[29.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[30.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[31.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[32.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[33.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[34.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[35.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[36.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[37.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Touchdowns","ti":"104","op":[2.5,null,null],"cur":[2.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Touchdowns","ti":"104","op":[2.5,null,null],"cur":[2.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Touchdowns","ti":"104","op":[3.5,null,null],"cur":[3.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Touchdowns","ti":"104","op":[3.5,null,null],"cur":[3.5,null,null]},
+  {"a":null,"t":"Will There Be Overtime?","ti":"153"},
+  {"a":null,"t":"Will There Be Overtime?","ti":"153"}
+ ],
+   "sample": [
+    {
+     "competition": {
+      "id": "401873102"
+     },
+     "athlete": {
+      "id": "2976212"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "31",
+      "name": "Anytime Touchdown Scorer"
+     },
+     "lastUpdated": "2026-11-30T17:21Z",
+     "current": {},
+     "open": {}
+    },
+    {
+     "competition": {
+      "id": "401873102"
+     },
+     "athlete": {
+      "id": "3916148"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "31",
+      "name": "Anytime Touchdown Scorer"
+     },
+     "lastUpdated": "2026-11-30T16:56Z",
+     "current": {},
+     "open": {}
+    }
+   ]
+  },
+  "latest": {
+   "at": "2026-12-01T02:23:08.899Z",
+   "count": 107,
+   "rows": [
+  {"a":"2976212","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":"3916148","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":"4426348","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":"4575131","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":"4871023","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":null,"t":"1st Half Total","ti":"72","op":[24.5,null,null],"cur":[24.5,null,null]},
+  {"a":null,"t":"1st Half Total","ti":"72","op":[24.5,null,null],"cur":[24.5,null,null]},
+  {"a":null,"tm":"10","t":"1st Half Moneyline","ti":"73"},
+  {"a":null,"tm":"28","t":"1st Half Moneyline","ti":"73"},
+  {"a":null,"tm":"10","t":"1st Half Spread","ti":"74","op":[3.5,null,null],"cur":[3.5,null,null]},
+  {"a":null,"tm":"28","t":"1st Half Spread","ti":"74","op":[-3.5,null,null],"cur":[-3.5,null,null]},
+  {"a":null,"t":"1st Quarter Total","ti":"75","op":[9.5,null,null],"cur":[9.5,null,null]},
+  {"a":null,"t":"1st Quarter Total","ti":"75","op":[9.5,null,null],"cur":[9.5,null,null]},
+  {"a":null,"tm":"10","t":"1st Quarter Moneyline","ti":"76"},
+  {"a":null,"tm":"28","t":"1st Quarter Moneyline","ti":"76"},
+  {"a":null,"tm":"10","t":"1st Quarter Spread","ti":"77","op":[0.5,null,null],"cur":[0.5,null,null]},
+  {"a":null,"tm":"28","t":"1st Quarter Spread","ti":"77","op":[-0.5,null,null],"cur":[-0.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[10.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[11.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[12.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[13.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[14.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[15.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[16.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[17.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[18.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[19.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[20.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[21.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[22.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[23.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[24.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[25.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[26.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[27.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[28.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[29.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[30.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[10.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[11.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[12.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[13.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[14.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[15.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[16.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[17.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[18.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[19.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[20.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[21.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[22.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[23.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[24.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[25.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[26.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[27.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[28.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[29.5,null,null]},
+  {"a":null,"tm":"10","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[30.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[17.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[18.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[19.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[20.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[21.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[22.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[23.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[24.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[25.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[26.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[27.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[28.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[29.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[30.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[31.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[32.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[33.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[34.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[35.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[36.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[37.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[17.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[18.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[19.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[20.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[21.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[22.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[23.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[24.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[25.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[26.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[27.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[28.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[29.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[30.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[31.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[32.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[33.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[34.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[35.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[36.5,null,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[37.5,null,null]},
   {"a":null,"tm":"10","t":"Team Total Touchdowns","ti":"104","op":[2.5,null,null],"cur":[2.5,null,null]},
   {"a":null,"tm":"10","t":"Team Total Touchdowns","ti":"104","op":[2.5,null,null],"cur":[2.5,null,null]},
   {"a":null,"tm":"28","t":"Team Total Touchdowns","ti":"104","op":[3.5,null,null],"cur":[3.5,null,null]},

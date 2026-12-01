@@ -7,18 +7,18 @@
   "id": "2520",
   "abbr": "RID",
   "name": "Rider Broncs",
-  "score": 0
+  "score": 49
  },
  "home": {
   "id": "41",
   "abbr": "CONN",
   "name": "UConn Huskies",
-  "score": 0
+  "score": 103
  },
  "neutral": false,
  "venue": "M&T Bank Center at Gampel Pavilion",
  "seasonType": 2,
- "state": "pre",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-11-29T19:21:37.263Z",
@@ -396,5 +396,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 49,
+  "home": 103
+ }
 }
