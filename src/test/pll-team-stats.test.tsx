@@ -6,6 +6,8 @@ import ts2026 from "@/data/pll-team-stats-2026.json";
 import pbp2026 from "@/data/pll-pbp-2026.json";
 import ts2025 from "@/data/pll-team-stats-2025.json";
 import pbp2025 from "@/data/pll-pbp-2025.json";
+import ts2021 from "@/data/pll-team-stats-2021.json";
+import pbp2021 from "@/data/pll-pbp-2021.json";
 import ts2022 from "@/data/pll-team-stats-2022.json";
 import pbp2022 from "@/data/pll-pbp-2022.json";
 import ts2023 from "@/data/pll-team-stats-2023.json";
@@ -19,6 +21,9 @@ import { PllTeamStats } from "@/components/pll/PllTeamStats";
 afterEach(() => vi.unstubAllGlobals());
 
 const file = ts2026 as unknown as PllTeamStatsFile;
+
+/** Games with a team sheet but no play-by-play sheet. */
+const NO_PBP = new Set(["6_27 Chrome vs Whipsnakes.xlsx"]);
 
 async function season2026() {
   vi.stubGlobal(
@@ -51,6 +56,7 @@ describe("PLL team stats (2026)", () => {
   });
 
   it.each([
+    [2021, ts2021, pbp2021, 25],
     [2022, ts2022, pbp2022, 46],
     [2023, ts2023, pbp2023, 46],
     [2024, ts2024, pbp2024, 45],
@@ -68,9 +74,13 @@ describe("PLL team stats (2026)", () => {
       );
       for (const g of f.games) {
         for (const side of [0, 1]) {
-          const n = (k: string) => g.stats[at(k)][side] as number;
-          expect(n("g1") + 2 * n("g2"), g.file).toBe(n("score"));
+          const n = (k: string) => g.stats[at(k)][side] as number | null;
+          // 2021 didn't track 1-point goals: the score still leaves room for the 2-pointers
+          if (n("g1") === null)
+            expect(n("score")! - 2 * n("g2")!, g.file).toBeGreaterThanOrEqual(0);
+          else expect(n("g1")! + 2 * n("g2")!, g.file).toBe(n("score"));
         }
+        if (NO_PBP.has(g.file)) continue;
         expect(pbp.has(g.file), g.file).toBe(true);
         expect(g.stats[at("score")], g.file).toEqual(pbp.get(g.file)!.final);
       }

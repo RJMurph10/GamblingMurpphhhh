@@ -38,6 +38,7 @@ export type PllTeamStatRow = {
 
 /** Seasons with team stats. Loaded only when a game page asks for them. */
 const FILES: Record<number, () => Promise<{ default: unknown }>> = {
+  2021: () => import("@/data/pll-team-stats-2021.json"),
   2022: () => import("@/data/pll-team-stats-2022.json"),
   2023: () => import("@/data/pll-team-stats-2023.json"),
   2024: () => import("@/data/pll-team-stats-2024.json"),

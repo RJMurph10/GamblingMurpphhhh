@@ -91,6 +91,15 @@ def main():
         games.append(dict(date=f"{season}-{int(m):02d}-{int(d):02d}", home=home, away=away, file=f.name,
                           stats=[s.get(lab, [None, None]) for _, lab, _, _ in FIELDS]))
     games.sort(key=lambda g: (g["date"], g["file"]))
+    # a stat that is 0 for both clubs in every game wasn't tracked that season (2021: possession %, 1-point
+    # goals, passes, touches, clean saves): kept as empty, not as a real 0
+    untracked = [i for i in range(len(FIELDS))
+                 if len(games) >= 10 and all(all((v or 0) == 0 for v in g["stats"][i]) for g in games)]
+    for g in games:
+        for i in untracked:
+            g["stats"][i] = [None, None]
+    if untracked:
+        print("  not tracked this season:", [FIELDS[i][1] for i in untracked])
     out = dict(source="The owner's copies of the PLL game page's team stats (scripts/lacrosse/team-sheets).",
                season=season, fields=[list(f) for f in FIELDS], games=games)
     dst.write_text(json.dumps(out, separators=(",", ":")))
