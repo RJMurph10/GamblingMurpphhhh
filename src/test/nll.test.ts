@@ -218,3 +218,21 @@ describe("NLL team trends", () => {
     expect(t.streak).toBe("L1");
   });
 });
+
+describe("preview lines (no capture time)", () => {
+  it("are treated as opening lines and never win 'latest' over a timed snapshot", async () => {
+    const { latestByBook, captureStatus } = await import("@/lib/nll/nll");
+    const base = {
+      game: "A @ B",
+      start: "2025-01-01T00:00:00Z",
+      live: false,
+      spread: null,
+      total: null,
+      moneyline: { away: 100, home: -120 },
+    };
+    const preview = { ...base, captured: null, book: "caesars" };
+    const timed = { ...base, captured: "2024-12-31T22:00:00Z", book: "caesars" };
+    expect(latestByBook([timed, preview])[0].captured).toBe(timed.captured);
+    expect(captureStatus({ date: base.start } as never, [preview])).toBe("open");
+  });
+});
