@@ -49,7 +49,7 @@ BY_LEN = sorted({f[1] for f in FIELDS}, key=len, reverse=True)
 
 
 def num(v):
-    if v == "-":
+    if v is None or v == "-":
         return None
     if v.endswith("%"):
         return float(v[:-1])
@@ -67,7 +67,8 @@ def parse(path):
         if t in SECTIONS:
             continue
         for lab in BY_LEN:
-            m = re.fullmatch(VAL + re.escape(lab) + VAL, t)
+            # the second club's value is occasionally blank on the sheet ("1.5Penalty Minutes"): kept as None
+            m = re.fullmatch(VAL + re.escape(lab) + VAL + "?", t)
             if m:
                 out.setdefault(lab, [num(m.group(1)), num(m.group(2))])
                 break
