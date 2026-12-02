@@ -9,6 +9,8 @@ import { PllTeamStats } from "@/components/pll/PllTeamStats";
 import { usePllTeamStats } from "@/lib/pll/team-stats";
 import { usePllPlays } from "@/lib/pll/use-pll-plays";
 import { pbpQuarters } from "@/lib/pll/play-by-play";
+import { buildPllProbabilities, PLL_CLOCK } from "@/lib/pll/pll-probabilities";
+import { ProbabilityGraph, type ProbabilityKey } from "@/components/shared/ProbabilityGraph";
 import {
   americanText,
   lineResult,
@@ -63,7 +65,7 @@ function PllGamePage() {
   const { gameId } = Route.useParams();
   const { game, season, loading } = useGame(gameId);
   const linesQ = usePllLines();
-  const [tab, setTab] = useState<"game" | "rosters">("game");
+  const [tab, setTab] = useState<"game" | "markets" | "rosters">("game");
   const plays = usePllPlays(game);
   const teamStats = usePllTeamStats(game);
   if (!game)
@@ -97,10 +99,14 @@ function PllGamePage() {
     <div className="space-y-6">
       <ScoreBox game={game} season={season} lines={linesQ.data} />
 
-      <nav className="grid grid-cols-2 border-b border-line/15" aria-label="Game tabs">
+      <nav
+        className={`grid ${started ? "grid-cols-3" : "grid-cols-2"} border-b border-line/15`}
+        aria-label="Game tabs"
+      >
         {(
           [
             ["game", "Game"],
+            ...(started ? ([["markets", "Markets"]] as const) : []),
             ["rosters", "Rosters"],
           ] as const
         ).map(([v, label]) => (
@@ -168,8 +174,170 @@ function PllGamePage() {
 
       {tab === "game" ? <PllPlayByPlay game={game} season={season} /> : null}
 
-      {tab === "game" ? <GameLines game={game} season={season} lines={linesQ.data} /> : null}
+      {tab === "game" && !started ? (
+        <GameLines game={game} season={season} lines={linesQ.data} />
+      ) : null}
+
+      {tab === "markets" && started ? (
+        <PllMarkets game={game} season={season} lines={linesQ.data} plays={plays} />
+      ) : null}
     </div>
+  );
+}
+
+/**
+ * The Markets tab for live and finished games, laid out like the NFL one: a Probabilities / All lines
+ * switch; Probabilities graphs the moneyline, cover and over/under through the game (our lacrosse model,
+ * src/lib/pll/pll-probabilities.ts), All lines is the opener, close and every book.
+ */
+function PllMarkets({
+  game,
+  season,
+  lines,
+  plays,
+}: {
+  game: PllGame;
+  season?: PllSeason;
+  lines?: PllLinesFile | null;
+  plays: ReturnType<typeof usePllPlays>;
+}) {
+  const [view, setView] = useState<"model" | "lines">("model");
+  const [market, setMarket] = useState<"moneyline" | "cover" | "total">("moneyline");
+  const lg = linesFor(game, season, lines);
+  const line = lg?.latest;
+  const points = useMemo(() => buildPllProbabilities(game, line, plays), [game, line, plays]);
+  const awayT = teamOf(season, game.away.teamId);
+  const homeT = teamOf(season, game.home.teamId);
+  const side = (t: PllTeam | undefined, fallback: string, color: string) => ({
+    abbr: t?.short ?? fallback,
+    color: t?.color ? (t.color.startsWith("#") ? t.color : `#${t.color}`) : color,
+    team: t,
+  });
+  const away = side(awayT, "Away", "#64748b");
+  const home = side(homeT, "Home", "#94a3b8");
+  const key: ProbabilityKey =
+    market === "total"
+      ? "overProbability"
+      : market === "cover"
+        ? "homeCoverProbability"
+        : "homeWinProbability";
+  const sparse = !plays?.length;
+  const note =
+    (market === "total"
+      ? "Over chance is our estimate from the score, the clock and the pregame total: goals still to come follow the line, not the pace so far."
+      : market === "cover"
+        ? "Cover chance is our estimate from the score, the clock and the pregame spread."
+        : "Win chance is our estimate from the score, the clock and the pregame moneyline.") +
+    (sparse
+      ? game.status === "live"
+        ? " Live, it updates at each quarter break and at the current score; the play-by-play fills it in once the game's sheet is in."
+        : " No play-by-play for this game, so it's drawn at each quarter break."
+      : "");
+  const fav =
+    line?.spread == null
+      ? null
+      : line.spread <= 0
+        ? `${home.abbr} ${spreadText(line.spread)}`
+        : `${away.abbr} ${spreadText(-line.spread)}`;
+  return (
+    <section className="space-y-6">
+      <div
+        className="grid grid-cols-2 gap-1 rounded-lg border border-line/10 p-1"
+        role="tablist"
+        aria-label="Markets view"
+      >
+        {(
+          [
+            ["model", "Probabilities"],
+            ["lines", "All lines"],
+          ] as const
+        ).map(([v, label]) => (
+          <button
+            key={v}
+            type="button"
+            role="tab"
+            aria-selected={view === v}
+            onClick={() => setView(v)}
+            className={`rounded-md px-2 py-2.5 font-disp text-xs font-semibold uppercase tracking-wider transition-colors sm:text-sm ${view === v ? "bg-acc text-black" : "text-mute hover:bg-line/5 hover:text-foreground"}`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      {view === "lines" ? (
+        <GameLines game={game} season={season} lines={lines} />
+      ) : (
+        <Panel>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <h2 className="font-disp text-xl font-semibold uppercase tracking-tight">
+              Probabilities
+            </h2>
+            <div className="text-right text-xs text-mute">
+              <div>
+                Spread:{" "}
+                <span className="font-mono font-semibold text-foreground">{fav ?? "—"}</span>
+              </div>
+              <div className="mt-1">
+                ML:{" "}
+                <span className="font-mono font-semibold text-foreground">
+                  {away.abbr} {americanText(line?.mlAway)} / {home.abbr}{" "}
+                  {americanText(line?.mlHome)}
+                </span>
+              </div>
+              <div className="mt-1">
+                Total:{" "}
+                <span className="font-mono font-semibold text-foreground">
+                  {line?.total ?? "—"}
+                </span>
+              </div>
+            </div>
+          </div>
+          <div
+            className="mt-4 grid grid-cols-3 gap-1 rounded-lg border border-line/10 p-1"
+            role="tablist"
+            aria-label="Probability type"
+          >
+            {(
+              [
+                ["moneyline", "Moneyline"],
+                ["cover", "Cover"],
+                ["total", "Total"],
+              ] as const
+            ).map(([v, label]) => (
+              <button
+                key={v}
+                type="button"
+                role="tab"
+                aria-selected={market === v}
+                onClick={() => setMarket(v)}
+                className={`rounded-md px-2 py-2.5 font-disp text-xs font-semibold uppercase tracking-wider transition-colors sm:text-sm ${market === v ? "bg-acc text-black" : "text-mute hover:bg-line/5 hover:text-foreground"}`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <ProbabilityGraph
+            points={points}
+            probabilityKey={key}
+            away={away}
+            home={home}
+            logo={(t) => <PllLogo team={t.team} className="size-8" />}
+            totalLine={line?.total ?? undefined}
+            clock={PLL_CLOCK}
+            note={points.length ? note : undefined}
+            unavailableText={
+              lg
+                ? market === "total"
+                  ? "Over/under probability needs the game's pregame total, which isn't saved for this game."
+                  : market === "cover"
+                    ? "Cover probability needs the game's pregame spread, which isn't saved for this game."
+                    : "Win probability needs the game's pregame line, which isn't saved for this game."
+                : "No pregame line is saved for this game, so there's nothing to graph."
+            }
+          />
+        </Panel>
+      )}
+    </section>
   );
 }
 

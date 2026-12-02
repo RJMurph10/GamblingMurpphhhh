@@ -125,6 +125,7 @@ export function ProbabilityGraph<T extends { abbr: string; color: string }>({
   totalLine,
   logo,
   clock: gc = FOOTBALL_CLOCK,
+  note,
 }: {
   points: GameProbabilityPoint[];
   probabilityKey: ProbabilityKey;
@@ -135,6 +136,8 @@ export function ProbabilityGraph<T extends { abbr: string; color: string }>({
   /** The team logo shown next to its percentage (win/cover graphs). */
   logo?: (team: T) => ReactNode;
   clock?: GraphClock;
+  /** Replaces the note under the graph (leagues whose every market is our own model). */
+  note?: string;
 }) {
   const regulation = gc.periods * gc.periodSeconds;
   // Win/cover graphs: away on top, home on the bottom. Total graph: Over on top, Under on the bottom.
@@ -404,7 +407,9 @@ export function ProbabilityGraph<T extends { abbr: string; color: string }>({
           <p className="text-xs text-mute">Hover or touch the graph to see each play.</p>
         )}
       </div>
-      {estimated ? (
+      {note ? (
+        <p className="mt-2 text-xs text-mute">{note}</p>
+      ) : estimated ? (
         <p className="mt-2 text-xs text-mute">
           {isTotal
             ? "Total probability is a model estimate from the score, the clock and the pregame over/under."
