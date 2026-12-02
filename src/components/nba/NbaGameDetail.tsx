@@ -147,29 +147,15 @@ export function NbaGameDetailView({ gameId }: { gameId: string }) {
           )}
           {data?.leaders.length ? <Leaders game={game} leaders={data.leaders} /> : null}
           {started ? (
-            <div className="grid gap-6 lg:grid-cols-12">
-              <Panel
-                className={`min-w-0 ${game.status === "live" ? "lg:col-span-12" : "lg:col-span-7"}`}
-              >
-                <h2 className="font-disp text-xl font-semibold uppercase tracking-tight">
-                  Play-by-play
-                </h2>
-                <div className="mt-3">
-                  <Plays game={game} plays={data?.plays ?? []} started={started} />
-                </div>
-              </Panel>
-              {/* Live games show the full probability chart on the Markets tab instead. */}
-              {game.status !== "live" ? (
-                <Panel className="min-w-0 lg:col-span-5">
-                  <h2 className="font-disp text-xl font-semibold uppercase tracking-tight">
-                    Win probability
-                  </h2>
-                  <div className="mt-3">
-                    <WinProb game={game} detail={data} />
-                  </div>
-                </Panel>
-              ) : null}
-            </div>
+            // Win probability lives on the Markets tab (the Moneyline graph), live and finished.
+            <Panel className="min-w-0">
+              <h2 className="font-disp text-xl font-semibold uppercase tracking-tight">
+                Play-by-play
+              </h2>
+              <div className="mt-3">
+                <Plays game={game} plays={data?.plays ?? []} started={started} />
+              </div>
+            </Panel>
           ) : null}
         </div>
       ) : null}
@@ -1029,59 +1015,6 @@ function Plays({ game, plays, started }: { game: NbaGame; plays: NbaPlay[]; star
           );
         })}
       </ul>
-    </div>
-  );
-}
-
-function WinProb({ game, detail }: { game: NbaGame; detail?: NbaGameDetail }) {
-  const probs = detail?.winProb ?? [];
-  if (probs.length < 2)
-    return (
-      <p className="py-6 text-center font-mono text-[11px] uppercase tracking-wider text-faint">
-        Win probability appears once the game is under way
-      </p>
-    );
-  const W = 600;
-  const H = 160;
-  const step = W / (probs.length - 1);
-  const points = probs
-    .map((p, i) => `${(i * step).toFixed(1)},${((1 - p) * H).toFixed(1)}`)
-    .join(" ");
-  const last = probs[probs.length - 1];
-  return (
-    <div>
-      <div className="mb-2 flex justify-between font-mono text-[10px] uppercase tracking-wider text-mute">
-        <span>{game.home.team.abbr} win probability</span>
-        <span className="text-acc">{pct(last, 0)} now</span>
-      </div>
-      <svg
-        viewBox={`0 0 ${W} ${H}`}
-        className="h-40 w-full rounded-lg bg-panel2"
-        preserveAspectRatio="none"
-        role="img"
-        aria-label="Win probability chart"
-      >
-        <line
-          x1="0"
-          x2={W}
-          y1={H / 2}
-          y2={H / 2}
-          stroke="currentColor"
-          strokeOpacity="0.2"
-          strokeDasharray="4 4"
-        />
-        <polyline
-          points={points}
-          fill="none"
-          stroke="var(--acc)"
-          strokeWidth="2"
-          vectorEffect="non-scaling-stroke"
-        />
-      </svg>
-      <div className="mt-1 flex justify-between font-mono text-[10px] uppercase tracking-wider text-faint">
-        <span>Tip-off</span>
-        <span>{game.status === "final" ? "Final" : "Now"}</span>
-      </div>
     </div>
   );
 }
