@@ -25,7 +25,9 @@ export function PllTeamStats({
   away?: PllTeam;
   home?: PllTeam;
 }) {
-  const sections = [...new Set(rows.map((r) => r.section))];
+  // stats the PLL didn't track that season (2021: passes, touches, possession %…) are left out
+  const shown = rows.filter((r) => r.home !== null || r.away !== null);
+  const sections = [...new Set(shown.map((r) => r.section))];
   return (
     <Panel padded={false}>
       <PanelHeader title="Team stats" />
@@ -43,7 +45,7 @@ export function PllTeamStats({
         <div key={sec} className="border-b border-line/10 last:border-b-0">
           <p className="label-mono px-4 pt-3">{sec}</p>
           <div className="divide-y divide-line/5">
-            {rows
+            {shown
               .filter((r) => r.section === sec)
               .map((r) => {
                 const a = size(r.away);
