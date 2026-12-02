@@ -72,7 +72,8 @@ export interface NllSeason {
 
 /** One sportsbook's lines for one game at one moment (an owner screenshot). */
 export interface NllSnapshot {
-  captured: string;
+  /** When the screenshot was taken (UTC); null for lines read from a preview article (time unknown). */
+  captured: string | null;
   book: string;
   /** "Away Team @ Home Team", full names. */
   game: string;
@@ -100,6 +101,8 @@ export const NLL_BOOKS: Record<string, string> = {
   thescore: "theScore Bet",
   betmgm: "BetMGM",
   caesars: "Caesars",
+  betrivers: "BetRivers",
+  espnbet: "ESPN BET",
 };
 export const bookName = (b: string) => NLL_BOOKS[b] ?? b;
 
@@ -171,7 +174,7 @@ export function latestByBook(snaps: NllSnapshot[]): NllSnapshot[] {
   const by = new Map<string, NllSnapshot>();
   for (const s of snaps) {
     const prev = by.get(s.book);
-    if (!prev || s.captured > prev.captured) by.set(s.book, s);
+    if (!prev || (s.captured ?? "") > (prev.captured ?? "")) by.set(s.book, s);
   }
   return [...by.values()].sort(
     (a, b) =>
@@ -183,7 +186,9 @@ export function latestByBook(snaps: NllSnapshot[]): NllSnapshot[] {
 export function captureStatus(game: NllGame, snaps: NllSnapshot[]): "none" | "open" | "close" {
   if (!snaps.length) return "none";
   const start = new Date(game.date).getTime();
-  return snaps.some((s) => start - new Date(s.captured).getTime() <= 3 * 3_600_000)
+  return snaps.some(
+    (s) => s.captured != null && start - new Date(s.captured).getTime() <= 3 * 3_600_000,
+  )
     ? "close"
     : "open";
 }

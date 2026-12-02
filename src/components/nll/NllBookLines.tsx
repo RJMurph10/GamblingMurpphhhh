@@ -18,14 +18,16 @@ import {
   type Result,
 } from "@/lib/nll/nll";
 
-const when = (iso: string) =>
-  new Date(iso).toLocaleString([], {
-    weekday: "short",
-    month: "numeric",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  });
+const when = (iso: string | null) =>
+  iso == null
+    ? "Preview"
+    : new Date(iso).toLocaleString([], {
+        weekday: "short",
+        month: "numeric",
+        day: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+      });
 const tone = (r: Result | null) =>
   r === "win" ? "text-win" : r === "loss" ? "text-loss" : r === "push" ? "text-mute" : "";
 
