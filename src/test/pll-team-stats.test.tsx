@@ -6,6 +6,8 @@ import ts2026 from "@/data/pll-team-stats-2026.json";
 import pbp2026 from "@/data/pll-pbp-2026.json";
 import ts2025 from "@/data/pll-team-stats-2025.json";
 import pbp2025 from "@/data/pll-pbp-2025.json";
+import ts2022 from "@/data/pll-team-stats-2022.json";
+import pbp2022 from "@/data/pll-pbp-2022.json";
 import ts2023 from "@/data/pll-team-stats-2023.json";
 import pbp2023 from "@/data/pll-pbp-2023.json";
 import ts2024 from "@/data/pll-team-stats-2024.json";
@@ -49,6 +51,7 @@ describe("PLL team stats (2026)", () => {
   });
 
   it.each([
+    [2022, ts2022, pbp2022, 20],
     [2023, ts2023, pbp2023, 46],
     [2024, ts2024, pbp2024, 45],
     [2025, ts2025, pbp2025, 45],
