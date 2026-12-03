@@ -2,6 +2,8 @@
  * Game page body, shared by the NFL and college game routes.
  */
 import { PregameModelPanel } from "@/components/nfl/PregameModelPanel";
+import { PostedLinePregamePanel } from "@/components/shared/PostedLinePregamePanel";
+import { PREGAME_NOTES, footballLines, footballSide } from "@/lib/shared/pregame-notes";
 import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -13,7 +15,6 @@ import {
   PageTitle,
   Panel,
   GameInformation,
-  MatchupPredictor,
   SeasonLeaders,
   PlayByPlay,
   StatComparison,
@@ -1755,7 +1756,15 @@ export function GameDetail({ gameId }: { gameId: string }) {
                 // our own pregame model (nflverse lines), not ESPN's Matchup Predictor
                 <PregameModelPanel game={game} away={away} home={home} />
               ) : (
-                <MatchupPredictor game={game} away={away} home={home} />
+                // college: our pregame model on the game's posted line
+                <PostedLinePregamePanel
+                  league="cfb"
+                  lines={footballLines(game)}
+                  away={footballSide(away)}
+                  home={footballSide(home)}
+                  notes={PREGAME_NOTES.cfb}
+                  source="ESPN's posted line"
+                />
               )}
             </section>
           ) : activeGameTab === "props" ? (

@@ -9,6 +9,9 @@ import { NhlEmpty, NhlLogo } from "@/components/nhl/NhlBits";
 import { NhlGameBoard } from "@/components/nhl/NhlGameBoard";
 import { NhlLiveScoreboard } from "@/components/nhl/NhlLiveRink";
 import { Panel, PanelHeader } from "@/components/shared/booth";
+import { PostedLinePregamePanel } from "@/components/shared/PostedLinePregamePanel";
+import { linesFromOdds } from "@/lib/shared/pregame";
+import { PREGAME_NOTES, pregameSide } from "@/lib/shared/pregame-notes";
 import {
   FOOTBALL_CLOCK,
   ProbabilityGraph,
@@ -781,6 +784,17 @@ function Markets({ game, games }: { game: NhlGame; games: NhlGame[] }) {
   const rows = useMemo(() => (p ? marketRowsV2(game, p) : []), [game, p]);
   return (
     <div className="mt-6 space-y-6">
+      {game.status === "scheduled" ? (
+        // our pregame model on the game's posted line (src/lib/shared/pregame.ts)
+        <PostedLinePregamePanel
+          league="nhl"
+          lines={linesFromOdds(game.odds)}
+          away={pregameSide(game.away.team)}
+          home={pregameSide(game.home.team)}
+          notes={PREGAME_NOTES.nhl}
+          source={game.odds?.provider}
+        />
+      ) : null}
       <div className="grid gap-6 lg:grid-cols-2">
         {p ? <ModelCard game={game} p={p} rows={rows} /> : null}
         <LinesCard game={game} />

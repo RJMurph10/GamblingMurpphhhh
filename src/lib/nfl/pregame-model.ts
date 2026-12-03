@@ -19,8 +19,21 @@
  * Pure functions (browser- and server-safe), no network.
  */
 
+import type { PregameLines } from "../shared/pregame";
+
+export {
+  balance,
+  noVigHome,
+  outcomes,
+  pregameView,
+  split,
+  type Outcome,
+  type OutcomeTables,
+  type PregameView,
+} from "../shared/pregame";
+
 /** One upcoming game's current lines from nflverse's games file. */
-export interface PregameLine {
+export interface PregameLine extends PregameLines {
   espnId: number;
   week: number;
   /** Team abbreviations (site spelling). */
@@ -117,121 +130,5 @@ export function projectLines(
       (r.spread[home] ?? 0) - (r.spread[away] ?? 0) + (neutral ? 0 : r.homeField),
     ),
     total: half(r.totalMean + (r.total[home] ?? 0) + (r.total[away] ?? 0)),
-  };
-}
-
-const implied = (ml: number) => (ml < 0 ? -ml / (-ml + 100) : 100 / (ml + 100));
-
-/** The home team's no-vig win chance from both moneylines (null without both). */
-export function noVigHome(homeMl: number | null, awayMl: number | null): number | null {
-  if (homeMl == null || awayMl == null) return null;
-  const h = implied(homeMl);
-  const a = implied(awayMl);
-  return h / (h + a);
-}
-
-/** The outcome tables' file shape. */
-export interface OutcomeTables {
-  seasons: [number, number];
-  games: number;
-  margin: { lines: number[]; rows: number[][] };
-  total: { lines: number[]; rows: number[][] };
-}
-
-export interface Outcome {
-  /** Home margin (margin table) or total points. */
-  value: number;
-  p: number;
-}
-
-/** Every final home margin / total and its chance, for a spread (home favored by) or total line. */
-export function outcomes(tables: OutcomeTables, kind: "margin" | "total", line: number): Outcome[] {
-  const t = tables[kind];
-  // nearest tabulated line (half points); beyond the table, the end row moved by the difference
-  let i = 0;
-  for (let j = 1; j < t.lines.length; j++) {
-    if (Math.abs(t.lines[j] - line) < Math.abs(t.lines[i] - line)) i = j;
-  }
-  const shift = Math.round(line - t.lines[i]);
-  const [lo, ...ps] = t.rows[i];
-  return ps.map((p, k) => ({ value: lo + k + shift, p }));
-}
-
-/**
- * Sets the two sides of the posted line to the same chance, keeping the push and the shape on each
- * side. Left alone, the tables lean 52/48 at some lines (e.g. against −6.5 favorites), and on
- * 2010-2026 that lean did worse than a flat 50/50 (log loss 0.6942 vs 0.6931): the market prices
- * the posted line. Alternate lines stay as calibrated as before, and win chances from the spread
- * improve (0.6088 vs 0.6098).
- */
-export function balance(rows: Outcome[], line: number): Outcome[] {
-  const s = split(rows, line);
-  if (!s.above || !s.below) return rows;
-  const half = (1 - s.on) / 2;
-  return rows.map((r) => ({
-    value: r.value,
-    p: r.value > line ? (r.p * half) / s.above : r.value < line ? (r.p * half) / s.below : r.p,
-  }));
-}
-
-/** Chance the outcome lands above, on, and below a line. */
-export function split(rows: Outcome[], line: number) {
-  let above = 0;
-  let on = 0;
-  let below = 0;
-  for (const r of rows) {
-    if (r.value > line) above += r.p;
-    else if (r.value < line) below += r.p;
-    else on += r.p;
-  }
-  return { above, on, below };
-}
-
-export interface PregameView {
-  /** "posted": nflverse's current line; "projected": no line yet, our projection. */
-  source: "posted" | "projected";
-  homeFavoredBy: number | null;
-  total: number | null;
-  homeMoneyline: number | null;
-  awayMoneyline: number | null;
-  /** Home win chance, ties excluded (a tie is under half a percent). */
-  homeWin: number | null;
-  /** "moneyline" when it comes from the no-vig price, "spread" when from the margin table. */
-  winFrom: "moneyline" | "spread" | null;
-  margins: Outcome[];
-  totals: Outcome[];
-}
-
-/** Everything the Markets tab shows for one upcoming game. */
-export function pregameView(
-  tables: OutcomeTables,
-  posted: PregameLine | undefined,
-  projected: { homeFavoredBy: number; total: number } | undefined,
-): PregameView | null {
-  const hasPosted = posted && (posted.homeFavoredBy != null || posted.total != null);
-  const source = hasPosted ? "posted" : projected ? "projected" : null;
-  if (!source) return null;
-  const spread = hasPosted ? (posted!.homeFavoredBy ?? null) : projected!.homeFavoredBy;
-  const total = hasPosted ? (posted!.total ?? null) : projected!.total;
-  const margins = spread != null ? balance(outcomes(tables, "margin", spread), spread) : [];
-  const totals = total != null ? balance(outcomes(tables, "total", total), total) : [];
-  const nv = hasPosted ? noVigHome(posted!.homeMoneyline, posted!.awayMoneyline) : null;
-  let homeWin: number | null = nv;
-  let winFrom: PregameView["winFrom"] = nv != null ? "moneyline" : null;
-  if (homeWin == null && margins.length) {
-    const s = split(margins, 0);
-    homeWin = s.above / (s.above + s.below);
-    winFrom = "spread";
-  }
-  return {
-    source,
-    homeFavoredBy: spread,
-    total,
-    homeMoneyline: hasPosted ? posted!.homeMoneyline : null,
-    awayMoneyline: hasPosted ? posted!.awayMoneyline : null,
-    homeWin,
-    winFrom,
-    margins,
-    totals,
   };
 }

@@ -3,18 +3,12 @@
  * Information tabs.
  */
 import { NbaPropsBoard } from "@/components/nba/NbaPropsBoard";
+import { NbaPregamePanel } from "@/components/nba/NbaPregamePanel";
 import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ClosedPropLines } from "@/components/shared/GamePropsTab";
 import { HalftimeLines, LivePropsViews } from "@/components/shared/HalftimeLines";
-import {
-  PageTitle,
-  Panel,
-  PanelHeader,
-  PredictorDonut,
-  VenueImage,
-  type PredictorSide,
-} from "@/components/shared/booth";
+import { PageTitle, Panel, PanelHeader, VenueImage } from "@/components/shared/booth";
 import { BASKETBALL_CLOCK, ProbabilityGraph } from "@/components/shared/ProbabilityGraph";
 import { NbaLogo, oddsLine, statusText } from "@/components/nba/NbaBits";
 import { NbaLiveScoreboard } from "@/components/nba/NbaLiveCourt";
@@ -34,13 +28,6 @@ import {
 } from "@/lib/nba/nba";
 import { predictGame, buildRatings, rowFor, type NbaModelRow } from "@/lib/nba/nba-model";
 import { useNbaGameDetail, useNbaPrior, useNbaSchedule } from "@/lib/nba/use-nba";
-
-/** An NBA team as one side of the Matchup Predictor. */
-const predictorSide = (t: NbaTeamRef): PredictorSide => ({
-  abbr: t.abbr,
-  color: t.color,
-  logo: <img src={t.logo} alt={t.abbr} className="size-12 object-contain sm:size-16" />,
-});
 
 type GameTab = "gamecast" | "stats" | "markets" | "props" | "information";
 
@@ -186,11 +173,8 @@ export function NbaGameDetailView({ gameId }: { gameId: string }) {
       {activeTab === "markets" ? (
         <div className="mt-6 space-y-6">
           {game.status === "scheduled" ? (
-            <PredictorDonut
-              predictor={data?.predictor}
-              away={predictorSide(game.away.team)}
-              home={predictorSide(game.home.team)}
-            />
+            // our own pregame model (books' lines), not ESPN's Matchup Predictor
+            <NbaPregamePanel game={game} schedule={schedule.games} />
           ) : (
             <Probabilities game={game} detail={data} />
           )}
