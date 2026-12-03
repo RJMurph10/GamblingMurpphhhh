@@ -8,7 +8,10 @@
  *     { home, away, commence, at, full, books, mk, open: { at, books, mk } }
  *   <dir>/index.json  [{ f, home, away, commence }]  (newest season's games)
  *
- *   node save-market-games.mjs <dir> <more-markets snapshot> <best-lines snapshot>
+ * A game with full-game lines only (the Odds API pull, when the SportsGameOdds one has no events left) is
+ * saved too: it keeps the halves / quarters an earlier pull saved, and its middle line comes from the books.
+ *
+ *   node save-market-games.mjs <dir> <more-markets snapshot | -> <best-lines snapshot>
  */
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -30,37 +33,55 @@ const slug = (s) =>
 const etDay = (iso) => new Date(Date.parse(iso) - 5 * 3_600_000).toISOString().slice(0, 10);
 export const gameFile = (g) => `${etDay(g.commence)}-${slug(g.away)}-at-${slug(g.home)}.json`;
 
+const median = (xs) => {
+  const v = xs.filter((x) => Number.isFinite(x)).sort((a, b) => a - b);
+  if (!v.length) return null;
+  const m = Math.floor(v.length / 2);
+  return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2;
+};
+/** [home spread, total]: the middle of the books' main lines. */
+export const middleLines = (books) => [
+  median(books.map((b) => b.spread?.[0])),
+  median(books.map((b) => b.total?.[0])),
+];
+const sameGame = (x, g) =>
+  x.home === g.home &&
+  x.away === g.away &&
+  Math.abs(Date.parse(x.commence) - Date.parse(g.commence)) < 6 * 3_600_000;
+
 async function main() {
-  const more = (await read(morePath))?.games ?? [];
-  const best = (await read(bestPath))?.games ?? [];
-  const at = (await read(morePath))?.at ?? new Date().toISOString();
+  const moreFile = morePath && morePath !== "-" ? await read(morePath) : null;
+  const more = moreFile?.games ?? [];
+  const bestFile = await read(bestPath);
+  const best = bestFile?.games ?? [];
+  const at = moreFile?.at ?? bestFile?.at ?? new Date().toISOString();
+  // games with only full-game lines in this pull
+  const fullOnly = best.filter((b) => b.books?.length && !more.some((g) => sameGame(b, g)));
   const now = Date.now();
   await mkdir(join(dir, "games"), { recursive: true });
   const index = (await read(join(dir, "index.json"))) ?? [];
   const byFile = new Map(index.map((r) => [r.f, r]));
   let n = 0;
-  for (const g of more) {
+  for (const g of [...more, ...fullOnly.map((b) => ({ ...b, fullOnly: true }))]) {
     // only lines from before kickoff (in-game prices aren't the close)
     if (!(Date.parse(g.commence) > now)) continue;
     const f = gameFile(g);
     const path = join(dir, "games", f);
     const old = await read(path);
-    const b = best.find(
-      (x) =>
-        x.home === g.home &&
-        x.away === g.away &&
-        Math.abs(Date.parse(x.commence) - Date.parse(g.commence)) < 6 * 3_600_000,
-    );
+    const b = best.find((x) => sameGame(x, g));
     const books = b?.books ?? old?.books ?? [];
+    // a full-game-only pull keeps the halves / quarters an earlier pull saved
+    const mk = g.fullOnly ? (old?.mk ?? []) : (g.mk ?? []);
+    const full = g.fullOnly ? middleLines(books) : (g.full ?? null);
     const rec = {
       home: g.home,
       away: g.away,
       commence: g.commence,
       at: g.at ?? at,
-      full: g.full ?? null,
+      full,
       books,
-      mk: g.mk ?? [],
-      open: old?.open ?? { at: g.at ?? at, books, mk: g.mk ?? [] },
+      mk,
+      open: old?.open ?? { at: g.at ?? at, books, mk },
     };
     await writeFile(path, JSON.stringify(rec));
     byFile.set(f, { f, home: g.home, away: g.away, commence: g.commence });

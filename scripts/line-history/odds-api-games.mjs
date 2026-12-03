@@ -2,8 +2,10 @@
 /**
  * Game lines (spreads, totals, moneylines) for one sport from The Odds API, every listed book: one call
  * covers every upcoming and live game and costs 1 credit per market (spreads + totals = 2).
- * The NFL player-prop prices (odds-api-nfl.mjs) share the same 500 credits a month, so this keeps back what
- * they still need this month (about 90 a week) and runs only when there's room beyond that.
+ * The NFL player-prop prices (odds-api-nfl.mjs) and the NFL game lines share the same 500 credits a month,
+ * so this keeps back what they still need this month (about 100 a week) and runs only when there's room.
+ * --bookmakers asks for those books instead of the "us" region: up to 10 books cost the same as one region,
+ * and it brings in the big books the "us" region leaves out (Hard Rock, theScore Bet).
  *   <out>/<YYYY-MM-DDTHH>.json  { at, sport, creditsLeft, games: [{ id, home, away, commence,
  *     books: [{ key, spread: [homePoint, homePrice, awayPrice] | null, total: [point, over, under] | null,
  *     ml: [home, away] | null }] }] }
@@ -21,8 +23,10 @@ const opt = (n, d) => {
 const SPORT = opt("sport", "basketball_wncaab");
 const OUT = opt("out", "props-site/odds-api");
 const MARKETS = opt("markets", "spreads,totals");
+const BOOKMAKERS = opt("bookmakers", "");
 // credits the NFL prop prices still need this month (and from September to early February only): about 84 for
-// each Saturday pull (every Sunday + Monday game, 6 credits each) and 6 for each Thursday one, plus a margin
+// each Saturday pull (every Sunday + Monday game, 6 credits each) and 6 for each Thursday one, plus 3 for each
+// NFL game-lines pull (Thursday, Saturday and Sunday), plus a margin
 function nflReserve(now = new Date()) {
   const m = now.getUTCMonth();
   if (m >= 2 && m <= 7) return 20; // March–August: no NFL
@@ -30,8 +34,9 @@ function nflReserve(now = new Date()) {
   const end = Date.UTC(now.getUTCFullYear(), m + 1, 1);
   for (let t = now.getTime(); t < end; t += 86_400_000) {
     const day = new Date(t).getUTCDay();
-    if (day === 6) credits += 84;
-    if (day === 4) credits += 6;
+    if (day === 6) credits += 84 + 3;
+    if (day === 4) credits += 6 + 3;
+    if (day === 0) credits += 3;
   }
   return credits;
 }
@@ -59,7 +64,7 @@ async function main() {
   }
   const q = new URLSearchParams({
     apiKey: KEY,
-    regions: "us",
+    ...(BOOKMAKERS ? { bookmakers: BOOKMAKERS } : { regions: "us" }),
     markets: MARKETS,
     oddsFormat: "american",
   });

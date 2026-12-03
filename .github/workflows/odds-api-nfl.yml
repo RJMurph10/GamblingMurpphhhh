@@ -1,14 +1,20 @@
 name: NFL prop prices (The Odds API)
 
-# DraftKings over/under prices for NFL player props, saved to props-site/nfl/odds-api.
-# Free plan: 500 credits a month; each pull costs 6 credits per game.
-#   Thursday: the Thursday night game.  Saturday night: every Sunday and Monday game.
+# NFL player-prop prices (DraftKings', and the best price at the big books on each line), saved to
+# props-site/nfl/odds-api, and every big book's full-game spread / moneyline / total, saved to
+# props-site/best-lines/nfl.json and the Markets tab's per-game lines (props-site/markets/nfl).
+# The big books on the Odds API's free plan: DraftKings, FanDuel, BetMGM, theScore Bet, Hard Rock. Up to 10
+# books cost the same as one, so this costs what the DraftKings-only pull did.
+# Free plan: 500 credits a month. Props cost 6 credits per game; the game lines 3 credits a pull (the whole slate).
+#   Thursday: the Thursday night game's props + the lines.  Saturday night: every Sunday and Monday game's
+#   props + the lines.  Sunday morning: the lines only (the close for the early games).
 # Needs the repository secret ODDS_API_KEY; without it the job does nothing.
 
 on:
   schedule:
     - cron: "41 20 * * 4" # Thu 20:41 UTC → games in the next 30h
     - cron: "41 23 * * 6" # Sat 23:41 UTC → games in the next 60h
+    - cron: "5 16 * 1,2,9-12 0" # Sun 16:05 UTC (10:05 / 11:05 Central): game lines only
   workflow_dispatch:
   push:
     branches: [nfl-prices]
@@ -39,19 +45,37 @@ jobs:
           if [ -z "$ODDS_API_KEY" ]; then echo "ODDS_API_KEY secret not set; skipping."; exit 0; fi
           HOURS=60
           if [ "$(date -u +%u)" = "4" ]; then HOURS=30; fi
-          node app/scripts/line-history/odds-api-nfl.mjs --out pull --hours $HOURS
-          if [ -z "$(ls pull 2>/dev/null)" ]; then echo "nothing pulled"; exit 0; fi
+          # Sunday morning is for the game lines only
+          if [ "${{ github.event.schedule }}" != "5 16 * 1,2,9-12 0" ]; then
+            node app/scripts/line-history/odds-api-nfl.mjs --out pull --hours $HOURS
+          fi
+          # every big book's full-game lines (3 credits, the whole slate); keeps a small margin only,
+          # since this is the NFL's own budget
+          node app/scripts/line-history/odds-api-games.mjs --sport americanfootball_nfl \
+            --markets h2h,spreads,totals --bookmakers draftkings,fanduel,betmgm,espnbet,hardrockbet \
+            --keep 10 --out lines || echo "NFL game lines pull failed"
+          if [ -z "$(ls pull lines 2>/dev/null | grep json)" ]; then echo "nothing pulled"; exit 0; fi
           url="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
           for attempt in 1 2 3 4 5; do
             rm -rf site-repo && git clone -q --depth 1 --branch props-site "$url" site-repo
-            mkdir -p site-repo/nfl/odds-api && cp pull/*.json site-repo/nfl/odds-api/
+            if ls pull/*.json >/dev/null 2>&1; then
+              mkdir -p site-repo/nfl/odds-api && cp pull/*.json site-repo/nfl/odds-api/
+            fi
             # the hourly line saver merges these into upcoming.json; the daily props job into past results
+            snap=$(ls lines/*.json 2>/dev/null | tail -1 || true)
+            if [ -n "$snap" ]; then
+              # line shopping on the model pages, and the Markets tab's "All lines" (every book's full-game
+              # lines; a game keeps the halves and quarters an earlier SportsGameOdds pull saved)
+              mkdir -p site-repo/best-lines site-repo/markets/nfl
+              node app/scripts/line-history/merge-best-lines.mjs site-repo/best-lines/nfl.json "$snap"
+              node app/scripts/line-history/save-market-games.mjs site-repo/markets/nfl - "$snap"
+            fi
             cd site-repo
             git config user.name "line-history-bot"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add -A
             if git diff --cached --quiet; then echo "no changes"; exit 0; fi
-            git commit -q -m "NFL prop prices $(date -u +%Y-%m-%dT%H:%MZ)"
+            git commit -q -m "NFL prices and lines (The Odds API) $(date -u +%Y-%m-%dT%H:%MZ)"
             if git push -q origin props-site; then exit 0; fi
             cd ..
             sleep $((attempt * 15))

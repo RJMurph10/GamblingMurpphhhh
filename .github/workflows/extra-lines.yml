@@ -60,10 +60,11 @@ jobs:
             # PLL (and its winter Championship Series): free while it's off-season (nothing on the board),
             # 3 credits a pull when games are posted
             node app/scripts/line-history/odds-api-games.mjs --sport lacrosse_pll --markets h2h,spreads,totals --out pull/oddsapi/pll || echo "Odds API PLL pull failed"
-            # NBA, every book's moneyline, spread and total (3 credits a pull, the whole slate): the NBA
-            # Markets tab's pregame model (src/lib/nba/pregame.functions.ts). Skips itself when the credits
-            # the NFL prop prices need are at stake; the site then shows its projected line.
-            node app/scripts/line-history/odds-api-games.mjs --sport basketball_nba --markets h2h,spreads,totals --out pull/oddsapi/nba || echo "Odds API NBA pull failed"
+            # NBA, the big books' moneyline, spread and total (3 credits a pull, the whole slate): the NBA
+            # Markets tab's pregame model (src/lib/nba/pregame.functions.ts) and its best prices. Up to 10
+            # books cost the same as the "us" region, which leaves out Hard Rock and theScore Bet. Skips
+            # itself when the credits the NFL needs are at stake; the site then shows its projected line.
+            node app/scripts/line-history/odds-api-games.mjs --sport basketball_nba --markets h2h,spreads,totals --bookmakers draftkings,fanduel,betmgm,espnbet,hardrockbet --out pull/oddsapi/nba || echo "Odds API NBA pull failed"
           fi
           # men's from SportsGameOdds once a day (to stay inside the free plan's monthly events): the morning run,
           # a manual run, or any later run when there's no snapshot from today yet (GitHub sometimes drops a run)
