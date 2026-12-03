@@ -1,49 +1,21 @@
-name: sportsbook app icons
+name: odds api nfl books probe
 on: { push: { branches: [ccg-probe4] } }
 permissions: { contents: write }
 jobs:
   p:
     runs-on: ubuntu-latest
     steps:
-      - run: |
-          pip install -q pillow
-          cat > get.py <<'PY'
-          import json, urllib.request, urllib.parse, io, os
-          from PIL import Image
-          # key: (search term, words the app name must contain)
-          APPS = {
-            "draftkings": ("DraftKings Sports Casino", ["draftkings: sports"]),
-            "fanduel": ("FanDuel Sportsbook", ["fanduel", "sportsbook"]),
-            "betmgm": ("BetMGM Sportsbook", ["betmgm"]),
-            "caesars": ("Caesars Sportsbook", ["caesars", "sportsbook"]),
-            "thescorebet": ("theScore Bet", ["thescore bet"]),
-            "fanatics": ("Fanatics Sports Casino", ["fanatics sports & casino"]),
-            "hardrockbet": ("Hard Rock Bet", ["hard rock bet"]),
-            "bet365": ("bet365 Sportsbook", ["bet365"]),
-            "betrivers": ("BetRivers Sportsbook", ["betrivers"]),
-            "betparx": ("betPARX", ["betparx"]),
-            "ballybet": ("Bally Bet Sportsbook", ["bally bet"]),
-            "unibet": ("Unibet Sportsbook", ["unibet"]),
-            "pointsbet": ("PointsBet Sportsbook", ["pointsbet"]),
-            "bovada": ("Bovada", ["bovada"]),
-            "betonline": ("BetOnline", ["betonline"]),
-            "pinnacle": ("Pinnacle sports betting", ["pinnacle"]),
-          }
-          os.makedirs("o", exist_ok=True)
-          for key, (term, must) in APPS.items():
-              url = "https://itunes.apple.com/search?" + urllib.parse.urlencode({"term": term, "entity": "software", "country": "us", "limit": 15})
-              try:
-                  res = json.load(urllib.request.urlopen(url, timeout=30))["results"]
-              except Exception as e:
-                  print(key, "search failed", e); continue
-              hit = next((r for r in res if all(m in r["trackName"].lower() for m in must)), None)
-              if not hit:
-                  print(key, "NO MATCH:", [r["trackName"] for r in res[:6]]); continue
-              art = hit.get("artworkUrl512") or hit.get("artworkUrl100")
-              img = Image.open(io.BytesIO(urllib.request.urlopen(art, timeout=30).read())).convert("RGBA").resize((128, 128), Image.LANCZOS)
-              img.save(f"o/{key}.png", optimize=True)
-              print(key, "->", hit["trackName"], "|", hit.get("sellerName"))
-          PY
-          python3 get.py
-          cd o && git init -q -b book-app-icons && git config user.name "github-actions" && git config user.email "actions@github.com"
-          git add -A && git commit -qm "sportsbook app icons (App Store artwork, 128px)" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" book-app-icons
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - env:
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+          SGO: ${{ secrets.SPORTSGAMEODDS_API_KEY }}
+        run: |
+          set -e
+          mkdir -p out
+          node scripts/line-history/odds-api-games.mjs --sport americanfootball_nfl --markets h2h,spreads,totals \
+            --bookmakers draftkings,fanduel,betmgm,espnbet,hardrockbet --keep 10 --out out/lines 2>&1 | tee out/log.txt
+          curl -s -H "x-api-key: $SGO" "https://api.sportsgameodds.com/v2/account/usage/" > out/sgo-usage.json || true
+          git config user.name probe; git config user.email probe@x
+          git checkout --orphan nfl-books-probe; git rm -rqf --cached . ; git add -f out; git commit -qm probe; git push -qf origin nfl-books-probe
