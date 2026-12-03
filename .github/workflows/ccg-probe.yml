@@ -12,12 +12,12 @@ jobs:
           from PIL import Image
           # key: (search term, words the app name must contain)
           APPS = {
-            "draftkings": ("DraftKings Sportsbook", ["draftkings", "sportsbook"]),
+            "draftkings": ("DraftKings Sports Casino", ["draftkings: sports"]),
             "fanduel": ("FanDuel Sportsbook", ["fanduel", "sportsbook"]),
             "betmgm": ("BetMGM Sportsbook", ["betmgm"]),
             "caesars": ("Caesars Sportsbook", ["caesars", "sportsbook"]),
             "thescorebet": ("theScore Bet", ["thescore bet"]),
-            "fanatics": ("Fanatics Sportsbook", ["fanatics", "sportsbook"]),
+            "fanatics": ("Fanatics Sports Casino", ["fanatics sports & casino"]),
             "hardrockbet": ("Hard Rock Bet", ["hard rock bet"]),
             "bet365": ("bet365 Sportsbook", ["bet365"]),
             "betrivers": ("BetRivers Sportsbook", ["betrivers"]),
