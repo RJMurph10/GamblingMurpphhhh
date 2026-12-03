@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { BookLogo } from "@/components/shared/BookLogo";
 import { Panel, PanelHeader, TeamLogo } from "@/components/shared/booth";
 import type { Team } from "@/data/shared/teams";
 import {
@@ -79,15 +80,13 @@ function OddsCell({
         </span>
       ) : null}
       <span
-        className={`font-mono text-sm font-semibold tabular-nums ${
+        className={`inline-flex items-center gap-1 font-mono text-sm font-semibold tabular-nums ${
           result === true ? "text-win" : result === false ? "text-faint line-through" : "text-acc"
         }`}
       >
+        {book ? <BookLogo book={book} size={14} /> : null}
         {fmtOdds(price)}
       </span>
-      {book ? (
-        <span className="font-mono text-[9px] uppercase tracking-wider text-faint">{book}</span>
-      ) : null}
     </div>
   );
 }

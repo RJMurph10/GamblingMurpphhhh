@@ -4,6 +4,7 @@
  * donut), and how likely every final margin and total is around the spread and the total (bars,
  * alternate lines). Presentational only.
  */
+import { BookLogo } from "@/components/shared/BookLogo";
 import { useState, type ReactNode } from "react";
 import { Panel, PredictorDonut } from "@/components/shared/booth";
 import { split, type Outcome, type PregameView } from "@/lib/shared/pregame";
@@ -129,7 +130,8 @@ export function PregameMarketsPanel({
               </div>
             ) : source ? (
               <div className="mt-1 font-mono text-[10px] uppercase tracking-wider text-faint">
-                Lines: {source}
+                Lines: <BookLogo book={source} textFallback={false} size={12} className="mx-1" />
+                {source}
               </div>
             ) : null}
           </div>

@@ -2,6 +2,7 @@
  * College player projections for one game, next to DraftKings' lines when ESPN posts them.
  */
 
+import { BookLogo } from "@/components/shared/BookLogo";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -228,7 +229,8 @@ export function CfbProjections({ game, away, home }: { game: Game; away: Team; h
                             }
                             title={`DraftKings ${line} (o ${offer?.overOdds ?? "—"} / u ${offer?.underOdds ?? "—"})`}
                           >
-                            DK {line}
+                            <BookLogo book="draftkings" size={12} className="mr-1" />
+                            {line}
                             {gap !== null ? ` · ${gap > 0 ? "+" : ""}${fmt(gap, stat)}` : ""}
                           </span>
                         )}

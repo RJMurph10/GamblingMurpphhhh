@@ -2,6 +2,7 @@
  * One men's college basketball game, laid out like the NBA game page: header (the live court card
  * during games), then Gamecast / Stats / Markets / Information tabs.
  */
+import { BookLogo } from "@/components/shared/BookLogo";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { PageTitle, Panel, PanelHeader } from "@/components/shared/booth";
@@ -535,7 +536,8 @@ function LinesCard({ game }: { game: NbaGame }) {
   return (
     <Panel>
       <h2 className="font-disp text-xl font-semibold uppercase tracking-tight">Lines</h2>
-      <p className="label-mono mb-3">{o?.provider ?? "ESPN odds"}</p>
+      <p className="label-mono mb-3"><BookLogo book={o?.provider} textFallback={false} className="mr-1.5" />
+        {o?.provider ?? "ESPN odds"}</p>
       {o ? (
         <dl className="space-y-2 text-sm">
           <div className="flex justify-between"><dt className="text-mute">Spread</dt><dd className={`font-mono ${ats === "push" ? "text-mute" : ""}`}>{o.spread !== null ? spreadText(game, o.spread) : "—"}{ats && ats !== "push" ? ` · ${ats === "home" ? game.home.team.abbr : game.away.team.abbr} covered` : ats ? " · push" : ""}</dd></div>

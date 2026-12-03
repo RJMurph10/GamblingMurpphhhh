@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode } from "react";
+import { BookLogo, BookPrice } from "@/components/shared/BookLogo";
 import { useQuery } from "@tanstack/react-query";
 import { Panel } from "@/components/shared/booth";
 import { getClosedProps, getHalftimeLines } from "@/lib/shared/prop-history.functions";
@@ -63,8 +64,8 @@ function BestCell({ p, own }: { p: Priced; own: number | null }) {
   if (!p) return <span className="text-faint">—</span>;
   const better = own == null || p[0] !== own;
   return (
-    <span title={p[1]} className={better ? "text-acc" : "text-mute"}>
-      {odds(p[0])} <span className="text-[9px] text-faint">{p[1]}</span>
+    <span className={better ? "text-acc" : "text-mute"}>
+      <BookPrice book={p[1]}>{odds(p[0])}</BookPrice>
     </span>
   );
 }
@@ -144,11 +145,11 @@ export function HalftimeLines({
                     <td className="px-2 py-2">
                       {g.spread ? (
                         <>
+                          <BookLogo book={g.spread.book} className="mr-1" />
                           {signed(g.spread.line)}{" "}
                           <span className="text-mute">
                             {odds(g.spread.home)} / {odds(g.spread.away)}
                           </span>
-                          <div className="text-[9px] text-faint">{g.spread.book}</div>
                         </>
                       ) : (
                         "—"
@@ -157,11 +158,11 @@ export function HalftimeLines({
                     <td className="px-2 py-2">
                       {g.total ? (
                         <>
+                          <BookLogo book={g.total.book} className="mr-1" />
                           {g.total.line}{" "}
                           <span className="text-mute">
                             o{odds(g.total.over)} / u{odds(g.total.under)}
                           </span>
-                          <div className="text-[9px] text-faint">{g.total.book}</div>
                         </>
                       ) : (
                         "—"
@@ -170,8 +171,8 @@ export function HalftimeLines({
                     <td className="px-2 py-2">
                       {g.ml ? (
                         <>
+                          <BookLogo book={g.ml.book} className="mr-1" />
                           {home} {odds(g.ml.home)} · {away} {odds(g.ml.away)}
-                          <div className="text-[9px] text-faint">{g.ml.book}</div>
                         </>
                       ) : (
                         "—"
@@ -255,8 +256,7 @@ export function HalftimeLines({
                       </td>
                       <td className="px-2 py-1.5 text-mute">{pre ?? "—"}</td>
                       <td className="px-2 py-1.5 font-semibold">
-                        {p.line}
-                        <div className="text-[9px] font-normal text-faint">{p.book}</div>
+                        <BookPrice book={p.book}>{p.line}</BookPrice>
                       </td>
                       <td className="px-2 py-1.5">{odds(p.over)}</td>
                       <td className="px-2 py-1.5">{odds(p.under)}</td>

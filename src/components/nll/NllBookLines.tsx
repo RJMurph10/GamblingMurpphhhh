@@ -1,4 +1,5 @@
 /** Every book's latest lines for one game, best price per side highlighted, graded once the game is final. */
+import { BookLogo } from "@/components/shared/BookLogo";
 import { Panel, PanelHeader } from "@/components/shared/booth";
 import { NllCaptureBadge } from "@/components/nll/NllBits";
 import {
@@ -101,6 +102,7 @@ export function NllBookLines({
                 return (
                   <tr key={s.book} className={s.book === "draftkings" ? "bg-line/5" : undefined}>
                     <td className="px-4 py-1.5">
+                      <BookLogo book={s.book} className="mr-1.5" />
                       {bookName(s.book)}
                       {s.book === "draftkings" ? (
                         <span className="ml-1.5 rounded bg-acc/15 px-1 font-mono text-[9px] uppercase tracking-wider text-acc">
