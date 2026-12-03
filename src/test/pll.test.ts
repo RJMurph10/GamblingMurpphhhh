@@ -49,7 +49,7 @@ describe("PLL 2019-2021 history (Wikipedia)", () => {
     return w;
   };
   it("has every season's games", () => {
-    expect(season(2019)).toHaveLength(37);
+    expect(season(2019)).toHaveLength(38); // incl. the 9/21 Archers–Atlas consolation final
     expect(season(2020)).toHaveLength(20);
     expect(season(2021)).toHaveLength(43);
   });
