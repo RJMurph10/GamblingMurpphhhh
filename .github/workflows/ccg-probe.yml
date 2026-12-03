@@ -1,33 +1,62 @@
-name: nba espn predictor history
+name: league predictor + nhl lines history
 on: { push: { branches: [ccg-probe4] } }
 permissions: { contents: write }
 jobs:
   p:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
-        with: { ref: props-history, path: ph, sparse-checkout: nba-lines }
+        with: { ref: cbb-history, path: cbb }
+      - uses: actions/checkout@v4
+        with: { ref: wcbb-history, path: wcbb }
+      - uses: actions/checkout@v4
+        with: { ref: main, path: app, sparse-checkout: research/football/data }
       - run: |
           cat > pull.mjs <<'JS'
-          import fs from "fs";
-          const ids = [];
-          for (const f of fs.readdirSync("ph/nba-lines")) for (const g of JSON.parse(fs.readFileSync("ph/nba-lines/" + f))) if (g.hs != null) ids.push(g.id);
+          import fs from "fs"; import zlib from "zlib";
           async function get(u) { for (let t = 0; t < 3; t++) { try { const r = await fetch(u); if (r.ok) return await r.json(); if (r.status === 404) return null; } catch {} await new Promise((r) => setTimeout(r, 1000 * (t + 1))); } return null; }
+          async function pool(items, n, fn) { const q = [...items]; let done = 0; await Promise.all(Array.from({ length: n }, async () => { while (q.length) { await fn(q.shift()); if (++done % 1000 === 0) console.log(done); } })); }
           const stat = (side, name) => { const s = (side?.statistics ?? []).find((x) => x.name === name); return s ? s.value : ""; };
-          const out = []; let n = 0;
-          async function one(id) {
-            const core = await get(`https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events/${id}/competitions/${id}/predictor`);
-            out.push([id, stat(core?.homeTeam, "gameProjection"), stat(core?.awayTeam, "gameProjection"), stat(core?.homeTeam, "matchupQuality"), core?.lastModified ?? ""]);
-            if (++n % 500 === 0) console.log(n);
-          }
-          const q = [...ids];
-          await Promise.all(Array.from({ length: 12 }, async () => { while (q.length) await one(q.shift()); }));
+          const CORE = (sport, lg, id) => `https://sports.core.api.espn.com/v2/sports/${sport}/leagues/${lg}/events/${id}/competitions/${id}`;
           fs.mkdirSync("o", { recursive: true });
-          fs.writeFileSync("o/nba-espn-predictor.csv", "id,core_home,core_away,quality,modified\n" + out.map((r) => r.join(",")).join("\n"));
-          console.log("games", out.length, "with predictor", out.filter((r) => r[1] !== "").length);
-          console.log(out.slice(0, 5).map((r) => r.join(" | ")).join("\n"));
+          // ---- NHL: games, results, closing lines, predictor ----
+          const days = [];
+          for (const [a, b] of [["2023-10-10", "2024-06-25"], ["2024-10-04", "2025-06-25"], ["2025-10-07", "2026-06-25"], ["2026-10-06", "2026-12-02"]])
+            for (let t = Date.parse(a); t <= Date.parse(b); t += 86400000) days.push(new Date(t).toISOString().slice(0, 10).replace(/-/g, ""));
+          const nhl = [];
+          await pool(days, 10, async (d) => {
+            const j = await get(`https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=${d}`);
+            for (const e of j?.events ?? []) {
+              const c = e.competitions?.[0]; if (!c || c.status?.type?.completed !== true) continue;
+              const h = c.competitors.find((x) => x.homeAway === "home"), a = c.competitors.find((x) => x.homeAway === "away");
+              nhl.push({ id: e.id, date: e.date, season: e.season?.year, type: e.season?.type, home: h.team.abbreviation, away: a.team.abbreviation, hs: +h.score, as: +a.score, neutral: !!c.neutralSite, ot: (c.status?.period ?? 3) > 3 });
+            }
+          });
+          console.log("nhl games", nhl.length);
+          await pool(nhl, 12, async (g) => {
+            const odds = await get(CORE("hockey", "nhl", g.id) + "/odds");
+            const it = (odds?.items ?? []).find((x) => x?.moneyline != null || x?.homeTeamOdds?.moneyLine != null) ?? odds?.items?.[0];
+            if (it) { g.spread = it.spread ?? null; g.total = it.overUnder ?? null; g.mlh = it.homeTeamOdds?.moneyLine ?? null; g.mla = it.awayTeamOdds?.moneyLine ?? null; g.book = it.provider?.name ?? null; }
+            const p = await get(CORE("hockey", "nhl", g.id) + "/predictor");
+            g.espnHome = stat(p?.homeTeam, "gameProjection"); g.espnAway = stat(p?.awayTeam, "gameProjection");
+          });
+          fs.writeFileSync("o/nhl-games.json", JSON.stringify(nhl));
+          console.log("nhl with ml", nhl.filter((g) => g.mlh != null).length, "with predictor", nhl.filter((g) => g.espnAway !== "" || g.espnHome !== "").length);
+          // ---- predictor benchmarks for the college leagues ----
+          const readHist = (dir, seasons) => seasons.flatMap((s) => { try { return zlib.gunzipSync(fs.readFileSync(`${dir}/${s}.jsonl.gz`)).toString().trim().split("\n").map((l) => JSON.parse(l)); } catch { return []; } }).filter((g) => g.close && g.close[3] != null);
+          const sets = [
+            ["mens-college-basketball", "basketball", readHist("cbb", ["2024-25", "2025-26"]).map((g) => g.id)],
+            ["womens-college-basketball", "basketball", readHist("wcbb", ["2024-25", "2025-26"]).map((g) => g.id)],
+            ["college-football", "football", fs.readFileSync("app/research/football/data/football.csv", "utf8").trim().split("\n").slice(1).map((l) => l.split(",")).filter((r) => r[0] === "cfb" && +r[1] >= 2022).map((r) => r[21])],
+          ];
+          for (const [lg, sport, ids] of sets) {
+            const out = [];
+            await pool(ids, 12, async (id) => { const p = await get(CORE(sport, lg, id) + "/predictor"); out.push([id, stat(p?.homeTeam, "gameProjection"), stat(p?.awayTeam, "gameProjection")].join(",")); });
+            fs.writeFileSync(`o/${lg}-predictor.csv`, "id,home,away\n" + out.join("\n"));
+            console.log(lg, ids.length, "with predictor", out.filter((l) => !l.endsWith(",,")).length);
+          }
           JS
           node pull.mjs
-          cd o && git init -q -b nba-espn-predictor && git config user.name "github-actions" && git config user.email "actions@github.com"
-          git add -A && git commit -qm "ESPN pregame predictor for past NBA games (research benchmark)" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" nba-espn-predictor
+          cd o && git init -q -b league-predictors && git config user.name "github-actions" && git config user.email "actions@github.com"
+          git add -A && git commit -qm "ESPN predictor benchmarks (NHL, college hoops, CFB) + NHL lines history" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" league-predictors
