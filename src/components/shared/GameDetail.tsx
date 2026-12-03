@@ -1072,16 +1072,7 @@ export function GameDetail({ gameId }: { gameId: string }) {
                     </h2>
 
                     <div className="mt-4">
-                      <StatComparison
-                        game={
-                          game.status === "scheduled" && seasonAverages
-                            ? {
-                                ...game,
-                                stats: { away: seasonAverages.away, home: seasonAverages.home },
-                              }
-                            : game
-                        }
-                      />
+                      <StatComparison game={game} />
                     </div>
                   </Panel>
                 </div>

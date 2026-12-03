@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
-import type { ReactNode } from "react";
+import type { ReactNode, ReactElement } from "react";
 
 vi.mock("@tanstack/react-router", () => ({
   createFileRoute: () => (opts: { component: unknown }) => ({
@@ -61,7 +61,7 @@ import { Route } from "@/routes/cbase.games.$gameId";
 
 describe("college baseball game page", () => {
   it("shows the MLB-style header, model vs sportsbook and the information tab", () => {
-    const Page = (Route as unknown as { component: () => JSX.Element }).component;
+    const Page = (Route as unknown as { component: () => ReactElement }).component;
     render(<Page />);
     expect(screen.getAllByText(/Georgia/).length).toBeGreaterThan(0);
     expect(screen.getByText(/SP J\. Jones \(proj\.\)/)).toBeTruthy();

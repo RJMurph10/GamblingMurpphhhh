@@ -7,7 +7,7 @@
  * once real play-by-play data is imported.
  */
 
-export type DriveResult = "TD" | "FG" | "PUNT" | "TO" | "DOWNS" | "EOH" | "EOG";
+export type DriveResult = "TD" | "FG" | "PUNT" | "TO" | "FUM" | "INT" | "DOWNS" | "EOH" | "EOG";
 
 export interface Drive {
   index: number;

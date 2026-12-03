@@ -11,4 +11,8 @@ export function gameEvents(
 export function footballPeriods(
   plays: unknown[],
   box?: Record<string, { s?: Record<string, string> }>,
-): unknown;
+): {
+  per: Record<string, Record<number, Record<string, number>>>;
+  lc: Record<string, number>;
+  bad: Record<string, string[]>;
+};

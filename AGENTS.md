@@ -39,5 +39,6 @@ Code is grouped by league so each sport is easy to find and new leagues slot in 
 - `src/routes/` stays flat: route file names are the page URLs.
 
 ## Live data
+- Recover failed client route-module downloads with a guarded document reload, rather than retrying cached imports, to keep outdated tabs usable without reload loops.
 - Game detail statistics visibility is defined in a browser-safe status helper so scheduled/live/final behavior can be tested without contacting ESPN.
 - Games pages read the real 2026 NFL schedule/results from ESPN public feeds via src/lib/nfl/nfl-schedule.server.ts and the shared ESPN football files in src/lib/shared/espn-*.server.ts (scoreboard + summary, module cache) exposed through src/lib/shared/espn.functions.ts; sample data in src/data/shared/games.ts is only a fallback when the feed is unreachable. Game ids from ESPN are prefixed `espn-`.

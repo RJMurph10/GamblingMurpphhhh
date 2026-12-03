@@ -6,7 +6,7 @@ import type { NbaLogRow } from "@/lib/nba/nba";
 const row = (i: number, pts: number, reb: number): NbaLogRow =>
   ({
     gameId: `g${i}`, date: `2026-11-${String(20 - i).padStart(2, "0")}T00:00Z`, opp: "BOS", home: true, result: "W", score: "",
-    min: 34, pts, reb, ast: 5, stl: 1, blk: 0, tov: 2, pf: 2, fgm: 0, fga: 0, fg3m: 2, fg3a: 0, ftm: 0, fta: 0, part: "regular",
+    min: 34, pts, reb, ast: 5, stl: 1, blk: 0, tov: 2, pf: 2, fgm: 0, fga: 0, fg3m: 2, fg3a: 0, ftm: 0, fta: 0, part: "reg",
   }) as NbaLogRow;
 
 describe("NBA calibrated prop ranges", () => {

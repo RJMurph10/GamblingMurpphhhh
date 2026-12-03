@@ -393,7 +393,7 @@ export function PageTitle({
   aside,
   leading,
 }: {
-  eyebrow: string;
+  eyebrow?: string;
   title: string;
   aside?: ReactNode;
   /** Shown left of the eyebrow and title (a team logo). */

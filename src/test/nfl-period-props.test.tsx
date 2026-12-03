@@ -6,9 +6,7 @@ import { join } from "node:path";
 import { GamePropLines } from "@/components/shared/PropHistory";
 import { TdScorers } from "@/components/shared/TdScorers";
 import type { UpcomingPropGame } from "@/lib/shared/prop-history.server";
-// @ts-expect-error plain JS module without types
 import { footballPeriods } from "../../scripts/line-history/prop-markets.mjs";
-// @ts-expect-error plain JS module without types
 import { statsByLabel } from "../../scripts/line-history/prop-grading.mjs";
 // @ts-expect-error plain JS module without types
 import { loadPrices } from "../../scripts/line-history/odds-api-prices.mjs";
@@ -59,17 +57,22 @@ const box = {
 describe("NFL 1st-half and quarter props", () => {
   it("adds up each player's quarters from the play-by-play and grades only what matches the box", () => {
     const ev = footballPeriods(plays, box);
-    expect(ev.per["1"][1]).toMatchObject({ pa: 2, pc: 1, py: 12 });
+    expect(ev.per["1"]?.[1]).toMatchObject({ pa: 2, pc: 1, py: 12 });
     expect(ev.lc["1"]).toBe(41);
     expect(ev.bad["3"]).toEqual(["ry"]); // box says 8, the play says 7: Barkley's rushing stays ungraded
     const g = { box, ev };
     const f = statsByLabel("nfl");
-    expect(f.get("1H Pass yds")(box["1"].s, { a: "1", g })).toBe(12);
-    expect(f.get("3Q Rec yds")(box["2"].s, { a: "2", g })).toBe(41);
-    expect(f.get("1Q Receptions")(box["2"].s, { a: "2", g })).toBe(1);
-    expect(f.get("Longest comp")(box["1"].s, { a: "1", g })).toBe(41);
-    expect(f.get("1H Rush yds")(box["3"].s, { a: "3", g })).toBeNull();
-    expect(f.get("1H Pass yds")(box["1"].s, { a: "1", g: { box } })).toBeNull(); // no play-by-play
+    const stat = (label: string) => {
+      const fn = f.get(label);
+      if (!fn) throw new Error(`Missing stat: ${label}`);
+      return fn;
+    };
+    expect(stat("1H Pass yds")(box["1"].s, { a: "1", g })).toBe(12);
+    expect(stat("3Q Rec yds")(box["2"].s, { a: "2", g })).toBe(41);
+    expect(stat("1Q Receptions")(box["2"].s, { a: "2", g })).toBe(1);
+    expect(stat("Longest comp")(box["1"].s, { a: "1", g })).toBe(41);
+    expect(stat("1H Rush yds")(box["3"].s, { a: "3", g })).toBeNull();
+    expect(stat("1H Pass yds")(box["1"].s, { a: "1", g: { box } })).toBeNull(); // no play-by-play
   });
 
   it("adds the props only the pulls carry, DraftKings first, with where each opened", async () => {

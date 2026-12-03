@@ -1,3 +1,5 @@
 - [x] Remove dashboard Gamecast and Team comparison.
 - [x] Hide scheduled game statistics and retain live/final statistics with automatic updates.
 - [x] Verify the changed pages and game-state visibility.
+- [x] Resolve compilation errors and guard failed game-page module downloads.
+- [x] Verify game-page loading on mobile and desktop and run affected tests.

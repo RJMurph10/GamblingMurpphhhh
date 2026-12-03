@@ -121,8 +121,8 @@ export function useGamePropBoard(game: Game, away: Team, home: Team) {
         return {
           ...serverBoard,
           diagnostics: {
-            ...serverBoard.diagnostics!,
-            error: `${serverBoard.diagnostics!.error} · browser: ${error instanceof Error ? error.message : String(error)}`,
+            ...serverBoard.diagnostics,
+            error: `${serverBoard.diagnostics?.error} · browser: ${error instanceof Error ? error.message : String(error)}`,
           },
         };
       }
@@ -138,9 +138,10 @@ export function DraftKingsPropsBoard({ game, away, home }: DraftKingsPropsBoardP
   const [teamFilter, setTeamFilter] = useState<"all" | "away" | "home">("all");
   const [marketFilter, setMarketFilter] = useState<string>("");
 
-  const isLive = game.status === "live" || game.status === "halftime";
+  const isLive = game.status === "live";
   const isFinal = game.status === "final";
-  const isOT = (game.period ?? 0) > 4;
+  const period = game.playByPlay?.[0]?.quarter ?? Math.max(game.quarters.away.length, game.quarters.home.length);
+  const isOT = period > 4;
 
   // Real DraftKings lines from ESPN; refreshed while the game is upcoming or live.
   const propsQuery = useGamePropBoard(game, away, home);
@@ -152,16 +153,17 @@ export function DraftKingsPropsBoard({ game, away, home }: DraftKingsPropsBoardP
   // Box-score stats so live/final games can show progress and results against each line.
   const statsByName = useMemo(() => {
     const map = new Map<string, { passYds: number; rushYds: number; recYds: number; tds: number }>();
-    for (const p of game.playerStats || []) {
+    for (const p of game.boxScore) {
+      const value = (key: string) => Number(p.stats?.[key]) || 0;
       map.set(p.name.toLowerCase(), {
-        passYds: p.passYds ?? 0,
-        rushYds: p.rushYds ?? 0,
-        recYds: p.recYds ?? 0,
-        tds: p.touchdowns ?? 0,
+        passYds: value("passingYards"),
+        rushYds: value("rushingYards"),
+        recYds: value("receivingYards"),
+        tds: value("rushingTouchdowns") + value("receivingTouchdowns"),
       });
     }
     return map;
-  }, [game.playerStats]);
+  }, [game.boxScore]);
 
   const sideOk = (offer: LivePropOffer) =>
     teamFilter === "all" ||
@@ -224,7 +226,7 @@ export function DraftKingsPropsBoard({ game, away, home }: DraftKingsPropsBoardP
                 : isOT
                 ? "Overtime In-Play · Live Props Active"
                 : isLive
-                ? `Live In-Play (${game.clock || "Q" + (game.period || "")})`
+                ? `Live In-Play (${game.clock || "Q" + (period || "")})`
                 : "DraftKings lines via ESPN · updates every minute"}
             </p>
           </div>
@@ -234,7 +236,7 @@ export function DraftKingsPropsBoard({ game, away, home }: DraftKingsPropsBoardP
         {isLive && (
           <div className="flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-mono font-bold text-emerald-400">
             <span className="size-2 rounded-full bg-emerald-400 animate-pulse" />
-            {game.status === "halftime" ? "HALFTIME" : isOT ? "OVERTIME" : game.period ? `Q${game.period} ${game.clock || ""}` : game.clock || "LIVE"}
+            {/half/i.test(game.clock ?? "") ? "HALFTIME" : isOT ? "OVERTIME" : period ? `Q${period} ${game.clock || ""}` : game.clock || "LIVE"}
           </div>
         )}
         {isFinal && (
@@ -260,12 +262,12 @@ export function DraftKingsPropsBoard({ game, away, home }: DraftKingsPropsBoardP
                 "All"
               ) : filter === "away" ? (
                 <>
-                  <TeamLogo team={away} size="sm" />
+                  <TeamLogo team={away} className="size-5" />
                   <span>{away.abbr}</span>
                 </>
               ) : (
                 <>
-                  <TeamLogo team={home} size="sm" />
+                  <TeamLogo team={home} className="size-5" />
                   <span>{home.abbr}</span>
                 </>
               )}
