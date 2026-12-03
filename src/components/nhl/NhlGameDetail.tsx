@@ -8,6 +8,7 @@ import { Link } from "@tanstack/react-router";
 import { ClosedPropLines } from "@/components/shared/GamePropsTab";
 import { NhlEmpty, NhlLogo } from "@/components/nhl/NhlBits";
 import { NhlGameBoard } from "@/components/nhl/NhlGameBoard";
+import { NhlPropsBoard } from "@/components/nhl/NhlPropsBoard";
 import { NhlLiveScoreboard } from "@/components/nhl/NhlLiveRink";
 import { Panel, PanelHeader } from "@/components/shared/booth";
 import { PostedLinePregamePanel } from "@/components/shared/PostedLinePregamePanel";
@@ -182,13 +183,8 @@ export function NhlGameDetailView({ gameId }: { gameId: string }) {
               }
             />
           ) : null}
-          <Link
-            to="/nhl/props"
-            search={{ game: game.id }}
-            className="glass block p-4 text-center font-mono text-[11px] uppercase tracking-wider text-acc hover:glow"
-          >
-            Player prop projections for this game →
-          </Link>
+          {/* DraftKings lines vs the model and both rosters' projections, as on the NBA page */}
+          <NhlPropsBoard game={game} />
         </div>
       ) : null}
 
