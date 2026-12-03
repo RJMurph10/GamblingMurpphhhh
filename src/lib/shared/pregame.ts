@@ -29,6 +29,8 @@ export function noVigHome(homeMl: number | null, awayMl: number | null): number 
 
 /** The outcome tables' file shape. */
 export interface OutcomeTables {
+  /** "winPct" (NHL): margin rows are keyed by the home team's no-vig win chance in percent. */
+  marginKey?: "spread" | "winPct";
   seasons: (number | string)[];
   games: number;
   margin: { lines: number[]; rows: number[][] };
@@ -62,7 +64,7 @@ export function outcomes(tables: OutcomeTables, kind: "margin" | "total", line: 
  * 0.6942 vs 0.6931): the market prices the posted line. Alternate lines stay as calibrated as before,
  * and win chances from the spread improve (0.6087 vs 0.6098).
  */
-export function balance(rows: Outcome[], line: number): Outcome[] {
+export function balance(rows: Outcome[], line: number, share = 0.5): Outcome[] {
   const tilted = (theta: number) => {
     const w = rows.map((r) => r.p * Math.exp(theta * (r.value - line)));
     const sum = w.reduce((a, b) => a + b, 0);
@@ -70,12 +72,13 @@ export function balance(rows: Outcome[], line: number): Outcome[] {
   };
   const s0 = split(rows, line);
   if (!s0.above || !s0.below) return rows;
-  let lo = -1;
-  let hi = 1;
+  // `share`: the chance above the line out of above + below (pushes aside); 0.5 = an even split
+  let lo = -3;
+  let hi = 3;
   for (let k = 0; k < 60; k++) {
     const mid = (lo + hi) / 2;
     const s = split(tilted(mid), line);
-    if (s.above > s.below) hi = mid;
+    if (s.above / (s.above + s.below) > share) hi = mid;
     else lo = mid;
   }
   return tilted((lo + hi) / 2);
@@ -114,6 +117,8 @@ export function pregameView(
   tables: OutcomeTables,
   posted: PregameLines | undefined,
   projected: { homeFavoredBy: number; total: number } | undefined,
+  /** A league's own win-chance formula (src/lib/shared/pregame-win.ts), used when it gives one. */
+  win?: (lines: PregameLines) => { p: number; from: "moneyline" | "spread" } | null,
 ): PregameView | null {
   const hasPosted = posted && (posted.homeFavoredBy != null || posted.total != null);
   const source = hasPosted ? "posted" : projected ? "projected" : null;
@@ -122,11 +127,12 @@ export function pregameView(
   const total = hasPosted ? (posted!.total ?? null) : projected!.total;
   const margins = spread != null ? balance(outcomes(tables, "margin", spread), spread) : [];
   const totals = total != null ? balance(outcomes(tables, "total", total), total) : [];
+  const own = hasPosted && win ? win(posted!) : null;
   const nv = hasPosted
     ? (posted!.homeWin ?? noVigHome(posted!.homeMoneyline, posted!.awayMoneyline))
     : null;
-  let homeWin: number | null = nv;
-  let winFrom: PregameView["winFrom"] = nv != null ? "moneyline" : null;
+  let homeWin: number | null = own ? own.p : nv;
+  let winFrom: PregameView["winFrom"] = own ? own.from : nv != null ? "moneyline" : null;
   if (homeWin == null && margins.length) {
     const s = split(margins, 0);
     homeWin = s.above / (s.above + s.below);
@@ -140,6 +146,67 @@ export function pregameView(
     awayMoneyline: hasPosted ? posted!.awayMoneyline : null,
     homeWin,
     winFrom,
+    margins,
+    totals,
+  };
+}
+
+/** A posted line in the panel's terms, from a league's odds (home spread: negative = home favored). */
+export function linesFromOdds(
+  odds:
+    | {
+        spread?: number | null;
+        total?: number | null;
+        mlHome?: number | null;
+        mlAway?: number | null;
+      }
+    | null
+    | undefined,
+): PregameLines | null {
+  if (!odds) return null;
+  const lines: PregameLines = {
+    homeFavoredBy: odds.spread == null ? null : -odds.spread,
+    total: odds.total ?? null,
+    homeMoneyline: odds.mlHome ?? null,
+    awayMoneyline: odds.mlAway ?? null,
+  };
+  return lines.homeFavoredBy == null && lines.total == null && lines.homeMoneyline == null
+    ? null
+    : lines;
+}
+
+/**
+ * The view for leagues whose margin rows are keyed by win chance (NHL): the margin row for the game's
+ * win chance, tilted so the chance of winning matches it exactly; the total balanced 50/50 at the line.
+ * The spread shown and split is the posted puck line (not balanced: its price carries the lean).
+ */
+export function pregameViewByWin(tables: OutcomeTables, lines: PregameLines): PregameView | null {
+  const homeWin = lines.homeWin ?? noVigHome(lines.homeMoneyline, lines.awayMoneyline);
+  if (homeWin == null && lines.total == null) return null;
+  let margins: Outcome[] = [];
+  if (homeWin != null) {
+    const keys = tables.margin.lines;
+    const pct = Math.min(keys[keys.length - 1], Math.max(keys[0], homeWin * 100));
+    let i = 0;
+    for (let j = 1; j < keys.length; j++)
+      if (Math.abs(keys[j] - pct) < Math.abs(keys[i] - pct)) i = j;
+    const [lo, ...ps] = tables.margin.rows[i];
+    margins = balance(
+      ps.map((p, k) => ({ value: lo + k, p })),
+      0,
+      homeWin,
+    );
+  }
+  const totals =
+    lines.total != null ? balance(outcomes(tables, "total", lines.total), lines.total) : [];
+  return {
+    source: "posted",
+    homeFavoredBy: lines.homeFavoredBy,
+    total: lines.total,
+    homeMoneyline: lines.homeMoneyline,
+    awayMoneyline: lines.awayMoneyline,
+    homeWin,
+    winFrom: homeWin != null ? "moneyline" : null,
     margins,
     totals,
   };

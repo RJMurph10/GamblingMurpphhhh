@@ -61,18 +61,35 @@ function readableOnDark(hex: string): string {
   return `hsl(${Math.round((h * 60 + 360) % 360)} ${Math.round(Math.max(sat, 0.35) * 100)}% 55%)`;
 }
 
+/** Whether two brand colors are too alike to tell apart as bars (RGB distance under ~60 of 441). */
+function closeColors(a: string, b: string): boolean {
+  const rgb = (hex: string) => {
+    const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
+    if (!m) return null;
+    const n = parseInt(m[1], 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  };
+  const x = rgb(a);
+  const y = rgb(b);
+  if (!x || !y) return false;
+  return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]) < 60;
+}
+
 export function PregameMarketsPanel({
   view,
   loading,
   away,
   home,
   notes,
+  source,
 }: {
   view: PregameView | null;
   loading: boolean;
   away: PregameSide;
   home: PregameSide;
   notes: PregameNotes;
+  /** Where the posted line came from, e.g. "DraftKings via ESPN" (shown under the lines). */
+  source?: string;
 }) {
   const [market, setMarket] = useState<Market>("moneyline");
   const homeLine = view?.homeFavoredBy != null ? -view.homeFavoredBy : null;
@@ -109,6 +126,10 @@ export function PregameMarketsPanel({
             {view.source === "projected" ? (
               <div className="mt-1 font-mono text-[10px] uppercase tracking-wider text-faint">
                 Projected · no line posted yet
+              </div>
+            ) : source ? (
+              <div className="mt-1 font-mono text-[10px] uppercase tracking-wider text-faint">
+                Lines: {source}
               </div>
             ) : null}
           </div>
@@ -229,9 +250,14 @@ function OutcomeChart({
       </p>
     );
   // the outcomes worth drawing: chances of 0.2%+, within 40 points of the line
+  // how spread out the results are (NFL margins ~13 points, NHL ~2.5 goals) sets the chart's minimum
+  // width and the alternate lines' steps
+  const mean = rows.reduce((a, r) => a + r.value * r.p, 0);
+  const sd = Math.sqrt(rows.reduce((a, r) => a + (r.value - mean) ** 2 * r.p, 0));
+  const reach = Math.max(3, Math.ceil(0.8 * sd));
   const visible = rows.filter((r) => r.p >= 0.002 && Math.abs(r.value - line) <= 40);
-  const lo = Math.min(Math.ceil(line) - 10, ...visible.map((r) => r.value));
-  const hi = Math.max(Math.floor(line) + 10, ...visible.map((r) => r.value));
+  const lo = Math.min(Math.ceil(line) - reach, ...visible.map((r) => r.value));
+  const hi = Math.max(Math.floor(line) + reach, ...visible.map((r) => r.value));
   const shown = rows.filter((r) => r.value >= lo && r.value <= hi);
   const max = Math.max(...shown.map((r) => r.p));
   const s = split(rows, line);
@@ -239,7 +265,12 @@ function OutcomeChart({
   const isMargin = kind === "margin";
   // colors carry identity only; every number is in text beside a label
   const aboveColor = isMargin ? readableOnDark(home.color) : "var(--win)";
-  const belowColor = isMargin ? readableOnDark(away.color) : "var(--loss)";
+  // two teams in near-identical colors (crimson vs crimson): the away side goes grey
+  const belowColor = isMargin
+    ? closeColors(home.color, away.color)
+      ? "var(--mute)"
+      : readableOnDark(away.color)
+    : "var(--loss)";
   const half = line % 1 !== 0;
   const labels = isMargin
     ? {
@@ -258,7 +289,7 @@ function OutcomeChart({
   const hovered = hover == null ? null : shown.find((r) => r.value === hover);
 
   // alternate lines around the posted one (table view of the same numbers)
-  const alts = [-7, -3, 0, 3, 7].map((d) => line + d);
+  const alts = (sd < 5 ? [-2, -1, 0, 1, 2] : [-7, -3, 0, 3, 7]).map((d) => line + d);
 
   return (
     <div className="mt-4">

@@ -5,6 +5,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { PageTitle, Panel, PanelHeader } from "@/components/shared/booth";
+import { PostedLinePregamePanel } from "@/components/shared/PostedLinePregamePanel";
+import { linesFromOdds } from "@/lib/shared/pregame";
+import { PREGAME_NOTES, pregameSide } from "@/lib/shared/pregame-notes";
 import { WNBA_CLOCK, ProbabilityGraph } from "@/components/shared/ProbabilityGraph";
 import { WcbbLogo as NbaLogo } from "@/components/wcbb/WcbbBits";
 import { WcbbLiveScoreboard } from "@/components/wcbb/WcbbLiveCourt";
@@ -181,7 +184,19 @@ export function WcbbGameDetailView({ gameId }: { gameId: string }) {
 
       {activeTab === "markets" ? (
         <div className="mt-6 space-y-6">
-          <Probabilities game={game} detail={data} />
+          {game.status === "scheduled" ? (
+            // our pregame model on the game's posted line (src/lib/shared/pregame.ts)
+            <PostedLinePregamePanel
+              league="wcbb"
+              lines={linesFromOdds(game.odds)}
+              away={pregameSide(game.away.team)}
+              home={pregameSide(game.home.team)}
+              notes={PREGAME_NOTES.wcbb}
+              source={game.odds?.provider}
+            />
+          ) : (
+            <Probabilities game={game} detail={data} />
+          )}
           <div className="grid gap-6 lg:grid-cols-2">
             {row ? <ModelCard row={row} /> : null}
             <LinesCard game={game} />
