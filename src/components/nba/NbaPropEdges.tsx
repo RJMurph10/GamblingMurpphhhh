@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { BookPrice } from "@/components/shared/BookLogo";
 import { Panel, PanelHeader } from "@/components/shared/booth";
 import {
   EDGE_TIERS,
@@ -128,7 +129,6 @@ export function NbaPropEdges() {
               <tr className="text-left font-mono text-[10px] uppercase tracking-wider text-faint">
                 <th className="px-4 py-2 font-normal">Player</th>
                 <th className="px-2 py-2 font-normal">Bet</th>
-                <th className="px-2 py-2 font-normal">Book</th>
                 <th className="px-2 py-2 text-right font-normal">Price</th>
                 <th className="px-2 py-2 text-right font-normal">Others</th>
                 <th className="px-2 py-2 text-right font-normal">EV</th>
@@ -148,9 +148,8 @@ export function NbaPropEdges() {
                     {x.side === "over" ? "o" : "u"}
                     {x.line} {MARKET[x.market]}
                   </td>
-                  <td className="px-2 py-2 text-[12px] text-mute">{x.book}</td>
                   <td className="px-2 py-2 text-right font-mono tabular-nums">
-                    {fmtOdds(x.price)}
+                    <BookPrice book={x.book}>{fmtOdds(x.price)}</BookPrice>
                   </td>
                   <td
                     className="px-2 py-2 text-right font-mono text-[11px] tabular-nums text-mute"
@@ -198,7 +197,7 @@ export function NbaPropEdges() {
                     {x.line} {x.market}
                   </td>
                   <td className="px-2 py-2 text-right font-mono text-[12px] tabular-nums text-mute">
-                    {x.book} {fmtOdds(x.price)}
+                    <BookPrice book={x.book}>{fmtOdds(x.price)}</BookPrice>
                   </td>
                   <td
                     className={`px-4 py-2 text-right font-mono tabular-nums ${x.res === "win" ? "text-win" : x.res === "loss" ? "text-loss" : "text-mute"}`}

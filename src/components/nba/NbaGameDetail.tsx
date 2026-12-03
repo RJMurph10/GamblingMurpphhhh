@@ -2,6 +2,7 @@
  * One NBA game, laid out like the NFL game page: header, then Gamecast / Stats / Markets / Props /
  * Information tabs.
  */
+import { BookLogo } from "@/components/shared/BookLogo";
 import { NbaPropsBoard } from "@/components/nba/NbaPropsBoard";
 import { NbaPregamePanel } from "@/components/nba/NbaPregamePanel";
 import { useMemo, useState } from "react";
@@ -706,7 +707,8 @@ function LinesCard({ game }: { game: NbaGame }) {
   return (
     <Panel>
       <h2 className="font-disp text-xl font-semibold uppercase tracking-tight">Lines</h2>
-      <p className="label-mono mb-3">{o?.provider ?? "ESPN odds"}</p>
+      <p className="label-mono mb-3"><BookLogo book={o?.provider} textFallback={false} className="mr-1.5" />
+        {o?.provider ?? "ESPN odds"}</p>
       {o ? (
         <dl className="space-y-2 text-sm">
           <div className="flex justify-between">

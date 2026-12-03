@@ -21,18 +21,19 @@ const board: UpcomingPropGame = {
 };
 
 describe("props: best price across the big books", () => {
-  it("shows the best price with its book underneath, else DraftKings'", () => {
+  it("shows the best price with its book's logo in front, else DraftKings'", () => {
     render(<GamePropLines league="nfl" game={board} title="Player props" />);
     expect(screen.getByText("+115")).toBeTruthy();
-    expect(screen.getByText("BetMGM")).toBeTruthy();
-    expect(screen.getByText("theScore Bet")).toBeTruthy();
+    // books are logos now, named by their alt text
+    expect(screen.getByAltText("BetMGM")).toBeTruthy();
+    expect(screen.getByAltText("theScore Bet")).toBeTruthy();
     expect(screen.queryByText("-101")).toBeNull(); // DraftKings' worse over is replaced
-    expect(screen.getAllByText("DraftKings").length).toBeGreaterThan(0);
+    expect(screen.getAllByAltText("DraftKings").length).toBeGreaterThan(0);
   });
 });
 
 describe("props: alternate lines at the best book", () => {
-  it("shows each rung's best price with a short book tag", async () => {
+  it("shows each rung's best price with its book's logo", async () => {
     const { fireEvent } = await import("@testing-library/react");
     const game: UpcomingPropGame = {
       ...board,
@@ -57,8 +58,9 @@ describe("props: alternate lines at the best book", () => {
     render(<GamePropLines league="nfl" game={game} title="Player props" />);
     fireEvent.click(screen.getByRole("tab", { name: "Receiving" }));
     fireEvent.click(screen.getByRole("button", { name: /alternate lines/i }));
-    expect(screen.getByText("FD")).toBeTruthy();
-    expect(screen.getAllByText("DK").length).toBe(2); // 50+ and the untagged 80+
-    expect(screen.getByText("MGM")).toBeTruthy(); // the main line's best over
+    expect(screen.getAllByAltText("FanDuel").length).toBe(1); // the 70+ rung
+    // 50+ and the untagged 80+ rungs, plus the main line's under
+    expect(screen.getAllByAltText("DraftKings").length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByAltText("BetMGM").length).toBeGreaterThan(0); // the main line's best over
   });
 });

@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { BookLogo } from "@/components/shared/BookLogo";
 import { useQueries } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Panel, PanelHeader } from "@/components/shared/booth";
@@ -575,7 +576,10 @@ function GameLines({
                 <tbody className="divide-y divide-line/5">
                   {books.map(([k, b]) => (
                     <tr key={k}>
-                      <td className="px-4 py-1.5 font-sans text-mute">{BOOK_NAMES[k] ?? k}</td>
+                      <td className="px-4 py-1.5 font-sans text-mute">
+                        <BookLogo book={k} className="mr-1.5" />
+                        {BOOK_NAMES[k] ?? k}
+                      </td>
                       <td className="px-2 py-1.5 text-right">
                         {b.spread
                           ? `${spreadText(b.spread[0])} (${americanText(b.spread[1])})`

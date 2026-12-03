@@ -2,6 +2,7 @@
  * The NHL game page, laid out like the NFL and NBA game pages: a scoreboard (with the live rink
  * during games), then Gamecast, Stats, Markets, Props and Information tabs.
  */
+import { BookLogo } from "@/components/shared/BookLogo";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ClosedPropLines } from "@/components/shared/GamePropsTab";
@@ -941,6 +942,7 @@ function LinesCard({ game }: { game: NhlGame }) {
     <Panel>
       <h2 className="font-disp text-xl font-semibold uppercase tracking-tight">Lines</h2>
       <p className="label-mono mb-3">
+        <BookLogo book={o?.provider} textFallback={false} className="mr-1.5" />
         {o?.provider ?? "ESPN odds"}
         {o?.open ? " · open → current" : ""}
       </p>

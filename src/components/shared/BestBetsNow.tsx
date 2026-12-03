@@ -4,6 +4,7 @@
  * Status for bet-now picks backed by a model number: "Still good" while the edge at the current line is
  * still at the ★ size, "Partly gone" while it's at least the everyday pick size, "Gone" below that.
  */
+import { BookLogo } from "@/components/shared/BookLogo";
 import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { bestLineFor, type ShopLeague, type ShopRequest } from "@/lib/shared/best-lines";
@@ -138,6 +139,7 @@ export function BestBetsNow({
                           <span
                             title={`${best.books} books${best.at ? ` · as of ${new Date(best.at).toLocaleString()}` : ""}`}
                           >
+                            <BookLogo book={best.book} className="mr-1" />
                             <span
                               className={
                                 gain && gain > 0 ? "font-semibold text-win" : "text-foreground"
@@ -147,8 +149,7 @@ export function BestBetsNow({
                               {best.price !== null
                                 ? ` (${best.price > 0 ? "+" : ""}${best.price})`
                                 : ""}
-                            </span>{" "}
-                            <span className="text-mute">{best.book}</span>
+                            </span>
                             {gain && gain > 0 ? <span className="text-win"> +{gain}</span> : null}
                           </span>
                         ) : (

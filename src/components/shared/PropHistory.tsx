@@ -3,6 +3,7 @@
  * prices) next to what the player actually did. NBA from 2022-23, NFL from 2024 (2022-23 has mostly
  * touchdown props), refreshed daily during the season.
  */
+import { BookLogo, BookPrice } from "@/components/shared/BookLogo";
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { PageTitle, Panel, PanelHeader, TeamLogo } from "@/components/shared/booth";
@@ -896,7 +897,7 @@ const TAG_NAMES: Record<string, string> = {
 const payout = (p: number) => (p > 0 ? p / 100 : 100 / -p);
 
 /**
- * A price with the sportsbook underneath: the best price at the big books on this line when the pulls saved
+ * A price with the sportsbook's logo in front: the best price at the big books on this line when the pulls saved
  * one (highlighted when it beats DraftKings'), else DraftKings' (or the tagged book's when DraftKings had none).
  */
 function BestPrice({
@@ -921,16 +922,11 @@ function BestPrice({
   const book = useBest ? bb : shown != null ? (tag ? (TAG_NAMES[tag] ?? tag) : "DraftKings") : null;
   const better = useBest && price != null && payout(bp!) > payout(price);
   return (
-    <span className="inline-flex flex-col items-end leading-tight">
-      <span className={better ? "font-semibold text-acc" : undefined}>{american(shown)}</span>
-      {book ? (
-        <span
-          className="font-sans text-[9px] font-semibold uppercase tracking-wide text-faint"
-          title={better && price != null ? `DraftKings: ${american(price)}` : undefined}
-        >
-          {book}
-        </span>
-      ) : null}
+    <span
+      className={better ? "font-semibold text-acc" : undefined}
+      title={better && price != null ? `DraftKings: ${american(price)}` : undefined}
+    >
+      <BookPrice book={book}>{american(shown)}</BookPrice>
     </span>
   );
 }
@@ -1058,17 +1054,6 @@ function bestOver(
   return [dk, dk != null ? "DraftKings" : null];
 }
 
-/** Short book tags for the ladder's small tiles. */
-const BOOK_SHORT: Record<string, string> = {
-  DraftKings: "DK",
-  FanDuel: "FD",
-  BetMGM: "MGM",
-  Caesars: "CZR",
-  "theScore Bet": "SCORE",
-  Fanatics: "FAN",
-  "Hard Rock": "HR",
-  bet365: "365",
-};
 
 function PropLadder({
   line,
@@ -1143,15 +1128,17 @@ function PropLadder({
                 {x.main ? x.ln : `${Math.ceil(x.ln)}+`}
               </span>
               <span
-                className={`font-mono text-[11px] font-semibold tabular-nums ${x.o > 0 ? "text-win" : "text-mute"}`}
+                className={`inline-flex items-center gap-1 font-mono text-[11px] font-semibold tabular-nums ${x.o > 0 ? "text-win" : "text-mute"}`}
               >
-                {Number.isFinite(x.o) ? american(x.o) : "—"}
+                {Number.isFinite(x.o) ? (
+                  <>
+                    <BookLogo book={x.bk} size={12} />
+                    {american(x.o)}
+                  </>
+                ) : (
+                  "—"
+                )}
               </span>
-              {Number.isFinite(x.o) ? (
-                <span className="font-sans text-[8px] font-semibold uppercase tracking-wide text-faint">
-                  {BOOK_SHORT[x.bk] ?? x.bk}
-                </span>
-              ) : null}
             </button>
           );
         })}
