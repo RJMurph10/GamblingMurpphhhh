@@ -1,4 +1,4 @@
-name: sportsbook icons
+name: sportsbook app icons
 on: { push: { branches: [ccg-probe4] } }
 permissions: { contents: write }
 jobs:
@@ -6,11 +6,44 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          mkdir -p o && cd o
-          for pair in draftkings:draftkings.com fanduel:fanduel.com betmgm:betmgm.com caesars:caesars.com thescorebet:thescore.bet bovada:bovada.lv betonline:betonline.ag betrivers:betrivers.com fanatics:sportsbook.fanatics.com hardrockbet:hardrock.bet pointsbet:pointsbet.com unibet:unibet.com pinnacle:pinnacle.com bet365:bet365.com ballybet:ballybet.com betparx:betparx.com espn:espn.com kalshi:kalshi.com; do
-            k=${pair%%:*}; d=${pair#*:}
-            curl -sSL -A "Mozilla/5.0" -o "$k.png" "https://www.google.com/s2/favicons?domain=$d&sz=64" || true
-            echo "$k $(file -b $k.png | cut -c1-60) $(stat -c%s $k.png)"
-          done
-          git init -q -b book-icons && git config user.name "github-actions" && git config user.email "actions@github.com"
-          git add -A && git commit -qm "sportsbook icons (64px)" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" book-icons
+          pip install -q pillow
+          cat > get.py <<'PY'
+          import json, urllib.request, urllib.parse, io, os
+          from PIL import Image
+          # key: (search term, words the app name must contain)
+          APPS = {
+            "draftkings": ("DraftKings Sportsbook", ["draftkings", "sportsbook"]),
+            "fanduel": ("FanDuel Sportsbook", ["fanduel", "sportsbook"]),
+            "betmgm": ("BetMGM Sportsbook", ["betmgm"]),
+            "caesars": ("Caesars Sportsbook", ["caesars", "sportsbook"]),
+            "thescorebet": ("theScore Bet", ["thescore bet"]),
+            "fanatics": ("Fanatics Sportsbook", ["fanatics", "sportsbook"]),
+            "hardrockbet": ("Hard Rock Bet", ["hard rock bet"]),
+            "bet365": ("bet365 Sportsbook", ["bet365"]),
+            "betrivers": ("BetRivers Sportsbook", ["betrivers"]),
+            "betparx": ("betPARX", ["betparx"]),
+            "ballybet": ("Bally Bet Sportsbook", ["bally bet"]),
+            "unibet": ("Unibet Sportsbook", ["unibet"]),
+            "pointsbet": ("PointsBet Sportsbook", ["pointsbet"]),
+            "bovada": ("Bovada", ["bovada"]),
+            "betonline": ("BetOnline", ["betonline"]),
+            "pinnacle": ("Pinnacle sports betting", ["pinnacle"]),
+          }
+          os.makedirs("o", exist_ok=True)
+          for key, (term, must) in APPS.items():
+              url = "https://itunes.apple.com/search?" + urllib.parse.urlencode({"term": term, "entity": "software", "country": "us", "limit": 15})
+              try:
+                  res = json.load(urllib.request.urlopen(url, timeout=30))["results"]
+              except Exception as e:
+                  print(key, "search failed", e); continue
+              hit = next((r for r in res if all(m in r["trackName"].lower() for m in must)), None)
+              if not hit:
+                  print(key, "NO MATCH:", [r["trackName"] for r in res[:6]]); continue
+              art = hit.get("artworkUrl512") or hit.get("artworkUrl100")
+              img = Image.open(io.BytesIO(urllib.request.urlopen(art, timeout=30).read())).convert("RGBA").resize((128, 128), Image.LANCZOS)
+              img.save(f"o/{key}.png", optimize=True)
+              print(key, "->", hit["trackName"], "|", hit.get("sellerName"))
+          PY
+          python3 get.py
+          cd o && git init -q -b book-app-icons && git config user.name "github-actions" && git config user.email "actions@github.com"
+          git add -A && git commit -qm "sportsbook app icons (App Store artwork, 128px)" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" book-app-icons
