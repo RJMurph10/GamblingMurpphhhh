@@ -1,4 +1,4 @@
-name: fts backfill
+name: nfl espn predictor history
 on: { push: { branches: [ccg-probe4] } }
 permissions: { contents: write }
 jobs:
@@ -6,38 +6,34 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
-      - uses: actions/checkout@v4
-        with: { ref: nba-tipoff, path: tip }
       - run: |
+          curl -sSL -o games.csv https://github.com/nflverse/nfldata/raw/master/data/games.csv
           cat > pull.mjs <<'JS'
-          import fs from "fs"; import zlib from "zlib";
-          const G = JSON.parse(zlib.gunzipSync(fs.readFileSync("tip/tipoff-games.json.gz")));
-          async function get(u) { for (let t = 0; t < 3; t++) { try { const r = await fetch(u); if (r.ok) return await r.json(); if (r.status === 404) return null; } catch {} await new Promise(r => setTimeout(r, 1200 * (t + 1))); } return null; }
-          const out = []; let done = 0, withM = 0;
-          async function one(g) {
-            for (const pid of ["100", "58"]) {
-              const base = `https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events/${g.id}/competitions/${g.id}/odds/${pid}/propBets?limit=1000`;
-              const first = await get(base + "&page=1"); if (!first?.items?.length) continue;
-              const items = [...first.items];
-              for (let p = 2; p <= Math.min(Number(first.pageCount) || 1, 6); p++) items.push(...((await get(base + `&page=${p}`))?.items ?? []));
-              const fts = items.filter(x => String(x?.type?.id) === "150");
-              for (const x of fts) {
-                const team = /\/teams\/(\d+)/.exec(x?.team?.$ref ?? "")?.[1] ?? null;
-                const am = x?.odds?.american ?? {};
-                const cur = x?.current?.odds?.american ?? x?.current?.american ?? am.value, open = x?.open?.odds?.american ?? am.open;
-                out.push([g.id, pid, team, String(cur ?? ""), String(open ?? ""), JSON.stringify(x?.current ?? {}).slice(0, 80)]);
-              }
-              if (fts.length) withM++;
-            }
-            done++;
+          import fs from "fs";
+          const rows = fs.readFileSync("games.csv", "utf8").trim().split("\n");
+          const h = rows[0].split(","); const ix = (k) => h.indexOf(k);
+          const G = rows.slice(1).map((l) => l.split(",")).filter((r) => +r[ix("season")] >= 2017 && r[ix("espn")] && r[ix("home_score")] !== "");
+          async function get(u) { for (let t = 0; t < 3; t++) { try { const r = await fetch(u); if (r.ok) return await r.json(); if (r.status === 404) return null; } catch {} await new Promise((r) => setTimeout(r, 1000 * (t + 1))); } return null; }
+          const stat = (side, name) => { const s = (side?.statistics ?? []).find((x) => x.name === name); return s ? s.value : ""; };
+          const out = []; let n = 0;
+          async function one(r) {
+            const id = r[ix("espn")];
+            const core = await get(`https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/${id}/competitions/${id}/predictor`);
+            const sum = await get(`https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=${id}`);
+            const wp0 = sum?.winprobability?.[0]?.homeWinPercentage ?? "";
+            const sp = sum?.predictor ?? {};
+            out.push([r[ix("game_id")], id,
+              stat(core?.homeTeam, "gameProjection"), stat(core?.awayTeam, "gameProjection"), core?.lastModified ?? "",
+              sp?.homeTeam?.gameProjection ?? "", sp?.awayTeam?.gameProjection ?? "", wp0]);
+            if (++n % 200 === 0) console.log(n);
           }
           const q = [...G];
-          await Promise.all(Array.from({ length: 12 }, async () => { while (q.length) await one(q.shift()); }));
-          console.log("games", done, "with market", withM, "rows", out.length);
-          console.log(out.slice(0, 6).map(r => r.join(" | ")).join("\n"));
+          await Promise.all(Array.from({ length: 10 }, async () => { while (q.length) await one(q.shift()); }));
           fs.mkdirSync("o", { recursive: true });
-          fs.writeFileSync("o/fts.csv", "gid,provider,team,cur,open,raw\n" + out.map(r => r.map(v => `"${String(v).replace(/"/g, "'")}"`).join(",")).join("\n"));
+          fs.writeFileSync("o/espn-predictor.csv", "game_id,espn,core_home,core_away,core_modified,sum_home,sum_away,wp_first_home\n" + out.map((r) => r.join(",")).join("\n"));
+          console.log("games", out.length, "core", out.filter((r) => r[2] !== "").length, "summary", out.filter((r) => r[5] !== "").length, "wp", out.filter((r) => r[7] !== "").length);
+          console.log(out.slice(0, 5).map((r) => r.join(" | ")).join("\n"));
           JS
           node pull.mjs
-          cp tip/* o/ && cd o && git init -q -b nba-tipoff && git config user.name "github-actions" && git config user.email "actions@github.com"
-          git add -A && git commit -qm "NBA tip-off data + labeled first-team-to-score prices" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" nba-tipoff
+          cp games.csv o/ && cd o && git init -q -b nfl-espn-predictor && git config user.name "github-actions" && git config user.email "actions@github.com"
+          git add -A && git commit -qm "ESPN pregame predictor for past NFL games (research benchmark)" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" nfl-espn-predictor
