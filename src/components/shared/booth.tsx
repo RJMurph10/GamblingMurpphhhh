@@ -252,11 +252,14 @@ export function PredictorDonut({
   away,
   home,
   empty = "Matchup predictor isn't available for this game yet",
+  bare = false,
 }: {
   predictor: { away: number; home: number } | undefined;
   away: PredictorSide;
   home: PredictorSide;
   empty?: string;
+  /** Just the ring, without its own panel and title (to sit inside another panel). */
+  bare?: boolean;
 }) {
   const radius = 45;
   const circumference = 2 * Math.PI * radius;
@@ -276,12 +279,7 @@ export function PredictorDonut({
       </div>
     </div>
   );
-  return (
-    <Panel>
-      <h2 className="border-b border-line/15 pb-3 font-disp text-xl font-bold uppercase tracking-tight">
-        Matchup Predictor
-      </h2>
-      {predictor ? (
+  const ring = predictor ? (
         <div className="relative mt-4 flex justify-center">
           <div className="absolute left-0 top-0">{corner(away, predictor.away, "left")}</div>
           <div className="absolute right-0 top-0">{corner(home, predictor.home, "right")}</div>
@@ -321,7 +319,14 @@ export function PredictorDonut({
         </div>
       ) : (
         <p className="py-6 text-center font-mono text-[11px] uppercase tracking-wider text-faint">{empty}</p>
-      )}
+      );
+  if (bare) return ring;
+  return (
+    <Panel>
+      <h2 className="border-b border-line/15 pb-3 font-disp text-xl font-bold uppercase tracking-tight">
+        Matchup Predictor
+      </h2>
+      {ring}
     </Panel>
   );
 }

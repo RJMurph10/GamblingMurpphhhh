@@ -1,6 +1,7 @@
 /**
  * Game page body, shared by the NFL and college game routes.
  */
+import { PregameModelPanel } from "@/components/nfl/PregameModelPanel";
 import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -1750,6 +1751,9 @@ export function GameDetail({ gameId }: { gameId: string }) {
                   when={game.kickoffIso ?? game.kickoff}
                   status="scheduled"
                 />
+              ) : league === "nfl" ? (
+                // our own pregame model (nflverse lines), not ESPN's Matchup Predictor
+                <PregameModelPanel game={game} away={away} home={home} />
               ) : (
                 <MatchupPredictor game={game} away={away} home={home} />
               )}
