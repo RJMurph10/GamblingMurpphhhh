@@ -3,53 +3,29 @@
  * likely every final margin and total is around the spread and the total, from free nflverse data
  * (src/lib/nfl/pregame-model.ts). Replaces ESPN's Matchup Predictor on NFL games.
  */
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { Game } from "@/data/shared/games";
 import type { Team } from "@/data/shared/teams";
-import { Panel, PredictorDonut, TeamLogo } from "@/components/shared/booth";
+import { TeamLogo } from "@/components/shared/booth";
+import { PregameMarketsPanel, type PregameNotes } from "@/components/shared/PregameMarketsPanel";
 import { getNflPregame } from "@/lib/nfl/pregame.functions";
-import {
-  pregameView,
-  projectLines,
-  split,
-  type Outcome,
-  type OutcomeTables,
-} from "@/lib/nfl/pregame-model";
+import { pregameView, projectLines, type OutcomeTables } from "@/lib/nfl/pregame-model";
 
-type Market = "moneyline" | "spread" | "total";
-
-const pct = (p: number) => `${(p * 100).toFixed(1)}%`;
-const signed = (x: number) => (x > 0 ? `+${x}` : x < 0 ? `−${Math.abs(x)}` : "PK");
-const americanText = (ml: number | null) =>
-  ml == null ? "—" : ml > 0 ? `+${ml}` : `−${Math.abs(ml)}`;
-
-/**
- * A team color light enough to read as a bar on the dark panel: dark brand colors (navy, brown) are
- * lifted to 55% lightness with their hue kept. Identity is also in every label.
- */
-function readableOnDark(hex: string): string {
-  const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
-  if (!m) return hex;
-  const n = parseInt(m[1], 16);
-  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => v / 255);
-  const max = Math.max(r, g, b);
-  const min = Math.min(r, g, b);
-  const l = (max + min) / 2;
-  if (l >= 0.45) return hex;
-  const d = max - min;
-  const sat = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
-  let h = 0;
-  if (d) {
-    if (max === r) h = ((g - b) / d) % 6;
-    else if (max === g) h = (b - r) / d + 2;
-    else h = (r - g) / d + 4;
-  }
-  return `hsl(${Math.round((h * 60 + 360) % 360)} ${Math.round(Math.max(sat, 0.35) * 100)}% 55%)`;
-}
+const NOTES: PregameNotes = {
+  moneyline:
+    "Win chance is the betting market's moneyline with the bookmaker's margin taken out. On 2,655 games (2017–2026) it picked 67.0% of winners; ESPN's Matchup Predictor picked 64.3%, and the market was more accurate in 9 of 10 seasons.",
+  projected:
+    "No line is posted yet (lines appear about 10 days out), so the win chance comes from our projected spread, built from every team's past closing lines. It updates to the market price once the line posts.",
+  spreadOnly:
+    "No moneyline is posted, so the win chance comes from the spread and how often teams at that spread have won.",
+  projectedLine:
+    "No line is posted yet, so this uses our projected line from every team's past closing lines.",
+  outcomes: (kind) =>
+    `Each bar is the chance of that exact final ${kind === "margin" ? "margin" : "total"}, from 4,363 games (2010–2025) with a similar line, keeping how often games land on key numbers (${kind === "margin" ? "3, 7, 10" : "41, 44, 37"}). The two sides of the posted line are set to 50/50: nothing we tested beat the market there. The value is in pushes and alternate lines.`,
+};
 
 export function PregameModelPanel({ game, away, home }: { game: Game; away: Team; home: Team }) {
-  const [market, setMarket] = useState<Market>("moneyline");
   const data = useQuery({
     queryKey: ["nfl-pregame"],
     queryFn: () => getNflPregame(),
@@ -81,339 +57,14 @@ export function PregameModelPanel({ game, away, home }: { game: Game; away: Team
     logo: <TeamLogo team={t} className="size-12 sm:size-16" />,
   });
   const loading = data.isLoading || tables.isLoading;
-  const homeLine = view?.homeFavoredBy != null ? -view.homeFavoredBy : null;
 
   return (
-    <Panel>
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line/15 pb-3">
-        <h2 className="font-disp text-xl font-bold uppercase tracking-tight">Pregame model</h2>
-        {view ? (
-          <div className="text-right text-xs text-mute">
-            <div>
-              Spread:{" "}
-              <span className="font-mono font-semibold text-foreground">
-                {homeLine == null
-                  ? "—"
-                  : homeLine <= 0
-                    ? `${home.abbr} ${signed(homeLine)}`
-                    : `${away.abbr} ${signed(-homeLine)}`}
-              </span>
-            </div>
-            {view.homeMoneyline != null || view.awayMoneyline != null ? (
-              <div className="mt-1">
-                ML:{" "}
-                <span className="font-mono font-semibold text-foreground">
-                  {away.abbr} {americanText(view.awayMoneyline)} / {home.abbr}{" "}
-                  {americanText(view.homeMoneyline)}
-                </span>
-              </div>
-            ) : null}
-            <div className="mt-1">
-              Total:{" "}
-              <span className="font-mono font-semibold text-foreground">{view.total ?? "—"}</span>
-            </div>
-            {view.source === "projected" ? (
-              <div className="mt-1 font-mono text-[10px] uppercase tracking-wider text-faint">
-                Projected · no line posted yet
-              </div>
-            ) : null}
-          </div>
-        ) : null}
-      </div>
-
-      <div
-        className="mt-4 grid grid-cols-3 gap-1 rounded-lg border border-line/10 p-1"
-        role="tablist"
-        aria-label="Market"
-      >
-        {(
-          [
-            ["moneyline", "Moneyline"],
-            ["spread", "Spread"],
-            ["total", "Total"],
-          ] as const
-        ).map(([k, label]) => (
-          <button
-            key={k}
-            type="button"
-            role="tab"
-            aria-selected={market === k}
-            onClick={() => setMarket(k)}
-            className={`rounded-md px-2 py-2.5 font-disp text-xs font-semibold uppercase tracking-wider transition-colors sm:text-sm ${market === k ? "bg-acc text-black" : "text-mute hover:bg-line/5 hover:text-foreground"}`}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-
-      {loading ? (
-        <p className="py-10 text-center font-mono text-[11px] uppercase tracking-wider text-faint">
-          Loading the model…
-        </p>
-      ) : !view ? (
-        <p className="py-10 text-center font-mono text-[11px] uppercase tracking-wider text-faint">
-          The model has no line for this game yet
-        </p>
-      ) : market === "moneyline" ? (
-        <>
-          <PredictorDonut
-            bare
-            predictor={
-              view.homeWin == null
-                ? undefined
-                : { home: view.homeWin * 100, away: (1 - view.homeWin) * 100 }
-            }
-            away={side(away)}
-            home={side(home)}
-            empty="No moneyline or spread for this game yet"
-          />
-          <p className="mt-4 text-xs text-mute">
-            {view.winFrom === "moneyline"
-              ? "Win chance is the betting market's moneyline with the bookmaker's margin taken out. On 2,655 games (2017–2026) it picked 67.0% of winners; ESPN's Matchup Predictor picked 64.3%, and the market was more accurate in 9 of 10 seasons."
-              : view.source === "projected"
-                ? "No line is posted yet (lines appear about 10 days out), so the win chance comes from our projected spread, built from every team's past closing lines. It updates to the market price once the line posts."
-                : "No moneyline is posted, so the win chance comes from the spread and how often teams at that spread have won."}
-          </p>
-        </>
-      ) : market === "spread" ? (
-        <OutcomeChart
-          kind="margin"
-          rows={view.margins}
-          line={view.homeFavoredBy}
-          away={away}
-          home={home}
-          projected={view.source === "projected"}
-        />
-      ) : (
-        <OutcomeChart
-          kind="total"
-          rows={view.totals}
-          line={view.total}
-          away={away}
-          home={home}
-          projected={view.source === "projected"}
-        />
-      )}
-    </Panel>
-  );
-}
-
-/** How a final result reads: "KC by 3", "Tie", "44 points". */
-function resultText(kind: "margin" | "total", v: number, away: Team, home: Team) {
-  if (kind === "total") return `${v} points`;
-  return v === 0 ? "Tie" : v > 0 ? `${home.abbr} by ${v}` : `${away.abbr} by ${-v}`;
-}
-
-/**
- * Bars for every final home margin (or total) with its chance, colored by which side of the line it
- * lands on, the line marked, and the cover / push / other-side split above.
- */
-function OutcomeChart({
-  kind,
-  rows,
-  line,
-  away,
-  home,
-  projected,
-}: {
-  kind: "margin" | "total";
-  rows: Outcome[];
-  line: number | null;
-  away: Team;
-  home: Team;
-  projected: boolean;
-}) {
-  const [hover, setHover] = useState<number | null>(null);
-  if (line == null || !rows.length)
-    return (
-      <p className="py-10 text-center font-mono text-[11px] uppercase tracking-wider text-faint">
-        No {kind === "margin" ? "spread" : "total"} for this game yet
-      </p>
-    );
-  // the middle of the outcomes: 28 points either side of the line
-  const lo = Math.ceil(line) - 28;
-  const hi = Math.floor(line) + 28;
-  const shown = rows.filter((r) => r.value >= lo && r.value <= hi);
-  const max = Math.max(...shown.map((r) => r.p));
-  const s = split(rows, line);
-  const homeLine = -line;
-  const isMargin = kind === "margin";
-  // colors carry identity only; every number is in text beside a label
-  const aboveColor = isMargin ? readableOnDark(home.color) : "var(--win)";
-  const belowColor = isMargin ? readableOnDark(away.color) : "var(--loss)";
-  const half = line % 1 !== 0;
-  const labels = isMargin
-    ? {
-        above: `${home.abbr} ${signed(homeLine)} covers`,
-        below: `${away.abbr} ${signed(-homeLine)} covers`,
-      }
-    : { above: `Over ${line}`, below: `Under ${line}` };
-
-  const W = 600;
-  const H = 180;
-  const pad = 16;
-  const n = hi - lo + 1;
-  const step = W / n;
-  const x = (v: number) => (v - lo) * step;
-  const y = (p: number) => H - pad - (p / max) * (H - pad * 2);
-  const hovered = hover == null ? null : shown.find((r) => r.value === hover);
-
-  // alternate lines around the posted one (table view of the same numbers)
-  const alts = [-7, -3, 0, 3, 7].map((d) => line + d);
-
-  return (
-    <div className="mt-4">
-      <div className="grid grid-cols-3 gap-2 text-center">
-        <Stat label={labels.below} value={pct(s.below)} color={belowColor} />
-        <Stat
-          label={half ? "No push (half point)" : "Push"}
-          value={half ? "—" : pct(s.on)}
-          color={half ? undefined : "var(--ink)"}
-        />
-        <Stat label={labels.above} value={pct(s.above)} color={aboveColor} />
-      </div>
-
-      <div className="relative mt-4">
-        <svg
-          viewBox={`0 0 ${W} ${H + 18}`}
-          className="h-48 w-full sm:h-56"
-          preserveAspectRatio="none"
-          role="img"
-          aria-label={`Chance of each final ${isMargin ? "margin" : "total"}`}
-          onMouseLeave={() => setHover(null)}
-        >
-          <line
-            x1={0}
-            x2={W}
-            y1={H - pad}
-            y2={H - pad}
-            stroke="currentColor"
-            strokeOpacity={0.15}
-          />
-          {shown.map((r) => {
-            const top = y(r.p);
-            const color = r.value > line ? aboveColor : r.value < line ? belowColor : undefined;
-            const bw = Math.max(1, step - 2);
-            return (
-              <g
-                key={r.value}
-                onMouseEnter={() => setHover(r.value)}
-                onClick={() => setHover(r.value)}
-              >
-                {/* hit target: the whole column */}
-                <rect x={x(r.value)} y={0} width={step} height={H} fill="transparent" />
-                <rect
-                  x={x(r.value) + 1}
-                  y={top}
-                  width={bw}
-                  height={Math.max(0.5, H - pad - top)}
-                  rx={Math.min(2, bw / 2)}
-                  fill={color ?? "var(--ink)"}
-                  fillOpacity={hover == null || hover === r.value ? 0.9 : 0.35}
-                />
-              </g>
-            );
-          })}
-          {/* the line */}
-          <line
-            x1={x(line) + step / 2}
-            x2={x(line) + step / 2}
-            y1={pad / 2}
-            y2={H - pad}
-            stroke="currentColor"
-            strokeOpacity={0.6}
-            strokeDasharray="4 4"
-            vectorEffect="non-scaling-stroke"
-          />
-          {isMargin && lo <= 0 && hi >= 0 ? (
-            <line
-              x1={x(0) + step / 2}
-              x2={x(0) + step / 2}
-              y1={H - pad}
-              y2={H - pad + 6}
-              stroke="currentColor"
-              strokeOpacity={0.5}
-            />
-          ) : null}
-        </svg>
-        {hovered ? (
-          <div
-            className="pointer-events-none absolute top-0 -translate-x-1/2 rounded-md border border-line/15 bg-panel2 px-2 py-1 text-xs shadow"
-            style={{ left: `${((x(hovered.value) + step / 2) / W) * 100}%` }}
-          >
-            <div className="font-semibold text-foreground">
-              {resultText(kind, hovered.value, away, home)}
-            </div>
-            <div className="font-mono text-mute">{pct(hovered.p)}</div>
-          </div>
-        ) : null}
-        <div className="mt-1 flex justify-between font-mono text-[10px] uppercase tracking-wider text-faint">
-          <span>{resultText(kind, lo, away, home)}</span>
-          <span>{isMargin ? `${home.abbr} ${signed(homeLine)}` : `Total ${line}`}</span>
-          <span>{resultText(kind, hi, away, home)}</span>
-        </div>
-      </div>
-
-      <table className="mt-4 w-full text-xs">
-        <caption className="label-mono mb-1 text-left">Alternate lines</caption>
-        <thead className="text-mute">
-          <tr>
-            <th className="py-1 text-left font-normal">
-              {isMargin ? `${home.abbr} line` : "Total"}
-            </th>
-            <th className="py-1 text-right font-normal">
-              {isMargin ? `${home.abbr} covers` : "Over"}
-            </th>
-            <th className="py-1 text-right font-normal">Push</th>
-            <th className="py-1 text-right font-normal">
-              {isMargin ? `${away.abbr} covers` : "Under"}
-            </th>
-          </tr>
-        </thead>
-        <tbody className="font-mono tabular-nums">
-          {alts.map((a) => {
-            const t = split(rows, a);
-            return (
-              <tr
-                key={a}
-                className={`border-t border-line/10 ${a === line ? "text-foreground" : "text-mute"}`}
-              >
-                <td className="py-1">{isMargin ? signed(-a) : a}</td>
-                <td className="py-1 text-right">{pct(t.above)}</td>
-                <td className="py-1 text-right">{t.on ? pct(t.on) : "—"}</td>
-                <td className="py-1 text-right">{pct(t.below)}</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-
-      <p className="mt-3 text-xs text-mute">
-        {projected
-          ? "No line is posted yet, so this uses our projected line from every team's past closing lines. "
-          : ""}
-        Each bar is the chance of that exact final {isMargin ? "margin" : "total"}, from 4,363 games
-        (2010–2025) with a similar line, keeping how often games land on key numbers (
-        {isMargin ? "3, 7, 10" : "41, 44, 37"}). The two sides of the posted line are set to 50/50:
-        nothing we tested beat the market there. The value is in pushes and alternate lines.
-      </p>
-    </div>
-  );
-}
-
-function Stat({ label, value, color }: { label: string; value: string; color?: string }) {
-  return (
-    <div className="rounded-lg bg-panel2 px-2 py-2">
-      <div className="font-disp text-xl font-bold tabular-nums sm:text-2xl">{value}</div>
-      <div className="mt-1 flex items-center justify-center gap-1.5 text-[11px] text-mute">
-        {color ? (
-          <span
-            className="inline-block size-2.5 shrink-0 rounded-[2px]"
-            style={{ backgroundColor: color }}
-          />
-        ) : null}
-        <span className="truncate">{label}</span>
-      </div>
-    </div>
+    <PregameMarketsPanel
+      view={view}
+      loading={loading}
+      away={side(away)}
+      home={side(home)}
+      notes={NOTES}
+    />
   );
 }

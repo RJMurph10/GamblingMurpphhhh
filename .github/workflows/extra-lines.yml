@@ -10,8 +10,11 @@ name: Extra game lines (Odds API + SportsGameOdds)
 #     weekends (earlier tip-offs)
 #   - men's college basketball from SportsGameOdds (free plan, 2,500 events a month: one pull a day, in the
 #     morning; if GitHub drops the morning run, the next run that day does it)
-#   - NBA from SportsGameOdds with the same morning pull, for line shopping (every book's lines)
-# Both SportsGameOdds pulls also update props-site/best-lines/<league>.json (line shopping on the model pages).
+#   - NBA from SportsGameOdds with the same morning pull, for line shopping (every book's lines), and from
+#     The Odds API with the women's afternoon pull (moneyline, spread, total; 3 credits): the NBA Markets
+#     tab's pregame model reads it
+# Both SportsGameOdds pulls and the NBA Odds API pull also update props-site/best-lines/<league>.json
+# (line shopping on the model pages; the NBA pregame model).
 # The men's pull also saves every posted player prop (DraftKings, FanDuel, BetMGM, Caesars) to
 # props-site/extra-lines/sgo-props/cbb/, building a college props history at no extra cost.
 # Each source does nothing without its repository secret (ODDS_API_KEY, SPORTSGAMEODDS_API_KEY).
@@ -57,6 +60,10 @@ jobs:
             # PLL (and its winter Championship Series): free while it's off-season (nothing on the board),
             # 3 credits a pull when games are posted
             node app/scripts/line-history/odds-api-games.mjs --sport lacrosse_pll --markets h2h,spreads,totals --out pull/oddsapi/pll || echo "Odds API PLL pull failed"
+            # NBA, every book's moneyline, spread and total (3 credits a pull, the whole slate): the NBA
+            # Markets tab's pregame model (src/lib/nba/pregame.functions.ts). Skips itself when the credits
+            # the NFL prop prices need are at stake; the site then shows its projected line.
+            node app/scripts/line-history/odds-api-games.mjs --sport basketball_nba --markets h2h,spreads,totals --out pull/oddsapi/nba || echo "Odds API NBA pull failed"
           fi
           # men's from SportsGameOdds once a day (to stay inside the free plan's monthly events): the morning run,
           # a manual run, or any later run when there's no snapshot from today yet (GitHub sometimes drops a run)
@@ -81,7 +88,7 @@ jobs:
             pll=$(ls pull/oddsapi/pll/*.json 2>/dev/null || true)
             if [ -n "$pll" ]; then node app/scripts/lacrosse/merge-pll-lines.mjs site-repo/lines/pll.json $pll; fi
             for lg in cbb nba; do
-              snaps=$(ls pull/sgo/$lg/*.json 2>/dev/null || true)
+              snaps=$(ls pull/sgo/$lg/*.json pull/oddsapi/$lg/*.json 2>/dev/null || true)
               if [ -n "$snaps" ]; then node app/scripts/line-history/merge-best-lines.mjs site-repo/best-lines/$lg.json $snaps; fi
             done
             cd site-repo
