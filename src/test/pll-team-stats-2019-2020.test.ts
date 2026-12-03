@@ -24,27 +24,29 @@ type Result = {
 const all = (results as { games: Result[] }).games;
 
 /**
- * 2019 games where a side's shots on goal are one off the other goalie's saves + goals (the PLL's own
- * numbers; the sheet is kept). File → clubs whose shots on goal are off.
+ * 2019 games where a side's shots on goal are off the other goalie's saves + goals (the PLL's own
+ * numbers; the sheet is kept). File → club → how far off.
  */
-const SOG_OFF_BY_ONE: Record<string, string[]> = {
-  "6_8 Redwoods vs Archers.xlsx": ["Redwoods", "Archers"],
-  "6_15 Archers vs Whipsnakes.xlsx": ["Archers", "Whipsnakes"],
-  "6_15 Chaos vs Redwoods.xlsx": ["Chaos", "Redwoods"],
-  "8_10 Chrome vs Whipsnakes.xlsx": ["Whipsnakes"],
-  "8_10 Redwoods vs Chaos.xlsx": ["Redwoods", "Chaos"],
+const SOG_OFF: Record<string, Record<string, number>> = {
+  "6_8 Redwoods vs Archers.xlsx": { Redwoods: 1, Archers: 1 },
+  "6_15 Archers vs Whipsnakes.xlsx": { Archers: 1, Whipsnakes: 1 },
+  "6_15 Chaos vs Redwoods.xlsx": { Chaos: 1, Redwoods: 1 },
+  "8_10 Chrome vs Whipsnakes.xlsx": { Whipsnakes: 1 },
+  "8_10 Redwoods vs Chaos.xlsx": { Redwoods: 1, Chaos: 1 },
+  "9_7 Whipsnakes vs Chaos.xlsx": { Whipsnakes: 2, Chaos: 2 },
 };
 
 describe.each([
-  [2019, ts2019 as unknown as File, 30, "regular"],
-  [2020, ts2020 as unknown as File, 20, "champ"],
-])("PLL team stats %i", (season, file, count, phase) => {
+  // 2019: 30 regular-season games + 7 playoff games (the All-Star game has no sheet)
+  [2019, ts2019 as unknown as File, 37],
+  [2020, ts2020 as unknown as File, 20],
+])("PLL team stats %i", (season, file, count) => {
   const at = (k: string) => file.fields.findIndex((f) => f[0] === k);
   const games = all.filter((g) => g.season === season);
 
-  it(`has all ${count} ${phase === "regular" ? "regular-season" : "Championship Series"} games`, () => {
+  it(`has all ${count} games`, () => {
     expect(file.games).toHaveLength(count);
-    expect(games.filter((g) => g.phase === phase)).toHaveLength(count);
+    expect(games.filter((g) => g.phase !== "allstar")).toHaveLength(count);
   });
 
   it.each(file.games.map((g) => [g.file, g] as const))(
@@ -68,7 +70,7 @@ describe.each([
         // this side's shots on goal = the other goalie's saves + this side's goals
         const expected = n("sv", 1 - side) + n("g1", side) + n("g2", side);
         const off = Math.abs(n("sog", side) - expected);
-        expect(off).toBe(SOG_OFF_BY_ONE[g.file]?.includes(club) ? 1 : 0);
+        expect(off).toBe(SOG_OFF[g.file]?.[club] ?? 0);
       }
       // not tracked in 2019 or 2020
       expect(g.stats[at("pass")]).toEqual([null, null]);
