@@ -1,39 +1,33 @@
-name: nfl espn predictor history
+name: nba espn predictor history
 on: { push: { branches: [ccg-probe4] } }
 permissions: { contents: write }
 jobs:
   p:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 150
     steps:
+      - uses: actions/checkout@v4
+        with: { ref: props-history, path: ph, sparse-checkout: nba-lines }
       - run: |
-          curl -sSL -o games.csv https://github.com/nflverse/nfldata/raw/master/data/games.csv
           cat > pull.mjs <<'JS'
           import fs from "fs";
-          const rows = fs.readFileSync("games.csv", "utf8").trim().split("\n");
-          const h = rows[0].split(","); const ix = (k) => h.indexOf(k);
-          const G = rows.slice(1).map((l) => l.split(",")).filter((r) => +r[ix("season")] >= 2017 && r[ix("espn")] && r[ix("home_score")] !== "");
+          const ids = [];
+          for (const f of fs.readdirSync("ph/nba-lines")) for (const g of JSON.parse(fs.readFileSync("ph/nba-lines/" + f))) if (g.hs != null) ids.push(g.id);
           async function get(u) { for (let t = 0; t < 3; t++) { try { const r = await fetch(u); if (r.ok) return await r.json(); if (r.status === 404) return null; } catch {} await new Promise((r) => setTimeout(r, 1000 * (t + 1))); } return null; }
           const stat = (side, name) => { const s = (side?.statistics ?? []).find((x) => x.name === name); return s ? s.value : ""; };
           const out = []; let n = 0;
-          async function one(r) {
-            const id = r[ix("espn")];
-            const core = await get(`https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/${id}/competitions/${id}/predictor`);
-            const sum = await get(`https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=${id}`);
-            const wp0 = sum?.winprobability?.[0]?.homeWinPercentage ?? "";
-            const sp = sum?.predictor ?? {};
-            out.push([r[ix("game_id")], id,
-              stat(core?.homeTeam, "gameProjection"), stat(core?.awayTeam, "gameProjection"), core?.lastModified ?? "",
-              sp?.homeTeam?.gameProjection ?? "", sp?.awayTeam?.gameProjection ?? "", wp0]);
-            if (++n % 200 === 0) console.log(n);
+          async function one(id) {
+            const core = await get(`https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events/${id}/competitions/${id}/predictor`);
+            out.push([id, stat(core?.homeTeam, "gameProjection"), stat(core?.awayTeam, "gameProjection"), stat(core?.homeTeam, "matchupQuality"), core?.lastModified ?? ""]);
+            if (++n % 500 === 0) console.log(n);
           }
-          const q = [...G];
-          await Promise.all(Array.from({ length: 10 }, async () => { while (q.length) await one(q.shift()); }));
+          const q = [...ids];
+          await Promise.all(Array.from({ length: 12 }, async () => { while (q.length) await one(q.shift()); }));
           fs.mkdirSync("o", { recursive: true });
-          fs.writeFileSync("o/espn-predictor.csv", "game_id,espn,core_home,core_away,core_modified,sum_home,sum_away,wp_first_home\n" + out.map((r) => r.join(",")).join("\n"));
-          console.log("games", out.length, "core", out.filter((r) => r[2] !== "").length, "summary", out.filter((r) => r[5] !== "").length, "wp", out.filter((r) => r[7] !== "").length);
+          fs.writeFileSync("o/nba-espn-predictor.csv", "id,core_home,core_away,quality,modified\n" + out.map((r) => r.join(",")).join("\n"));
+          console.log("games", out.length, "with predictor", out.filter((r) => r[1] !== "").length);
           console.log(out.slice(0, 5).map((r) => r.join(" | ")).join("\n"));
           JS
           node pull.mjs
-          cp games.csv o/ && cd o && git init -q -b nfl-espn-predictor && git config user.name "github-actions" && git config user.email "actions@github.com"
-          git add -A && git commit -qm "ESPN pregame predictor for past NFL games (research benchmark)" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" nfl-espn-predictor
+          cd o && git init -q -b nba-espn-predictor && git config user.name "github-actions" && git config user.email "actions@github.com"
+          git add -A && git commit -qm "ESPN pregame predictor for past NBA games (research benchmark)" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" nba-espn-predictor
