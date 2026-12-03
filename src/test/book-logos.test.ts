@@ -11,6 +11,7 @@ describe("sportsbook logos", () => {
     expect(bookKey("theScore Bet")).toBe("thescorebet");
     expect(bookKey("Hard Rock")).toBe("hardrockbet");
     expect(bookKey("365")).toBe("bet365");
+    expect(bookKey("Bally Bet")).toBe("ballybet");
     expect(bookKey("Consensus")).toBeNull();
     expect(bookKey(undefined)).toBeNull();
   });

@@ -1,7 +1,10 @@
 /**
  * Sportsbook identity for logos: any way the site writes a book (SportsGameOdds / Odds API keys, display
- * names, the short tags "DK", "FD"…) → one key with an icon in public/books/<key>.png (each book's own
- * site icon, 64px). Bally Bet (no usable icon) and PointsBet (its US site is now Fanatics) stay as text.
+ * names, the short tags "DK", "FD"…) → one key with an icon in public/books/<key>.png (64px).
+ * Icons are each book's sportsbook app icon from the US App Store (DraftKings Sports & Casino, Caesars
+ * Sportsbook, Fanatics Sports & Casino…), not the parent brand's logo. Offshore books with no US app
+ * (Bovada, BetOnline, Pinnacle) and Unibet use their site icon. PointsBet (its US site is now Fanatics)
+ * stays as text.
  */
 const ALIASES: Record<string, string> = {
   draftkings: "draftkings",
@@ -33,6 +36,7 @@ const ALIASES: Record<string, string> = {
   unibetus: "unibet",
   pinnacle: "pinnacle",
   betparx: "betparx",
+  ballybet: "ballybet",
 };
 
 export const BOOK_DISPLAY: Record<string, string> = {
@@ -50,6 +54,7 @@ export const BOOK_DISPLAY: Record<string, string> = {
   unibet: "Unibet",
   pinnacle: "Pinnacle",
   betparx: "BetParx",
+  ballybet: "Bally Bet",
 };
 
 /** The logo key for a book however it's written, or null for an unknown book ("Consensus"…). */
@@ -59,5 +64,5 @@ export function bookKey(book: string | null | undefined): string | null {
   return ALIASES[k] ?? null;
 }
 
-/** Icons drawn dark on dark (Fanatics' black F): shown on a white tile so they read on the dark panels. */
-export const DARK_ICONS = new Set(["fanatics"]);
+/** Icons drawn dark on dark: shown on a white tile so they read on the dark panels (none today). */
+export const DARK_ICONS = new Set<string>();
