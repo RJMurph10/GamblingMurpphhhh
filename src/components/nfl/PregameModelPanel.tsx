@@ -239,8 +239,8 @@ function OutcomeChart({
   const homeLine = -line;
   const isMargin = kind === "margin";
   // colors carry identity only; every number is in text beside a label
-  const aboveColor = isMargin ? readableOnDark(home.color) : "var(--acc)";
-  const belowColor = isMargin ? readableOnDark(away.color) : "var(--mute)";
+  const aboveColor = isMargin ? readableOnDark(home.color) : "var(--win)";
+  const belowColor = isMargin ? readableOnDark(away.color) : "var(--loss)";
   const half = line % 1 !== 0;
   const labels = isMargin
     ? {
