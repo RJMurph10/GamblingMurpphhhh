@@ -7,6 +7,7 @@
 import { CURRENT_SEASON } from "@/lib/shared/espn-core.server";
 import { QB_STARTS, type QbStartRow } from "@/data/nfl/qb-starts";
 import type { HistoryGame, UpcomingStarters } from "./model-history";
+import type { PregameLine } from "./pregame-model";
 import { QB_OVERRIDES } from "@/data/nfl/qb-overrides";
 
 const GAMES_CSV = "https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv";
@@ -150,7 +151,7 @@ export function parseGamesCsv(
   last: number,
   passing: PassingByTeamWeek = new Map(),
   corrections: QbCorrections = {},
-): { games: HistoryGame[]; upcoming: UpcomingStarters[] } {
+): { games: HistoryGame[]; upcoming: UpcomingStarters[]; upcomingLines: PregameLine[] } {
   const lines = csv.split(/\r?\n/).filter(Boolean);
   const header = splitCsvLine(lines[0]);
   const col = (name: string) => header.indexOf(name);
@@ -184,10 +185,29 @@ export function parseGamesCsv(
   };
   const out: HistoryGame[] = [];
   const upcoming: UpcomingStarters[] = [];
+  const upcomingLines: PregameLine[] = [];
   const str = (v: string | undefined) => (v && v !== "NA" ? v : null);
   for (const line of lines.slice(1)) {
     const f = splitCsvLine(line);
     const season = Number(f[idx.season]);
+    // this season's unplayed games (playoffs too) with nflverse's current lines, for the Markets tab
+    if (season === last && num(f[idx.homeScore]) === null && Number(f[idx.espn])) {
+      const homeFavoredBy = num(f[idx.spread]);
+      const total = num(f[idx.total]);
+      if (homeFavoredBy !== null || total !== null) {
+        upcomingLines.push({
+          espnId: Number(f[idx.espn]),
+          week: Number(f[idx.week]),
+          home: fix(f[idx.home]),
+          away: fix(f[idx.away]),
+          neutral: f[idx.location] === "Neutral",
+          homeFavoredBy,
+          total,
+          homeMoneyline: num(f[idx.homeMl]),
+          awayMoneyline: num(f[idx.awayMl]),
+        });
+      }
+    }
     if (f[idx.type] !== "REG" || season < first || season > last) continue;
     const awayScore = num(f[idx.awayScore]);
     const homeScore = num(f[idx.homeScore]);
@@ -243,7 +263,7 @@ export function parseGamesCsv(
       awayPass: pass(away),
     });
   }
-  return { games: out, upcoming };
+  return { games: out, upcoming, upcomingLines };
 }
 
 /** Kickoff wind filled in for games nflverse left without weather (scripts/nfl/kickoff-wind.mjs). */
@@ -275,6 +295,8 @@ export interface NflHistory {
   upcoming: UpcomingStarters[];
   /** Quarterback games since 2020 (rushing yards, passing EPA, dropbacks), for QB styles. */
   qbStarts: QbStartRow[];
+  /** This season's unplayed games with nflverse's current lines (about 10 days out). */
+  upcomingLines?: PregameLine[];
 }
 
 let cache: { at: number; value: NflHistory } | null = null;
@@ -343,7 +365,13 @@ export async function fetchNflHistory(): Promise<NflHistory> {
         .flatMap(([, rows]) => rows),
       ...(await qbLive).flat(),
     ];
-    const value = { currentSeason: CURRENT_SEASON, games, upcoming, qbStarts };
+    const value = {
+      currentSeason: CURRENT_SEASON,
+      games,
+      upcoming,
+      qbStarts,
+      upcomingLines: parsed.upcomingLines,
+    };
     cache = { at: Date.now(), value };
     return value;
   } catch (err) {
