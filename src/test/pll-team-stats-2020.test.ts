@@ -26,8 +26,8 @@ describe("PLL team stats 2020", () => {
     }
   ).games.filter((g) => g.season === 2020);
 
-  it("has 19 of the 20 games (7/26 Atlas vs Waterdogs's sheet was empty)", () => {
-    expect(file.games).toHaveLength(19);
+  it("has all 20 games", () => {
+    expect(file.games).toHaveLength(20);
   });
 
   it.each(file.games.map((g) => [g.file, g] as const))(
