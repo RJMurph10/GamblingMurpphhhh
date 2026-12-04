@@ -2,6 +2,8 @@
  * One women's college basketball game, laid out like the NBA game page: header (the live court card
  * during games), then Gamecast / Stats / Markets / Information tabs.
  */
+import { EspnGameLines } from "@/components/shared/GameLinesPanel";
+import { MarketsViewTabs } from "@/components/shared/MarketsViewTabs";
 import { BookLogo } from "@/components/shared/BookLogo";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
@@ -68,6 +70,7 @@ export function WcbbGameDetailView({ gameId }: { gameId: string }) {
   const started0 = game ? game.status !== "scheduled" : false;
   // Before tip-off the Gamecast is empty, so open on Markets.
   const [tab, setTab] = useState<GameTab | null>(null);
+  const [marketsView, setMarketsView] = useState<"model" | "lines">("model");
   const activeTab: GameTab = tab ?? (started0 ? "gamecast" : "markets");
   // Information isn't offered during live games.
   useEffect(() => {
@@ -185,7 +188,14 @@ export function WcbbGameDetailView({ gameId }: { gameId: string }) {
 
       {activeTab === "markets" ? (
         <div className="mt-6 space-y-6">
-          {game.status === "scheduled" ? (
+          <MarketsViewTabs
+            view={marketsView}
+            onChange={setMarketsView}
+            first={game.status === "scheduled" ? "Model" : "Probabilities"}
+          />
+          {marketsView === "lines" ? (
+            <EspnGameLines league="wcbb" game={game} />
+          ) : game.status === "scheduled" ? (
             // our pregame model on the game's posted line (src/lib/shared/pregame.ts)
             <PostedLinePregamePanel
               league="wcbb"
@@ -198,10 +208,12 @@ export function WcbbGameDetailView({ gameId }: { gameId: string }) {
           ) : (
             <Probabilities game={game} detail={data} />
           )}
-          <div className="grid gap-6 lg:grid-cols-2">
-            {row ? <ModelCard row={row} /> : null}
-            <LinesCard game={game} />
-          </div>
+          {marketsView === "model" ? (
+            <div className="grid gap-6 lg:grid-cols-2">
+              {row ? <ModelCard row={row} /> : null}
+              <LinesCard game={game} />
+            </div>
+          ) : null}
         </div>
       ) : null}
 

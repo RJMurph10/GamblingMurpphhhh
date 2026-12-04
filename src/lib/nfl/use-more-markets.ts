@@ -1,9 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import {
-  getNflLineGame,
-  getNflMoreMarkets,
-  getNflPartials,
-} from "@/lib/nfl/more-markets.functions";
+import { getNflMoreMarkets, getNflPartials } from "@/lib/nfl/more-markets.functions";
+import { useLineGame } from "@/lib/shared/use-all-lines";
 
 /** Every book's halves, quarters, team totals, specials and player period props (props-site markets/nfl.json). */
 export const useNflMoreMarkets = () =>
@@ -25,12 +22,4 @@ export const useNflPartials = () =>
 
 /** One game's saved lines for the "All lines" view. */
 export const useNflLineGame = (home: string, away: string, when: string, eventId?: string) =>
-  useQuery({
-    queryKey: ["nfl-line-game", home, away, when, eventId],
-    queryFn: () => getNflLineGame({ data: { home, away, when, eventId } }),
-    enabled: Boolean(home && away && when),
-    // nothing saved yet: look again in a minute instead of keeping "none"
-    staleTime: (q) => (q.state.data ? 10 * 60_000 : 60_000),
-    refetchInterval: (q) => (q.state.data ? false : 60_000),
-    retry: 1,
-  });
+  useLineGame("nfl", home, away, when, eventId);
