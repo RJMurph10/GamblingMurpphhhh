@@ -1,4 +1,4 @@
-name: espn odds probe
+name: nll schedule probe
 on: { push: { branches: [ccg-probe4] } }
 permissions: { contents: write }
 jobs:
@@ -8,21 +8,11 @@ jobs:
       - run: |
           python3 - <<'PY'
           import json, urllib.request
-          def get(u):
-              try: return json.load(urllib.request.urlopen(u, timeout=20))
-              except Exception as e: return {"err": str(e)}
-          for lg, path, dates in [("cfb","football/college-football","20261205"),("nhl","hockey/nhl","20261205"),("nhl","hockey/nhl","20261203"),("cfb","football/college-football","20261128")]:
-              sb = get(f"https://site.api.espn.com/apis/site/v2/sports/{path}/scoreboard?dates={dates}&limit=3")
-              for e in (sb.get("events") or [])[:2]:
-                  st = e["status"]["type"]["name"]
-                  core = get(f"https://sports.core.api.espn.com/v2/sports/{path.replace('/', '/leagues/')}/events/{e['id']}/competitions/{e['id']}/odds?limit=50")
-                  items = core.get("items") or []
-                  print(lg, e["id"], e["shortName"], st, "items", len(items))
-                  for it in items[:3]:
-                      h = it.get("homeTeamOdds") or {}
-                      print("   ", (it.get("provider") or {}).get("name"), "| keys", sorted(k for k in h if isinstance(h[k], dict)), "| tot keys", sorted(k for k in ("open","close","current") if k in it))
-                      for snap in ("open","close","current"):
-                          b = h.get(snap) or {}
-                          t = it.get(snap) or {}
-                          print("      ", snap, {k:(v or {}).get("american") for k,v in b.items() if isinstance(v,dict)}, (t.get("total") or {}).get("american"), (t.get("over") or {}).get("american"))
+          u="https://site.api.espn.com/apis/site/v2/sports/lacrosse/nll/scoreboard?dates=202612"
+          d=json.load(urllib.request.urlopen(u, timeout=20))
+          for e in d.get("events", []):
+              if e["date"][:10] in ("2026-12-04","2026-12-05","2026-12-06"):
+                  c=e["competitions"][0]
+                  t={x["homeAway"]:(x["team"]["displayName"], x.get("score")) for x in c["competitors"]}
+                  print("NLLGAME", e["date"], t["away"], "@", t["home"], e["status"]["type"]["name"], e["status"]["type"].get("shortDetail"))
           PY
