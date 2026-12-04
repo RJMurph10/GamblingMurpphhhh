@@ -100,8 +100,9 @@ export function GameLinesPanel({
           <LinesBoard rows={rows} ctx={ctx} />
           {game.source === "espn" ? (
             <p className="px-4 pb-3 font-mono text-[10px] text-faint">
-              Closing lines from ESPN ({bookCount === 1 ? "DraftKings" : `${bookCount} books`}),
-              with where they opened: no other book&apos;s lines were saved for this game.
+              {started
+                ? `Closing lines from ESPN (${bookCount === 1 ? "DraftKings" : `${bookCount} books`}), with where they opened: no other book's lines were saved for this game.`
+                : `The current line from ESPN (${bookCount === 1 ? "DraftKings" : `${bookCount} books`}), with where it opened. Every book's lines show here once they're pulled.`}
             </p>
           ) : null}
         </>

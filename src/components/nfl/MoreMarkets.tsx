@@ -250,9 +250,10 @@ export function AllLines({
           <LinesBoard rows={inPeriod("game")} ctx={ctx} />
           {game.source === "espn" ? (
             <p className="px-4 pb-3 font-mono text-[10px] text-faint">
-              Closing lines from ESPN ({bookCount === 1 ? "DraftKings" : `${bookCount} books`}),
-              with where they opened. Every book&apos;s halves, quarters, team totals and specials
-              are saved for games from November 14, 2026.
+              {started ? "Closing lines" : "The current line"} from ESPN (
+              {bookCount === 1 ? "DraftKings" : `${bookCount} books`}), with where{" "}
+              {started ? "they" : "it"} opened. Every book&apos;s halves, quarters, team totals and
+              specials show here once they&apos;re pulled.
             </p>
           ) : null}
           <div

@@ -1760,6 +1760,7 @@ export function GameDetail({ gameId }: { gameId: string }) {
                   away={away}
                   when={game.kickoffIso ?? game.kickoff}
                   status="scheduled"
+                  eventId={game.id}
                 />
               ) : marketsView === "lines" ? (
                 <GameLinesPanel
@@ -1768,6 +1769,7 @@ export function GameDetail({ gameId }: { gameId: string }) {
                   away={linesTeam(away)}
                   when={game.kickoffIso ?? game.kickoff}
                   status="scheduled"
+                  eventId={game.id}
                 />
               ) : league === "nfl" ? (
                 // our own pregame model (nflverse lines), not ESPN's Matchup Predictor
