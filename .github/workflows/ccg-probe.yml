@@ -1,21 +1,13 @@
-name: odds api nfl books probe
+name: sgo usage probe
 on: { push: { branches: [ccg-probe4] } }
 permissions: { contents: write }
 jobs:
   p:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
       - env:
-          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
           SGO: ${{ secrets.SPORTSGAMEODDS_API_KEY }}
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
         run: |
-          set -e
-          mkdir -p out
-          node scripts/line-history/odds-api-games.mjs --sport americanfootball_nfl --markets h2h,spreads,totals \
-            --bookmakers draftkings,fanduel,betmgm,espnbet,hardrockbet --keep 10 --out out/lines 2>&1 | tee out/log.txt
-          curl -s -H "x-api-key: $SGO" "https://api.sportsgameodds.com/v2/account/usage/" > out/sgo-usage.json || true
-          git config user.name probe; git config user.email probe@x
-          git checkout --orphan nfl-books-probe; git rm -rqf --cached . ; git add -f out; git commit -qm probe; git push -qf origin nfl-books-probe
+          curl -s -H "x-api-key: $SGO" "https://api.sportsgameodds.com/v2/account/usage/" | python3 -c "import json,sys; d=json.load(sys.stdin)['data']; print('SGO', d['tier'], d['rateLimits']['per-month'])"
+          curl -s -D - -o /dev/null "https://api.the-odds-api.com/v4/sports/?apiKey=$ODDS_API_KEY" | grep -i "x-requests"
