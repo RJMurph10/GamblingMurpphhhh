@@ -5,6 +5,8 @@
 import { BookLogo } from "@/components/shared/BookLogo";
 import { NbaPropsBoard } from "@/components/nba/NbaPropsBoard";
 import { NbaPregamePanel } from "@/components/nba/NbaPregamePanel";
+import { EspnGameLines } from "@/components/shared/GameLinesPanel";
+import { MarketsViewTabs } from "@/components/shared/MarketsViewTabs";
 import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ClosedPropLines } from "@/components/shared/GamePropsTab";
@@ -47,6 +49,7 @@ export function NbaGameDetailView({ gameId }: { gameId: string }) {
   const started0 = game ? game.status !== "scheduled" : false;
   // Same tabs as the NFL game page. Before tip-off the Gamecast is empty, so open on Markets.
   const [tab, setTab] = useState<GameTab | null>(null);
+  const [marketsView, setMarketsView] = useState<"model" | "lines">("model");
   const activeTab: GameTab = tab ?? (started0 ? "gamecast" : "markets");
 
   const row: NbaModelRow | null = useMemo(() => {
@@ -173,13 +176,20 @@ export function NbaGameDetailView({ gameId }: { gameId: string }) {
 
       {activeTab === "markets" ? (
         <div className="mt-6 space-y-6">
-          {game.status === "scheduled" ? (
+          <MarketsViewTabs
+            view={marketsView}
+            onChange={setMarketsView}
+            first={game.status === "scheduled" ? "Model" : "Probabilities"}
+          />
+          {marketsView === "lines" ? (
+            <EspnGameLines league="nba" game={game} />
+          ) : game.status === "scheduled" ? (
             // our own pregame model (books' lines), not ESPN's Matchup Predictor
             <NbaPregamePanel game={game} schedule={schedule.games} />
           ) : (
             <Probabilities game={game} detail={data} />
           )}
-          {game.status !== "scheduled" ? (
+          {marketsView === "model" && game.status !== "scheduled" ? (
             <div className="grid gap-6 lg:grid-cols-2">
               {row ? <ModelCard row={row} /> : null}
               <LinesCard game={game} />

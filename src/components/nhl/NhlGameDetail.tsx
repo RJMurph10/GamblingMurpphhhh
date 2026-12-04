@@ -2,6 +2,8 @@
  * The NHL game page, laid out like the NFL and NBA game pages: a scoreboard (with the live rink
  * during games), then Gamecast, Stats, Markets, Props and Information tabs.
  */
+import { EspnGameLines } from "@/components/shared/GameLinesPanel";
+import { MarketsViewTabs } from "@/components/shared/MarketsViewTabs";
 import { BookLogo } from "@/components/shared/BookLogo";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
@@ -779,8 +781,17 @@ function Markets({ game, games }: { game: NhlGame; games: NhlGame[] }) {
   );
   const p = projection?.ok ? projection : null;
   const rows = useMemo(() => (p ? marketRowsV2(game, p) : []), [game, p]);
+  const [view, setView] = useState<"model" | "lines">("model");
+  if (view === "lines")
+    return (
+      <div className="mt-6 space-y-6">
+        <MarketsViewTabs view={view} onChange={setView} first="Model" />
+        <EspnGameLines league="nhl" game={game} />
+      </div>
+    );
   return (
     <div className="mt-6 space-y-6">
+      <MarketsViewTabs view={view} onChange={setView} first="Model" />
       {game.status === "scheduled" ? (
         // our pregame model on the game's posted line (src/lib/shared/pregame.ts)
         <PostedLinePregamePanel

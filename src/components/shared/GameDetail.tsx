@@ -46,6 +46,8 @@ import { showGameStatistics } from "@/lib/shared/game-visibility";
 import { GamePropsTab } from "@/components/shared/GamePropsTab";
 import { HalftimeLines, LivePropsViews } from "@/components/shared/HalftimeLines";
 import { AllLines } from "@/components/nfl/MoreMarkets";
+import { MarketsViewTabs } from "@/components/shared/MarketsViewTabs";
+import { GameLinesPanel, type LinesTeam } from "@/components/shared/GameLinesPanel";
 import { ProbabilityGraph } from "@/components/shared/ProbabilityGraph";
 
 /* ---------- Interactive 100-Yard Field Visualizer ---------- */
@@ -514,6 +516,15 @@ function ReceivingStatsTable({ lines, title }: { lines: BoxScoreLine[]; title: s
     </div>
   );
 }
+
+/** A football team for the "All lines" board: its logo, and the full name the books use. */
+const linesTeam = (t: Team): LinesTeam => ({
+  id: t.id,
+  abbr: t.abbr,
+  name: t.name,
+  full: `${t.city} ${t.name}`.trim(),
+  logo: (className) => <TeamLogo team={t} className={className} />,
+});
 
 /**
  * The full game page (score box, field, tabs for gamecast / stats / markets / props /
@@ -1593,13 +1604,11 @@ export function GameDetail({ gameId }: { gameId: string }) {
               </section>
               {showGameStatistics(game.status) && activeGameTab === "markets" ? (
                 <section className="mt-6 space-y-4">
-                  {league === "nfl" ? (
-                    <MarketsViewTabs
-                      view={marketsView}
-                      onChange={setMarketsView}
-                      first="Probabilities"
-                    />
-                  ) : null}
+                  <MarketsViewTabs
+                    view={marketsView}
+                    onChange={setMarketsView}
+                    first="Probabilities"
+                  />
                   {league === "nfl" && marketsView === "lines" ? (
                     <AllLines
                       home={home}
@@ -1607,6 +1616,17 @@ export function GameDetail({ gameId }: { gameId: string }) {
                       when={game.kickoffIso ?? game.kickoff}
                       status={game.status === "final" ? "final" : "live"}
                       quarters={game.quarters}
+                      eventId={game.id}
+                    />
+                  ) : marketsView === "lines" ? (
+                    <GameLinesPanel
+                      league="cfb"
+                      home={linesTeam(home)}
+                      away={linesTeam(away)}
+                      when={game.kickoffIso ?? game.kickoff}
+                      status={game.status === "final" ? "final" : "live"}
+                      homeScore={score.home}
+                      awayScore={score.away}
                       eventId={game.id}
                     />
                   ) : (
@@ -1733,13 +1753,19 @@ export function GameDetail({ gameId }: { gameId: string }) {
             </section>
           ) : activeGameTab === "markets" ? (
             <section className="mt-6 space-y-6">
-              {league === "nfl" ? (
-                <MarketsViewTabs view={marketsView} onChange={setMarketsView} first="Model" />
-              ) : null}
+              <MarketsViewTabs view={marketsView} onChange={setMarketsView} first="Model" />
               {league === "nfl" && marketsView === "lines" ? (
                 <AllLines
                   home={home}
                   away={away}
+                  when={game.kickoffIso ?? game.kickoff}
+                  status="scheduled"
+                />
+              ) : marketsView === "lines" ? (
+                <GameLinesPanel
+                  league="cfb"
+                  home={linesTeam(home)}
+                  away={linesTeam(away)}
                   when={game.kickoffIso ?? game.kickoff}
                   status="scheduled"
                 />
@@ -1817,42 +1843,6 @@ function GameLocation({ game }: { game: Game }) {
 }
 
 /** The Markets tab's two views: the model (or live probabilities) and every book's lines. */
-function MarketsViewTabs({
-  view,
-  onChange,
-  first,
-}: {
-  view: "model" | "lines";
-  onChange: (v: "model" | "lines") => void;
-  first: string;
-}) {
-  return (
-    <div
-      className="grid grid-cols-2 gap-1 rounded-lg border border-line/10 p-1"
-      role="tablist"
-      aria-label="Markets view"
-    >
-      {(
-        [
-          ["model", first],
-          ["lines", "All lines"],
-        ] as const
-      ).map(([v, label]) => (
-        <button
-          key={v}
-          type="button"
-          role="tab"
-          aria-selected={view === v}
-          onClick={() => onChange(v)}
-          className={`rounded-md px-2 py-2.5 font-disp text-xs font-semibold uppercase tracking-wider transition-colors sm:text-sm ${view === v ? "bg-acc text-black" : "text-mute hover:bg-line/5 hover:text-foreground"}`}
-        >
-          {label}
-        </button>
-      ))}
-    </div>
-  );
-}
-
 /** College ★ best bets on this game, with the rule behind each and its result once final. */
 function CfbBestBetBanner({ picks }: { picks: CfbPick[] }) {
   return (

@@ -10,6 +10,7 @@ name: Extra game lines (Odds API + SportsGameOdds)
 #     weekends (earlier tip-offs)
 #   - men's college basketball from SportsGameOdds (free plan, 2,500 events a month: one pull a day, in the
 #     morning; if GitHub drops the morning run, the next run that day does it)
+#   - college football from The Odds API on Wednesdays and Saturdays (moneyline, spread, total; 3 credits)
 #   - NBA from SportsGameOdds with the same morning pull, for line shopping (every book's lines), and from
 #     The Odds API with the women's afternoon pull (moneyline, spread, total; 3 credits): the NBA Markets
 #     tab's pregame model reads it
@@ -65,6 +66,13 @@ jobs:
             # books cost the same as the "us" region, which leaves out Hard Rock and theScore Bet. Skips
             # itself when the credits the NFL needs are at stake; the site then shows its projected line.
             node app/scripts/line-history/odds-api-games.mjs --sport basketball_nba --markets h2h,spreads,totals --bookmakers draftkings,fanduel,betmgm,espnbet,hardrockbet --out pull/oddsapi/nba || echo "Odds API NBA pull failed"
+            # college football, the big books' moneyline, spread and total for every posted game (3 credits a
+            # pull, the whole slate): the Markets tab's "All lines". Wednesdays and Saturdays only (bowls and
+            # the playoff are posted weeks ahead); skips itself when the NFL's credits are at stake.
+            dow=$(date -u +%u)
+            if [ "$dow" = "3" ] || [ "$dow" = "6" ] || [ "${{ github.event_name }}" != "schedule" ]; then
+              node app/scripts/line-history/odds-api-games.mjs --sport americanfootball_ncaaf --markets h2h,spreads,totals --bookmakers draftkings,fanduel,betmgm,espnbet,hardrockbet --out pull/oddsapi/cfb || echo "Odds API college football pull failed"
+            fi
           fi
           # men's from SportsGameOdds once a day (to stay inside the free plan's monthly events): the morning run,
           # a manual run, or any later run when there's no snapshot from today yet (GitHub sometimes drops a run)
@@ -91,6 +99,12 @@ jobs:
             for lg in cbb nba; do
               snaps=$(ls pull/sgo/$lg/*.json pull/oddsapi/$lg/*.json 2>/dev/null || true)
               if [ -n "$snaps" ]; then node app/scripts/line-history/merge-best-lines.mjs site-repo/best-lines/$lg.json $snaps; fi
+            done
+            # the Markets tab's "All lines": every book's full-game lines per game, kept after the start
+            # (the last pull before it is the close); src/lib/shared/all-lines.ts reads them
+            for lg in cbb nba wcbb cfb nhl; do
+              snaps=$(ls pull/sgo/$lg/*.json pull/oddsapi/$lg/*.json 2>/dev/null || true)
+              if [ -n "$snaps" ]; then node app/scripts/line-history/save-market-games.mjs site-repo/markets/$lg - $snaps; fi
             done
             cd site-repo
             git config user.name "line-history-bot"
