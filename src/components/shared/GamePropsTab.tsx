@@ -6,6 +6,7 @@ import { DraftKingsPropsBoard } from "@/components/shared/DraftKingsPropsBoard";
 import { GamePropLines, type PropExtraTab } from "@/components/shared/PropHistory";
 import { TdScorers, tdName } from "@/components/shared/TdScorers";
 import { PropSpecials } from "@/components/shared/PropSpecials";
+import { Panel } from "@/components/shared/booth";
 import {
   getClosedProps,
   getLiveProps,
@@ -119,6 +120,20 @@ function fromHistory(g: PropHistoryGame): UpcomingPropGame {
     home: { abbr: g.home.abbr, name: g.home.name },
     props: g.props.map((r) => [r[0], r[1], r[2], r[3], r[4], r[5], null]),
   };
+}
+
+/** An NFL game with no prop lines saved: a plain note instead of an empty board. */
+function NoPropLines({ before }: { before: boolean }) {
+  return (
+    <Panel>
+      <h2 className="font-disp text-xl font-semibold uppercase tracking-tight">Player props</h2>
+      <p className="mt-2 text-sm text-mute">
+        {before
+          ? "No player prop lines are posted for this game yet. The books post NFL props a few days before kickoff; they show here within the hour of being posted, and prices from every book are added with the next price pull."
+          : "No prop lines were saved for this game."}
+      </p>
+    </Panel>
+  );
 }
 
 const Loading = () => (
@@ -351,7 +366,7 @@ export function UpcomingPropLines({
  * The NFL game page's Props tab:
  * - before kickoff: the Prop lines table (line, where it opened, the move, prices, alternate lines);
  * - started or finished: the closing lines with each player's result (ClosedPropLines).
- * College games, or NFL games with no saved lines: ESPN's live DraftKings board.
+ * College games: ESPN's live DraftKings board. NFL games with no saved lines: a note that none are posted.
  */
 export function GamePropsTab({ game, away, home }: { game: Game; away: Team; home: Team }) {
   const nfl = !isCollegeId(game.id);
@@ -364,12 +379,12 @@ export function GamePropsTab({ game, away, home }: { game: Game; away: Team; hom
     staleTime: 5 * 60_000,
     refetchInterval: 15 * 60_000,
   });
-  const board = <DraftKingsPropsBoard game={game} away={away} home={home} />;
-  if (!nfl) return board;
+  if (!nfl) return <DraftKingsPropsBoard game={game} away={away} home={home} />;
+  const none = <NoPropLines before={before} />;
   if (!before)
     return (
       <div className="space-y-6">
-        <ClosedPropLines league="nfl" game={ref} final={game.status === "final"} fallback={board} />
+        <ClosedPropLines league="nfl" game={ref} final={game.status === "final"} fallback={none} />
       </div>
     );
   if (upcoming.isLoading) return <Loading />;
@@ -394,7 +409,7 @@ export function GamePropsTab({ game, away, home }: { game: Game; away: Team; hom
         )}
       </div>
     );
-  return board;
+  return none;
 }
 
 /** Box-score stats that count toward a touchdown-scorer bet (passing TDs don't). */
