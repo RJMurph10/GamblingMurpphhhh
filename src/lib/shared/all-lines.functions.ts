@@ -43,8 +43,8 @@ async function cachedFile<T>(key: string, url: string, ttl: number): Promise<T |
 }
 
 /**
- * A finished game's opening and closing full-game lines from ESPN's odds feed (every book ESPN kept: in
- * 2026 that's DraftKings), for games with no per-game save.
+ * A game's opening and closing full-game lines from ESPN's odds feed (every book ESPN lists: in 2026 that's
+ * DraftKings), for games with no per-game save. Before the start "closing" is ESPN's current line.
  */
 async function espnLineGame(
   league: LineLeague,
@@ -75,7 +75,7 @@ async function espnLineGame(
 /**
  * One game's lines for the Markets tab's "All lines": the per-game save (every book's lines from the last
  * pull before the start, and the first pull's as the opener), matched by team names and start time; for a
- * started game with no save, ESPN's own opening and closing lines.
+ * game with no save, ESPN's own lines (where they opened, and the current or closing line).
  */
 export const getLineGame = createServerFn({ method: "GET" })
   .inputValidator((data) =>
@@ -109,10 +109,12 @@ export const getLineGame = createServerFn({ method: "GET" })
       if (saved) return hit.flipped ? flipGame(saved) : saved;
     }
     const id = data.eventId?.replace(/^espn-/, "");
-    if (!id || !/^\d+$/.test(id) || !(t < Date.now())) return null;
+    if (!id || !/^\d+$/.test(id)) return null;
+    const started = t < Date.now();
+    // an upcoming game's line moves: look again every 10 minutes
     return cached(
-      `${lg}-lines-espn-${id}`,
+      `${lg}-lines-espn-${id}-${started ? "close" : "now"}`,
       () => espnLineGame(lg, id, data.home, data.away, data.when),
-      6 * 60 * 60_000,
+      started ? 6 * 60 * 60_000 : 10 * 60_000,
     );
   });
