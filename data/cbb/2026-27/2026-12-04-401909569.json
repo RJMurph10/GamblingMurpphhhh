@@ -7,18 +7,18 @@
   "id": "108",
   "abbr": "HARV",
   "name": "Harvard Crimson",
-  "score": 0
+  "score": 46
  },
  "home": {
   "id": "150",
   "abbr": "DUKE",
   "name": "Duke Blue Devils",
-  "score": 0
+  "score": 78
  },
  "neutral": false,
  "venue": "Cameron Indoor Stadium",
  "seasonType": 2,
- "state": "pre",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-03T22:18:04.620Z",
@@ -769,5 +769,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 46,
+  "home": 78
+ }
 }

@@ -7,18 +7,18 @@
   "id": "2681",
   "abbr": "WAG",
   "name": "Wagner Seahawks",
-  "score": 0
+  "score": 46
  },
  "home": {
   "id": "2272",
   "abbr": "HPU",
   "name": "High Point Panthers",
-  "score": 0
+  "score": 79
  },
  "neutral": false,
  "venue": "Qubein Center",
  "seasonType": 2,
- "state": "pre",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-04T10:17:54.702Z",
@@ -933,5 +933,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 46,
+  "home": 79
+ }
 }

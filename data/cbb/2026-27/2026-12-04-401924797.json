@@ -7,18 +7,18 @@
   "id": "2529",
   "abbr": "SHU",
   "name": "Sacred Heart Pioneers",
-  "score": 0
+  "score": 63
  },
  "home": {
   "id": "2368",
   "abbr": "MRST",
   "name": "Marist Red Foxes",
-  "score": 0
+  "score": 54
  },
  "neutral": false,
  "venue": "McCann Arena",
  "seasonType": 2,
- "state": "pre",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-03T22:18:04.620Z",
@@ -933,5 +933,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 63,
+  "home": 54
+ }
 }

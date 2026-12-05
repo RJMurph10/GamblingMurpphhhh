@@ -7,18 +7,18 @@
   "id": "2771",
   "abbr": "MRMK",
   "name": "Merrimack Warriors",
-  "score": 0
+  "score": 75
  },
  "home": {
   "id": "2561",
   "abbr": "SIE",
   "name": "Siena Saints",
-  "score": 0
+  "score": 78
  },
  "neutral": false,
  "venue": "MVP Arena",
  "seasonType": 2,
- "state": "pre",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-03T22:18:04.620Z",
@@ -933,5 +933,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 75,
+  "home": 78
+ }
 }
