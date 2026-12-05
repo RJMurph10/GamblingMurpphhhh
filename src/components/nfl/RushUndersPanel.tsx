@@ -1,4 +1,8 @@
-/** Tracked NFL angle: the under on DraftKings rushing-yards lines, this week's lines and recent results. */
+/**
+ * Tracked NFL angle: the tailored rushing-yards under (35.5–49.5 line, under −112 or better), this week's
+ * spots and its graded picks. "Every line" is shown only as the comparison it's measured against: betting
+ * every rushing under loses the book's cut (about −10 to −15 units a season).
+ */
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Panel, PanelHeader } from "@/components/shared/booth";
@@ -42,7 +46,11 @@ export function RushUndersPanel() {
   const flagged = upcoming.filter((u) => isTailored(u[7]));
   const shown = showAll ? upcoming : flagged;
   const [showHistory, setShowHistory] = useState(false);
-  const graded = [...(f?.picks ?? [])].reverse();
+  // the tailored picks; every line only on request (it's the losing comparison)
+  const [everyPick, setEveryPick] = useState(false);
+  const allGraded = [...(f?.picks ?? [])].reverse();
+  const tailoredGraded = allGraded.filter((p) => isTailored(p[8]));
+  const graded = everyPick ? allGraded : tailoredGraded;
   const recent = showHistory ? graded : graded.slice(0, 10);
   const liveLabel = f
     ? new Date(`${f.liveFrom}T12:00:00Z`).toLocaleDateString([], { month: "short", day: "numeric" })
@@ -59,8 +67,8 @@ export function RushUndersPanel() {
                 ? "Loading…"
                 : f
                   ? current
-                    ? `Live since ${liveLabel}: ${recText(f.record.all.live)}`
-                    : `${season}: ${recText(f.record.all.replay)}`
+                    ? `Tailored, live since ${liveLabel}: ${recText(f.record.strong.live)}`
+                    : `Tailored, ${season}: ${recText(f.record.strong.replay)}`
                   : "No data for this season"}
             </span>
           </div>
@@ -84,16 +92,7 @@ export function RushUndersPanel() {
         </p>
         {f ? (
           <div className="grid grid-cols-2 gap-2 font-mono text-[11px]">
-            <div className="rounded border border-line/10 px-3 py-2">
-              <p className="label-mono">Every line</p>
-              {current ? (
-                <p className="text-foreground">Live {recText(f.record.all.live)}</p>
-              ) : null}
-              <p className="text-faint">
-                {current ? `${f.season} replay` : "Full season"} {recText(f.record.all.replay)}
-              </p>
-            </div>
-            <div className="rounded border border-line/10 px-3 py-2">
+            <div className="rounded border border-acc/30 px-3 py-2">
               <p className="label-mono">Tailored</p>
               {current ? (
                 <p className="text-foreground">Live {recText(f.record.strong.live)}</p>
@@ -104,6 +103,13 @@ export function RushUndersPanel() {
               {f.record.line ? (
                 <p className="text-faint">Line filter only {recText(f.record.line.replay)}</p>
               ) : null}
+            </div>
+            <div className="rounded border border-line/10 px-3 py-2">
+              <p className="label-mono">Every line · comparison, not a bet</p>
+              {current ? <p className="text-mute">Live {recText(f.record.all.live)}</p> : null}
+              <p className="text-faint">
+                {current ? `${f.season} replay` : "Full season"} {recText(f.record.all.replay)}
+              </p>
             </div>
           </div>
         ) : null}
@@ -164,12 +170,27 @@ export function RushUndersPanel() {
           )}
         </div>
       ) : null}
-      {recent.length ? (
+      {allGraded.length ? (
         <div className="overflow-x-auto border-t border-line/10">
-          <p className="label-mono px-4 pt-3">
-            {current ? "This season" : `${season} season`} · graded at {seasonBook(season)}&apos;s
-            main line
-          </p>
+          <div className="flex items-center gap-2 px-4 pt-3">
+            <p className="label-mono mr-auto">
+              {everyPick ? "Every line" : "Tailored picks"} ·{" "}
+              {current ? "this season" : `${season} season`} · graded at {seasonBook(season)}
+              &apos;s main line
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setEveryPick((v) => !v);
+                setShowHistory(false);
+              }}
+              className="font-mono text-[10px] uppercase tracking-wider text-acc"
+            >
+              {everyPick
+                ? `Tailored only (${tailoredGraded.length})`
+                : `Every line (${allGraded.length})`}
+            </button>
+          </div>
           <table className="w-full min-w-[520px] text-sm">
             <thead>
               <tr className="text-left font-mono text-[10px] uppercase tracking-wider text-faint">
@@ -181,6 +202,13 @@ export function RushUndersPanel() {
               </tr>
             </thead>
             <tbody className="divide-y divide-line/5">
+              {recent.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="px-4 py-3 font-mono text-[11px] text-mute">
+                    No tailored picks graded yet this season.
+                  </td>
+                </tr>
+              ) : null}
               {recent.map((p) => (
                 <tr key={`${p[1]}-${p[2]}-${p[0]}`}>
                   <td
