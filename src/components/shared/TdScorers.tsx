@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { BookPrice } from "@/components/shared/BookLogo";
 import { Panel, PanelHeader } from "@/components/shared/booth";
 import type { UpcomingPropGame } from "@/lib/shared/prop-history.server";
 
@@ -14,14 +15,26 @@ const norm = (s: string) =>
     .trim();
 
 /**
- * DraftKings' touchdown-scorer board for an NFL game, laid out like the sportsbook: one row per player,
- * Anytime TD, First TD and 2+ TDs side by side. The lines never move (a TD is a TD), only the prices, so
- * each cell shows the price and, when it changed, where it opened.
+ * The touchdown-scorer board for an NFL game, laid out like the sportsbook: one row per player, Anytime TD,
+ * First TD and 2+ TDs side by side, each price with its sportsbook's logo. Anytime TD is the best price at the
+ * big books (highlighted when it beats DraftKings, whose price shows on hover); First TD and 2+ TDs are
+ * DraftKings'. The lines never move (a TD is a TD), only the prices, so a DraftKings cell also shows where
+ * it opened when it changed.
  *
  * Graded when `touchdowns` (normalized player name → TDs) is given: green = cashed, struck through = lost.
  * While the game is `live` nothing is marked lost except First TD once someone else scored it
  * (`firstScorer`: normalized name of the first TD scorer, "" for a player not listed, null before any TD).
  */
+const payout = (n: number) => (n > 0 ? n / 100 : 100 / -n);
+
+/** The Anytime TD price a row shows: the best price at the big books when it's at least DraftKings'. */
+function shownAnytime(r: NonNullable<UpcomingPropGame["td"]>[number]): number {
+  const dk = r[2];
+  const best = r[10];
+  if (best != null && (dk == null || payout(best) >= payout(dk))) return best;
+  return dk ?? best ?? 99_999;
+}
+
 export function TdScorers({
   game,
   touchdowns,
@@ -41,7 +54,8 @@ export function TdScorers({
     () =>
       (game.td ?? [])
         .filter((r) => team === "All" || r[1] === team)
-        .sort((a, b) => (a[2] ?? a[10] ?? 99_999) - (b[2] ?? b[10] ?? 99_999)),
+        // by the Anytime TD price shown (the best price when it's at least DraftKings'), favorites first
+        .sort((a, b) => shownAnytime(a) - shownAnytime(b)),
     [game.td, team],
   );
   if (!game.td?.length) return null;
@@ -52,28 +66,57 @@ export function TdScorers({
   const hasBest = game.td.some((r) => r[10] != null);
   const pay = (n: number) => (n > 0 ? n / 100 : 100 / -n);
 
+  const tone = (result: boolean | undefined, better = false) =>
+    result === true
+      ? "font-semibold text-win"
+      : result === false
+        ? "text-faint line-through"
+        : better
+          ? "font-semibold text-acc"
+          : "text-foreground";
+
+  /** A price with its sportsbook's logo (DraftKings unless another book is given), and where it opened. */
   const cell = (
     price: number | null,
     open: number | null | undefined,
     result: boolean | undefined,
+    book: string | null = "DraftKings",
+    better = false,
+    title?: string,
   ) => (
     <td className="px-3 py-2 text-right align-top">
       <span
-        className={`font-mono text-xs tabular-nums ${
-          result === true
-            ? "font-semibold text-win"
-            : result === false
-              ? "text-faint line-through"
-              : "text-foreground"
-        }`}
+        className={`inline-flex justify-end font-mono text-xs tabular-nums ${tone(result, better)}`}
+        title={title}
       >
-        {american(price)}
+        {price == null ? "—" : <BookPrice book={book}>{american(price)}</BookPrice>}
       </span>
       {open != null && price != null && open !== price ? (
         <span className="block font-mono text-[9px] text-faint">opened {american(open)}</span>
       ) : null}
     </td>
   );
+
+  /** Anytime TD: the best price at the big books when it's at least DraftKings', else DraftKings'. */
+  const anytimeCell = (
+    r: NonNullable<UpcomingPropGame["td"]>[number],
+    result: boolean | undefined,
+  ) => {
+    const dk = r[2];
+    const best = r[10];
+    if (best != null && (dk == null || pay(best) >= pay(dk))) {
+      const better = dk != null && pay(best) > pay(dk);
+      return cell(
+        best,
+        null,
+        result,
+        r[11] ?? null,
+        better,
+        better ? `DraftKings: ${american(dk)}` : undefined,
+      );
+    }
+    return cell(dk, r[6], result);
+  };
 
   const body = (
     <>
@@ -99,8 +142,9 @@ export function TdScorers({
           <thead>
             <tr className="font-mono text-[10px] uppercase tracking-wider text-faint">
               <th className="px-4 py-2 text-left font-normal">Player</th>
-              <th className="px-3 py-2 text-right font-normal">Anytime TD</th>
-              {hasBest ? <th className="px-3 py-2 text-right font-normal">Best anytime</th> : null}
+              <th className="px-3 py-2 text-right font-normal">
+                {hasBest ? "Anytime TD · best" : "Anytime TD"}
+              </th>
               <th className="px-3 py-2 text-right font-normal">First TD</th>
               <th className="px-3 py-2 text-right font-normal">2+ TDs</th>
               {graded ? (
@@ -126,31 +170,7 @@ export function TdScorers({
                   <td className="px-4 py-2">
                     {r[0]} <span className="font-mono text-[10px] text-faint">{r[1]}</span>
                   </td>
-                  {cell(r[2], r[6], anytime)}
-                  {hasBest ? (
-                    <td className="px-3 py-2 text-right align-top">
-                      {r[10] != null ? (
-                        <>
-                          <span
-                            className={`font-mono text-xs tabular-nums ${
-                              anytime === true
-                                ? "font-semibold text-win"
-                                : anytime === false
-                                  ? "text-faint line-through"
-                                  : r[2] == null || pay(r[10]) > pay(r[2])
-                                    ? "font-semibold text-acc"
-                                    : "text-foreground"
-                            }`}
-                          >
-                            {american(r[10])}
-                          </span>
-                          <span className="block font-mono text-[9px] text-faint">{r[11]}</span>
-                        </>
-                      ) : (
-                        <span className="font-mono text-xs text-faint">—</span>
-                      )}
-                    </td>
-                  ) : null}
+                  {anytimeCell(r, anytime)}
                   {cell(r[3], r[7], first)}
                   {cell(r[4], r[8], twoPlus)}
                   {graded ? (
@@ -165,11 +185,10 @@ export function TdScorers({
         </table>
       </div>
       <p className="px-4 py-3 font-mono text-[10px] text-faint">
-        Prices are DraftKings&apos;
-        {graded ? " from the last pull before kickoff" : ", updated twice a day"}
         {hasBest
-          ? "; best anytime = the best price at the big books (highlighted when it beats DraftKings)"
-          : ""}
+          ? "Anytime TD is the best price at the big books, with its sportsbook (highlighted when it beats DraftKings; DraftKings' price on hover); First TD and 2+ TDs are DraftKings'"
+          : "Prices are DraftKings'"}
+        {graded ? ", from the last pull before kickoff" : ", updated twice a day"}
         {hasOpen ? "; “opened” is the first price saved when it has changed since" : ""}.
         {graded
           ? live
@@ -185,7 +204,10 @@ export function TdScorers({
       <PanelHeader
         title={live ? "Touchdown scorers · live" : "Touchdown scorers"}
         aside={
-          <span className="label-mono">DraftKings{graded && !live ? " · closing prices" : ""}</span>
+          <span className="label-mono">
+            {hasBest ? "Best prices" : "DraftKings"}
+            {graded && !live ? " · closing prices" : ""}
+          </span>
         }
       />
       {body}
