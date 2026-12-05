@@ -28,7 +28,8 @@ const opt = (n, d) => {
 };
 const OUT = opt("out", "site");
 const HOURS = Number(opt("hours", "16"));
-const KEEP = Number(opt("keep", "300"));
+// 350: the NFL player props (sgo-nfl-props.mjs) come first
+const KEEP = Number(opt("keep", "350"));
 const PULL = !args.includes("--no-pull");
 const KEY = process.env.SPORTSGAMEODDS_API_KEY;
 const SGO = "https://api.sportsgameodds.com/v2";

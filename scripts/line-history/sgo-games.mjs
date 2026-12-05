@@ -3,7 +3,8 @@
  * Game lines from SportsGameOdds (free plan: 8 leagues, 2,500 events a month) for the next ~30 hours of one
  * league, every listed book. Saved in the shared extra-lines snapshot format (scripts/cbb/extra-lines.mjs):
  *   <out>/<YYYY-MM-DDTHH>.json  { at, source: "sgo", league, games: [{ home, away, commence, books: [...] }] }
- * Stops before the month's event allowance would run out (keeps --keep events in reserve).
+ * Stops while --keep events (350) are left: those are for the NFL player props (sgo-nfl-props.mjs, ~60
+ * events a week), which come first.
  *
  *   SPORTSGAMEODDS_API_KEY=... node scripts/line-history/sgo-games.mjs --league NCAAB --out pull/sgo/cbb \
  *     [--props pull/sgo-props/cbb]   (also save the player props in those events, at no extra cost)
@@ -20,7 +21,7 @@ const opt = (n, d) => {
 const LEAGUE = opt("league", "NCAAB");
 const OUT = opt("out", "pull/sgo/cbb");
 const HOURS = Number(opt("hours", "30"));
-const KEEP = Number(opt("keep", "150"));
+const KEEP = Number(opt("keep", "350"));
 // also save every posted player prop from the same events (costs nothing extra: one game = one event)
 const PROPS_OUT = opt("props", "");
 // alternate spreads / totals from the same events (costs nothing extra): saved under this folder
