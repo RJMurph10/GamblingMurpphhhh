@@ -1,3 +1,4 @@
+import { gameFirst, scheduleFirst } from "@/lib/shared/snapshots.server";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { fetchSchedule, fetchPriorSeasonResults } from "@/lib/nfl/nfl-schedule.server";
@@ -28,7 +29,8 @@ import { fetchGamePropPredictions } from "../nfl/prop-projections.server";
 export const getLiveSchedule = createServerFn({
   method: "GET",
 }).handler(async () => {
-  return fetchSchedule();
+  // the saved copy when nothing is live or about to start (src/lib/shared/snapshots.server.ts)
+  return scheduleFirst("nfl", fetchSchedule);
 });
 
 export const getLiveGame = createServerFn({
@@ -41,32 +43,40 @@ export const getLiveGame = createServerFn({
       })
       .parse(data),
   )
-  .handler(async ({ data }) => {
-    const game = await fetchGameDetail(data.eventId);
-    // A college title game ESPN still lists as TBD: take the teams, host and place the schedule filled in.
-    if (
-      game &&
-      /^cfb-/.test(game.id) &&
-      [game.awayTeamId, game.homeTeamId].some((t) => /^cfb--\d+$/.test(t))
-    ) {
-      const { fetchCfbSchedule } = await import("@/lib/cfb/cfb-espn.server");
-      const sched = (await fetchCfbSchedule().catch(() => [])).find((g) => g.id === game.id);
-      if (sched?.titleRace) {
-        return {
-          ...game,
-          awayTeamId: sched.awayTeamId,
-          homeTeamId: sched.homeTeamId,
-          teamRefs: sched.teamRefs,
-          awayRank: sched.awayRank,
-          homeRank: sched.homeRank,
-          titleRace: sched.titleRace,
-          venue: sched.venue && sched.venue !== "TBD" ? sched.venue : game.venue,
-          location: sched.location && sched.location !== "TBD" ? sched.location : game.location,
-        };
-      }
+  .handler(async ({ data }) =>
+    // a finished game's saved copy; otherwise ESPN
+    gameFirst(/^cfb-/.test(data.eventId) ? "cfb" : "nfl", data.eventId, () =>
+      loadLiveGame(data.eventId),
+    ),
+  );
+
+/** A game page from ESPN (a college title game ESPN still lists as TBD gets the schedule's teams). */
+async function loadLiveGame(eventId: string) {
+  const game = await fetchGameDetail(eventId);
+  // A college title game ESPN still lists as TBD: take the teams, host and place the schedule filled in.
+  if (
+    game &&
+    /^cfb-/.test(game.id) &&
+    [game.awayTeamId, game.homeTeamId].some((t) => /^cfb--\d+$/.test(t))
+  ) {
+    const { fetchCfbSchedule } = await import("@/lib/cfb/cfb-espn.server");
+    const sched = (await fetchCfbSchedule().catch(() => [])).find((g) => g.id === game.id);
+    if (sched?.titleRace) {
+      return {
+        ...game,
+        awayTeamId: sched.awayTeamId,
+        homeTeamId: sched.homeTeamId,
+        teamRefs: sched.teamRefs,
+        awayRank: sched.awayRank,
+        homeRank: sched.homeRank,
+        titleRace: sched.titleRace,
+        venue: sched.venue && sched.venue !== "TBD" ? sched.venue : game.venue,
+        location: sched.location && sched.location !== "TBD" ? sched.location : game.location,
+      };
     }
-    return game;
-  });
+  }
+  return game;
+}
 
 export const getTeamOverviewStats = createServerFn({
   method: "GET",

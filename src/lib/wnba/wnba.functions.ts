@@ -1,14 +1,19 @@
+import { gameFirst, scheduleFirst } from "@/lib/shared/snapshots.server";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { fetchWnbaGameDetail, fetchWnbaRoster, fetchWnbaSchedule } from "./wnba.server";
 
 /** The season's finished games (with closing lines) plus yesterday through next week from ESPN. */
-export const getWnbaSchedule = createServerFn({ method: "GET" }).handler(async () => fetchWnbaSchedule());
+export const getWnbaSchedule = createServerFn({ method: "GET" }).handler(async () =>
+  scheduleFirst("wnba", fetchWnbaSchedule),
+);
 
 /** Box score and play-by-play for a game. */
 export const getWnbaGameDetail = createServerFn({ method: "GET" })
   .inputValidator((data) => z.object({ gameId: z.string() }).parse(data))
-  .handler(async ({ data }) => fetchWnbaGameDetail(data.gameId));
+  .handler(async ({ data }) =>
+    gameFirst("wnba", data.gameId, () => fetchWnbaGameDetail(data.gameId)),
+  );
 
 /** A team's roster. */
 export const getWnbaRoster = createServerFn({ method: "GET" })
