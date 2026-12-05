@@ -53,8 +53,14 @@ export function etDay(n, now = Date.now()) {
   return et.toISOString().slice(0, 10);
 }
 
+/** Names The Rundown spells differently from ESPN and the other books. */
+const RENAME = { "Portland Trailblazers": "Portland Trail Blazers" };
+
 /** "Montreal" + "Canadiens" → "Montreal Canadiens". */
-export const teamName = (t) => [t?.name, t?.mascot].filter(Boolean).join(" ").trim();
+export const teamName = (t) => {
+  const n = [t?.name, t?.mascot].filter(Boolean).join(" ").trim();
+  return RENAME[n] ?? n;
+};
 
 /** One event's books, in the site's FullBookLine shape (home first). */
 export function booksOf(event) {
@@ -62,6 +68,7 @@ export function booksOf(event) {
   const away = event.teams?.find((t) => t.is_away ?? !t.is_home);
   const homeName = teamName(home);
   const awayName = teamName(away);
+  const raw = (t) => [t?.name, t?.mascot].filter(Boolean).join(" ").trim().toLowerCase();
   const by = new Map();
   const book = (id) => {
     const key = BOOKS[id];
@@ -71,8 +78,8 @@ export function booksOf(event) {
   };
   const side = (p) => {
     const n = String(p?.name ?? "").toLowerCase();
-    if (n === homeName.toLowerCase()) return "home";
-    if (n === awayName.toLowerCase()) return "away";
+    if (n === homeName.toLowerCase() || n === raw(home)) return "home";
+    if (n === awayName.toLowerCase() || n === raw(away)) return "away";
     if (n === "over") return "over";
     if (n === "under") return "under";
     // a participant named a little differently: match on the nickname

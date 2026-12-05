@@ -81,6 +81,8 @@ const event = {
 describe("The Rundown game lines", () => {
   it("names teams the way the books do and uses the site's book keys", () => {
     expect(teamName(event.teams[1])).toBe("Montreal Canadiens");
+    // The Rundown's spelling, matched to ESPN's
+    expect(teamName({ name: "Portland", mascot: "Trailblazers" })).toBe("Portland Trail Blazers");
     expect(Object.values(BOOKS)).toEqual([
       "draftkings",
       "betmgm",
