@@ -1,4 +1,5 @@
 import data from "@/data/pll-player-games.json";
+import fills from "@/data/pll-stat-fills.json";
 import { pllRoster } from "./players";
 
 /**
@@ -54,7 +55,62 @@ interface SavedBio {
   position_name?: string;
 }
 
-const saved = data as unknown as { games: SavedGame[]; bios?: Record<string, SavedBio> };
+const raw = data as unknown as { games: SavedGame[]; bios?: Record<string, SavedBio> };
+
+export interface PllStatFills {
+  /** Seasons whose attackmen's caused turnovers are all known: a blank CT on an attackman's line is 0. */
+  attackCtComplete: number[];
+  /** Stats the box score leaves blank, for one player in one game. They never replace a number the sheet has. */
+  fills: { season: number; date: string; team: string; name: string; CT?: number; Pen?: number }[];
+  /** Players who played but are missing from the box score. */
+  addLines: {
+    season: number;
+    date: string;
+    team: string;
+    name: string;
+    pos: string | null;
+    num: string | null;
+    stats: PllStatLine;
+  }[];
+}
+
+/**
+ * The sheets plus the owner's fills (src/data/pll-stat-fills.json): caused turnovers the box gives attackmen
+ * as blank, read from the PLL fantasy app and the PLL website's season totals. A fill only fills a blank.
+ */
+export function withStatFills(games: SavedGame[], f: PllStatFills): SavedGame[] {
+  const out = games.map((g) => ({
+    ...g,
+    players: g.players.map((p) => (p.stats ? { ...p, stats: { ...p.stats } } : { ...p })),
+  }));
+  const game = (season: number, date: string, team: string) =>
+    out.find((g) => g.season === season && g.date === date && g.team === team);
+  for (const a of f.addLines) {
+    const g = game(a.season, a.date, a.team);
+    if (!g) throw new Error(`pll-stat-fills: no ${a.team} game on ${a.date}`);
+    if (g.players.some((p) => p.name === a.name))
+      throw new Error(`pll-stat-fills: ${a.name} is already in ${a.date}`);
+    g.players.push({ name: a.name, pos: a.pos, num: a.num, stats: { ...a.stats } });
+  }
+  for (const x of f.fills) {
+    const st = game(x.season, x.date, x.team)?.players.find((p) => p.name === x.name)?.stats;
+    if (!st) throw new Error(`pll-stat-fills: no line for ${x.name}, ${x.team} ${x.date}`);
+    for (const k of ["CT", "Pen"] as const) {
+      const v = x[k];
+      if (v == null) continue;
+      if (st[k] != null && st[k] !== v)
+        throw new Error(`pll-stat-fills: ${x.name} ${x.date} ${k} is ${st[k]}, fill ${v}`);
+      st[k] = v;
+    }
+  }
+  for (const g of out) {
+    if (!f.attackCtComplete.includes(g.season)) continue;
+    for (const p of g.players) if (p.pos === "A" && p.stats && p.stats.CT == null) p.stats.CT = 0;
+  }
+  return out;
+}
+
+const saved = { ...raw, games: withStatFills(raw.games, fills as unknown as PllStatFills) };
 
 /** Club ids by the short name the sheets use. */
 export const PLL_CLUB_IDS: Record<string, string> = {
