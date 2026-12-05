@@ -477,5 +477,271 @@
    ]
   }
  },
- "props": {}
+ "props": {
+  "open": {
+   "at": "2026-12-05T12:07:46.840Z",
+   "provider": 100,
+   "count": 6,
+   "rows": [
+  {"a":null,"tm":"15","t":"Team Total Points","ti":"98","op":[114.5,null,null],"cur":[114.5,null,null],"px":[-118,-118]},
+  {"a":null,"tm":"15","t":"Team Total Points","ti":"98","op":[114.5,null,null],"cur":[114.5,null,null],"px":[-102,-102]},
+  {"a":null,"tm":"26","t":"Team Total Points","ti":"98","op":[117.5,null,null],"cur":[117.5,null,null],"px":[-110,-110]},
+  {"a":null,"tm":"26","t":"Team Total Points","ti":"98","op":[117.5,null,null],"cur":[117.5,null,null],"px":[-110,-110]},
+  {"a":null,"t":"Will There Be Overtime?","ti":"153","cur":[null,1500,null]},
+  {"a":null,"t":"Will There Be Overtime?","ti":"153","cur":[null,-3000,null]}
+ ],
+   "sample": [
+    {
+     "competition": {
+      "id": "401937097"
+     },
+     "team": {
+      "id": "15"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "98",
+      "name": "Team Total Points"
+     },
+     "odds": {
+      "american": {
+       "value": "-118",
+       "open": "-118"
+      },
+      "decimal": {
+       "value": "1.84",
+       "open": "1.84"
+      },
+      "fraction": {
+       "value": "50/59",
+       "open": "50/59"
+      },
+      "total": {
+       "value": "114.5",
+       "open": "114.5"
+      }
+     },
+     "lastUpdated": "2026-12-05T13:00Z",
+     "current": {
+      "target": {
+       "value": 114.5,
+       "displayValue": "114.5"
+      }
+     },
+     "open": {
+      "target": {
+       "value": 114.5,
+       "displayValue": "114.5"
+      }
+     }
+    },
+    {
+     "competition": {
+      "id": "401937097"
+     },
+     "team": {
+      "id": "15"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "98",
+      "name": "Team Total Points"
+     },
+     "odds": {
+      "american": {
+       "value": "-102",
+       "open": "-102"
+      },
+      "decimal": {
+       "value": "1.98",
+       "open": "1.98"
+      },
+      "fraction": {
+       "value": "50/51",
+       "open": "50/51"
+      },
+      "total": {
+       "value": "114.5",
+       "open": "114.5"
+      }
+     },
+     "lastUpdated": "2026-12-05T13:00Z",
+     "current": {
+      "target": {
+       "value": 114.5,
+       "displayValue": "114.5"
+      }
+     },
+     "open": {
+      "target": {
+       "value": 114.5,
+       "displayValue": "114.5"
+      }
+     }
+    }
+   ]
+  },
+  "latest": {
+   "at": "2026-12-05T12:07:46.840Z",
+   "count": 6,
+   "rows": [
+  {"a":null,"tm":"15","t":"Team Total Points","ti":"98","op":[114.5,null,null],"cur":[114.5,null,null],"px":[-118,-118]},
+  {"a":null,"tm":"15","t":"Team Total Points","ti":"98","op":[114.5,null,null],"cur":[114.5,null,null],"px":[-102,-102]},
+  {"a":null,"tm":"26","t":"Team Total Points","ti":"98","op":[117.5,null,null],"cur":[117.5,null,null],"px":[-110,-110]},
+  {"a":null,"tm":"26","t":"Team Total Points","ti":"98","op":[117.5,null,null],"cur":[117.5,null,null],"px":[-110,-110]},
+  {"a":null,"t":"Will There Be Overtime?","ti":"153","cur":[null,1500,null]},
+  {"a":null,"t":"Will There Be Overtime?","ti":"153","cur":[null,-3000,null]}
+ ]
+  }
+ },
+ "names": {
+  "2991043": [
+   "Caris LeVert",
+   "MIL"
+  ],
+  "3102530": [
+   "Jusuf Nurkic",
+   "UTAH"
+  ],
+  "3133602": [
+   "Svi Mykhailiuk",
+   "UTAH"
+  ],
+  "3133628": [
+   "Myles Turner",
+   "MIL"
+  ],
+  "3134907": [
+   "Kyle Kuzma",
+   "MIL"
+  ],
+  "4065663": [
+   "Josh Okogie",
+   "UTAH"
+  ],
+  "4066336": [
+   "Lauri Markkanen",
+   "UTAH"
+  ],
+  "4277843": [
+   "Gary Trent Jr.",
+   "MIL"
+  ],
+  "4277919": [
+   "Mo Bamba",
+   "UTAH"
+  ],
+  "4277922": [
+   "Jericho Sims",
+   "MIL"
+  ],
+  "4277961": [
+   "Jaren Jackson Jr.",
+   "UTAH"
+  ],
+  "4395725": [
+   "Tyler Herro",
+   "MIL"
+  ],
+  "4397077": [
+   "Jaxson Hayes",
+   "UTAH"
+  ],
+  "4397114": [
+   "Cormac Ryan",
+   "MIL"
+  ],
+  "4397233": [
+   "Pete Nance",
+   "MIL"
+  ],
+  "4397475": [
+   "AJ Green",
+   "MIL"
+  ],
+  "4432174": [
+   "Cam Thomas",
+   "UTAH"
+  ],
+  "4432811": [
+   "Josh Green",
+   "UTAH"
+  ],
+  "4432848": [
+   "Jaime Jaquez Jr.",
+   "MIL"
+  ],
+  "4433618": [
+   "Harrison Ingram",
+   "UTAH"
+  ],
+  "4433627": [
+   "Keyonte George",
+   "UTAH"
+  ],
+  "4591725": [
+   "Ryan Rollins",
+   "MIL"
+  ],
+  "4683736": [
+   "Kobe Bufkin",
+   "UTAH"
+  ],
+  "4683766": [
+   "Isaiah Collier",
+   "UTAH"
+  ],
+  "4684682": [
+   "Jonas Aidoo",
+   "UTAH"
+  ],
+  "4684793": [
+   "Kyle Filipowski",
+   "UTAH"
+  ],
+  "4697268": [
+   "Kam Jones",
+   "MIL"
+  ],
+  "4873138": [
+   "Ace Bailey",
+   "UTAH"
+  ],
+  "4997526": [
+   "Ousmane Dieng",
+   "MIL"
+  ],
+  "5041955": [
+   "Darryn Peterson",
+   "UTAH"
+  ],
+  "5082206": [
+   "Brayden Burries",
+   "MIL"
+  ],
+  "5105623": [
+   "Kel'el Ware",
+   "MIL"
+  ],
+  "5105839": [
+   "Brice Sensabaugh",
+   "UTAH"
+  ],
+  "5164559": [
+   "Nate Ament",
+   "MIL"
+  ],
+  "5214640": [
+   "Kasparas Jakucionis",
+   "MIL"
+  ],
+  "5214989": [
+   "Bogoljub Markovic",
+   "MIL"
+  ]
+ }
 }
