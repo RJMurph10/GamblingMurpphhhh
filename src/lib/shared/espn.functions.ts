@@ -1,7 +1,11 @@
 import { gameFirst, scheduleFirst } from "@/lib/shared/snapshots.server";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { fetchSchedule, fetchPriorSeasonResults } from "@/lib/nfl/nfl-schedule.server";
+import {
+  fetchNflWeeks,
+  fetchSchedule,
+  fetchPriorSeasonResults,
+} from "@/lib/nfl/nfl-schedule.server";
 import { fetchGameDetail } from "@/lib/shared/espn-game-detail.server";
 import {
   fetchTeamDepthChart,
@@ -30,7 +34,10 @@ export const getLiveSchedule = createServerFn({
   method: "GET",
 }).handler(async () => {
   // the saved copy when nothing is live or about to start (src/lib/shared/snapshots.server.ts)
-  return scheduleFirst("nfl", fetchSchedule);
+  return scheduleFirst("nfl", fetchSchedule, {
+    // only the live games' weeks from ESPN; the rest from the saved copy
+    live: (busy) => fetchNflWeeks(busy.map((g) => g.week ?? 0)),
+  });
 });
 
 export const getLiveGame = createServerFn({

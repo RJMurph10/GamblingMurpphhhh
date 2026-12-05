@@ -9,14 +9,13 @@
  *   <league>/schedule.json, <league>/<name>.json   { savedAt, data }
  *   <league>/games/<id>.json                        { savedAt, data }   finished games only
  *
- * - Schedules: saved when they changed, but while a game is live (scores change every minute and the
- *   site asks ESPN then anyway) at most once an hour.
+ * - Schedules: saved whenever they changed (every run on game days) and at least every 30 minutes.
  * - Finished games: saved once, then once more a day and a half after the start (late stat fixes).
  *   New saves are capped per league per run, so a whole season fills in over a few runs.
  */
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { gamesOf, scheduleBusy, type SnapshotLeague } from "@/lib/shared/snapshots.server";
+import { gamesOf, type SnapshotLeague } from "@/lib/shared/snapshots.server";
 import { jsonSafe } from "./json-safe";
 
 const OUT = process.argv[2];
@@ -117,11 +116,9 @@ async function runLeague(job: LeagueJob) {
     schedules.set(s.name, data);
     const changed = !old || JSON.stringify(old.data) !== JSON.stringify(data);
     const oldAge = old ? Date.now() - Date.parse(old.savedAt) : Infinity;
-    // while games are live, at most hourly (the site asks ESPN then); otherwise whenever it changed,
-    // and at least every 30 minutes so the site knows the copy is current
-    const due = scheduleBusy(gamesOf(data))
-      ? changed && oldAge > 60 * 60_000
-      : changed || oldAge > 30 * 60_000;
+    // whenever it changed (the site shows this copy and only refreshes the live games from ESPN), and at
+    // least every 30 minutes so the site knows the copy is current
+    const due = changed || oldAge > 30 * 60_000;
     if (due) {
       await save(path, data);
       saved++;

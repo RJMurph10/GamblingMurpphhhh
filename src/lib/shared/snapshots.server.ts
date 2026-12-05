@@ -8,8 +8,10 @@
  *
  * The site reads those first:
  * - a finished game: the saved copy, with no ESPN call at all;
- * - a schedule: the saved copy when it's recent and no game in it is live or about to start; otherwise
- *   ESPN, with a time limit, and the saved copy if ESPN fails or is slow;
+ * - a schedule: the saved copy, with only its live games (and games that should have started but aren't
+ *   final in the copy) refreshed from ESPN's scoreboard for their day or week, then laid over the copy.
+ *   Upcoming and finished games never wait on ESPN. If ESPN is slow or fails, the copy is shown as it is.
+ *   A copy more than 6 hours old (the job stopped) is replaced by a full ESPN load.
  * - anything not saved (live and upcoming game pages, a game finished minutes ago): ESPN, as before.
  * Every miss falls back to ESPN, so nothing breaks when the branch is empty or unreachable.
  */
@@ -71,10 +73,12 @@ export function clearSnapshotMemory() {
   memory.clear();
 }
 
-interface GameLike {
+export interface GameLike {
+  id?: string;
   status?: string;
   date?: string;
   kickoffIso?: string;
+  week?: number;
 }
 
 /**
@@ -92,6 +96,47 @@ export function scheduleBusy(games: readonly GameLike[], now = Date.now()): bool
   return false;
 }
 
+/**
+ * The games that need ESPN now: live in the copy, or not final and starting within 20 minutes or in the
+ * last 8 hours (a game the copy hasn't caught up with).
+ */
+export function busyGames<G extends GameLike>(games: readonly G[], now = Date.now()): G[] {
+  return games.filter((g) => {
+    if (g.status === "live") return true;
+    if (g.status === "final" || g.status === "postponed" || g.status === "canceled") return false;
+    const start = Date.parse(g.kickoffIso ?? g.date ?? "");
+    return Number.isFinite(start) && start - now < 20 * 60_000 && now - start < 8 * 3_600_000;
+  });
+}
+
+/** The Eastern-time calendar days of these games, as UTC-midnight dates (ESPN's dates=YYYYMMDD days). */
+export function etDays(games: readonly GameLike[]): Date[] {
+  const keys = new Set<string>();
+  for (const g of games) {
+    const start = Date.parse(g.kickoffIso ?? g.date ?? "");
+    if (Number.isFinite(start))
+      keys.add(new Date(start - 5 * 3_600_000).toISOString().slice(0, 10));
+  }
+  return [...keys].sort().map((k) => new Date(`${k}T00:00:00Z`));
+}
+
+/** The copy with these fresh games laid over it (matched by id); a field the fresh game lacks keeps the copy's. */
+export function overlayGames<T>(data: T, fresh: readonly GameLike[]): T {
+  const byId = new Map(fresh.filter((g) => g.id).map((g) => [g.id as string, g]));
+  if (!byId.size) return data;
+  const merge = (old: GameLike) => {
+    const f = old.id ? byId.get(old.id) : undefined;
+    if (!f) return old;
+    const out: Record<string, unknown> = { ...old };
+    for (const [k, v] of Object.entries(f)) if (v !== undefined && v !== null) out[k] = v;
+    return out as GameLike;
+  };
+  if (Array.isArray(data)) return data.map(merge) as T;
+  const games = (data as { games?: unknown } | null)?.games;
+  if (Array.isArray(games)) return { ...(data as object), games: games.map(merge) } as T;
+  return data;
+}
+
 /** Games in a schedule's data (an array of games, or an object with `games`). */
 export function gamesOf(data: unknown): GameLike[] {
   if (Array.isArray(data)) return data as GameLike[];
@@ -99,8 +144,8 @@ export function gamesOf(data: unknown): GameLike[] {
   return Array.isArray(games) ? (games as GameLike[]) : [];
 }
 
-/** A saved schedule younger than this, with nothing live or about to start, is used as it is. */
-const SCHEDULE_FRESH = 45 * 60_000;
+/** A saved schedule older than this (the job stopped) is replaced by a full ESPN load. */
+const SCHEDULE_STALE = 6 * 3_600_000;
 /** How long the page waits on ESPN before showing the saved copy instead. */
 const ESPN_WAIT = 4_000;
 
@@ -120,24 +165,43 @@ function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
   });
 }
 
+export interface ScheduleOptions {
+  /** The saved copy's file name (default "schedule"): a college football week, an NLL season. */
+  name?: string;
+  /**
+   * Fresh copies of just these games from ESPN (their day's or week's scoreboard), in the schedule's own
+   * game shape. Without it, a schedule with live games is loaded whole from ESPN.
+   */
+  live?: (busy: GameLike[]) => Promise<GameLike[]>;
+}
+
 /**
- * A schedule: the saved copy when it's recent and quiet; otherwise ESPN (the loader), falling back to
- * the saved copy when ESPN errors or takes longer than a few seconds.
+ * A schedule: the saved copy, with its live games refreshed from ESPN and laid over it. Upcoming and
+ * finished games come from the copy; ESPN is only asked about the games in progress.
  */
 export async function scheduleFirst<T>(
   league: SnapshotLeague,
   load: () => Promise<T>,
-  name = "schedule",
+  opts: ScheduleOptions = {},
 ): Promise<T> {
+  const name = opts.name ?? "schedule";
   const snap = await readSnapshot<T>(`${league}/${name}.json`, SCHEDULE_TTL);
   if (!snap) return load();
-  const age = Date.now() - Date.parse(snap.savedAt);
-  if (age < SCHEDULE_FRESH && !scheduleBusy(gamesOf(snap.data))) return snap.data;
-  try {
-    return await withTimeout(load(), ESPN_WAIT);
-  } catch (e) {
-    console.error(`${league} ${name}: ESPN failed or slow, showing the saved copy`, e);
+  const fallback = (what: string) => (e: unknown) => {
+    console.error(`${league} ${name}: ESPN ${what} failed or slow, showing the saved copy`, e);
     return snap.data;
+  };
+  // the job has stopped: the whole schedule from ESPN (the copy if ESPN fails too)
+  if (Date.now() - Date.parse(snap.savedAt) > SCHEDULE_STALE)
+    return withTimeout(load(), ESPN_WAIT).catch(fallback("schedule"));
+  const busy = busyGames(gamesOf(snap.data));
+  if (!busy.length) return snap.data;
+  if (!opts.live) return withTimeout(load(), ESPN_WAIT).catch(fallback("schedule"));
+  try {
+    const fresh = await withTimeout(opts.live(busy), ESPN_WAIT);
+    return overlayGames(snap.data, fresh);
+  } catch (e) {
+    return fallback("live games")(e);
   }
 }
 

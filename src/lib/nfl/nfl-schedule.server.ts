@@ -84,7 +84,9 @@ const eventFinal = (e: any) =>
 const scoresAddUp = (e: any) =>
   (e?.competitions?.[0]?.competitors ?? []).every((c: any) => {
     const lines = (c?.linescores ?? []).map((l: any) => Number(l?.value ?? 0));
-    return lines.length > 0 && lines.reduce((a: number, b: number) => a + b, 0) === Number(c?.score);
+    return (
+      lines.length > 0 && lines.reduce((a: number, b: number) => a + b, 0) === Number(c?.score)
+    );
   });
 const weekDone = (w: { events: any[] }) =>
   w.events.length > 0 && w.events.every((e) => eventFinal(e) && scoresAddUp(e));
@@ -97,7 +99,9 @@ async function scheduleWeek(week: number): Promise<{ week: number; events: any[]
   const key = `nfl-week-${SEASON}-${week}-v2`;
   const hit = await readFinal<{ week: number; events: any[] }>(key);
   if (hit && weekDone(hit)) return hit;
-  const loaded = await fetchJson(`${SCOREBOARD}?dates=${SEASON}&seasontype=2&week=${week}&limit=100`)
+  const loaded = await fetchJson(
+    `${SCOREBOARD}?dates=${SEASON}&seasontype=2&week=${week}&limit=100`,
+  )
     .then((d) => ({ week, events: (d?.events ?? []) as any[] }))
     .catch(() => ({ week, events: [] as any[] }));
   if (weekDone(loaded)) await writeFinal(key, loaded);
@@ -115,7 +119,11 @@ let lastSchedule: { at: number; games: Game[] } | null = null;
  */
 export async function fetchSchedule(): Promise<Game[]> {
   const now = Date.now();
-  if (lastSchedule && now - lastSchedule.at < QUIET_TTL_MS && !scheduleBusy(lastSchedule.games, now))
+  if (
+    lastSchedule &&
+    now - lastSchedule.at < QUIET_TTL_MS &&
+    !scheduleBusy(lastSchedule.games, now)
+  )
     return lastSchedule.games;
   const games = await buildSchedule();
   if (games.length) lastSchedule = { at: Date.now(), games };
@@ -126,113 +134,121 @@ export async function fetchSchedule(): Promise<Game[]> {
 function buildSchedule(): Promise<Game[]> {
   return cached(
     "schedule",
-    async () => {
-      const weeks = await Promise.all(
-        Array.from({ length: REGULAR_SEASON_WEEKS }, (_, i) => scheduleWeek(i + 1)),
-      );
-      const games: Game[] = [];
-      for (const { week, events } of weeks) {
-        for (const event of events) {
-          const game = mapEvent(event, week);
-          if (game) games.push(game);
-        }
-      }
-
-      // Build the scoring transition only from the scoring play that matches the
-      // scoreboard's CURRENT score. Never fall back to an old drive result: that
-      // can show a previous field goal after a newer touchdown.
-      const liveGames = games.filter((game) => game.status === "live");
-      await Promise.all(
-        liveGames.map(async (game) => {
-          const eventId = game.id.replace(/^espn-/, "");
-          const summary = await cached(
-            `live-scoring-${eventId}`,
-            async () => {
-              try {
-                return await fetchJson(`${SUMMARY}?event=${eventId}`);
-              } catch {
-                return null;
-              }
-            },
-            750,
-          );
-
-          const scoringPlays = Array.isArray(summary?.scoringPlays) ? summary.scoringPlays : [];
-          const currentScore = gameScore(game);
-          const asScore = (value: unknown): number | undefined => {
-            if (value === undefined || value === null || value === "") return undefined;
-            const parsed = Number(value);
-            return Number.isFinite(parsed) ? parsed : undefined;
-          };
-
-          // Search backward for the latest play whose resulting score agrees with
-          // the live scoreboard. This prevents stale scoring data from other plays
-          // or games from being displayed as the latest event.
-          for (let i = scoringPlays.length - 1; i >= 0; i--) {
-            const play = scoringPlays[i];
-            const playHomeScore = asScore(play?.homeScore);
-            const playAwayScore = asScore(play?.awayScore);
-            if (playHomeScore === undefined || playAwayScore === undefined) continue;
-            if (playHomeScore !== currentScore.home || playAwayScore !== currentScore.away)
-              continue;
-
-            const playText = String(play?.text ?? play?.shortText ?? "");
-            const typeText = String(
-              play?.scoringType?.name ?? play?.type?.text ?? play?.type?.name ?? "",
-            );
-            const description = `${typeText} ${playText}`;
-            const type = /touchdown|\bTD\b/i.test(description)
-              ? "TD"
-              : /field goal|\bFG\b/i.test(description) &&
-                  !/missed|no good|blocked|failed/i.test(description)
-                ? "FG"
-                : undefined;
-            if (!type) break;
-
-            // Prefer the actual scoreboard change over play.team. That correctly
-            // handles defensive fumble/interception-return touchdowns.
-            const previous = scoringPlays[i - 1];
-            const previousHomeScore = asScore(previous?.homeScore);
-            const previousAwayScore = asScore(previous?.awayScore);
-            let scoringTeamId: string | undefined;
-            if (previousHomeScore !== undefined && previousAwayScore !== undefined) {
-              const homeDelta = playHomeScore - previousHomeScore;
-              const awayDelta = playAwayScore - previousAwayScore;
-              if (homeDelta > 0 && awayDelta <= 0) scoringTeamId = game.homeTeamId;
-              else if (awayDelta > 0 && homeDelta <= 0) scoringTeamId = game.awayTeamId;
-            }
-            if (!scoringTeamId) {
-              const apiTeam = play?.team;
-              const team = teamOf(apiTeam) ?? teamByAbbr(String(apiTeam?.shortDisplayName ?? ""));
-              if (team && (team.id === game.homeTeamId || team.id === game.awayTeamId)) {
-                scoringTeamId = team.id;
-              }
-            }
-            if (!scoringTeamId) break;
-
-            const yardsMatch =
-              type === "FG" ? description.match(/\b(\d{1,2})\s*(?:-?\s*(?:yard|yd)s?)\b/i) : null;
-            game.scoringAlert = {
-              type,
-              teamId: scoringTeamId,
-              ...(yardsMatch ? { yards: Number(yardsMatch[1]) } : {}),
-            };
-            break;
-          }
-        }),
-      );
-
-      // Keep the pregame spread/total available after kickoff if the live
-      // scoreboard drops the odds fields. Historical odds are also used for finals.
-      // Finals also need moneylines and prices so the model's picks can be graded in units.
-      await backfillHistoricalOdds(
-        games,
-        "nfl",
-        (game) => game.spread === "—" || !game.total || !hasMoneylines(game.odds),
-      );
-
-      return games;
-    },
+    () => loadWeeks(Array.from({ length: REGULAR_SEASON_WEEKS }, (_, i) => i + 1)),
     1_500,
   );
+}
+
+/**
+ * Only the given weeks, built the same way as the full schedule (live scoring alerts, kept odds): the live
+ * games laid over the saved schedule (src/lib/shared/snapshots.server.ts).
+ */
+export function fetchNflWeeks(weeks: number[]): Promise<Game[]> {
+  const list = [...new Set(weeks)].filter((w) => w >= 1 && w <= REGULAR_SEASON_WEEKS).sort();
+  return cached(`schedule-weeks-${list.join(",")}`, () => loadWeeks(list), 1_500);
+}
+
+async function loadWeeks(list: number[]): Promise<Game[]> {
+  const weeks = await Promise.all(list.map((w) => scheduleWeek(w)));
+  const games: Game[] = [];
+  for (const { week, events } of weeks) {
+    for (const event of events) {
+      const game = mapEvent(event, week);
+      if (game) games.push(game);
+    }
+  }
+
+  // Build the scoring transition only from the scoring play that matches the
+  // scoreboard's CURRENT score. Never fall back to an old drive result: that
+  // can show a previous field goal after a newer touchdown.
+  const liveGames = games.filter((game) => game.status === "live");
+  await Promise.all(
+    liveGames.map(async (game) => {
+      const eventId = game.id.replace(/^espn-/, "");
+      const summary = await cached(
+        `live-scoring-${eventId}`,
+        async () => {
+          try {
+            return await fetchJson(`${SUMMARY}?event=${eventId}`);
+          } catch {
+            return null;
+          }
+        },
+        750,
+      );
+
+      const scoringPlays = Array.isArray(summary?.scoringPlays) ? summary.scoringPlays : [];
+      const currentScore = gameScore(game);
+      const asScore = (value: unknown): number | undefined => {
+        if (value === undefined || value === null || value === "") return undefined;
+        const parsed = Number(value);
+        return Number.isFinite(parsed) ? parsed : undefined;
+      };
+
+      // Search backward for the latest play whose resulting score agrees with
+      // the live scoreboard. This prevents stale scoring data from other plays
+      // or games from being displayed as the latest event.
+      for (let i = scoringPlays.length - 1; i >= 0; i--) {
+        const play = scoringPlays[i];
+        const playHomeScore = asScore(play?.homeScore);
+        const playAwayScore = asScore(play?.awayScore);
+        if (playHomeScore === undefined || playAwayScore === undefined) continue;
+        if (playHomeScore !== currentScore.home || playAwayScore !== currentScore.away) continue;
+
+        const playText = String(play?.text ?? play?.shortText ?? "");
+        const typeText = String(
+          play?.scoringType?.name ?? play?.type?.text ?? play?.type?.name ?? "",
+        );
+        const description = `${typeText} ${playText}`;
+        const type = /touchdown|\bTD\b/i.test(description)
+          ? "TD"
+          : /field goal|\bFG\b/i.test(description) &&
+              !/missed|no good|blocked|failed/i.test(description)
+            ? "FG"
+            : undefined;
+        if (!type) break;
+
+        // Prefer the actual scoreboard change over play.team. That correctly
+        // handles defensive fumble/interception-return touchdowns.
+        const previous = scoringPlays[i - 1];
+        const previousHomeScore = asScore(previous?.homeScore);
+        const previousAwayScore = asScore(previous?.awayScore);
+        let scoringTeamId: string | undefined;
+        if (previousHomeScore !== undefined && previousAwayScore !== undefined) {
+          const homeDelta = playHomeScore - previousHomeScore;
+          const awayDelta = playAwayScore - previousAwayScore;
+          if (homeDelta > 0 && awayDelta <= 0) scoringTeamId = game.homeTeamId;
+          else if (awayDelta > 0 && homeDelta <= 0) scoringTeamId = game.awayTeamId;
+        }
+        if (!scoringTeamId) {
+          const apiTeam = play?.team;
+          const team = teamOf(apiTeam) ?? teamByAbbr(String(apiTeam?.shortDisplayName ?? ""));
+          if (team && (team.id === game.homeTeamId || team.id === game.awayTeamId)) {
+            scoringTeamId = team.id;
+          }
+        }
+        if (!scoringTeamId) break;
+
+        const yardsMatch =
+          type === "FG" ? description.match(/\b(\d{1,2})\s*(?:-?\s*(?:yard|yd)s?)\b/i) : null;
+        game.scoringAlert = {
+          type,
+          teamId: scoringTeamId,
+          ...(yardsMatch ? { yards: Number(yardsMatch[1]) } : {}),
+        };
+        break;
+      }
+    }),
+  );
+
+  // Keep the pregame spread/total available after kickoff if the live
+  // scoreboard drops the odds fields. Historical odds are also used for finals.
+  // Finals also need moneylines and prices so the model's picks can be graded in units.
+  await backfillHistoricalOdds(
+    games,
+    "nfl",
+    (game) => game.spread === "—" || !game.total || !hasMoneylines(game.odds),
+  );
+
+  return games;
 }

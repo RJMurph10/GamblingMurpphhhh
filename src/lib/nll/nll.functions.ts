@@ -22,7 +22,7 @@ import {
 export const getNllSeason = createServerFn({ method: "GET" })
   .inputValidator((data) => z.object({ season: z.number().int().min(2019).max(2100) }).parse(data))
   .handler(async ({ data }) =>
-    scheduleFirst("nll", () => fetchNllSeasonLive(data.season), `season-${data.season}`),
+    scheduleFirst("nll", () => fetchNllSeasonLive(data.season), { name: `season-${data.season}` }),
   );
 
 /** The owner's saved sportsbook lines for a season (props-site nll/lines-<season>.json); null before any. */

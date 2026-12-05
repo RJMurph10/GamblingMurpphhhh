@@ -1,16 +1,20 @@
-import { gameFirst, scheduleFirst } from "@/lib/shared/snapshots.server";
+import { etDays, gameFirst, scheduleFirst } from "@/lib/shared/snapshots.server";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import {
   fetchCbbGameDetail,
   fetchCbbRankings,
   fetchCbbRoster,
+  fetchCbbDays,
   fetchCbbSchedule,
 } from "./cbb.server";
 
 /** The season's finished games (with closing lines) plus yesterday through next week from ESPN. */
 export const getCbbSchedule = createServerFn({ method: "GET" }).handler(async () =>
-  scheduleFirst("cbb", fetchCbbSchedule),
+  scheduleFirst("cbb", fetchCbbSchedule, {
+    // only the live games' days from ESPN; the rest from the saved copy
+    live: (busy) => fetchCbbDays(etDays(busy)),
+  }),
 );
 
 /** AP Top 25 (team id → rank). */
