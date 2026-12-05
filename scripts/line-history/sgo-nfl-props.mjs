@@ -14,6 +14,11 @@
  *
  *   SPORTSGAMEODDS_API_KEY=... node scripts/line-history/sgo-nfl-props.mjs --out pull --hours 30 \
  *     [--also 2026-11-13T01:15:00Z,...]   (later kickoffs whose posted lines have no prices yet)
+ *
+ * Backfill (--final --from YYYY-MM-DD --to YYYY-MM-DD --keep 350): finished games in that window, each
+ * prop's opening-to-closing close (SportsGameOdds keeps the close averaged across books after the game; each
+ * book's own prices are its last in-game ones, so no per-book close), saved like --live (tagged CLOSE).
+ * One event per game.
  */
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -40,6 +45,11 @@ const MARKETS_OUT = opt("markets", "markets/nfl.json");
 // games in progress: their closing lines and prices (SportsGameOdds keeps each prop's close, averaged
 // across books, after kickoff), for props whose DraftKings price wasn't saved before kickoff
 const LIVE = args.includes("--live");
+// finished games between --from and --to: their closing lines only (a backfill)
+const FINAL = args.includes("--final");
+const FROM = opt("from", "");
+const TO = opt("to", "");
+const CLOSE_ONLY = LIVE || FINAL;
 // alternate game spreads / totals from the same events (costs nothing extra): saved under this folder
 const ALTS_OUT = opt("alts", "");
 const KEY = process.env.SPORTSGAMEODDS_API_KEY;
@@ -377,14 +387,22 @@ async function main() {
   const markets = [];
   const seen = new Set();
   const altGames = [];
-  const windows = LIVE ? [[null, null]] : [[now, now + HOURS * 3_600_000]];
-  for (const t of ALSO) {
+  const windows = LIVE
+    ? [[null, null]]
+    : FINAL
+      ? [[Date.parse(FROM), Math.min(Date.parse(TO || new Date(now).toISOString()), now - 5 * 3_600_000)]]
+      : [[now, now + HOURS * 3_600_000]];
+  if (FINAL && !(windows[0][0] < windows[0][1])) {
+    console.log("--final needs --from (and --to) before now");
+    return;
+  }
+  for (const t of FINAL ? [] : ALSO) {
     const k = Date.parse(t);
     if (Number.isFinite(k) && k > now + HOURS * 3_600_000) windows.push([k - 60_000, k + 60_000]);
   }
   for (const [after, before] of windows) {
     let cursor = "";
-    for (let page = 0; page < 4; page += 1) {
+    for (let page = 0; page < (FINAL ? 20 : 4); page += 1) {
       // each event returned costs one; stop short of the reserve
       const room = left == null ? 20 : Math.min(20, left - KEEP);
       if (room <= 0) {
@@ -394,7 +412,14 @@ async function main() {
       const q = new URLSearchParams(
         LIVE
           ? { leagueID: "NFL", live: "true", limit: String(room) }
-          : {
+          : FINAL
+            ? {
+                leagueID: "NFL",
+                startsAfter: new Date(after).toISOString(),
+                startsBefore: new Date(before).toISOString(),
+                limit: String(room),
+              }
+            : {
               leagueID: "NFL",
               oddsAvailable: "true",
               startsAfter: new Date(after).toISOString(),
@@ -410,15 +435,17 @@ async function main() {
       for (const e of data) {
         if (seen.has(e.eventID)) continue;
         seen.add(e.eventID);
+        // a backfill only keeps finished games (a postponed one has no close)
+        if (FINAL && !e.status?.ended) continue;
         const name = (t) => t?.names?.long ?? t?.names?.medium ?? t?.teamID ?? "";
-        // a game in progress: only its closing lines (the books' current prices are in-game ones)
-        const props = LIVE ? [] : propsOf(e);
-        const alts = LIVE ? [] : altsOf(e);
-        const td = LIVE ? [] : tdOf(e);
-        const others = LIVE ? closeOf(e) : otherPropsOf(e);
-        const tdb = LIVE ? [] : tdBestOf(e);
-        const bp = LIVE ? [] : bestPricesOf(e);
-        const sides = LIVE ? {} : sidesOf(e);
+        // a game in progress or finished: only its closing lines (the books' current prices are in-game ones)
+        const props = CLOSE_ONLY ? [] : propsOf(e);
+        const alts = CLOSE_ONLY ? [] : altsOf(e);
+        const td = CLOSE_ONLY ? [] : tdOf(e);
+        const others = CLOSE_ONLY ? closeOf(e) : otherPropsOf(e);
+        const tdb = CLOSE_ONLY ? [] : tdBestOf(e);
+        const bp = CLOSE_ONLY ? [] : bestPricesOf(e);
+        const sides = CLOSE_ONLY ? {} : sidesOf(e);
         const g = {
           home: name(e.teams?.home),
           away: name(e.teams?.away),
@@ -439,11 +466,11 @@ async function main() {
             sides,
             bp,
           });
-        if (ALTS_OUT && !LIVE) altGames.push(altGameOf(e));
-        const books = LIVE ? [] : booksOf(e);
+        if (ALTS_OUT && !CLOSE_ONLY) altGames.push(altGameOf(e));
+        const books = CLOSE_ONLY ? [] : booksOf(e);
         if (books.length) lines.push({ ...g, books });
-        const mk = LIVE ? [] : marketsOf(e);
-        const pp = LIVE ? [] : periodPropsOf(e);
+        const mk = CLOSE_ONLY ? [] : marketsOf(e);
+        const pp = CLOSE_ONLY ? [] : periodPropsOf(e);
         if (mk.length || pp.length) markets.push({ ...g, full: fullLineOf(books), mk, pp });
       }
       cursor = r?.nextCursor ?? "";
@@ -482,7 +509,10 @@ async function main() {
   await mkdir(OUT, { recursive: true });
   const file = join(
     OUT,
-    `${new Date().toISOString().slice(0, 13)}-sgo${LIVE ? "-close" : ""}.json`,
+    FINAL
+      ? // dated by the window's end, so it sorts with the pulls of that time (the newest pull wins)
+        `${new Date(windows[0][1]).toISOString().slice(0, 13)}-backfill-${FROM}-sgo-close.json`
+      : `${new Date().toISOString().slice(0, 13)}-sgo${LIVE ? "-close" : ""}.json`,
   );
   await writeFile(file, JSON.stringify(games));
   console.log(`saved ${games.length} games to ${file}`);
