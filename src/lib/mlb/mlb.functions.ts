@@ -1,13 +1,16 @@
-import { gameFirst, scheduleFirst } from "@/lib/shared/snapshots.server";
+import { etDays, gameFirst, scheduleFirst } from "@/lib/shared/snapshots.server";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { fetchMlbClosingLines, fetchMlbGameDetail, fetchMlbSchedule } from "./mlb.server";
+import { fetchMlbClosingLines, fetchMlbGameDetail, fetchMlbDays, fetchMlbSchedule } from "./mlb.server";
 import { fetchWrigleyWind } from "./wrigley.server";
 import { fetchMlbWeather, fetchMlbPastWeather } from "./weather.server";
 
 /** The MLB season so far plus the next two weeks, with probable pitchers and lines. */
 export const getMlbSchedule = createServerFn({ method: "GET" }).handler(async () =>
-  scheduleFirst("mlb", fetchMlbSchedule),
+  scheduleFirst("mlb", fetchMlbSchedule, {
+    // only the live games' days from ESPN; the rest from the saved copy
+    live: (busy) => fetchMlbDays(etDays(busy)),
+  }),
 );
 
 /** Play-by-play and box score for a game. */

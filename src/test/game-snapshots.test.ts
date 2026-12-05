@@ -1,7 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   SNAPSHOT_BASE,
+  busyGames,
   clearSnapshotMemory,
+  etDays,
   gameFirst,
   scheduleBusy,
   scheduleFirst,
@@ -63,36 +65,66 @@ describe("scheduleFirst", () => {
     { id: "2", status: "scheduled", date: minutes(180) },
   ];
 
-  it("uses a recent, quiet saved copy without calling ESPN", async () => {
-    serve({ "nba/schedule.json": { savedAt: minutes(-10), data: quiet } });
+  it("uses a quiet saved copy without calling ESPN, even an hour or two old", async () => {
+    serve({ "nba/schedule.json": { savedAt: minutes(-100), data: quiet } });
     const espn = vi.fn(async () => "espn");
-    expect(await scheduleFirst("nba", espn)).toEqual(quiet);
+    const live = vi.fn(async () => []);
+    expect(await scheduleFirst("nba", espn, { live })).toEqual(quiet);
+    expect(espn).not.toHaveBeenCalled();
+    expect(live).not.toHaveBeenCalled();
+  });
+
+  it("refreshes only the live games from ESPN and lays them over the copy", async () => {
+    const copy = [
+      { id: "1", status: "final", date: minutes(-300), score: "100-90" },
+      { id: "2", status: "live", date: minutes(-60), score: "50-48", odds: { spread: -3 } },
+      { id: "3", status: "scheduled", date: minutes(180) },
+    ];
+    serve({ "nba/schedule.json": { savedAt: minutes(-10), data: copy } });
+    const espn = vi.fn(async () => "whole schedule");
+    const live = vi.fn(async (busy: { id?: string }[]) => {
+      expect(busy.map((g) => g.id)).toEqual(["2"]);
+      // the fresh copy: final now, no odds on the scoreboard
+      return [{ id: "2", status: "final", date: minutes(-60), score: "101-99", odds: undefined }];
+    });
+    expect(await scheduleFirst("nba", espn, { live })).toEqual([
+      copy[0],
+      { id: "2", status: "final", date: minutes(-60), score: "101-99", odds: { spread: -3 } },
+      copy[2],
+    ]);
     expect(espn).not.toHaveBeenCalled();
   });
 
-  it("asks ESPN when a game is live, or the copy is old", async () => {
-    serve({
-      "nba/schedule.json": {
-        savedAt: minutes(-10),
-        data: [{ id: "1", status: "live", date: minutes(-30) }],
-      },
-      "nhl/schedule.json": { savedAt: minutes(-120), data: quiet },
+  it("catches up a game the copy still shows as upcoming after its start", async () => {
+    const copy = { games: [{ id: "9", status: "scheduled", date: minutes(-150) }], teams: [] };
+    serve({ "cbb/schedule.json": { savedAt: minutes(-5), data: copy } });
+    const got = await scheduleFirst("cbb", async () => null, {
+      live: async () => [{ id: "9", status: "final" }],
     });
-    expect(await scheduleFirst("nba", async () => "espn")).toBe("espn");
-    expect(await scheduleFirst("nhl", async () => "espn")).toBe("espn");
+    expect(got).toEqual({ games: [{ id: "9", status: "final", date: minutes(-150) }], teams: [] });
   });
 
-  it("shows the saved copy when ESPN fails", async () => {
-    serve({
-      "nba/schedule.json": {
-        savedAt: minutes(-10),
-        data: [{ id: "1", status: "live", date: minutes(-30) }],
+  it("shows the copy as it is when ESPN fails", async () => {
+    const copy = [{ id: "1", status: "live", date: minutes(-30) }];
+    serve({ "nba/schedule.json": { savedAt: minutes(-10), data: copy } });
+    const got = await scheduleFirst("nba", async () => "espn", {
+      live: async () => {
+        throw new Error("ESPN 503");
       },
     });
-    const got = await scheduleFirst("nba", async () => {
-      throw new Error("ESPN 503");
+    expect(got).toEqual(copy);
+  });
+
+  it("loads the whole schedule when the copy is over 6 hours old, or has live games and no live loader", async () => {
+    serve({
+      "nhl/schedule.json": { savedAt: minutes(-7 * 60), data: quiet },
+      "nll/season-2027.json": {
+        savedAt: minutes(-10),
+        data: { games: [{ id: "1", status: "live", date: minutes(-30) }] },
+      },
     });
-    expect(got).toEqual([{ id: "1", status: "live", date: minutes(-30) }]);
+    expect(await scheduleFirst("nhl", async () => "espn")).toBe("espn");
+    expect(await scheduleFirst("nll", async () => "espn", { name: "season-2027" })).toBe("espn");
   });
 
   it("goes to ESPN when nothing is saved (and remembers the miss)", async () => {
@@ -104,10 +136,34 @@ describe("scheduleFirst", () => {
 
   it("reads a named copy (a college football week, an NLL season)", async () => {
     serve({ "cfb/week-14.json": { savedAt: minutes(-5), data: { week: 14, games: quiet } } });
-    expect(await scheduleFirst("cfb", async () => null, "week-14")).toEqual({
+    expect(await scheduleFirst("cfb", async () => null, { name: "week-14" })).toEqual({
       week: 14,
       games: quiet,
     });
+  });
+});
+
+describe("busy games and their days", () => {
+  it("picks live games and unfinished ones from the last 8 hours or the next 20 minutes", () => {
+    const games = [
+      { id: "a", status: "live", date: minutes(-30) },
+      { id: "b", status: "scheduled", date: minutes(10) },
+      { id: "c", status: "scheduled", date: minutes(-7 * 60) },
+      { id: "d", status: "scheduled", date: minutes(-9 * 60) },
+      { id: "e", status: "final", date: minutes(-60) },
+      { id: "f", status: "postponed", date: minutes(-60) },
+      { id: "g", status: "scheduled", date: minutes(60) },
+    ];
+    expect(busyGames(games, NOW).map((g) => g.id)).toEqual(["a", "b", "c"]);
+  });
+  it("gives Eastern-time days (a 9 PM ET tip is still that day)", () => {
+    expect(
+      etDays([
+        { kickoffIso: "2026-12-06T02:00:00Z" },
+        { date: "2026-12-05T18:00:00Z" },
+        { date: "2026-12-06T17:00:00Z" },
+      ]).map((d) => d.toISOString().slice(0, 10)),
+    ).toEqual(["2026-12-05", "2026-12-06"]);
   });
 });
 

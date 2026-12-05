@@ -489,6 +489,60 @@ export async function fetchCfbSchedule(): Promise<Game[]> {
 }
 
 /**
+ * Only the given weeks (the bowls and the playoff are the week after the regular season), built like the
+ * full schedule: the live games laid over the saved schedule (src/lib/shared/snapshots.server.ts). Fields
+ * these don't carry (saved openers, kickoff weather) stay as the saved copy has them.
+ */
+export async function fetchCfbWeeks(weeks: number[]): Promise<Game[]> {
+  const list = [...new Set(weeks)].sort((a, b) => a - b);
+  return cached(
+    `cfb-live-weeks-${list.join(",")}`,
+    async () => {
+      const [calendar, conferences] = await Promise.all([
+        fetchCfbCalendar(),
+        fetchFbsConferences().catch((): CfbConference[] => []),
+      ]);
+      const fbsIds = new Set(conferences.flatMap((c) => c.teams.map((t) => t.id)));
+      const regular = new Set(calendar.map((w) => w.number));
+      const bowlWeek = Math.max(0, ...calendar.map((w) => w.number)) + 1;
+      const parts = await Promise.all(
+        list.map(async (week) => {
+          try {
+            if (regular.has(week)) {
+              const url = weekScoreboardUrl("cfb", week);
+              const data = await fetchJson(`${url}&_=${Math.floor(Date.now() / MINUTE)}`);
+              const games = (data?.events ?? [])
+                .map((e: any) => mapCollegeEvent(e, week, fbsIds))
+                .filter((g: Game | null): g is Game => g !== null);
+              await fillCollegeLines(games);
+              return games;
+            }
+            if (week === bowlWeek) {
+              const data = await fetchJson(
+                `${FEEDS.cfb.scoreboard}?groups=${FBS_GROUP}&dates=${SEASON}&seasontype=3&week=1&limit=400&_=${Math.floor(Date.now() / MINUTE)}`,
+              );
+              const games = (data?.events ?? [])
+                .map((e: any) => mapCollegeEvent(e, bowlWeek, fbsIds))
+                .filter((g: Game | null): g is Game => g !== null)
+                .map((g: Game) => ({ ...g, postseason: true }));
+              await fillCollegeLines(games);
+              return games;
+            }
+          } catch {
+            // the saved copy stays
+          }
+          return [] as Game[];
+        }),
+      );
+      const games = parts.flat();
+      for (const g of games) registerTeams(g.teamRefs);
+      return games;
+    },
+    15_000,
+  );
+}
+
+/**
  * Last season's FBS vs FBS final scores (2025 when this season is 2026), for the college model's
  * head start. Finished seasons never change, so this is kept for 12 hours.
  */

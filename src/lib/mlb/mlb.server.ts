@@ -300,6 +300,14 @@ function fetchDay(day: Date, ttl: number): Promise<MlbGame[]> {
   );
 }
 
+/**
+ * Only the given days' games (ESPN's day scoreboards): the live games laid over the saved schedule
+ * (src/lib/shared/snapshots.server.ts), so the rest of the schedule doesn't wait on ESPN.
+ */
+export async function fetchMlbDays(days: Date[]): Promise<MlbGame[]> {
+  return (await Promise.all(days.map((d) => fetchDay(d, 15_000)))).flat();
+}
+
 function loadRange(from: Date, to: Date, ttl: number): Promise<MlbGame[]> {
   const range = `${ymd(from)}-${ymd(to)}`;
   return cached(`range-${range}`, ttl, async () => {

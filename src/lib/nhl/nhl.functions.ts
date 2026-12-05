@@ -1,16 +1,20 @@
-import { gameFirst, scheduleFirst } from "@/lib/shared/snapshots.server";
+import { etDays, gameFirst, scheduleFirst } from "@/lib/shared/snapshots.server";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import {
   fetchNhlGameDetail,
   fetchNhlGameProps,
   fetchNhlPlayerIndex,
+  fetchNhlDays,
   fetchNhlSchedule,
 } from "./nhl.server";
 
 /** The NHL season so far plus the next two weeks, with sportsbook lines where ESPN has them. */
 export const getNhlSchedule = createServerFn({ method: "GET" }).handler(async () =>
-  scheduleFirst("nhl", fetchNhlSchedule),
+  scheduleFirst("nhl", fetchNhlSchedule, {
+    // only the live games' days from ESPN; the rest from the saved copy
+    live: (busy) => fetchNhlDays(etDays(busy)),
+  }),
 );
 
 /** Every rostered player with this season's totals (last season's until the new one has stats). */

@@ -1,4 +1,4 @@
-import { gameFirst, scheduleFirst } from "@/lib/shared/snapshots.server";
+import { etDays, gameFirst, scheduleFirst } from "@/lib/shared/snapshots.server";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import {
@@ -13,6 +13,7 @@ import {
   fetchNbaStars,
   fetchNbaInjuries,
   fetchNbaRoster,
+  fetchNbaDays,
   fetchNbaSchedule,
   fetchNbaStandings,
   fetchNbaTeams,
@@ -21,7 +22,10 @@ import {
 
 /** The NBA season so far plus the next month, with lines. */
 export const getNbaSchedule = createServerFn({ method: "GET" }).handler(async () =>
-  scheduleFirst("nba", fetchNbaSchedule),
+  scheduleFirst("nba", fetchNbaSchedule, {
+    // only the live games' days from ESPN; the rest from the saved copy
+    live: (busy) => fetchNbaDays(etDays(busy)),
+  }),
 );
 
 /** The 30 teams. */

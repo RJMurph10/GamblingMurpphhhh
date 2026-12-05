@@ -329,6 +329,15 @@ function fetchDay(day: Date, now: Date): Promise<NbaGame[]> {
   );
 }
 
+/**
+ * Only the given days' games (ESPN's day scoreboards): the live games laid over the saved schedule
+ * (src/lib/shared/snapshots.server.ts), so the rest of the schedule doesn't wait on ESPN.
+ */
+export async function fetchNbaDays(days: Date[]): Promise<NbaGame[]> {
+  const now = new Date();
+  return (await Promise.all(days.map((d) => fetchDay(d, now)))).flat();
+}
+
 const allFinal = (games: NbaGame[]) =>
   games.length > 0 && games.every((g) => g.status === "final" || g.status === "postponed");
 

@@ -156,6 +156,14 @@ function fetchDay(day: Date): Promise<CbbGame[]> {
   });
 }
 
+/**
+ * Only the given days' games (ESPN's day scoreboards): the live games laid over the saved schedule
+ * (src/lib/shared/snapshots.server.ts), so the rest of the schedule doesn't wait on ESPN.
+ */
+export async function fetchCbbDays(days: Date[]): Promise<CbbGame[]> {
+  return (await Promise.all(days.map((d) => fetchDay(d)))).flat();
+}
+
 /** Each game's last pregame line seen on the scoreboard (this server's memory). */
 const pregame = new Map<string, CbbOdds>();
 

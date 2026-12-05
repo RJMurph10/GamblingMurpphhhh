@@ -12,6 +12,7 @@ import {
   fetchCollegePlayerGameLog,
   fetchConferenceTeamOverviewStats,
 } from "./cfb.server";
+import { fetchCfbWeeks } from "./cfb-espn.server";
 
 /** One week of FBS games (the week in progress when no week is given). */
 export const getCfbWeek = createServerFn({ method: "GET" })
@@ -19,7 +20,11 @@ export const getCfbWeek = createServerFn({ method: "GET" })
     z.object({ week: z.number().int().min(1).max(20).optional() }).parse(data ?? {}),
   )
   .handler(async ({ data }) =>
-    scheduleFirst("cfb", () => fetchCfbWeek(data.week), `week-${data.week ?? "current"}`),
+    scheduleFirst("cfb", () => fetchCfbWeek(data.week), {
+      name: `week-${data.week ?? "current"}`,
+      // one week's slate: its live games from that week's scoreboard
+      live: async () => (await fetchCfbWeek(data.week)).games,
+    }),
   );
 
 /** FBS conferences and teams with records. */
@@ -34,7 +39,9 @@ export const getCfbRankings = createServerFn({ method: "GET" }).handler(async ()
 
 /** The whole FBS regular season as site games (college teams attached to each game). */
 export const getCfbSchedule = createServerFn({ method: "GET" }).handler(async () =>
-  scheduleFirst("cfb", fetchCfbSchedule),
+  scheduleFirst("cfb", fetchCfbSchedule, {
+    live: (busy) => fetchCfbWeeks(busy.map((g) => g.week ?? 0)),
+  }),
 );
 
 /** Last season's FBS results, so the college model starts the year from last year's teams. */
