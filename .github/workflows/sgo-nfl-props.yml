@@ -38,6 +38,14 @@ on:
         description: "Games in progress: save their closing lines (fills props priced too late)"
         type: boolean
         default: false
+      backfill_from:
+        description: "Backfill finished games from this date (YYYY-MM-DD): each prop's closing line and price (1 event a game; keeps 350 for the weekly pulls)"
+        required: false
+        default: ""
+      backfill_to:
+        description: "Backfill up to this date (YYYY-MM-DD; empty = now)"
+        required: false
+        default: ""
   push:
     branches: [sgo-props]
     paths: [scripts/line-history/sgo-nfl-props.trigger]
@@ -85,7 +93,12 @@ jobs:
                 console.log([...t].join(","))})' $HOURS || true)
           echo "unpriced later kickoffs: ${ALSO:-none}"
           if [ -n "$LIVE" ]; then ALSO=""; fi
-          node app/scripts/line-history/sgo-nfl-props.mjs --out pull --hours $HOURS --also "$ALSO" --best best/nfl.json --markets more/nfl.json --alts alts/nfl $LIVE
+          if [ -n "${{ inputs.backfill_from }}" ]; then
+            # finished games: each prop's closing line and price (a backfill); keeps 350 for the weekly pulls
+            node app/scripts/line-history/sgo-nfl-props.mjs --out pull --final --from "${{ inputs.backfill_from }}" --to "${{ inputs.backfill_to }}" --keep 350
+          else
+            node app/scripts/line-history/sgo-nfl-props.mjs --out pull --hours $HOURS --also "$ALSO" --best best/nfl.json --markets more/nfl.json --alts alts/nfl $LIVE
+          fi
           if [ -z "$(ls pull 2>/dev/null)" ]; then echo "no prop prices pulled"; fi
           url="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
           for attempt in 1 2 3 4 5; do
