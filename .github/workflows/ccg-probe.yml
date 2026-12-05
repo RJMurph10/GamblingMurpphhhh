@@ -1,62 +1,32 @@
-name: game snapshots probe
-
-# Saves every league's schedule and every finished game to the `game-snapshots` branch, so the site
-# loads them without waiting on ESPN (src/lib/shared/snapshots.server.ts). It runs the site's own ESPN
-# loaders (scripts/snapshots/build.ts). Free: the repository is public, so Actions minutes cost nothing.
-#   Every 15 minutes. A finished game is saved once (and once more a day and a half later for late stat
-#   fixes); a schedule when it changed. New game saves are capped per league per run, so a whole season
-#   fills in over the first few hours.
-
+name: rundown probe
 on: { push: { branches: [ccg-probe4] } }
-
-permissions:
-  contents: write
-
-concurrency:
-  group: game-snapshots-probe
-  cancel-in-progress: false
-
+permissions: { contents: write }
 jobs:
-  snapshots:
+  p:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: static-games
-          path: app
-      - name: Check out the snapshots branch
+      - env:
+          KEY: ${{ secrets.RUNDOWN_API_KEY }}
         run: |
-          set -e
-          if git ls-remote --exit-code --heads "https://github.com/${{ github.repository }}.git" game-snapshots >/dev/null; then
-            git clone -q --depth 1 --branch game-snapshots "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" snap
-          else
-            mkdir snap && cd snap && git init -q -b game-snapshots
-            git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
-            printf '# Game snapshots\n\nSaved schedules and finished games for the site (written by .github/workflows/game-snapshots.yml on main).\n' > README.md
-          fi
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - uses: oven-sh/setup-bun@v2
-      - name: Install
-        working-directory: app
-        run: bun install --frozen-lockfile --ignore-scripts || bun install --ignore-scripts
-      - name: Save schedules and finished games
-        working-directory: app
-        env:
-          SNAPSHOT_MAX_GAMES: '40'
-        run: npx --yes tsx@4 --tsconfig tsconfig.json scripts/snapshots/build.ts ../snap
-      - name: Publish
-        working-directory: snap
-        run: |
-          git config user.name "game-snapshots-bot"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
-          git commit -q -m "Snapshots $(date -u +%Y-%m-%dT%H:%MZ)"
-          for i in 1 2 3; do
-            if git push -q origin HEAD:game-snapshots; then exit 0; fi
-            git pull -q --rebase origin game-snapshots || true
-          done
-          exit 1
+          mkdir -p out
+          echo "key set: ${KEY:+yes}"
+          B=https://therundown.io/api/v2
+          curl -s "$B/sports" -H "X-TheRundown-Key: $KEY" > out/sports.json
+          curl -s "$B/affiliates" -H "X-TheRundown-Key: $KEY" > out/affiliates.json
+          D=$(TZ=America/Chicago date +%Y-%m-%d)
+          curl -s -D out/nba-headers.txt "$B/sports/4/events/$D?market_ids=1,2,3&affiliate_ids=19,22,23&main_line=true" -H "X-TheRundown-Key: $KEY" > out/nba.json
+          grep -i "^x-datapoints\|^HTTP" out/nba-headers.txt
+          python3 - <<'PY'
+          import json
+          s=json.load(open('out/sports.json')); s=s.get('sports',s)
+          print('SPORTS', [(x.get('sport_id'),x.get('sport_name')) for x in s])
+          a=json.load(open('out/affiliates.json')); a=a.get('affiliates',a)
+          print('BOOKS', [(x.get('affiliate_id'),x.get('affiliate_name')) for x in a][:40])
+          d=json.load(open('out/nba.json'))
+          ev=d.get('events',[])
+          print('NBA events', len(ev), 'top keys', list(d.keys()))
+          if ev: print('EVENT0', json.dumps(ev[0])[:2500])
+          else: print('BODY', json.dumps(d)[:800])
+          PY
+          git config user.name probe; git config user.email probe@x
+          git checkout -q --orphan rundown-probe; git rm -rqf --cached . ; git add -f out; git commit -qm probe; git push -qf origin rundown-probe
