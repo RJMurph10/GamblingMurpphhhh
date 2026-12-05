@@ -9,7 +9,8 @@
  *       markets: { <oddID>: { open: [line, price] | null, books: { <book>: [line, price, lastUpdatedAt] } } } }] }
  *   oddID = <stat>-<side>-<period>-<bet>-<pick>, e.g. points-all-1p-ou-over (1st-period total, over),
  *   points-home-1p-sp-home (1st-period spread, home), points-home-game-ml-home.
- * Stops before the month's event allowance would run out (keeps --keep events in reserve).
+ * Stops while --keep events (350) are left: those are for the NFL player props (sgo-nfl-props.mjs, ~60
+ * events a week), which come first.
  *
  *   SPORTSGAMEODDS_API_KEY=... node scripts/line-history/sgo-periods.mjs --league NHL --out pull/sgo-periods/nhl
  */
@@ -25,7 +26,7 @@ const opt = (n, d) => {
 const LEAGUE = opt("league", "NHL");
 const OUT = opt("out", "pull/sgo-periods/nhl");
 const HOURS = Number(opt("hours", "20"));
-const KEEP = Number(opt("keep", "150"));
+const KEEP = Number(opt("keep", "350"));
 // alternate spreads / totals from the same events (costs nothing extra): saved under this folder
 const ALTS_OUT = opt("alts", "");
 // which periods to keep (SportsGameOdds period ids)

@@ -8,8 +8,9 @@
  *   [{ home, away, commence, at, props: [[player, market, line, over, under]],
  *      alts: [[player, market, [[line, best over price, book], ...]]],   (alternate overs, best of the big books)
  *      td: [[player, home|away, anytime, first, 2+, last]] }]  (BOOK's touchdown-scorer prices)
- * Only games that haven't kicked off (live lines are skipped). Keeps --keep events in reserve for the
- * other SportsGameOdds pulls (NHL periods, college basketball).
+ * Only games that haven't kicked off (live lines are skipped). The NFL props come first: this runs down to
+ * the last --keep events (20), and the other SportsGameOdds pulls (NHL periods, NBA, college basketball)
+ * stop while 350 are left, about a month of NFL props (~60 events a week).
  *
  *   SPORTSGAMEODDS_API_KEY=... node scripts/line-history/sgo-nfl-props.mjs --out pull --hours 30 \
  *     [--also 2026-11-13T01:15:00Z,...]   (later kickoffs whose posted lines have no prices yet)
@@ -30,7 +31,7 @@ const HOURS = Number(opt("hours", "30"));
 // kickoff times (ISO, comma-separated) of later games whose lines are posted but not priced yet:
 // pulled once now so the board has prices as soon as lines go up, not just on game day
 const ALSO = (opt("also", "") || "").split(",").filter(Boolean);
-const KEEP = Number(opt("keep", "400"));
+const KEEP = Number(opt("keep", "20"));
 const BOOK = opt("book", "draftkings");
 // every book's main spread and total from the same events (line shopping; costs nothing extra)
 const BEST = opt("best", "best-lines/nfl.json");
