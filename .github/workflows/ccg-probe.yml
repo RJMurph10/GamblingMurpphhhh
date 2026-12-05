@@ -1,34 +1,10 @@
-name: rundown pull probe
+name: sgo usage full
 on: { push: { branches: [ccg-probe4] } }
-permissions: { contents: write }
+permissions: { contents: read }
 jobs:
   p:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with: { ref: rundown-lines, path: app }
-      - uses: actions/checkout@v4
-        with: { path: probe }
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - uses: oven-sh/setup-bun@v2
-      - env:
-          RUNDOWN_API_KEY: ${{ secrets.RUNDOWN_API_KEY }}
+      - env: { SGO: "${{ secrets.SPORTSGAMEODDS_API_KEY }}" }
         run: |
-          cd app && (bun install --frozen-lockfile --ignore-scripts >/dev/null 2>&1 || bun install --ignore-scripts >/dev/null 2>&1) && cd ..
-          for spec in "nba 0,1" "nhl 0" "cfb 0" "nfl 0,1,2" "cbb 0"; do
-            set -- $spec
-            node app/scripts/line-history/rundown-games.mjs --league $1 --days $2 --out pull/$1 || true
-            sleep 2
-          done
-          cp probe/zz-match.ts app/scripts/zz-match.ts
-          D=$(TZ=America/New_York date +%Y%m%d)
-          for lg in "cbb basketball/mens-college-basketball &groups=50&limit=400" "nba basketball/nba" "nhl hockey/nhl" "cfb football/college-football"; do
-            set -- $lg
-            curl -s "https://site.api.espn.com/apis/site/v2/sports/$2/scoreboard?dates=$D$3" > espn-$1.json
-            snap=$(ls pull/$1/*.json 2>/dev/null | head -1)
-            if [ -n "$snap" ]; then (cd app && npx --yes tsx@4 --tsconfig tsconfig.json scripts/zz-match.ts ../$snap ../espn-$1.json $1); fi
-          done
-          for f in pull/*/*.json; do python3 -c "
-          import json,sys,collections; d=json.load(open('$f')); c=collections.Counter(b['key'] for g in d['games'] for b in g['books'])
-          print('SNAP', d['sport'], len(d['games']), 'games', d['dataPoints'], 'points', dict(c)); g=d['games'][0]; print('  EX', g['away'],'@',g['home'], json.dumps(g['books'][:2]))"; done
+          curl -s -H "x-api-key: $SGO" "https://api.sportsgameodds.com/v2/account/usage/" | python3 -c "import json,sys; print('USAGE', json.dumps(json.load(sys.stdin))[:1500])"
