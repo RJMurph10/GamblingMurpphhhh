@@ -13,20 +13,25 @@ jobs:
           B=https://therundown.io/api/v2
           curl -s "$B/sports" -H "X-TheRundown-Key: $KEY" > out/sports.json
           curl -s "$B/affiliates" -H "X-TheRundown-Key: $KEY" > out/affiliates.json
-          D=$(TZ=America/Chicago date +%Y-%m-%d)
-          curl -s -D out/nba-headers.txt "$B/sports/4/events/$D?market_ids=1,2,3&affiliate_ids=19,22,23&main_line=true" -H "X-TheRundown-Key: $KEY" > out/nba.json
-          grep -i "^x-datapoints\|^HTTP" out/nba-headers.txt
-          python3 - <<'PY'
-          import json
-          s=json.load(open('out/sports.json')); s=s.get('sports',s)
-          print('SPORTS', [(x.get('sport_id'),x.get('sport_name')) for x in s])
-          a=json.load(open('out/affiliates.json')); a=a.get('affiliates',a)
-          print('BOOKS', [(x.get('affiliate_id'),x.get('affiliate_name')) for x in a][:40])
-          d=json.load(open('out/nba.json'))
-          ev=d.get('events',[])
-          print('NBA events', len(ev), 'top keys', list(d.keys()))
-          if ev: print('EVENT0', json.dumps(ev[0])[:2500])
-          else: print('BODY', json.dumps(d)[:800])
-          PY
+          for sp in 4 5 6 1 2; do
+            curl -s -D out/h$sp.txt "$B/sports/$sp/events/2026-12-05?market_ids=1,2,3&affiliate_ids=19,22,23,24,28,35&main_line=true" -H "X-TheRundown-Key: $KEY" > out/e$sp.json
+            echo "SPORT $sp $(grep -i '^x-datapoints:\|^x-datapoints-breakdown' out/h$sp.txt | tr -d '\r' | tr '\n' ' ')"
+          done
+          grep -i "^x-datapoints-remaining\|^x-datapoints-monthly-remaining" out/h2.txt
+          python3 - <<'PY2'
+          import json, collections
+          for sp in (4,5,6,1,2):
+              d=json.load(open(f'out/e{sp}.json')); ev=d.get('events',[])
+              books=collections.Counter(); priced=0
+              for e in ev:
+                  for m in (e.get('markets') or []):
+                      for part in (m.get('participants') or []):
+                          for line in (part.get('lines') or []):
+                              for aff,pr in (line.get('prices') or {}).items():
+                                  books[aff]+=1; priced+=1
+              print('SUM', sp, 'events', len(ev), 'price rows', priced, dict(books))
+              if sp==4 and ev:
+                  e=ev[0]; print('MARKETS', json.dumps(e.get('markets'))[:1800])
+          PY2
           git config user.name probe; git config user.email probe@x
-          git checkout -q --orphan rundown-probe; git rm -rqf --cached . ; git add -f out; git commit -qm probe; git push -qf origin rundown-probe
+          git checkout -q --orphan rundown-probe2; git rm -rqf --cached . ; git add -f out; git commit -qm probe; git push -qf origin rundown-probe2
