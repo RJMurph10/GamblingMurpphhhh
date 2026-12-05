@@ -1,3 +1,4 @@
+import { gameFirst, scheduleFirst } from "@/lib/shared/snapshots.server";
 import { createServerFn } from "@tanstack/react-start";
 import { fetchCfbConferenceLeaguePlayers } from "../shared/league-players.server";
 import { z } from "zod";
@@ -17,7 +18,9 @@ export const getCfbWeek = createServerFn({ method: "GET" })
   .inputValidator((data) =>
     z.object({ week: z.number().int().min(1).max(20).optional() }).parse(data ?? {}),
   )
-  .handler(async ({ data }) => fetchCfbWeek(data.week));
+  .handler(async ({ data }) =>
+    scheduleFirst("cfb", () => fetchCfbWeek(data.week), `week-${data.week ?? "current"}`),
+  );
 
 /** FBS conferences and teams with records. */
 export const getCfbConferences = createServerFn({ method: "GET" }).handler(async () =>
@@ -31,7 +34,7 @@ export const getCfbRankings = createServerFn({ method: "GET" }).handler(async ()
 
 /** The whole FBS regular season as site games (college teams attached to each game). */
 export const getCfbSchedule = createServerFn({ method: "GET" }).handler(async () =>
-  fetchCfbSchedule(),
+  scheduleFirst("cfb", fetchCfbSchedule),
 );
 
 /** Last season's FBS results, so the college model starts the year from last year's teams. */

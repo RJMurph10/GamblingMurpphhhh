@@ -1,3 +1,4 @@
+import { gameFirst, scheduleFirst } from "@/lib/shared/snapshots.server";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { fetchMlbClosingLines, fetchMlbGameDetail, fetchMlbSchedule } from "./mlb.server";
@@ -6,13 +7,15 @@ import { fetchMlbWeather, fetchMlbPastWeather } from "./weather.server";
 
 /** The MLB season so far plus the next two weeks, with probable pitchers and lines. */
 export const getMlbSchedule = createServerFn({ method: "GET" }).handler(async () =>
-  fetchMlbSchedule(),
+  scheduleFirst("mlb", fetchMlbSchedule),
 );
 
 /** Play-by-play and box score for a game. */
 export const getMlbGameDetail = createServerFn({ method: "GET" })
   .inputValidator((data) => z.object({ gameId: z.string() }).parse(data))
-  .handler(async ({ data }) => fetchMlbGameDetail(data.gameId));
+  .handler(async ({ data }) =>
+    gameFirst("mlb", data.gameId, () => fetchMlbGameDetail(data.gameId)),
+  );
 
 /** Closing lines for up to 20 finished games (one month per call). */
 export const getMlbClosingLines = createServerFn({ method: "POST" })
@@ -36,7 +39,9 @@ export const getWrigleyWind = createServerFn({ method: "POST" })
 export const getMlbWeather = createServerFn({ method: "POST" })
   .inputValidator((data) =>
     z
-      .object({ games: z.array(z.object({ id: z.string(), date: z.string(), home: z.string() })).max(60) })
+      .object({
+        games: z.array(z.object({ id: z.string(), date: z.string(), home: z.string() })).max(60),
+      })
       .parse(data),
   )
   .handler(async ({ data }) => fetchMlbWeather(data.games));

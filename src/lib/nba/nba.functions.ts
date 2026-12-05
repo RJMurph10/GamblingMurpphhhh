@@ -1,3 +1,4 @@
+import { gameFirst, scheduleFirst } from "@/lib/shared/snapshots.server";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import {
@@ -20,7 +21,7 @@ import {
 
 /** The NBA season so far plus the next month, with lines. */
 export const getNbaSchedule = createServerFn({ method: "GET" }).handler(async () =>
-  fetchNbaSchedule(),
+  scheduleFirst("nba", fetchNbaSchedule),
 );
 
 /** The 30 teams. */
@@ -54,7 +55,9 @@ export const getNbaPlayerProfile = createServerFn({ method: "GET" })
 /** Box score, team stats, play-by-play and win probability for a game. */
 export const getNbaGameDetail = createServerFn({ method: "GET" })
   .inputValidator((data) => z.object({ gameId: z.string() }).parse(data))
-  .handler(async ({ data }) => fetchNbaGameDetail(data.gameId));
+  .handler(async ({ data }) =>
+    gameFirst("nba", data.gameId, () => fetchNbaGameDetail(data.gameId)),
+  );
 
 /** ★ rebound unders: this season's graded picks and players' projection inputs. */
 export const getNbaEdges = createServerFn({ method: "GET" }).handler(async () => fetchNbaEdges());

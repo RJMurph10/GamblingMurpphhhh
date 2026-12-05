@@ -1,9 +1,17 @@
+import { gameFirst, scheduleFirst } from "@/lib/shared/snapshots.server";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { fetchCbbGameDetail, fetchCbbRankings, fetchCbbRoster, fetchCbbSchedule } from "./cbb.server";
+import {
+  fetchCbbGameDetail,
+  fetchCbbRankings,
+  fetchCbbRoster,
+  fetchCbbSchedule,
+} from "./cbb.server";
 
 /** The season's finished games (with closing lines) plus yesterday through next week from ESPN. */
-export const getCbbSchedule = createServerFn({ method: "GET" }).handler(async () => fetchCbbSchedule());
+export const getCbbSchedule = createServerFn({ method: "GET" }).handler(async () =>
+  scheduleFirst("cbb", fetchCbbSchedule),
+);
 
 /** AP Top 25 (team id → rank). */
 export const getCbbRankings = createServerFn({ method: "GET" }).handler(async () =>
@@ -13,7 +21,9 @@ export const getCbbRankings = createServerFn({ method: "GET" }).handler(async ()
 /** Box score and play-by-play for a game. */
 export const getCbbGameDetail = createServerFn({ method: "GET" })
   .inputValidator((data) => z.object({ gameId: z.string() }).parse(data))
-  .handler(async ({ data }) => fetchCbbGameDetail(data.gameId));
+  .handler(async ({ data }) =>
+    gameFirst("cbb", data.gameId, () => fetchCbbGameDetail(data.gameId)),
+  );
 
 /** A team's roster. */
 export const getCbbRoster = createServerFn({ method: "GET" })

@@ -1,3 +1,4 @@
+import { scheduleFirst } from "@/lib/shared/snapshots.server";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { cached } from "@/lib/shared/espn-core.server";
@@ -20,7 +21,9 @@ import {
 /** An NLL season's games, scores and teams, from ESPN. */
 export const getNllSeason = createServerFn({ method: "GET" })
   .inputValidator((data) => z.object({ season: z.number().int().min(2019).max(2100) }).parse(data))
-  .handler(async ({ data }) => fetchNllSeasonLive(data.season));
+  .handler(async ({ data }) =>
+    scheduleFirst("nll", () => fetchNllSeasonLive(data.season), `season-${data.season}`),
+  );
 
 /** The owner's saved sportsbook lines for a season (props-site nll/lines-<season>.json); null before any. */
 export const getNllLines = createServerFn({ method: "GET" })
