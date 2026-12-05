@@ -7,18 +7,18 @@
   "id": "2737",
   "abbr": "WIN",
   "name": "Winthrop Eagles",
-  "score": 24
+  "score": 80
  },
  "home": {
   "id": "324",
   "abbr": "CCU",
   "name": "Coastal Carolina Chanticleers",
-  "score": 28
+  "score": 88
  },
  "neutral": false,
  "venue": "The HTC Center",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-05T02:29:11.353Z",
@@ -477,5 +477,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 80,
+  "home": 88
+ }
 }

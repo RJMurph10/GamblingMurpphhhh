@@ -7,18 +7,18 @@
   "id": "2636",
   "abbr": "UTSA",
   "name": "UTSA Roadrunners",
-  "score": 23
+  "score": 65
  },
  "home": {
   "id": "6",
   "abbr": "USA",
   "name": "South Alabama Jaguars",
-  "score": 27
+  "score": 75
  },
  "neutral": false,
  "venue": "Mitchell Center",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-04T22:44:54.111Z",
@@ -395,5 +395,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 65,
+  "home": 75
+ }
 }
