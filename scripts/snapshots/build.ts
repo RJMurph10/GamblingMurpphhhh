@@ -25,7 +25,7 @@ if (!OUT) {
   process.exit(1);
 }
 const ONLY = new Set(process.argv.slice(3));
-const MAX_NEW_GAMES = Number(process.env.SNAPSHOT_MAX_GAMES ?? 250);
+const MAX_NEW_GAMES = Number(process.env.SNAPSHOT_MAX_GAMES ?? 500);
 const CONCURRENCY = 6;
 const SETTLE_MS = 36 * 3_600_000;
 

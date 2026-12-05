@@ -19,7 +19,7 @@ on:
       max_games:
         description: "New games to save per league this run"
         required: false
-        default: "250"
+        default: "500"
 
 permissions:
   contents: write
@@ -56,7 +56,7 @@ jobs:
       - name: Save schedules and finished games
         working-directory: app
         env:
-          SNAPSHOT_MAX_GAMES: ${{ github.event.inputs.max_games || '250' }}
+          SNAPSHOT_MAX_GAMES: ${{ github.event.inputs.max_games || '500' }}
         run: npx --yes tsx@4 --tsconfig tsconfig.json scripts/snapshots/build.ts ../snap ${{ github.event.inputs.leagues }}
       - name: Publish
         working-directory: snap
