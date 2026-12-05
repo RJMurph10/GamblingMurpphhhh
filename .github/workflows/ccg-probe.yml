@@ -1,4 +1,4 @@
-name: sgo usage full
+name: sgo finished game probe
 on: { push: { branches: [ccg-probe4] } }
 permissions: { contents: read }
 jobs:
@@ -7,4 +7,31 @@ jobs:
     steps:
       - env: { SGO: "${{ secrets.SPORTSGAMEODDS_API_KEY }}" }
         run: |
-          curl -s -H "x-api-key: $SGO" "https://api.sportsgameodds.com/v2/account/usage/" | python3 -c "import json,sys; print('USAGE', json.dumps(json.load(sys.stdin))[:1500])"
+          curl -s -H "x-api-key: $SGO" "https://api.sportsgameodds.com/v2/events/?leagueID=NFL&startsAfter=2026-12-04T00:30:00Z&startsBefore=2026-12-04T02:00:00Z&limit=1" > ev.json
+          python3 - <<'PY'
+          import json, collections
+          d=json.load(open('ev.json'))
+          print('TOP', {k:(v if not isinstance(v,(list,dict)) else type(v).__name__) for k,v in d.items()})
+          ev=(d.get('data') or [])
+          if not ev: print('BODY', json.dumps(d)[:600]); raise SystemExit
+          e=ev[0]
+          print('EVENT', e.get('eventID'), json.dumps(e.get('status'))[:400])
+          odds=e.get('odds') or {}
+          print('ODDS', len(odds))
+          kinds=collections.Counter(); books=collections.Counter(); closeb=0; closeany=0
+          for oid,o in odds.items():
+              kinds['player' if o.get('playerID') else 'game']+=1
+              bb=o.get('byBookmaker') or {}
+              for b in bb: books[b]+=1
+              if o.get('closeBookOdds') is not None: closeany+=1
+              if any(isinstance(x,dict) and ('closeOdds' in x or 'closeBookOdds' in x) for x in bb.values()): closeb+=1
+          print('KINDS', dict(kinds), 'with closeBookOdds', closeany, 'with per-book close', closeb)
+          print('BOOKS', books.most_common(12))
+          for oid in ('points-home-game-sp-home','points-all-game-ou-over','points-home-game-ml-home'):
+              o=odds.get(oid)
+              if o: print('ODD', oid, json.dumps({k:v for k,v in o.items() if k!='byBookmaker'})[:500]); print('   DK', json.dumps((o.get('byBookmaker') or {}).get('draftkings'))[:400])
+          po=[o for o in odds.values() if o.get('playerID') and 'interception' in o.get('statID','').lower()][:1]
+          for o in po: print('PLAYER', json.dumps({k:v for k,v in o.items() if k!='byBookmaker'})[:500]); print('   BOOKS', list((o.get('byBookmaker') or {}).keys()), json.dumps((o.get('byBookmaker') or {}).get('draftkings'))[:300])
+          print('NOTICE', json.dumps(d.get('notice') or d.get('meta'))[:300])
+          PY
+          curl -s -H "x-api-key: $SGO" "https://api.sportsgameodds.com/v2/account/usage/" | python3 -c "import json,sys; print('USAGE', json.load(sys.stdin)['data']['rateLimits']['per-month'])"
