@@ -7,18 +7,18 @@
   "id": "2026",
   "abbr": "APP",
   "name": "App State Mountaineers",
-  "score": 0
+  "score": 65
  },
  "home": {
   "id": "96",
   "abbr": "UK",
   "name": "Kentucky Wildcats",
-  "score": 0
+  "score": 76
  },
  "neutral": false,
  "venue": "Rupp Arena",
  "seasonType": 2,
- "state": "pre",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-04T22:44:54.111Z",
@@ -395,5 +395,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 65,
+  "home": 76
+ }
 }

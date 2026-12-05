@@ -7,18 +7,18 @@
   "id": "94",
   "abbr": "NKU",
   "name": "Northern Kentucky Norse",
-  "score": 0
+  "score": 69
  },
  "home": {
   "id": "2174",
   "abbr": "DETM",
   "name": "Detroit Mercy Titans",
-  "score": 0
+  "score": 63
  },
  "neutral": false,
  "venue": "Calihan Hall",
  "seasonType": 2,
- "state": "pre",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-04T22:44:54.111Z",
@@ -477,5 +477,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 69,
+  "home": 63
+ }
 }
