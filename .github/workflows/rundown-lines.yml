@@ -1,0 +1,75 @@
+name: Game lines (The Rundown)
+
+# Every big book's full-game moneyline, spread and total (DraftKings, FanDuel, BetMGM, Caesars, theScore Bet,
+# Hard Rock) from The Rundown's free plan: 20,000 data points a day, 200,000 a month, 1 request a second,
+# pre-game main lines only. About 15–20 points a game; a full Saturday of college basketball is ~2,600.
+#   Morning: today + the next days (NBA, NHL tomorrow; NFL the next 4 days; college football the next 3).
+#   Afternoon and evening: today's games again (the close).
+# Saves snapshots to props-site/extra-lines/rundown/<league>/, merges them into best-lines/<league>.json
+# (line shopping, pregame models) and the Markets tab's "All lines" (markets/<league>).
+# Needs the repository secret RUNDOWN_API_KEY; without it the job does nothing.
+
+on:
+  schedule:
+    - cron: "33 14 * * *" # 8:33 Central (winter)
+    - cron: "33 21 * * *" # 3:33 Central
+    - cron: "33 23 * * *" # 5:33 Central: the close for evening games (NBA, NHL, NFL only)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: props-site-rundown
+  cancel-in-progress: false
+
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: app
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Pull and publish
+        env:
+          RUNDOWN_API_KEY: ${{ secrets.RUNDOWN_API_KEY }}
+        run: |
+          set -e
+          if [ -z "$RUNDOWN_API_KEY" ]; then echo "RUNDOWN_API_KEY isn't set"; exit 0; fi
+          pull() { node app/scripts/line-history/rundown-games.mjs --league "$1" --days "$2" --out "pull/$1" || echo "Rundown $1 pull failed"; sleep 2; }
+          case "${{ github.event.schedule }}" in
+            "33 23 * * *")
+              pull nba 0; pull nhl 0; pull nfl 0 ;;
+            "33 21 * * *")
+              pull nba 0; pull nhl 0; pull cbb 0; pull nfl 0; pull cfb 0 ;;
+            *)
+              pull nba 0,1; pull nhl 0,1; pull cbb 0; pull nfl 0,1,2,3; pull cfb 0,1,2 ;;
+          esac
+          if [ -z "$(find pull -name '*.json' 2>/dev/null)" ]; then echo "nothing pulled"; exit 0; fi
+          url="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          for attempt in 1 2 3 4 5; do
+            rm -rf site-repo && git clone -q --depth 1 --branch props-site "$url" site-repo
+            mkdir -p site-repo/extra-lines/rundown site-repo/best-lines
+            cp -r pull/* site-repo/extra-lines/rundown/
+            for lg in $(ls pull); do
+              snaps=$(ls pull/$lg/*.json)
+              # line shopping and the pregame models
+              node app/scripts/line-history/merge-best-lines.mjs site-repo/best-lines/$lg.json $snaps
+              # the Markets tab's "All lines" (an NFL game keeps the halves / quarters an earlier pull saved)
+              node app/scripts/line-history/save-market-games.mjs site-repo/markets/$lg - $snaps
+            done
+            cd site-repo
+            git config user.name "line-history-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+            git commit -q -m "Game lines (The Rundown) $(date -u +%Y-%m-%dT%H:%MZ)"
+            if git push -q origin props-site; then exit 0; fi
+            cd ..
+            sleep $((attempt * 15))
+          done
+          exit 1
