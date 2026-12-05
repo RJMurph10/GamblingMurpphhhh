@@ -43,14 +43,17 @@ export function CbbGamesTable({
         }
       />
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[640px] text-sm">
+        <table className="w-full text-sm sm:min-w-[640px]">
           <thead>
             <tr className="text-left font-mono text-[10px] uppercase tracking-wider text-faint">
               <th className="px-4 py-2 font-normal">{showDate ? "Date" : "Time"}</th>
               <th className="px-2 py-2 font-normal">Matchup</th>
-              <th className="px-2 py-2 font-normal">Spread</th>
-              <th className="px-2 py-2 font-normal">Total</th>
-              <th className="px-4 py-2 text-right font-normal">{model ? "Model" : ""}</th>
+              {/* phones: spread, total and the model pick go under the matchup */}
+              <th className="hidden px-2 py-2 font-normal sm:table-cell">Spread</th>
+              <th className="hidden px-2 py-2 font-normal sm:table-cell">Total</th>
+              <th className="hidden px-4 py-2 text-right font-normal sm:table-cell">
+                {model ? "Model" : ""}
+              </th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line/5">
@@ -89,7 +92,7 @@ function Row({ game, row, showDate }: { game: CbbGame; row?: CbbModelRow; showDa
   return (
     <tr className="hover:bg-line/5">
       <td
-        className={`whitespace-nowrap px-4 py-2.5 font-mono text-xs ${game.status === "live" ? "text-win" : "text-mute"}`}
+        className={`w-16 whitespace-nowrap px-3 py-2.5 align-top font-mono text-xs sm:w-auto sm:px-4 sm:align-middle ${game.status === "live" ? "text-win" : "text-mute"}`}
         suppressHydrationWarning
       >
         {showDate && game.status !== "live"
@@ -97,7 +100,9 @@ function Row({ game, row, showDate }: { game: CbbGame; row?: CbbModelRow; showDa
           : statusText(game)}
       </td>
       <td className="px-2 py-2.5">
-        <Link to="/cbb/games/$gameId" params={{ gameId: game.id }} className="flex min-w-0 items-center gap-2 hover:text-acc">
+        {/* phones: one line per team, then the lines and the model pick */}
+        <MobileMatchup game={game} winner={winner} started={started} ats={ats} ou={ou} pick={pick} />
+        <Link to="/cbb/games/$gameId" params={{ gameId: game.id }} className="hidden min-w-0 items-center gap-2 hover:text-acc sm:flex">
           <CbbLogo team={game.away.team} className="size-5" />
           <span className={`max-w-[9rem] truncate ${winner === "away" ? "font-semibold" : ""}`}>
             <CbbTeamName side={game.away} />
@@ -119,7 +124,7 @@ function Row({ game, row, showDate }: { game: CbbGame; row?: CbbModelRow; showDa
           ) : null}
         </Link>
       </td>
-      <td className="whitespace-nowrap px-2 py-2.5 font-mono text-xs">
+      <td className="hidden whitespace-nowrap px-2 py-2.5 font-mono text-xs sm:table-cell">
         {spreadText(game, game.odds?.spread)}
         {ats ? (
           <span className="ml-1 text-[10px] text-faint">
@@ -127,11 +132,13 @@ function Row({ game, row, showDate }: { game: CbbGame; row?: CbbModelRow; showDa
           </span>
         ) : null}
       </td>
-      <td className="whitespace-nowrap px-2 py-2.5 font-mono text-xs">
+      <td className="hidden whitespace-nowrap px-2 py-2.5 font-mono text-xs sm:table-cell">
         {game.odds?.total ?? "—"}
         {ou ? <span className="ml-1 text-[10px] text-faint">{ou === "push" ? "P" : ou === "over" ? "O" : "U"}</span> : null}
       </td>
-      <td className={`whitespace-nowrap px-4 py-2.5 text-right font-mono text-xs ${resultClass(pick?.result)}`}>
+      <td
+        className={`hidden whitespace-nowrap px-4 py-2.5 text-right font-mono text-xs sm:table-cell ${resultClass(pick?.result)}`}
+      >
         {pick?.text ?? ""}
       </td>
     </tr>
@@ -140,3 +147,66 @@ function Row({ game, row, showDate }: { game: CbbGame; row?: CbbModelRow; showDa
 
 const fmt = (n: number | null | undefined) =>
   n === null || n === undefined ? "—" : n === 0 ? "PK" : n > 0 ? `+${n}` : `${n}`;
+
+/** A game on a phone: one line per team (logo, name, score), then the spread, total and model pick. */
+function MobileMatchup({
+  game,
+  winner,
+  started,
+  ats,
+  ou,
+  pick,
+}: {
+  game: CbbGame;
+  winner: "home" | "away" | null;
+  started: boolean;
+  ats: ReturnType<typeof atsResult>;
+  ou: ReturnType<typeof ouResult>;
+  pick: { text: string; result?: "win" | "loss" | "push" | null } | null;
+}) {
+  const team = (key: "away" | "home") => {
+    const side = game[key];
+    return (
+      <span className="flex min-w-0 items-center gap-2">
+        <CbbLogo team={side.team} className="size-5 shrink-0" />
+        <span className={`min-w-0 flex-1 truncate ${winner === key ? "font-semibold" : ""}`}>
+          {key === "home" ? <span className="text-faint">@ </span> : null}
+          <CbbTeamName side={side} />
+        </span>
+        {started ? (
+          <span className={`font-mono tabular-nums ${winner === key ? "font-semibold" : ""}`}>
+            {side.score}
+          </span>
+        ) : null}
+      </span>
+    );
+  };
+  const spread = spreadText(game, game.odds?.spread);
+  const total = game.odds?.total;
+  return (
+    <Link
+      to="/cbb/games/$gameId"
+      params={{ gameId: game.id }}
+      className="block space-y-1 hover:text-acc sm:hidden"
+    >
+      {team("away")}
+      {team("home")}
+      <span className="flex flex-wrap gap-x-3 font-mono text-[10px] text-faint">
+        {spread && spread !== "—" ? (
+          <span>
+            {spread}
+            {ats ? ` · ${ats === "push" ? "push" : `${(ats === "home" ? game.home : game.away).team.abbr} cov`}` : ""}
+          </span>
+        ) : null}
+        {total != null ? (
+          <span>
+            o/u {total}
+            {ou ? ` · ${ou === "push" ? "P" : ou === "over" ? "O" : "U"}` : ""}
+          </span>
+        ) : null}
+        {pick ? <span className={resultClass(pick.result)}>model {pick.text}</span> : null}
+        {game.nonDivisionI ? <span>non-D-I</span> : null}
+      </span>
+    </Link>
+  );
+}
