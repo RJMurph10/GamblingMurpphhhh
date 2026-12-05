@@ -21,6 +21,9 @@ const odd = (
   byBookmaker: { draftkings: { odds, ...(overUnder ? { overUnder } : {}) } },
 });
 
+/** A price cell's grading style (it's on the price's wrapper, around the sportsbook logo and the price). */
+const tone = (price: string) => screen.getByText(price).closest(".font-mono")?.className ?? "";
+
 describe("touchdown scorers", () => {
   it("reads DraftKings' anytime, first, 2+ and last TD prices from SportsGameOdds", () => {
     const e = {
@@ -61,9 +64,9 @@ describe("touchdown scorers", () => {
       ],
     } as UpcomingPropGame;
     render(<TdScorers game={game} touchdowns={new Map([["james cook", 2]])} />);
-    expect(screen.getByText("-150").className).toMatch(/text-win/);
-    expect(screen.getByText("+400").className).toMatch(/text-win/); // 2+ cashed
-    expect(screen.getByText("+120").className).toMatch(/line-through/); // Jefferson: no TD
+    expect(tone("-150")).toMatch(/text-win/);
+    expect(tone("+400")).toMatch(/text-win/); // 2+ cashed
+    expect(tone("+120")).toMatch(/line-through/); // Jefferson: no TD
   });
 
   it("shows where a price opened, and grades live without marking losses early", () => {
@@ -89,10 +92,10 @@ describe("touchdown scorers", () => {
     );
     expect(screen.getByText("opened +140")).toBeTruthy(); // anytime moved 140 → 125
     expect(screen.queryByText("opened +175")).toBeNull(); // unchanged: no "opened"
-    expect(screen.getByText("+125").className).toMatch(/text-win/); // anytime cashed
-    expect(screen.getByText("+600").className).toMatch(/text-win/); // first TD
-    expect(screen.getByText("+1000").className).toMatch(/line-through/); // Nabers' first TD lost
-    expect(screen.getByText("+175").className).not.toMatch(/line-through/); // anytime still open
-    expect(screen.getByText("+900").className).not.toMatch(/line-through/); // Skattebo 2+: still open
+    expect(tone("+125")).toMatch(/text-win/); // anytime cashed
+    expect(tone("+600")).toMatch(/text-win/); // first TD
+    expect(tone("+1000")).toMatch(/line-through/); // Nabers' first TD lost
+    expect(tone("+175")).not.toMatch(/line-through/); // anytime still open
+    expect(tone("+900")).not.toMatch(/line-through/); // Skattebo 2+: still open
   });
 });

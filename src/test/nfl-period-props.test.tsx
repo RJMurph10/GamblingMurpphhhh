@@ -180,7 +180,9 @@ describe("NFL 1st-half and quarter props", () => {
 
   it("shows the best anytime price across the books", () => {
     render(<TdScorers game={board} />);
-    expect(screen.getByText("Best anytime")).toBeTruthy();
-    expect(screen.getByText("+120")).toBeTruthy();
+    expect(screen.getByText("Anytime TD · best")).toBeTruthy();
+    // the best price, with its sportsbook's logo
+    const best = screen.getByText("+120");
+    expect(best.closest(".font-mono")?.querySelector("img")).toBeTruthy();
   });
 });
