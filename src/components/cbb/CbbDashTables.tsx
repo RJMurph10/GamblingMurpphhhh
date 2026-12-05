@@ -113,7 +113,7 @@ function BestTag({ row }: { row?: CbbModelRow }) {
   if (!b) return null;
   const tone = b.result === "win" ? "text-win" : b.result === "loss" ? "text-loss" : "text-acc";
   return (
-    <span className={`mr-1.5 ${tone}`} title={
+    <span className={`block sm:mr-1.5 sm:inline ${tone}`} title={
         b.rule === "conf"
           ? `★ Best bet: under ${b.line} (${UNDER_CONFERENCES[row!.game.home.team.confId]} conference game, closing total)`
           : `★ Best bet: ${b.pick} ${b.line} (opening total; model ${row!.pred.total.toFixed(1)})`
@@ -128,24 +128,26 @@ function GameRow({ game, row }: { game: CbbGame; row?: CbbModelRow }) {
   const cls = resultClasses(game);
   return (
     <tr className="hover:bg-line/5">
-      <td className="whitespace-nowrap px-4 py-2.5 font-mono text-mute" suppressHydrationWarning>
+      <td className="hidden whitespace-nowrap px-4 py-2.5 font-mono text-mute sm:table-cell" suppressHydrationWarning>
         {shortDate(game.date)}
       </td>
-      <td className="whitespace-nowrap px-2 py-2.5 font-mono text-mute" suppressHydrationWarning>
+      <td className="whitespace-nowrap px-3 py-2.5 font-mono text-xs text-mute sm:px-2 sm:text-sm" suppressHydrationWarning>
+        {/* phones: the date under the time on the recent list */}
         {shortTime(game.date)}
+        <span className="block text-[10px] text-faint sm:hidden">{shortDate(game.date)}</span>
       </td>
-      <td className="px-2 py-2.5 text-center">
+      <td className="px-1 py-2.5 text-center sm:px-2">
         <Matchup game={game} />
       </td>
-      <td className="truncate whitespace-nowrap px-2 py-2.5 font-mono text-mute">
+      <td className="hidden truncate whitespace-nowrap px-2 py-2.5 font-mono text-mute sm:table-cell">
         {game.status === "live" ? statusText(game) : where(game)}
       </td>
-      <td className={`whitespace-nowrap px-2 py-2.5 text-right font-mono tabular-nums ${cls.spread}`}>
+      <td className={`whitespace-nowrap px-1 py-2.5 text-right font-mono text-xs tabular-nums sm:px-2 sm:text-sm ${cls.spread}`}>
         <div className="flex items-center justify-end">
           <Spread game={game} />
         </div>
       </td>
-      <td className={`whitespace-nowrap px-4 py-2.5 text-right font-mono tabular-nums ${cls.total}`}>
+      <td className={`whitespace-nowrap px-3 py-2.5 text-right font-mono text-xs tabular-nums sm:px-4 sm:text-sm ${cls.total}`}>
         <BestTag row={row} />
         {game.odds?.total ?? "—"}
       </td>
@@ -157,12 +159,13 @@ function Head() {
   return (
     <thead>
       <tr className="text-left font-mono text-[10px] uppercase tracking-wider text-faint">
-        <th className="w-[13%] px-4 py-2 font-normal">Date</th>
-        <th className="w-[15%] px-2 py-2 font-normal">Time</th>
-        <th className="w-[30%] px-2 py-2 text-center font-normal">Matchup</th>
-        <th className="w-[22%] px-2 py-2 font-normal">Venue</th>
-        <th className="w-[10%] px-2 py-2 text-right font-normal">Spread</th>
-        <th className="w-[10%] px-4 py-2 text-right font-normal">Total</th>
+        {/* phones: time, matchup, spread, total (the day tab or "Recent" gives the date) */}
+        <th className="hidden w-[13%] px-4 py-2 font-normal sm:table-cell">Date</th>
+        <th className="w-[19%] px-3 py-2 font-normal sm:w-[15%] sm:px-2">Time</th>
+        <th className="w-[45%] px-1 py-2 text-center font-normal sm:w-[30%] sm:px-2">Matchup</th>
+        <th className="hidden w-[22%] px-2 py-2 font-normal sm:table-cell">Venue</th>
+        <th className="w-[18%] px-1 py-2 text-right font-normal sm:w-[10%] sm:px-2">Spread</th>
+        <th className="w-[18%] px-3 py-2 text-right font-normal sm:w-[10%] sm:px-4">Total</th>
       </tr>
     </thead>
   );
@@ -183,7 +186,7 @@ export function CbbLiveGames({ games, model }: { games: CbbGame[]; model?: Map<s
         aside={<span className="font-mono text-[10px] uppercase tracking-wider text-mute">{games.length} in progress</span>}
       />
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[560px] text-sm" style={{ tableLayout: "fixed" }}>
+        <table className="w-full text-sm sm:min-w-[560px]" style={{ tableLayout: "fixed" }}>
           <thead>
             <tr className="text-left font-mono text-[10px] uppercase tracking-wider text-faint">
               <th className="w-[22%] px-4 py-2 font-normal">Game clock</th>
@@ -274,7 +277,7 @@ export function CbbUpcomingGames({ games, model }: { games: CbbGame[]; model?: M
             ))}
           </div>
           <div className="max-h-[720px] overflow-auto">
-            <table className="w-full min-w-[620px] text-sm" style={{ tableLayout: "fixed" }}>
+            <table className="w-full text-sm sm:min-w-[620px]" style={{ tableLayout: "fixed" }}>
               <Head />
               <tbody className="divide-y divide-line/5">
                 {active.games.map((g) => (
@@ -304,7 +307,7 @@ export function CbbRecentGames({ games, emptyText, model }: { games: CbbGame[]; 
         }
       />
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[620px] text-sm" style={{ tableLayout: "fixed" }}>
+        <table className="w-full text-sm sm:min-w-[620px]" style={{ tableLayout: "fixed" }}>
           <Head />
           <tbody className="divide-y divide-line/5">
             {games.length ? (
