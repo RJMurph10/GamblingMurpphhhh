@@ -256,8 +256,11 @@ async function main() {
           // kickoff (same line as ESPN's opener when it hasn't moved)
           const px = price(g.home?.name, g.date, bx.n, label, line) ?? null;
           const mn = px ? null : price.main(g.home?.name, g.date, bx.n, label);
+          // no DraftKings price saved before kickoff: the consensus closing line and price
+          const cl = px || mn ? null : price.close(g.home?.name, g.date, bx.n, label, line);
           if (px) [o, u] = px;
           else if (mn) [line, o, u] = mn;
+          else if (cl) [line, o, u] = cl;
         }
         props.push([
           bx.n,
