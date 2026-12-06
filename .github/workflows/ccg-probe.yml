@@ -1,10 +1,19 @@
-name: sgo usage probe
+name: espn bowls probe
 on: { push: { branches: [ccg-probe4] } }
 jobs:
   p:
     runs-on: ubuntu-latest
     steps:
-      - env:
-          SGO: ${{ secrets.SPORTSGAMEODDS_API_KEY }}
-        run: |
-          curl -s -H "x-api-key: $SGO" "https://api.sportsgameodds.com/v2/account/usage/" | python3 -c "import json,sys; d=json.load(sys.stdin)['data']; print('SGO', d.get('tier'), json.dumps(d.get('rateLimits',{}).get('per-month')))"
+      - run: |
+          for q in "groups=80&dates=2026&seasontype=3&week=1&limit=400" "groups=80&dates=20261201-20270131&limit=400" "dates=2026&seasontype=3&week=1&limit=400"; do
+            echo "== $q"
+            curl -s "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?$q" | python3 -c "
+          import json,sys
+          d=json.load(sys.stdin); ev=d.get('events',[])
+          print('events',len(ev))
+          for e in ev:
+            c=e['competitions'][0]; n=(c.get('notes') or [{}])[0].get('headline','')
+            print(e['date'][:10], e.get('season',{}).get('type'), e['name'], '|', n)
+          "
+          done
+          curl -s "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?dates=2026&seasontype=3&limit=1" | python3 -c "import json,sys; d=json.load(sys.stdin); print([ (c.get('label'), [ (e.get('label'),e.get('value'),e.get('startDate','')[:10]) for e in c.get('entries',[])]) for c in d['leagues'][0]['calendar'] if isinstance(c,dict)])"
