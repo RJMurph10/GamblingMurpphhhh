@@ -94,6 +94,8 @@ export function gameRoster(
   if (!club) return undefined;
   const fromGraphic = graphicRoster(teamId, game.date);
   if (fromGraphic) return fromGraphic;
+  // before 2026 only the clubs' graphics: the box-score rosters below are 2026's
+  if (game.season < 2026) return undefined;
   const sheet = sheetGameRoster(teamId, game.date);
   if (sheet) return { players: sheet, exact: true } satisfies PllGameRoster;
   const t = new Date(game.date).getTime();

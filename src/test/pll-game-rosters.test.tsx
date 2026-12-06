@@ -152,3 +152,23 @@ describe("PLL roster graphics: every 2026 club", () => {
     expect(added).toBe(0);
   });
 });
+
+describe("PLL roster graphics: 2019 Archers", () => {
+  it("shows the graphic on a 2019 game and never a 2026 stand-in", async () => {
+    const s = await season2026();
+    const g = { ...s.games.find((x) => x.phase === "regular")! };
+    const archers = s.teams.find((t) => t.short === "Archers")!.id;
+    const other = s.teams.find((t) => t.short === "Atlas")!.id;
+    const g19 = {
+      ...g,
+      season: 2019,
+      date: "2019-06-28T23:00:00Z",
+      home: { ...g.home, teamId: other },
+      away: { ...g.away, teamId: archers },
+    };
+    const r = gameRoster(g19, s, archers)!;
+    expect(r.graphic).toBe(true);
+    expect(r.players.length).toBe(20);
+    expect(gameRoster(g19, s, other)).toBeUndefined();
+  });
+});

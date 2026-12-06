@@ -76,7 +76,7 @@ function Side({ game, season, teamId }: { game: PllGame; season?: PllSeason; tea
         aside={
           <span className="label-mono">
             {players.filter((p) => p.status !== "protected").length} players
-            {r?.graphic
+            {r?.graphic && players.some((p) => p.status === "protected")
               ? ` · ${players.filter((p) => p.status === "protected").length} protected`
               : ""}
           </span>
@@ -132,12 +132,16 @@ function Side({ game, season, teamId }: { game: PllGame; season?: PllSeason; tea
 
 /** Both clubs' game-day rosters for a game. */
 export function PllGameRosters({ game, season }: { game: PllGame; season?: PllSeason }) {
-  if (game.season < 2026)
+  const anyGraphic =
+    !!gameRoster(game, season, game.away.teamId)?.graphic ||
+    !!gameRoster(game, season, game.home.teamId)?.graphic;
+  if (game.season < 2026 && !anyGraphic)
     return (
       <Panel>
         <p className="font-mono text-xs text-mute">
-          Game-day rosters start in 2026 (the PLL box scores we have). Team pages have each
-          club&apos;s season roster for earlier years.
+          Game-day rosters start in 2026 (the PLL box scores we have), plus the clubs&apos; posted
+          graphics for some earlier games. Team pages have each club&apos;s season roster for
+          earlier years.
         </p>
       </Panel>
     );
