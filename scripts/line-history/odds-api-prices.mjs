@@ -48,6 +48,7 @@ export async function loadPrices(dir) {
             td: null,
             tdOpen: new Map(),
             other: new Map(),
+            close: new Map(),
             otherMain: new Map(),
             opened: new Map(),
             sides: new Map(),
@@ -64,6 +65,9 @@ export async function loadPrices(dir) {
       // other books' prices where DraftKings has none (newest pull wins)
       for (const [player, label, line, o, u, book] of g.others ?? []) {
         slot.other.set(`${norm(player)}|${label}|${Number(line)}`, [o, u, book]);
+        // finished games' consensus closing line and price (--live and --final pulls, tagged CLOSE)
+        if (book === "CLOSE" && o != null && u != null)
+          slot.close.set(`${norm(player)}|${label}`, [Number(line), o, u]);
         if (isPullOnly(label)) {
           const k = `${norm(player)}|${label}`;
           slot.otherMain.set(k, [player, Number(line), o, u, book]);
@@ -175,6 +179,17 @@ export async function loadPrices(dir) {
           ]);
         }
         return [...out.values()];
+      },
+      /**
+       * The consensus closing line and price saved after kickoff (tagged CLOSE): at exactly this line
+       * when the close was there, else the closing line: [line, over, under] | null.
+       */
+      close(home, date, player, label, line) {
+        const t = Date.parse(date);
+        const slot = byHome.get(norm(home))?.find((s) => Math.abs(s.t - t) < 12 * 3_600_000);
+        const at = slot?.other.get(`${norm(player)}|${label}|${Number(line)}`);
+        if (at && at[2] === "CLOSE" && at[0] != null && at[1] != null) return [Number(line), at[0], at[1]];
+        return slot?.close.get(`${norm(player)}|${label}`) ?? null;
       },
       /** The best over / under price across the big books at this line: [over, book, under, book] | null. */
       best(home, date, player, label, line) {
