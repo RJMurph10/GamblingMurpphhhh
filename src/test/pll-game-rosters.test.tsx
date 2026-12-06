@@ -104,3 +104,30 @@ describe("PLL roster graphics (Outlaws 2026)", () => {
     expect(status(await at("2026-05-09"), "Nick Grill")).toBe("protected");
   });
 });
+
+describe("PLL roster graphics (Cannons 2026)", () => {
+  it("covers all 14 Cannons games, protected list included", async () => {
+    const s = await season2026();
+    const id = "Cannons";
+    const club = s.teams.find((t) => t.short === id)!.id;
+    const games = s.games.filter(
+      (g) =>
+        (g.home.teamId === club || g.away.teamId === club) &&
+        (g.phase === "regular" || g.phase === "playoffs") &&
+        g.status === "final",
+    );
+    expect(games.length).toBe(14);
+    for (const g of games) {
+      const r = gameRoster(g, s, club)!;
+      expect(r.graphic).toBe(true);
+      expect(r.players.some((p) => p.status === "protected" || p.status === "activated")).toBe(
+        true,
+      );
+    }
+    // 6/27: Logan Ip was on the protected list but played
+    const jun27 = games.find((g) => g.date.startsWith("2026-06-28"))!;
+    expect(gameRoster(jun27, s, club)!.players.find((p) => p.name === "Logan Ip")?.status).toBe(
+      "activated",
+    );
+  });
+});
