@@ -131,3 +131,24 @@ describe("PLL roster graphics (Cannons 2026)", () => {
     );
   });
 });
+
+describe("PLL roster graphics: every 2026 club", () => {
+  it("covers every summer game but Chaos 8/01, and every box-score player is on the graphic", async () => {
+    const s = await season2026();
+    const missing: string[] = [];
+    let added = 0;
+    for (const t of s.teams)
+      for (const g of s.games.filter(
+        (x) =>
+          (x.home.teamId === t.id || x.away.teamId === t.id) &&
+          x.status === "final" &&
+          (x.phase === "regular" || x.phase === "playoffs"),
+      )) {
+        const r = gameRoster(g, s, t.id);
+        if (!r?.graphic) missing.push(`${t.short} ${g.date.slice(0, 10)}`);
+        else added += r.players.filter((p) => p.status === "added").length;
+      }
+    expect(missing).toEqual(["Chaos 2026-08-01"]);
+    expect(added).toBe(0);
+  });
+});
