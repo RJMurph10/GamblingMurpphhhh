@@ -64,7 +64,7 @@ describe("PLL game-day rosters (2026)", () => {
     const s = await season2026();
     const g = s.games.find((x) => x.phase === "regular" && x.status === "final")!;
     render(<PllGameRosters game={g} season={s} />);
-    expect(screen.getAllByText(/players$/).length).toBe(2);
+    expect(screen.getAllByText(/\d+ players/).length).toBe(2);
   });
 });
 
