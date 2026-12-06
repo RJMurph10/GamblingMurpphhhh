@@ -7,18 +7,18 @@
   "id": "116",
   "abbr": "MSM",
   "name": "Mount St. Mary's Mountaineers",
-  "score": 2
+  "score": 68
  },
  "home": {
   "id": "2099",
   "abbr": "CAN",
   "name": "Canisius Golden Griffins",
-  "score": 0
+  "score": 65
  },
  "neutral": false,
  "venue": "Koessler Athletic Center",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-05T22:28:51.677Z",
@@ -395,5 +395,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 68,
+  "home": 65
+ }
 }

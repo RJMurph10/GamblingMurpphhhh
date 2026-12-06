@@ -7,18 +7,18 @@
   "id": "2217",
   "abbr": "FAIR",
   "name": "Fairfield Stags",
-  "score": 0
+  "score": 60
  },
  "home": {
   "id": "2771",
   "abbr": "MRMK",
   "name": "Merrimack Warriors",
-  "score": 7
+  "score": 67
  },
  "neutral": false,
  "venue": "Lawler Arena",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-05T22:28:51.677Z",
@@ -411,5 +411,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 60,
+  "home": 67
+ }
 }

@@ -7,18 +7,18 @@
   "id": "163",
   "abbr": "PRIN",
   "name": "Princeton Tigers",
-  "score": 0
+  "score": 72
  },
  "home": {
   "id": "111",
   "abbr": "NE",
   "name": "Northeastern Huskies",
-  "score": 0
+  "score": 77
  },
  "neutral": false,
  "venue": "Cabot Center",
  "seasonType": 2,
- "state": "pre",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-05T22:28:51.677Z",
@@ -411,5 +411,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 72,
+  "home": 77
+ }
 }

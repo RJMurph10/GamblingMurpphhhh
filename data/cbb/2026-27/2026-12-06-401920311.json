@@ -395,7 +395,7 @@
    ]
   },
   "close": {
-   "at": "2026-12-06T18:04:33.309Z",
+   "at": "2026-12-06T20:38:25.686Z",
    "scoreboard": [
     {
      "provider": {
@@ -403,9 +403,9 @@
       "name": "DraftKings",
       "priority": 1
      },
-     "details": "MUR -9.5",
+     "details": "MUR -10.5",
      "overUnder": 169.5,
-     "spread": 9.5,
+     "spread": 10.5,
      "awayTeamOdds": {
       "favorite": true,
       "underdog": false,
@@ -437,7 +437,7 @@
       "shortDisplayName": "ML",
       "home": {
        "close": {
-        "odds": "+350",
+        "odds": "+370",
         "link": {
          "language": "en-US",
          "rel": [
@@ -469,7 +469,7 @@
       },
       "away": {
        "close": {
-        "odds": "-455",
+        "odds": "-485",
         "link": {
          "language": "en-US",
          "rel": [
@@ -505,8 +505,8 @@
       "shortDisplayName": "Spread",
       "home": {
        "close": {
-        "line": "+9.5",
-        "odds": "-106",
+        "line": "+10.5",
+        "odds": "-111",
         "link": {
          "language": "en-US",
          "rel": [
@@ -514,7 +514,7 @@
           "desktop",
           "bets"
          ],
-         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35148302%3Foutcomes%3D0HC87570921P950_1",
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35148302%3Foutcomes%3D0HC87570921P1050_1",
          "text": "Home Point Spread",
          "shortText": "Home Point Spread",
          "isExternal": true,
@@ -527,7 +527,7 @@
            "gameId": 401920311,
            "betSide": "none",
            "betType": "straight",
-           "betDetails": "Spread:GT+9.5"
+           "betDetails": "Spread:GT+10.5"
           }
          }
         }
@@ -539,8 +539,8 @@
       },
       "away": {
        "close": {
-        "line": "-9.5",
-        "odds": "-114",
+        "line": "-10.5",
+        "odds": "-109",
         "link": {
          "language": "en-US",
          "rel": [
@@ -548,7 +548,7 @@
           "desktop",
           "bets"
          ],
-         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35148302%3Foutcomes%3D0HC87570921N950_3",
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35148302%3Foutcomes%3D0HC87570921N1050_3",
          "text": "Away Point Spread",
          "shortText": "Away Point Spread",
          "isExternal": true,
@@ -561,7 +561,7 @@
            "gameId": 401920311,
            "betSide": "none",
            "betType": "straight",
-           "betDetails": "Spread:MUR-9.5"
+           "betDetails": "Spread:MUR-10.5"
           }
          }
         }
@@ -688,16 +688,16 @@
       "name": "DraftKings",
       "priority": 1
      },
-     "details": "MUR -9.5",
+     "details": "MUR -10.5",
      "overUnder": 169.5,
-     "spread": 9.5,
+     "spread": 10.5,
      "overOdds": -106,
      "underOdds": -114,
      "awayTeamOdds": {
       "favorite": true,
       "underdog": false,
-      "moneyLine": -455,
-      "spreadOdds": -114,
+      "moneyLine": -485,
+      "spreadOdds": -109,
       "open": {
        "favorite": true,
        "pointSpread": {
@@ -723,24 +723,24 @@
       },
       "current": {
        "pointSpread": {
-        "alternateDisplayValue": "-9.5",
-        "american": "-9.5"
+        "alternateDisplayValue": "-10.5",
+        "american": "-10.5"
        },
        "spread": {
-        "value": 1.87,
-        "displayValue": "50/57",
-        "alternateDisplayValue": "-114",
-        "decimal": 1.87,
-        "fraction": "50/57",
-        "american": "-114"
+        "value": 1.91,
+        "displayValue": "100/109",
+        "alternateDisplayValue": "-109",
+        "decimal": 1.91,
+        "fraction": "100/109",
+        "american": "-109"
        },
        "moneyLine": {
-        "value": 1.21,
-        "displayValue": "20/91",
-        "alternateDisplayValue": "-455",
-        "decimal": 1.21,
-        "fraction": "20/91",
-        "american": "-455"
+        "value": 1.2,
+        "displayValue": "20/97",
+        "alternateDisplayValue": "-485",
+        "decimal": 1.2,
+        "fraction": "20/97",
+        "american": "-485"
        }
       },
       "team": {
@@ -750,8 +750,8 @@
      "homeTeamOdds": {
       "favorite": false,
       "underdog": true,
-      "moneyLine": 350,
-      "spreadOdds": -106,
+      "moneyLine": 370,
+      "spreadOdds": -111,
       "open": {
        "favorite": false,
        "pointSpread": {
@@ -777,24 +777,24 @@
       },
       "current": {
        "pointSpread": {
-        "alternateDisplayValue": "+9.5",
-        "american": "+9.5"
+        "alternateDisplayValue": "+10.5",
+        "american": "+10.5"
        },
        "spread": {
-        "value": 1.94,
-        "displayValue": "50/53",
-        "alternateDisplayValue": "-106",
-        "decimal": 1.94,
-        "fraction": "50/53",
-        "american": "-106"
+        "value": 1.9,
+        "displayValue": "100/111",
+        "alternateDisplayValue": "-111",
+        "decimal": 1.9,
+        "fraction": "100/111",
+        "american": "-111"
        },
        "moneyLine": {
-        "value": 4.5,
-        "displayValue": "7/2",
-        "alternateDisplayValue": "+350",
-        "decimal": 4.5,
-        "fraction": "7/2",
-        "american": "+350"
+        "value": 4.7,
+        "displayValue": "37/10",
+        "alternateDisplayValue": "+370",
+        "decimal": 4.7,
+        "fraction": "37/10",
+        "american": "+370"
        }
       },
       "team": {
