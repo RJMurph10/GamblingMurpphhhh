@@ -158,7 +158,7 @@ describe("PLL roster graphics: 2019 Archers", () => {
     const s = await season2026();
     const g = { ...s.games.find((x) => x.phase === "regular")! };
     const archers = s.teams.find((t) => t.short === "Archers")!.id;
-    const other = s.teams.find((t) => t.short === "Atlas")!.id;
+    const other = s.teams.find((t) => t.short === "Chaos")!.id;
     const g19 = {
       ...g,
       season: 2019,
