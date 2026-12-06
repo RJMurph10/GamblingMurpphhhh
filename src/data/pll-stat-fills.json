@@ -1,5 +1,5 @@
 {
- "source": "Stats the PLL box score leaves blank, read by the site owner from the PLL fantasy app (per game) and the PLL website profile's season and Post totals (Dec 5, 2026). Every team-game's caused turnovers then equal the team sheet's. Notes: GamblingNFL project doc claude/pll-attack-ct-2026.md.",
+ "source": "Stats the PLL box score leaves blank, read by the site owner from the PLL fantasy app (per game) and the PLL website profile's season and Post totals (Dec 5, 2026). Every team-game's caused turnovers then equal the team sheet's. Notes: GamblingNFL project doc claude/pll-attack-ct-2026.md. 2021-2025 (Dec 5, 2026): each attackman's Regular and Post season totals from his website profile, placed into games where only one placement fits the team sheets (else kept as `unplaced` with the candidate games); attackmen in a team-game whose CT already matches the sheet get 0. Four team-season CTs no attackman's total covers stay open (Outlaws 8/09/2024, Whipsnakes 2022, Chaos 2023, Redwoods 2022). Notes: claude/pll-attack-ct-regular.md, claude/pll-attack-ct-playoffs.md.",
  "attackCtComplete": [
   2026
  ],
@@ -396,6 +396,8432 @@
    "name": "Michael Boehm",
    "Pen": 2,
    "note": "website Post tab: 2 Pen, 1.5 PIM; his only playoff game"
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-04",
+   "team": "Cannons",
+   "name": "Andrew Kew",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-04",
+   "team": "Redwoods",
+   "name": "Ryan Lee",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-04",
+   "team": "Redwoods",
+   "name": "Ryder Garnsey",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-05",
+   "team": "Archers",
+   "name": "Connor Fields",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-05",
+   "team": "Archers",
+   "name": "Grant Ament",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-05",
+   "team": "Archers",
+   "name": "Marcus Holman",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-05",
+   "team": "Archers",
+   "name": "Will Manny",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-05",
+   "team": "Chaos",
+   "name": "Chris Cloutier",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-05",
+   "team": "Chaos",
+   "name": "Josh Byrne",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-05",
+   "team": "Chaos",
+   "name": "Mac O'Keefe",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-05",
+   "team": "Chaos",
+   "name": "Wes Berg",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-05",
+   "team": "Whipsnakes",
+   "name": "Chris Aslanian",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-05",
+   "team": "Whipsnakes",
+   "name": "Jay Carlson",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-05",
+   "team": "Whipsnakes",
+   "name": "Matt Rambo",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-05",
+   "team": "Whipsnakes",
+   "name": "Zed Williams",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-06",
+   "team": "Cannons",
+   "name": "Andrew Kew",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-06",
+   "team": "Chrome",
+   "name": "Jordan Wolf",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-06",
+   "team": "Redwoods",
+   "name": "Matt Kavanagh",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-06",
+   "team": "Redwoods",
+   "name": "Rob Pannell",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-06",
+   "team": "Redwoods",
+   "name": "Ryan Lee",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-06",
+   "team": "Redwoods",
+   "name": "Ryder Garnsey",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-06",
+   "team": "Waterdogs",
+   "name": "Kieran McArdle",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-06",
+   "team": "Waterdogs",
+   "name": "Michael Sowers",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-06",
+   "team": "Waterdogs",
+   "name": "Ryan Brown",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-11",
+   "team": "Chaos",
+   "name": "Chris Cloutier",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-11",
+   "team": "Chaos",
+   "name": "Josh Byrne",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-11",
+   "team": "Chaos",
+   "name": "Mac O'Keefe",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-11",
+   "team": "Chaos",
+   "name": "Wes Berg",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-11",
+   "team": "Waterdogs",
+   "name": "Ben Reeves",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-11",
+   "team": "Waterdogs",
+   "name": "Michael Kraus",
+   "CT": 1
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-11",
+   "team": "Waterdogs",
+   "name": "Ryan Brown",
+   "CT": 1
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-12",
+   "team": "Cannons",
+   "name": "Andrew Kew",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-12",
+   "team": "Cannons",
+   "name": "Brendan Sunday",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-12",
+   "team": "Redwoods",
+   "name": "Ryan Lee",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-12",
+   "team": "Redwoods",
+   "name": "Ryder Garnsey",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-12",
+   "team": "Whipsnakes",
+   "name": "Jay Carlson",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-12",
+   "team": "Whipsnakes",
+   "name": "Matt Rambo",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-12",
+   "team": "Whipsnakes",
+   "name": "Ryan Tierney",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-12",
+   "team": "Whipsnakes",
+   "name": "Zed Williams",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-13",
+   "team": "Archers",
+   "name": "Connor Fields",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-13",
+   "team": "Chaos",
+   "name": "Chris Cloutier",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-13",
+   "team": "Chaos",
+   "name": "Josh Byrne",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-13",
+   "team": "Chaos",
+   "name": "Mac O'Keefe",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-13",
+   "team": "Chaos",
+   "name": "Wes Berg",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-13",
+   "team": "Waterdogs",
+   "name": "Ben Reeves",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-13",
+   "team": "Waterdogs",
+   "name": "Kieran McArdle",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-13",
+   "team": "Waterdogs",
+   "name": "Michael Kraus",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-13",
+   "team": "Waterdogs",
+   "name": "Ryan Brown",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-26",
+   "team": "Archers",
+   "name": "Connor Fields",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-26",
+   "team": "Archers",
+   "name": "Grant Ament",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-26",
+   "team": "Archers",
+   "name": "Marcus Holman",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-26",
+   "team": "Archers",
+   "name": "Will Manny",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-26",
+   "team": "Chaos",
+   "name": "Chris Cloutier",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-26",
+   "team": "Chaos",
+   "name": "Josh Byrne",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-26",
+   "team": "Chaos",
+   "name": "Mac O'Keefe",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-26",
+   "team": "Chaos",
+   "name": "Ryan Smith",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-26",
+   "team": "Redwoods",
+   "name": "Matt Kavanagh",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-26",
+   "team": "Redwoods",
+   "name": "Rob Pannell",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-26",
+   "team": "Redwoods",
+   "name": "Ryder Garnsey",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-26",
+   "team": "Waterdogs",
+   "name": "Ben Reeves",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-26",
+   "team": "Waterdogs",
+   "name": "Kieran McArdle",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-26",
+   "team": "Waterdogs",
+   "name": "Michael Kraus",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-26",
+   "team": "Waterdogs",
+   "name": "Ryan Brown",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-27",
+   "team": "Cannons",
+   "name": "Andrew Kew",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-27",
+   "team": "Cannons",
+   "name": "Lyle Thompson",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-27",
+   "team": "Cannons",
+   "name": "Ryan Drenner",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-27",
+   "team": "Chrome",
+   "name": "Colin Heacock",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-27",
+   "team": "Chrome",
+   "name": "Jackson Morrill",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-27",
+   "team": "Chrome",
+   "name": "Justin Guterding",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-27",
+   "team": "Chrome",
+   "name": "Tommy Palasek",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-27",
+   "team": "Whipsnakes",
+   "name": "Chris Aslanian",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-27",
+   "team": "Whipsnakes",
+   "name": "Jay Carlson",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-27",
+   "team": "Whipsnakes",
+   "name": "Matt Rambo",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-07-02",
+   "team": "Archers",
+   "name": "Connor Fields",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-07-03",
+   "team": "Cannons",
+   "name": "Shayne Jackson",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-07-03",
+   "team": "Chaos",
+   "name": "Chase Fraser",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-07-03",
+   "team": "Chaos",
+   "name": "Chris Cloutier",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-07-03",
+   "team": "Chaos",
+   "name": "Josh Byrne",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-07-03",
+   "team": "Chaos",
+   "name": "Mac O'Keefe",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-07-03",
+   "team": "Chaos",
+   "name": "Ryan Smith",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-07-03",
+   "team": "Redwoods",
+   "name": "Ryder Garnsey",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-07-03",
+   "team": "Waterdogs",
+   "name": "Ben Reeves",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-07-03",
+   "team": "Waterdogs",
+   "name": "Kieran McArdle",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-07-03",
+   "team": "Waterdogs",
+   "name": "Ryan Brown",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-07-04",
+   "team": "Archers",
+   "name": "Connor Fields",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-07-04",
+   "team": "Atlas",
+   "name": "Eric Law",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-07-04",
+   "team": "Atlas",
+   "name": "Jake Carraway",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-07-04",
+   "team": "Atlas",
+   "name": "Jeff Teat",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-07-04",
+   "team": "Atlas",
+   "name": "Mark Cockerton",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-07-09",
+   "team": "Cannons",
+   "name": "Andrew Kew",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-07-09",
+   "team": "Cannons",
+   "name": "Brendan Sunday",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-07-09",
+   "team": "Cannons",
+   "name": "Lyle Thompson",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-07-09",
+   "team": "Cannons",
+   "name": "Ryan Drenner",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-07-09",
+   "team": "Cannons",
+   "name": "Shayne Jackson",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-07-09",
+   "team": "Waterdogs",
+   "name": "Ben Reeves",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-07-09",
+   "team": "Waterdogs",
+   "name": "Kieran McArdle",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-07-09",
+   "team": "Waterdogs",
+   "name": "Ryan Brown",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-07-10",
+   "team": "Atlas",
+   "name": "Eric Law",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-07-10",
+   "team": "Atlas",
+   "name": "Jake Carraway",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-07-10",
+   "team": "Atlas",
+   "name": "Jeff Teat",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-07-10",
+   "team": "Atlas",
+   "name": "Mark Cockerton",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-07-10",
+   "team": "Chaos",
+   "name": "Bryce Wasserman",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-07-10",
+   "team": "Chaos",
+   "name": "Chase Fraser",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-07-10",
+   "team": "Chaos",
+   "name": "Mac O'Keefe",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-07-10",
+   "team": "Chaos",
+   "name": "Ryan Smith",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-07-10",
+   "team": "Redwoods",
+   "name": "Matt Kavanagh",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-07-10",
+   "team": "Redwoods",
+   "name": "Rob Pannell",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-07-10",
+   "team": "Redwoods",
+   "name": "Ryder Garnsey",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-07-11",
+   "team": "Archers",
+   "name": "Connor Fields",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-07-11",
+   "team": "Cannons",
+   "name": "Christian Cuccinello",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-07-11",
+   "team": "Cannons",
+   "name": "Shayne Jackson",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-07-11",
+   "team": "Waterdogs",
+   "name": "Ben Reeves",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-07-11",
+   "team": "Waterdogs",
+   "name": "Kieran McArdle",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-07-11",
+   "team": "Waterdogs",
+   "name": "Ryan Brown",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-07-30",
+   "team": "Chrome",
+   "name": "Dylan Molloy",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-07-30",
+   "team": "Chrome",
+   "name": "Jackson Morrill",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-07-31",
+   "team": "Archers",
+   "name": "Connor Fields",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-07-31",
+   "team": "Redwoods",
+   "name": "Ryder Garnsey",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-01",
+   "team": "Atlas",
+   "name": "Eric Law",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-01",
+   "team": "Atlas",
+   "name": "Jake Carraway",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-01",
+   "team": "Atlas",
+   "name": "Jeff Teat",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-01",
+   "team": "Atlas",
+   "name": "Mark Cockerton",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-01",
+   "team": "Cannons",
+   "name": "Christian Cuccinello",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-01",
+   "team": "Cannons",
+   "name": "Lyle Thompson",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-01",
+   "team": "Cannons",
+   "name": "Ryan Drenner",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-01",
+   "team": "Cannons",
+   "name": "Shayne Jackson",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-01",
+   "team": "Chaos",
+   "name": "Chase Fraser",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-01",
+   "team": "Chaos",
+   "name": "Chris Cloutier",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-01",
+   "team": "Chaos",
+   "name": "Josh Byrne",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-01",
+   "team": "Chaos",
+   "name": "Mac O'Keefe",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-01",
+   "team": "Chrome",
+   "name": "Colin Heacock",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-01",
+   "team": "Chrome",
+   "name": "Dylan Molloy",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-01",
+   "team": "Chrome",
+   "name": "Jackson Morrill",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-01",
+   "team": "Waterdogs",
+   "name": "Ben Reeves",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-01",
+   "team": "Waterdogs",
+   "name": "Kieran McArdle",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-01",
+   "team": "Waterdogs",
+   "name": "Ryan Brown",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-13",
+   "team": "Archers",
+   "name": "Connor Fields",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-13",
+   "team": "Archers",
+   "name": "Grant Ament",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-13",
+   "team": "Archers",
+   "name": "Marcus Holman",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-13",
+   "team": "Archers",
+   "name": "Tre Leclaire",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-13",
+   "team": "Archers",
+   "name": "Will Manny",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-13",
+   "team": "Chaos",
+   "name": "Chase Fraser",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-13",
+   "team": "Chaos",
+   "name": "Chris Cloutier",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-13",
+   "team": "Chaos",
+   "name": "Josh Byrne",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-13",
+   "team": "Chaos",
+   "name": "Mac O'Keefe",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-13",
+   "team": "Chaos",
+   "name": "Ryan Smith",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-13",
+   "team": "Chaos",
+   "name": "Wes Berg",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-13",
+   "team": "Redwoods",
+   "name": "Matt Kavanagh",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-13",
+   "team": "Redwoods",
+   "name": "Rob Pannell",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-13",
+   "team": "Redwoods",
+   "name": "Ryder Garnsey",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-13",
+   "team": "Whipsnakes",
+   "name": "Justin Guterding",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-14",
+   "team": "Cannons",
+   "name": "Christian Cuccinello",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-14",
+   "team": "Cannons",
+   "name": "Shayne Jackson",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-14",
+   "team": "Chrome",
+   "name": "Dylan Molloy",
+   "CT": 1
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-14",
+   "team": "Waterdogs",
+   "name": "Kieran McArdle",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-14",
+   "team": "Waterdogs",
+   "name": "Ryan Brown",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-15",
+   "team": "Archers",
+   "name": "Connor Fields",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-15",
+   "team": "Archers",
+   "name": "Grant Ament",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-15",
+   "team": "Archers",
+   "name": "Marcus Holman",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-15",
+   "team": "Archers",
+   "name": "Tre Leclaire",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-15",
+   "team": "Archers",
+   "name": "Will Manny",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-15",
+   "team": "Chaos",
+   "name": "Chase Fraser",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-15",
+   "team": "Chaos",
+   "name": "Mac O'Keefe",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-15",
+   "team": "Chaos",
+   "name": "Ryan Smith",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-15",
+   "team": "Chaos",
+   "name": "Wes Berg",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-15",
+   "team": "Redwoods",
+   "name": "Matt Kavanagh",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-15",
+   "team": "Redwoods",
+   "name": "Rob Pannell",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-15",
+   "team": "Redwoods",
+   "name": "Ryder Garnsey",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-15",
+   "team": "Whipsnakes",
+   "name": "Jay Carlson",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-15",
+   "team": "Whipsnakes",
+   "name": "Justin Guterding",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-15",
+   "team": "Whipsnakes",
+   "name": "Matt Rambo",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-15",
+   "team": "Whipsnakes",
+   "name": "Zed Williams",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-20",
+   "team": "Archers",
+   "name": "Connor Fields",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-20",
+   "team": "Archers",
+   "name": "Grant Ament",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-20",
+   "team": "Archers",
+   "name": "Marcus Holman",
+   "CT": 1
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-20",
+   "team": "Archers",
+   "name": "Tre Leclaire",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-20",
+   "team": "Archers",
+   "name": "Will Manny",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-21",
+   "team": "Atlas",
+   "name": "Eric Law",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-21",
+   "team": "Atlas",
+   "name": "Jake Carraway",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-21",
+   "team": "Atlas",
+   "name": "Jeff Teat",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-21",
+   "team": "Atlas",
+   "name": "Mark Cockerton",
+   "CT": 1
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-21",
+   "team": "Cannons",
+   "name": "Christian Cuccinello",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-21",
+   "team": "Cannons",
+   "name": "Lyle Thompson",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-21",
+   "team": "Cannons",
+   "name": "Ryan Drenner",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-21",
+   "team": "Cannons",
+   "name": "Shayne Jackson",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-21",
+   "team": "Redwoods",
+   "name": "Matt Kavanagh",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-21",
+   "team": "Redwoods",
+   "name": "Rob Pannell",
+   "CT": 2
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-21",
+   "team": "Redwoods",
+   "name": "Ryder Garnsey",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-09-05",
+   "team": "Atlas",
+   "name": "Eric Law",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-09-05",
+   "team": "Atlas",
+   "name": "Jake Carraway",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-09-05",
+   "team": "Atlas",
+   "name": "Jeff Teat",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-09-05",
+   "team": "Atlas",
+   "name": "Mark Cockerton",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-09-05",
+   "team": "Waterdogs",
+   "name": "Kieran McArdle",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-09-05",
+   "team": "Waterdogs",
+   "name": "Michael Sowers",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-09-05",
+   "team": "Waterdogs",
+   "name": "Ryan Brown",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-09-19",
+   "team": "Whipsnakes",
+   "name": "Jay Carlson",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-09-19",
+   "team": "Whipsnakes",
+   "name": "Justin Guterding",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-09-19",
+   "team": "Whipsnakes",
+   "name": "Matt Rambo",
+   "CT": 0
+  },
+  {
+   "season": 2021,
+   "date": "2021-09-19",
+   "team": "Whipsnakes",
+   "name": "Zed Williams",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-04",
+   "team": "Atlas",
+   "name": "Chris Gray",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-04",
+   "team": "Atlas",
+   "name": "Eric Law",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-04",
+   "team": "Atlas",
+   "name": "Jeff Teat",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-04",
+   "team": "Chaos",
+   "name": "Bradley Voigt",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-04",
+   "team": "Chaos",
+   "name": "Bryce Wasserman",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-04",
+   "team": "Chaos",
+   "name": "Tommy Palasek",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-04",
+   "team": "Redwoods",
+   "name": "Matt Kavanagh",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-04",
+   "team": "Redwoods",
+   "name": "Rob Pannell",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-04",
+   "team": "Redwoods",
+   "name": "Ryder Garnsey",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-05",
+   "team": "Archers",
+   "name": "Connor DeSimone",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-05",
+   "team": "Archers",
+   "name": "Marcus Holman",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-05",
+   "team": "Archers",
+   "name": "Will Manny",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-05",
+   "team": "Cannons",
+   "name": "Asher Nolting",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-05",
+   "team": "Cannons",
+   "name": "Brendan Bomberry",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-05",
+   "team": "Cannons",
+   "name": "Lyle Thompson",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-05",
+   "team": "Cannons",
+   "name": "Shayne Jackson",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-05",
+   "team": "Chrome",
+   "name": "Brendan Nichtern",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-05",
+   "team": "Chrome",
+   "name": "Dylan Molloy",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-05",
+   "team": "Chrome",
+   "name": "Logan Wisnauskas",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-05",
+   "team": "Waterdogs",
+   "name": "Ethan Walker",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-05",
+   "team": "Waterdogs",
+   "name": "Kieran McArdle",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-05",
+   "team": "Waterdogs",
+   "name": "Michael Sowers",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-05",
+   "team": "Waterdogs",
+   "name": "Ryan Brown",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-10",
+   "team": "Archers",
+   "name": "Connor DeSimone",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-10",
+   "team": "Archers",
+   "name": "Marcus Holman",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-10",
+   "team": "Archers",
+   "name": "Will Manny",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-10",
+   "team": "Chaos",
+   "name": "Andrew Kew",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-10",
+   "team": "Chaos",
+   "name": "Bryce Wasserman",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-10",
+   "team": "Chaos",
+   "name": "Wes Berg",
+   "CT": 1
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-10",
+   "team": "Chrome",
+   "name": "Brendan Nichtern",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-10",
+   "team": "Chrome",
+   "name": "Dylan Molloy",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-10",
+   "team": "Chrome",
+   "name": "Logan Wisnauskas",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-10",
+   "team": "Redwoods",
+   "name": "Joe Robertson",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-10",
+   "team": "Redwoods",
+   "name": "Matt Kavanagh",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-10",
+   "team": "Redwoods",
+   "name": "Rob Pannell",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-10",
+   "team": "Redwoods",
+   "name": "Ryder Garnsey",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-11",
+   "team": "Atlas",
+   "name": "Eric Law",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-11",
+   "team": "Cannons",
+   "name": "Asher Nolting",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-11",
+   "team": "Cannons",
+   "name": "Brendan Bomberry",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-11",
+   "team": "Cannons",
+   "name": "Christian Cuccinello",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-11",
+   "team": "Cannons",
+   "name": "Shayne Jackson",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-11",
+   "team": "Waterdogs",
+   "name": "Ethan Walker",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-11",
+   "team": "Waterdogs",
+   "name": "Kieran McArdle",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-11",
+   "team": "Waterdogs",
+   "name": "Michael Sowers",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-11",
+   "team": "Waterdogs",
+   "name": "Ryan Brown",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-11",
+   "team": "Whipsnakes",
+   "name": "Chris Aslanian",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-11",
+   "team": "Whipsnakes",
+   "name": "Jay Carlson",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-11",
+   "team": "Whipsnakes",
+   "name": "Matt Rambo",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-17",
+   "team": "Atlas",
+   "name": "Chris Gray",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-17",
+   "team": "Atlas",
+   "name": "Eric Law",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-17",
+   "team": "Atlas",
+   "name": "Jeff Teat",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-17",
+   "team": "Chrome",
+   "name": "Logan Wisnauskas",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-17",
+   "team": "Waterdogs",
+   "name": "Ethan Walker",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-17",
+   "team": "Waterdogs",
+   "name": "Kieran McArdle",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-17",
+   "team": "Waterdogs",
+   "name": "Ryan Brown",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-17",
+   "team": "Whipsnakes",
+   "name": "Jay Carlson",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-17",
+   "team": "Whipsnakes",
+   "name": "Matt Rambo",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-18",
+   "team": "Archers",
+   "name": "Connor DeSimone",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-18",
+   "team": "Archers",
+   "name": "Marcus Holman",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-18",
+   "team": "Archers",
+   "name": "Will Manny",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-18",
+   "team": "Cannons",
+   "name": "Asher Nolting",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-18",
+   "team": "Cannons",
+   "name": "Brendan Bomberry",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-18",
+   "team": "Cannons",
+   "name": "Lyle Thompson",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-18",
+   "team": "Cannons",
+   "name": "Shayne Jackson",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-18",
+   "team": "Chaos",
+   "name": "Tommy Palasek",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-18",
+   "team": "Chaos",
+   "name": "Wes Berg",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-24",
+   "team": "Chaos",
+   "name": "Wes Berg",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-24",
+   "team": "Waterdogs",
+   "name": "Ethan Walker",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-24",
+   "team": "Waterdogs",
+   "name": "Kieran McArdle",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-24",
+   "team": "Waterdogs",
+   "name": "Michael Sowers",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-24",
+   "team": "Waterdogs",
+   "name": "Ryan Brown",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-25",
+   "team": "Archers",
+   "name": "Connor DeSimone",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-25",
+   "team": "Archers",
+   "name": "Marcus Holman",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-25",
+   "team": "Archers",
+   "name": "Will Manny",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-25",
+   "team": "Atlas",
+   "name": "Chris Gray",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-25",
+   "team": "Atlas",
+   "name": "Eric Law",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-25",
+   "team": "Atlas",
+   "name": "Jake Carraway",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-25",
+   "team": "Atlas",
+   "name": "Jeff Teat",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-25",
+   "team": "Cannons",
+   "name": "Adam Charalambides",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-25",
+   "team": "Cannons",
+   "name": "Asher Nolting",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-25",
+   "team": "Cannons",
+   "name": "Lyle Thompson",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-25",
+   "team": "Chrome",
+   "name": "Logan Wisnauskas",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-01",
+   "team": "Archers",
+   "name": "Connor DeSimone",
+   "CT": 2
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-01",
+   "team": "Archers",
+   "name": "Marcus Holman",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-01",
+   "team": "Archers",
+   "name": "Will Manny",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-01",
+   "team": "Atlas",
+   "name": "Chris Gray",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-01",
+   "team": "Atlas",
+   "name": "Eric Law",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-01",
+   "team": "Atlas",
+   "name": "Jake Carraway",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-01",
+   "team": "Atlas",
+   "name": "Jeff Teat",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-01",
+   "team": "Chrome",
+   "name": "Brendan Nichtern",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-01",
+   "team": "Chrome",
+   "name": "Dylan Molloy",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-01",
+   "team": "Chrome",
+   "name": "Logan Wisnauskas",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-01",
+   "team": "Redwoods",
+   "name": "Joe Robertson",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-01",
+   "team": "Redwoods",
+   "name": "Matt Kavanagh",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-01",
+   "team": "Redwoods",
+   "name": "Rob Pannell",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-01",
+   "team": "Redwoods",
+   "name": "Ryder Garnsey",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-02",
+   "team": "Cannons",
+   "name": "Adam Charalambides",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-02",
+   "team": "Cannons",
+   "name": "Asher Nolting",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-02",
+   "team": "Cannons",
+   "name": "Lyle Thompson",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-02",
+   "team": "Chaos",
+   "name": "Chris Cloutier",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-02",
+   "team": "Waterdogs",
+   "name": "Ethan Walker",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-02",
+   "team": "Waterdogs",
+   "name": "Kieran McArdle",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-02",
+   "team": "Waterdogs",
+   "name": "Michael Sowers",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-02",
+   "team": "Waterdogs",
+   "name": "Ryan Brown",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-02",
+   "team": "Whipsnakes",
+   "name": "Jackson Reid",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-02",
+   "team": "Whipsnakes",
+   "name": "Matt Rambo",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-02",
+   "team": "Whipsnakes",
+   "name": "Zed Williams",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-23",
+   "team": "Atlas",
+   "name": "Eric Law",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-23",
+   "team": "Chaos",
+   "name": "Chase Fraser",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-23",
+   "team": "Chaos",
+   "name": "Chris Cloutier",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-23",
+   "team": "Chaos",
+   "name": "Josh Byrne",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-23",
+   "team": "Whipsnakes",
+   "name": "Matt Rambo",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-23",
+   "team": "Whipsnakes",
+   "name": "Zed Williams",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-24",
+   "team": "Archers",
+   "name": "Grant Ament",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-24",
+   "team": "Archers",
+   "name": "Marcus Holman",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-24",
+   "team": "Archers",
+   "name": "Will Manny",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-24",
+   "team": "Chrome",
+   "name": "Brendan Nichtern",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-24",
+   "team": "Chrome",
+   "name": "Dylan Molloy",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-24",
+   "team": "Waterdogs",
+   "name": "Ethan Walker",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-24",
+   "team": "Waterdogs",
+   "name": "Kieran McArdle",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-24",
+   "team": "Waterdogs",
+   "name": "Michael Sowers",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-24",
+   "team": "Waterdogs",
+   "name": "Ryan Brown",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-30",
+   "team": "Archers",
+   "name": "Grant Ament",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-30",
+   "team": "Archers",
+   "name": "Marcus Holman",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-30",
+   "team": "Archers",
+   "name": "Will Manny",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-30",
+   "team": "Atlas",
+   "name": "Chris Gray",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-30",
+   "team": "Atlas",
+   "name": "Eric Law",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-30",
+   "team": "Atlas",
+   "name": "Jeff Teat",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-30",
+   "team": "Chrome",
+   "name": "Brendan Nichtern",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-30",
+   "team": "Chrome",
+   "name": "Dylan Molloy",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-30",
+   "team": "Chrome",
+   "name": "Logan Wisnauskas",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-30",
+   "team": "Whipsnakes",
+   "name": "Matt Rambo",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-30",
+   "team": "Whipsnakes",
+   "name": "Zed Williams",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-31",
+   "team": "Chaos",
+   "name": "Chase Fraser",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-31",
+   "team": "Chaos",
+   "name": "Chris Cloutier",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-31",
+   "team": "Chaos",
+   "name": "Josh Byrne",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-31",
+   "team": "Redwoods",
+   "name": "Joe Robertson",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-31",
+   "team": "Redwoods",
+   "name": "Matt Kavanagh",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-31",
+   "team": "Redwoods",
+   "name": "Rob Pannell",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-31",
+   "team": "Redwoods",
+   "name": "Ryder Garnsey",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-31",
+   "team": "Waterdogs",
+   "name": "Charlie Kitchen",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-31",
+   "team": "Waterdogs",
+   "name": "Ethan Walker",
+   "CT": 1
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-31",
+   "team": "Waterdogs",
+   "name": "Kieran McArdle",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-31",
+   "team": "Waterdogs",
+   "name": "Michael Sowers",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-08-05",
+   "team": "Cannons",
+   "name": "Asher Nolting",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-08-05",
+   "team": "Cannons",
+   "name": "Lyle Thompson",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-08-05",
+   "team": "Cannons",
+   "name": "Mark Cockerton",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-08-06",
+   "team": "Archers",
+   "name": "Grant Ament",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-08-06",
+   "team": "Archers",
+   "name": "Marcus Holman",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-08-06",
+   "team": "Archers",
+   "name": "Will Manny",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-08-06",
+   "team": "Atlas",
+   "name": "Chris Gray",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-08-06",
+   "team": "Atlas",
+   "name": "Eric Law",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-08-06",
+   "team": "Atlas",
+   "name": "Jeff Teat",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-08-06",
+   "team": "Chaos",
+   "name": "Chase Fraser",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-08-06",
+   "team": "Chaos",
+   "name": "Chris Cloutier",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-08-06",
+   "team": "Chaos",
+   "name": "Josh Byrne",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-08-06",
+   "team": "Chaos",
+   "name": "Wes Berg",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-08-06",
+   "team": "Chrome",
+   "name": "Logan Wisnauskas",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-08-06",
+   "team": "Waterdogs",
+   "name": "Ethan Walker",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-08-06",
+   "team": "Waterdogs",
+   "name": "Kieran McArdle",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-08-06",
+   "team": "Waterdogs",
+   "name": "Michael Sowers",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-08-12",
+   "team": "Atlas",
+   "name": "Chris Gray",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-08-12",
+   "team": "Atlas",
+   "name": "Eric Law",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-08-12",
+   "team": "Atlas",
+   "name": "Jeff Teat",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-08-12",
+   "team": "Redwoods",
+   "name": "Matt Kavanagh",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-08-12",
+   "team": "Redwoods",
+   "name": "Rob Pannell",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-08-12",
+   "team": "Redwoods",
+   "name": "Ryder Garnsey",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-08-12",
+   "team": "Waterdogs",
+   "name": "Ethan Walker",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-08-12",
+   "team": "Waterdogs",
+   "name": "Kieran McArdle",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-08-12",
+   "team": "Waterdogs",
+   "name": "Michael Sowers",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-08-13",
+   "team": "Archers",
+   "name": "Grant Ament",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-08-13",
+   "team": "Archers",
+   "name": "Marcus Holman",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-08-13",
+   "team": "Archers",
+   "name": "Will Manny",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-08-13",
+   "team": "Chaos",
+   "name": "Chase Fraser",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-08-13",
+   "team": "Chaos",
+   "name": "Chris Cloutier",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-08-13",
+   "team": "Chaos",
+   "name": "Josh Byrne",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-08-13",
+   "team": "Chrome",
+   "name": "Logan Wisnauskas",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-08-20",
+   "team": "Archers",
+   "name": "Grant Ament",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-08-20",
+   "team": "Archers",
+   "name": "Marcus Holman",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-08-20",
+   "team": "Archers",
+   "name": "Will Manny",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-08-20",
+   "team": "Chrome",
+   "name": "Brendan Nichtern",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-08-20",
+   "team": "Chrome",
+   "name": "Dylan Molloy",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-08-20",
+   "team": "Chrome",
+   "name": "Logan Wisnauskas",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-08-20",
+   "team": "Redwoods",
+   "name": "Matt Kavanagh",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-08-20",
+   "team": "Redwoods",
+   "name": "Rob Pannell",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-08-20",
+   "team": "Redwoods",
+   "name": "Ryder Garnsey",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-08-20",
+   "team": "Waterdogs",
+   "name": "Kieran McArdle",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-08-20",
+   "team": "Waterdogs",
+   "name": "Michael Sowers",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-08-20",
+   "team": "Waterdogs",
+   "name": "Ryan Brown",
+   "CT": 1
+  },
+  {
+   "season": 2022,
+   "date": "2022-08-21",
+   "team": "Atlas",
+   "name": "Chris Gray",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-08-21",
+   "team": "Atlas",
+   "name": "Clarke Petterson",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-08-21",
+   "team": "Atlas",
+   "name": "Eric Law",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-08-21",
+   "team": "Atlas",
+   "name": "Jeff Teat",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-08-21",
+   "team": "Chaos",
+   "name": "Chris Cloutier",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-09-03",
+   "team": "Archers",
+   "name": "Grant Ament",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-09-03",
+   "team": "Archers",
+   "name": "Marcus Holman",
+   "CT": 1
+  },
+  {
+   "season": 2022,
+   "date": "2022-09-03",
+   "team": "Archers",
+   "name": "Will Manny",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-09-03",
+   "team": "Atlas",
+   "name": "Chris Gray",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-09-03",
+   "team": "Atlas",
+   "name": "Clarke Petterson",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-09-03",
+   "team": "Atlas",
+   "name": "Eric Law",
+   "CT": 1
+  },
+  {
+   "season": 2022,
+   "date": "2022-09-03",
+   "team": "Atlas",
+   "name": "Jeff Teat",
+   "CT": 1
+  },
+  {
+   "season": 2022,
+   "date": "2022-09-03",
+   "team": "Chaos",
+   "name": "Chase Fraser",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-09-03",
+   "team": "Chaos",
+   "name": "Chris Cloutier",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-09-03",
+   "team": "Chaos",
+   "name": "Josh Byrne",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-09-03",
+   "team": "Chrome",
+   "name": "Brendan Nichtern",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-09-03",
+   "team": "Chrome",
+   "name": "Dylan Molloy",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-09-03",
+   "team": "Chrome",
+   "name": "Logan Wisnauskas",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-09-03",
+   "team": "Redwoods",
+   "name": "Matt Kavanagh",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-09-03",
+   "team": "Redwoods",
+   "name": "Rob Pannell",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-09-03",
+   "team": "Redwoods",
+   "name": "Ryder Garnsey",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-09-03",
+   "team": "Waterdogs",
+   "name": "Ethan Walker",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-09-03",
+   "team": "Waterdogs",
+   "name": "Kieran McArdle",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-09-03",
+   "team": "Waterdogs",
+   "name": "Michael Sowers",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-09-11",
+   "team": "Archers",
+   "name": "Grant Ament",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-09-11",
+   "team": "Archers",
+   "name": "Marcus Holman",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-09-11",
+   "team": "Archers",
+   "name": "Will Manny",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-09-11",
+   "team": "Chaos",
+   "name": "Chase Fraser",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-09-11",
+   "team": "Chaos",
+   "name": "Chris Cloutier",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-09-11",
+   "team": "Chaos",
+   "name": "Josh Byrne",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-09-11",
+   "team": "Waterdogs",
+   "name": "Ethan Walker",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-09-11",
+   "team": "Waterdogs",
+   "name": "Kieran McArdle",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-09-11",
+   "team": "Waterdogs",
+   "name": "Michael Sowers",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-09-11",
+   "team": "Whipsnakes",
+   "name": "Jackson Reid",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-09-11",
+   "team": "Whipsnakes",
+   "name": "Jay Carlson",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-09-11",
+   "team": "Whipsnakes",
+   "name": "Matt Rambo",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-09-11",
+   "team": "Whipsnakes",
+   "name": "Zed Williams",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-09-18",
+   "team": "Chaos",
+   "name": "Chase Fraser",
+   "CT": 1
+  },
+  {
+   "season": 2022,
+   "date": "2022-09-18",
+   "team": "Chaos",
+   "name": "Chris Cloutier",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-09-18",
+   "team": "Chaos",
+   "name": "Josh Byrne",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-09-18",
+   "team": "Waterdogs",
+   "name": "Ethan Walker",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-09-18",
+   "team": "Waterdogs",
+   "name": "Kieran McArdle",
+   "CT": 0
+  },
+  {
+   "season": 2022,
+   "date": "2022-09-18",
+   "team": "Waterdogs",
+   "name": "Michael Sowers",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-06-03",
+   "team": "Archers",
+   "name": "Connor DeSimone",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-06-03",
+   "team": "Redwoods",
+   "name": "Rob Pannell",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-06-03",
+   "team": "Redwoods",
+   "name": "Ryder Garnsey",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-06-03",
+   "team": "Redwoods",
+   "name": "Wes Berg",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-06-04",
+   "team": "Chaos",
+   "name": "Bradley Voigt",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-06-04",
+   "team": "Chaos",
+   "name": "Brian Minicus",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-06-04",
+   "team": "Waterdogs",
+   "name": "Ethan Walker",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-06-04",
+   "team": "Waterdogs",
+   "name": "Kieran McArdle",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-06-04",
+   "team": "Waterdogs",
+   "name": "Michael Sowers",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-06-04",
+   "team": "Whipsnakes",
+   "name": "Matt Rambo",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-06-04",
+   "team": "Whipsnakes",
+   "name": "Will Manny",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-06-09",
+   "team": "Archers",
+   "name": "Connor DeSimone",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-06-09",
+   "team": "Archers",
+   "name": "Connor Fields",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-06-09",
+   "team": "Archers",
+   "name": "Mac O'Keefe",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-06-09",
+   "team": "Archers",
+   "name": "Matt Moore",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-06-09",
+   "team": "Chrome",
+   "name": "Cross Ferrara",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-06-09",
+   "team": "Chrome",
+   "name": "Jackson Morrill",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-06-09",
+   "team": "Chrome",
+   "name": "Logan Wisnauskas",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-06-09",
+   "team": "Redwoods",
+   "name": "Rob Pannell",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-06-09",
+   "team": "Redwoods",
+   "name": "Ryder Garnsey",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-06-09",
+   "team": "Redwoods",
+   "name": "Wes Berg",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-06-09",
+   "team": "Waterdogs",
+   "name": "Ethan Walker",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-06-09",
+   "team": "Waterdogs",
+   "name": "Kieran McArdle",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-06-09",
+   "team": "Waterdogs",
+   "name": "Michael Sowers",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-06-10",
+   "team": "Whipsnakes",
+   "name": "Will Manny",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-06-16",
+   "team": "Cannons",
+   "name": "Asher Nolting",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-06-16",
+   "team": "Cannons",
+   "name": "Marcus Holman",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-06-16",
+   "team": "Cannons",
+   "name": "Matt Kavanagh",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-06-16",
+   "team": "Chrome",
+   "name": "Dylan Molloy",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-06-16",
+   "team": "Waterdogs",
+   "name": "Ethan Walker",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-06-16",
+   "team": "Waterdogs",
+   "name": "Kieran McArdle",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-06-16",
+   "team": "Waterdogs",
+   "name": "Michael Sowers",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-06-17",
+   "team": "Redwoods",
+   "name": "Rob Pannell",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-06-17",
+   "team": "Redwoods",
+   "name": "Ryder Garnsey",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-06-17",
+   "team": "Redwoods",
+   "name": "Wes Berg",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-06-17",
+   "team": "Whipsnakes",
+   "name": "Matt Rambo",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-06-17",
+   "team": "Whipsnakes",
+   "name": "Will Manny",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-06-17",
+   "team": "Whipsnakes",
+   "name": "Zed Williams",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-07-08",
+   "team": "Atlas",
+   "name": "Chris Gray",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-07-08",
+   "team": "Atlas",
+   "name": "Eric Law",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-07-08",
+   "team": "Atlas",
+   "name": "Jeff Teat",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-07-08",
+   "team": "Chrome",
+   "name": "Brendan Nichtern",
+   "CT": 1
+  },
+  {
+   "season": 2023,
+   "date": "2023-07-08",
+   "team": "Waterdogs",
+   "name": "Ethan Walker",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-07-08",
+   "team": "Waterdogs",
+   "name": "Kieran McArdle",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-07-08",
+   "team": "Waterdogs",
+   "name": "Michael Sowers",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-07-09",
+   "team": "Archers",
+   "name": "Connor Fields",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-07-09",
+   "team": "Archers",
+   "name": "Mac O'Keefe",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-07-09",
+   "team": "Archers",
+   "name": "Matt Moore",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-07-09",
+   "team": "Redwoods",
+   "name": "Rob Pannell",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-07-09",
+   "team": "Redwoods",
+   "name": "Ryder Garnsey",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-07-09",
+   "team": "Redwoods",
+   "name": "Wes Berg",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-07-09",
+   "team": "Whipsnakes",
+   "name": "Will Manny",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-07-09",
+   "team": "Whipsnakes",
+   "name": "Zed Williams",
+   "CT": 1
+  },
+  {
+   "season": 2023,
+   "date": "2023-07-14",
+   "team": "Redwoods",
+   "name": "Rob Pannell",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-07-14",
+   "team": "Redwoods",
+   "name": "Ryder Garnsey",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-07-14",
+   "team": "Redwoods",
+   "name": "Wes Berg",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-07-14",
+   "team": "Waterdogs",
+   "name": "Ethan Walker",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-07-14",
+   "team": "Waterdogs",
+   "name": "Kieran McArdle",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-07-14",
+   "team": "Waterdogs",
+   "name": "Michael Sowers",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-07-14",
+   "team": "Whipsnakes",
+   "name": "Matt Rambo",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-07-14",
+   "team": "Whipsnakes",
+   "name": "Will Manny",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-07-14",
+   "team": "Whipsnakes",
+   "name": "Zed Williams",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-07-15",
+   "team": "Atlas",
+   "name": "Chris Gray",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-07-15",
+   "team": "Atlas",
+   "name": "Eric Law",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-07-15",
+   "team": "Atlas",
+   "name": "Jeff Teat",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-07-15",
+   "team": "Chrome",
+   "name": "Brendan Nichtern",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-07-15",
+   "team": "Chrome",
+   "name": "Dylan Molloy",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-07-15",
+   "team": "Chrome",
+   "name": "Jackson Morrill",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-07-15",
+   "team": "Chrome",
+   "name": "Logan Wisnauskas",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-07-29",
+   "team": "Atlas",
+   "name": "Chris Gray",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-07-29",
+   "team": "Atlas",
+   "name": "Eric Law",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-07-29",
+   "team": "Atlas",
+   "name": "Jeff Teat",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-07-29",
+   "team": "Cannons",
+   "name": "Asher Nolting",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-07-29",
+   "team": "Cannons",
+   "name": "Marcus Holman",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-07-29",
+   "team": "Cannons",
+   "name": "Matt Kavanagh",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-07-29",
+   "team": "Redwoods",
+   "name": "Rob Pannell",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-07-29",
+   "team": "Redwoods",
+   "name": "Ryder Garnsey",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-07-29",
+   "team": "Redwoods",
+   "name": "Wes Berg",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-07-30",
+   "team": "Waterdogs",
+   "name": "Ethan Walker",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-07-30",
+   "team": "Waterdogs",
+   "name": "Kieran McArdle",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-07-30",
+   "team": "Waterdogs",
+   "name": "Michael Sowers",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-07-30",
+   "team": "Whipsnakes",
+   "name": "Matt Rambo",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-07-30",
+   "team": "Whipsnakes",
+   "name": "Will Manny",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-07-30",
+   "team": "Whipsnakes",
+   "name": "Zed Williams",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-08-05",
+   "team": "Whipsnakes",
+   "name": "Matt Rambo",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-08-05",
+   "team": "Whipsnakes",
+   "name": "Will Manny",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-08-05",
+   "team": "Whipsnakes",
+   "name": "Zed Williams",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-08-06",
+   "team": "Redwoods",
+   "name": "Rob Pannell",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-08-06",
+   "team": "Redwoods",
+   "name": "Ryder Garnsey",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-08-06",
+   "team": "Redwoods",
+   "name": "Wes Berg",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-08-06",
+   "team": "Waterdogs",
+   "name": "Ethan Walker",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-08-06",
+   "team": "Waterdogs",
+   "name": "Kieran McArdle",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-08-06",
+   "team": "Waterdogs",
+   "name": "Michael Sowers",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-08-11",
+   "team": "Chaos",
+   "name": "Brian Minicus",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-08-11",
+   "team": "Chaos",
+   "name": "Chris Cloutier",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-08-11",
+   "team": "Chaos",
+   "name": "Tye Kurtz",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-08-11",
+   "team": "Chrome",
+   "name": "Cross Ferrara",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-08-11",
+   "team": "Chrome",
+   "name": "Jackson Morrill",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-08-11",
+   "team": "Chrome",
+   "name": "Logan Wisnauskas",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-08-11",
+   "team": "Whipsnakes",
+   "name": "Matt Rambo",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-08-11",
+   "team": "Whipsnakes",
+   "name": "Will Manny",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-08-11",
+   "team": "Whipsnakes",
+   "name": "Zed Williams",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-08-12",
+   "team": "Atlas",
+   "name": "Chris Gray",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-08-12",
+   "team": "Atlas",
+   "name": "Eric Law",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-08-12",
+   "team": "Atlas",
+   "name": "Jeff Teat",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-08-12",
+   "team": "Cannons",
+   "name": "Asher Nolting",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-08-12",
+   "team": "Cannons",
+   "name": "Marcus Holman",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-08-12",
+   "team": "Cannons",
+   "name": "Matt Kavanagh",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-08-12",
+   "team": "Waterdogs",
+   "name": "Ethan Walker",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-08-12",
+   "team": "Waterdogs",
+   "name": "Kieran McArdle",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-08-12",
+   "team": "Waterdogs",
+   "name": "Michael Sowers",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-08-18",
+   "team": "Archers",
+   "name": "Connor Fields",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-08-18",
+   "team": "Archers",
+   "name": "Mac O'Keefe",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-08-18",
+   "team": "Atlas",
+   "name": "Mark Cockerton",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-08-18",
+   "team": "Cannons",
+   "name": "Adam Charalambides",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-08-18",
+   "team": "Cannons",
+   "name": "Asher Nolting",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-08-18",
+   "team": "Cannons",
+   "name": "Marcus Holman",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-08-18",
+   "team": "Whipsnakes",
+   "name": "Will Manny",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-08-19",
+   "team": "Waterdogs",
+   "name": "Ethan Walker",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-08-19",
+   "team": "Waterdogs",
+   "name": "Kieran McArdle",
+   "CT": 1
+  },
+  {
+   "season": 2023,
+   "date": "2023-08-25",
+   "team": "Atlas",
+   "name": "Chris Gray",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-08-25",
+   "team": "Atlas",
+   "name": "Eric Law",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-08-25",
+   "team": "Atlas",
+   "name": "Jeff Teat",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-08-25",
+   "team": "Redwoods",
+   "name": "Rob Pannell",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-08-25",
+   "team": "Redwoods",
+   "name": "Ryder Garnsey",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-08-25",
+   "team": "Redwoods",
+   "name": "Wes Berg",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-08-25",
+   "team": "Waterdogs",
+   "name": "Ethan Walker",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-08-25",
+   "team": "Waterdogs",
+   "name": "Kieran McArdle",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-08-25",
+   "team": "Waterdogs",
+   "name": "Michael Sowers",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-08-26",
+   "team": "Cannons",
+   "name": "Adam Charalambides",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-08-26",
+   "team": "Chaos",
+   "name": "Brian Minicus",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-08-26",
+   "team": "Chaos",
+   "name": "Chase Fraser",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-08-26",
+   "team": "Chaos",
+   "name": "Chris Cloutier",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-08-26",
+   "team": "Chaos",
+   "name": "Josh Byrne",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-08-26",
+   "team": "Chrome",
+   "name": "Cross Ferrara",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-08-26",
+   "team": "Chrome",
+   "name": "Logan Wisnauskas",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-08-26",
+   "team": "Whipsnakes",
+   "name": "Jackson Morrill",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-08-26",
+   "team": "Whipsnakes",
+   "name": "Will Manny",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-09-04",
+   "team": "Atlas",
+   "name": "Chris Gray",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-09-04",
+   "team": "Atlas",
+   "name": "Eric Law",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-09-04",
+   "team": "Atlas",
+   "name": "Jeff Teat",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-09-04",
+   "team": "Cannons",
+   "name": "Asher Nolting",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-09-04",
+   "team": "Cannons",
+   "name": "Marcus Holman",
+   "CT": 1
+  },
+  {
+   "season": 2023,
+   "date": "2023-09-04",
+   "team": "Cannons",
+   "name": "Matt Kavanagh",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-09-04",
+   "team": "Chaos",
+   "name": "Brian Minicus",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-09-04",
+   "team": "Chaos",
+   "name": "Chase Fraser",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-09-04",
+   "team": "Chaos",
+   "name": "Chris Cloutier",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-09-04",
+   "team": "Chaos",
+   "name": "Josh Byrne",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-09-04",
+   "team": "Waterdogs",
+   "name": "Ethan Walker",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-09-04",
+   "team": "Waterdogs",
+   "name": "Kieran McArdle",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-09-04",
+   "team": "Waterdogs",
+   "name": "Michael Sowers",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-09-04",
+   "team": "Whipsnakes",
+   "name": "Jackson Morrill",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-09-04",
+   "team": "Whipsnakes",
+   "name": "Matt Rambo",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-09-04",
+   "team": "Whipsnakes",
+   "name": "Will Manny",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-09-04",
+   "team": "Whipsnakes",
+   "name": "Zed Williams",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-09-10",
+   "team": "Archers",
+   "name": "Connor Fields",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-09-10",
+   "team": "Archers",
+   "name": "Mac O'Keefe",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-09-10",
+   "team": "Archers",
+   "name": "Matt Moore",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-09-10",
+   "team": "Cannons",
+   "name": "Asher Nolting",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-09-10",
+   "team": "Cannons",
+   "name": "Marcus Holman",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-09-10",
+   "team": "Cannons",
+   "name": "Matt Kavanagh",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-09-10",
+   "team": "Waterdogs",
+   "name": "Ethan Walker",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-09-10",
+   "team": "Waterdogs",
+   "name": "Kieran McArdle",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-09-10",
+   "team": "Waterdogs",
+   "name": "Michael Sowers",
+   "CT": 1
+  },
+  {
+   "season": 2023,
+   "date": "2023-09-24",
+   "team": "Archers",
+   "name": "Mac O'Keefe",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-09-24",
+   "team": "Archers",
+   "name": "Matt Moore",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-09-24",
+   "team": "Waterdogs",
+   "name": "Ethan Walker",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-09-24",
+   "team": "Waterdogs",
+   "name": "Kieran McArdle",
+   "CT": 0
+  },
+  {
+   "season": 2023,
+   "date": "2023-09-24",
+   "team": "Waterdogs",
+   "name": "Michael Sowers",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-01",
+   "team": "Archers",
+   "name": "Connor Fields",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-01",
+   "team": "Archers",
+   "name": "Mac O'Keefe",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-01",
+   "team": "Archers",
+   "name": "Matt Moore",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-01",
+   "team": "Cannons",
+   "name": "Pat Kavanagh",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-01",
+   "team": "Waterdogs",
+   "name": "Ethan Walker",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-01",
+   "team": "Waterdogs",
+   "name": "Kieran McArdle",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-01",
+   "team": "Waterdogs",
+   "name": "Matt Brandau",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-01",
+   "team": "Waterdogs",
+   "name": "Michael Sowers",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-02",
+   "team": "Atlas",
+   "name": "Jeff Teat",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-02",
+   "team": "Atlas",
+   "name": "Xander Dickson",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-02",
+   "team": "Chaos",
+   "name": "Josh Byrne",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-02",
+   "team": "Chaos",
+   "name": "Jules Heningburg",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-02",
+   "team": "Chaos",
+   "name": "Ross Scott",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-02",
+   "team": "Chaos",
+   "name": "Tye Kurtz",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-02",
+   "team": "Outlaws",
+   "name": "Brennan O'Neill",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-02",
+   "team": "Outlaws",
+   "name": "Jack Myers",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-02",
+   "team": "Outlaws",
+   "name": "Logan Wisnauskas",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-02",
+   "team": "Whipsnakes",
+   "name": "Jackson Morrill",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-02",
+   "team": "Whipsnakes",
+   "name": "Matt Rambo",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-02",
+   "team": "Whipsnakes",
+   "name": "TJ Malone",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-02",
+   "team": "Whipsnakes",
+   "name": "Zed Williams",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-07",
+   "team": "Archers",
+   "name": "Connor Fields",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-07",
+   "team": "Archers",
+   "name": "Mac O'Keefe",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-07",
+   "team": "Archers",
+   "name": "Matt Moore",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-07",
+   "team": "Chaos",
+   "name": "Josh Byrne",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-07",
+   "team": "Chaos",
+   "name": "Jules Heningburg",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-07",
+   "team": "Chaos",
+   "name": "Ross Scott",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-07",
+   "team": "Chaos",
+   "name": "Tye Kurtz",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-07",
+   "team": "Outlaws",
+   "name": "Brennan O'Neill",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-07",
+   "team": "Outlaws",
+   "name": "Jack Myers",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-08",
+   "team": "Atlas",
+   "name": "Connor Shellenberger",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-08",
+   "team": "Atlas",
+   "name": "Jeff Teat",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-08",
+   "team": "Atlas",
+   "name": "Xander Dickson",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-08",
+   "team": "Cannons",
+   "name": "Pat Kavanagh",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-08",
+   "team": "Chaos",
+   "name": "Josh Byrne",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-08",
+   "team": "Chaos",
+   "name": "Jules Heningburg",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-08",
+   "team": "Chaos",
+   "name": "Ross Scott",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-08",
+   "team": "Chaos",
+   "name": "Tye Kurtz",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-08",
+   "team": "Whipsnakes",
+   "name": "Jackson Morrill",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-08",
+   "team": "Whipsnakes",
+   "name": "Matt Rambo",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-08",
+   "team": "Whipsnakes",
+   "name": "TJ Malone",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-08",
+   "team": "Whipsnakes",
+   "name": "Zed Williams",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-15",
+   "team": "Archers",
+   "name": "Matt Moore",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-15",
+   "team": "Cannons",
+   "name": "Asher Nolting",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-15",
+   "team": "Cannons",
+   "name": "Marcus Holman",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-15",
+   "team": "Cannons",
+   "name": "Matt Kavanagh",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-15",
+   "team": "Cannons",
+   "name": "Pat Kavanagh",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-15",
+   "team": "Chaos",
+   "name": "Josh Byrne",
+   "CT": 2
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-15",
+   "team": "Chaos",
+   "name": "Jules Heningburg",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-15",
+   "team": "Chaos",
+   "name": "Ross Scott",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-15",
+   "team": "Chaos",
+   "name": "Tye Kurtz",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-15",
+   "team": "Waterdogs",
+   "name": "Ethan Walker",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-15",
+   "team": "Waterdogs",
+   "name": "Kieran McArdle",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-15",
+   "team": "Waterdogs",
+   "name": "Matt Brandau",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-15",
+   "team": "Waterdogs",
+   "name": "Michael Sowers",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-16",
+   "team": "Atlas",
+   "name": "Connor Shellenberger",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-16",
+   "team": "Atlas",
+   "name": "Jeff Teat",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-16",
+   "team": "Atlas",
+   "name": "Xander Dickson",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-16",
+   "team": "Waterdogs",
+   "name": "Ethan Walker",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-16",
+   "team": "Waterdogs",
+   "name": "Kieran McArdle",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-16",
+   "team": "Waterdogs",
+   "name": "Matt Brandau",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-16",
+   "team": "Waterdogs",
+   "name": "Michael Sowers",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-16",
+   "team": "Whipsnakes",
+   "name": "Jackson Morrill",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-28",
+   "team": "Archers",
+   "name": "Connor Fields",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-28",
+   "team": "Archers",
+   "name": "Mac O'Keefe",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-28",
+   "team": "Archers",
+   "name": "Matt Moore",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-28",
+   "team": "Atlas",
+   "name": "Payton Cormier",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-28",
+   "team": "Cannons",
+   "name": "Asher Nolting",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-28",
+   "team": "Cannons",
+   "name": "Marcus Holman",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-28",
+   "team": "Cannons",
+   "name": "Mike Robinson",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-28",
+   "team": "Whipsnakes",
+   "name": "Matt Rambo",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-28",
+   "team": "Whipsnakes",
+   "name": "TJ Malone",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-28",
+   "team": "Whipsnakes",
+   "name": "Zed Williams",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-29",
+   "team": "Chaos",
+   "name": "Brayden Mayea",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-29",
+   "team": "Chaos",
+   "name": "Josh Byrne",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-29",
+   "team": "Chaos",
+   "name": "Jules Heningburg",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-29",
+   "team": "Chaos",
+   "name": "Ross Scott",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-29",
+   "team": "Outlaws",
+   "name": "Brennan O'Neill",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-29",
+   "team": "Waterdogs",
+   "name": "Michael Sowers",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-07-05",
+   "team": "Cannons",
+   "name": "Asher Nolting",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-07-05",
+   "team": "Cannons",
+   "name": "Marcus Holman",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-07-05",
+   "team": "Cannons",
+   "name": "Matt Kavanagh",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-07-05",
+   "team": "Outlaws",
+   "name": "Brennan O'Neill",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-07-06",
+   "team": "Archers",
+   "name": "Connor Fields",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-07-06",
+   "team": "Archers",
+   "name": "Mac O'Keefe",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-07-06",
+   "team": "Archers",
+   "name": "Matt Moore",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-07-06",
+   "team": "Cannons",
+   "name": "Asher Nolting",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-07-06",
+   "team": "Cannons",
+   "name": "Marcus Holman",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-07-06",
+   "team": "Cannons",
+   "name": "Matt Kavanagh",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-07-06",
+   "team": "Waterdogs",
+   "name": "Ethan Walker",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-07-06",
+   "team": "Waterdogs",
+   "name": "Kieran McArdle",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-07-06",
+   "team": "Waterdogs",
+   "name": "Matt Brandau",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-07-06",
+   "team": "Waterdogs",
+   "name": "Michael Sowers",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-07-19",
+   "team": "Chaos",
+   "name": "Brayden Mayea",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-07-19",
+   "team": "Chaos",
+   "name": "Josh Byrne",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-07-19",
+   "team": "Chaos",
+   "name": "Jules Heningburg",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-07-19",
+   "team": "Chaos",
+   "name": "Ross Scott",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-07-19",
+   "team": "Outlaws",
+   "name": "Brennan O'Neill",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-07-19",
+   "team": "Outlaws",
+   "name": "Eric Law",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-07-19",
+   "team": "Waterdogs",
+   "name": "Matt Brandau",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-07-19",
+   "team": "Waterdogs",
+   "name": "Michael Sowers",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-07-19",
+   "team": "Whipsnakes",
+   "name": "TJ Malone",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-07-19",
+   "team": "Whipsnakes",
+   "name": "Zed Williams",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-07-20",
+   "team": "Archers",
+   "name": "Connor Fields",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-07-20",
+   "team": "Archers",
+   "name": "Mac O'Keefe",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-07-20",
+   "team": "Archers",
+   "name": "Matt Moore",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-07-20",
+   "team": "Atlas",
+   "name": "Connor Shellenberger",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-07-20",
+   "team": "Atlas",
+   "name": "Jeff Teat",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-07-20",
+   "team": "Atlas",
+   "name": "Xander Dickson",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-07-20",
+   "team": "Redwoods",
+   "name": "Alex Simmons",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-07-20",
+   "team": "Redwoods",
+   "name": "Rob Pannell",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-07-20",
+   "team": "Redwoods",
+   "name": "Ryder Garnsey",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-07-20",
+   "team": "Redwoods",
+   "name": "Wes Berg",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-07-27",
+   "team": "Cannons",
+   "name": "Pat Kavanagh",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-07-27",
+   "team": "Chaos",
+   "name": "Brayden Mayea",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-07-27",
+   "team": "Chaos",
+   "name": "Josh Byrne",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-07-27",
+   "team": "Chaos",
+   "name": "Jules Heningburg",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-07-27",
+   "team": "Chaos",
+   "name": "Ross Scott",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-07-27",
+   "team": "Outlaws",
+   "name": "Brennan O'Neill",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-07-27",
+   "team": "Outlaws",
+   "name": "Eric Law",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-07-28",
+   "team": "Redwoods",
+   "name": "Chris Gray",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-07-28",
+   "team": "Redwoods",
+   "name": "Rob Pannell",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-07-28",
+   "team": "Redwoods",
+   "name": "Ryder Garnsey",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-07-28",
+   "team": "Waterdogs",
+   "name": "Michael Sowers",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-08-03",
+   "team": "Outlaws",
+   "name": "Brennan O'Neill",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-08-03",
+   "team": "Outlaws",
+   "name": "Eric Law",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-08-03",
+   "team": "Redwoods",
+   "name": "Chris Gray",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-08-03",
+   "team": "Redwoods",
+   "name": "Rob Pannell",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-08-03",
+   "team": "Redwoods",
+   "name": "Ryder Garnsey",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-08-03",
+   "team": "Redwoods",
+   "name": "Wes Berg",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-08-03",
+   "team": "Waterdogs",
+   "name": "Ethan Walker",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-08-03",
+   "team": "Waterdogs",
+   "name": "Kieran McArdle",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-08-03",
+   "team": "Waterdogs",
+   "name": "Michael Sowers",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-08-04",
+   "team": "Archers",
+   "name": "Connor Fields",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-08-04",
+   "team": "Archers",
+   "name": "Mac O'Keefe",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-08-04",
+   "team": "Archers",
+   "name": "Matt Moore",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-08-04",
+   "team": "Cannons",
+   "name": "Asher Nolting",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-08-04",
+   "team": "Cannons",
+   "name": "Marcus Holman",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-08-04",
+   "team": "Cannons",
+   "name": "Pat Kavanagh",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-08-04",
+   "team": "Chaos",
+   "name": "Josh Byrne",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-08-04",
+   "team": "Chaos",
+   "name": "Ross Scott",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-08-04",
+   "team": "Chaos",
+   "name": "Tye Kurtz",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-08-04",
+   "team": "Whipsnakes",
+   "name": "Matt Rambo",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-08-04",
+   "team": "Whipsnakes",
+   "name": "TJ Malone",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-08-04",
+   "team": "Whipsnakes",
+   "name": "Zed Williams",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-08-09",
+   "team": "Redwoods",
+   "name": "Chris Gray",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-08-09",
+   "team": "Redwoods",
+   "name": "Rob Pannell",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-08-09",
+   "team": "Redwoods",
+   "name": "Ryder Garnsey",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-08-09",
+   "team": "Redwoods",
+   "name": "Wes Berg",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-08-09",
+   "team": "Waterdogs",
+   "name": "Matt Brandau",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-08-09",
+   "team": "Waterdogs",
+   "name": "Michael Boehm",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-08-09",
+   "team": "Waterdogs",
+   "name": "Michael Sowers",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-08-09",
+   "team": "Whipsnakes",
+   "name": "Matt Rambo",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-08-09",
+   "team": "Whipsnakes",
+   "name": "TJ Malone",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-08-09",
+   "team": "Whipsnakes",
+   "name": "Zed Williams",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-08-10",
+   "team": "Chaos",
+   "name": "Jules Heningburg",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-08-10",
+   "team": "Chaos",
+   "name": "Ross Scott",
+   "CT": 1
+  },
+  {
+   "season": 2024,
+   "date": "2024-08-10",
+   "team": "Chaos",
+   "name": "Tye Kurtz",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-08-10",
+   "team": "Outlaws",
+   "name": "Brennan O'Neill",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-08-10",
+   "team": "Outlaws",
+   "name": "Eric Law",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-08-16",
+   "team": "Cannons",
+   "name": "Pat Kavanagh",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-08-16",
+   "team": "Chaos",
+   "name": "Josh Byrne",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-08-16",
+   "team": "Chaos",
+   "name": "Jules Heningburg",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-08-16",
+   "team": "Chaos",
+   "name": "Ross Scott",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-08-16",
+   "team": "Chaos",
+   "name": "Tye Kurtz",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-08-16",
+   "team": "Redwoods",
+   "name": "Chris Gray",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-08-16",
+   "team": "Redwoods",
+   "name": "Rob Pannell",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-08-16",
+   "team": "Redwoods",
+   "name": "Ryder Garnsey",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-08-16",
+   "team": "Redwoods",
+   "name": "Wes Berg",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-08-17",
+   "team": "Archers",
+   "name": "Connor Fields",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-08-17",
+   "team": "Archers",
+   "name": "Mac O'Keefe",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-08-17",
+   "team": "Atlas",
+   "name": "Jeff Teat",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-08-17",
+   "team": "Atlas",
+   "name": "Payton Cormier",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-08-17",
+   "team": "Atlas",
+   "name": "Xander Dickson",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-08-17",
+   "team": "Outlaws",
+   "name": "Brennan O'Neill",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-08-17",
+   "team": "Outlaws",
+   "name": "Eric Law",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-08-17",
+   "team": "Waterdogs",
+   "name": "Michael Sowers",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-09-02",
+   "team": "Cannons",
+   "name": "Asher Nolting",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-09-02",
+   "team": "Cannons",
+   "name": "Marcus Holman",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-09-02",
+   "team": "Cannons",
+   "name": "Pat Kavanagh",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-09-02",
+   "team": "Chaos",
+   "name": "Josh Byrne",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-09-02",
+   "team": "Chaos",
+   "name": "Jules Heningburg",
+   "CT": 1
+  },
+  {
+   "season": 2024,
+   "date": "2024-09-02",
+   "team": "Chaos",
+   "name": "Ross Scott",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-09-02",
+   "team": "Chaos",
+   "name": "Tye Kurtz",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-09-02",
+   "team": "Outlaws",
+   "name": "Brennan O'Neill",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-09-02",
+   "team": "Outlaws",
+   "name": "Eric Law",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-09-02",
+   "team": "Whipsnakes",
+   "name": "Matt Rambo",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-09-02",
+   "team": "Whipsnakes",
+   "name": "TJ Malone",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-09-02",
+   "team": "Whipsnakes",
+   "name": "Zed Williams",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-09-07",
+   "team": "Atlas",
+   "name": "Connor Shellenberger",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-09-07",
+   "team": "Atlas",
+   "name": "Jeff Teat",
+   "CT": 1
+  },
+  {
+   "season": 2024,
+   "date": "2024-09-07",
+   "team": "Atlas",
+   "name": "Payton Cormier",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-09-07",
+   "team": "Atlas",
+   "name": "Xander Dickson",
+   "CT": 1
+  },
+  {
+   "season": 2024,
+   "date": "2024-09-07",
+   "team": "Chaos",
+   "name": "Josh Byrne",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-09-07",
+   "team": "Chaos",
+   "name": "Jules Heningburg",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-09-07",
+   "team": "Chaos",
+   "name": "Ross Scott",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-09-07",
+   "team": "Chaos",
+   "name": "Tye Kurtz",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-09-07",
+   "team": "Whipsnakes",
+   "name": "Matt Rambo",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-09-07",
+   "team": "Whipsnakes",
+   "name": "TJ Malone",
+   "CT": 1
+  },
+  {
+   "season": 2024,
+   "date": "2024-09-07",
+   "team": "Whipsnakes",
+   "name": "Zed Williams",
+   "CT": 1
+  },
+  {
+   "season": 2024,
+   "date": "2024-09-15",
+   "team": "Whipsnakes",
+   "name": "Matt Rambo",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-09-15",
+   "team": "Whipsnakes",
+   "name": "TJ Malone",
+   "CT": 0
+  },
+  {
+   "season": 2024,
+   "date": "2024-09-15",
+   "team": "Whipsnakes",
+   "name": "Zed Williams",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-05-30",
+   "team": "Chaos",
+   "name": "Jackson Eicher",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-05-30",
+   "team": "Chaos",
+   "name": "Josh Zawada",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-05-30",
+   "team": "Outlaws",
+   "name": "Brennan O'Neill",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-05-30",
+   "team": "Outlaws",
+   "name": "Logan Wisnauskas",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-05-30",
+   "team": "Outlaws",
+   "name": "Pat Kavanagh",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-05-30",
+   "team": "Redwoods",
+   "name": "Chris Kavanagh",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-05-30",
+   "team": "Redwoods",
+   "name": "Dylan Molloy",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-05-30",
+   "team": "Redwoods",
+   "name": "Ryder Garnsey",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-05-31",
+   "team": "Archers",
+   "name": "Matt Moore",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-05-31",
+   "team": "Cannons",
+   "name": "Graydon Hogg",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-05-31",
+   "team": "Whipsnakes",
+   "name": "Aidan Carroll",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-05-31",
+   "team": "Whipsnakes",
+   "name": "Matt Rambo",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-05-31",
+   "team": "Whipsnakes",
+   "name": "Rob Pannell",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-05-31",
+   "team": "Whipsnakes",
+   "name": "TJ Malone",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-06",
+   "team": "Chaos",
+   "name": "Adam Charalambides",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-06",
+   "team": "Chaos",
+   "name": "Jackson Eicher",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-06",
+   "team": "Chaos",
+   "name": "Josh Zawada",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-06",
+   "team": "Outlaws",
+   "name": "Logan Wisnauskas",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-06",
+   "team": "Waterdogs",
+   "name": "Jake Taylor",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-06",
+   "team": "Waterdogs",
+   "name": "Kieran McArdle",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-06",
+   "team": "Waterdogs",
+   "name": "Michael Sowers",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-06",
+   "team": "Whipsnakes",
+   "name": "Aidan Carroll",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-06",
+   "team": "Whipsnakes",
+   "name": "Matt Rambo",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-06",
+   "team": "Whipsnakes",
+   "name": "Rob Pannell",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-06",
+   "team": "Whipsnakes",
+   "name": "TJ Malone",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-07",
+   "team": "Archers",
+   "name": "Connor Fields",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-07",
+   "team": "Archers",
+   "name": "Mac O'Keefe",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-07",
+   "team": "Archers",
+   "name": "Matt Moore",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-07",
+   "team": "Archers",
+   "name": "Sam King",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-07",
+   "team": "Chaos",
+   "name": "Adam Charalambides",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-07",
+   "team": "Chaos",
+   "name": "Jackson Eicher",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-13",
+   "team": "Archers",
+   "name": "Matt Moore",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-13",
+   "team": "Cannons",
+   "name": "Graydon Hogg",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-13",
+   "team": "Waterdogs",
+   "name": "Jake Taylor",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-13",
+   "team": "Waterdogs",
+   "name": "Kieran McArdle",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-13",
+   "team": "Waterdogs",
+   "name": "Michael Lampert",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-13",
+   "team": "Waterdogs",
+   "name": "Michael Sowers",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-14",
+   "team": "Outlaws",
+   "name": "Logan Wisnauskas",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-14",
+   "team": "Waterdogs",
+   "name": "Jake Taylor",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-14",
+   "team": "Waterdogs",
+   "name": "Kieran McArdle",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-14",
+   "team": "Waterdogs",
+   "name": "Michael Sowers",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-14",
+   "team": "Whipsnakes",
+   "name": "Aidan Carroll",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-14",
+   "team": "Whipsnakes",
+   "name": "Matt Rambo",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-14",
+   "team": "Whipsnakes",
+   "name": "Rob Pannell",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-14",
+   "team": "Whipsnakes",
+   "name": "TJ Malone",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-21",
+   "team": "Cannons",
+   "name": "Graydon Hogg",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-21",
+   "team": "Waterdogs",
+   "name": "Jake Taylor",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-21",
+   "team": "Waterdogs",
+   "name": "Kieran McArdle",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-21",
+   "team": "Waterdogs",
+   "name": "Michael Lampert",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-21",
+   "team": "Waterdogs",
+   "name": "Michael Sowers",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-21",
+   "team": "Whipsnakes",
+   "name": "Aidan Carroll",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-21",
+   "team": "Whipsnakes",
+   "name": "Matt Rambo",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-21",
+   "team": "Whipsnakes",
+   "name": "Rob Pannell",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-21",
+   "team": "Whipsnakes",
+   "name": "TJ Malone",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-22",
+   "team": "Archers",
+   "name": "Connor Fields",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-22",
+   "team": "Archers",
+   "name": "Mac O'Keefe",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-22",
+   "team": "Archers",
+   "name": "Matt Moore",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-22",
+   "team": "Archers",
+   "name": "Sam King",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-22",
+   "team": "Chaos",
+   "name": "Adam Charalambides",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-22",
+   "team": "Chaos",
+   "name": "Jackson Eicher",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-22",
+   "team": "Chaos",
+   "name": "Owen Hiltz",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-22",
+   "team": "Outlaws",
+   "name": "Logan Wisnauskas",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-22",
+   "team": "Whipsnakes",
+   "name": "Aidan Carroll",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-22",
+   "team": "Whipsnakes",
+   "name": "Rob Pannell",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-22",
+   "team": "Whipsnakes",
+   "name": "TJ Malone",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-27",
+   "team": "Archers",
+   "name": "Max Merklinger",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-27",
+   "team": "Atlas",
+   "name": "Connor Shellenberger",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-27",
+   "team": "Atlas",
+   "name": "Jeff Teat",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-27",
+   "team": "Atlas",
+   "name": "Xander Dickson",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-27",
+   "team": "Outlaws",
+   "name": "Logan Wisnauskas",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-28",
+   "team": "Chaos",
+   "name": "Adam Charalambides",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-28",
+   "team": "Chaos",
+   "name": "Jackson Eicher",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-28",
+   "team": "Chaos",
+   "name": "Josh Zawada",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-28",
+   "team": "Chaos",
+   "name": "Owen Hiltz",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-28",
+   "team": "Redwoods",
+   "name": "Chris Kavanagh",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-28",
+   "team": "Redwoods",
+   "name": "Dylan Molloy",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-28",
+   "team": "Redwoods",
+   "name": "Ryder Garnsey",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-28",
+   "team": "Waterdogs",
+   "name": "Jake Taylor",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-28",
+   "team": "Waterdogs",
+   "name": "Kieran McArdle",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-28",
+   "team": "Waterdogs",
+   "name": "Michael Sowers",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-07-11",
+   "team": "Atlas",
+   "name": "Connor Shellenberger",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-07-11",
+   "team": "Atlas",
+   "name": "Jeff Teat",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-07-11",
+   "team": "Atlas",
+   "name": "Xander Dickson",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-07-11",
+   "team": "Cannons",
+   "name": "Asher Nolting",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-07-11",
+   "team": "Cannons",
+   "name": "Coulter Mackesy",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-07-11",
+   "team": "Cannons",
+   "name": "Marcus Holman",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-07-11",
+   "team": "Waterdogs",
+   "name": "Jake Taylor",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-07-11",
+   "team": "Waterdogs",
+   "name": "Kieran McArdle",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-07-11",
+   "team": "Waterdogs",
+   "name": "Michael Sowers",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-07-12",
+   "team": "Chaos",
+   "name": "Jackson Eicher",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-07-12",
+   "team": "Outlaws",
+   "name": "Brennan O'Neill",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-07-12",
+   "team": "Outlaws",
+   "name": "Logan Wisnauskas",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-07-12",
+   "team": "Outlaws",
+   "name": "Pat Kavanagh",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-07-12",
+   "team": "Redwoods",
+   "name": "Chris Kavanagh",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-07-12",
+   "team": "Redwoods",
+   "name": "Dylan Molloy",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-07-12",
+   "team": "Redwoods",
+   "name": "Ryder Garnsey",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-07-18",
+   "team": "Archers",
+   "name": "Connor Fields",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-07-18",
+   "team": "Archers",
+   "name": "Mac O'Keefe",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-07-18",
+   "team": "Archers",
+   "name": "Sam King",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-07-18",
+   "team": "Atlas",
+   "name": "Connor Shellenberger",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-07-18",
+   "team": "Atlas",
+   "name": "Jeff Teat",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-07-18",
+   "team": "Atlas",
+   "name": "Xander Dickson",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-07-18",
+   "team": "Chaos",
+   "name": "Jackson Eicher",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-07-18",
+   "team": "Redwoods",
+   "name": "Chris Kavanagh",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-07-18",
+   "team": "Redwoods",
+   "name": "Dylan Molloy",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-07-18",
+   "team": "Redwoods",
+   "name": "Ryder Garnsey",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-07-19",
+   "team": "Outlaws",
+   "name": "Brennan O'Neill",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-07-19",
+   "team": "Outlaws",
+   "name": "Logan Wisnauskas",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-07-19",
+   "team": "Outlaws",
+   "name": "Pat Kavanagh",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-07-19",
+   "team": "Waterdogs",
+   "name": "CJ Kirst",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-07-19",
+   "team": "Waterdogs",
+   "name": "Jake Taylor",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-07-19",
+   "team": "Waterdogs",
+   "name": "Kieran McArdle",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-07-19",
+   "team": "Waterdogs",
+   "name": "Michael Sowers",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-07-19",
+   "team": "Whipsnakes",
+   "name": "Aidan Carroll",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-07-19",
+   "team": "Whipsnakes",
+   "name": "Matt Rambo",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-07-19",
+   "team": "Whipsnakes",
+   "name": "TJ Malone",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-07-25",
+   "team": "Archers",
+   "name": "Connor Fields",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-07-25",
+   "team": "Archers",
+   "name": "Mac O'Keefe",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-07-25",
+   "team": "Archers",
+   "name": "Sam King",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-07-25",
+   "team": "Atlas",
+   "name": "Connor Shellenberger",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-07-25",
+   "team": "Atlas",
+   "name": "Jeff Teat",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-07-25",
+   "team": "Atlas",
+   "name": "Xander Dickson",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-07-25",
+   "team": "Whipsnakes",
+   "name": "Aidan Carroll",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-07-25",
+   "team": "Whipsnakes",
+   "name": "Matt Rambo",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-07-25",
+   "team": "Whipsnakes",
+   "name": "TJ Malone",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-07-26",
+   "team": "Archers",
+   "name": "Max Merklinger",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-07-26",
+   "team": "Chaos",
+   "name": "Jackson Eicher",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-07-26",
+   "team": "Outlaws",
+   "name": "Brennan O'Neill",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-07-26",
+   "team": "Outlaws",
+   "name": "Logan Wisnauskas",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-07-26",
+   "team": "Outlaws",
+   "name": "Pat Kavanagh",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-07-26",
+   "team": "Waterdogs",
+   "name": "CJ Kirst",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-07-26",
+   "team": "Waterdogs",
+   "name": "Jake Taylor",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-07-26",
+   "team": "Waterdogs",
+   "name": "Kieran McArdle",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-07-26",
+   "team": "Waterdogs",
+   "name": "Michael Sowers",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-08-01",
+   "team": "Chaos",
+   "name": "Jackson Eicher",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-08-01",
+   "team": "Outlaws",
+   "name": "Brennan O'Neill",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-08-01",
+   "team": "Outlaws",
+   "name": "Logan Wisnauskas",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-08-01",
+   "team": "Outlaws",
+   "name": "Pat Kavanagh",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-08-01",
+   "team": "Waterdogs",
+   "name": "CJ Kirst",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-08-01",
+   "team": "Waterdogs",
+   "name": "Jake Taylor",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-08-01",
+   "team": "Waterdogs",
+   "name": "Kieran McArdle",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-08-01",
+   "team": "Waterdogs",
+   "name": "Michael Sowers",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-08-02",
+   "team": "Outlaws",
+   "name": "Brennan O'Neill",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-08-02",
+   "team": "Outlaws",
+   "name": "Logan Wisnauskas",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-08-02",
+   "team": "Outlaws",
+   "name": "Pat Kavanagh",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-08-02",
+   "team": "Redwoods",
+   "name": "Chris Kavanagh",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-08-02",
+   "team": "Redwoods",
+   "name": "Dylan Molloy",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-08-02",
+   "team": "Redwoods",
+   "name": "Ryder Garnsey",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-08-02",
+   "team": "Whipsnakes",
+   "name": "Aidan Carroll",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-08-02",
+   "team": "Whipsnakes",
+   "name": "Rob Pannell",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-08-02",
+   "team": "Whipsnakes",
+   "name": "TJ Malone",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-08-08",
+   "team": "Archers",
+   "name": "Connor Fields",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-08-08",
+   "team": "Archers",
+   "name": "Mac O'Keefe",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-08-08",
+   "team": "Archers",
+   "name": "Sam King",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-08-08",
+   "team": "Cannons",
+   "name": "Asher Nolting",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-08-08",
+   "team": "Cannons",
+   "name": "Coulter Mackesy",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-08-08",
+   "team": "Cannons",
+   "name": "Marcus Holman",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-08-08",
+   "team": "Cannons",
+   "name": "Will Manny",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-08-08",
+   "team": "Chaos",
+   "name": "Adam Charalambides",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-08-08",
+   "team": "Chaos",
+   "name": "Jackson Eicher",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-08-08",
+   "team": "Chaos",
+   "name": "Josh Zawada",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-08-08",
+   "team": "Chaos",
+   "name": "Owen Hiltz",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-08-09",
+   "team": "Atlas",
+   "name": "Connor Shellenberger",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-08-09",
+   "team": "Atlas",
+   "name": "Jeff Teat",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-08-09",
+   "team": "Atlas",
+   "name": "Xander Dickson",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-08-09",
+   "team": "Cannons",
+   "name": "Asher Nolting",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-08-09",
+   "team": "Cannons",
+   "name": "Coulter Mackesy",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-08-09",
+   "team": "Cannons",
+   "name": "Marcus Holman",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-08-09",
+   "team": "Cannons",
+   "name": "Will Manny",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-08-09",
+   "team": "Waterdogs",
+   "name": "CJ Kirst",
+   "CT": 1
+  },
+  {
+   "season": 2025,
+   "date": "2025-08-09",
+   "team": "Waterdogs",
+   "name": "Kieran McArdle",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-08-09",
+   "team": "Waterdogs",
+   "name": "Michael Sowers",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-08-23",
+   "team": "Chaos",
+   "name": "Adam Charalambides",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-08-23",
+   "team": "Chaos",
+   "name": "Jackson Eicher",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-08-23",
+   "team": "Chaos",
+   "name": "Josh Zawada",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-08-23",
+   "team": "Chaos",
+   "name": "Owen Hiltz",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-08-23",
+   "team": "Redwoods",
+   "name": "Chris Kavanagh",
+   "CT": 1
+  },
+  {
+   "season": 2025,
+   "date": "2025-08-23",
+   "team": "Redwoods",
+   "name": "Dylan Molloy",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-08-23",
+   "team": "Redwoods",
+   "name": "Ryder Garnsey",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-08-23",
+   "team": "Waterdogs",
+   "name": "CJ Kirst",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-08-23",
+   "team": "Waterdogs",
+   "name": "Kieran McArdle",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-08-23",
+   "team": "Waterdogs",
+   "name": "Michael Sowers",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-08-23",
+   "team": "Whipsnakes",
+   "name": "Aidan Carroll",
+   "CT": 2
+  },
+  {
+   "season": 2025,
+   "date": "2025-08-23",
+   "team": "Whipsnakes",
+   "name": "Rob Pannell",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-08-23",
+   "team": "Whipsnakes",
+   "name": "TJ Malone",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-09-01",
+   "team": "Atlas",
+   "name": "Connor Shellenberger",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-09-01",
+   "team": "Atlas",
+   "name": "Jeff Teat",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-09-01",
+   "team": "Atlas",
+   "name": "Xander Dickson",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-09-01",
+   "team": "Outlaws",
+   "name": "Brennan O'Neill",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-09-01",
+   "team": "Outlaws",
+   "name": "Logan Wisnauskas",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-09-01",
+   "team": "Outlaws",
+   "name": "Pat Kavanagh",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-09-01",
+   "team": "Redwoods",
+   "name": "Chris Kavanagh",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-09-01",
+   "team": "Redwoods",
+   "name": "Dylan Molloy",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-09-01",
+   "team": "Redwoods",
+   "name": "Ryder Garnsey",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-09-01",
+   "team": "Waterdogs",
+   "name": "CJ Kirst",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-09-01",
+   "team": "Waterdogs",
+   "name": "Kieran McArdle",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-09-01",
+   "team": "Waterdogs",
+   "name": "Michael Sowers",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-09-14",
+   "team": "Atlas",
+   "name": "Connor Shellenberger",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-09-14",
+   "team": "Atlas",
+   "name": "Jeff Teat",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-09-14",
+   "team": "Atlas",
+   "name": "Xander Dickson",
+   "CT": 2
+  },
+  {
+   "season": 2025,
+   "date": "2025-09-14",
+   "team": "Outlaws",
+   "name": "Brennan O'Neill",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-09-14",
+   "team": "Outlaws",
+   "name": "Logan Wisnauskas",
+   "CT": 0
+  },
+  {
+   "season": 2025,
+   "date": "2025-09-14",
+   "team": "Outlaws",
+   "name": "Pat Kavanagh",
+   "CT": 0
+  }
+ ],
+ "unplaced": [
+  {
+   "season": 2021,
+   "team": "Atlas",
+   "name": "Jeff Teat",
+   "phase": "regular",
+   "CT": 4,
+   "games": [
+    "2021-06-25",
+    "2021-06-27",
+    "2021-07-30",
+    "2021-08-14"
+   ]
+  },
+  {
+   "season": 2021,
+   "team": "Archers",
+   "name": "Marcus Holman",
+   "phase": "regular",
+   "CT": 2,
+   "games": [
+    "2021-06-13",
+    "2021-07-02",
+    "2021-07-04",
+    "2021-07-11",
+    "2021-07-31"
+   ]
+  },
+  {
+   "season": 2021,
+   "team": "Redwoods",
+   "name": "Rob Pannell",
+   "phase": "regular",
+   "CT": 4,
+   "games": [
+    "2021-06-04",
+    "2021-06-12",
+    "2021-07-03",
+    "2021-07-31"
+   ]
+  },
+  {
+   "season": 2021,
+   "team": "Redwoods",
+   "name": "Matt Kavanagh",
+   "phase": "regular",
+   "CT": 1,
+   "games": [
+    "2021-06-04",
+    "2021-06-12",
+    "2021-07-03",
+    "2021-07-31"
+   ]
+  },
+  {
+   "season": 2021,
+   "team": "Atlas",
+   "name": "Eric Law",
+   "phase": "regular",
+   "CT": 2,
+   "games": [
+    "2021-06-05",
+    "2021-06-12",
+    "2021-06-25",
+    "2021-06-27",
+    "2021-07-30",
+    "2021-08-14"
+   ]
+  },
+  {
+   "season": 2021,
+   "team": "Archers",
+   "name": "Grant Ament",
+   "phase": "regular",
+   "CT": 3,
+   "games": [
+    "2021-06-13",
+    "2021-07-02",
+    "2021-07-04",
+    "2021-07-11",
+    "2021-07-31"
+   ]
+  },
+  {
+   "season": 2021,
+   "team": "Archers",
+   "name": "Will Manny",
+   "phase": "regular",
+   "CT": 2,
+   "games": [
+    "2021-06-13",
+    "2021-07-02",
+    "2021-07-04",
+    "2021-07-11",
+    "2021-07-31"
+   ]
+  },
+  {
+   "season": 2021,
+   "team": "Chaos",
+   "name": "Josh Byrne",
+   "phase": "regular",
+   "CT": 1,
+   "games": [
+    "2021-07-10",
+    "2021-08-15"
+   ]
+  },
+  {
+   "season": 2021,
+   "team": "Whipsnakes",
+   "name": "Matt Rambo",
+   "phase": "regular",
+   "CT": 1,
+   "games": [
+    "2021-06-25",
+    "2021-08-13"
+   ]
+  },
+  {
+   "season": 2021,
+   "team": "Whipsnakes",
+   "name": "Zed Williams",
+   "phase": "regular",
+   "CT": 2,
+   "games": [
+    "2021-06-25",
+    "2021-07-04",
+    "2021-07-10",
+    "2021-08-01",
+    "2021-08-13"
+   ]
+  },
+  {
+   "season": 2021,
+   "team": "Chaos",
+   "name": "Chris Cloutier",
+   "phase": "regular",
+   "CT": 1,
+   "games": [
+    "2021-07-10",
+    "2021-08-15"
+   ]
+  },
+  {
+   "season": 2021,
+   "team": "Whipsnakes",
+   "name": "Jay Carlson",
+   "phase": "regular",
+   "CT": 3,
+   "games": [
+    "2021-06-25",
+    "2021-07-04",
+    "2021-07-10",
+    "2021-08-01",
+    "2021-08-13"
+   ]
+  },
+  {
+   "season": 2021,
+   "team": "Chrome",
+   "name": "Jackson Morrill",
+   "phase": "regular",
+   "CT": 3,
+   "games": [
+    "2021-06-06",
+    "2021-06-13",
+    "2021-07-02",
+    "2021-07-04",
+    "2021-07-11",
+    "2021-08-14"
+   ]
+  },
+  {
+   "season": 2021,
+   "team": "Chrome",
+   "name": "Justin Guterding",
+   "phase": "regular",
+   "CT": 4,
+   "games": [
+    "2021-06-06",
+    "2021-06-13",
+    "2021-07-02",
+    "2021-07-04",
+    "2021-07-11"
+   ]
+  },
+  {
+   "season": 2021,
+   "team": "Chrome",
+   "name": "Colin Heacock",
+   "phase": "regular",
+   "CT": 1,
+   "games": [
+    "2021-06-06",
+    "2021-06-13",
+    "2021-07-02",
+    "2021-07-04",
+    "2021-07-11",
+    "2021-08-14"
+   ]
+  },
+  {
+   "season": 2021,
+   "team": "Cannons",
+   "name": "Ryan Drenner",
+   "phase": "regular",
+   "CT": 5,
+   "games": [
+    "2021-06-04",
+    "2021-06-06",
+    "2021-06-12",
+    "2021-07-03",
+    "2021-07-11",
+    "2021-08-14"
+   ]
+  },
+  {
+   "season": 2021,
+   "team": "Cannons",
+   "name": "Lyle Thompson",
+   "phase": "regular",
+   "CT": 6,
+   "games": [
+    "2021-06-04",
+    "2021-06-06",
+    "2021-06-12",
+    "2021-07-03",
+    "2021-07-11",
+    "2021-08-14"
+   ]
+  },
+  {
+   "season": 2021,
+   "team": "Atlas",
+   "name": "Jake Carraway",
+   "phase": "regular",
+   "CT": 1,
+   "games": [
+    "2021-06-05",
+    "2021-06-12",
+    "2021-06-25",
+    "2021-06-27",
+    "2021-07-30",
+    "2021-08-14"
+   ]
+  },
+  {
+   "season": 2021,
+   "team": "Whipsnakes",
+   "name": "Ryan Tierney",
+   "phase": "regular",
+   "CT": 1,
+   "games": [
+    "2021-07-04",
+    "2021-07-10",
+    "2021-08-01"
+   ]
+  },
+  {
+   "season": 2021,
+   "team": "Archers",
+   "name": "Tre Leclaire",
+   "phase": "regular",
+   "CT": 1,
+   "games": [
+    "2021-07-02",
+    "2021-07-04",
+    "2021-07-11",
+    "2021-07-31"
+   ]
+  },
+  {
+   "season": 2021,
+   "team": "Atlas",
+   "name": "Mark Cockerton",
+   "phase": "regular",
+   "CT": 1,
+   "games": [
+    "2021-06-05",
+    "2021-06-12",
+    "2021-06-25",
+    "2021-06-27",
+    "2021-07-30",
+    "2021-08-14"
+   ]
+  },
+  {
+   "season": 2021,
+   "team": "Chrome",
+   "name": "Tommy Palasek",
+   "phase": "regular",
+   "CT": 1,
+   "games": [
+    "2021-07-02",
+    "2021-07-04",
+    "2021-07-11"
+   ]
+  },
+  {
+   "season": 2021,
+   "team": "Whipsnakes",
+   "name": "Simon Mathias",
+   "phase": "regular",
+   "CT": 1,
+   "games": [
+    "2021-07-04",
+    "2021-07-10"
+   ]
+  },
+  {
+   "season": 2021,
+   "team": "Whipsnakes",
+   "name": "Chris Aslanian",
+   "phase": "regular",
+   "CT": 1,
+   "games": [
+    "2021-06-25",
+    "2021-07-04",
+    "2021-07-10",
+    "2021-08-01"
+   ]
+  },
+  {
+   "season": 2022,
+   "team": "Atlas",
+   "name": "Jeff Teat",
+   "phase": "regular",
+   "CT": 1,
+   "games": [
+    "2022-06-11",
+    "2022-07-23"
+   ]
+  },
+  {
+   "season": 2022,
+   "team": "Redwoods",
+   "name": "Rob Pannell",
+   "phase": "regular",
+   "CT": 2,
+   "games": [
+    "2022-06-18",
+    "2022-06-24",
+    "2022-07-23",
+    "2022-08-05"
+   ]
+  },
+  {
+   "season": 2022,
+   "team": "Redwoods",
+   "name": "Matt Kavanagh",
+   "phase": "regular",
+   "CT": 2,
+   "games": [
+    "2022-06-18",
+    "2022-06-24",
+    "2022-07-23",
+    "2022-08-05"
+   ]
+  },
+  {
+   "season": 2022,
+   "team": "Cannons",
+   "name": "Asher Nolting",
+   "phase": "regular",
+   "CT": 2,
+   "games": [
+    "2022-07-24",
+    "2022-07-31",
+    "2022-08-13",
+    "2022-08-21"
+   ]
+  },
+  {
+   "season": 2022,
+   "team": "Chrome",
+   "name": "Dylan Molloy",
+   "phase": "regular",
+   "CT": 2,
+   "games": [
+    "2022-06-17",
+    "2022-06-25",
+    "2022-08-06",
+    "2022-08-13"
+   ]
+  },
+  {
+   "season": 2022,
+   "team": "Chrome",
+   "name": "Brendan Nichtern",
+   "phase": "regular",
+   "CT": 3,
+   "games": [
+    "2022-06-17",
+    "2022-06-25",
+    "2022-08-06",
+    "2022-08-13"
+   ]
+  },
+  {
+   "season": 2022,
+   "team": "Chaos",
+   "name": "Josh Byrne",
+   "phase": "regular",
+   "CT": 2,
+   "games": [
+    "2022-06-24",
+    "2022-07-02",
+    "2022-08-21"
+   ]
+  },
+  {
+   "season": 2022,
+   "team": "Whipsnakes",
+   "name": "Jay Carlson",
+   "phase": "regular",
+   "CT": 6,
+   "games": [
+    "2022-06-04",
+    "2022-06-24",
+    "2022-08-06",
+    "2022-08-12",
+    "2022-08-21"
+   ]
+  },
+  {
+   "season": 2022,
+   "team": "Chaos",
+   "name": "Chase Fraser",
+   "phase": "regular",
+   "CT": 3,
+   "games": [
+    "2022-06-24",
+    "2022-07-02",
+    "2022-08-21"
+   ]
+  },
+  {
+   "season": 2022,
+   "team": "Atlas",
+   "name": "Chris Gray",
+   "phase": "regular",
+   "CT": 1,
+   "games": [
+    "2022-06-11",
+    "2022-07-23"
+   ]
+  },
+  {
+   "season": 2022,
+   "team": "Cannons",
+   "name": "Lyle Thompson",
+   "phase": "regular",
+   "CT": 5,
+   "games": [
+    "2022-07-24",
+    "2022-07-31",
+    "2022-08-13",
+    "2022-08-21"
+   ]
+  },
+  {
+   "season": 2023,
+   "team": "Atlas",
+   "name": "Jeff Teat",
+   "phase": "regular",
+   "CT": 3,
+   "games": [
+    "2023-06-03",
+    "2023-06-10",
+    "2023-06-16",
+    "2023-08-05",
+    "2023-08-18"
+   ]
+  },
+  {
+   "season": 2023,
+   "team": "Cannons",
+   "name": "Marcus Holman",
+   "phase": "regular",
+   "CT": 4,
+   "games": [
+    "2023-06-03",
+    "2023-06-10",
+    "2023-07-08",
+    "2023-07-15",
+    "2023-08-06",
+    "2023-08-26"
+   ]
+  },
+  {
+   "season": 2023,
+   "team": "Redwoods",
+   "name": "Rob Pannell",
+   "phase": "regular",
+   "CT": 1,
+   "games": [
+    "2023-08-12",
+    "2023-08-19"
+   ]
+  },
+  {
+   "season": 2023,
+   "team": "Redwoods",
+   "name": "Ryder Garnsey",
+   "phase": "regular",
+   "CT": 1,
+   "games": [
+    "2023-08-12",
+    "2023-08-19"
+   ]
+  },
+  {
+   "season": 2023,
+   "team": "Cannons",
+   "name": "Matt Kavanagh",
+   "phase": "regular",
+   "CT": 4,
+   "games": [
+    "2023-06-03",
+    "2023-06-10",
+    "2023-07-08",
+    "2023-07-15",
+    "2023-08-06"
+   ]
+  },
+  {
+   "season": 2023,
+   "team": "Cannons",
+   "name": "Asher Nolting",
+   "phase": "regular",
+   "CT": 1,
+   "games": [
+    "2023-06-03",
+    "2023-06-10",
+    "2023-07-08",
+    "2023-07-15",
+    "2023-08-06",
+    "2023-08-26"
+   ]
+  },
+  {
+   "season": 2023,
+   "team": "Chrome",
+   "name": "Logan Wisnauskas",
+   "phase": "regular",
+   "CT": 3,
+   "games": [
+    "2023-06-04",
+    "2023-06-16",
+    "2023-07-08",
+    "2023-07-29",
+    "2023-08-05",
+    "2023-08-19"
+   ]
+  },
+  {
+   "season": 2023,
+   "team": "Atlas",
+   "name": "Eric Law",
+   "phase": "regular",
+   "CT": 1,
+   "games": [
+    "2023-06-03",
+    "2023-06-10",
+    "2023-06-16",
+    "2023-08-05",
+    "2023-08-18"
+   ]
+  },
+  {
+   "season": 2023,
+   "team": "Archers",
+   "name": "Connor Fields",
+   "phase": "regular",
+   "CT": 4,
+   "games": [
+    "2023-06-03",
+    "2023-06-17",
+    "2023-07-14",
+    "2023-07-30",
+    "2023-08-05",
+    "2023-08-11",
+    "2023-08-25"
+   ]
+  },
+  {
+   "season": 2023,
+   "team": "Archers",
+   "name": "Mac O'Keefe",
+   "phase": "regular",
+   "CT": 3,
+   "games": [
+    "2023-06-03",
+    "2023-06-17",
+    "2023-07-14",
+    "2023-07-30",
+    "2023-08-05",
+    "2023-08-11",
+    "2023-08-25"
+   ]
+  },
+  {
+   "season": 2023,
+   "team": "Archers",
+   "name": "Matt Moore",
+   "phase": "regular",
+   "CT": 1,
+   "games": [
+    "2023-06-03",
+    "2023-06-17",
+    "2023-07-14",
+    "2023-07-30",
+    "2023-08-05",
+    "2023-08-11"
+   ]
+  },
+  {
+   "season": 2023,
+   "team": "Chaos",
+   "name": "Josh Byrne",
+   "phase": "regular",
+   "CT": 2,
+   "games": [
+    "2023-06-10",
+    "2023-06-17",
+    "2023-07-09",
+    "2023-07-15",
+    "2023-07-30"
+   ]
+  },
+  {
+   "season": 2023,
+   "team": "Whipsnakes",
+   "name": "Matt Rambo",
+   "phase": "regular",
+   "CT": 2,
+   "games": [
+    "2023-06-10",
+    "2023-08-18",
+    "2023-08-26"
+   ]
+  },
+  {
+   "season": 2023,
+   "team": "Whipsnakes",
+   "name": "Zed Williams",
+   "phase": "regular",
+   "CT": 1,
+   "games": [
+    "2023-06-10",
+    "2023-08-18",
+    "2023-08-26"
+   ]
+  },
+  {
+   "season": 2023,
+   "team": "Chrome",
+   "name": "Cross Ferrara",
+   "phase": "regular",
+   "CT": 1,
+   "games": [
+    "2023-06-04",
+    "2023-06-16",
+    "2023-07-29",
+    "2023-08-05",
+    "2023-08-19"
+   ]
+  },
+  {
+   "season": 2023,
+   "team": "Chaos",
+   "name": "Tye Kurtz",
+   "phase": "regular",
+   "CT": 2,
+   "games": [
+    "2023-07-09",
+    "2023-07-15",
+    "2023-07-30",
+    "2023-08-06",
+    "2023-08-19"
+   ]
+  },
+  {
+   "season": 2023,
+   "team": "Chaos",
+   "name": "Brian Minicus",
+   "phase": "regular",
+   "CT": 2,
+   "games": [
+    "2023-06-10",
+    "2023-06-17",
+    "2023-07-09",
+    "2023-07-15",
+    "2023-07-30",
+    "2023-08-06",
+    "2023-08-19"
+   ]
+  },
+  {
+   "season": 2023,
+   "team": "Chrome",
+   "name": "Jackson Morrill",
+   "phase": "regular",
+   "CT": 2,
+   "games": [
+    "2023-06-04",
+    "2023-06-16",
+    "2023-07-08",
+    "2023-07-29",
+    "2023-08-05",
+    "2023-08-19"
+   ]
+  },
+  {
+   "season": 2023,
+   "team": "Chaos",
+   "name": "Chase Fraser",
+   "phase": "regular",
+   "CT": 1,
+   "games": [
+    "2023-06-10",
+    "2023-07-09"
+   ]
+  },
+  {
+   "season": 2023,
+   "team": "Redwoods",
+   "name": "Wes Berg",
+   "phase": "regular",
+   "CT": 1,
+   "games": [
+    "2023-08-12",
+    "2023-08-19"
+   ]
+  },
+  {
+   "season": 2023,
+   "team": "Atlas",
+   "name": "Chris Gray",
+   "phase": "regular",
+   "CT": 1,
+   "games": [
+    "2023-06-03",
+    "2023-06-10",
+    "2023-06-16",
+    "2023-08-05",
+    "2023-08-18"
+   ]
+  },
+  {
+   "season": 2024,
+   "team": "Atlas",
+   "name": "Xander Dickson",
+   "phase": "regular",
+   "CT": 4,
+   "games": [
+    "2024-06-01",
+    "2024-06-28",
+    "2024-07-05",
+    "2024-07-28",
+    "2024-08-10"
+   ]
+  },
+  {
+   "season": 2024,
+   "team": "Atlas",
+   "name": "Connor Shellenberger",
+   "phase": "regular",
+   "CT": 1,
+   "games": [
+    "2024-06-01",
+    "2024-06-28",
+    "2024-07-05",
+    "2024-07-28",
+    "2024-08-10"
+   ]
+  },
+  {
+   "season": 2024,
+   "team": "Atlas",
+   "name": "Jeff Teat",
+   "phase": "regular",
+   "CT": 1,
+   "games": [
+    "2024-06-01",
+    "2024-06-28",
+    "2024-07-05",
+    "2024-07-28",
+    "2024-08-10"
+   ]
+  },
+  {
+   "season": 2024,
+   "team": "Cannons",
+   "name": "Marcus Holman",
+   "phase": "regular",
+   "CT": 2,
+   "games": [
+    "2024-06-01",
+    "2024-06-08",
+    "2024-07-20",
+    "2024-07-27",
+    "2024-08-16"
+   ]
+  },
+  {
+   "season": 2024,
+   "team": "Redwoods",
+   "name": "Rob Pannell",
+   "phase": "regular",
+   "CT": 2,
+   "games": [
+    "2024-06-07",
+    "2024-06-16",
+    "2024-06-29",
+    "2024-07-05",
+    "2024-07-27"
+   ]
+  },
+  {
+   "season": 2024,
+   "team": "Redwoods",
+   "name": "Ryder Garnsey",
+   "phase": "regular",
+   "CT": 2,
+   "games": [
+    "2024-06-07",
+    "2024-06-16",
+    "2024-06-29",
+    "2024-07-05",
+    "2024-07-27"
+   ]
+  },
+  {
+   "season": 2024,
+   "team": "Cannons",
+   "name": "Matt Kavanagh",
+   "phase": "regular",
+   "CT": 2,
+   "games": [
+    "2024-06-01",
+    "2024-06-08",
+    "2024-07-20"
+   ]
+  },
+  {
+   "season": 2024,
+   "team": "Cannons",
+   "name": "Asher Nolting",
+   "phase": "regular",
+   "CT": 2,
+   "games": [
+    "2024-06-01",
+    "2024-06-08",
+    "2024-07-20",
+    "2024-07-27",
+    "2024-08-16"
+   ]
+  },
+  {
+   "season": 2024,
+   "team": "Waterdogs",
+   "name": "Kieran McArdle",
+   "phase": "regular",
+   "CT": 3,
+   "games": [
+    "2024-06-29",
+    "2024-07-19",
+    "2024-07-28",
+    "2024-08-09",
+    "2024-08-17"
+   ]
+  },
+  {
+   "season": 2024,
+   "team": "Waterdogs",
+   "name": "Ethan Walker",
+   "phase": "regular",
+   "CT": 2,
+   "games": [
+    "2024-06-29",
+    "2024-07-19",
+    "2024-07-28",
+    "2024-08-09",
+    "2024-08-17"
+   ]
+  },
+  {
+   "season": 2024,
+   "team": "Archers",
+   "name": "Connor Fields",
+   "phase": "regular",
+   "CT": 1,
+   "games": [
+    "2024-06-15",
+    "2024-08-10",
+    "2024-08-16"
+   ]
+  },
+  {
+   "season": 2024,
+   "team": "Archers",
+   "name": "Mac O'Keefe",
+   "phase": "regular",
+   "CT": 2,
+   "games": [
+    "2024-06-15",
+    "2024-08-10",
+    "2024-08-16"
+   ]
+  },
+  {
+   "season": 2024,
+   "team": "Whipsnakes",
+   "name": "Matt Rambo",
+   "phase": "regular",
+   "CT": 1,
+   "games": [
+    "2024-06-16",
+    "2024-07-06",
+    "2024-07-28",
+    "2024-08-03"
+   ]
+  },
+  {
+   "season": 2024,
+   "team": "Whipsnakes",
+   "name": "Zed Williams",
+   "phase": "regular",
+   "CT": 1,
+   "games": [
+    "2024-06-16",
+    "2024-07-06",
+    "2024-07-28",
+    "2024-08-03"
+   ]
+  },
+  {
+   "season": 2024,
+   "team": "Whipsnakes",
+   "name": "TJ Malone",
+   "phase": "regular",
+   "CT": 2,
+   "games": [
+    "2024-06-16",
+    "2024-07-06",
+    "2024-07-28",
+    "2024-08-03"
+   ]
+  },
+  {
+   "season": 2024,
+   "team": "Redwoods",
+   "name": "Wes Berg",
+   "phase": "regular",
+   "CT": 2,
+   "games": [
+    "2024-06-07",
+    "2024-06-16",
+    "2024-06-29",
+    "2024-07-05",
+    "2024-07-27"
+   ]
+  },
+  {
+   "season": 2024,
+   "team": "Redwoods",
+   "name": "Chris Gray",
+   "phase": "regular",
+   "CT": 1,
+   "games": [
+    "2024-06-16",
+    "2024-06-29",
+    "2024-07-05",
+    "2024-07-27"
+   ]
+  },
+  {
+   "season": 2025,
+   "team": "Atlas",
+   "name": "Xander Dickson",
+   "phase": "regular",
+   "CT": 4,
+   "games": [
+    "2025-05-30",
+    "2025-05-31",
+    "2025-06-14",
+    "2025-06-21",
+    "2025-08-02"
+   ]
+  },
+  {
+   "season": 2025,
+   "team": "Atlas",
+   "name": "Connor Shellenberger",
+   "phase": "regular",
+   "CT": 1,
+   "games": [
+    "2025-05-30",
+    "2025-05-31",
+    "2025-06-14",
+    "2025-06-21",
+    "2025-08-02"
+   ]
+  },
+  {
+   "season": 2025,
+   "team": "Atlas",
+   "name": "Jeff Teat",
+   "phase": "regular",
+   "CT": 1,
+   "games": [
+    "2025-05-30",
+    "2025-05-31",
+    "2025-06-14",
+    "2025-06-21",
+    "2025-08-02"
+   ]
+  },
+  {
+   "season": 2025,
+   "team": "Cannons",
+   "name": "Marcus Holman",
+   "phase": "regular",
+   "CT": 4,
+   "games": [
+    "2025-05-31",
+    "2025-06-07",
+    "2025-06-13",
+    "2025-06-21",
+    "2025-06-28",
+    "2025-07-19",
+    "2025-08-01"
+   ]
+  },
+  {
+   "season": 2025,
+   "team": "Whipsnakes",
+   "name": "Rob Pannell",
+   "phase": "regular",
+   "CT": 2,
+   "games": [
+    "2025-07-12",
+    "2025-08-09"
+   ]
+  },
+  {
+   "season": 2025,
+   "team": "Redwoods",
+   "name": "Ryder Garnsey",
+   "phase": "regular",
+   "CT": 2,
+   "games": [
+    "2025-06-07",
+    "2025-06-13",
+    "2025-06-27",
+    "2025-07-25",
+    "2025-08-08"
+   ]
+  },
+  {
+   "season": 2025,
+   "team": "Cannons",
+   "name": "Asher Nolting",
+   "phase": "regular",
+   "CT": 2,
+   "games": [
+    "2025-05-31",
+    "2025-06-07",
+    "2025-06-13",
+    "2025-06-21",
+    "2025-06-28",
+    "2025-07-19",
+    "2025-08-01"
+   ]
+  },
+  {
+   "season": 2025,
+   "team": "Outlaws",
+   "name": "Pat Kavanagh",
+   "phase": "regular",
+   "CT": 5,
+   "games": [
+    "2025-06-06",
+    "2025-06-14",
+    "2025-06-22",
+    "2025-06-27"
+   ]
+  },
+  {
+   "season": 2025,
+   "team": "Outlaws",
+   "name": "Brennan O'Neill",
+   "phase": "regular",
+   "CT": 1,
+   "games": [
+    "2025-06-06",
+    "2025-06-14",
+    "2025-06-22",
+    "2025-06-27"
+   ]
+  },
+  {
+   "season": 2025,
+   "team": "Redwoods",
+   "name": "Dylan Molloy",
+   "phase": "regular",
+   "CT": 2,
+   "games": [
+    "2025-06-07",
+    "2025-06-13",
+    "2025-06-27",
+    "2025-07-25",
+    "2025-08-08"
+   ]
+  },
+  {
+   "season": 2025,
+   "team": "Redwoods",
+   "name": "Chris Kavanagh",
+   "phase": "regular",
+   "CT": 4,
+   "games": [
+    "2025-06-07",
+    "2025-06-13",
+    "2025-06-27",
+    "2025-07-25",
+    "2025-08-08"
+   ]
+  },
+  {
+   "season": 2025,
+   "team": "Cannons",
+   "name": "Will Manny",
+   "phase": "regular",
+   "CT": 2,
+   "games": [
+    "2025-05-31",
+    "2025-07-19",
+    "2025-08-01"
+   ]
+  },
+  {
+   "season": 2025,
+   "team": "Archers",
+   "name": "Connor Fields",
+   "phase": "regular",
+   "CT": 3,
+   "games": [
+    "2025-05-31",
+    "2025-06-13",
+    "2025-06-27",
+    "2025-07-11",
+    "2025-07-26"
+   ]
+  },
+  {
+   "season": 2025,
+   "team": "Archers",
+   "name": "Mac O'Keefe",
+   "phase": "regular",
+   "CT": 1,
+   "games": [
+    "2025-05-31",
+    "2025-06-13",
+    "2025-06-27",
+    "2025-07-11",
+    "2025-07-26"
+   ]
+  },
+  {
+   "season": 2025,
+   "team": "Cannons",
+   "name": "Coulter Mackesy",
+   "phase": "regular",
+   "CT": 1,
+   "games": [
+    "2025-06-07",
+    "2025-06-13",
+    "2025-06-21",
+    "2025-06-28",
+    "2025-08-01"
+   ]
+  },
+  {
+   "season": 2025,
+   "team": "Whipsnakes",
+   "name": "TJ Malone",
+   "phase": "regular",
+   "CT": 1,
+   "games": [
+    "2025-07-12",
+    "2025-08-09"
+   ]
+  },
+  {
+   "season": 2025,
+   "team": "Chaos",
+   "name": "Adam Charalambides",
+   "phase": "regular",
+   "CT": 1,
+   "games": [
+    "2025-07-12",
+    "2025-07-18",
+    "2025-07-26",
+    "2025-08-01"
+   ]
+  },
+  {
+   "season": 2025,
+   "team": "Chaos",
+   "name": "Josh Zawada",
+   "phase": "regular",
+   "CT": 1,
+   "games": [
+    "2025-07-12",
+    "2025-07-18",
+    "2025-07-26",
+    "2025-08-01"
+   ]
+  },
+  {
+   "season": 2025,
+   "team": "Whipsnakes",
+   "name": "Aidan Carroll",
+   "phase": "regular",
+   "CT": 1,
+   "games": [
+    "2025-07-12",
+    "2025-08-09"
+   ]
+  },
+  {
+   "season": 2025,
+   "team": "Chaos",
+   "name": "Owen Hiltz",
+   "phase": "regular",
+   "CT": 3,
+   "games": [
+    "2025-07-12",
+    "2025-07-18",
+    "2025-07-26",
+    "2025-08-01"
+   ]
+  },
+  {
+   "season": 2025,
+   "team": "Archers",
+   "name": "Sam King",
+   "phase": "regular",
+   "CT": 3,
+   "games": [
+    "2025-05-31",
+    "2025-06-13",
+    "2025-07-11",
+    "2025-07-26"
+   ]
+  },
+  {
+   "season": 2024,
+   "team": "Archers",
+   "name": "Mac O'Keefe",
+   "phase": "post",
+   "CT": 1,
+   "games": [
+    "2024-09-07",
+    "2024-09-15"
+   ]
+  },
+  {
+   "season": 2024,
+   "team": "Archers",
+   "name": "Connor Fields",
+   "phase": "post",
+   "CT": 1,
+   "games": [
+    "2024-09-07",
+    "2024-09-15"
+   ]
+  },
+  {
+   "season": 2021,
+   "team": "Chaos",
+   "name": "Mac O'Keefe",
+   "phase": "post",
+   "CT": 1,
+   "games": [
+    "2021-08-20",
+    "2021-09-05",
+    "2021-09-19"
+   ]
+  },
+  {
+   "season": 2021,
+   "team": "Chaos",
+   "name": "Josh Byrne",
+   "phase": "post",
+   "CT": 2,
+   "games": [
+    "2021-08-20",
+    "2021-09-05",
+    "2021-09-19"
+   ]
+  },
+  {
+   "season": 2021,
+   "team": "Chaos",
+   "name": "Chris Cloutier",
+   "phase": "post",
+   "CT": 1,
+   "games": [
+    "2021-09-05",
+    "2021-09-19"
+   ]
+  },
+  {
+   "season": 2021,
+   "team": "Chaos",
+   "name": "Chase Fraser",
+   "phase": "post",
+   "CT": 1,
+   "games": [
+    "2021-08-20",
+    "2021-09-05",
+    "2021-09-19"
+   ]
+  },
+  {
+   "season": 2023,
+   "team": "Redwoods",
+   "name": "Rob Pannell",
+   "phase": "post",
+   "CT": 1,
+   "games": [
+    "2023-09-04",
+    "2023-09-10"
+   ]
+  },
+  {
+   "season": 2023,
+   "team": "Redwoods",
+   "name": "Wes Berg",
+   "phase": "post",
+   "CT": 1,
+   "games": [
+    "2023-09-04",
+    "2023-09-10"
+   ]
+  },
+  {
+   "season": 2021,
+   "team": "Whipsnakes",
+   "name": "Zed Williams",
+   "phase": "post",
+   "CT": 1,
+   "games": [
+    "2021-08-21",
+    "2021-09-05"
+   ]
+  },
+  {
+   "season": 2021,
+   "team": "Whipsnakes",
+   "name": "Matt Rambo",
+   "phase": "post",
+   "CT": 1,
+   "games": [
+    "2021-08-21",
+    "2021-09-05"
+   ]
+  },
+  {
+   "season": 2021,
+   "team": "Whipsnakes",
+   "name": "Jay Carlson",
+   "phase": "post",
+   "CT": 2,
+   "games": [
+    "2021-08-21",
+    "2021-09-05"
+   ]
   }
  ],
  "addLines": [
