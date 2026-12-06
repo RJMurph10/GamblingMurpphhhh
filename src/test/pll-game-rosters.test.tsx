@@ -67,3 +67,40 @@ describe("PLL game-day rosters (2026)", () => {
     expect(screen.getAllByText(/players$/).length).toBe(2);
   });
 });
+
+describe("PLL roster graphics (Outlaws 2026)", () => {
+  const OUT = "122896";
+  const at = async (day: string) => {
+    const s = await season2026();
+    // the game on this Eastern date
+    const g = s.games.find(
+      (x) =>
+        (x.home.teamId === OUT || x.away.teamId === OUT) &&
+        new Date(new Date(x.date).getTime() - 5 * 3_600_000).toISOString().slice(0, 10) === day,
+    )!;
+    return gameRoster(g, s, OUT)!;
+  };
+  const status = (r: Awaited<ReturnType<typeof at>>, name: string) =>
+    r.players.find((p) => p.name === name)?.status ?? "dressed";
+
+  it("uses every Outlaws game's graphic: 19 dressed plus the protected list", async () => {
+    for (const day of ["2026-05-09", "2026-06-27", "2026-08-16", "2026-09-20"]) {
+      const r = await at(day);
+      expect(r.graphic).toBe(true);
+      expect(r.players.filter((p) => p.status !== "protected").length).toBeGreaterThanOrEqual(19);
+    }
+  });
+
+  it("checks the graphic against the box score", async () => {
+    // 5/30: Pat Kavanagh is on the graphic but not in the box score
+    expect(status(await at("2026-05-30"), "Pat Kavanagh")).toBe("noBox");
+    // 7/25: the homecoming graphic was posted before both games; Byrne and Parnham came off the
+    // protected list and O'Neill sat
+    const r = await at("2026-07-25");
+    expect(status(r, "Nolan Byrne")).toBe("activated");
+    expect(status(r, "Kevin Parnham")).toBe("activated");
+    expect(status(r, "Brennan O'Neill")).toBe("noBox");
+    // 5/09: the protected list didn't play
+    expect(status(await at("2026-05-09"), "Nick Grill")).toBe("protected");
+  });
+});

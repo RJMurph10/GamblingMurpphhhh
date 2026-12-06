@@ -31,11 +31,35 @@ function CollegeMark({ college }: { college: string | null }) {
 
 const ORDER = ["A", "M", "FO", "SSDM", "LSM", "D", "G"];
 
+const STATUS: Record<NonNullable<PllRosterLine["status"]>, [string, string]> = {
+  protected: ["Protected", "On the protected list: didn't dress"],
+  activated: ["Activated", "On the protected list in the club's graphic, but in the box score"],
+  noBox: [
+    "No stats",
+    "Dressed (on the club's graphic) but no box-score line: no stats, or scratched late",
+  ],
+  added: ["Not on graphic", "In the box score but not on the club's posted roster"],
+};
+
+function StatusTag({ status }: { status?: PllRosterLine["status"] }) {
+  if (!status) return null;
+  const [label, title] = STATUS[status];
+  return (
+    <span
+      className="ml-2 font-mono text-[9px] font-normal uppercase tracking-wider text-faint"
+      title={title}
+    >
+      {label}
+    </span>
+  );
+}
+
 function Side({ game, season, teamId }: { game: PllGame; season?: PllSeason; teamId: string }) {
   const team = teamOf(season, teamId);
   const r = gameRoster(game, season, teamId);
   const players = [...(r?.players ?? [])].sort(
     (a, b) =>
+      Number(a.status === "protected") - Number(b.status === "protected") ||
       (ORDER.indexOf(posAbbr(a.pos)) + 1 || 99) - (ORDER.indexOf(posAbbr(b.pos)) + 1 || 99) ||
       posRank(a.pos) - posRank(b.pos) ||
       (a.num ?? 999) - (b.num ?? 999),
@@ -49,7 +73,14 @@ function Side({ game, season, teamId }: { game: PllGame; season?: PllSeason; tea
             {team?.short}
           </span>
         }
-        aside={<span className="label-mono">{players.length} players</span>}
+        aside={
+          <span className="label-mono">
+            {players.filter((p) => p.status !== "protected").length} players
+            {r?.graphic
+              ? ` · ${players.filter((p) => p.status === "protected").length} protected`
+              : ""}
+          </span>
+        }
       />
       {r && !r.exact && r.from ? (
         <p className="border-b border-line/5 px-4 py-2 font-mono text-[10px] text-faint">
@@ -68,11 +99,19 @@ function Side({ game, season, teamId }: { game: PllGame; season?: PllSeason; tea
             </tr>
           </thead>
           <tbody className="divide-y divide-line/5">
-            {players.map((p: PllRosterLine) => (
-              <tr key={`${p.num}-${p.name}`} className="hover:bg-line/5">
+            {players.map((p: PllRosterLine, i) => (
+              <tr
+                key={`${p.num}-${p.name}`}
+                className={`hover:bg-line/5 ${p.status === "protected" ? "text-mute" : ""} ${
+                  p.status === "protected" && players[i - 1]?.status !== "protected"
+                    ? "border-t-2 border-line/20"
+                    : ""
+                }`}
+              >
                 <td className="px-4 py-1.5 font-mono tabular-nums text-mute">{p.num ?? ""}</td>
                 <td className="px-2 py-1.5 font-semibold">
                   <PllPlayerName name={p.name} />
+                  <StatusTag status={p.status} />
                 </td>
                 <td className="px-2 py-1.5 font-mono text-xs text-mute">{posAbbr(p.pos)}</td>
                 <td className="px-4 py-1">
@@ -109,8 +148,10 @@ export function PllGameRosters({ game, season }: { game: PllGame; season?: PllSe
         <Side game={game} season={season} teamId={game.home.teamId} />
       </div>
       <p className="font-mono text-[10px] text-faint">
-        Game-day roster = every player in the game&apos;s box score (Lacrosse API), so it changes
-        week to week as clubs activate and scratch players.
+        Game-day roster = the club&apos;s posted roster graphic where we have it (dressed players,
+        then the protected list), checked against the box score; otherwise every player in the
+        game&apos;s box score (Lacrosse API). It changes week to week as clubs activate and scratch
+        players.
       </p>
     </div>
   );
