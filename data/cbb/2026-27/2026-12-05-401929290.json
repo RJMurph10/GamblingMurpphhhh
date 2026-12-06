@@ -7,18 +7,18 @@
   "id": "2261",
   "abbr": "HAMP",
   "name": "Hampton Pirates",
-  "score": 25
+  "score": 60
  },
  "home": {
   "id": "47",
   "abbr": "HOW",
   "name": "Howard Bison",
-  "score": 26
+  "score": 64
  },
  "neutral": true,
  "venue": "CareFirst Arena",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-05T02:29:11.353Z",
@@ -477,5 +477,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 60,
+  "home": 64
+ }
 }
