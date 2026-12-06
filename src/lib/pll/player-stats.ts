@@ -342,11 +342,13 @@ export const playerKind = (p: PllPlayer) =>
  */
 export function sheetGameRoster(teamId: string, date: string) {
   const t = new Date(date).getTime();
-  const g = saved.games.find(
-    (x) =>
-      (PLL_CLUB_IDS[x.team] ?? x.team) === teamId &&
-      Math.abs(new Date(`${x.date}T12:00:00Z`).getTime() - t) <= 1.5 * 86_400_000,
-  );
+  // the nearest one (a club can play Friday and Saturday)
+  const day = new Date(t - 5 * 3_600_000).toISOString().slice(0, 10); // the game's Eastern date
+  const off = (x: { date: string }) =>
+    x.date === day ? -1 : Math.abs(new Date(`${x.date}T12:00:00Z`).getTime() - t);
+  const g = saved.games
+    .filter((x) => (PLL_CLUB_IDS[x.team] ?? x.team) === teamId && off(x) <= 1.5 * 86_400_000)
+    .sort((a, b) => off(a) - off(b))[0];
   if (!g) return undefined;
   const players = pllPlayers();
   return g.players.map((p) => ({
