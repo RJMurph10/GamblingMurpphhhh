@@ -190,6 +190,8 @@ function PllPlayerPage() {
   const showSv = kind === "goalie";
   // no touches before 2022: leave the column out rather than fill it with dashes
   const showTch = pllTracksTouches(season);
+  // caused turnovers in his season total that no box score places in a game
+  const ctUnplaced = games.reduce((n, g) => n + (g.stats.CTUnplaced ?? 0), 0);
 
   return (
     <>
@@ -345,6 +347,9 @@ function PllPlayerPage() {
           — means missing, not zero: the PLL&apos;s defensive stats leave out attackmen (so no
           caused turnovers for them) and its offensive stats leave out some defenders (so no
           turnovers).
+          {ctUnplaced
+            ? ` His ${season} total also has ${ctUnplaced} caused turnover${ctUnplaced > 1 ? "s" : ""} from his PLL season stats that no box score places in one game.`
+            : ""}
         </p>
       </Panel>
     </>

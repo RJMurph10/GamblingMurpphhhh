@@ -24,6 +24,12 @@ export interface PllStatLine {
   /** Caused turnovers and penalties are on the defensive lines only. */
   CT: number | null;
   Pen: number | null;
+  /**
+   * Caused turnovers the PLL credits to the player's season total that no box score places in one game
+   * (pll-stat-fills.json `unplaced`). Kept on his last candidate game so season totals count them; never
+   * shown as that game's CT.
+   */
+  CTUnplaced?: number;
   FOW?: number;
   FOT?: number;
   /** Goalies: scores against (2-point goals count 2), saves, save %, clean saves, goals against. */
@@ -62,6 +68,18 @@ export interface PllStatFills {
   attackCtComplete: number[];
   /** Stats the box score leaves blank, for one player in one game. They never replace a number the sheet has. */
   fills: { season: number; date: string; team: string; name: string; CT?: number; Pen?: number }[];
+  /**
+   * Caused turnovers known from a player's season total (website profile, Regular or Post tab) that can't
+   * be tied to one game: several of his games could hold them. `games` lists those candidate games.
+   */
+  unplaced?: {
+    season: number;
+    team: string;
+    name: string;
+    phase: "regular" | "post";
+    CT: number;
+    games: string[];
+  }[];
   /** Players who played but are missing from the box score. */
   addLines: {
     season: number;
@@ -102,6 +120,15 @@ export function withStatFills(games: SavedGame[], f: PllStatFills): SavedGame[] 
         throw new Error(`pll-stat-fills: ${x.name} ${x.date} ${k} is ${st[k]}, fill ${v}`);
       st[k] = v;
     }
+  }
+  for (const u of f.unplaced ?? []) {
+    const st = [...u.games]
+      .sort()
+      .reverse()
+      .map((d) => game(u.season, d, u.team)?.players.find((p) => p.name === u.name)?.stats)
+      .find(Boolean);
+    if (!st) throw new Error(`pll-stat-fills: no ${u.team} ${u.season} line for ${u.name}`);
+    st.CTUnplaced = (st.CTUnplaced ?? 0) + u.CT;
   }
   for (const g of out) {
     if (!f.attackCtComplete.includes(g.season)) continue;
@@ -290,7 +317,7 @@ export function totalsOf(games: PllPlayerGame[]): PllTotals {
     shPct: Sh ? (G1 + G2) / Sh : null,
     GB: s("GB"),
     TO: sumKnown(games.map((g) => g.stats.TO)),
-    CT: sumKnown(games.map((g) => g.stats.CT)),
+    CT: sumKnown(games.flatMap((g) => [g.stats.CT, g.stats.CTUnplaced])),
     TCH: sumKnown(games.map((g) => g.stats.TCH)),
     FOW,
     FOT,
