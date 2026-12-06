@@ -7,18 +7,18 @@
   "id": "2086",
   "abbr": "BTLR",
   "name": "Butler Bulldogs",
-  "score": 18
+  "score": 80
  },
  "home": {
   "id": "153",
   "abbr": "UNC",
   "name": "North Carolina Tar Heels",
-  "score": 33
+  "score": 84
  },
  "neutral": false,
  "venue": "Dean E. Smith Center",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-05T20:37:18.568Z",
@@ -851,5 +851,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 80,
+  "home": 84
+ }
 }

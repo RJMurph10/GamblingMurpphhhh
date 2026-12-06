@@ -7,18 +7,18 @@
   "id": "99",
   "abbr": "LSU",
   "name": "LSU Tigers",
-  "score": 43
+  "score": 106
  },
  "home": {
   "id": "2466",
   "abbr": "NWST",
   "name": "Northwestern State Lady Demons",
-  "score": 17
+  "score": 37
  },
  "neutral": false,
  "venue": "Prather Coliseum",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-06T18:04:33.309Z",
@@ -769,5 +769,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 106,
+  "home": 37
+ }
 }
