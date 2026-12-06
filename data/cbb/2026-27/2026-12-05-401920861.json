@@ -7,18 +7,18 @@
   "id": "2065",
   "abbr": "BCU",
   "name": "Bethune-Cookman Wildcats",
-  "score": 0
+  "score": 74
  },
  "home": {
   "id": "276",
   "abbr": "MRSH",
   "name": "Marshall Thundering Herd",
-  "score": 0
+  "score": 86
  },
  "neutral": false,
  "venue": "Cam Henderson Center",
  "seasonType": 2,
- "state": "pre",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-05T02:29:11.353Z",
@@ -933,5 +933,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 74,
+  "home": 86
+ }
 }

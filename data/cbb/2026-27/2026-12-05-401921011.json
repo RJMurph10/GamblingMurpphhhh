@@ -7,18 +7,18 @@
   "id": "140",
   "abbr": "KC",
   "name": "Kansas City Roos",
-  "score": 0
+  "score": 76
  },
  "home": {
   "id": "2184",
   "abbr": "DUQ",
   "name": "Duquesne Dukes",
-  "score": 0
+  "score": 71
  },
  "neutral": true,
  "venue": "LeBron James Arena",
  "seasonType": 2,
- "state": "pre",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-04T22:44:54.111Z",
@@ -867,5 +867,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 76,
+  "home": 71
+ }
 }

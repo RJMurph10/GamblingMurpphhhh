@@ -7,18 +7,18 @@
   "id": "299",
   "abbr": "LBSU",
   "name": "Long Beach State Beach",
-  "score": 0
+  "score": 91
  },
  "home": {
   "id": "2239",
   "abbr": "CSUF",
   "name": "Cal State Fullerton Titans",
-  "score": 0
+  "score": 84
  },
  "neutral": false,
  "venue": "Titan Gym",
  "seasonType": 2,
- "state": "pre",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-04T22:44:54.111Z",
@@ -851,5 +851,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 91,
+  "home": 84
+ }
 }
