@@ -41,6 +41,8 @@ export interface PropHistoryGame {
   props: PropHistoryRow[];
   /** Yes-only bets at their closing price, with the result. */
   sp?: [...SpecialRow, SpecialResult][];
+  /** "player|market" → "CLOSE" where the price is the closing price averaged across books (NFL 2026). */
+  bk?: Record<string, string>;
 }
 
 export interface PropHistoryDay {

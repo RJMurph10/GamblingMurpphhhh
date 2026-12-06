@@ -119,6 +119,7 @@ function fromHistory(g: PropHistoryGame): UpcomingPropGame {
     away: { abbr: g.away.abbr, name: g.away.name },
     home: { abbr: g.home.abbr, name: g.home.name },
     props: g.props.map((r) => [r[0], r[1], r[2], r[3], r[4], r[5], null]),
+    ...(g.bk ? { bk: g.bk } : {}),
   };
 }
 
@@ -277,7 +278,11 @@ export function ClosedPropLines({
         league={league}
         game={fromHistory(past)}
         title="Player props"
-        sub="The sportsbook's opening lines (no closing lines were saved for this game) · what each player did"
+        sub={
+          past.bk
+            ? "No DraftKings closing board was saved for this game: DraftKings' last pregame line where saved, else the closing line averaged across books (tagged CLOSE) · what each player did"
+            : "The sportsbook's opening lines (no closing lines were saved for this game) · what each player did"
+        }
         results={results}
         lineLabel="Line"
         extraTabs={extraTabs}
