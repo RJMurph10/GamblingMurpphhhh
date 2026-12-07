@@ -19,6 +19,32 @@ const norm = (s) =>
 const QUALIFIER =
   /^(tech|state|st|a&m|am|christian|southern|international|atlantic|monroe|lafayette|san antonio|el paso|\(oh\)|\(fl\)|poly|wesleyan|central|north|south)\b/;
 
+/** SportsGameOdds' school names that ESPN spells another way. */
+const SCHOOL_ALIAS = {
+  umass: "massachusetts",
+  "appalachian state": "app state",
+  "south florida": "usf",
+  usf: "south florida",
+  "florida international": "fiu",
+  "louisiana monroe": "ul monroe",
+  "southern mississippi": "southern miss",
+  "miami (fl)": "miami",
+  "miami fl": "miami",
+  "texas san antonio": "utsa",
+  "texas el paso": "utep",
+  "central florida": "ucf",
+  "brigham young": "byu",
+  "southern methodist": "smu",
+  "texas christian": "tcu",
+  "louisiana state": "lsu",
+  mississippi: "ole miss",
+  "north carolina state": "nc state",
+  connecticut: "uconn",
+  "nevada las vegas": "unlv",
+  "alabama birmingham": "uab",
+  "sam houston state": "sam houston",
+};
+
 const imp = (o) => (o < 0 ? -o / (-o + 100) : 100 / (o + 100));
 
 /** Props only the SportsGameOdds pulls carry (ESPN's feed doesn't list them): added to the board as is. */
@@ -146,10 +172,11 @@ export async function loadPrices(dir, { allPulled = false } = {}) {
         if (have) return have.flipped ? "flipped" : "home";
         // ESPN's name is the pull's plus a mascot, never plus another school's qualifier ("Texas" isn't
         // Texas Tech, Texas State or Texas A&M; "Miami" isn't Miami (OH))
-        const same = (pull, espn) =>
+        const like = (pull, espn) =>
           !!pull &&
           (espn === pull ||
             (espn.startsWith(`${pull} `) && !QUALIFIER.test(espn.slice(pull.length + 1))));
+        const same = (pull, espn) => like(pull, espn) || like(SCHOOL_ALIAS[pull], espn);
         let best = null;
         for (const [k, list] of byHome)
           for (const s of list) {

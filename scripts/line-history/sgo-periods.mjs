@@ -50,13 +50,17 @@ async function monthUsage() {
 
 const num = (v) => (v == null || v === "" || !Number.isFinite(Number(v)) ? null : Number(v));
 /** the line of a market entry: total for over/under, spread for spreads, none for moneylines */
-const lineOf = (x, pre = "") => num(x?.[`${pre}overUnder`] ?? x?.[`${pre}OverUnder`] ?? x?.[`${pre}spread`] ?? x?.[`${pre}Spread`]);
+const lineOf = (x, pre = "") =>
+  num(
+    x?.[`${pre}overUnder`] ?? x?.[`${pre}OverUnder`] ?? x?.[`${pre}spread`] ?? x?.[`${pre}Spread`],
+  );
 
 function marketsOf(e) {
   const out = {};
   for (const [oddID, m] of Object.entries(e.odds ?? {})) {
     const parts = oddID.split("-");
-    if (parts[0] !== "points" || !PERIODS.has(parts[2]) || !["ou", "sp", "ml"].includes(parts[3])) continue;
+    if (parts[0] !== "points" || !PERIODS.has(parts[2]) || !["ou", "sp", "ml"].includes(parts[3]))
+      continue;
     const books = {};
     for (const [book, b] of Object.entries(m?.byBookmaker ?? {})) {
       if (b?.available === false) continue;
@@ -101,17 +105,33 @@ async function main() {
       if (ALTS_OUT) altGames.push(altGameOf(e));
       const markets = marketsOf(e);
       if (Object.keys(markets).length)
-        games.push({ id: e.eventID ?? null, home: name(e.teams?.home), away: name(e.teams?.away), commence: e.status?.startsAt, markets });
+        games.push({
+          id: e.eventID ?? null,
+          home: name(e.teams?.home),
+          away: name(e.teams?.away),
+          commence: e.status?.startsAt,
+          markets,
+        });
     }
     cursor = r?.nextCursor ?? "";
     if (!cursor) break;
   }
   const at = new Date().toISOString();
   await mkdir(OUT, { recursive: true });
-  await writeFile(join(OUT, `${at.slice(0, 13)}.json`), JSON.stringify({ at, source: "sgo", league: LEAGUE, usage, games }));
-  if (ALTS_OUT) console.log(`${LEAGUE}: ${await saveAltLadders(ALTS_OUT, LEAGUE, at, altGames)} games with alt ladders`);
-  const p1 = games.filter((g) => Object.keys(g.markets).some((k) => k.startsWith("points-all-1p-ou"))).length;
-  const books = new Set(games.flatMap((g) => Object.values(g.markets).flatMap((m) => Object.keys(m.books))));
+  await writeFile(
+    join(OUT, `${at.slice(0, 13)}.json`),
+    JSON.stringify({ at, source: "sgo", league: LEAGUE, usage, games }),
+  );
+  if (ALTS_OUT)
+    console.log(
+      `${LEAGUE}: ${await saveAltLadders(ALTS_OUT, LEAGUE, at, altGames)} games with alt ladders`,
+    );
+  const p1 = games.filter((g) =>
+    Object.keys(g.markets).some((k) => k.startsWith("points-all-1p-ou")),
+  ).length;
+  const books = new Set(
+    games.flatMap((g) => Object.values(g.markets).flatMap((m) => Object.keys(m.books))),
+  );
   console.log(
     `${LEAGUE}: ${games.length} games, ${p1} with a 1st-period total; books: ${[...books].join(", ") || "none"}; ` +
       `month usage before: ${usage ? `${usage.used}/${usage.max}` : "?"}`,

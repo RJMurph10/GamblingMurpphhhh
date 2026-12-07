@@ -467,7 +467,8 @@ async function main() {
         const others = CLOSE_ONLY ? closeOf(e) : otherPropsOf(e);
         const tdb = CLOSE_ONLY ? [] : tdBestOf(e);
         const bp = CLOSE_ONLY ? [] : bestPricesOf(e);
-        const sides = CLOSE_ONLY ? {} : sidesOf(e);
+        // each player's side, closes too (the college board has no other source for a player's team)
+        const sides = sidesOf(e);
         const g = {
           home: name(e.teams?.home),
           away: name(e.teams?.away),

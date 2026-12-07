@@ -284,6 +284,30 @@ function boardOf(rec, price) {
   };
 }
 
+/**
+ * College closing boards saved without each player's team (backfilled closes before the pulls kept
+ * sides): the teams from ESPN's box score, player → team abbreviation. Empty when unavailable.
+ */
+async function espnTeams(id) {
+  try {
+    const res = await fetch(
+      `https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=${id}`,
+      { headers: { "User-Agent": "Mozilla/5.0" }, signal: AbortSignal.timeout(12_000) },
+    );
+    if (!res.ok) return new Map();
+    const j = await res.json();
+    const out = new Map();
+    for (const t of j?.boxscore?.players ?? [])
+      for (const st of t.statistics ?? [])
+        for (const a of st.athletes ?? [])
+          if (a.athlete?.displayName)
+            out.set(pname(a.athlete.displayName), t.team?.abbreviation ?? "");
+    return out;
+  } catch {
+    return new Map();
+  }
+}
+
 async function main() {
   const root = join(DATA, KEY);
   const seasons = (await readdir(root).catch(() => [])).sort().slice(-2);
@@ -304,6 +328,14 @@ async function main() {
         // started or finished: its closing board, once (and refreshed while recent)
         if (start > NOW - RECENT || !(await stat(closedFile(rec.id)).catch(() => null))) {
           const board = boardOf(rec, price);
+          if (board && PULLED && board.props.some((r) => !r[1])) {
+            const teams = await espnTeams(rec.id);
+            for (const r of board.props) if (!r[1]) r[1] = teams.get(pname(r[0])) ?? "";
+            board.props.sort(
+              (x, y) =>
+                x[1].localeCompare(y[1]) || x[0].localeCompare(y[0]) || x[2].localeCompare(y[2]),
+            );
+          }
           if (board) {
             await mkdir(join(OUT, KEY, "closed"), { recursive: true });
             await writeFile(closedFile(rec.id), JSON.stringify(board));

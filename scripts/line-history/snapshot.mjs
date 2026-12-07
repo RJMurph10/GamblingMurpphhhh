@@ -316,7 +316,8 @@ export async function updateGame(g, rec, now, fetchers = { gameLines, props, nam
     // an opening snapshot taken before any player props were up (only game-level markets like
     // 1st-half totals) isn't a real opener: keep looking until players appear
     const noPlayers = rec.props.open && !rec.props.open.rows?.some((r) => r.a);
-    const refresh = (untilStart <= (LEAGUES[g.league]?.latestWindow ?? LATEST_WINDOW) || noPlayers) && stale;
+    const refresh =
+      (untilStart <= (LEAGUES[g.league]?.latestWindow ?? LATEST_WINDOW) || noPlayers) && stale;
     const propsWindow = untilStart <= (LEAGUES[g.league]?.propsAhead ?? OPEN_AHEAD);
     if (!LEAGUES[g.league]?.noProps && propsWindow && (!rec.props.open || closing || refresh)) {
       const list = await fetchers.props(g.league, g.id);
@@ -334,7 +335,8 @@ export async function updateGame(g, rec, now, fetchers = { gameLines, props, nam
         if (closing || refresh)
           rec.props.latest = { at: stamp, count: snap.count, rows: snap.rows };
         // player names for the site (ESPN prop rows only carry athlete ids)
-        if ((!rec.names || !Object.keys(rec.names).length) && fetchers.names) rec.names = await fetchers.names(g);
+        if ((!rec.names || !Object.keys(rec.names).length) && fetchers.names)
+          rec.names = await fetchers.names(g);
       }
     }
   }

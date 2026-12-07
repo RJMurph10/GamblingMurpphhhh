@@ -68,8 +68,12 @@ export function booksOf(e) {
     const live = (x) => x && x.available !== false;
     books.push({
       key: k,
-      spread: live(sh) && num(sh.spread) != null ? [num(sh.spread), num(sh.odds), num(sa?.odds)] : null,
-      total: live(ov) && num(ov.overUnder) != null ? [num(ov.overUnder), num(ov.odds), num(un?.odds)] : null,
+      spread:
+        live(sh) && num(sh.spread) != null ? [num(sh.spread), num(sh.odds), num(sa?.odds)] : null,
+      total:
+        live(ov) && num(ov.overUnder) != null
+          ? [num(ov.overUnder), num(ov.odds), num(un?.odds)]
+          : null,
       ml: live(mh) || live(ma) ? [num(mh?.odds), num(ma?.odds)] : null,
     });
   }
@@ -77,7 +81,13 @@ export function booksOf(e) {
   if (!books.some((b) => b.spread || b.total)) {
     const sp = num(o["points-home-game-sp-home"]?.bookSpread);
     const tot = num(o["points-all-game-ou-over"]?.bookOverUnder);
-    if (sp != null || tot != null) books.push({ key: "consensus", spread: sp != null ? [sp, null, null] : null, total: tot != null ? [tot, null, null] : null, ml: null });
+    if (sp != null || tot != null)
+      books.push({
+        key: "consensus",
+        spread: sp != null ? [sp, null, null] : null,
+        total: tot != null ? [tot, null, null] : null,
+        ml: null,
+      });
   }
   return books;
 }
@@ -96,7 +106,11 @@ export function playerPropsOf(e, books = PROP_BOOKS) {
     const name = p?.name ?? [p?.firstName, p?.lastName].filter(Boolean).join(" ");
     if (!name) continue;
     const team =
-      p?.teamID && p.teamID === e.teams?.home?.teamID ? "home" : p?.teamID === e.teams?.away?.teamID ? "away" : "";
+      p?.teamID && p.teamID === e.teams?.home?.teamID
+        ? "home"
+        : p?.teamID === e.teams?.away?.teamID
+          ? "away"
+          : "";
     for (const book of books) {
       const b = m.byBookmaker?.[book];
       if (!b || b.available === false) continue;
@@ -142,27 +156,52 @@ async function main() {
     for (const e of r?.data ?? []) {
       const name = (t) => t?.names?.long ?? t?.names?.medium ?? t?.teamID ?? "";
       const books = booksOf(e);
-      if (books.length) games.push({ home: name(e.teams?.home), away: name(e.teams?.away), commence: e.status?.startsAt, books });
+      if (books.length)
+        games.push({
+          home: name(e.teams?.home),
+          away: name(e.teams?.away),
+          commence: e.status?.startsAt,
+          books,
+        });
       if (ALTS_OUT) altGames.push(altGameOf(e));
       const props = PROPS_OUT ? playerPropsOf(e) : [];
       if (props.length)
-        propGames.push({ id: e.eventID, home: name(e.teams?.home), away: name(e.teams?.away), commence: e.status?.startsAt, props });
+        propGames.push({
+          id: e.eventID,
+          home: name(e.teams?.home),
+          away: name(e.teams?.away),
+          commence: e.status?.startsAt,
+          props,
+        });
     }
     cursor = r?.nextCursor ?? "";
     if (!cursor) break;
   }
   const at = new Date().toISOString();
   await mkdir(OUT, { recursive: true });
-  await writeFile(join(OUT, `${at.slice(0, 13)}.json`), JSON.stringify({ at, source: "sgo", league: LEAGUE, usage, games }));
-  console.log(`${LEAGUE}: ${games.length} games with lines; month usage before: ${usage ? `${usage.used}/${usage.max}` : "?"}`);
-  if (ALTS_OUT) console.log(`${LEAGUE}: ${await saveAltLadders(ALTS_OUT, LEAGUE, at, altGames)} games with alt ladders`);
+  await writeFile(
+    join(OUT, `${at.slice(0, 13)}.json`),
+    JSON.stringify({ at, source: "sgo", league: LEAGUE, usage, games }),
+  );
+  console.log(
+    `${LEAGUE}: ${games.length} games with lines; month usage before: ${usage ? `${usage.used}/${usage.max}` : "?"}`,
+  );
+  if (ALTS_OUT)
+    console.log(
+      `${LEAGUE}: ${await saveAltLadders(ALTS_OUT, LEAGUE, at, altGames)} games with alt ladders`,
+    );
   if (PROPS_OUT && propGames.length) {
     // { at, source, league, games: [{ id, home, away, commence, props: [[player, team, statID, line, over, under, book]] }] }
     await mkdir(PROPS_OUT, { recursive: true });
-    await writeFile(join(PROPS_OUT, `${at.slice(0, 13)}.json`), JSON.stringify({ at, source: "sgo", league: LEAGUE, games: propGames }));
+    await writeFile(
+      join(PROPS_OUT, `${at.slice(0, 13)}.json`),
+      JSON.stringify({ at, source: "sgo", league: LEAGUE, games: propGames }),
+    );
   }
   if (PROPS_OUT)
-    console.log(`${LEAGUE}: ${propGames.length} games with player props (${propGames.reduce((n, g) => n + g.props.length, 0)} prop lines)`);
+    console.log(
+      `${LEAGUE}: ${propGames.length} games with player props (${propGames.reduce((n, g) => n + g.props.length, 0)} prop lines)`,
+    );
 }
 
 if (import.meta.url === `file://${process.argv[1]}`)
