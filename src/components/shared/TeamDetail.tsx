@@ -146,10 +146,10 @@ export function TeamDetail({ team }: { team: Team }) {
         </div>
       </div>
 
-      {!showTeamMetrics ? <LineRecordStrip record={teamLineRecord(schedule, team.id)} /> : null}
+      <LineRecordStrip record={teamLineRecord(schedule, team.id)} />
 
       {showTeamMetrics ? (
-      <div className="space-y-5">
+      <div className="mt-5 space-y-5">
         <TeamMetricPanel
           title="Offense"
           overallRank={rankingsLoading ? undefined : compositeTeamRank(leagueOverviewStats, team.id, [
@@ -281,7 +281,7 @@ export function TeamDetail({ team }: { team: Team }) {
 }
 
 
-/** NFL team pages: straight-up, against-the-spread and over/under records, and the average margin vs the spread. */
+/** NFL and college team pages: straight-up, against-the-spread and over/under records, and the average margin vs the spread. */
 function LineRecordStrip({ record }: { record: TeamLineRecord }) {
   const { su, ats, ou, avgVsSpread } = record;
   const atsN = ats.w + ats.l;
