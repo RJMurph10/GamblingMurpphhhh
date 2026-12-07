@@ -76,7 +76,7 @@ function Side({ game, season, teamId }: { game: PllGame; season?: PllSeason; tea
         aside={
           <span className="label-mono">
             {players.filter((p) => p.status !== "protected").length} players
-            {r?.graphic
+            {r?.graphic && players.some((p) => p.status === "protected")
               ? ` · ${players.filter((p) => p.status === "protected").length} protected`
               : ""}
           </span>
@@ -123,30 +123,57 @@ function Side({ game, season, teamId }: { game: PllGame; season?: PllSeason; tea
         </table>
       ) : (
         <p className="px-4 py-6 text-center font-mono text-xs text-mute">
-          No roster for this game.
+          {game.season < 2026 ? "No roster graphic for this game yet." : "No roster for this game."}
         </p>
       )}
     </Panel>
   );
 }
 
-/** Both clubs' game-day rosters for a game. */
+/** Both clubs' game-day rosters for a game: one tab per club. */
 export function PllGameRosters({ game, season }: { game: PllGame; season?: PllSeason }) {
-  if (game.season < 2026)
+  const ids = [game.away.teamId, game.home.teamId];
+  const [pick, setPick] = useState(ids[0]);
+  const has = (id: string) => !!gameRoster(game, season, id)?.graphic;
+  if (game.season < 2026 && !ids.some(has))
     return (
       <Panel>
         <p className="font-mono text-xs text-mute">
-          Game-day rosters start in 2026 (the PLL box scores we have). Team pages have each
-          club&apos;s season roster for earlier years.
+          Game-day rosters start in 2026 (the PLL box scores we have), plus the clubs&apos; posted
+          graphics for some earlier games. Team pages have each club&apos;s season roster for
+          earlier years.
         </p>
       </Panel>
     );
+  const shown = ids.includes(pick) ? pick : ids[0];
   return (
-    <div className="space-y-2">
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Side game={game} season={season} teamId={game.away.teamId} />
-        <Side game={game} season={season} teamId={game.home.teamId} />
+    <div className="space-y-3">
+      <div className="flex gap-2 overflow-x-auto" role="tablist" aria-label="Club">
+        {ids.map((id) => {
+          const team = teamOf(season, id);
+          const active = id === shown;
+          const blank = game.season < 2026 && !has(id);
+          return (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setPick(id)}
+              title={blank ? "No roster graphic for this club's game yet" : undefined}
+              className={`flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-3 py-1 font-mono text-[11px] uppercase tracking-wider ring-1 ${
+                active
+                  ? "bg-acc/10 text-acc ring-acc/25"
+                  : "bg-panel2 text-mute ring-line/10 hover:text-acc"
+              } ${blank ? "opacity-60" : ""}`}
+            >
+              <PllLogo team={team} className="size-4" />
+              {team?.short ?? id}
+            </button>
+          );
+        })}
       </div>
+      <Side game={game} season={season} teamId={shown} />
       <p className="font-mono text-[10px] text-faint">
         Game-day roster = the club&apos;s posted roster graphic where we have it (dressed players,
         then the protected list), checked against the box score; otherwise every player in the

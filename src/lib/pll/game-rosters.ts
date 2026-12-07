@@ -50,13 +50,9 @@ const posted = (graphics as unknown as { games: RosterGraphic[] }).games;
 /** A club's game-day roster from its posted graphic, checked against the game's box score. */
 function graphicRoster(teamId: string, date: string): PllGameRoster | undefined {
   const t = new Date(date).getTime();
-  // the nearest one (a club can play Friday and Saturday)
-  const day = new Date(t - 5 * 3_600_000).toISOString().slice(0, 10); // the game's Eastern date
-  const off = (x: RosterGraphic) =>
-    x.date === day ? -1 : Math.abs(new Date(`${x.date}T12:00:00Z`).getTime() - t);
-  const g = posted
-    .filter((x) => (PLL_CLUB_IDS[x.team] ?? x.team) === teamId && off(x) <= 1.5 * DAY)
-    .sort((a, b) => off(a) - off(b))[0];
+  // the graphic for this game's Eastern date only: a weekend graphic is listed under each of its dates
+  const day = new Date(t - 5 * 3_600_000).toISOString().slice(0, 10);
+  const g = posted.find((x) => (PLL_CLUB_IDS[x.team] ?? x.team) === teamId && x.date === day);
   if (!g) return undefined;
   const box = sheetGameRoster(teamId, date);
   const inBox = new Set((box ?? []).map((p) => playerSlug(p.name)));
@@ -98,6 +94,8 @@ export function gameRoster(
   if (!club) return undefined;
   const fromGraphic = graphicRoster(teamId, game.date);
   if (fromGraphic) return fromGraphic;
+  // before 2026 only the clubs' graphics: the box-score rosters below are 2026's
+  if (game.season < 2026) return undefined;
   const sheet = sheetGameRoster(teamId, game.date);
   if (sheet) return { players: sheet, exact: true } satisfies PllGameRoster;
   const t = new Date(game.date).getTime();
