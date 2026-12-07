@@ -82,12 +82,16 @@ export function pricesOf(body) {
   for (const [key, lines] of byBook)
     for (const [k, [name, label, line, o, u]] of lines) {
       const row = best.get(k) ?? [name, label, line, null, null, null, null];
-      if (o != null && (row[3] == null || pay(o) > pay(row[3]))) [row[3], row[4]] = [o, BOOKS[key][0]];
-      if (u != null && (row[5] == null || pay(u) > pay(row[5]))) [row[5], row[6]] = [u, BOOKS[key][0]];
+      if (o != null && (row[3] == null || pay(o) > pay(row[3])))
+        [row[3], row[4]] = [o, BOOKS[key][0]];
+      if (u != null && (row[5] == null || pay(u) > pay(row[5])))
+        [row[5], row[6]] = [u, BOOKS[key][0]];
       best.set(k, row);
     }
   // player / market pairs DraftKings prices on both sides (at any line)
-  const have = new Set(props.filter((r) => r[3] != null && r[4] != null).map((r) => `${r[0]}|${r[1]}`));
+  const have = new Set(
+    props.filter((r) => r[3] != null && r[4] != null).map((r) => `${r[0]}|${r[1]}`),
+  );
   const others = new Map();
   for (const [key, lines] of byBook) {
     if (key === "draftkings") continue;
@@ -119,7 +123,9 @@ async function main() {
       return t > now && t <= now + HOURS * 3_600_000;
     })
     .sort((a, b) => a.commence_time.localeCompare(b.commence_time));
-  console.log(`${soon.length} games in the next ${HOURS}h; ${start ?? "?"} credits left this month`);
+  console.log(
+    `${soon.length} games in the next ${HOURS}h; ${start ?? "?"} credits left this month`,
+  );
   let left = start;
   const games = [];
   for (const e of soon) {

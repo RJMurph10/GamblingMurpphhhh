@@ -86,12 +86,16 @@ export async function rosterFor(id, ids, fetchJson = get) {
   const base = `https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/${id}/competitions/${id}`;
   const comp = await fetchJson(base);
   for (const c of comp?.competitors ?? []) {
-    const tm = (await fetchJson(String(c.team?.$ref ?? "").replace("http://", "https://")))?.abbreviation ?? "";
+    const tm =
+      (await fetchJson(String(c.team?.$ref ?? "").replace("http://", "https://")))?.abbreviation ??
+      "";
     const r = await fetchJson(`${base}/competitors/${c.id}/roster`);
     for (const e of r?.entries ?? []) {
       const aid = String(e.playerId ?? "");
       if (!ids.has(aid)) continue;
-      const a = e.athlete?.$ref ? await fetchJson(String(e.athlete.$ref).replace("http://", "https://")) : null;
+      const a = e.athlete?.$ref
+        ? await fetchJson(String(e.athlete.$ref).replace("http://", "https://"))
+        : null;
       out[aid] = { n: a?.displayName ?? e.displayName ?? "", tm, played: !e.didNotPlay };
     }
   }
@@ -148,7 +152,9 @@ async function main() {
     await writeFile(join(OUT, KEY, `${season}.jsonl.gz`), gzipSync(text, { level: 9 }));
     const withBox = games.filter((g) => Object.keys(g.box).length).length;
     const withLs = games.filter((g) => g.ls).length;
-    console.log(`${KEY} ${season}: ${games.length} games (${withBox} with box scores, ${withLs} with line scores)`);
+    console.log(
+      `${KEY} ${season}: ${games.length} games (${withBox} with box scores, ${withLs} with line scores)`,
+    );
   }
   console.log(`${requests} requests`);
 }

@@ -43,12 +43,12 @@ export const rebProjection = (x) => (x ? (0.6 * x.rs + 0.4 * (x.r10 ?? x.rs)) * 
 export const isRebStar = (x, line, under) =>
   Boolean(
     x &&
-      x.games >= REB_STAR_MIN_GAMES &&
-      line > 0 &&
-      Number.isFinite(Number(under)) &&
-      Number(under) !== 0 &&
-      Number(under) >= REB_STAR_WORST_PRICE &&
-      (rebProjection(x) - line) / Math.max(1, line) <= -REB_STAR_EDGE,
+    x.games >= REB_STAR_MIN_GAMES &&
+    line > 0 &&
+    Number.isFinite(Number(under)) &&
+    Number(under) !== 0 &&
+    Number(under) >= REB_STAR_WORST_PRICE &&
+    (rebProjection(x) - line) / Math.max(1, line) <= -REB_STAR_EDGE,
   );
 
 const num = (v) => {
@@ -73,7 +73,18 @@ export function replayRebStars(games) {
       const x = rebInputs(logs.get(r.a) ?? []);
       if (!isRebStar(x, r.line, r.u)) continue;
       const result = actual < r.line ? "win" : actual > r.line ? "loss" : "push";
-      picks.push([g.date, g.id, g.name, bx.n, bx.tm, r.line, r.u ?? null, Math.round(rebProjection(x) * 10) / 10, actual, result]);
+      picks.push([
+        g.date,
+        g.id,
+        g.name,
+        bx.n,
+        bx.tm,
+        r.line,
+        r.u ?? null,
+        Math.round(rebProjection(x) * 10) / 10,
+        actual,
+        result,
+      ]);
     }
     for (const [a, bx] of Object.entries(g.box ?? {})) {
       const mins = num(bx?.s?.MIN);
@@ -87,7 +98,13 @@ export function replayRebStars(games) {
   const inputs = {};
   for (const [a, log] of logs) {
     const x = rebInputs(log);
-    if (x) inputs[a] = [Math.round(x.rs * 10000) / 10000, x.r10 == null ? null : Math.round(x.r10 * 10000) / 10000, Math.round(x.minEw * 10) / 10, x.games];
+    if (x)
+      inputs[a] = [
+        Math.round(x.rs * 10000) / 10000,
+        x.r10 == null ? null : Math.round(x.r10 * 10000) / 10000,
+        Math.round(x.minEw * 10) / 10,
+        x.games,
+      ];
   }
   return { picks, inputs };
 }

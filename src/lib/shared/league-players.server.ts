@@ -8,12 +8,23 @@
  */
 
 import { gameScore } from "@/data/shared/games";
-import { isCollegeId, registeredCollegeTeams, teams, teamByAbbr, teamById } from "@/data/shared/teams";
+import {
+  isCollegeId,
+  registeredCollegeTeams,
+  teams,
+  teamByAbbr,
+  teamById,
+} from "@/data/shared/teams";
 import { CURRENT_SEASON, teamOf } from "@/lib/shared/espn-core.server";
 import { fetchPriorSeasonResults, fetchSchedule } from "@/lib/nfl/nfl-schedule.server";
 import { fetchTeamRoster } from "@/lib/shared/espn-teams-players.server";
 import { fetchPropAvailability } from "@/lib/shared/espn-props.server";
-import { fetchCfbGameProjections, fetchCfbSchedule, fetchFbsConferences, fetchSummaryFor } from "@/lib/cfb/cfb-espn.server";
+import {
+  fetchCfbGameProjections,
+  fetchCfbSchedule,
+  fetchFbsConferences,
+  fetchSummaryFor,
+} from "@/lib/cfb/cfb-espn.server";
 import type { ProjStat } from "../cfb/cfb-projections";
 import { nflverseGameYac } from "../nfl/nflverse-yac.server";
 import {
@@ -695,7 +706,9 @@ export async function fetchGamePropAnalytics(
           const batch = teamGames.slice(i, i + BATCH_SIZE);
           const records = await Promise.all(
             batch.map((g) =>
-              college ? fetchCollegeGameRecords(g.id) : fetchGameRecords(g.id.replace(/^espn-/, "")),
+              college
+                ? fetchCollegeGameRecords(g.id)
+                : fetchGameRecords(g.id.replace(/^espn-/, "")),
             ),
           );
           batch.forEach((game, idx) => {
@@ -1245,7 +1258,10 @@ async function collegePropProjections(gameId: string): Promise<GamePropProjectio
  */
 export async function fetchCfbConferenceLeaguePlayers(conference: string): Promise<LeaguePlayer[]> {
   return memoize(`cfb-league-players-${conference}`, TOTALS_TTL_MS, async () => {
-    const [schedule] = await Promise.all([fetchCfbSchedule(), fetchFbsConferences().catch(() => [])]);
+    const [schedule] = await Promise.all([
+      fetchCfbSchedule(),
+      fetchFbsConferences().catch(() => []),
+    ]);
     const members = registeredCollegeTeams().filter((t) => t.conference === conference);
     const ids = new Set(members.map((t) => t.id));
     const finals = schedule.filter(

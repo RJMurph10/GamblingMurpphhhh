@@ -6,9 +6,23 @@
  */
 
 import type { GamePropBoard } from "@/lib/shared/props.types";
-import { athleteIdOf, buildPropOffers, sampleTdItem, type PropPerson } from "@/lib/shared/props.parse";
+import {
+  athleteIdOf,
+  buildPropOffers,
+  sampleTdItem,
+  type PropPerson,
+} from "@/lib/shared/props.parse";
 import { isCollegeId } from "@/data/shared/teams";
-import { CORE_ODDS, FEEDS, ROSTER_CACHE_TTL_MS, SUMMARY, cached, eventLeague, fetchJson, teamOf } from "@/lib/shared/espn-core.server";
+import {
+  CORE_ODDS,
+  FEEDS,
+  ROSTER_CACHE_TTL_MS,
+  SUMMARY,
+  cached,
+  eventLeague,
+  fetchJson,
+  teamOf,
+} from "@/lib/shared/espn-core.server";
 import { fetchTeamDepthChart, fetchTeamRoster } from "@/lib/shared/espn-teams-players.server";
 import { fetchSummaryFor } from "@/lib/cfb/cfb-espn.server";
 
@@ -256,7 +270,9 @@ export async function fetchPropAvailability(
     `prop-availability-${college ? "cfb-" : ""}${id}-${abbrs.join("-")}`,
     async () => {
       const [summary, rosters, charts] = await Promise.all([
-        (college ? fetchSummaryFor(eventId) : fetchJson(`${SUMMARY}?event=${id}`)).catch(() => null),
+        (college ? fetchSummaryFor(eventId) : fetchJson(`${SUMMARY}?event=${id}`)).catch(
+          () => null,
+        ),
         Promise.all(abbrs.map((abbr) => fetchTeamRoster(abbr))),
         Promise.all(abbrs.map((abbr) => fetchTeamDepthChart(abbr))),
       ]);

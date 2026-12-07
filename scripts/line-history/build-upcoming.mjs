@@ -30,7 +30,7 @@ const AHEAD = (KEY === "nfl" || KEY === "cfb" ? 8 : 3) * 86_400_000;
  * game page's Props tab: <out>/<league>/closed/<event id>.json. Rewritten while the game is recent
  * (a few days), written once for older games that don't have one yet.
  */
-const CLOSED = new Set(["nfl", "nba", "nhl"]);
+const CLOSED = new Set(["nfl", "nba", "nhl", "cfb"]);
 const RECENT = 5 * 86_400_000;
 
 const LABELS = {
@@ -156,9 +156,21 @@ const pname = (s) =>
     .replace(/\b(jr|sr|ii|iii|iv|v)\b/g, "")
     .replace(/\s+/g, " ")
     .trim();
+// college football: ESPN's feed has no saved prop lines, so the whole board comes from the SportsGameOdds
+// pulls (every market treated like the pull-only ones), matched to ESPN's game by both teams' names
+const PULLED = KEY === "cfb";
 function boardOf(rec, price) {
-  const snap = rec.props?.close ?? rec.props?.latest ?? rec.props?.open;
-  if (!snap?.rows?.length) return null;
+  const snap =
+    rec.props?.close ?? rec.props?.latest ?? rec.props?.open ?? (PULLED ? { rows: [] } : null);
+  if (!snap?.rows) return null;
+  if (!snap.rows.length && !PULLED) return null;
+  const linked = PULLED ? price.link?.(rec.home?.name, rec.away?.name, rec.date) : null;
+  if (PULLED && !linked && !snap.rows.length) return null;
+  // a pull's home / away → the team's abbreviation (a neutral-site game may be listed the other way round)
+  const abbrOf =
+    linked === "flipped"
+      ? { home: rec.away?.abbr ?? "", away: rec.home?.abbr ?? "" }
+      : { home: rec.home?.abbr ?? "", away: rec.away?.abbr ?? "" };
   const names = rec.names ?? {};
   const milestones = milestonesOf(snap.rows, KEY);
   const props = [];
@@ -210,7 +222,7 @@ function boardOf(rec, price) {
   // feed doesn't list: added as they are, with where each opened (the first pull that had it)
   if (price.extra) {
     const have = new Set(props.map((r) => `${pname(r[0])}|${r[2]}`));
-    const abbr = { home: rec.home?.abbr ?? "", away: rec.away?.abbr ?? "" };
+    const abbr = abbrOf;
     // a player's team: ESPN's names for the game, else the pull's home / away
     const teamOf = new Map(Object.values(names).map(([n, t]) => [pname(n), t]));
     for (const [player, side, label, line, o, u, opened, book] of price.extra(
@@ -249,7 +261,7 @@ function boardOf(rec, price) {
         .td(rec.home?.name, rec.date)
         ?.map(([n, side, ...px]) => [
           n,
-          side === "home" ? (rec.home?.abbr ?? "") : side === "away" ? (rec.away?.abbr ?? "") : "",
+          side === "home" || side === "away" ? abbrOf[side] : "",
           ...px,
         ])
     : null;
@@ -261,7 +273,7 @@ function boardOf(rec, price) {
     id: rec.id,
     date: rec.date,
     name: rec.name,
-    at: snap.at,
+    at: snap.at ?? price.at?.(rec.home?.name, rec.date) ?? rec.date,
     away: { abbr: rec.away?.abbr ?? "", name: rec.away?.name ?? "" },
     home: { abbr: rec.home?.abbr ?? "", name: rec.home?.name ?? "" },
     props,
@@ -272,11 +284,35 @@ function boardOf(rec, price) {
   };
 }
 
+/**
+ * College closing boards saved without each player's team (backfilled closes before the pulls kept
+ * sides): the teams from ESPN's box score, player → team abbreviation. Empty when unavailable.
+ */
+async function espnTeams(id) {
+  try {
+    const res = await fetch(
+      `https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=${id}`,
+      { headers: { "User-Agent": "Mozilla/5.0" }, signal: AbortSignal.timeout(12_000) },
+    );
+    if (!res.ok) return new Map();
+    const j = await res.json();
+    const out = new Map();
+    for (const t of j?.boxscore?.players ?? [])
+      for (const st of t.statistics ?? [])
+        for (const a of st.athletes ?? [])
+          if (a.athlete?.displayName)
+            out.set(pname(a.athlete.displayName), t.team?.abbreviation ?? "");
+    return out;
+  } catch {
+    return new Map();
+  }
+}
+
 async function main() {
   const root = join(DATA, KEY);
   const seasons = (await readdir(root).catch(() => [])).sort().slice(-2);
   const games = [];
-  const price = await loadPrices(PRICES);
+  const price = await loadPrices(PRICES, { allPulled: PULLED });
   let closed = 0;
   for (const season of seasons) {
     for (const f of await readdir(join(root, season)).catch(() => [])) {
@@ -292,6 +328,14 @@ async function main() {
         // started or finished: its closing board, once (and refreshed while recent)
         if (start > NOW - RECENT || !(await stat(closedFile(rec.id)).catch(() => null))) {
           const board = boardOf(rec, price);
+          if (board && PULLED && board.props.some((r) => !r[1])) {
+            const teams = await espnTeams(rec.id);
+            for (const r of board.props) if (!r[1]) r[1] = teams.get(pname(r[0])) ?? "";
+            board.props.sort(
+              (x, y) =>
+                x[1].localeCompare(y[1]) || x[0].localeCompare(y[0]) || x[2].localeCompare(y[2]),
+            );
+          }
           if (board) {
             await mkdir(join(OUT, KEY, "closed"), { recursive: true });
             await writeFile(closedFile(rec.id), JSON.stringify(board));

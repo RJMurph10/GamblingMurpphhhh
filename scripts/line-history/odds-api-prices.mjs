@@ -15,13 +15,49 @@ const norm = (s) =>
     .replace(/\s+/g, " ")
     .trim();
 
+/** Words that make a different school when they follow a school's name (see link()). */
+const QUALIFIER =
+  /^(tech|state|st|a&m|am|christian|southern|international|atlantic|monroe|lafayette|san antonio|el paso|\(oh\)|\(fl\)|poly|wesleyan|central|north|south)\b/;
+
+/** SportsGameOdds' school names that ESPN spells another way. */
+const SCHOOL_ALIAS = {
+  umass: "massachusetts",
+  "appalachian state": "app state",
+  "south florida": "usf",
+  usf: "south florida",
+  "florida international": "fiu",
+  "louisiana monroe": "ul monroe",
+  "southern mississippi": "southern miss",
+  "miami (fl)": "miami",
+  "miami fl": "miami",
+  "texas san antonio": "utsa",
+  "texas el paso": "utep",
+  "central florida": "ucf",
+  "brigham young": "byu",
+  "southern methodist": "smu",
+  "texas christian": "tcu",
+  "louisiana state": "lsu",
+  mississippi: "ole miss",
+  "north carolina state": "nc state",
+  connecticut: "uconn",
+  "nevada las vegas": "unlv",
+  "alabama birmingham": "uab",
+  "sam houston state": "sam houston",
+};
+
 const imp = (o) => (o < 0 ? -o / (-o + 100) : 100 / (o + 100));
 
 /** Props only the SportsGameOdds pulls carry (ESPN's feed doesn't list them): added to the board as is. */
 export const isPullOnly = (label) => /^(1H|1Q|2Q|3Q|4Q) /.test(label) || label === "Longest comp";
+const isPullOnlyLabel = isPullOnly;
 
-/** Returns lookup(homeName, isoDate, player, label, line) → [over, under] | null. */
-export async function loadPrices(dir) {
+/**
+ * Returns lookup(homeName, isoDate, player, label, line) → [over, under] | null.
+ * { allPulled: true } (college football, which has no ESPN prop lines to fill): every market is treated
+ * like the pull-only ones, so extra() returns each player's whole board from the pulls.
+ */
+export async function loadPrices(dir, { allPulled = false } = {}) {
+  const isPullOnly = allPulled ? () => true : isPullOnlyLabel;
   const files = dir
     ? (await readdir(dir).catch(() => [])).filter((f) => f.endsWith(".json")).sort()
     : [];
@@ -42,6 +78,7 @@ export async function loadPrices(dir) {
         list.push(
           (slot = {
             t,
+            away: norm(g.away),
             map: new Map(),
             main: new Map(),
             alts: new Map(),
@@ -56,6 +93,7 @@ export async function loadPrices(dir) {
             bp: new Map(),
           }),
         );
+      slot.at = g.at ?? slot.at;
       // best price per side across the big books, by player / market / line (newest pull wins)
       for (const [n, label, line, o, ob, u, ub] of g.bp ?? [])
         slot.bp.set(`${norm(n)}|${label}|${Number(line)}`, [o, ob, u, ub]);
@@ -113,6 +151,46 @@ export async function loadPrices(dir) {
     },
     {
       size,
+      /**
+       * College football: SportsGameOdds names a school ("Army", "Buffalo Bulls") where ESPN adds the
+       * mascot ("Army Black Knights"), and may list a neutral-site game the other way round. Finds the
+       * pull's game whose two teams both match ESPN's (same name, or ESPN's starting with it), kickoff
+       * within 12 hours, and files it under ESPN's home name so every lookup above finds it: "home" when found
+       * (the pull's home team is ESPN's), "flipped" when the pull has them the other way round, else null.
+       */
+      /** When the newest pull for a game was saved. */
+      at(home, date) {
+        const t = Date.parse(date);
+        return byHome.get(norm(home))?.find((s) => Math.abs(s.t - t) < 12 * 3_600_000)?.at ?? null;
+      },
+      link(home, away, date) {
+        const h = norm(home);
+        const a = norm(away);
+        const t = Date.parse(date);
+        const near = (s) => Math.abs(s.t - t) < 12 * 3_600_000;
+        const have = byHome.get(h)?.find(near);
+        if (have) return have.flipped ? "flipped" : "home";
+        // ESPN's name is the pull's plus a mascot, never plus another school's qualifier ("Texas" isn't
+        // Texas Tech, Texas State or Texas A&M; "Miami" isn't Miami (OH))
+        const like = (pull, espn) =>
+          !!pull &&
+          (espn === pull ||
+            (espn.startsWith(`${pull} `) && !QUALIFIER.test(espn.slice(pull.length + 1))));
+        const same = (pull, espn) => like(pull, espn) || like(SCHOOL_ALIAS[pull], espn);
+        let best = null;
+        for (const [k, list] of byHome)
+          for (const s of list) {
+            if (!near(s)) continue;
+            const flipped = !(same(k, h) && same(s.away, a));
+            const ok = !flipped || (same(k, a) && same(s.away, h));
+            // the longest names win ("texas tech" over "texas")
+            if (ok && (!best || k.length + s.away.length > best.n))
+              best = { s, flipped, n: k.length + s.away.length };
+          }
+        if (!best) return null;
+        byHome.set(h, [...(byHome.get(h) ?? []), { ...best.s, flipped: best.flipped }]);
+        return best.flipped ? "flipped" : "home";
+      },
       /** The player's priced main line from the newest pull before kickoff: [line, over, under] | null. */
       main(home, date, player, label) {
         const t = Date.parse(date);
@@ -188,7 +266,8 @@ export async function loadPrices(dir) {
         const t = Date.parse(date);
         const slot = byHome.get(norm(home))?.find((s) => Math.abs(s.t - t) < 12 * 3_600_000);
         const at = slot?.other.get(`${norm(player)}|${label}|${Number(line)}`);
-        if (at && at[2] === "CLOSE" && at[0] != null && at[1] != null) return [Number(line), at[0], at[1]];
+        if (at && at[2] === "CLOSE" && at[0] != null && at[1] != null)
+          return [Number(line), at[0], at[1]];
         return slot?.close.get(`${norm(player)}|${label}`) ?? null;
       },
       /** The best over / under price across the big books at this line: [over, book, under, book] | null. */
