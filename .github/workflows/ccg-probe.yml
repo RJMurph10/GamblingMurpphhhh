@@ -7,7 +7,7 @@ jobs:
       - env:
           SGO: ${{ secrets.SPORTSGAMEODDS_API_KEY }}
         run: |
-          curl -s -H "x-api-key: $SGO" "https://api.sportsgameodds.com/v2/events/?leagueID=NCAAF&oddsAvailable=true&limit=2" > e.json
+          curl -s -H "x-api-key: $SGO" "https://api.sportsgameodds.com/v2/events/?leagueID=NCAAF&oddsAvailable=true&limit=8" > e.json
           python3 - <<'P'
           import json,collections
           d=json.load(open('e.json')).get('data',[])
@@ -18,8 +18,7 @@ jobs:
             print('PROBE stats', c.most_common(25))
             bk=collections.Counter(b for m in odds.values() if m.get('playerID') for b in (m.get('byBookmaker') or {}))
             print('PROBE books', bk.most_common(12))
-            pl=[m for m in odds.values() if m.get('playerID')][:2]
+            pl=[m for m in odds.values() if m.get('playerID')][:1]
             for m in pl: print('PROBE', m['playerID'], m['statID'], m['periodID'], m['betTypeID'], m.get('sideID'), list((m.get('byBookmaker') or {}).items())[:1])
-            print('PROBE players', list(e.get('players',{}).items())[:2])
           P
           curl -s -H "x-api-key: $SGO" "https://api.sportsgameodds.com/v2/account/usage/" | python3 -c "import json,sys; print('PROBE usage', json.load(sys.stdin)['data']['rateLimits']['per-month'])"
