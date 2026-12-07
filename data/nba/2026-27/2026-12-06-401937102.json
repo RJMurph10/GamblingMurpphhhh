@@ -7,18 +7,18 @@
   "id": "23",
   "abbr": "SAC",
   "name": "Sacramento Kings",
-  "score": 44
+  "score": 102
  },
  "home": {
   "id": "7",
   "abbr": "DEN",
   "name": "Denver Nuggets",
-  "score": 60
+  "score": 115
  },
  "neutral": false,
  "venue": "Ball Arena",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-05T12:07:46.840Z",
@@ -3824,5 +3824,9 @@
    "Darius Acuff Jr.",
    "SAC"
   ]
+ },
+ "final": {
+  "away": 102,
+  "home": 115
  }
 }
