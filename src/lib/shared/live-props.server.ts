@@ -12,7 +12,7 @@ import {
 } from "../../../scripts/line-history/prop-grading.mjs";
 import { gameEvents } from "../../../scripts/line-history/prop-markets.mjs";
 
-export type LivePropLeague = "nfl" | "nba" | "nhl" | "mlb" | "wnba";
+export type LivePropLeague = "nfl" | "nba" | "nhl" | "mlb" | "wnba" | "cfb";
 
 const SPORT: Record<LivePropLeague, string> = {
   nfl: "football/nfl",
@@ -20,6 +20,7 @@ const SPORT: Record<LivePropLeague, string> = {
   nhl: "hockey/nhl",
   mlb: "baseball/mlb",
   wnba: "basketball/wnba",
+  cfb: "football/college-football",
 };
 
 /** Bets settled by one moment (the first / last scorer): a "no" is final once that moment has happened. */
@@ -44,11 +45,11 @@ export interface LiveProps {
 
 const cache = new Map<string, { at: number; value: Promise<LiveProps | null> }>();
 
-/** ESPN's core-API plays for an NFL game (one page holds a whole game); null when unavailable. */
-async function corePlays(id: string): Promise<unknown[] | null> {
+/** ESPN's core-API plays for an NFL or college game (one page holds a whole game); null when unavailable. */
+async function corePlays(id: string, league = "nfl"): Promise<unknown[] | null> {
   try {
     const res = await fetch(
-      `https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/${id}/competitions/${id}/plays?limit=1000`,
+      `https://sports.core.api.espn.com/v2/sports/football/leagues/${league}/events/${id}/competitions/${id}/plays?limit=1000`,
       { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(12_000) },
     );
     if (!res.ok) return null;
@@ -71,7 +72,12 @@ async function load(league: LivePropLeague, id: string): Promise<LiveProps | nul
   const summary = await res.json();
   const box = boxFrom(summary, league);
   // NFL: the play-by-play with the passer / rusher / receiver tagged, for the 1st-half and quarter props
-  const plays = league === "nfl" ? await corePlays(id) : null;
+  const plays =
+    league === "nfl"
+      ? await corePlays(id)
+      : league === "cfb"
+        ? await corePlays(id, "college-football")
+        : null;
   const ev = (gameEvents(summary, league, box, plays) ?? undefined) as
     Record<string, unknown> | undefined;
   const g = { box, ev };

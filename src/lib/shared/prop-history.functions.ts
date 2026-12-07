@@ -14,7 +14,7 @@ export const getPropHistory = createServerFn({ method: "GET" })
   .inputValidator((data) =>
     z
       .object({
-        league: z.enum(["nba", "nfl", "nhl", "mlb", "wnba"]),
+        league: z.enum(["nba", "nfl", "nhl", "mlb", "wnba", "cfb"]),
         season: z.string().max(10).optional(),
         day: z.string().max(10).optional(),
       })
@@ -25,7 +25,7 @@ export const getPropHistory = createServerFn({ method: "GET" })
 /** Upcoming games with the DraftKings player lines posted so far (current and opening line). */
 export const getUpcomingProps = createServerFn({ method: "GET" })
   .inputValidator((data) =>
-    z.object({ league: z.enum(["nba", "nfl", "nhl", "mlb", "wnba"]) }).parse(data),
+    z.object({ league: z.enum(["nba", "nfl", "nhl", "mlb", "wnba", "cfb"]) }).parse(data),
   )
   .handler(async ({ data }) => fetchUpcomingProps(data.league));
 
@@ -34,7 +34,7 @@ export const getClosedProps = createServerFn({ method: "GET" })
   .inputValidator((data) =>
     z
       .object({
-        league: z.enum(["nba", "nfl", "nhl", "mlb", "wnba"]),
+        league: z.enum(["nba", "nfl", "nhl", "mlb", "wnba", "cfb"]),
         id: z.string().regex(/^\d+$/).max(20),
       })
       .parse(data),
@@ -46,7 +46,7 @@ export const getLiveProps = createServerFn({ method: "GET" })
   .inputValidator((data) =>
     z
       .object({
-        league: z.enum(["nba", "nfl", "nhl", "mlb", "wnba"]),
+        league: z.enum(["nba", "nfl", "nhl", "mlb", "wnba", "cfb"]),
         id: z.string().regex(/^\d+$/).max(20),
       })
       .parse(data),
@@ -58,7 +58,7 @@ export const getPregameProps = createServerFn({ method: "GET" })
   .inputValidator((data) =>
     z
       .object({
-        league: z.enum(["nba", "nfl", "nhl", "mlb", "wnba"]),
+        league: z.enum(["nba", "nfl", "nhl", "mlb", "wnba", "cfb"]),
         id: z.string().regex(/^\d+$/).max(20),
       })
       .parse(data),

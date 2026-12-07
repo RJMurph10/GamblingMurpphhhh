@@ -1,4 +1,3 @@
-
 /**
  * Server-only NFL game weather.
  *
@@ -57,12 +56,7 @@ type WeatherResult = {
 
 function isCompleted(status: string): boolean {
   const s = status.toLowerCase();
-  return (
-    s.includes("final") ||
-    s.includes("complete") ||
-    s === "post" ||
-    s.includes("postgame")
-  );
+  return s.includes("final") || s.includes("complete") || s === "post" || s.includes("postgame");
 }
 
 function isLiveStatus(status: string): boolean {
@@ -79,8 +73,7 @@ function getLocalDate(iso: string, timezone: string): string {
       day: "2-digit",
     }).formatToParts(new Date(iso));
 
-    const get = (type: string) =>
-      parts.find((part) => part.type === type)?.value;
+    const get = (type: string) => parts.find((part) => part.type === type)?.value;
 
     const year = get("year");
     const month = get("month");
@@ -119,11 +112,7 @@ function getLocalMinutes(iso: string, timezone: string): number {
   return date.getUTCHours() * 60 + date.getUTCMinutes();
 }
 
-function dayNightEmoji(
-  iso: string,
-  timezone: string,
-  emoji: string,
-): string {
+function dayNightEmoji(iso: string, timezone: string, emoji: string): string {
   const minutes = getLocalMinutes(iso, timezone);
   const isDay = minutes >= 6 * 60 && minutes < 18 * 60;
 
@@ -153,10 +142,7 @@ function emptyWeather(
   };
 }
 
-async function getJson<T>(
-  url: string,
-  headers: Record<string, string> = {},
-): Promise<T | null> {
+async function getJson<T>(url: string, headers: Record<string, string> = {}): Promise<T | null> {
   try {
     const response = await fetch(url, {
       headers: {
@@ -171,18 +157,13 @@ async function getJson<T>(
 
     if (!response.ok) {
       // Do not log query strings because API URLs may contain credentials.
-      console.error(
-        `Weather request failed [${response.status}]: ${url.split("?")[0]}`,
-      );
+      console.error(`Weather request failed [${response.status}]: ${url.split("?")[0]}`);
       return null;
     }
 
     return (await response.json()) as T;
   } catch (error) {
-    console.error(
-      `Weather request error: ${url.split("?")[0]}`,
-      error,
-    );
+    console.error(`Weather request error: ${url.split("?")[0]}`, error);
     return null;
   }
 }
@@ -194,11 +175,7 @@ function conditionToEmoji(condition: string, icon?: string): string {
 
   if (value.includes("thunder")) return "⛈️";
   if (value.includes("snow") || value.includes("sleet")) return "🌨️";
-  if (
-    value.includes("rain") ||
-    value.includes("shower") ||
-    value.includes("drizzle")
-  ) {
+  if (value.includes("rain") || value.includes("shower") || value.includes("drizzle")) {
     return "🌧️";
   }
   if (value.includes("fog") || value.includes("mist")) return "🌫️";
@@ -211,11 +188,7 @@ function conditionToEmoji(condition: string, icon?: string): string {
     return "⛅";
   }
   if (value.includes("cloud") || value.includes("overcast")) return "☁️";
-  if (
-    value.includes("clear") ||
-    value.includes("sunny") ||
-    value.includes("fair")
-  ) {
+  if (value.includes("clear") || value.includes("sunny") || value.includes("fair")) {
     return "☀️";
   }
 
@@ -226,9 +199,10 @@ function validNumber(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value);
 }
 
-function getTemperatureRange(
-  temperatures: Array<number | null | undefined>,
-): { high: number | null; low: number | null } {
+function getTemperatureRange(temperatures: Array<number | null | undefined>): {
+  high: number | null;
+  low: number | null;
+} {
   const valid = temperatures.filter(validNumber);
 
   if (valid.length === 0) {
@@ -274,18 +248,14 @@ function nwsTemperature(period: NwsPeriod): number | null {
     : Math.round(period.temperature);
 }
 
-async function nwsWeather(
-  stadium: StadiumInfo,
-  target: string,
-): Promise<GameWeather | null> {
+async function nwsWeather(stadium: StadiumInfo, target: string): Promise<GameWeather | null> {
   const headers = {
     Accept: "application/geo+json",
     "User-Agent": USER_AGENT,
   };
 
   const pointsUrl =
-    `https://api.weather.gov/points/` +
-    `${stadium.lat.toFixed(4)},${stadium.lon.toFixed(4)}`;
+    `https://api.weather.gov/points/` + `${stadium.lat.toFixed(4)},${stadium.lon.toFixed(4)}`;
 
   const points = await getJson<NwsPointsResponse>(pointsUrl, headers);
   const hourlyUrl = points?.properties?.forecastHourly;
@@ -328,10 +298,7 @@ async function nwsWeather(
   // Calculate high/low from the same NWS hourly response.
   // Only include hours on the game's local stadium date.
   const sameDayTemperatures = periods
-    .filter(
-      (period) =>
-        getLocalDate(period.startTime, stadium.timezone) === targetDate,
-    )
+    .filter((period) => getLocalDate(period.startTime, stadium.timezone) === targetDate)
     .map(nwsTemperature);
 
   const range = getTemperatureRange(sameDayTemperatures);
@@ -355,7 +322,24 @@ async function nwsWeather(
 
 /** Degrees the wind blows from → a 16-point compass label ("NE"). */
 function compass(deg: number): string {
-  const points = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
+  const points = [
+    "N",
+    "NNE",
+    "NE",
+    "ENE",
+    "E",
+    "ESE",
+    "SE",
+    "SSE",
+    "S",
+    "SSW",
+    "SW",
+    "WSW",
+    "W",
+    "WNW",
+    "NW",
+    "NNW",
+  ];
   return points[Math.round((((deg % 360) + 360) % 360) / 22.5) % 16];
 }
 
@@ -406,10 +390,7 @@ function metSymbolToCondition(symbol?: string): string {
   return "Cloudy";
 }
 
-async function metNorwayWeather(
-  stadium: StadiumInfo,
-  target: string,
-): Promise<GameWeather | null> {
+async function metNorwayWeather(stadium: StadiumInfo, target: string): Promise<GameWeather | null> {
   const url =
     "https://api.met.no/weatherapi/locationforecast/2.0/compact" +
     `?lat=${stadium.lat.toFixed(4)}&lon=${stadium.lon.toFixed(4)}`;
@@ -454,10 +435,7 @@ async function metNorwayWeather(
   // Use all forecast temperatures available for the stadium's local date.
   // MET Norway's farther-out forecast points may be less frequent than hourly.
   const sameDayTemperatures = entries
-    .filter(
-      (entry) =>
-        getLocalDate(entry.time, stadium.timezone) === targetDate,
-    )
+    .filter((entry) => getLocalDate(entry.time, stadium.timezone) === targetDate)
     .map((entry) => {
       const value = entry.data?.instant?.details?.air_temperature;
       return validNumber(value) ? celsiusToFahrenheit(value) : null;
@@ -553,9 +531,7 @@ async function visualCrossingPastWeather(
   const apiKey = getVisualCrossingApiKey();
 
   if (!apiKey) {
-    console.error(
-      "Historical weather unavailable: VISUAL_CROSSING_API_KEY is not configured.",
-    );
+    console.error("Historical weather unavailable: VISUAL_CROSSING_API_KEY is not configured.");
     return null;
   }
 
@@ -581,9 +557,7 @@ async function visualCrossingPastWeather(
 
   if (!data?.days?.length) return null;
 
-  const day =
-    data.days.find((entry) => entry.datetime === localDate) ??
-    data.days[0];
+  const day = data.days.find((entry) => entry.datetime === localDate) ?? data.days[0];
 
   if (!day) return null;
 
@@ -605,14 +579,8 @@ async function visualCrossingPastWeather(
   }
 
   // Do not silently display a distant hour as the game's kickoff weather.
-  if (
-    !best ||
-    bestDiff > HISTORICAL_MATCH_WINDOW_MINUTES ||
-    !validNumber(best.temp)
-  ) {
-    console.error(
-      `Historical weather had no suitable hourly match for ${localDate}.`,
-    );
+  if (!best || bestDiff > HISTORICAL_MATCH_WINDOW_MINUTES || !validNumber(best.temp)) {
+    console.error(`Historical weather had no suitable hourly match for ${localDate}.`);
     return null;
   }
 
@@ -712,9 +680,7 @@ async function loadGameWeather({
 
     // Live games show conditions at the current time.
     // Scheduled games show conditions at kickoff.
-    const target = isLiveStatus(status)
-      ? new Date().toISOString()
-      : gameTime;
+    const target = isLiveStatus(status) ? new Date().toISOString() : gameTime;
 
     // No Open-Meteo calls or hidden Open-Meteo fallbacks.
     if (stadium.international) {

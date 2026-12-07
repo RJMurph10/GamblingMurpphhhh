@@ -27,7 +27,8 @@ function isClockStoppedByPlay(playText?: string): boolean {
   // Timeouts
   if (text.includes("timeout")) return true;
   // Change of possession
-  if (text.includes("punts") || text.includes("intercepted") || text.includes("fumble")) return true;
+  if (text.includes("punts") || text.includes("intercepted") || text.includes("fumble"))
+    return true;
   // Two-minute warning & official reviews
   if (text.includes("two-minute warning") || text.includes("under review")) return true;
 
@@ -52,9 +53,7 @@ export function useRunningGameClock({
 
   // If game is not live, or at halftime / end of quarter / final, display as-is
   const isSpecialState =
-    status !== "live" ||
-    !rawClock ||
-    /half|end|final|delayed|postponed/i.test(rawClock);
+    status !== "live" || !rawClock || /half|end|final|delayed|postponed/i.test(rawClock);
 
   // Parse quarter prefix and MM:SS (e.g. "1st 12:19", "4th 2:05", "12:19 - 1st Quarter")
   const parseTime = (str: string) => {
@@ -91,9 +90,7 @@ export function useRunningGameClock({
   const [secondsRemaining, setSecondsRemaining] = useState<number | null>(
     parsed?.totalSeconds ?? null,
   );
-  const [quarterPrefix, setQuarterPrefix] = useState<string>(
-    parsed?.quarter ?? "",
-  );
+  const [quarterPrefix, setQuarterPrefix] = useState<string>(parsed?.quarter ?? "");
 
   // Re-anchor whenever ESPN publishes a new clock string
   const lastRawClock = useRef(rawClock);

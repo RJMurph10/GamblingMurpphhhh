@@ -23,6 +23,7 @@ const COVERAGE: Record<PropLeague, string> = {
   nba: "From the 2022–23 season on.",
   nhl: "Points, goals, assists, shots, hits, blocks and saves from the 2023–24 season on.",
   mlb: "Hitter props (hits, home runs, runs, RBIs) and pitcher props (strikeouts, outs, earned runs) from 2024 on.",
+  cfb: "College football props from SportsGameOdds (mostly FanDuel prices) from December 2026, plus each finished game's closing line averaged across books.",
   wnba: 'Points, rebounds, assists and threes for the 2025 season and from late August 2024 (ESPN BET; earlier 2024 games have none). For 2026 DraftKings posted only milestone props ("15+ points"), which aren\'t over/under lines.',
 };
 
@@ -1053,7 +1054,6 @@ function bestOver(
   if (bp?.[0] != null && (dk == null || payout(bp[0]) >= payout(dk))) return [bp[0], bp[1]];
   return [dk, dk != null ? "DraftKings" : null];
 }
-
 
 function PropLadder({
   line,

@@ -9,7 +9,10 @@ export interface PropPerson {
 
 /** Athlete id from a prop item (ESPN names it only in a $ref URL). */
 export function athleteIdOf(x: any): string | undefined {
-  return /\/athletes\/(\d+)/.exec(x?.athlete?.$ref ?? "")?.[1] ?? (x?.athlete?.id ? String(x.athlete.id) : undefined);
+  return (
+    /\/athletes\/(\d+)/.exec(x?.athlete?.$ref ?? "")?.[1] ??
+    (x?.athlete?.id ? String(x.athlete.id) : undefined)
+  );
 }
 
 export function decimalToAmerican(decimal: number): string {
@@ -32,7 +35,8 @@ export function priceToAmerican(price: any): string | undefined {
     if (Math.abs(price) >= 100) return price > 0 ? `+${Math.round(price)}` : `${Math.round(price)}`;
     return price > 1 ? decimalToAmerican(price) : undefined;
   }
-  const american = price?.american ?? price?.americanOdds ?? price?.alternateDisplayValue ?? price?.displayValue;
+  const american =
+    price?.american ?? price?.americanOdds ?? price?.alternateDisplayValue ?? price?.displayValue;
   if (typeof american === "string" || typeof american === "number") {
     const text = fromAmericanText(String(american));
     if (text) return text;
@@ -96,57 +100,68 @@ export function classifyProp(
   const n = baseName.toLowerCase();
   const market = cleanMarketName(baseName);
   if (/first.*(touchdown|td)/.test(n)) return { category: "td", market: "First TD", yes: true };
-  if (/(2|two)\+?.*(touchdown|td)|multiple.*touchdown/.test(n)) return { category: "td", market: "2+ TDs", yes: true };
+  if (/(2|two)\+?.*(touchdown|td)|multiple.*touchdown/.test(n))
+    return { category: "td", market: "2+ TDs", yes: true };
   if (/anytime.*(touchdown|td)|touchdown scorer|to score.*touchdown|score a touchdown/.test(n)) {
     return { category: "td", market: "Anytime TD", yes: true };
   }
   if (/passing|pass completions|completion/.test(n)) return { category: "passing", market };
   if (/rushing|carries|longest rush/.test(n)) return { category: "rushing", market };
-  if (/receiving|receptions|catches|longest reception/.test(n)) return { category: "receiving", market };
+  if (/receiving|receptions|catches|longest reception/.test(n))
+    return { category: "receiving", market };
   return null;
 }
-
 
 /** Turns ESPN propBets items into board offers (shared by the server and the browser fallback). */
 export function buildPropOffers(items: any[], people: Map<string, PropPerson>): LivePropOffer[] {
   const offers: LivePropOffer[] = [];
-      const seen = new Set<string>();
-      for (const x of items) {
-        const typeName = String(x?.type?.name ?? x?.type?.displayName ?? x?.type?.text ?? x?.displayName ?? x?.name ?? "");
-        const isMilestone = /milestones?$/i.test(typeName);
-        const kindInfo = classifyProp(typeName.replace(/\s*milestones?$/i, ""));
-        const athleteId = /\/athletes\/(\d+)/.exec(x?.athlete?.$ref ?? "")?.[1] ?? (x?.athlete?.id ? String(x.athlete.id) : undefined);
-        if (!kindInfo || !athleteId) continue;
-        const person = people.get(athleteId);
-        if (!person?.name) continue;
+  const seen = new Set<string>();
+  for (const x of items) {
+    const typeName = String(
+      x?.type?.name ?? x?.type?.displayName ?? x?.type?.text ?? x?.displayName ?? x?.name ?? "",
+    );
+    const isMilestone = /milestones?$/i.test(typeName);
+    const kindInfo = classifyProp(typeName.replace(/\s*milestones?$/i, ""));
+    const athleteId =
+      /\/athletes\/(\d+)/.exec(x?.athlete?.$ref ?? "")?.[1] ??
+      (x?.athlete?.id ? String(x.athlete.id) : undefined);
+    if (!kindInfo || !athleteId) continue;
+    const person = people.get(athleteId);
+    if (!person?.name) continue;
 
-        const line = Number(x?.current?.target?.value ?? x?.current?.target?.displayValue);
-        const openLine = Number(x?.open?.target?.value ?? x?.open?.target?.displayValue);
-        const overPrice = findPropPrice(x);
-        const underPrice = priceToAmerican(x?.current?.under ?? x?.odds?.under);
-        const yes = Boolean(kindInfo.yes);
-        const hasLine = Number.isFinite(line) && line > 0;
-        if (!yes && !hasLine) continue;
-        const kind: LivePropOffer["kind"] = yes ? "yes" : underPrice && !isMilestone ? "over-under" : isMilestone ? "milestone" : "over-under";
+    const line = Number(x?.current?.target?.value ?? x?.current?.target?.displayValue);
+    const openLine = Number(x?.open?.target?.value ?? x?.open?.target?.displayValue);
+    const overPrice = findPropPrice(x);
+    const underPrice = priceToAmerican(x?.current?.under ?? x?.odds?.under);
+    const yes = Boolean(kindInfo.yes);
+    const hasLine = Number.isFinite(line) && line > 0;
+    if (!yes && !hasLine) continue;
+    const kind: LivePropOffer["kind"] = yes
+      ? "yes"
+      : underPrice && !isMilestone
+        ? "over-under"
+        : isMilestone
+          ? "milestone"
+          : "over-under";
 
-        const key = `${athleteId}|${kindInfo.market}|${yes ? 0 : line}|${kind}`;
-        if (seen.has(key)) continue;
-        seen.add(key);
-        offers.push({
-          playerId: athleteId,
-          playerName: person.name,
-          teamAbbr: person.team,
-          position: person.position,
-          headshot: person.headshot,
-          category: kindInfo.category,
-          market: kindInfo.market,
-          kind,
-          line: yes ? undefined : line,
-          openLine: !yes && Number.isFinite(openLine) ? openLine : undefined,
-          overOdds: overPrice,
-          underOdds: underPrice,
-        });
-      }
+    const key = `${athleteId}|${kindInfo.market}|${yes ? 0 : line}|${kind}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    offers.push({
+      playerId: athleteId,
+      playerName: person.name,
+      teamAbbr: person.team,
+      position: person.position,
+      headshot: person.headshot,
+      category: kindInfo.category,
+      market: kindInfo.market,
+      kind,
+      line: yes ? undefined : line,
+      openLine: !yes && Number.isFinite(openLine) ? openLine : undefined,
+      overOdds: overPrice,
+      underOdds: underPrice,
+    });
+  }
 
   return offers;
 }

@@ -27,7 +27,10 @@ const etParts = new Intl.DateTimeFormat("en-US", {
   day: "2-digit",
   weekday: "long",
 });
-const etShortWeekday = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "short" });
+const etShortWeekday = new Intl.DateTimeFormat("en-US", {
+  timeZone: "America/New_York",
+  weekday: "short",
+});
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /** The slate week: the earliest week that still has an unfinished game, else the latest week. */
@@ -39,7 +42,10 @@ export function pickSlateWeek<G extends SlateGame>(games: G[]): number | undefin
   return Math.max(...withKickoff.map((g) => g.week));
 }
 
-export function buildSlateDays<G extends SlateGame>(games: G[], week = pickSlateWeek(games)): SlateDay<G>[] {
+export function buildSlateDays<G extends SlateGame>(
+  games: G[],
+  week = pickSlateWeek(games),
+): SlateDay<G>[] {
   if (week === undefined) return [];
   const sorted = games
     .filter((g) => g.week === week && g.kickoffIso)

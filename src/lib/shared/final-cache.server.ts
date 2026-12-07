@@ -59,7 +59,10 @@ export async function writeFinal<T>(key: string, value: T, days = 30): Promise<v
     await cache.put(
       requestFor(key),
       new Response(JSON.stringify(value), {
-        headers: { "Content-Type": "application/json", "Cache-Control": `public, max-age=${days * DAY_SECONDS}` },
+        headers: {
+          "Content-Type": "application/json",
+          "Cache-Control": `public, max-age=${days * DAY_SECONDS}`,
+        },
       }),
     );
   } catch {
@@ -68,7 +71,11 @@ export async function writeFinal<T>(key: string, value: T, days = 30): Promise<v
 }
 
 /** Returns the stored value, or loads it and stores it when `isFinal` says it can't change any more. */
-export async function finalCached<T>(key: string, load: () => Promise<T>, isFinal: (value: T) => boolean): Promise<T> {
+export async function finalCached<T>(
+  key: string,
+  load: () => Promise<T>,
+  isFinal: (value: T) => boolean,
+): Promise<T> {
   const hit = await readFinal<T>(key);
   if (hit !== undefined) return hit;
   const value = await load();

@@ -19,6 +19,8 @@
  * prop's opening-to-closing close (SportsGameOdds keeps the close averaged across books after the game; each
  * book's own prices are its last in-game ones, so no per-book close), saved like --live (tagged CLOSE).
  * One event per game.
+ *
+ * College football: --league NCAAF (same files; the site keeps them under cfb/odds-api).
  */
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -52,6 +54,8 @@ const TO = opt("to", "");
 const CLOSE_ONLY = LIVE || FINAL;
 // alternate game spreads / totals from the same events (costs nothing extra): saved under this folder
 const ALTS_OUT = opt("alts", "");
+// NFL (default) or NCAAF: college football's props come from the same pulls (FanDuel prices most of them)
+const LEAGUE = opt("league", "NFL");
 const KEY = process.env.SPORTSGAMEODDS_API_KEY;
 const BASE = "https://api.sportsgameodds.com/v2";
 
@@ -390,7 +394,12 @@ async function main() {
   const windows = LIVE
     ? [[null, null]]
     : FINAL
-      ? [[Date.parse(FROM), Math.min(Date.parse(TO || new Date(now).toISOString()), now - 5 * 3_600_000)]]
+      ? [
+          [
+            Date.parse(FROM),
+            Math.min(Date.parse(TO || new Date(now).toISOString()), now - 5 * 3_600_000),
+          ],
+        ]
       : [[now, now + HOURS * 3_600_000]];
   if (FINAL && !(windows[0][0] < windows[0][1])) {
     console.log("--final needs --from (and --to) before now");
@@ -411,22 +420,22 @@ async function main() {
       }
       const q = new URLSearchParams(
         LIVE
-          ? { leagueID: "NFL", live: "true", limit: String(room) }
+          ? { leagueID: LEAGUE, live: "true", limit: String(room) }
           : FINAL
             ? {
-                leagueID: "NFL",
+                leagueID: LEAGUE,
                 startsAfter: new Date(after).toISOString(),
                 startsBefore: new Date(before).toISOString(),
                 limit: String(room),
               }
             : {
-              leagueID: "NFL",
-              oddsAvailable: "true",
-              startsAfter: new Date(after).toISOString(),
-              startsBefore: new Date(before).toISOString(),
-              limit: String(room),
-              includeAltLines: "true",
-            },
+                leagueID: LEAGUE,
+                oddsAvailable: "true",
+                startsAfter: new Date(after).toISOString(),
+                startsBefore: new Date(before).toISOString(),
+                limit: String(room),
+                includeAltLines: "true",
+              },
       );
       if (cursor) q.set("cursor", cursor);
       const r = await get(`/events/?${q}`);
@@ -479,13 +488,13 @@ async function main() {
   }
   if (ALTS_OUT && altGames.length)
     console.log(
-      `alt ladders: ${await saveAltLadders(ALTS_OUT, "NFL", new Date().toISOString(), altGames)} games`,
+      `alt ladders: ${await saveAltLadders(ALTS_OUT, LEAGUE, new Date().toISOString(), altGames)} games`,
     );
   if (lines.length) {
     await mkdir(dirname(BEST), { recursive: true });
     await writeFile(
       BEST,
-      JSON.stringify({ at: new Date().toISOString(), source: "sgo", league: "NFL", games: lines }),
+      JSON.stringify({ at: new Date().toISOString(), source: "sgo", league: LEAGUE, games: lines }),
     );
     console.log(`line shopping: ${lines.length} games, every book's lines → ${BEST}`);
   }
@@ -496,7 +505,7 @@ async function main() {
       JSON.stringify({
         at: new Date().toISOString(),
         source: "sgo",
-        league: "NFL",
+        league: LEAGUE,
         games: markets,
       }),
     );

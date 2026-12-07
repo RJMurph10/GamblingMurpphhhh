@@ -26,11 +26,17 @@ export function possessionFromSummary(
   let previousMadeShotTeam: string | undefined;
   for (const play of plays) {
     const teamId = String(play?.team?.id ?? play?.teamId ?? "");
-    const text = String(play?.text ?? play?.shortDescription ?? play?.type?.text ?? "").toLowerCase();
+    const text = String(
+      play?.text ?? play?.shortDescription ?? play?.type?.text ?? "",
+    ).toLowerCase();
     if (!text) continue;
     const knownTeam = valid.has(teamId) ? teamId : undefined;
     const opponent = (id: string | undefined) =>
-      id === game.away.team.id ? game.home.team.id : id === game.home.team.id ? game.away.team.id : undefined;
+      id === game.away.team.id
+        ? game.home.team.id
+        : id === game.home.team.id
+          ? game.away.team.id
+          : undefined;
 
     if (/\b(rebound|rebounds)\b/.test(text) && !/rebound violation/.test(text)) {
       if (knownTeam) possession = knownTeam;
@@ -62,7 +68,10 @@ export function possessionFromSummary(
       continue;
     }
 
-    const shot = /\b(2|3)-pt\b|\b(two|three)-point\b|\b(?:layup|dunk|jumper|jump shot|hook shot|tip-in)\b/.test(text);
+    const shot =
+      /\b(2|3)-pt\b|\b(two|three)-point\b|\b(?:layup|dunk|jumper|jump shot|hook shot|tip-in)\b/.test(
+        text,
+      );
     const made = /\b(make|makes|made)\b/.test(text) && shot;
     const missed = /\b(miss|misses|missed)\b/.test(text) && shot;
     if (made && knownTeam) {

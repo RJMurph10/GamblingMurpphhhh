@@ -16,6 +16,10 @@ name: NFL prop prices (SportsGameOdds)
 # The same events also carry every book's halves, quarters, team totals, specials and player 1st-half /
 # quarter props: saved to props-site markets/nfl.json (no extra events), and the quarter / half edge finder
 # writes nfl/partials-<season>.json (flags + grades).
+# College football (NCAAF) from the same plan: the 9:41am and 5:41pm runs also price the college games in
+# the next 30 hours (FanDuel prices most college props; DraftKings few), saved to props-site cfb/odds-api
+# and markets/cfb.json. The hourly line saver builds the college Props tab from them
+# (ESPN's college feed keeps no prop lines). A backfill can be run for either league (input "league").
 # Needs the repository secret SPORTSGAMEODDS_API_KEY; without it the job does nothing.
 
 on:
@@ -44,6 +48,15 @@ on:
         default: ""
       backfill_to:
         description: "Backfill up to this date (YYYY-MM-DD; empty = now)"
+        required: false
+        default: ""
+      league:
+        description: "League for a manual run: NFL, NCAAF (college football) or both"
+        type: choice
+        options: [NFL, NCAAF, both]
+        default: NFL
+      keep:
+        description: "Backfill: events to leave this month (default 350)"
         required: false
         default: ""
   push:
@@ -93,17 +106,38 @@ jobs:
                 console.log([...t].join(","))})' $HOURS || true)
           echo "unpriced later kickoffs: ${ALSO:-none}"
           if [ -n "$LIVE" ]; then ALSO=""; fi
+          # which leagues: scheduled runs price the NFL, and college games on the 9:41am / 5:41pm runs;
+          # a manual run the league asked for
+          NFL=1; CFB=""
+          case "${{ github.event.schedule }}" in
+            "41 15 * 1,2,9-12 *" | "41 23 * 1,2,9-12 *") CFB=1 ;;
+          esac
+          case "${{ inputs.league }}" in
+            NCAAF) NFL=""; CFB=1 ;;
+            both) CFB=1 ;;
+          esac
+          KEEP="${{ inputs.keep }}"; KEEP=${KEEP:-350}
           if [ -n "${{ inputs.backfill_from }}" ]; then
-            # finished games: each prop's closing line and price (a backfill); keeps 350 for the weekly pulls
-            node app/scripts/line-history/sgo-nfl-props.mjs --out pull --final --from "${{ inputs.backfill_from }}" --to "${{ inputs.backfill_to }}" --keep 350
+            # finished games: each prop's closing line and price (a backfill); keeps 350 (or "keep") for the weekly pulls
+            if [ -n "$NFL" ]; then node app/scripts/line-history/sgo-nfl-props.mjs --out pull --final --from "${{ inputs.backfill_from }}" --to "${{ inputs.backfill_to }}" --keep $KEEP; fi
+            if [ -n "$CFB" ]; then node app/scripts/line-history/sgo-nfl-props.mjs --league NCAAF --out pull-cfb --final --from "${{ inputs.backfill_from }}" --to "${{ inputs.backfill_to }}" --keep $KEEP; fi
           else
-            node app/scripts/line-history/sgo-nfl-props.mjs --out pull --hours $HOURS --also "$ALSO" --best best/nfl.json --markets more/nfl.json --alts alts/nfl $LIVE
+            if [ -n "$NFL" ]; then node app/scripts/line-history/sgo-nfl-props.mjs --out pull --hours $HOURS --also "$ALSO" --best best/nfl.json --markets more/nfl.json --alts alts/nfl $LIVE; fi
+            # college games (no Wednesday week-ahead pull, no live closes): the next 30 hours, or the hours asked for
+            CH=30; if [ -n "${{ inputs.hours }}" ]; then CH="${{ inputs.hours }}"; fi
+            if [ -n "$CFB" ] && [ -z "$LIVE" ]; then node app/scripts/line-history/sgo-nfl-props.mjs --league NCAAF --out pull-cfb --hours $CH --best best/cfb.json --markets more/cfb.json || echo "college pull failed"; fi
           fi
-          if [ -z "$(ls pull 2>/dev/null)" ]; then echo "no prop prices pulled"; fi
+          if [ -z "$(ls pull pull-cfb 2>/dev/null)" ]; then echo "no prop prices pulled"; fi
           url="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
           for attempt in 1 2 3 4 5; do
             rm -rf site-repo && git clone -q --depth 1 --branch props-site "$url" site-repo
             mkdir -p site-repo/nfl/odds-api && cp pull/*.json site-repo/nfl/odds-api/ 2>/dev/null || true
+            mkdir -p site-repo/cfb/odds-api && cp pull-cfb/*.json site-repo/cfb/odds-api/ 2>/dev/null || true
+            # college: the other markets and each game's full set of lines (no edge finder). The main lines
+            # stay with The Rundown's best-lines/cfb.json (SportsGameOdds names schools differently, so a merge
+            # would list each game twice)
+            if [ -f more/cfb.json ]; then mkdir -p site-repo/markets && node app/scripts/line-history/merge-best-lines.mjs site-repo/markets/cfb.json more/cfb.json; fi
+            if [ -f more/cfb.json ] && [ -f best/cfb.json ]; then node app/scripts/line-history/save-market-games.mjs site-repo/markets/cfb more/cfb.json best/cfb.json; fi
             # alternate spreads / totals ladders (every book), for alt-line edges
             if [ -d alts ]; then mkdir -p site-repo/alt-lines && cp -r alts/* site-repo/alt-lines/; fi
             # halves, quarters, team totals, specials and player period props; then the quarter / half
@@ -111,7 +145,7 @@ jobs:
             if [ -f more/nfl.json ]; then mkdir -p site-repo/markets && node app/scripts/line-history/merge-best-lines.mjs site-repo/markets/nfl.json more/nfl.json; fi
             # every game's full set of lines, one file per game, kept after kickoff (the game page's "All lines")
             if [ -f more/nfl.json ]; then node app/scripts/line-history/save-market-games.mjs site-repo/markets/nfl more/nfl.json best/nfl.json; fi
-            node app/scripts/props/nfl-partials.mjs --markets site-repo/markets/nfl.json --out site-repo || echo "edge finder failed"
+            if [ -f site-repo/markets/nfl.json ]; then node app/scripts/props/nfl-partials.mjs --markets site-repo/markets/nfl.json --out site-repo || echo "edge finder failed"; fi
             # line shopping: every book's spreads and totals, merged into the site's latest file
             if [ -f best/nfl.json ]; then mkdir -p site-repo/best-lines && node app/scripts/line-history/merge-best-lines.mjs site-repo/best-lines/nfl.json best/nfl.json; fi
             # the hourly line saver merges these into upcoming.json; the daily props job into past results
@@ -120,7 +154,7 @@ jobs:
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add -A
             if git diff --cached --quiet; then echo "no changes"; exit 0; fi
-            git commit -q -m "NFL prop prices (SportsGameOdds) $(date -u +%Y-%m-%dT%H:%MZ)"
+            git commit -q -m "Football prop prices (SportsGameOdds) $(date -u +%Y-%m-%dT%H:%MZ)"
             if git push -q origin props-site; then exit 0; fi
             cd ..
             sleep $((attempt * 15))

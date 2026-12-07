@@ -3,7 +3,8 @@
  * list, so adding a sport starts with one new entry here (its pages come later).
  */
 
-export type LeagueId = "nfl" | "cfb" | "nba" | "nhl" | "mlb" | "cbb" | "wnba" | "wcbb" | "cbase" | "pll" | "nll";
+export type LeagueId =
+  "nfl" | "cfb" | "nba" | "nhl" | "mlb" | "cbb" | "wnba" | "wcbb" | "cbase" | "pll" | "nll";
 
 export interface League {
   id: LeagueId;
@@ -22,14 +23,70 @@ export const LEAGUES: League[] = [
   { id: "nfl", short: "NFL", name: "NFL", prefix: "", live: true },
   { id: "cfb", short: "CFB", name: "College football (FBS)", prefix: "/cfb", live: true },
   { id: "nba", short: "NBA", name: "NBA", prefix: "/nba", live: true },
-  { id: "nhl", short: "NHL", name: "NHL", prefix: "/nhl", live: true, sections: ["teams", "players", "games", "props", "model"] },
-  { id: "mlb", short: "MLB", name: "MLB", prefix: "/mlb", live: true, sections: ["teams", "games", "props", "model"] },
-  { id: "cbb", short: "CBB", name: "College basketball (men's D-I)", prefix: "/cbb", live: true, sections: ["teams", "games", "model"] },
-  { id: "wnba", short: "WNBA", name: "WNBA", prefix: "/wnba", live: true, sections: ["teams", "games", "model"] },
-  { id: "wcbb", short: "WCBB", name: "College basketball (women's D-I)", prefix: "/wcbb", live: true, sections: ["teams", "games", "model"] },
-  { id: "cbase", short: "CBASE", name: "College baseball (D-I)", prefix: "/cbase", live: true, sections: ["teams", "games", "model"] },
-  { id: "pll", short: "PLL", name: "Premier Lacrosse League", prefix: "/pll", live: true, sections: ["teams", "games", "players"] },
-  { id: "nll", short: "NLL", name: "National Lacrosse League", prefix: "/nll", live: true, sections: ["teams", "games"] },
+  {
+    id: "nhl",
+    short: "NHL",
+    name: "NHL",
+    prefix: "/nhl",
+    live: true,
+    sections: ["teams", "players", "games", "props", "model"],
+  },
+  {
+    id: "mlb",
+    short: "MLB",
+    name: "MLB",
+    prefix: "/mlb",
+    live: true,
+    sections: ["teams", "games", "props", "model"],
+  },
+  {
+    id: "cbb",
+    short: "CBB",
+    name: "College basketball (men's D-I)",
+    prefix: "/cbb",
+    live: true,
+    sections: ["teams", "games", "model"],
+  },
+  {
+    id: "wnba",
+    short: "WNBA",
+    name: "WNBA",
+    prefix: "/wnba",
+    live: true,
+    sections: ["teams", "games", "model"],
+  },
+  {
+    id: "wcbb",
+    short: "WCBB",
+    name: "College basketball (women's D-I)",
+    prefix: "/wcbb",
+    live: true,
+    sections: ["teams", "games", "model"],
+  },
+  {
+    id: "cbase",
+    short: "CBASE",
+    name: "College baseball (D-I)",
+    prefix: "/cbase",
+    live: true,
+    sections: ["teams", "games", "model"],
+  },
+  {
+    id: "pll",
+    short: "PLL",
+    name: "Premier Lacrosse League",
+    prefix: "/pll",
+    live: true,
+    sections: ["teams", "games", "players"],
+  },
+  {
+    id: "nll",
+    short: "NLL",
+    name: "National Lacrosse League",
+    prefix: "/nll",
+    live: true,
+    sections: ["teams", "games"],
+  },
 ];
 
 export const leagueById = (id: LeagueId) => LEAGUES.find((l) => l.id === id)!;
@@ -55,6 +112,9 @@ export function switchLeaguePath(pathname: string, to: League): string {
   const rest = from.prefix ? pathname.slice(from.prefix.length) : pathname;
   const section = rest.split("/").filter(Boolean)[0];
   const has = to.sections ?? (SECTIONS as readonly string[]);
-  const keep = section && (SECTIONS as readonly string[]).includes(section) && has.includes(section) ? `/${section}` : "";
+  const keep =
+    section && (SECTIONS as readonly string[]).includes(section) && has.includes(section)
+      ? `/${section}`
+      : "";
   return `${to.prefix}${keep}` || "/";
 }

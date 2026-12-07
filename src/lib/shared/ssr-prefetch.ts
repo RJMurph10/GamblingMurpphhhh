@@ -19,7 +19,12 @@ import { getNhlSchedule } from "../nhl/nhl.functions";
 const SSR_BUDGET_MS = 1_000;
 
 /** The query keys whose data may travel inside the page (router.tsx). */
-export const SSR_QUERY_KEYS = new Set(["live-schedule", "cfb-schedule", "nba-schedule", "nhl-schedule"]);
+export const SSR_QUERY_KEYS = new Set([
+  "live-schedule",
+  "cfb-schedule",
+  "nba-schedule",
+  "nhl-schedule",
+]);
 
 interface Prefetch {
   queryKey: QueryKey;
@@ -30,9 +35,12 @@ interface Prefetch {
 export function prefetchesFor(pathname: string): Prefetch[] {
   const path = pathname.replace(/\/+$/, "") || "/";
   if (path.startsWith("/nhl/odds-export")) return [];
-  if (/^\/nhl(\/|$)/.test(path)) return [{ queryKey: ["nhl-schedule"], load: () => getNhlSchedule() }];
-  if (/^\/nba(\/|$)/.test(path)) return [{ queryKey: ["nba-schedule"], load: () => getNbaSchedule() }];
-  if (/^\/cfb(\/|$)/.test(path)) return [{ queryKey: ["cfb-schedule"], load: () => getCfbSchedule() }];
+  if (/^\/nhl(\/|$)/.test(path))
+    return [{ queryKey: ["nhl-schedule"], load: () => getNhlSchedule() }];
+  if (/^\/nba(\/|$)/.test(path))
+    return [{ queryKey: ["nba-schedule"], load: () => getNbaSchedule() }];
+  if (/^\/cfb(\/|$)/.test(path))
+    return [{ queryKey: ["cfb-schedule"], load: () => getCfbSchedule() }];
   return [{ queryKey: ["live-schedule"], load: () => getLiveSchedule() }];
 }
 
