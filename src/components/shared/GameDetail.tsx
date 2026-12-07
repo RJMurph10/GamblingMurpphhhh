@@ -47,7 +47,6 @@ import { GamePropsTab } from "@/components/shared/GamePropsTab";
 import { HalftimeLines, LivePropsViews } from "@/components/shared/HalftimeLines";
 import { AllLines } from "@/components/nfl/MoreMarkets";
 import { MarketsViewTabs } from "@/components/shared/MarketsViewTabs";
-import { GameLinesPanel, type LinesTeam } from "@/components/shared/GameLinesPanel";
 import { ProbabilityGraph } from "@/components/shared/ProbabilityGraph";
 
 /* ---------- Interactive 100-Yard Field Visualizer ---------- */
@@ -516,15 +515,6 @@ function ReceivingStatsTable({ lines, title }: { lines: BoxScoreLine[]; title: s
     </div>
   );
 }
-
-/** A football team for the "All lines" board: its logo, and the full name the books use. */
-const linesTeam = (t: Team): LinesTeam => ({
-  id: t.id,
-  abbr: t.abbr,
-  name: t.name,
-  full: `${t.city} ${t.name}`.trim(),
-  logo: (className) => <TeamLogo team={t} className={className} />,
-});
 
 /**
  * The full game page (score box, field, tabs for gamecast / stats / markets / props /
@@ -1609,24 +1599,14 @@ export function GameDetail({ gameId }: { gameId: string }) {
                     onChange={setMarketsView}
                     first="Probabilities"
                   />
-                  {league === "nfl" && marketsView === "lines" ? (
+                  {marketsView === "lines" ? (
                     <AllLines
+                      league={league === "nfl" ? "nfl" : "cfb"}
                       home={home}
                       away={away}
                       when={game.kickoffIso ?? game.kickoff}
                       status={game.status === "final" ? "final" : "live"}
                       quarters={game.quarters}
-                      eventId={game.id}
-                    />
-                  ) : marketsView === "lines" ? (
-                    <GameLinesPanel
-                      league="cfb"
-                      home={linesTeam(home)}
-                      away={linesTeam(away)}
-                      when={game.kickoffIso ?? game.kickoff}
-                      status={game.status === "final" ? "final" : "live"}
-                      homeScore={score.home}
-                      awayScore={score.away}
                       eventId={game.id}
                     />
                   ) : (
@@ -1754,19 +1734,11 @@ export function GameDetail({ gameId }: { gameId: string }) {
           ) : activeGameTab === "markets" ? (
             <section className="mt-6 space-y-6">
               <MarketsViewTabs view={marketsView} onChange={setMarketsView} first="Model" />
-              {league === "nfl" && marketsView === "lines" ? (
+              {marketsView === "lines" ? (
                 <AllLines
+                  league={league === "nfl" ? "nfl" : "cfb"}
                   home={home}
                   away={away}
-                  when={game.kickoffIso ?? game.kickoff}
-                  status="scheduled"
-                  eventId={game.id}
-                />
-              ) : marketsView === "lines" ? (
-                <GameLinesPanel
-                  league="cfb"
-                  home={linesTeam(home)}
-                  away={linesTeam(away)}
                   when={game.kickoffIso ?? game.kickoff}
                   status="scheduled"
                   eventId={game.id}

@@ -10,7 +10,8 @@ import {
 import {
   ESPN_PATH,
   LINE_LEAGUES,
-  findLineRow,
+  findLineRows,
+  mergeLineGames,
   flipGame,
   type LineLeague,
 } from "@/lib/shared/all-lines";
@@ -97,18 +98,24 @@ export const getLineGame = createServerFn({ method: "GET" })
       5 * 60_000,
     );
     const t = Date.parse(data.when);
-    const hit = findLineRow(index ?? [], data.home, data.away, data.when);
-    if (hit) {
-      // a game that has started keeps its lines; an upcoming one refreshes with each pull
-      const ttl = Date.parse(hit.row.commence) < Date.now() ? 60 * 60_000 : 10 * 60_000;
-      const saved = await cachedFile<LineGame>(
-        `${lg}-lines-${hit.row.f}`,
-        `${RAW}/markets/${lg}/games/${hit.row.f}`,
-        ttl,
-      );
-      if (saved) return hit.flipped ? flipGame(saved) : saved;
-    }
-    const id = data.eventId?.replace(/^espn-/, "");
+    // (a college game may be saved twice, under each source's team names: merged)
+    const hits = findLineRows(index ?? [], data.home, data.away, data.when).slice(0, 3);
+    const games = (
+      await Promise.all(
+        hits.map(async (hit) => {
+          // a game that has started keeps its lines; an upcoming one refreshes with each pull
+          const ttl = Date.parse(hit.row.commence) < Date.now() ? 60 * 60_000 : 10 * 60_000;
+          const saved = await cachedFile<LineGame>(
+            `${lg}-lines-${hit.row.f}`,
+            `${RAW}/markets/${lg}/games/${hit.row.f}`,
+            ttl,
+          );
+          return saved ? (hit.flipped ? flipGame(saved) : saved) : null;
+        }),
+      )
+    ).filter((g): g is LineGame => !!g);
+    if (games.length) return games.slice(1).reduce(mergeLineGames, games[0]);
+    const id = data.eventId?.replace(/^(espn|cfb)-/, "");
     if (!id || !/^\d+$/.test(id)) return null;
     const started = t < Date.now();
     // an upcoming game's line moves: look again every 10 minutes

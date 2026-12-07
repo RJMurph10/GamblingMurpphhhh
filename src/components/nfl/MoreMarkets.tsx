@@ -18,7 +18,8 @@ import {
   type MarketRow,
   type PartialFlag,
 } from "@/lib/nfl/more-markets";
-import { useNflLineGame, useNflPartials } from "@/lib/nfl/use-more-markets";
+import { useNflPartials } from "@/lib/nfl/use-more-markets";
+import { useLineGame } from "@/lib/shared/use-all-lines";
 import { bookName } from "@/lib/shared/best-lines";
 
 const fullName = (t: Team) => `${t.city} ${t.name}`.trim();
@@ -101,7 +102,10 @@ export function AllLines({
   status,
   quarters,
   eventId,
+  league = "nfl",
 }: {
+  /** "cfb": a college game (its saved lines; the quarter / half edge finder is the NFL's only). */
+  league?: "nfl" | "cfb";
   home: Team;
   away: Team;
   when: string;
@@ -110,8 +114,9 @@ export function AllLines({
   /** ESPN's game id: games played before the per-game saves fall back to ESPN's own lines. */
   eventId?: string;
 }) {
-  const q = useNflLineGame(fullName(home), fullName(away), when, eventId);
-  const partials = useNflPartials();
+  const q = useLineGame(league, fullName(home), fullName(away), when, eventId);
+  const nflPartials = useNflPartials();
+  const partials = league === "nfl" ? nflPartials : { data: undefined };
   const [tab, setTab] = useState("1h");
   const game = q.data;
   const hq = quarters?.home ?? [];
@@ -235,7 +240,9 @@ export function AllLines({
           {q.isLoading
             ? ""
             : started
-              ? "No lines were saved for this game (every book's halves, quarters and specials are saved from November 14, 2026)."
+              ? league === "cfb"
+                ? "No lines were saved for this game."
+                : "No lines were saved for this game (every book's halves, quarters and specials are saved from November 14, 2026)."
               : "The books' lines show up here once they're posted (halves, quarters and specials usually 1–2 days before kickoff)."}
         </p>
       ) : (

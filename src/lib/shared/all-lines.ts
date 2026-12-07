@@ -43,22 +43,50 @@ export function findLineRow(
   away: string,
   when: string,
 ): { row: LineIndexRow; flipped: boolean } | null {
+  return findLineRows(index, home, away, when)[0] ?? null;
+}
+
+/**
+ * Every index row for a game, best match first. A college game can have two: The Rundown's (full names,
+ * main lines) and SportsGameOdds' (school names, plus halves, quarters and team totals).
+ */
+export function findLineRows(
+  index: LineIndexRow[],
+  home: string,
+  away: string,
+  when: string,
+): { row: LineIndexRow; flipped: boolean }[] {
   const t = Date.parse(when);
   home = spellOut(home);
   away = spellOut(away);
-  let out: { row: LineIndexRow; flipped: boolean } | null = null;
-  let best = 0;
+  const out: { row: LineIndexRow; flipped: boolean; score: number }[] = [];
   for (const r of index) {
     if (Math.abs(Date.parse(r.commence) - t) > 6 * 3_600_000) continue;
     const straight = Math.min(nameMatch(r.home, home), nameMatch(r.away, away));
     const swapped = Math.min(nameMatch(r.home, away), nameMatch(r.away, home));
     const score = Math.max(straight, swapped);
-    if (score >= 0.6 && score > best) {
-      out = { row: r, flipped: swapped > straight };
-      best = score;
-    }
+    if (score >= 0.6) out.push({ row: r, flipped: swapped > straight, score });
   }
-  return out;
+  return out.sort((a, b) => b.score - a.score).map(({ row, flipped }) => ({ row, flipped }));
+}
+
+/**
+ * Two saves of one game as one: the first's books, plus any book only the other has; the other's halves,
+ * quarters and specials when the first has none.
+ */
+export function mergeLineGames(a: LineGame, b: LineGame): LineGame {
+  const keys = new Set(a.books.map((x) => x.key));
+  const openKeys = new Set(a.open.books.map((x) => x.key));
+  return {
+    ...a,
+    books: [...a.books, ...b.books.filter((x) => !keys.has(x.key))],
+    mk: a.mk.length ? a.mk : b.mk,
+    open: {
+      ...a.open,
+      books: [...a.open.books, ...b.open.books.filter((x) => !openKeys.has(x.key))],
+      mk: a.open.mk.length ? a.open.mk : b.open.mk,
+    },
+  };
 }
 
 /** One book's lines with home and away swapped. */

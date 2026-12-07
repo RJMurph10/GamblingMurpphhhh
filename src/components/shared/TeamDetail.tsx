@@ -35,9 +35,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
  */
 export function TeamDetail({ team }: { team: Team }) {
   const college = isCollegeId(team.id);
-  // NFL team pages hide the season metrics + ranks and the "Live ESPN team data" line for now
-  // (owner's call; kept for later use). College team pages keep them.
-  const showTeamMetrics = college;
+  // NFL and college team pages hide the season metrics + ranks and the "Live ESPN team data" line
+  // (owner's call; kept for later use): the record tiles lead instead.
+  const showTeamMetrics = false;
   const key = teamKey(team);
   const [activeTab, setActiveTab] = useState("schedule");
   const [selectedRanking, setSelectedRanking] = useState<{ label: string; key: string; higherIsBetter: boolean; compositeMetrics?: [string, boolean][] } | null>(null);
