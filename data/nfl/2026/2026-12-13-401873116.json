@@ -333,5 +333,735 @@
    ]
   }
  },
- "props": {}
+ "props": {
+  "open": {
+   "at": "2026-12-07T13:40:40.751Z",
+   "provider": 100,
+   "count": 64,
+   "rows": [
+  {"a":null,"t":"1st Half Total","ti":"72","op":[22.5,null,null],"cur":[20.5,null,null]},
+  {"a":null,"t":"1st Half Total","ti":"72","op":[22.5,null,null],"cur":[20.5,null,null]},
+  {"a":null,"tm":"27","t":"1st Half Moneyline","ti":"73"},
+  {"a":null,"tm":"33","t":"1st Half Moneyline","ti":"73"},
+  {"a":null,"tm":"27","t":"1st Half Spread","ti":"74","op":[0.5,null,null],"cur":[0.5,null,null]},
+  {"a":null,"tm":"33","t":"1st Half Spread","ti":"74","op":[-0.5,null,null],"cur":[-0.5,null,null]},
+  {"a":null,"t":"1st Quarter Total","ti":"75","op":[7.5,null,null],"cur":[7.5,null,null]},
+  {"a":null,"t":"1st Quarter Total","ti":"75","op":[7.5,null,null],"cur":[7.5,null,null]},
+  {"a":null,"tm":"27","t":"1st Quarter Moneyline","ti":"76"},
+  {"a":null,"tm":"33","t":"1st Quarter Moneyline","ti":"76"},
+  {"a":null,"tm":"27","t":"1st Quarter Spread","ti":"77","op":[0.5,null,null],"cur":[0.5,null,null]},
+  {"a":null,"tm":"33","t":"1st Quarter Spread","ti":"77","op":[-0.5,null,null],"cur":[-0.5,null,null]},
+  {"a":null,"tm":"27","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[10.5,null,null]},
+  {"a":null,"tm":"27","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[11.5,null,null]},
+  {"a":null,"tm":"27","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[13.5,null,null]},
+  {"a":null,"tm":"27","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[15.5,null,null]},
+  {"a":null,"tm":"27","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[16.5,null,null]},
+  {"a":null,"tm":"27","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[17.5,null,null]},
+  {"a":null,"tm":"27","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[18.5,null,null]},
+  {"a":null,"tm":"27","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[19.5,null,null]},
+  {"a":null,"tm":"27","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[20.5,null,null]},
+  {"a":null,"tm":"27","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[21.5,null,null]},
+  {"a":null,"tm":"27","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[26.5,null,null]},
+  {"a":null,"tm":"27","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[29.5,null,null]},
+  {"a":null,"tm":"27","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[30.5,null,null]},
+  {"a":null,"tm":"27","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[13.5,null,null]},
+  {"a":null,"tm":"27","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[14.5,null,null]},
+  {"a":null,"tm":"27","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[15.5,null,null]},
+  {"a":null,"tm":"27","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[17.5,null,null]},
+  {"a":null,"tm":"27","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[18.5,null,null]},
+  {"a":null,"tm":"27","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[19.5,null,null]},
+  {"a":null,"tm":"27","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[21.5,null,null]},
+  {"a":null,"tm":"27","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[22.5,null,null]},
+  {"a":null,"tm":"27","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[23.5,null,null]},
+  {"a":null,"tm":"27","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[25.5,null,null]},
+  {"a":null,"tm":"27","t":"Team Total Points","ti":"98","op":[21.5,null,null],"cur":[26.5,null,null]},
+  {"a":null,"tm":"33","t":"Team Total Points","ti":"98","op":[22.5,null,null],"cur":[13.5,null,null]},
+  {"a":null,"tm":"33","t":"Team Total Points","ti":"98","op":[22.5,null,null],"cur":[17.5,null,null]},
+  {"a":null,"tm":"33","t":"Team Total Points","ti":"98","op":[22.5,null,null],"cur":[18.5,null,null]},
+  {"a":null,"tm":"33","t":"Team Total Points","ti":"98","op":[22.5,null,null],"cur":[20.5,null,null]},
+  {"a":null,"tm":"33","t":"Team Total Points","ti":"98","op":[22.5,null,null],"cur":[22.5,null,null]},
+  {"a":null,"tm":"33","t":"Team Total Points","ti":"98","op":[22.5,null,null],"cur":[24.5,null,null]},
+  {"a":null,"tm":"33","t":"Team Total Points","ti":"98","op":[22.5,null,null],"cur":[26.5,null,null]},
+  {"a":null,"tm":"33","t":"Team Total Points","ti":"98","op":[22.5,null,null],"cur":[27.5,null,null]},
+  {"a":null,"tm":"33","t":"Team Total Points","ti":"98","op":[22.5,null,null],"cur":[28.5,null,null]},
+  {"a":null,"tm":"33","t":"Team Total Points","ti":"98","op":[22.5,null,null],"cur":[30.5,null,null]},
+  {"a":null,"tm":"33","t":"Team Total Points","ti":"98","op":[22.5,null,null],"cur":[31.5,null,null]},
+  {"a":null,"tm":"33","t":"Team Total Points","ti":"98","op":[22.5,null,null],"cur":[32.5,null,null]},
+  {"a":null,"tm":"33","t":"Team Total Points","ti":"98","op":[22.5,null,null],"cur":[12.5,null,null]},
+  {"a":null,"tm":"33","t":"Team Total Points","ti":"98","op":[22.5,null,null],"cur":[14.5,null,null]},
+  {"a":null,"tm":"33","t":"Team Total Points","ti":"98","op":[22.5,null,null],"cur":[15.5,null,null]},
+  {"a":null,"tm":"33","t":"Team Total Points","ti":"98","op":[22.5,null,null],"cur":[17.5,null,null]},
+  {"a":null,"tm":"33","t":"Team Total Points","ti":"98","op":[22.5,null,null],"cur":[22.5,null,null]},
+  {"a":null,"tm":"33","t":"Team Total Points","ti":"98","op":[22.5,null,null],"cur":[26.5,null,null]},
+  {"a":null,"tm":"33","t":"Team Total Points","ti":"98","op":[22.5,null,null],"cur":[27.5,null,null]},
+  {"a":null,"tm":"33","t":"Team Total Points","ti":"98","op":[22.5,null,null],"cur":[28.5,null,null]},
+  {"a":null,"tm":"33","t":"Team Total Points","ti":"98","op":[22.5,null,null],"cur":[29.5,null,null]},
+  {"a":null,"tm":"33","t":"Team Total Points","ti":"98","op":[22.5,null,null],"cur":[30.5,null,null]},
+  {"a":null,"tm":"27","t":"Team Total Touchdowns","ti":"104","op":[2.5,null,null],"cur":[2.5,null,null]},
+  {"a":null,"tm":"27","t":"Team Total Touchdowns","ti":"104","op":[2.5,null,null],"cur":[2.5,null,null]},
+  {"a":null,"tm":"33","t":"Team Total Touchdowns","ti":"104","op":[2.5,null,null],"cur":[2.5,null,null]},
+  {"a":null,"tm":"33","t":"Team Total Touchdowns","ti":"104","op":[2.5,null,null],"cur":[2.5,null,null]},
+  {"a":null,"t":"Will There Be Overtime?","ti":"153"},
+  {"a":null,"t":"Will There Be Overtime?","ti":"153"}
+ ],
+   "sample": [
+    {
+     "competition": {
+      "id": "401873116"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "72",
+      "name": "1st Half Total"
+     },
+     "lastUpdated": "2026-12-07T15:54Z",
+     "current": {
+      "target": {
+       "value": 20.5,
+       "displayValue": "20.5"
+      }
+     },
+     "open": {
+      "target": {
+       "value": 22.5,
+       "displayValue": "22.5"
+      }
+     }
+    },
+    {
+     "competition": {
+      "id": "401873116"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "72",
+      "name": "1st Half Total"
+     },
+     "lastUpdated": "2026-12-07T15:54Z",
+     "current": {
+      "target": {
+       "value": 20.5,
+       "displayValue": "20.5"
+      }
+     },
+     "open": {
+      "target": {
+       "value": 22.5,
+       "displayValue": "22.5"
+      }
+     }
+    }
+   ]
+  }
+ },
+ "names": {
+  "11284": [
+   "Calais Campbell",
+   "BAL"
+  ],
+  "15846": [
+   "John Jenkins",
+   "BAL"
+  ],
+  "2575164": [
+   "Miles Killebrew",
+   "TB"
+  ],
+  "2575453": [
+   "Rakeem Nunez-Roches",
+   "TB"
+  ],
+  "2576399": [
+   "Nick Vannett",
+   "BAL"
+  ],
+  "2576581": [
+   "Chris Moore",
+   "BAL"
+  ],
+  "2577619": [
+   "Riley Dixon",
+   "TB"
+  ],
+  "2578570": [
+   "Jacoby Brissett",
+   "BAL"
+  ],
+  "2969961": [
+   "Rayshawn Jenkins",
+   "BAL"
+  ],
+  "2979482": [
+   "Dan Feeney",
+   "TB"
+  ],
+  "2980153": [
+   "Ronnie Stanley",
+   "BAL"
+  ],
+  "3042738": [
+   "Ethan Pocic",
+   "BAL"
+  ],
+  "3043078": [
+   "Derrick Henry",
+   "BAL"
+  ],
+  "3043107": [
+   "Alex Anzalone",
+   "TB"
+  ],
+  "3051942": [
+   "Al-Quadin Muhammad",
+   "TB"
+  ],
+  "3052101": [
+   "Chidobe Awuzie",
+   "BAL"
+  ],
+  "3052587": [
+   "Baker Mayfield",
+   "TB"
+  ],
+  "3052743": [
+   "Trey Hendrickson",
+   "BAL"
+  ],
+  "3052897": [
+   "Durham Smythe",
+   "BAL"
+  ],
+  "3054857": [
+   "A'Shawn Robinson",
+   "TB"
+  ],
+  "3116165": [
+   "Chris Godwin Jr.",
+   "TB"
+  ],
+  "3116175": [
+   "Amani Oruwariye",
+   "BAL"
+  ],
+  "3116365": [
+   "Mark Andrews",
+   "BAL"
+  ],
+  "3120590": [
+   "Easton Stick",
+   "TB"
+  ],
+  "3126356": [
+   "Marlon Humphrey",
+   "BAL"
+  ],
+  "3134362": [
+   "Vita Vea",
+   "TB"
+  ],
+  "3150744": [
+   "Chase McLaughlin",
+   "TB"
+  ],
+  "3701582": [
+   "Chuma Edoga",
+   "BAL"
+  ],
+  "3858276": [
+   "Jaylinn Hawkins",
+   "BAL"
+  ],
+  "3894856": [
+   "Anthony Nelson",
+   "TB"
+  ],
+  "3909013": [
+   "Christian Rozeboom",
+   "TB"
+  ],
+  "3915184": [
+   "Nick Moore",
+   "BAL"
+  ],
+  "3915189": [
+   "Roquan Smith",
+   "BAL"
+  ],
+  "3915470": [
+   "Danny Pinter",
+   "BAL"
+  ],
+  "3915777": [
+   "Justin Skule",
+   "TB"
+  ],
+  "3915837": [
+   "Broderick Washington Jr.",
+   "BAL"
+  ],
+  "3916387": [
+   "Lamar Jackson",
+   "BAL"
+  ],
+  "4034779": [
+   "Ko Kieft",
+   "TB"
+  ],
+  "4034790": [
+   "Antoine Winfield Jr.",
+   "TB"
+  ],
+  "4035245": [
+   "Nnamdi Madubuike",
+   "BAL"
+  ],
+  "4035463": [
+   "K'Von Wallace",
+   "BAL"
+  ],
+  "4035479": [
+   "John Simpson",
+   "BAL"
+  ],
+  "4035671": [
+   "Tyler Huntley",
+   "BAL"
+  ],
+  "4036419": [
+   "Skylar Thompson",
+   "BAL"
+  ],
+  "4036444": [
+   "Ryan Neuzil",
+   "BAL"
+  ],
+  "4038441": [
+   "Justice Hill",
+   "BAL"
+  ],
+  "4040622": [
+   "Michael Jordan",
+   "BAL"
+  ],
+  "4046551": [
+   "Ben Bredeson",
+   "TB"
+  ],
+  "4046707": [
+   "AJ Arcuri",
+   "BAL"
+  ],
+  "4240401": [
+   "Ifeatu Melifonwu",
+   "TB"
+  ],
+  "4240589": [
+   "Tristan Wirfs",
+   "TB"
+  ],
+  "4243331": [
+   "Cade Otton",
+   "TB"
+  ],
+  "4243371": [
+   "Riley Patterson",
+   "BAL"
+  ],
+  "4248533": [
+   "Josh Hayes",
+   "TB"
+  ],
+  "4248545": [
+   "Cody Mauch",
+   "TB"
+  ],
+  "4250392": [
+   "Zyon McCollum",
+   "TB"
+  ],
+  "4360939": [
+   "Rashod Bateman",
+   "BAL"
+  ],
+  "4361178": [
+   "Cam Jurgens",
+   "BAL"
+  ],
+  "4361727": [
+   "Evan Deckers",
+   "TB"
+  ],
+  "4362139": [
+   "Travis Jones",
+   "BAL"
+  ],
+  "4362845": [
+   "Jovaughn Gwyn",
+   "BAL"
+  ],
+  "4371733": [
+   "Kenny Gainwell",
+   "TB"
+  ],
+  "4372505": [
+   "Payne Durham",
+   "TB"
+  ],
+  "4380507": [
+   "Luke Goedeke",
+   "TB"
+  ],
+  "4421446": [
+   "Craig Reynolds",
+   "TB"
+  ],
+  "4426372": [
+   "Adisa Isaac",
+   "BAL"
+  ],
+  "4427673": [
+   "Calijah Kancey",
+   "TB"
+  ],
+  "4428522": [
+   "Tykee Smith",
+   "TB"
+  ],
+  "4428941": [
+   "Javin Wright",
+   "TB"
+  ],
+  "4429007": [
+   "DeMonte Capehart",
+   "TB"
+  ],
+  "4429251": [
+   "Graham Barton",
+   "TB"
+  ],
+  "4429511": [
+   "SirVocea Dennis",
+   "TB"
+  ],
+  "4429582": [
+   "Joe Fagnano",
+   "BAL"
+  ],
+  "4429615": [
+   "Zay Flowers",
+   "BAL"
+  ],
+  "4429847": [
+   "Garrett Greene",
+   "TB"
+  ],
+  "4430478": [
+   "Elijah Simmons",
+   "TB"
+  ],
+  "4430831": [
+   "Trenton Simpson",
+   "BAL"
+  ],
+  "4430834": [
+   "Jalen McMillan",
+   "TB"
+  ],
+  "4430871": [
+   "Sean Tucker",
+   "TB"
+  ],
+  "4430876": [
+   "Roger Rosengarten",
+   "BAL"
+  ],
+  "4431184": [
+   "Jayson Jones",
+   "TB"
+  ],
+  "4432260": [
+   "Matt Hibner",
+   "BAL"
+  ],
+  "4432661": [
+   "Rayshaun Benny",
+   "BAL"
+  ],
+  "4433887": [
+   "Jahquez Robinson",
+   "BAL"
+  ],
+  "4433904": [
+   "Kaimon Rucker",
+   "BAL"
+  ],
+  "4565311": [
+   "Aeneas Peebles",
+   "BAL"
+  ],
+  "4565350": [
+   "Jay Higgins IV",
+   "BAL"
+  ],
+  "4566165": [
+   "JJ Roberts",
+   "TB"
+  ],
+  "4567750": [
+   "Emeka Egbuka",
+   "TB"
+  ],
+  "4567896": [
+   "Paul Rubelt",
+   "TB"
+  ],
+  "4568024": [
+   "Josh Williams",
+   "TB"
+  ],
+  "4569202": [
+   "Ben Scott",
+   "TB"
+  ],
+  "4569428": [
+   "Carl Jones",
+   "BAL"
+  ],
+  "4574716": [
+   "Harrison Mevis",
+   "BAL"
+  ],
+  "4575483": [
+   "T.J. Tampa",
+   "BAL"
+  ],
+  "4575517": [
+   "Kyle Hamilton",
+   "BAL"
+  ],
+  "4594329": [
+   "Henry Lutovsky",
+   "TB"
+  ],
+  "4594338": [
+   "Brandon Johnson",
+   "TB"
+  ],
+  "4596448": [
+   "Bucky Irving",
+   "TB"
+  ],
+  "4596472": [
+   "Jalon Daniels",
+   "TB"
+  ],
+  "4596545": [
+   "CJ Dippre",
+   "TB"
+  ],
+  "4601278": [
+   "Nate Wiggins",
+   "BAL"
+  ],
+  "4602648": [
+   "Kevin Knowles",
+   "TB"
+  ],
+  "4608810": [
+   "Tez Johnson",
+   "TB"
+  ],
+  "4683096": [
+   "Caden Fordham",
+   "TB"
+  ],
+  "4683188": [
+   "Mike Green",
+   "BAL"
+  ],
+  "4685526": [
+   "Adam Randall",
+   "BAL"
+  ],
+  "4685530": [
+   "Malaki Starks",
+   "BAL"
+  ],
+  "4685549": [
+   "Billy Schrauth",
+   "TB"
+  ],
+  "4685736": [
+   "Emery Jones Jr.",
+   "BAL"
+  ],
+  "4686334": [
+   "Yaya Diaby",
+   "TB"
+  ],
+  "4686768": [
+   "Gerad Lichtenhan",
+   "BAL"
+  ],
+  "4686884": [
+   "Luke Haggard",
+   "TB"
+  ],
+  "4690013": [
+   "Rasheen Ali",
+   "BAL"
+  ],
+  "4690179": [
+   "Tavius Robinson",
+   "BAL"
+  ],
+  "4690787": [
+   "Benjamin Chukwuma",
+   "TB"
+  ],
+  "4690795": [
+   "Elijah Roberts",
+   "TB"
+  ],
+  "4694334": [
+   "Keyon Martin",
+   "BAL"
+  ],
+  "4696882": [
+   "Devontez Walker",
+   "BAL"
+  ],
+  "4697745": [
+   "Tyler Loop",
+   "BAL"
+  ],
+  "4698244": [
+   "Teddye Buchanan",
+   "BAL"
+  ],
+  "4702918": [
+   "Chandler Rivers",
+   "BAL"
+  ],
+  "4713277": [
+   "Eric Rivers Jr.",
+   "TB"
+  ],
+  "4769895": [
+   "Carson Vinson",
+   "BAL"
+  ],
+  "4816107": [
+   "Benjamin Morrison",
+   "TB"
+  ],
+  "4832793": [
+   "Olaivavega Ioane",
+   "BAL"
+  ],
+  "4839501": [
+   "Zion Young",
+   "BAL"
+  ],
+  "4870617": [
+   "Rueben Bain Jr.",
+   "TB"
+  ],
+  "4870847": [
+   "Ja'Kobi Lane",
+   "BAL"
+  ],
+  "4870998": [
+   "Josiah Trotter",
+   "TB"
+  ],
+  "4875613": [
+   "Dean Patterson",
+   "TB"
+  ],
+  "4876132": [
+   "Josh Cuevas",
+   "BAL"
+  ],
+  "4877203": [
+   "Gage Larvadain",
+   "BAL"
+  ],
+  "4878287": [
+   "Keondre Jackson",
+   "BAL"
+  ],
+  "4879972": [
+   "Lucas Scott",
+   "BAL"
+  ],
+  "4880219": [
+   "Silas Walters",
+   "TB"
+  ],
+  "4890373": [
+   "Bauer Sharp",
+   "TB"
+  ],
+  "4890885": [
+   "Ayden Garnes",
+   "TB"
+  ],
+  "4908867": [
+   "Ethan Burke",
+   "BAL"
+  ],
+  "4912847": [
+   "Jacob Parrish",
+   "TB"
+  ],
+  "5083656": [
+   "Bilhal Kone",
+   "BAL"
+  ],
+  "5084402": [
+   "Ty Pezza",
+   "BAL"
+  ],
+  "5084956": [
+   "Ryan Eckley",
+   "BAL"
+  ],
+  "5085355": [
+   "David Walker",
+   "TB"
+  ],
+  "5088338": [
+   "Elijah Sarratt",
+   "BAL"
+  ],
+  "5093694": [
+   "Keionte Scott",
+   "TB"
+  ],
+  "5097554": [
+   "Kameron Johnson",
+   "TB"
+  ],
+  "5151144": [
+   "Lardarius Webb Jr.",
+   "BAL"
+  ],
+  "5211114": [
+   "David Olajiga",
+   "BAL"
+  ],
+  "5220680": [
+   "Ted Hurst III",
+   "TB"
+  ],
+  "5225091": [
+   "Yasir Holmes",
+   "TB"
+  ]
+ }
 }
