@@ -21,7 +21,7 @@ import {
   type NhlStatus,
   type NhlTeamRef,
 } from "./nhl";
-import { finalCached, finalLinesStore } from "../shared/final-cache.server";
+import { finalCached, closingLookups, finalLinesStore } from "../shared/final-cache.server";
 import { athleteIdOf, findPropPrice, priceToAmerican } from "../shared/props.parse";
 
 const SITE = "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl";
@@ -381,7 +381,7 @@ async function withLines(games: NhlGame[]): Promise<NhlGame[]> {
   const stored = finals.length ? await finalLines.get(finals) : new Map<string, NhlOdds>();
   const rest = todo.filter((g) => !stored.has(g.id));
   // Cached answers are free; only a bounded number of new lookups run per refresh.
-  const lookups = [...rest.filter(fresh), ...rest.filter((g) => !fresh(g)).slice(0, 60)];
+  const lookups = [...rest.filter(fresh), ...rest.filter((g) => !fresh(g)).slice(0, closingLookups())];
   const found = new Map<string, NhlOdds>(stored);
   let next = 0;
   await Promise.all(

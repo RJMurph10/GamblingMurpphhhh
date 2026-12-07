@@ -16,7 +16,15 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { gamesOf, type SnapshotLeague } from "@/lib/shared/snapshots.server";
+import { seedFinalLines } from "@/lib/shared/final-cache.server";
 import { jsonSafe } from "./json-safe";
+
+/**
+ * Leagues whose schedule loader fills finished games' closing lines from a store (finalLinesStore,
+ * keyed by league): the last saved copy's lines are put in that store first, so lines found once are
+ * kept, and each run only looks up games still missing them.
+ */
+const SEEDED_LINES = new Set(["nba", "nhl"]);
 
 const OUT = process.argv[2];
 if (!OUT) {
@@ -99,6 +107,14 @@ async function runLeague(job: LeagueJob) {
     ) {
       schedules.set(s.name, old.data);
       continue;
+    }
+    if (old && SEEDED_LINES.has(job.league)) {
+      const known = gamesOf(old.data).filter((g) => {
+        const o = (g as { odds?: { spread?: number | null; total?: number | null } | null }).odds;
+        return g.status === "final" && o?.spread != null && o?.total != null;
+      }) as unknown as { id: string; date: string; odds: unknown }[];
+      if (known.length)
+        console.log(`${job.league}: ${seedFinalLines(job.league, known)} saved closing lines kept`);
     }
     let data: unknown;
     try {

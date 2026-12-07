@@ -1,0 +1,10 @@
+import fs from "node:fs";
+import { runNbaModel, summarizeNba } from "@/lib/nba/nba-model";
+const d = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
+const games = d.data;
+const prior = JSON.parse(fs.readFileSync(process.argv[3], "utf8"));
+const rows = runNbaModel(games, prior);
+const all = summarizeNba(rows, "predictions"), bets = summarizeNba(rows, "bets");
+console.log(JSON.stringify({ spread: all.spread, total: all.total, bets: bets.overall, betsSp: bets.spread, betsTo: bets.total }));
+const sp = rows.filter((r) => r.spread?.result);
+console.log("graded spread games", sp.length, "dates", sp[0]?.game.date, sp.at(-1)?.game.date);
