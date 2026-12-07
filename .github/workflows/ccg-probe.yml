@@ -1,23 +1,21 @@
-name: cfb board probe
+name: sgo army navy probe
 on: { push: { branches: [ccg-probe4] } }
 jobs:
   p:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with: { ref: sgo-cfb-props, path: app }
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - run: |
-          git clone -q --depth 1 --branch line-history https://github.com/${{ github.repository }}.git data-repo
-          git clone -q --depth 1 --branch props-site https://github.com/${{ github.repository }}.git site
-          node app/scripts/line-history/build-upcoming.mjs --league cfb --data data-repo/data --out out --prices site/cfb/odds-api
+      - env:
+          SGO: ${{ secrets.SPORTSGAMEODDS_API_KEY }}
+        run: |
+          curl -s -H "x-api-key: $SGO" "https://api.sportsgameodds.com/v2/events/?leagueID=NCAAF&oddsAvailable=true&startsAfter=2026-12-12T00:00:00Z&startsBefore=2026-12-13T00:00:00Z&limit=3" > e.json
           python3 - <<'P'
-          import json,glob
-          fs=glob.glob('out/cfb/closed/*.json');blank=tot=0
-          for f in fs:
-            b=json.load(open(f))
-            for r in b['props']: tot+=1; blank+=(r[1]=='')
-          print('PROBE',len(fs),tot,blank)
-          b=json.load(open(sorted(fs)[0])); print('PROBE',b['name'],b['props'][:2])
+          import json,collections
+          for e in json.load(open('e.json')).get('data',[]):
+            t=e['teams']; print('PROBE', t['away']['names']['long'],'@',t['home']['names']['long'])
+            odds=e.get('odds',{})
+            c=collections.Counter((m['statID'],m['periodID'],m['betTypeID']) for m in odds.values() if m.get('playerID'))
+            print('PROBE player', sorted(c.items()))
+            bk=collections.Counter(b for m in odds.values() if m.get('playerID') for b,v in (m.get('byBookmaker') or {}).items() if v.get('available',True))
+            print('PROBE books', bk.most_common())
+            print('PROBE players', len({m['playerID'] for m in odds.values() if m.get('playerID')}))
           P
