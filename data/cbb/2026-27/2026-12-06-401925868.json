@@ -7,18 +7,18 @@
   "id": "202",
   "abbr": "TLSA",
   "name": "Tulsa Golden Hurricane",
-  "score": 39
+  "score": 75
  },
  "home": {
   "id": "2623",
   "abbr": "MOST",
   "name": "Missouri State Bears",
-  "score": 29
+  "score": 50
  },
  "neutral": false,
  "venue": "Great Southern Bank Arena",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-05T22:28:51.677Z",
@@ -851,5 +851,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 75,
+  "home": 50
+ }
 }

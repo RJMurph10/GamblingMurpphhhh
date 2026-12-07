@@ -7,18 +7,18 @@
   "id": "152",
   "abbr": "NCSU",
   "name": "NC State Wolfpack",
-  "score": 41
+  "score": 79
  },
  "home": {
   "id": "2633",
   "abbr": "TENN",
   "name": "Tennessee Volunteers",
-  "score": 53
+  "score": 78
  },
  "neutral": true,
  "venue": "Bridgestone Arena",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-05T20:37:18.568Z",
@@ -934,5 +934,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 79,
+  "home": 78
+ }
 }
