@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 
 vi.mock("@tanstack/react-router", () => ({
   Link: ({ children, className }: { children: ReactNode; className?: string }) => (
@@ -60,11 +60,14 @@ describe("PLL game-day rosters (2026)", () => {
       );
     expect(new Set(lists).size).toBeGreaterThan(1);
   });
-  it("renders both clubs", async () => {
+  it("renders one club at a time, with a tab for each", async () => {
     const s = await season2026();
     const g = s.games.find((x) => x.phase === "regular" && x.status === "final")!;
     render(<PllGameRosters game={g} season={s} />);
-    expect(screen.getAllByText(/\d+ players/).length).toBe(2);
+    expect(screen.getAllByRole("tab").length).toBe(2);
+    expect(screen.getAllByText(/\d+ players/).length).toBe(1);
+    fireEvent.click(screen.getAllByRole("tab")[1]);
+    expect(screen.getAllByRole("tab")[1].getAttribute("aria-selected")).toBe("true");
   });
 });
 
@@ -170,5 +173,31 @@ describe("PLL roster graphics: 2019 Archers", () => {
     expect(r.graphic).toBe(true);
     expect(r.players.length).toBe(20);
     expect(gameRoster(g19, s, other)).toBeUndefined();
+  });
+});
+
+describe("PLL roster graphics: 2021 Championship (Chaos 14, Whipsnakes 9)", () => {
+  it("shows each club's graphic in its own tab", async () => {
+    const s = await season2026();
+    const g = { ...s.games.find((x) => x.phase === "regular")! };
+    const chaos = s.teams.find((t) => t.short === "Chaos")!.id;
+    const whips = s.teams.find((t) => t.short === "Whipsnakes")!.id;
+    const final21 = {
+      ...g,
+      season: 2021,
+      date: "2021-09-19T19:00:00Z",
+      home: { ...g.home, teamId: whips },
+      away: { ...g.away, teamId: chaos },
+    };
+    expect(gameRoster(final21, s, chaos)?.graphic).toBe(true);
+    expect(gameRoster(final21, s, whips)?.graphic).toBe(true);
+    render(<PllGameRosters game={final21} season={s} />);
+    const tabs = screen.getAllByRole("tab");
+    expect(tabs.map((t) => t.textContent)).toEqual(["Chaos", "Whipsnakes"]);
+    fireEvent.click(tabs[1]);
+    expect(tabs[1].getAttribute("aria-selected")).toBe("true");
+    // a Whipsnakes player from their graphic, and none of the Chaos tab's
+    expect(screen.getByText("Matt Rambo")).toBeTruthy();
+    expect(screen.queryByText("Chris Cloutier")).toBeNull();
   });
 });
