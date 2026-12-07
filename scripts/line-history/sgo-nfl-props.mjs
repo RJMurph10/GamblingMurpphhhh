@@ -117,9 +117,17 @@ export function labelOf(m) {
 }
 
 async function get(path) {
-  const res = await fetch(`${BASE}${path}`, { headers: { "X-Api-Key": KEY } });
-  if (!res.ok) throw new Error(`${res.status} ${path}: ${(await res.text()).slice(0, 200)}`);
-  return res.json();
+  // the free plan also limits requests per minute: a long backfill waits and tries again
+  for (let attempt = 0; ; attempt += 1) {
+    const res = await fetch(`${BASE}${path}`, { headers: { "X-Api-Key": KEY } });
+    if (res.status === 429 && attempt < 6) {
+      console.log(`rate limited; waiting ${20 * (attempt + 1)}s`);
+      await new Promise((r) => setTimeout(r, 20_000 * (attempt + 1)));
+      continue;
+    }
+    if (!res.ok) throw new Error(`${res.status} ${path}: ${(await res.text()).slice(0, 200)}`);
+    return res.json();
+  }
 }
 
 async function monthUsage() {
@@ -438,7 +446,12 @@ async function main() {
               },
       );
       if (cursor) q.set("cursor", cursor);
-      const r = await get(`/events/?${q}`);
+      // a failed page keeps what the earlier pages pulled (each event is paid for already)
+      const r = await get(`/events/?${q}`).catch((e) => {
+        console.log(`stopping: ${e.message}`);
+        return null;
+      });
+      if (!r) break;
       const data = r?.data ?? [];
       if (left != null) left -= data.length;
       for (const e of data) {
