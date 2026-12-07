@@ -14,6 +14,11 @@ name: Game lines (The Rundown)
 on:
   schedule:
     - cron: "33 14 * * *" # 8:33 Central (winter)
+    # more pulls through the day (The Rundown's free tier allows ~20,000 points a day; a full pull is ~500),
+    # since GitHub can start scheduled runs hours late and books post next-day lines in the evening
+    - cron: "17 17 * * *" # 11:17 Central
+    - cron: "17 19 * * *" # 1:17 Central
+    - cron: "17 2 * * *" # 8:17 pm Central: next day's lines once books post them
     - cron: "33 21 * * *" # 3:33 Central: college basketball (once a day) and college football
     - cron: "33 23 * * *" # 5:33 Central: the close for evening games (NBA, NHL, NFL only)
   workflow_dispatch:

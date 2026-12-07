@@ -1,7 +1,9 @@
 /** A fresh document loads the current route chunks after an outdated tab loses one. */
 export function isModuleLoadError(error: unknown): boolean {
   const message = error instanceof Error ? error.message : typeof error === "string" ? error : "";
-  return /importing a module script failed|failed to fetch dynamically imported module|error loading dynamically imported module|loading chunk .+ failed|unable to preload css/i.test(message);
+  return /importing a module script failed|failed to fetch dynamically imported module|error loading dynamically imported module|loading chunk .+ failed|unable to preload css/i.test(
+    message,
+  );
 }
 
 export function recoverModuleLoad(error: unknown): boolean {

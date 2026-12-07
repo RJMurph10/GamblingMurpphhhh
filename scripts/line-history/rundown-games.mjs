@@ -128,7 +128,9 @@ export function booksOf(event) {
 async function main() {
   const sport = SPORTS[LEAGUE];
   if (!sport || !OUT) {
-    console.error("usage: rundown-games.mjs --league nfl|cfb|nba|cbb|nhl|mlb|wnba --days 0,1 --out <dir>");
+    console.error(
+      "usage: rundown-games.mjs --league nfl|cfb|nba|cbb|nhl|mlb|wnba --days 0,1 --out <dir>",
+    );
     process.exit(1);
   }
   if (!KEY) {
@@ -179,7 +181,13 @@ async function main() {
   const file = join(OUT, `${at.slice(0, 13)}.json`);
   await writeFile(
     file,
-    JSON.stringify({ at, sport: LEAGUE, source: "rundown", dataPoints: points, games: [...games.values()] }),
+    JSON.stringify({
+      at,
+      sport: LEAGUE,
+      source: "rundown",
+      dataPoints: points,
+      games: [...games.values()],
+    }),
   );
   console.log(`${LEAGUE}: ${games.size} games with lines → ${file}`);
 }

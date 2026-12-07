@@ -14,7 +14,12 @@ export interface TeamLineRecord {
 }
 
 export function teamLineRecord(games: Game[], teamId: string): TeamLineRecord {
-  const r: TeamLineRecord = { su: { w: 0, l: 0, t: 0 }, ats: { w: 0, l: 0, p: 0 }, ou: { o: 0, u: 0, p: 0 }, avgVsSpread: null };
+  const r: TeamLineRecord = {
+    su: { w: 0, l: 0, t: 0 },
+    ats: { w: 0, l: 0, p: 0 },
+    ou: { o: 0, u: 0, p: 0 },
+    avgVsSpread: null,
+  };
   const vs: number[] = [];
   for (const g of games) {
     if (g.status !== "final" || (g.homeTeamId !== teamId && g.awayTeamId !== teamId)) continue;

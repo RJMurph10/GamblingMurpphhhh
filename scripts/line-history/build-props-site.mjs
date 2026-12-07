@@ -221,6 +221,8 @@ async function main() {
       if (!line.trim()) continue;
       const g = JSON.parse(line);
       const props = [];
+      // "player|market" → "CLOSE" where the price is the closing consensus (no DraftKings price saved)
+      const bk = {};
       const main = mainLines(g.books ?? {});
       if (KEY === "nba" && Number(g.seasonType ?? 2) === 2) {
         replay.push({
@@ -260,7 +262,10 @@ async function main() {
           const cl = px || mn ? null : price.close(g.home?.name, g.date, bx.n, label, line);
           if (px) [o, u] = px;
           else if (mn) [line, o, u] = mn;
-          else if (cl) [line, o, u] = cl;
+          else if (cl) {
+            [line, o, u] = cl;
+            bk[`${bx.n}|${label}`] = "CLOSE";
+          }
         }
         props.push([
           bx.n,
@@ -294,6 +299,7 @@ async function main() {
         home: { abbr: g.home.abbr, name: g.home.name, score: g.final?.home ?? null },
         props,
         ...(sp.length ? { sp } : {}),
+        ...(Object.keys(bk).length ? { bk } : {}),
       });
       byDay.set(day, list);
     }

@@ -9,7 +9,7 @@ const BASE = "https://raw.githubusercontent.com/RJMurph10/gamblingnfl/props-site
 const MINUTE = 60_000;
 
 /** [player, team, market, line, over price, under price, actual] */
-export type PropLeague = "nba" | "nfl" | "nhl" | "mlb" | "wnba";
+export type PropLeague = "nba" | "nfl" | "nhl" | "mlb" | "wnba" | "cfb";
 
 /** [player, team, market, line, over, under, actual, dnp? (1 = didn't play: the bet is void)] */
 export type PropHistoryRow = [
@@ -41,6 +41,8 @@ export interface PropHistoryGame {
   props: PropHistoryRow[];
   /** Yes-only bets at their closing price, with the result. */
   sp?: [...SpecialRow, SpecialResult][];
+  /** "player|market" → "CLOSE" where the price is the closing price averaged across books (NFL 2026). */
+  bk?: Record<string, string>;
 }
 
 export interface PropHistoryDay {

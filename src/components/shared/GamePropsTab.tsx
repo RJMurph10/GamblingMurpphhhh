@@ -58,7 +58,10 @@ export function nflRef(game: Game, away: Team, home: Team): PropGameRef {
  * Where the prop history keeps a game: its day (US date, UTC−5) and season — the NFL season is the
  * year it starts ("2026"), MLB's is its calendar year, the NBA's and NHL's span two years ("2026-27").
  */
-export function historyKey(startIso: string, league: "nfl" | "nba" | "nhl" | "mlb" = "nfl") {
+export function historyKey(
+  startIso: string,
+  league: "nfl" | "nba" | "nhl" | "mlb" | "cfb" = "nfl",
+) {
   const t = Date.parse(startIso) - 5 * 3_600_000;
   const day = new Date(t).toISOString().slice(0, 10);
   const [y, m] = day.split("-").map(Number);
@@ -119,6 +122,7 @@ function fromHistory(g: PropHistoryGame): UpcomingPropGame {
     away: { abbr: g.away.abbr, name: g.away.name },
     home: { abbr: g.home.abbr, name: g.home.name },
     props: g.props.map((r) => [r[0], r[1], r[2], r[3], r[4], r[5], null]),
+    ...(g.bk ? { bk: g.bk } : {}),
   };
 }
 
@@ -158,7 +162,7 @@ export function ClosedPropLines({
   final,
   fallback,
 }: {
-  league: "nfl" | "nba" | "nhl" | "mlb";
+  league: "nfl" | "nba" | "nhl" | "mlb" | "cfb";
   game: PropGameRef;
   final: boolean;
   fallback: React.ReactNode;
@@ -188,7 +192,7 @@ export function ClosedPropLines({
   // NFL: the history doesn't keep the touchdown-scorer bets)
   const useLive =
     /^\d+$/.test(game.id) &&
-    (!final || league === "nfl" || (!history.isLoading && !past?.props.length));
+    (!final || league === "nfl" || league === "cfb" || (!history.isLoading && !past?.props.length));
   const live = useQuery({
     queryKey: ["live-props", league, game.id],
     queryFn: () => getLiveProps({ data: { league, id: game.id } }),
@@ -277,7 +281,11 @@ export function ClosedPropLines({
         league={league}
         game={fromHistory(past)}
         title="Player props"
-        sub="The sportsbook's opening lines (no closing lines were saved for this game) · what each player did"
+        sub={
+          past.bk
+            ? "No DraftKings closing board was saved for this game: DraftKings' last pregame line where saved, else the closing line averaged across books (tagged CLOSE) · what each player did"
+            : "The sportsbook's opening lines (no closing lines were saved for this game) · what each player did"
+        }
         results={results}
         lineLabel="Line"
         extraTabs={extraTabs}
@@ -312,7 +320,7 @@ export function UpcomingPropLines({
   game,
   fallback,
 }: {
-  league: "nfl" | "nba" | "nhl" | "mlb";
+  league: "nfl" | "nba" | "nhl" | "mlb" | "cfb";
   game: PropGameRef;
   fallback: React.ReactNode;
 }) {
@@ -366,25 +374,33 @@ export function UpcomingPropLines({
  * The NFL game page's Props tab:
  * - before kickoff: the Prop lines table (line, where it opened, the move, prices, alternate lines);
  * - started or finished: the closing lines with each player's result (ClosedPropLines).
- * College games: ESPN's live DraftKings board. NFL games with no saved lines: a note that none are posted.
+ * College games: the same, from the SportsGameOdds pulls (props-site cfb/: mostly FanDuel prices, the
+ * book on each row); ESPN's live DraftKings board when no pull has the game. NFL games with no saved
+ * lines: a note that none are posted.
  */
 export function GamePropsTab({ game, away, home }: { game: Game; away: Team; home: Team }) {
-  const nfl = !isCollegeId(game.id);
+  const league = isCollegeId(game.id) ? "cfb" : "nfl";
+  const college = league === "cfb";
   const before = game.status === "scheduled";
   const ref = nflRef(game, away, home);
   const upcoming = useQuery({
-    queryKey: ["upcoming-props", "nfl"],
-    queryFn: () => getUpcomingProps({ data: { league: "nfl" } }),
-    enabled: nfl && before,
+    queryKey: ["upcoming-props", league],
+    queryFn: () => getUpcomingProps({ data: { league } }),
+    enabled: before,
     staleTime: 5 * 60_000,
     refetchInterval: 15 * 60_000,
   });
-  if (!nfl) return <DraftKingsPropsBoard game={game} away={away} home={home} />;
-  const none = <NoPropLines before={before} />;
+  const dk = <DraftKingsPropsBoard game={game} away={away} home={home} />;
+  const none = college ? dk : <NoPropLines before={before} />;
   if (!before)
     return (
       <div className="space-y-6">
-        <ClosedPropLines league="nfl" game={ref} final={game.status === "final"} fallback={none} />
+        <ClosedPropLines
+          league={league}
+          game={ref}
+          final={game.status === "final"}
+          fallback={none}
+        />
       </div>
     );
   if (upcoming.isLoading) return <Loading />;
@@ -394,10 +410,14 @@ export function GamePropsTab({ game, away, home }: { game: Game; away: Team; hom
       <div className="space-y-6">
         {lines.props.length ? (
           <GamePropLines
-            league="nfl"
+            league={league}
             game={lines}
             title="Player props"
-            sub="DraftKings lines · where each line opened · tap ▾ for alternate lines"
+            sub={
+              college
+                ? "DraftKings where posted, else FanDuel or another book (tagged) · where each line opened"
+                : "DraftKings lines · where each line opened · tap ▾ for alternate lines"
+            }
             extraTabs={
               lines.td?.length
                 ? [{ label: "TD Scorers", node: <TdScorers bare game={lines} />, first: true }]
