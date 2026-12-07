@@ -84,6 +84,35 @@ export async function finalCached<T>(
 }
 
 /**
+ * Puts finished games' lines already known (the snapshot job's last saved schedule) into this instance's
+ * memory, under the same keys finalLinesStore(sport) reads, so they aren't looked up again. The job runs
+ * where the edge cache doesn't exist, so without this it only ever kept its last few lookups.
+ */
+export function seedFinalLines(
+  sport: string,
+  games: { id: string; date: string; odds: unknown }[],
+) {
+  const byMonth = new Map<string, Record<string, unknown>>();
+  for (const g of games) {
+    const key = `${sport}-final-lines-${g.date.slice(0, 7)}`;
+    const map = byMonth.get(key) ?? { ...((memory.get(key) as Record<string, unknown>) ?? {}) };
+    map[g.id] = g.odds;
+    byMonth.set(key, map);
+  }
+  for (const [key, map] of byMonth) remember(key, map);
+  return games.length;
+}
+
+/** New closing-line lookups per schedule load: 60 on the site; the snapshot job raises it to catch up. */
+export const closingLookups = () => {
+  const n = Number(
+    (globalThis as { process?: { env?: Record<string, string> } }).process?.env
+      ?.CLOSING_LINE_LOOKUPS,
+  );
+  return Number.isFinite(n) && n > 0 ? n : 60;
+};
+
+/**
  * Lines for finished games, grouped by month so a whole season needs only a handful of cache reads.
  * `get` returns the stored lines for the given game ids; `save` merges newly found lines in.
  */

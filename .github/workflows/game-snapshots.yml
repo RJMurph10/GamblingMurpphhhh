@@ -57,6 +57,9 @@ jobs:
         working-directory: app
         env:
           SNAPSHOT_MAX_GAMES: ${{ github.event.inputs.max_games || '500' }}
+          # finished NBA / NHL games' closing lines looked up per run (the site's 60 lets a busy schedule
+          # crowd out the finals; kept lines are carried over, so this only catches up the missing ones)
+          CLOSING_LINE_LOOKUPS: "500"
         run: npx --yes tsx@4 --tsconfig tsconfig.json scripts/snapshots/build.ts ../snap ${{ github.event.inputs.leagues }}
       - name: Publish
         working-directory: snap

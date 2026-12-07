@@ -30,7 +30,7 @@ import {
 } from "./nba";
 import { possessionFromSummary } from "../shared/basketball-possession";
 import { parseGameInfo, parsePredictor } from "../shared/espn-core.server";
-import { finalCached, finalLinesStore, readFinal, writeFinal } from "../shared/final-cache.server";
+import { finalCached, closingLookups, finalLinesStore, readFinal, writeFinal } from "../shared/final-cache.server";
 import { athleteIdOf, findPropPrice, priceToAmerican } from "../shared/props.parse";
 import { buildNbaProbabilities } from "./nba-probabilities";
 
@@ -443,7 +443,7 @@ async function withClosingOdds(games: NbaGame[]): Promise<NbaGame[]> {
   const stored = finals.length ? await finalLines.get(finals) : new Map<string, NbaOdds>();
   const rest = todo.filter((g) => !stored.has(g.id));
   // Cached answers are free; only a bounded number of new lookups run per refresh.
-  const lookups = [...rest.filter(fresh), ...rest.filter((g) => !fresh(g)).slice(0, 60)];
+  const lookups = [...rest.filter(fresh), ...rest.filter((g) => !fresh(g)).slice(0, closingLookups())];
   const found = new Map<string, NbaOdds>(stored);
   let next = 0;
   await Promise.all(
