@@ -1,24 +1,23 @@
-name: sgo ncaaf probe
+name: cfb board probe
 on: { push: { branches: [ccg-probe4] } }
 jobs:
   p:
     runs-on: ubuntu-latest
     steps:
-      - env:
-          SGO: ${{ secrets.SPORTSGAMEODDS_API_KEY }}
-        run: |
-          curl -s -H "x-api-key: $SGO" "https://api.sportsgameodds.com/v2/events/?leagueID=NCAAF&oddsAvailable=true&limit=8" > e.json
+      - uses: actions/checkout@v4
+        with: { ref: sgo-cfb-props, path: app }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: |
+          git clone -q --depth 1 --branch line-history https://github.com/${{ github.repository }}.git data-repo
+          git clone -q --depth 1 --branch props-site https://github.com/${{ github.repository }}.git site
+          node app/scripts/line-history/build-upcoming.mjs --league cfb --data data-repo/data --out out --prices site/cfb/odds-api
           python3 - <<'P'
-          import json,collections
-          d=json.load(open('e.json')).get('data',[])
-          print('PROBE n',len(d))
-          for e in d:
-            t=e['teams']; print('PROBE', e['status'].get('startsAt'), t['away']['names'], '@', t['home']['names'])
-            odds=e.get('odds',{}); c=collections.Counter(m['statID'] for m in odds.values() if m.get('playerID'))
-            print('PROBE stats', c.most_common(25))
-            bk=collections.Counter(b for m in odds.values() if m.get('playerID') for b in (m.get('byBookmaker') or {}))
-            print('PROBE books', bk.most_common(12))
-            pl=[m for m in odds.values() if m.get('playerID')][:1]
-            for m in pl: print('PROBE', m['playerID'], m['statID'], m['periodID'], m['betTypeID'], m.get('sideID'), list((m.get('byBookmaker') or {}).items())[:1])
+          import json,glob
+          fs=glob.glob('out/cfb/closed/*.json');blank=tot=0
+          for f in fs:
+            b=json.load(open(f))
+            for r in b['props']: tot+=1; blank+=(r[1]=='')
+          print('PROBE',len(fs),tot,blank)
+          b=json.load(open(sorted(fs)[0])); print('PROBE',b['name'],b['props'][:2])
           P
-          curl -s -H "x-api-key: $SGO" "https://api.sportsgameodds.com/v2/account/usage/" | python3 -c "import json,sys; print('PROBE usage', json.load(sys.stdin)['data']['rateLimits']['per-month'])"
