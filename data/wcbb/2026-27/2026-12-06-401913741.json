@@ -7,18 +7,18 @@
   "id": "2166",
   "abbr": "DAV",
   "name": "Davidson Wildcats",
-  "score": 49
+  "score": 52
  },
  "home": {
   "id": "152",
   "abbr": "NCSU",
   "name": "NC State Wolfpack",
-  "score": 55
+  "score": 59
  },
  "neutral": false,
  "venue": "Reynolds Coliseum",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-06T18:04:33.309Z",
@@ -933,5 +933,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 52,
+  "home": 59
+ }
 }
