@@ -41,7 +41,13 @@ const TOTAL_SD = 17;
 const DEFAULT_AVG = 114;
 
 export const SPREAD_PICK_MIN = 1.0;
-export const SPREAD_BEST_MIN = 3.0;
+/**
+ * Spreads are never ★ best bets: replayed walk-forward on the saved DraftKings lines (2022-23 to
+ * 2026-27, 5,234 games), spread picks lost money in 4 of 5 seasons at every edge size, at the close and
+ * at the opener (3+ pts: -7, -34, -29, -37u, then +1.5u this season; 5+ pts worst). Spread picks are
+ * still shown and graded, just not starred.
+ */
+export const SPREAD_BEST_MIN = Infinity;
 /**
  * Totals: research/nba/scripts/nba_totals_recency.py. Against the opening total the recency model
  * hit 54-59% at 5+ points and 56-60% at 8+ in every season 2008-2025 (DraftKings / ESPN BET
