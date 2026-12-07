@@ -7,18 +7,18 @@
   "id": "2305",
   "abbr": "KU",
   "name": "Kansas Jayhawks",
-  "score": 39
+  "score": 97
  },
  "home": {
   "id": "142",
   "abbr": "MIZ",
   "name": "Missouri Tigers",
-  "score": 31
+  "score": 64
  },
  "neutral": true,
  "venue": "T-Mobile Center",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-05T20:37:18.568Z",
@@ -933,5 +933,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 97,
+  "home": 64
+ }
 }
