@@ -9,7 +9,7 @@ import { EspnGameLines } from "@/components/shared/GameLinesPanel";
 import { MarketsViewTabs } from "@/components/shared/MarketsViewTabs";
 import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ClosedPropLines } from "@/components/shared/GamePropsTab";
+import { ClosedPropLines, UpcomingPropLines } from "@/components/shared/GamePropsTab";
 import { HalftimeLines, LivePropsViews } from "@/components/shared/HalftimeLines";
 import { PageTitle, Panel, PanelHeader, VenueImage } from "@/components/shared/booth";
 import { BASKETBALL_CLOCK, ProbabilityGraph } from "@/components/shared/ProbabilityGraph";
@@ -222,7 +222,23 @@ export function NbaGameDetailView({ gameId }: { gameId: string }) {
                     }
                   />
                 ) : null}
-                <NbaPropsBoard game={game} />
+                {started ? (
+                  <NbaPropsBoard game={game} />
+                ) : (
+                  // before tip-off: the saved prop board, like the NFL's (DraftKings lines, where each
+                  // opened, best prices, alternates), then the projections; ESPN's live board if none
+                  <UpcomingPropLines
+                    league="nba"
+                    game={{
+                      id: game.id,
+                      date: game.date,
+                      away: game.away.team.abbr,
+                      home: game.home.team.abbr,
+                    }}
+                    fallback={<NbaPropsBoard game={game} />}
+                    after={<NbaPropsBoard game={game} hideLines />}
+                  />
+                )}
               </div>
             }
             halftime={
@@ -717,8 +733,10 @@ function LinesCard({ game }: { game: NbaGame }) {
   return (
     <Panel>
       <h2 className="font-disp text-xl font-semibold uppercase tracking-tight">Lines</h2>
-      <p className="label-mono mb-3"><BookLogo book={o?.provider} textFallback={false} className="mr-1.5" />
-        {o?.provider ?? "ESPN odds"}</p>
+      <p className="label-mono mb-3">
+        <BookLogo book={o?.provider} textFallback={false} className="mr-1.5" />
+        {o?.provider ?? "ESPN odds"}
+      </p>
       {o ? (
         <dl className="space-y-2 text-sm">
           <div className="flex justify-between">

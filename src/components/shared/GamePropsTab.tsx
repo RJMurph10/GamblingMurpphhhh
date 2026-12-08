@@ -319,10 +319,13 @@ export function UpcomingPropLines({
   league,
   game,
   fallback,
+  after,
 }: {
   league: "nfl" | "nba" | "nhl" | "mlb" | "cfb";
   game: PropGameRef;
   fallback: React.ReactNode;
+  /** Shown below the board when it has lines (e.g. the NBA's projections). */
+  after?: React.ReactNode;
 }) {
   const upcoming = useQuery({
     queryKey: ["upcoming-props", league],
@@ -366,6 +369,7 @@ export function UpcomingPropLines({
           rows={lines.sp}
         />
       )}
+      {after}
     </div>
   );
 }
