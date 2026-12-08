@@ -479,10 +479,23 @@
  },
  "props": {
   "open": {
-   "at": "2026-12-08T02:02:01.900Z",
+   "at": "2026-12-08T03:35:20.871Z",
    "provider": 100,
-   "count": 12,
+   "count": 25,
    "rows": [
+  {"a":"2976212","t":"First Touchdown Scorer","ti":"29"},
+  {"a":"4035538","t":"First Touchdown Scorer","ti":"29"},
+  {"a":"4258173","t":"First Touchdown Scorer","ti":"29"},
+  {"a":"4575131","t":"First Touchdown Scorer","ti":"29"},
+  {"a":null,"t":"First Touchdown Scorer","ti":"29"},
+  {"a":"2976212","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":"4035538","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":"4258173","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":"4575131","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":"2976212","t":"Player to score 2 or more touchdowns","ti":"32"},
+  {"a":"4035538","t":"Player to score 2 or more touchdowns","ti":"32"},
+  {"a":"4258173","t":"Player to score 2 or more touchdowns","ti":"32"},
+  {"a":"4575131","t":"Player to score 2 or more touchdowns","ti":"32"},
   {"a":null,"t":"1st Half Total","ti":"72","op":[22.5,null,null],"cur":[22.5,null,null]},
   {"a":null,"t":"1st Half Total","ti":"72","op":[22.5,null,null],"cur":[22.5,null,null]},
   {"a":null,"tm":"28","t":"1st Half Moneyline","ti":"73"},
@@ -501,53 +514,70 @@
      "competition": {
       "id": "401873113"
      },
+     "athlete": {
+      "id": "2976212"
+     },
      "provider": {
       "id": "100"
      },
      "type": {
-      "id": "72",
-      "name": "1st Half Total"
+      "id": "29",
+      "name": "First Touchdown Scorer"
      },
-     "lastUpdated": "2026-12-08T01:05Z",
-     "current": {
-      "target": {
-       "value": 22.5,
-       "displayValue": "22.5"
-      }
-     },
-     "open": {
-      "target": {
-       "value": 22.5,
-       "displayValue": "22.5"
-      }
-     }
+     "lastUpdated": "2026-12-08T06:11Z",
+     "current": {},
+     "open": {}
     },
     {
      "competition": {
       "id": "401873113"
      },
+     "athlete": {
+      "id": "4035538"
+     },
      "provider": {
       "id": "100"
      },
      "type": {
-      "id": "72",
-      "name": "1st Half Total"
+      "id": "29",
+      "name": "First Touchdown Scorer"
      },
-     "lastUpdated": "2026-12-08T01:05Z",
-     "current": {
-      "target": {
-       "value": 22.5,
-       "displayValue": "22.5"
-      }
-     },
-     "open": {
-      "target": {
-       "value": 22.5,
-       "displayValue": "22.5"
-      }
-     }
+     "lastUpdated": "2026-12-08T06:11Z",
+     "current": {},
+     "open": {}
     }
    ]
+  },
+  "latest": {
+   "at": "2026-12-08T03:35:20.871Z",
+   "count": 25,
+   "rows": [
+  {"a":"2976212","t":"First Touchdown Scorer","ti":"29"},
+  {"a":"4035538","t":"First Touchdown Scorer","ti":"29"},
+  {"a":"4258173","t":"First Touchdown Scorer","ti":"29"},
+  {"a":"4575131","t":"First Touchdown Scorer","ti":"29"},
+  {"a":null,"t":"First Touchdown Scorer","ti":"29"},
+  {"a":"2976212","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":"4035538","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":"4258173","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":"4575131","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":"2976212","t":"Player to score 2 or more touchdowns","ti":"32"},
+  {"a":"4035538","t":"Player to score 2 or more touchdowns","ti":"32"},
+  {"a":"4258173","t":"Player to score 2 or more touchdowns","ti":"32"},
+  {"a":"4575131","t":"Player to score 2 or more touchdowns","ti":"32"},
+  {"a":null,"t":"1st Half Total","ti":"72","op":[22.5,null,null],"cur":[22.5,null,null]},
+  {"a":null,"t":"1st Half Total","ti":"72","op":[22.5,null,null],"cur":[22.5,null,null]},
+  {"a":null,"tm":"28","t":"1st Half Moneyline","ti":"73"},
+  {"a":null,"tm":"34","t":"1st Half Moneyline","ti":"73"},
+  {"a":null,"tm":"28","t":"1st Half Spread","ti":"74","op":[1.5,null,null],"cur":[1.5,null,null]},
+  {"a":null,"tm":"34","t":"1st Half Spread","ti":"74","op":[-1.5,null,null],"cur":[-1.5,null,null]},
+  {"a":null,"t":"1st Quarter Total","ti":"75","op":[8.5,null,null],"cur":[8.5,null,null]},
+  {"a":null,"t":"1st Quarter Total","ti":"75","op":[8.5,null,null],"cur":[8.5,null,null]},
+  {"a":null,"tm":"28","t":"1st Quarter Moneyline","ti":"76"},
+  {"a":null,"tm":"34","t":"1st Quarter Moneyline","ti":"76"},
+  {"a":null,"tm":"28","t":"1st Quarter Spread","ti":"77","op":[0.5,null,null],"cur":[0.5,null,null]},
+  {"a":null,"tm":"34","t":"1st Quarter Spread","ti":"77","op":[-0.5,null,null],"cur":[-0.5,null,null]}
+ ]
   }
  },
  "names": {
