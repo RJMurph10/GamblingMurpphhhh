@@ -333,5 +333,726 @@
    ]
   }
  },
- "props": {}
+ "props": {
+  "open": {
+   "at": "2026-12-08T04:39:07.728Z",
+   "provider": 100,
+   "count": 5,
+   "rows": [
+  {"a":"4361050","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":"4426385","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":"4430878","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":"4576297","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":"4595348","t":"Anytime Touchdown Scorer","ti":"31"}
+ ],
+   "sample": [
+    {
+     "competition": {
+      "id": "401873121"
+     },
+     "athlete": {
+      "id": "4361050"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "31",
+      "name": "Anytime Touchdown Scorer"
+     },
+     "lastUpdated": "2026-12-08T07:32Z",
+     "current": {},
+     "open": {}
+    },
+    {
+     "competition": {
+      "id": "401873121"
+     },
+     "athlete": {
+      "id": "4426385"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "31",
+      "name": "Anytime Touchdown Scorer"
+     },
+     "lastUpdated": "2026-12-08T07:32Z",
+     "current": {},
+     "open": {}
+    }
+   ]
+  }
+ },
+ "names": {
+  "13976": [
+   "Von Miller",
+   "NYG"
+  ],
+  "16802": [
+   "DeMarcus Lawrence",
+   "SEA"
+  ],
+  "16837": [
+   "Shelby Harris",
+   "NYG"
+  ],
+  "2094390": [
+   "Michael Dansby",
+   "SEA"
+  ],
+  "2473037": [
+   "Jason Myers",
+   "SEA"
+  ],
+  "2531358": [
+   "Chris Manhertz",
+   "NYG"
+  ],
+  "2574891": [
+   "Roy Robertson-Harris",
+   "NYG"
+  ],
+  "2576789": [
+   "Bobby Hart",
+   "SEA"
+  ],
+  "2969939": [
+   "Jameis Winston",
+   "NYG"
+  ],
+  "2971622": [
+   "Leonard Williams",
+   "SEA"
+  ],
+  "2974348": [
+   "Dean Lowry",
+   "NYG"
+  ],
+  "2975417": [
+   "Patrick Ricard",
+   "NYG"
+  ],
+  "2975863": [
+   "Eric Saubert",
+   "SEA"
+  ],
+  "2977187": [
+   "Cooper Kupp",
+   "SEA"
+  ],
+  "2977670": [
+   "DJ Reader",
+   "NYG"
+  ],
+  "2980100": [
+   "Dante Fowler Jr.",
+   "SEA"
+  ],
+  "3042476": [
+   "Dawuane Smoot",
+   "NYG"
+  ],
+  "3049339": [
+   "Aaron Stinnie",
+   "NYG"
+  ],
+  "3059989": [
+   "Nick Mullens",
+   "SEA"
+  ],
+  "3115303": [
+   "Jermaine Eluemunor",
+   "NYG"
+  ],
+  "3115312": [
+   "Jarran Reed",
+   "SEA"
+  ],
+  "3120358": [
+   "Uchenna Nwosu",
+   "SEA"
+  ],
+  "3123075": [
+   "Braxton Berrios",
+   "NYG"
+  ],
+  "3129308": [
+   "Quenton Nelson",
+   "SEA"
+  ],
+  "3912547": [
+   "Sam Darnold",
+   "SEA"
+  ],
+  "3914630": [
+   "Josh Jones",
+   "SEA"
+  ],
+  "3924327": [
+   "Drew Lock",
+   "SEA"
+  ],
+  "3925443": [
+   "Jacob Bobenmoyer",
+   "SEA"
+  ],
+  "3929636": [
+   "Irv Charles",
+   "SEA"
+  ],
+  "3929851": [
+   "Michael Dickson",
+   "SEA"
+  ],
+  "3929936": [
+   "Jon Runyan",
+   "NYG"
+  ],
+  "3929950": [
+   "Tremaine Edmunds",
+   "NYG"
+  ],
+  "3932901": [
+   "Elijah Campbell",
+   "NYG"
+  ],
+  "4032473": [
+   "Rashid Shaheed",
+   "SEA"
+  ],
+  "4035631": [
+   "Brian Burns",
+   "NYG"
+  ],
+  "4035693": [
+   "Velus Jones Jr.",
+   "SEA"
+  ],
+  "4036132": [
+   "Chauncey Golston",
+   "NYG"
+  ],
+  "4037521": [
+   "Chazz Surratt",
+   "SEA"
+  ],
+  "4039243": [
+   "Josh Sills",
+   "NYG"
+  ],
+  "4040615": [
+   "Malik Harrison",
+   "NYG"
+  ],
+  "4040655": [
+   "Darnell Mooney",
+   "NYG"
+  ],
+  "4040950": [
+   "Cordell Volson",
+   "SEA"
+  ],
+  "4040966": [
+   "Trevon Diggs",
+   "SEA"
+  ],
+  "4046675": [
+   "Julian Love",
+   "SEA"
+  ],
+  "4240545": [
+   "Bryce Baringer",
+   "NYG"
+  ],
+  "4240548": [
+   "Kendrick Green",
+   "NYG"
+  ],
+  "4240771": [
+   "John Michael Schmitz Jr.",
+   "NYG"
+  ],
+  "4242547": [
+   "Paulson Adebo",
+   "NYG"
+  ],
+  "4243176": [
+   "Brady Russell",
+   "SEA"
+  ],
+  "4243322": [
+   "Jake Haener",
+   "NYG"
+  ],
+  "4243389": [
+   "Calvin Austin III",
+   "NYG"
+  ],
+  "4244768": [
+   "Julian Hicks",
+   "SEA"
+  ],
+  "4245171": [
+   "Abraham Lucas",
+   "SEA"
+  ],
+  "4247808": [
+   "Ty Okada",
+   "SEA"
+  ],
+  "4248455": [
+   "Rodney Thomas II",
+   "SEA"
+  ],
+  "4257188": [
+   "Charlie Jones",
+   "NYG"
+  ],
+  "4258237": [
+   "Raheem Layne",
+   "NYG"
+  ],
+  "4259566": [
+   "Andrew Thomas",
+   "NYG"
+  ],
+  "4259606": [
+   "Chris Stoll",
+   "SEA"
+  ],
+  "4259651": [
+   "Brandon Pili",
+   "SEA"
+  ],
+  "4260224": [
+   "Jordan Stout",
+   "NYG"
+  ],
+  "4334405": [
+   "Tavierre Thomas",
+   "NYG"
+  ],
+  "4360405": [
+   "Jake Bobo",
+   "SEA"
+  ],
+  "4360516": [
+   "Tyrone Tracy Jr.",
+   "NYG"
+  ],
+  "4361050": [
+   "Isaiah Likely",
+   "NYG"
+  ],
+  "4361266": [
+   "Greg Newsome II",
+   "NYG"
+  ],
+  "4361834": [
+   "Jarrick Bernard-Converse",
+   "NYG"
+  ],
+  "4362234": [
+   "Zaire Barnes",
+   "NYG"
+  ],
+  "4362492": [
+   "Ar'Darius Washington",
+   "NYG"
+  ],
+  "4362851": [
+   "Ernest Jones IV",
+   "SEA"
+  ],
+  "4364623": [
+   "Patrick O'Connell",
+   "SEA"
+  ],
+  "4368350": [
+   "Rico Payton",
+   "NYG"
+  ],
+  "4370807": [
+   "Olu Oluwatimi",
+   "SEA"
+  ],
+  "4371961": [
+   "Micah McFadden",
+   "NYG"
+  ],
+  "4372020": [
+   "Josh Jobe",
+   "SEA"
+  ],
+  "4373030": [
+   "Ben Sims",
+   "SEA"
+  ],
+  "4373809": [
+   "Jevon Holland",
+   "NYG"
+  ],
+  "4374032": [
+   "Jaden Robinson",
+   "NYG"
+  ],
+  "4383409": [
+   "Jalen Sundell",
+   "SEA"
+  ],
+  "4424106": [
+   "Gunner Olszewski",
+   "NYG"
+  ],
+  "4426326": [
+   "Kayvon Thibodeaux",
+   "NYG"
+  ],
+  "4426376": [
+   "Charles Cross",
+   "SEA"
+  ],
+  "4426385": [
+   "Zach Charbonnet",
+   "SEA"
+  ],
+  "4426489": [
+   "Bryan Hudson",
+   "NYG"
+  ],
+  "4426542": [
+   "Darius Alexander",
+   "NYG"
+  ],
+  "4427207": [
+   "Trace Ford",
+   "NYG"
+  ],
+  "4427278": [
+   "Xavier Gipson",
+   "NYG"
+  ],
+  "4427636": [
+   "Nic Jones",
+   "NYG"
+  ],
+  "4427843": [
+   "Chase Lundt",
+   "SEA"
+  ],
+  "4428223": [
+   "Mark Perry",
+   "SEA"
+  ],
+  "4428328": [
+   "Deonte Banks",
+   "NYG"
+  ],
+  "4428659": [
+   "Drake Thomas",
+   "SEA"
+  ],
+  "4428943": [
+   "Jacardia Wright",
+   "SEA"
+  ],
+  "4429148": [
+   "Theo Johnson",
+   "NYG"
+  ],
+  "4429211": [
+   "Anthony Bradford",
+   "SEA"
+  ],
+  "4429281": [
+   "Korie Black",
+   "NYG"
+  ],
+  "4429835": [
+   "George Holani",
+   "SEA"
+  ],
+  "4429891": [
+   "DJ James",
+   "NYG"
+  ],
+  "4430070": [
+   "Federico Maranges",
+   "SEA"
+  ],
+  "4430261": [
+   "Tyler Nubin",
+   "NYG"
+  ],
+  "4430262": [
+   "Bud Clark",
+   "SEA"
+  ],
+  "4430838": [
+   "Rylie Mills",
+   "SEA"
+  ],
+  "4430878": [
+   "Jaxon Smith-Njigba",
+   "SEA"
+  ],
+  "4431145": [
+   "Maxen Hook",
+   "SEA"
+  ],
+  "4431321": [
+   "Dru Phillips",
+   "NYG"
+  ],
+  "4431479": [
+   "Ricky White III",
+   "SEA"
+  ],
+  "4431562": [
+   "Phil Mafah",
+   "NYG"
+  ],
+  "4432525": [
+   "Mason Richman",
+   "SEA"
+  ],
+  "4432734": [
+   "Jalen Milroe",
+   "SEA"
+  ],
+  "4433970": [
+   "J.J. McCarthy",
+   "NYG"
+  ],
+  "4565297": [
+   "Dontae Fleming",
+   "NYG"
+  ],
+  "4567222": [
+   "Nehemiah Pritchett",
+   "SEA"
+  ],
+  "4567226": [
+   "Derick Hall",
+   "SEA"
+  ],
+  "4569547": [
+   "Nick Kallerup",
+   "SEA"
+  ],
+  "4570040": [
+   "Byron Murphy II",
+   "SEA"
+  ],
+  "4570075": [
+   "Logan Brown",
+   "SEA"
+  ],
+  "4570296": [
+   "Dalen Cambre",
+   "NYG"
+  ],
+  "4572055": [
+   "Mike Morris",
+   "SEA"
+  ],
+  "4575431": [
+   "Devon Witherspoon",
+   "SEA"
+  ],
+  "4576297": [
+   "AJ Barner",
+   "SEA"
+  ],
+  "4590292": [
+   "Thomas Fidone II",
+   "NYG"
+  ],
+  "4592823": [
+   "Beau Stephens",
+   "SEA"
+  ],
+  "4592837": [
+   "Terrion Arnold",
+   "SEA"
+  ],
+  "4595348": [
+   "Malik Nabers",
+   "NYG"
+  ],
+  "4597703": [
+   "Tory Horton",
+   "SEA"
+  ],
+  "4600597": [
+   "Montorie Foster Jr.",
+   "SEA"
+  ],
+  "4603089": [
+   "Aidan Hubbard",
+   "SEA"
+  ],
+  "4605491": [
+   "Connor O'Toole",
+   "SEA"
+  ],
+  "4609203": [
+   "Deven Eastern",
+   "SEA"
+  ],
+  "4678006": [
+   "Elijah Arroyo",
+   "SEA"
+  ],
+  "4682648": [
+   "Malachi Fields",
+   "NYG"
+  ],
+  "4684543": [
+   "Julian Neal",
+   "SEA"
+  ],
+  "4685381": [
+   "Emmanuel Henderson Jr.",
+   "SEA"
+  ],
+  "4685512": [
+   "Jadarian Price",
+   "SEA"
+  ],
+  "4685984": [
+   "Jamie Sheriff",
+   "SEA"
+  ],
+  "4686362": [
+   "Marcus Mbow",
+   "NYG"
+  ],
+  "4686540": [
+   "Tyrice Knight",
+   "SEA"
+  ],
+  "4687706": [
+   "Josh Gesky",
+   "NYG"
+  ],
+  "4689114": [
+   "Jaxson Dart",
+   "NYG"
+  ],
+  "4689804": [
+   "Jimmy Ciarlo",
+   "SEA"
+  ],
+  "4690143": [
+   "LaJohntay Wester",
+   "NYG"
+  ],
+  "4691043": [
+   "Nikko Reed",
+   "NYG"
+  ],
+  "4691688": [
+   "Robbie Ouzts",
+   "SEA"
+  ],
+  "4691889": [
+   "Greg Desrosiers Jr.",
+   "NYG"
+  ],
+  "4692590": [
+   "Jalin Hyatt",
+   "NYG"
+  ],
+  "4693346": [
+   "Grey Zabel",
+   "SEA"
+  ],
+  "4693934": [
+   "Andre Fuller",
+   "SEA"
+  ],
+  "4695086": [
+   "Chandler Martin",
+   "NYG"
+  ],
+  "4696981": [
+   "Cam Skattebo",
+   "NYG"
+  ],
+  "4725996": [
+   "Abdul Carter",
+   "NYG"
+  ],
+  "4869523": [
+   "Nick Emmanwori",
+   "SEA"
+  ],
+  "4870914": [
+   "Francis Mauigoa",
+   "NYG"
+  ],
+  "4876380": [
+   "Jack Kelly",
+   "NYG"
+  ],
+  "4883114": [
+   "Ben Mann",
+   "NYG"
+  ],
+  "4887558": [
+   "Emanuel Wilson",
+   "SEA"
+  ],
+  "4921249": [
+   "Colton Hood",
+   "NYG"
+  ],
+  "4950400": [
+   "Arvell Reese",
+   "NYG"
+  ],
+  "5081916": [
+   "Uso Seumalo",
+   "SEA"
+  ],
+  "5082353": [
+   "J.C. Davis",
+   "NYG"
+  ],
+  "5082424": [
+   "Dominic Zvada",
+   "NYG"
+  ],
+  "5144942": [
+   "CJ Okoye",
+   "NYG"
+  ],
+  "5151880": [
+   "Thaddeus Dixon",
+   "NYG"
+  ],
+  "5155179": [
+   "Jacob De Jesus",
+   "SEA"
+  ],
+  "5159928": [
+   "Bobby Jamison-Travis",
+   "NYG"
+  ],
+  "5344428": [
+   "Ryan Schernecke",
+   "NYG"
+  ],
+  "5360470": [
+   "Jarrod Gray",
+   "NYG"
+  ],
+  "5393270": [
+   "Grant Finley",
+   "NYG"
+  ]
+ }
 }
