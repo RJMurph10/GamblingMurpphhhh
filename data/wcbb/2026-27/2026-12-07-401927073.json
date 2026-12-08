@@ -7,18 +7,18 @@
   "id": "2309",
   "abbr": "KENT",
   "name": "Kent State Golden Flashes",
-  "score": 0
+  "score": 33
  },
  "home": {
   "id": "130",
   "abbr": "MICH",
   "name": "Michigan Wolverines",
-  "score": 0
+  "score": 109
  },
  "neutral": false,
  "venue": "Crisler Center",
  "seasonType": 2,
- "state": "pre",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-07T13:40:40.751Z",
@@ -263,5 +263,9 @@
    "books": []
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 33,
+  "home": 109
+ }
 }

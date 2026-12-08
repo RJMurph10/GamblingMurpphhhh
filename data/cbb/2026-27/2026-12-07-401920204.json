@@ -7,18 +7,18 @@
   "id": "2428",
   "abbr": "NCCU",
   "name": "North Carolina Central Eagles",
-  "score": 0
+  "score": 63
  },
  "home": {
   "id": "2670",
   "abbr": "VCU",
   "name": "VCU Rams",
-  "score": 0
+  "score": 93
  },
  "neutral": false,
  "venue": "Siegel Center",
  "seasonType": 2,
- "state": "pre",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-07T02:37:02.147Z",
@@ -395,5 +395,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 63,
+  "home": 93
+ }
 }

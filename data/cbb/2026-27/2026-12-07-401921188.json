@@ -7,18 +7,18 @@
   "id": "219",
   "abbr": "PENN",
   "name": "Pennsylvania Quakers",
-  "score": 0
+  "score": 82
  },
  "home": {
   "id": "322",
   "abbr": "LAF",
   "name": "Lafayette Leopards",
-  "score": 0
+  "score": 75
  },
  "neutral": false,
  "venue": "Kirby Sports Center",
  "seasonType": 2,
- "state": "pre",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-07T02:37:02.147Z",
@@ -477,5 +477,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 82,
+  "home": 75
+ }
 }

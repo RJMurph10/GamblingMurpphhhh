@@ -7,18 +7,18 @@
   "id": "2277",
   "abbr": "HCU",
   "name": "Houston Christian Huskies",
-  "score": 0
+  "score": 77
  },
  "home": {
   "id": "2545",
   "abbr": "SELA",
   "name": "SE Louisiana Lions",
-  "score": 0
+  "score": 84
  },
  "neutral": false,
  "venue": "University Center",
  "seasonType": 2,
- "state": "pre",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-07T02:37:02.147Z",
@@ -477,5 +477,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 77,
+  "home": 84
+ }
 }
