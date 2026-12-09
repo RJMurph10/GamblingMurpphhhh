@@ -5,7 +5,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with: { ref: nba-live-court, path: app }
+        with: { ref: nba-live-floor, path: app }
       - uses: actions/checkout@v4
         with: { path: probe-src }
       - uses: oven-sh/setup-bun@v2
