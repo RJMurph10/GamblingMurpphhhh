@@ -20,11 +20,53 @@ import { seedFinalLines } from "@/lib/shared/final-cache.server";
 import { jsonSafe } from "./json-safe";
 
 /**
- * Leagues whose schedule loader fills finished games' closing lines from a store (finalLinesStore,
- * keyed by league): the last saved copy's lines are put in that store first, so lines found once are
- * kept, and each run only looks up games still missing them.
+ * Leagues whose schedule loader fills finished games' closing lines from a store (finalLinesStore): the
+ * last saved copy's lines are put in that store first, so lines found once are kept, and each run only
+ * looks up games still missing them. Per league: the store's name and a finished game's stored entry
+ * (null: the copy has no full lines for it).
  */
-const SEEDED_LINES = new Set(["nba", "nhl"]);
+type Seed = { id: string; date: string; odds: unknown };
+type AnyGame = {
+  id: string;
+  status: string;
+  date?: string;
+  kickoffIso?: string;
+  spread?: string;
+  total?: number;
+  odds?: { spread?: number | null; total?: number | null } | null;
+};
+const SEEDED_LINES: Record<string, { store: string; entry: (g: AnyGame) => Seed | null }> = {
+  nba: {
+    store: "nba",
+    entry: (g) =>
+      g.odds?.spread != null && g.odds?.total != null && g.date
+        ? { id: g.id, date: g.date, odds: g.odds }
+        : null,
+  },
+  nhl: {
+    store: "nhl",
+    entry: (g) =>
+      g.odds?.spread != null && g.odds?.total != null && g.date
+        ? { id: g.id, date: g.date, odds: g.odds }
+        : null,
+  },
+  // college football (espn-core's backfillHistoricalOdds): { spread: "ALA -9.5", total, prices }
+  cfb: {
+    store: "cfb-odds",
+    entry: (g) =>
+      g.spread &&
+      g.spread !== "—" &&
+      g.total &&
+      g.kickoffIso &&
+      (g.odds as { homeMoneyline?: number } | null | undefined)?.homeMoneyline !== undefined
+        ? {
+            id: g.id,
+            date: g.kickoffIso,
+            odds: { spread: g.spread, total: g.total, ...(g.odds ? { prices: g.odds } : {}) },
+          }
+        : null,
+  },
+};
 
 const OUT = process.argv[2];
 if (!OUT) {
@@ -108,13 +150,16 @@ async function runLeague(job: LeagueJob) {
       schedules.set(s.name, old.data);
       continue;
     }
-    if (old && SEEDED_LINES.has(job.league)) {
-      const known = gamesOf(old.data).filter((g) => {
-        const o = (g as { odds?: { spread?: number | null; total?: number | null } | null }).odds;
-        return g.status === "final" && o?.spread != null && o?.total != null;
-      }) as unknown as { id: string; date: string; odds: unknown }[];
+    const seed = SEEDED_LINES[job.league];
+    if (old && seed) {
+      const known = (gamesOf(old.data) as unknown as AnyGame[])
+        .filter((g) => g.status === "final")
+        .map(seed.entry)
+        .filter((x): x is Seed => !!x);
       if (known.length)
-        console.log(`${job.league}: ${seedFinalLines(job.league, known)} saved closing lines kept`);
+        console.log(
+          `${job.league} ${s.name}: ${seedFinalLines(seed.store, known)} saved closing lines kept`,
+        );
     }
     let data: unknown;
     try {

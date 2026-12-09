@@ -104,12 +104,12 @@ export function seedFinalLines(
 }
 
 /** New closing-line lookups per schedule load: 60 on the site; the snapshot job raises it to catch up. */
-export const closingLookups = () => {
+export const closingLookups = (fallback = 60) => {
   const n = Number(
     (globalThis as { process?: { env?: Record<string, string> } }).process?.env
       ?.CLOSING_LINE_LOOKUPS,
   );
-  return Number.isFinite(n) && n > 0 ? n : 60;
+  return Number.isFinite(n) && n > 0 ? n : fallback;
 };
 
 /**

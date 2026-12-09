@@ -230,6 +230,10 @@ function boardOf(rec, price) {
       rec.date,
     )) {
       if (have.has(`${pname(player)}|${label}`)) continue;
+      // the pull's alternate lines for it (college boards are all pull rows), without the main line
+      const ladder = (price.ladder?.(rec.home?.name, rec.date, player, label) ?? []).filter(
+        (r) => r[0] !== line,
+      );
       props.push([
         player,
         teamOf.get(pname(player)) ?? abbr[side] ?? "",
@@ -238,6 +242,7 @@ function boardOf(rec, price) {
         o,
         u,
         opened,
+        ...(ladder.length ? [ladder] : []),
       ]);
       if (book) bk[`${player}|${label}`] = book;
     }

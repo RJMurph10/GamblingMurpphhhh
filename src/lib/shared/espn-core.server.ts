@@ -5,7 +5,7 @@
  * (Split out of the old lib/espn.server.ts; the code is unchanged.)
  */
 
-import { finalLinesStore } from "@/lib/shared/final-cache.server";
+import { closingLookups, finalLinesStore } from "@/lib/shared/final-cache.server";
 import type { Game, TeamGameStats } from "@/data/shared/games";
 import { registerTeams, teamByAbbr, teamById, type Team } from "@/data/shared/teams";
 import { rekeyCollegeTeams } from "@/lib/cfb/cfb";
@@ -388,8 +388,8 @@ export async function savedNflClosingLines(): Promise<Record<string, HistoricalO
   }
 }
 
-/** Most odds lookups one schedule load makes (the rest wait for the next load). */
-const LOOKUPS_PER_LOAD = 48;
+/** Most odds lookups one schedule load makes (the rest wait for the next load; the snapshot job raises it). */
+const lookupsPerLoad = () => closingLookups(48);
 
 /** Odds of finished games never change, so they're kept long-term (shared with every server instance). */
 const noLines = (o: HistoricalOdds) => !o?.spread && o?.total === undefined;
@@ -443,7 +443,7 @@ export async function backfillHistoricalOdds(
   // and pages keep showing an old copy (Saturday's games still "live" on Sunday). The rest are
   // looked up on the next loads.
   toFetch.sort((a, b) => (b.kickoffIso ?? "").localeCompare(a.kickoffIso ?? ""));
-  const batch = toFetch.slice(0, LOOKUPS_PER_LOAD);
+  const batch = toFetch.slice(0, lookupsPerLoad());
   const found: { id: string; date: string; odds: HistoricalOdds }[] = [];
   const prefix = league === "cfb" ? /^cfb-/ : /^espn-/;
   for (let i = 0; i < batch.length; i += 16) {

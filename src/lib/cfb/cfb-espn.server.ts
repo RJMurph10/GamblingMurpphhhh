@@ -41,6 +41,7 @@ import {
   type FeedLeague,
   SEASON,
   backfillHistoricalOdds,
+  hasMoneylines,
   cached,
   collegeTeamRefs,
   eventLeague,
@@ -409,7 +410,12 @@ export function addCollegeDetails(game: Game, comp: any) {
  * games at a time so a whole week never fires hundreds of requests at once.
  */
 async function fillCollegeLines(games: Game[]): Promise<void> {
-  await backfillHistoricalOdds(games, "cfb", (g) => g.spread === "—" || !g.total);
+  // a spread, a total and both moneylines (some games kept the lines but lost the moneylines)
+  await backfillHistoricalOdds(
+    games,
+    "cfb",
+    (g) => g.spread === "—" || !g.total || !hasMoneylines(g.odds),
+  );
 }
 
 /**
