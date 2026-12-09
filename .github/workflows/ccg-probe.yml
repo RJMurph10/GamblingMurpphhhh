@@ -10,4 +10,4 @@ jobs:
         with: { path: probe-src }
       - uses: oven-sh/setup-bun@v2
       - run: cd app && bun install --frozen-lockfile >/dev/null 2>&1 || bun install >/dev/null 2>&1
-      - run: cp probe-src/probe/lineups.ts app/src/_lineups.ts && cd app && npx tsx --tsconfig tsconfig.json src/_lineups.ts 401937079 401937080 401937060 401937061
+      - run: cp probe-src/probe/lineups.ts app/src/_lineups.ts && cd app && npx tsx --tsconfig tsconfig.json src/_lineups.ts 401910061 401910062 401910063 401910064 401910065 401910066
