@@ -7,18 +7,18 @@
   "id": "333",
   "abbr": "ALA",
   "name": "Alabama Crimson Tide",
-  "score": 65
+  "score": 78
  },
  "home": {
   "id": "248",
   "abbr": "HOU",
   "name": "Houston Cougars",
-  "score": 76
+  "score": 84
  },
  "neutral": true,
  "venue": "Madison Square Garden",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-08T02:02:01.900Z",
@@ -478,5 +478,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 78,
+  "home": 84
+ }
 }

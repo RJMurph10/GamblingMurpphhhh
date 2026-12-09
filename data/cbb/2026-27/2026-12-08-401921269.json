@@ -7,18 +7,18 @@
   "id": "2352",
   "abbr": "L-MD",
   "name": "Loyola Maryland Greyhounds",
-  "score": 47
+  "score": 63
  },
  "home": {
   "id": "2363",
   "abbr": "MAN",
   "name": "Manhattan Jaspers",
-  "score": 54
+  "score": 74
  },
  "neutral": false,
  "venue": "Draddy Gymnasium",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-08T03:35:20.871Z",
@@ -477,5 +477,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 63,
+  "home": 74
+ }
 }
