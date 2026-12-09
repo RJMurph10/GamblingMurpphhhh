@@ -73,7 +73,14 @@ export function rangeHits(rows: { proj: Partial<Record<NbaStatKey, StatProjectio
   return { inside, total };
 }
 
-export function NbaPropsBoard({ game }: { game: NbaGame }) {
+export function NbaPropsBoard({
+  game,
+  hideLines = false,
+}: {
+  game: NbaGame;
+  /** Leave out the "DraftKings lines vs. model" panel (the game page shows the saved prop board above). */
+  hideLines?: boolean;
+}) {
   const stats = useNbaGameRosterStats(game);
   const props = useNbaGameProps(game);
   const stars = useNbaRebStars();
@@ -129,7 +136,7 @@ export function NbaPropsBoard({ game }: { game: NbaGame }) {
           </div>
         </Panel>
       ) : null}
-      <Panel padded={false}>
+      {hideLines ? null : (<Panel padded={false}>
         <PanelHeader
           title="DraftKings lines vs. model"
           aside={
@@ -207,7 +214,7 @@ export function NbaPropsBoard({ game }: { game: NbaGame }) {
             {props.isLoading ? "Loading lines…" : "ESPN hasn't posted DraftKings props for this game yet — projections below still work."}
           </p>
         )}
-      </Panel>
+      </Panel>)}
 
       {teams.map((team) => {
         const list = projected.filter((p) => p.entry.player.teamId === team.id);
