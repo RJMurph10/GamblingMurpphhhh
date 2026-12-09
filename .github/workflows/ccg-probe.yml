@@ -1,21 +1,37 @@
-name: sgo army navy probe
+name: nba live probe
 on: { push: { branches: [ccg-probe4] } }
 jobs:
   p:
     runs-on: ubuntu-latest
     steps:
-      - env:
-          SGO: ${{ secrets.SPORTSGAMEODDS_API_KEY }}
-        run: |
-          curl -s -H "x-api-key: $SGO" "https://api.sportsgameodds.com/v2/events/?leagueID=NCAAF&oddsAvailable=true&startsAfter=2026-12-12T00:00:00Z&startsBefore=2026-12-13T00:00:00Z&limit=3" > e.json
+      - run: |
+          UA="Mozilla/5.0"
+          curl -s -A "$UA" "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401937079" > s.json
+          curl -s -A "$UA" "https://cdn.nba.com/static/json/liveData/scoreboard/todaysScoreboard_00.json" > sb.json
           python3 - <<'P'
           import json,collections
-          for e in json.load(open('e.json')).get('data',[]):
-            t=e['teams']; print('PROBE', t['away']['names']['long'],'@',t['home']['names']['long'])
-            odds=e.get('odds',{})
-            c=collections.Counter((m['statID'],m['periodID'],m['betTypeID']) for m in odds.values() if m.get('playerID'))
-            print('PROBE player', sorted(c.items()))
-            bk=collections.Counter(b for m in odds.values() if m.get('playerID') for b,v in (m.get('byBookmaker') or {}).items() if v.get('available',True))
-            print('PROBE books', bk.most_common())
-            print('PROBE players', len({m['playerID'] for m in odds.values() if m.get('playerID')}))
+          s=json.load(open('s.json')); pl=s.get('plays',[])
+          print('PROBE plays',len(pl), s['header']['competitions'][0]['status']['type']['description'])
+          print('PROBE keys', list(pl[-1].keys()))
+          c=collections.Counter(p['type']['text'] for p in pl); print('PROBE types', c.most_common(40))
+          for p in pl[-40:]:
+            print('PROBE', p['type']['text'],'|',p.get('text'),'|',p.get('coordinate'),'|',[ (a.get('athlete',{}).get('id'),a.get('type')) for a in p.get('participants',[])], p.get('shootingPlay'), p.get('wallclock'))
+          sb=json.load(open('sb.json'))
+          for g in sb['scoreboard']['games']: print('PROBE nba', g['gameId'], g['awayTeam']['teamTricode'],'@',g['homeTeam']['teamTricode'], g['gameStatusText'])
+          json.dump([g['gameId'] for g in sb['scoreboard']['games']], open('ids.json','w'))
           P
+          for id in $(python3 -c "import json;print(' '.join(json.load(open('ids.json'))[:1]))"); do
+            curl -s -A "$UA" "https://cdn.nba.com/static/json/liveData/playbyplay/playbyplay_$id.json" > pbp.json
+            curl -s -A "$UA" "https://cdn.nba.com/static/json/liveData/boxscore/boxscore_$id.json" > box.json
+            python3 - <<'P'
+          import json
+          try:
+            a=json.load(open('pbp.json'))['game']['actions']; print('PROBE nbapbp', len(a)); print('PROBE nbakeys', list(a[-1].keys()))
+            for x in a[-25:]: print('PROBE nba', x.get('actionType'), x.get('subType'), x.get('description'), x.get('x'), x.get('y'), x.get('xLegacy'), x.get('yLegacy'), x.get('assistPersonId'), x.get('shotDistance'), x.get('possession'))
+          except Exception as e: print('PROBE pbp err', e, open('pbp.json').read()[:200])
+          try:
+            b=json.load(open('box.json'))['game']; h=b['homeTeam']['players']; print('PROBE boxkeys', list(h[0].keys()))
+            print('PROBE oncourt', [(p['name'],p.get('oncourt')) for p in h][:13])
+          except Exception as e: print('PROBE box err', e, open('box.json').read()[:200])
+          P
+          done
