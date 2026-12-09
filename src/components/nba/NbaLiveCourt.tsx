@@ -1,18 +1,23 @@
 /**
  * Live NBA scoreboard with a court, the basketball version of the NFL page's live field:
- * timeout dots by each logo, the clock with a status badge (timeout, end of a quarter, halftime),
- * the latest made basket on the court, the last play and any scoring run.
+ * timeout dots by each logo, the clock with a status badge (timeout, end of a quarter, halftime) and
+ * an estimated shot clock; on the court, this period's shots (made and missed) and the latest action
+ * (a shot with its shooter and assist or block, a free throw at the line, a rebound off its miss);
+ * the five players each team has on the floor; the last play and any scoring run.
  */
 import { Link } from "@tanstack/react-router";
 import { NbaLogo } from "@/components/nba/NbaBits";
 import { Panel, TimeoutDots } from "@/components/shared/booth";
-import type { NbaGame, NbaPlay, NbaTeamRef } from "@/lib/nba/nba";
+import type { NbaBoxTeam, NbaGame, NbaPlay, NbaTeamRef } from "@/lib/nba/nba";
 import {
   currentRun,
+  estimateShotClock,
   isBreak,
-  latestMadeShot,
+  latestAction,
   liveBadge,
   nbaTimeoutsLeft,
+  onCourt,
+  periodShots,
 } from "@/lib/nba/nba-live";
 
 /** A flat, top-down court in true NBA proportions (94 × 50 ft, 10 svg units per foot). */
@@ -125,12 +130,37 @@ function Basket({ side, color }: { side: "left" | "right"; color: string }) {
   );
 }
 
-export function NbaLiveScoreboard({ game, plays }: { game: NbaGame; plays: NbaPlay[] }) {
+const lastName = (name: string) =>
+  name
+    .replace(/ (Jr\.?|Sr\.?|II|III|IV)$/, "")
+    .split(" ")
+    .slice(1)
+    .join(" ") || name;
+
+export function NbaLiveScoreboard({
+  game,
+  plays,
+  box = [],
+}: {
+  game: NbaGame;
+  plays: NbaPlay[];
+  /** The box score: names, numbers and today's points for the players on the floor. */
+  box?: NbaBoxTeam[];
+}) {
   const { away, home } = game;
   const timeouts = nbaTimeoutsLeft(plays, game);
   const badge = liveBadge(plays, game);
   const onBreak = isBreak(game);
-  const shot = onBreak ? undefined : latestMadeShot(plays);
+  const action = onBreak ? undefined : latestAction(plays);
+  const shotClock = estimateShotClock(plays, game);
+  const people = new Map(
+    box.flatMap((t) => t.players.map((p) => [p.id, { ...p, teamId: t.teamId }] as const)),
+  );
+  const nameOf = (id?: string) => (id ? lastName(people.get(id)?.name ?? "") : "");
+  const floor = onCourt(plays, box);
+  const shots = onBreak
+    ? []
+    : periodShots(plays, game.period).filter((x) => x.id !== action?.play.id);
   const run = currentRun(plays);
   const last = [...plays].reverse().find((p) => p.text.trim());
   const teamFor = (id?: string): NbaTeamRef | undefined =>
@@ -152,13 +182,60 @@ export function NbaLiveScoreboard({ game, plays }: { game: NbaGame; plays: NbaPl
         : `-${Math.abs(spread).toFixed(1).replace(/\.0$/, "")}`;
 
   // Away shoots at the right basket, home at the left (like the NFL field's drive arrow).
-  let marker: { x: number; y: number; color: string; value: number } | undefined;
-  if (shot) {
-    const { depth, off } = shotPoint(shot.x, shot.y, shot.value);
-    marker =
-      shot.teamId === away.team.id
-        ? { x: W - depth, y: MID + off, color: awayColor, value: shot.value }
-        : { x: depth, y: MID - off, color: homeColor, value: shot.value };
+  const colorOf = (teamId?: string) => (teamId === away.team.id ? awayColor : homeColor);
+  const spot = (teamId: string, x: number, y: number, value: number) => {
+    const { depth, off } = shotPoint(x, y, value);
+    return teamId === away.team.id ? { x: W - depth, y: MID + off } : { x: depth, y: MID - off };
+  };
+  const hoop = (teamId: string) => ({ x: teamId === away.team.id ? W - HOOP_X : HOOP_X, y: MID });
+  let feature:
+    | {
+        x: number;
+        y: number;
+        color: string;
+        filled: boolean;
+        big: string;
+        small?: string;
+        from?: { x: number; y: number };
+      }
+    | undefined;
+  if (action?.kind === "shot") {
+    const at = spot(action.teamId, action.x, action.y, action.value);
+    feature = {
+      ...at,
+      color: colorOf(action.teamId),
+      filled: action.made,
+      big: `${nameOf(action.shooterId)} ${action.made ? `+${action.value}` : "miss"}`.trim(),
+      small: action.assistId
+        ? `AST ${nameOf(action.assistId)}`
+        : action.blockId
+          ? `BLK ${nameOf(action.blockId)}`
+          : undefined,
+    };
+  } else if (action?.kind === "free throw") {
+    feature = {
+      x: action.teamId === away.team.id ? W - PAINT_LEN : PAINT_LEN,
+      y: MID,
+      color: colorOf(action.teamId),
+      filled: action.made,
+      big: `${nameOf(action.shooterId)} FT ${action.label}`.trim(),
+      small: action.made ? "Good" : "Missed",
+    };
+  } else if (action?.kind === "rebound" && action.shot) {
+    // ESPN places a rebound at the missed shot's spot: draw it off the rim, toward that shot
+    const from = spot(action.shot.teamId, action.shot.x, action.shot.y, 2);
+    const h = hoop(action.shot.teamId);
+    const d = Math.hypot(from.x - h.x, from.y - h.y) || 1;
+    const r = Math.min(60, d);
+    feature = {
+      x: h.x + ((from.x - h.x) / d) * r,
+      y: h.y + ((from.y - h.y) / d) * r,
+      color: colorOf(action.teamId),
+      filled: true,
+      big: action.reboundId ? `${nameOf(action.reboundId)} rebound` : "Team rebound",
+      small: action.offensive ? "Offensive" : "Defensive",
+      from,
+    };
   }
   const lastTeam = teamFor(last?.teamId);
   const runTeam = teamFor(run?.teamId);
@@ -199,6 +276,14 @@ export function NbaLiveScoreboard({ game, plays }: { game: NbaGame; plays: NbaPl
             <span className="size-2 animate-pulse rounded-full bg-win" />
             {clockText}
           </span>
+          {shotClock !== null ? (
+            <span
+              className="font-mono text-[10px] uppercase tracking-wider text-mute"
+              title="Estimated from the play-by-play (ESPN doesn't report the shot clock)"
+            >
+              Shot clock ~{shotClock}
+            </span>
+          ) : null}
         </div>
         {side(home, 1)}
       </div>
@@ -235,7 +320,7 @@ export function NbaLiveScoreboard({ game, plays }: { game: NbaGame; plays: NbaPl
           viewBox={`0 0 ${W} ${VH}`}
           className="block w-full text-foreground"
           role="img"
-          aria-label="Court with the latest made basket"
+          aria-label="Court with this period's shots and the latest action"
         >
           <rect width={W} height={VH} rx={8} fill="var(--court)" />
           <Basket side="left" color={homeColor} />
@@ -249,11 +334,52 @@ export function NbaLiveScoreboard({ game, plays }: { game: NbaGame; plays: NbaPl
           ) : null}
           <rect x={1} y={1} width={W - 2} height={VH - 2} rx={8} {...LINE} />
 
-          {marker ? (
-            <g>
+          {shots.map((x) => {
+            const at = spot(x.teamId, x.x, x.y, x.three ? 3 : 2);
+            const c = colorOf(x.teamId);
+            return (
               <circle
-                cx={marker.x}
-                cy={marker.y}
+                key={x.id}
+                cx={at.x}
+                cy={at.y}
+                r={7}
+                fill={x.made ? c : "none"}
+                fillOpacity={0.45}
+                stroke={c}
+                strokeOpacity={0.6}
+                strokeWidth={2}
+              />
+            );
+          })}
+
+          {feature ? (
+            <g>
+              {feature.from ? (
+                <>
+                  <circle
+                    cx={feature.from.x}
+                    cy={feature.from.y}
+                    r={9}
+                    fill="none"
+                    stroke="currentColor"
+                    strokeOpacity={0.6}
+                    strokeWidth={2}
+                  />
+                  <line
+                    x1={feature.from.x}
+                    y1={feature.from.y}
+                    x2={feature.x}
+                    y2={feature.y}
+                    stroke="currentColor"
+                    strokeOpacity={0.5}
+                    strokeWidth={2}
+                    strokeDasharray="6 6"
+                  />
+                </>
+              ) : null}
+              <circle
+                cx={feature.x}
+                cy={feature.y}
                 r={14}
                 fill="none"
                 stroke="currentColor"
@@ -263,24 +389,35 @@ export function NbaLiveScoreboard({ game, plays }: { game: NbaGame; plays: NbaPl
                 <animate attributeName="r" values="14;30;14" dur="1.6s" repeatCount="indefinite" />
               </circle>
               <circle
-                cx={marker.x}
-                cy={marker.y}
+                cx={feature.x}
+                cy={feature.y}
                 r={13}
-                fill={marker.color}
-                stroke="currentColor"
+                fill={feature.filled ? feature.color : "var(--court)"}
+                stroke={feature.filled ? "currentColor" : feature.color}
                 strokeOpacity={0.9}
-                strokeWidth={2.5}
+                strokeWidth={feature.filled ? 2.5 : 4}
               />
               <text
-                x={marker.x + (marker.x > W / 2 ? -22 : 22)}
-                y={marker.y + 10}
-                textAnchor={marker.x > W / 2 ? "end" : "start"}
+                x={feature.x + (feature.x > W / 2 ? -24 : 24)}
+                y={feature.y + (feature.y > VH - 70 ? -26 : 10)}
+                textAnchor={feature.x > W / 2 ? "end" : "start"}
                 fontSize={30}
                 fontWeight={800}
                 fill="currentColor"
                 className="font-disp"
               >
-                +{marker.value}
+                {feature.big}
+                {feature.small ? (
+                  <tspan
+                    x={feature.x + (feature.x > W / 2 ? -24 : 24)}
+                    dy={30}
+                    fontSize={22}
+                    fontWeight={600}
+                    fillOpacity={0.75}
+                  >
+                    {feature.small}
+                  </tspan>
+                ) : null}
               </text>
             </g>
           ) : null}
@@ -304,6 +441,49 @@ export function NbaLiveScoreboard({ game, plays }: { game: NbaGame; plays: NbaPl
           ) : null}
         </svg>
       </div>
+
+      {!onBreak && box.length ? (
+        <div className="mx-auto mt-3 grid max-w-2xl gap-2 sm:grid-cols-2">
+          {[away, home].map((side) => {
+            const team = box.find((t) => t.teamId === side.team.id);
+            const ptsAt = team?.labels.indexOf("PTS") ?? -1;
+            const ids = floor.get(side.team.id) ?? [];
+            return (
+              <div key={side.team.id} className="rounded-md border border-line/10 px-2.5 py-2">
+                <p className="mb-1.5 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-mute">
+                  <NbaLogo team={side.team} className="size-4" />
+                  On the floor
+                </p>
+                <ul className="grid grid-cols-5 gap-1 text-center">
+                  {ids.map((id) => {
+                    const p = people.get(id);
+                    if (!p) return null;
+                    const hot = action?.play.who?.includes(id);
+                    return (
+                      <li
+                        key={id}
+                        className={`min-w-0 rounded px-0.5 py-1 ${hot ? "bg-acc/10 ring-1 ring-acc/30" : ""}`}
+                      >
+                        <span className="block font-mono text-[10px] text-faint">
+                          #{p.jersey ?? ""}
+                        </span>
+                        <span className="block truncate text-[11px] font-semibold">
+                          {lastName(p.name)}
+                        </span>
+                        {ptsAt >= 0 ? (
+                          <span className="block font-mono text-[10px] tabular-nums text-mute">
+                            {p.stats[ptsAt] ?? "0"} pts
+                          </span>
+                        ) : null}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            );
+          })}
+        </div>
+      ) : null}
 
       <div className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-t border-line/10 pt-3 font-mono text-[11px] text-mute">
         <span>Spread:</span>
