@@ -7,18 +7,18 @@
   "id": "328",
   "abbr": "USU",
   "name": "Utah State Aggies",
-  "score": 0
+  "score": 95
  },
  "home": {
   "id": "252",
   "abbr": "BYU",
   "name": "BYU Cougars",
-  "score": 0
+  "score": 82
  },
  "neutral": false,
  "venue": "Marriott Center",
  "seasonType": 2,
- "state": "pre",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-09T01:28:24.075Z",
@@ -477,5 +477,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 95,
+  "home": 82
+ }
 }
