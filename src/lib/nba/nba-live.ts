@@ -119,3 +119,235 @@ export function liveBadge(plays: NbaPlay[], game: NbaGame): string | undefined {
 
 /** True between periods, when the court is shown plain. */
 export const isBreak = (game: NbaGame) => /half|end of/i.test(game.statusDetail);
+
+/* ---------- who's on the court, the latest action, the shot clock ---------- */
+
+/** A box-score team for the lineup helpers: its players, with ESPN's starter flag. */
+export interface LineupTeam {
+  teamId: string;
+  players: { id: string; starter: boolean }[];
+}
+
+/**
+ * The five players each team has on the court now: the starters, then every substitution (ESPN lists
+ * the player coming in first, the one going out second). A player who takes part in a play this
+ * period while not on the court (a substitution ESPN missed, often between periods) is put on, in
+ * place of the teammate whose last play is oldest. Returns team id → player ids.
+ */
+export function onCourt(plays: NbaPlay[], teams: LineupTeam[]): Map<string, string[]> {
+  const out = new Map<string, string[]>();
+  const teamOf = new Map<string, string>();
+  for (const t of teams) {
+    out.set(
+      t.teamId,
+      t.players
+        .filter((p) => p.starter)
+        .map((p) => p.id)
+        .slice(0, 5),
+    );
+    for (const p of t.players) teamOf.set(p.id, t.teamId);
+  }
+  const lastSeen = new Map<string, number>();
+  plays.forEach((p, i) => {
+    const who = p.who ?? [];
+    if (/^substitution$/i.test(p.kind ?? "") || / enters the game for /i.test(p.text)) {
+      const [inId, outId] = who;
+      const team = teamOf.get(inId ?? "") ?? teamOf.get(outId ?? "");
+      const five = team ? out.get(team) : undefined;
+      if (!five || !inId) return;
+      const next = five.filter((id) => id !== outId && id !== inId);
+      next.push(inId);
+      out.set(team!, next.slice(-5));
+      lastSeen.set(inId, i);
+      return;
+    }
+    // shooter / rebounder / fouler / ball handler (the 2nd participant may be a defender: skip it)
+    const id = who[0];
+    const team = id ? teamOf.get(id) : undefined;
+    if (!id || !team) return;
+    lastSeen.set(id, i);
+    const five = out.get(team)!;
+    if (five.includes(id) || /technical|ejection/i.test(p.kind ?? p.text)) return;
+    if (five.length < 5) five.push(id);
+    else {
+      const stale = [...five].sort((a, b) => (lastSeen.get(a) ?? -1) - (lastSeen.get(b) ?? -1))[0];
+      five.splice(five.indexOf(stale), 1, id);
+    }
+  });
+  return out;
+}
+
+/** The newest shot, free throw or rebound, for the court. */
+export type NbaAction =
+  | {
+      kind: "shot";
+      play: NbaPlay;
+      teamId: string;
+      x: number;
+      y: number;
+      made: boolean;
+      value: number;
+      shooterId?: string;
+      /** On a make, the passer (ESPN gives where the shot was taken, not where the pass came from). */
+      assistId?: string;
+      /** On a miss, the player who blocked it. */
+      blockId?: string;
+    }
+  | {
+      kind: "free throw";
+      play: NbaPlay;
+      teamId: string;
+      made: boolean;
+      /** "1 of 2", "2 of 2", "technical"… */
+      label: string;
+      shooterId?: string;
+    }
+  | {
+      kind: "rebound";
+      play: NbaPlay;
+      teamId?: string;
+      offensive: boolean;
+      reboundId?: string;
+      /** The missed shot it came off: its team and spot (ESPN puts the rebound at the shot's spot). */
+      shot?: { teamId: string; x: number; y: number };
+    };
+
+const isFreeThrow = (p: NbaPlay) => /free throw/i.test(p.kind ?? p.text);
+const isRebound = (p: NbaPlay) => /rebound/i.test(p.kind ?? "");
+const isShot = (p: NbaPlay) =>
+  !!p.teamId &&
+  !isFreeThrow(p) &&
+  (p.shooting || !!p.shot) &&
+  /shot|jumper|layup|dunk|hook|tip|fadeaway|jump/i.test(`${p.kind ?? ""} ${p.text}`);
+const made = (p: NbaPlay) => p.scoring || / makes /i.test(p.text);
+
+/** The latest shot (made or missed), free throw or rebound, skipping substitutions, fouls and timeouts. */
+export function latestAction(plays: NbaPlay[]): NbaAction | undefined {
+  for (let i = plays.length - 1; i >= 0; i--) {
+    const p = plays[i];
+    if (isFreeThrow(p) && p.teamId) {
+      const label =
+        /(\d) of (\d)/i
+          .exec(p.kind ?? p.text)
+          ?.slice(1, 3)
+          .join(" of ") ??
+        (/technical/i.test(p.kind ?? p.text)
+          ? "technical"
+          : /flagrant/i.test(p.text)
+            ? "flagrant"
+            : "");
+      return {
+        kind: "free throw",
+        play: p,
+        teamId: p.teamId,
+        made: made(p),
+        label,
+        shooterId: p.who?.[0],
+      };
+    }
+    if (isRebound(p)) {
+      const offensive = /offensive/i.test(p.kind ?? "");
+      // the shot it came off: the newest field-goal miss before it
+      let shot: { teamId: string; x: number; y: number } | undefined;
+      for (let j = i - 1; j >= Math.max(0, i - 4); j--) {
+        const q = plays[j];
+        if (isShot(q) && q.shot && q.teamId) {
+          shot = { teamId: q.teamId, x: q.shot.x, y: q.shot.y };
+          break;
+        }
+        if (isFreeThrow(q) && q.teamId) break;
+      }
+      return { kind: "rebound", play: p, teamId: p.teamId, offensive, reboundId: p.who?.[0], shot };
+    }
+    if (isShot(p)) {
+      if (!p.shot) return undefined; // no spot for the newest shot: show nothing rather than an older one
+      const m = made(p);
+      return {
+        kind: "shot",
+        play: p,
+        teamId: p.teamId!,
+        x: p.shot.x,
+        y: p.shot.y,
+        made: m,
+        value: m
+          ? p.scoreValue || (/three point/i.test(p.text) ? 3 : 2)
+          : /three point/i.test(p.text)
+            ? 3
+            : 2,
+        shooterId: p.who?.[0],
+        ...(m && p.who?.[1] ? { assistId: p.who[1] } : {}),
+        ...(!m && /blocks/i.test(p.text) && p.who?.[1] ? { blockId: p.who[1] } : {}),
+      };
+    }
+  }
+  return undefined;
+}
+
+/** This period's field-goal attempts that have a court spot (oldest first). */
+export function periodShots(plays: NbaPlay[], period: number) {
+  return plays
+    .filter((p) => p.period === period && isShot(p) && p.shot)
+    .map((p) => ({
+      id: p.id,
+      teamId: p.teamId!,
+      x: p.shot!.x,
+      y: p.shot!.y,
+      made: made(p),
+      three: /three point/i.test(p.text),
+    }));
+}
+
+/**
+ * An estimate of the shot clock, from the play-by-play (ESPN doesn't report it): 24 seconds from the
+ * last change of possession (a make, the last free throw made, a defensive rebound, a turnover or the
+ * start of the period), 14 from an offensive rebound, and at least 14 after a defensive foul or a
+ * kicked ball; minus the game time since. Null when it can't be told, or when the game clock is
+ * under the shot clock (the shot clock is off).
+ */
+export function estimateShotClock(plays: NbaPlay[], game: NbaGame): number | null {
+  if (game.status !== "live" || isBreak(game)) return null;
+  const now = clockSeconds(game.clock);
+  const period = game.period;
+  const periodLen = period > 4 ? 300 : 720;
+  let resetAt = periodLen;
+  let value = 24;
+  const left = (at: number) => value - (resetAt - at);
+  for (const p of plays) {
+    if (p.period !== period) continue;
+    const at = clockSeconds(p.clock);
+    const kind = p.kind ?? "";
+    const text = p.text;
+    if (isFreeThrow(p)) {
+      const m = /(\d) of (\d)/i.exec(kind || text);
+      if (m && m[1] === m[2] && made(p)) {
+        resetAt = at;
+        value = 24;
+      }
+    } else if (isShot(p) && made(p)) {
+      resetAt = at;
+      value = 24;
+    } else if (/defensive rebound/i.test(kind)) {
+      resetAt = at;
+      value = 24;
+    } else if (/offensive rebound/i.test(kind)) {
+      // a team rebound off a missed free throw or a shot-clock violation keeps 24: treat all as 14
+      resetAt = at;
+      value = 14;
+    } else if (/turnover|steal|jump ball/i.test(kind) || /turnover|steals/i.test(text)) {
+      resetAt = at;
+      value = 24;
+    } else if (
+      /(personal|loose ball|kicked ball|defensive 3-seconds|flagrant)/i.test(`${kind} ${text}`)
+    ) {
+      // a defensive foul or kicked ball: back up to 14 if under it
+      if (left(at) < 14) {
+        resetAt = at;
+        value = 14;
+      }
+    }
+  }
+  const shot = left(now);
+  if (shot < 0 || shot > 24) return null;
+  if (now < shot) return null; // shot clock off
+  return Math.floor(shot);
+}

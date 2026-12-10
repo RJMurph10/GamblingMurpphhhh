@@ -404,6 +404,15 @@ export interface NbaPlay {
   scoreValue: number;
   /** Where a shot was taken: ESPN's court spot (feet across 0–50, from the baseline). */
   shot?: { x: number; y: number };
+  /** ESPN's play type ("Jump Shot", "Free Throw - 1 of 2", "Defensive Rebound", "Substitution"…). */
+  kind?: string;
+  /**
+   * ESPN's participants, in order: the shooter then the assister or blocker; the rebounder; the
+   * player coming in then the one going out on a substitution.
+   */
+  who?: string[];
+  /** A field-goal or free-throw attempt (made or missed). */
+  shooting?: boolean;
 }
 
 export interface NbaGameDetail {

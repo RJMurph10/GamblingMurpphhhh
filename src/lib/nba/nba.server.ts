@@ -961,6 +961,15 @@ function loadNbaGameDetail(gameId: string): Promise<NbaGameDetail> {
       scoring: Boolean(p?.scoringPlay),
       scoreValue: numOr(p?.scoreValue),
       ...shotSpot(p),
+      ...(p?.type?.text ? { kind: String(p.type.text) } : {}),
+      ...(Array.isArray(p?.participants) && p.participants.length
+        ? {
+            who: p.participants
+              .map((a: any) => String(a?.athlete?.id ?? ""))
+              .filter((id: string) => id),
+          }
+        : {}),
+      ...(p?.shootingPlay ? { shooting: true } : {}),
     }));
     if (game.status === "live") {
       const possessionTeamId = possessionFromSummary(json, game, rawPlays);

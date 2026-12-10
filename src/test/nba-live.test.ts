@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { currentRun, latestMadeShot, liveBadge, nbaTimeoutsLeft } from "@/lib/nba/nba-live";
+import {
+  currentRun,
+  estimateShotClock,
+  latestAction,
+  latestMadeShot,
+  liveBadge,
+  nbaTimeoutsLeft,
+  onCourt,
+} from "@/lib/nba/nba-live";
 import type { NbaGame, NbaPlay } from "@/lib/nba/nba";
 
 const team = (id: string, abbr: string) => ({
@@ -115,5 +123,102 @@ describe("NBA live court helpers", () => {
       "END OF 2ND",
     );
     expect(liveBadge([made("26", 2)], game(3, "9:00"))).toBeUndefined();
+  });
+});
+
+describe("NBA live court: floor, latest action, shot clock", () => {
+  const box = [
+    {
+      teamId: "26",
+      players: ["a1", "a2", "a3", "a4", "a5", "a6", "a7"].map((id, i) => ({ id, starter: i < 5 })),
+    },
+    {
+      teamId: "29",
+      players: ["h1", "h2", "h3", "h4", "h5", "h6"].map((id, i) => ({ id, starter: i < 5 })),
+    },
+  ];
+  it("tracks substitutions, and puts on a player ESPN never subbed in", () => {
+    const plays = [
+      play(1, "6:00", "a6 enters the game for a2", "26", {
+        kind: "Substitution",
+        who: ["a6", "a2"],
+      }),
+      play(1, "5:30", "a1 makes jumper", "26", {
+        kind: "Jump Shot",
+        who: ["a1"],
+        shooting: true,
+        scoring: true,
+        scoreValue: 2,
+      }),
+      play(2, "11:40", "h6 defensive rebound", "29", { kind: "Defensive Rebound", who: ["h6"] }),
+    ];
+    const floor = onCourt(plays, box);
+    expect(floor.get("26")!.sort()).toEqual(["a1", "a3", "a4", "a5", "a6"]);
+    // h6 never subbed in: he replaces the home player seen least recently
+    expect(floor.get("29")).toContain("h6");
+    expect(floor.get("29")!.length).toBe(5);
+  });
+
+  it("reads the latest shot with its assist, a free throw and a rebound off a miss", () => {
+    const shot = play(1, "5:00", "a3 makes 24-foot three point jumper (a1 assists)", "26", {
+      kind: "Jump Shot",
+      who: ["a3", "a1"],
+      shooting: true,
+      scoring: true,
+      scoreValue: 3,
+      shot: { x: 44, y: 16 },
+    });
+    const a = latestAction([shot]);
+    expect(a?.kind === "shot" && a.made && a.value === 3 && a.assistId === "a1").toBe(true);
+    const ft = play(1, "4:40", "h2 misses free throw 2 of 2", "29", {
+      kind: "Free Throw - 2 of 2",
+      who: ["h2"],
+      shooting: true,
+    });
+    const f = latestAction([shot, ft]);
+    expect(f?.kind === "free throw" && !f.made && f.label === "2 of 2").toBe(true);
+    const miss = play(1, "4:00", "a4 misses jumper", "26", {
+      kind: "Jump Shot",
+      who: ["a4"],
+      shooting: true,
+      shot: { x: 30, y: 10 },
+    });
+    const reb = play(1, "3:58", "h5 defensive rebound", "29", {
+      kind: "Defensive Rebound",
+      who: ["h5"],
+      shot: undefined,
+    });
+    const r = latestAction([shot, ft, miss, reb]);
+    expect(
+      r?.kind === "rebound" && !r.offensive && r.reboundId === "h5" && r.shot?.teamId === "26",
+    ).toBe(true);
+  });
+
+  it("estimates the shot clock: 24 after a change of possession, 14 after an offensive rebound, off late", () => {
+    const g = game(1, "4:50");
+    const dreb = play(1, "5:00", "h5 defensive rebound", "29", {
+      kind: "Defensive Rebound",
+      who: ["h5"],
+    });
+    expect(estimateShotClock([dreb], g)).toBe(14);
+    const oreb = play(1, "4:55", "h4 offensive rebound", "29", {
+      kind: "Offensive Rebound",
+      who: ["h4"],
+    });
+    expect(estimateShotClock([dreb, oreb], g)).toBe(9);
+    // game clock under the shot clock: off
+    expect(
+      estimateShotClock(
+        [
+          play(1, "0:20", "a1 makes jumper", "26", {
+            kind: "Jump Shot",
+            shooting: true,
+            scoring: true,
+            scoreValue: 2,
+          }),
+        ],
+        game(1, "0:15"),
+      ),
+    ).toBeNull();
   });
 });

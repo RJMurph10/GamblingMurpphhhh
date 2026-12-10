@@ -97,7 +97,7 @@ export function NbaGameDetailView({ gameId }: { gameId: string }) {
   ];
   return (
     <>
-      <Header game={game} plays={data?.plays ?? []} />
+      <Header game={game} plays={data?.plays ?? []} box={data?.box ?? []} />
       <nav
         className={`grid border-b border-line/15 ${tabs.length === 4 ? "grid-cols-4" : "grid-cols-5"}`}
         aria-label="Game details tabs"
@@ -451,7 +451,15 @@ function GameInfo({ game, info }: { game: NbaGame; info?: NbaGameDetail["info"] 
   );
 }
 
-function Header({ game, plays }: { game: NbaGame; plays: NbaPlay[] }) {
+function Header({
+  game,
+  plays,
+  box,
+}: {
+  game: NbaGame;
+  plays: NbaPlay[];
+  box: NbaBoxTeam[];
+}) {
   const when = game.date
     ? new Date(game.date).toLocaleString([], {
         weekday: "short",
@@ -558,7 +566,7 @@ function Header({ game, plays }: { game: NbaGame; plays: NbaPlay[] }) {
   if (game.status === "live") {
     return (
       <>
-        <NbaLiveScoreboard game={game} plays={plays} />
+        <NbaLiveScoreboard game={game} plays={plays} box={box} />
       </>
     );
   }
