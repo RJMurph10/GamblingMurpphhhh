@@ -7,18 +7,18 @@
   "id": "4",
   "abbr": "CHI",
   "name": "Chicago Bulls",
-  "score": 0
+  "score": 106
  },
  "home": {
   "id": "19",
   "abbr": "ORL",
   "name": "Orlando Magic",
-  "score": 0
+  "score": 101
  },
  "neutral": false,
  "venue": "Kia Center",
  "seasonType": 2,
- "state": "pre",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-10T05:45:28.504Z",
@@ -929,6 +929,421 @@
       "total": {
        "alternateDisplayValue": "221.5",
        "american": "221.5"
+      }
+     }
+    }
+   ]
+  },
+  "final": {
+   "at": "2026-12-11T07:49:26.282Z",
+   "books": [
+    {
+     "provider": {
+      "id": "100",
+      "name": "DraftKings",
+      "priority": 1
+     },
+     "details": "ORL -8.5",
+     "overUnder": 221.5,
+     "spread": -8.5,
+     "overOdds": -107,
+     "underOdds": -113,
+     "awayTeamOdds": {
+      "favorite": false,
+      "underdog": true,
+      "moneyLine": 281,
+      "spreadOdds": -105,
+      "open": {
+       "favorite": false,
+       "pointSpread": {
+        "alternateDisplayValue": "+8.5",
+        "american": "+8.5"
+       },
+       "spread": {
+        "value": 1.94,
+        "displayValue": "50/53",
+        "alternateDisplayValue": "-106",
+        "decimal": 1.94,
+        "fraction": "50/53",
+        "american": "-106"
+       },
+       "moneyLine": {
+        "value": 3.81,
+        "displayValue": "281/100",
+        "alternateDisplayValue": "+281",
+        "decimal": 3.81,
+        "fraction": "281/100",
+        "american": "+281"
+       }
+      },
+      "close": {
+       "pointSpread": {
+        "alternateDisplayValue": "+8.5",
+        "american": "+8.5"
+       },
+       "spread": {
+        "value": 1.95,
+        "displayValue": "20/21",
+        "alternateDisplayValue": "-105",
+        "decimal": 1.95,
+        "fraction": "20/21",
+        "american": "-105"
+       },
+       "moneyLine": {
+        "value": 3.81,
+        "displayValue": "281/100",
+        "alternateDisplayValue": "+281",
+        "decimal": 3.81,
+        "fraction": "281/100",
+        "american": "+281"
+       }
+      },
+      "current": {
+       "pointSpread": {
+        "alternateDisplayValue": "+8.5",
+        "american": "+8.5"
+       },
+       "spread": {
+        "value": 1.95,
+        "displayValue": "20/21",
+        "alternateDisplayValue": "-105",
+        "decimal": 1.95,
+        "fraction": "20/21",
+        "american": "-105"
+       },
+       "moneyLine": {
+        "value": 3.81,
+        "displayValue": "281/100",
+        "alternateDisplayValue": "+281",
+        "decimal": 3.81,
+        "fraction": "281/100",
+        "american": "+281"
+       }
+      },
+      "team": {
+       "id": "4"
+      }
+     },
+     "homeTeamOdds": {
+      "favorite": true,
+      "underdog": false,
+      "moneyLine": -352,
+      "spreadOdds": -115,
+      "open": {
+       "favorite": true,
+       "pointSpread": {
+        "alternateDisplayValue": "-8.5",
+        "american": "-8.5"
+       },
+       "spread": {
+        "value": 1.87,
+        "displayValue": "50/57",
+        "alternateDisplayValue": "-114",
+        "decimal": 1.87,
+        "fraction": "50/57",
+        "american": "-114"
+       },
+       "moneyLine": {
+        "value": 1.28,
+        "displayValue": "100/351",
+        "alternateDisplayValue": "-351",
+        "decimal": 1.28,
+        "fraction": "100/351",
+        "american": "-351"
+       }
+      },
+      "close": {
+       "pointSpread": {
+        "alternateDisplayValue": "-8.5",
+        "american": "-8.5"
+       },
+       "spread": {
+        "value": 1.86,
+        "displayValue": "20/23",
+        "alternateDisplayValue": "-115",
+        "decimal": 1.86,
+        "fraction": "20/23",
+        "american": "-115"
+       },
+       "moneyLine": {
+        "value": 1.28,
+        "displayValue": "25/88",
+        "alternateDisplayValue": "-352",
+        "decimal": 1.28,
+        "fraction": "25/88",
+        "american": "-352"
+       }
+      },
+      "current": {
+       "pointSpread": {
+        "alternateDisplayValue": "-8.5",
+        "american": "-8.5"
+       },
+       "spread": {
+        "value": 1.86,
+        "displayValue": "20/23",
+        "alternateDisplayValue": "-115",
+        "decimal": 1.86,
+        "fraction": "20/23",
+        "american": "-115"
+       },
+       "moneyLine": {
+        "value": 1.28,
+        "displayValue": "25/88",
+        "alternateDisplayValue": "-352",
+        "decimal": 1.28,
+        "fraction": "25/88",
+        "american": "-352"
+       }
+      },
+      "team": {
+       "id": "19"
+      }
+     },
+     "moneylineWinner": false,
+     "spreadWinner": false,
+     "open": {
+      "over": {
+       "value": 1.9,
+       "displayValue": "10/11",
+       "alternateDisplayValue": "-110",
+       "decimal": 1.9,
+       "fraction": "10/11",
+       "american": "-110"
+      },
+      "under": {
+       "value": 1.9,
+       "displayValue": "10/11",
+       "alternateDisplayValue": "-110",
+       "decimal": 1.9,
+       "fraction": "10/11",
+       "american": "-110"
+      },
+      "total": {
+       "alternateDisplayValue": "221.5",
+       "american": "221.5"
+      }
+     },
+     "close": {
+      "over": {
+       "value": 1.93,
+       "displayValue": "100/107",
+       "alternateDisplayValue": "-107",
+       "decimal": 1.93,
+       "fraction": "100/107",
+       "american": "-107"
+      },
+      "under": {
+       "value": 1.88,
+       "displayValue": "100/113",
+       "alternateDisplayValue": "-113",
+       "decimal": 1.88,
+       "fraction": "100/113",
+       "american": "-113"
+      },
+      "total": {
+       "alternateDisplayValue": "221.5",
+       "american": "221.5"
+      }
+     },
+     "current": {
+      "over": {
+       "value": 1.93,
+       "displayValue": "100/107",
+       "alternateDisplayValue": "-107",
+       "decimal": 1.93,
+       "fraction": "100/107",
+       "american": "-107"
+      },
+      "under": {
+       "value": 1.88,
+       "displayValue": "100/113",
+       "alternateDisplayValue": "-113",
+       "decimal": 1.88,
+       "fraction": "100/113",
+       "american": "-113"
+      },
+      "total": {
+       "alternateDisplayValue": "221.5",
+       "american": "221.5"
+      }
+     }
+    },
+    {
+     "provider": {
+      "id": "200",
+      "name": "DraftKings - Live Odds",
+      "priority": 0
+     },
+     "details": "CHI -4.5",
+     "overUnder": 207.5,
+     "spread": 4.5,
+     "awayTeamOdds": {
+      "favorite": true,
+      "underdog": false,
+      "open": {
+       "favorite": false,
+       "pointSpread": {
+        "alternateDisplayValue": "+8.5",
+        "american": "+8.5"
+       },
+       "spread": {
+        "value": 1.92,
+        "displayValue": "25/27",
+        "alternateDisplayValue": "-108",
+        "decimal": 1.92,
+        "fraction": "25/27",
+        "american": "-108"
+       },
+       "moneyLine": {
+        "value": 3.63,
+        "displayValue": "263/100",
+        "alternateDisplayValue": "+263",
+        "decimal": 3.63,
+        "fraction": "263/100",
+        "american": "+263"
+       }
+      },
+      "close": {
+       "pointSpread": {
+        "alternateDisplayValue": "-4.5",
+        "american": "-4.5"
+       },
+       "spread": {
+        "value": 1.39,
+        "displayValue": "100/251",
+        "alternateDisplayValue": "-251",
+        "decimal": 1.39,
+        "fraction": "100/251",
+        "american": "-251"
+       },
+       "moneyLine": {
+        "value": 1.01,
+        "displayValue": "1/83",
+        "alternateDisplayValue": "-8300",
+        "decimal": 1.01,
+        "fraction": "1/83",
+        "american": "-8300"
+       }
+      },
+      "current": {
+       "pointSpread": {
+        "alternateDisplayValue": "-4.5",
+        "american": "-4.5"
+       }
+      },
+      "team": {
+       "id": "4"
+      }
+     },
+     "homeTeamOdds": {
+      "favorite": false,
+      "underdog": true,
+      "open": {
+       "favorite": true,
+       "pointSpread": {
+        "alternateDisplayValue": "-8.5",
+        "american": "-8.5"
+       },
+       "spread": {
+        "value": 1.83,
+        "displayValue": "5/6",
+        "alternateDisplayValue": "-120",
+        "decimal": 1.83,
+        "fraction": "5/6",
+        "american": "-120"
+       },
+       "moneyLine": {
+        "value": 1.27,
+        "displayValue": "50/179",
+        "alternateDisplayValue": "-358",
+        "decimal": 1.27,
+        "fraction": "50/179",
+        "american": "-358"
+       }
+      },
+      "close": {
+       "pointSpread": {
+        "alternateDisplayValue": "+4.5",
+        "american": "+4.5"
+       },
+       "spread": {
+        "value": 2.89,
+        "displayValue": "189/100",
+        "alternateDisplayValue": "+189",
+        "decimal": 2.89,
+        "fraction": "189/100",
+        "american": "+189"
+       },
+       "moneyLine": {
+        "value": 92,
+        "displayValue": "91/1",
+        "alternateDisplayValue": "+9100",
+        "decimal": 92,
+        "fraction": "91/1",
+        "american": "+9100"
+       }
+      },
+      "current": {
+       "pointSpread": {
+        "alternateDisplayValue": "+4.5",
+        "american": "+4.5"
+       }
+      },
+      "team": {
+       "id": "19"
+      }
+     },
+     "moneylineWinner": false,
+     "spreadWinner": false,
+     "open": {
+      "over": {
+       "value": 1.91,
+       "displayValue": "100/109",
+       "alternateDisplayValue": "-109",
+       "decimal": 1.91,
+       "fraction": "100/109",
+       "american": "-109"
+      },
+      "under": {
+       "value": 1.84,
+       "displayValue": "100/119",
+       "alternateDisplayValue": "-119",
+       "decimal": 1.84,
+       "fraction": "100/119",
+       "american": "-119"
+      },
+      "total": {
+       "alternateDisplayValue": "221.5",
+       "american": "221.5"
+      }
+     },
+     "close": {
+      "over": {
+       "value": 2.3,
+       "displayValue": "13/10",
+       "alternateDisplayValue": "+130",
+       "decimal": 2.3,
+       "fraction": "13/10",
+       "american": "+130"
+      },
+      "under": {
+       "value": 1.58,
+       "displayValue": "10/17",
+       "alternateDisplayValue": "-170",
+       "decimal": 1.58,
+       "fraction": "10/17",
+       "american": "-170"
+      },
+      "total": {
+       "alternateDisplayValue": "207.5",
+       "american": "207.5"
+      }
+     },
+     "current": {
+      "total": {
+       "alternateDisplayValue": "207.5",
+       "american": "207.5"
       }
      }
     }
@@ -4770,5 +5185,9 @@
    "Noa Essengue",
    "CHI"
   ]
+ },
+ "final": {
+  "away": 106,
+  "home": 101
  }
 }
