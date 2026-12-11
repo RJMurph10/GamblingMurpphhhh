@@ -1,0 +1,744 @@
+{
+ "id": "401892919",
+ "league": "nhl",
+ "date": "2026-12-13T02:00Z",
+ "name": "WSH @ COL",
+ "away": {
+  "id": "23",
+  "abbr": "WSH",
+  "name": "Washington Capitals",
+  "score": 0
+ },
+ "home": {
+  "id": "17",
+  "abbr": "COL",
+  "name": "Colorado Avalanche",
+  "score": 0
+ },
+ "neutral": false,
+ "venue": "Ball Arena",
+ "seasonType": 2,
+ "state": "pre",
+ "lines": {
+  "open": {
+   "at": "2026-12-11T17:59:25.793Z",
+   "scoreboard": [
+    {
+     "provider": {
+      "id": "100",
+      "name": "Draft Kings",
+      "priority": 1
+     },
+     "details": "COL -162",
+     "overUnder": 6.5,
+     "spread": -1.5,
+     "awayTeamOdds": {
+      "favorite": false,
+      "underdog": true,
+      "team": {
+       "id": "23",
+       "uid": "s:70~l:90~t:23",
+       "abbreviation": "WSH",
+       "name": "Capitals",
+       "displayName": "Washington Capitals",
+       "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/wsh.png"
+      },
+      "favoriteAtOpen": false
+     },
+     "homeTeamOdds": {
+      "favorite": true,
+      "underdog": false,
+      "team": {
+       "id": "17",
+       "uid": "s:70~l:90~t:17",
+       "abbreviation": "COL",
+       "name": "Avalanche",
+       "displayName": "Colorado Avalanche",
+       "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/col.png"
+      },
+      "favoriteAtOpen": true
+     },
+     "moneyline": {
+      "displayName": "Moneyline",
+      "shortDisplayName": "ML",
+      "home": {
+       "close": {
+        "odds": "-162",
+        "link": {
+         "language": "en-US",
+         "rel": [
+          "home",
+          "desktop",
+          "bets",
+          "draft-kings"
+         ],
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35175575%3Foutcomes%3D0ML87651023_1",
+         "text": "Home Bet",
+         "shortText": "Home Bet",
+         "isExternal": true,
+         "isPremium": false,
+         "tracking": {
+          "campaign": "betting-integrations",
+          "tags": {
+           "league": "nhl",
+           "sport": "hockey",
+           "gameId": 401892919,
+           "betSide": "home",
+           "betType": "straight"
+          }
+         }
+        }
+       },
+       "open": {
+        "odds": "-162"
+       }
+      },
+      "away": {
+       "close": {
+        "odds": "+136",
+        "link": {
+         "language": "en-US",
+         "rel": [
+          "away",
+          "desktop",
+          "bets",
+          "draft-kings"
+         ],
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35175575%3Foutcomes%3D0ML87651023_3",
+         "text": "Away Bet",
+         "shortText": "Away Bet",
+         "isExternal": true,
+         "isPremium": false,
+         "tracking": {
+          "campaign": "betting-integrations",
+          "tags": {
+           "league": "nhl",
+           "sport": "hockey",
+           "gameId": 401892919,
+           "betSide": "away",
+           "betType": "straight"
+          }
+         }
+        }
+       },
+       "open": {
+        "odds": "+136"
+       }
+      }
+     },
+     "pointSpread": {
+      "displayName": "Spread",
+      "shortDisplayName": "Spread",
+      "home": {
+       "close": {
+        "line": "-1.5",
+        "odds": "+154",
+        "link": {
+         "language": "en-US",
+         "rel": [
+          "homeSpread",
+          "desktop",
+          "bets"
+         ],
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35175575%3Foutcomes%3D0HC87651023N150_1",
+         "text": "Home Point Spread",
+         "shortText": "Home Point Spread",
+         "isExternal": true,
+         "isPremium": false,
+         "tracking": {
+          "campaign": "betting-integrations",
+          "tags": {
+           "league": "nhl",
+           "sport": "hockey",
+           "gameId": 401892919,
+           "betSide": "none",
+           "betType": "straight",
+           "betDetails": "Spread:COL-1.5"
+          }
+         }
+        }
+       },
+       "open": {
+        "line": "-1.5",
+        "odds": "+154"
+       }
+      },
+      "away": {
+       "close": {
+        "line": "+1.5",
+        "odds": "-185",
+        "link": {
+         "language": "en-US",
+         "rel": [
+          "awaySpread",
+          "desktop",
+          "bets"
+         ],
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35175575%3Foutcomes%3D0HC87651023P150_3",
+         "text": "Away Point Spread",
+         "shortText": "Away Point Spread",
+         "isExternal": true,
+         "isPremium": false,
+         "tracking": {
+          "campaign": "betting-integrations",
+          "tags": {
+           "league": "nhl",
+           "sport": "hockey",
+           "gameId": 401892919,
+           "betSide": "none",
+           "betType": "straight",
+           "betDetails": "Spread:WSH+1.5"
+          }
+         }
+        }
+       },
+       "open": {
+        "line": "+1.5",
+        "odds": "-185"
+       }
+      }
+     },
+     "total": {
+      "displayName": "Total",
+      "shortDisplayName": "Total",
+      "over": {
+       "close": {
+        "line": "o6.5",
+        "odds": "-125",
+        "link": {
+         "language": "en-US",
+         "rel": [
+          "over",
+          "desktop",
+          "bets"
+         ],
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35175575%3Foutcomes%3D0OU87651023O650_1",
+         "text": "Over Odds",
+         "shortText": "Over Odds",
+         "isExternal": true,
+         "isPremium": false,
+         "tracking": {
+          "campaign": "betting-integrations",
+          "tags": {
+           "league": "nhl",
+           "sport": "hockey",
+           "gameId": 401892919,
+           "betSide": "over",
+           "betType": "straight",
+           "betDetails": "Over:6.5"
+          }
+         }
+        }
+       },
+       "open": {
+        "line": "o6.5",
+        "odds": "-125"
+       }
+      },
+      "under": {
+       "close": {
+        "line": "u6.5",
+        "odds": "+105",
+        "link": {
+         "language": "en-US",
+         "rel": [
+          "under",
+          "desktop",
+          "bets"
+         ],
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35175575%3Foutcomes%3D0OU87651023U650_3",
+         "text": "Under Odds",
+         "shortText": "Under Odds",
+         "isExternal": true,
+         "isPremium": false,
+         "tracking": {
+          "campaign": "betting-integrations",
+          "tags": {
+           "league": "nhl",
+           "sport": "hockey",
+           "gameId": 401892919,
+           "betSide": "under",
+           "betType": "straight",
+           "betDetails": "Under:6.5"
+          }
+         }
+        }
+       },
+       "open": {
+        "line": "u6.5",
+        "odds": "+105"
+       }
+      }
+     },
+     "link": {
+      "language": "en-US",
+      "rel": [
+       "game",
+       "desktop",
+       "bets"
+      ],
+      "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35175575",
+      "text": "See More Odds",
+      "shortText": "Game",
+      "isExternal": true,
+      "isPremium": false,
+      "tracking": {
+       "campaign": "betting-integrations",
+       "tags": {
+        "league": "nhl",
+        "sport": "hockey",
+        "gameId": 401892919,
+        "betSide": "none",
+        "betType": "straight"
+       }
+      }
+     },
+     "header": {
+      "logo": {
+       "dark": "https://a.espncdn.com/i/espnbet/dark/espn-bet-square-off.svg",
+       "light": "https://a.espncdn.com/i/espnbet/espn-bet-square-off.svg",
+       "exclusivesLogoDark": "https://a.espncdn.com/i/espnbet/espn-bet-square-mint.svg",
+       "exclusivesLogoLight": "https://a.espncdn.com/i/espnbet/espn-bet-square-mint.svg"
+      },
+      "text": "Game Odds"
+     },
+     "showTeamLogos": true,
+     "footer": {
+      "disclaimer": "GAMBLING PROBLEM? CALL 1-800-GAMBLER or 1-800-MY-RESET, (800) 327-5050 or visit gamblinghelplinema.org (MA). Call 877-8-HOPENY/text HOPENY (467369) (NY). Call 888-789-7777/visit ccpg.org (CT), or visit www.mdgamblinghelp.org (MD), 1-800-981-0023 (PR). 21+ and present in most states. (18+ DC/KY/NH/PR/WY). Void in ONT. Eligibility restrictions apply. Terms: draftkings.com/sportsbook. On behalf of Boot Hill Casino (KS). Pass-thru of per wager tax may apply in IL."
+     }
+    }
+   ],
+   "books": [
+    {
+     "provider": {
+      "id": "100",
+      "name": "Draft Kings",
+      "priority": 1
+     },
+     "details": "COL -162",
+     "overUnder": 6.5,
+     "spread": -1.5,
+     "overOdds": -125,
+     "underOdds": 105,
+     "awayTeamOdds": {
+      "favorite": false,
+      "underdog": true,
+      "moneyLine": 136,
+      "spreadOdds": -185,
+      "open": {
+       "favorite": false,
+       "pointSpread": {
+        "alternateDisplayValue": "+1.5",
+        "american": "+1.5"
+       },
+       "spread": {
+        "value": 1.54,
+        "displayValue": "20/37",
+        "alternateDisplayValue": "-185",
+        "decimal": 1.54,
+        "fraction": "20/37",
+        "american": "-185"
+       },
+       "moneyLine": {
+        "value": 2.36,
+        "displayValue": "34/25",
+        "alternateDisplayValue": "+136",
+        "decimal": 2.36,
+        "fraction": "34/25",
+        "american": "+136"
+       }
+      },
+      "current": {
+       "pointSpread": {
+        "alternateDisplayValue": "+1.5",
+        "american": "+1.5"
+       },
+       "spread": {
+        "value": 1.54,
+        "displayValue": "20/37",
+        "alternateDisplayValue": "-185",
+        "decimal": 1.54,
+        "fraction": "20/37",
+        "american": "-185"
+       },
+       "moneyLine": {
+        "value": 2.36,
+        "displayValue": "34/25",
+        "alternateDisplayValue": "+136",
+        "decimal": 2.36,
+        "fraction": "34/25",
+        "american": "+136"
+       }
+      },
+      "team": {
+       "id": "23"
+      }
+     },
+     "homeTeamOdds": {
+      "favorite": true,
+      "underdog": false,
+      "moneyLine": -162,
+      "spreadOdds": 154,
+      "open": {
+       "favorite": true,
+       "pointSpread": {
+        "alternateDisplayValue": "-1.5",
+        "american": "-1.5"
+       },
+       "spread": {
+        "value": 2.54,
+        "displayValue": "77/50",
+        "alternateDisplayValue": "+154",
+        "decimal": 2.54,
+        "fraction": "77/50",
+        "american": "+154"
+       },
+       "moneyLine": {
+        "value": 1.61,
+        "displayValue": "50/81",
+        "alternateDisplayValue": "-162",
+        "decimal": 1.61,
+        "fraction": "50/81",
+        "american": "-162"
+       }
+      },
+      "current": {
+       "pointSpread": {
+        "alternateDisplayValue": "-1.5",
+        "american": "-1.5"
+       },
+       "spread": {
+        "value": 2.54,
+        "displayValue": "77/50",
+        "alternateDisplayValue": "+154",
+        "decimal": 2.54,
+        "fraction": "77/50",
+        "american": "+154"
+       },
+       "moneyLine": {
+        "value": 1.61,
+        "displayValue": "50/81",
+        "alternateDisplayValue": "-162",
+        "decimal": 1.61,
+        "fraction": "50/81",
+        "american": "-162"
+       }
+      },
+      "team": {
+       "id": "17"
+      }
+     },
+     "moneylineWinner": false,
+     "spreadWinner": false,
+     "open": {
+      "over": {
+       "value": 1.8,
+       "displayValue": "4/5",
+       "alternateDisplayValue": "-125",
+       "decimal": 1.8,
+       "fraction": "4/5",
+       "american": "-125"
+      },
+      "under": {
+       "value": 2.05,
+       "displayValue": "21/20",
+       "alternateDisplayValue": "+105",
+       "decimal": 2.05,
+       "fraction": "21/20",
+       "american": "+105"
+      },
+      "total": {
+       "alternateDisplayValue": "6.5",
+       "american": "6.5"
+      }
+     },
+     "current": {
+      "over": {
+       "value": 1.8,
+       "displayValue": "4/5",
+       "alternateDisplayValue": "-125",
+       "decimal": 1.8,
+       "fraction": "4/5",
+       "american": "-125"
+      },
+      "under": {
+       "value": 2.05,
+       "displayValue": "21/20",
+       "alternateDisplayValue": "+105",
+       "decimal": 2.05,
+       "fraction": "21/20",
+       "american": "+105"
+      },
+      "total": {
+       "alternateDisplayValue": "6.5",
+       "american": "6.5"
+      }
+     }
+    }
+   ]
+  }
+ },
+ "props": {
+  "open": {
+   "at": "2026-12-11T17:59:25.793Z",
+   "provider": 100,
+   "count": 1,
+   "rows": [
+  {"a":null,"t":"Will There Be Overtime?","ti":"153","cur":[null,255,null]}
+ ],
+   "sample": [
+    {
+     "competition": {
+      "id": "401892919"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "153",
+      "name": "Will There Be Overtime?"
+     },
+     "odds": {
+      "american": {
+       "value": "+255",
+       "open": "+255"
+      },
+      "decimal": {
+       "value": "3.55",
+       "open": "3.55"
+      },
+      "fraction": {
+       "value": "51/20",
+       "open": "51/20"
+      },
+      "total": {}
+     },
+     "lastUpdated": "2026-12-11T19:15Z",
+     "current": {},
+     "open": {}
+    }
+   ]
+  },
+  "latest": {
+   "at": "2026-12-11T17:59:25.793Z",
+   "count": 1,
+   "rows": [
+  {"a":null,"t":"Will There Be Overtime?","ti":"153","cur":[null,255,null]}
+ ]
+  }
+ },
+ "names": {
+  "2300": [
+   "Brent Burns",
+   "COL"
+  ],
+  "3101": [
+   "Alex Ovechkin",
+   "WSH"
+  ],
+  "5349": [
+   "Nazem Kadri",
+   "COL"
+  ],
+  "5622": [
+   "Scott Wedgewood",
+   "COL"
+  ],
+  "5763": [
+   "Justin Holl",
+   "WSH"
+  ],
+  "5798": [
+   "Brock Nelson",
+   "COL"
+  ],
+  "5835": [
+   "Jaden Schwartz",
+   "COL"
+  ],
+  "2562609": [
+   "Gabriel Landeskog",
+   "COL"
+  ],
+  "2563054": [
+   "Boone Jenner",
+   "WSH"
+  ],
+  "2563077": [
+   "Mike Reilly",
+   "COL"
+  ],
+  "2590829": [
+   "Josh Manson",
+   "COL"
+  ],
+  "2970615": [
+   "Tom Wilson",
+   "WSH"
+  ],
+  "3041969": [
+   "Nathan MacKinnon",
+   "COL"
+  ],
+  "3042050": [
+   "Artturi Lehkonen",
+   "COL"
+  ],
+  "3068665": [
+   "Brett Kulak",
+   "COL"
+  ],
+  "3095975": [
+   "Charlie Lindgren",
+   "WSH"
+  ],
+  "3096249": [
+   "Devon Toews",
+   "COL"
+  ],
+  "3114766": [
+   "Alex Tuch",
+   "WSH"
+  ],
+  "3899933": [
+   "Dylan Strome",
+   "WSH"
+  ],
+  "3900504": [
+   "Noah Juulsen",
+   "COL"
+  ],
+  "3904107": [
+   "Anthony Beauvillier",
+   "WSH"
+  ],
+  "3904177": [
+   "Mackenzie Blackwood",
+   "COL"
+  ],
+  "3942924": [
+   "Matt Roy",
+   "WSH"
+  ],
+  "3943996": [
+   "Nicolas Roy",
+   "COL"
+  ],
+  "3988782": [
+   "Logan O'Connor",
+   "COL"
+  ],
+  "4024833": [
+   "Pierre-Luc Dubois",
+   "WSH"
+  ],
+  "4062251": [
+   "Jordan Kyrou",
+   "WSH"
+  ],
+  "4233563": [
+   "Cale Makar",
+   "COL"
+  ],
+  "4233586": [
+   "Martin Necas",
+   "COL"
+  ],
+  "4233618": [
+   "Timothy Liljegren",
+   "WSH"
+  ],
+  "4271557": [
+   "Keaton Middleton",
+   "COL"
+  ],
+  "4272888": [
+   "Logan Thompson",
+   "WSH"
+  ],
+  "4352803": [
+   "Rasmus Sandin",
+   "WSH"
+  ],
+  "4378677": [
+   "Martin Fehervary",
+   "WSH"
+  ],
+  "4392260": [
+   "Vincent Desharnais",
+   "WSH"
+  ],
+  "4392309": [
+   "Parker Kelly",
+   "COL"
+  ],
+  "4587943": [
+   "Aliaksei Protas",
+   "WSH"
+  ],
+  "4697783": [
+   "Justin Sourdif",
+   "WSH"
+  ],
+  "4755690": [
+   "Jack St. Ivany",
+   "WSH"
+  ],
+  "4874736": [
+   "Fedor Svechkov",
+   "COL"
+  ],
+  "4874744": [
+   "Zachary L'Heureux",
+   "COL"
+  ],
+  "4894056": [
+   "Adam Beckman",
+   "COL"
+  ],
+  "4996093": [
+   "Ethen Frank",
+   "WSH"
+  ],
+  "4997080": [
+   "Taylor Makar",
+   "COL"
+  ],
+  "5080168": [
+   "Ivan Miroshnichenko",
+   "WSH"
+  ],
+  "5103687": [
+   "Georgii Merkulov",
+   "COL"
+  ],
+  "5136616": [
+   "T.J. Hughes",
+   "COL"
+  ],
+  "5136735": [
+   "Sam Malinski",
+   "COL"
+  ],
+  "5149172": [
+   "Ryan Leonard",
+   "WSH"
+  ],
+  "5188419": [
+   "Alex Gagne",
+   "COL"
+  ],
+  "5216913": [
+   "Ilya Nabokov",
+   "COL"
+  ],
+  "5216918": [
+   "Cole Hutson",
+   "WSH"
+  ],
+  "5229146": [
+   "Ilya Protas",
+   "WSH"
+  ]
+ }
+}
