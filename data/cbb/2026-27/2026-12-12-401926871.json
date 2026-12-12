@@ -7,18 +7,18 @@
   "id": "82",
   "abbr": "UIC",
   "name": "UIC Flames",
-  "score": 0
+  "score": 74
  },
  "home": {
   "id": "270",
   "abbr": "MILW",
   "name": "Milwaukee Panthers",
-  "score": 0
+  "score": 68
  },
  "neutral": false,
  "venue": "UW-Milwaukee Panther Arena",
  "seasonType": 2,
- "state": "pre",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-12T05:55:30.008Z",
@@ -477,5 +477,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 74,
+  "home": 68
+ }
 }

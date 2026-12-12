@@ -7,18 +7,18 @@
   "id": "357",
   "abbr": "AMCC",
   "name": "Texas A&M-Corpus Christi Islanders",
-  "score": 0
+  "score": 62
  },
  "home": {
   "id": "68",
   "abbr": "BOIS",
   "name": "Boise State Broncos",
-  "score": 0
+  "score": 94
  },
  "neutral": false,
  "venue": "ExtraMile Arena",
  "seasonType": 2,
- "state": "pre",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-12T05:55:30.008Z",
@@ -395,5 +395,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 62,
+  "home": 94
+ }
 }
