@@ -45,7 +45,9 @@ import { getGameWeather, getLiveGame, getTeamSeasonAverages } from "@/lib/shared
 import { showGameStatistics } from "@/lib/shared/game-visibility";
 import { GamePropsTab } from "@/components/shared/GamePropsTab";
 import { HalftimeLines, LivePropsViews } from "@/components/shared/HalftimeLines";
-import { AllLines } from "@/components/nfl/MoreMarkets";
+import { AllLines, fullName } from "@/components/nfl/MoreMarkets";
+import { useLineGame } from "@/lib/shared/use-all-lines";
+import { fullGameRows, mainLine } from "@/lib/nfl/more-markets";
 import { MarketsViewTabs } from "@/components/shared/MarketsViewTabs";
 import { ProbabilityGraph } from "@/components/shared/ProbabilityGraph";
 
@@ -984,28 +986,13 @@ export function GameDetail({ gameId }: { gameId: string }) {
         {/* Live Field Track */}
         <LiveFieldTrack game={game} away={away} home={home} />
 
-        {/* Live spread and total line */}
-        {(() => {
-          const { spread: spreadClass, total: totalClass } = marketResultClass(game, away, home);
-
-          return (
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-t border-line/10 pt-3 font-mono text-[11px] text-mute">
-              <span>Spread:</span>
-
-              <span className={`inline-flex items-center ${spreadClass}`}>
-                <SpreadBadge spread={game.spread} away={away} home={home} />
-              </span>
-
-              <span className="text-mute">·</span>
-
-              <span>O/U:</span>
-
-              <span className={`font-semibold tabular-nums ${totalClass}`}>
-                {game.total || "—"}
-              </span>
-            </div>
-          );
-        })()}
+        {/* Live spread and total line (the books' main line when ESPN posts none, e.g. many bowls) */}
+        <ScoreBoxLines
+          game={game}
+          away={away}
+          home={home}
+          league={league === "nfl" ? "nfl" : "cfb"}
+        />
       </Panel>
 
       {cfbPicks.length ? <CfbBestBetBanner picks={cfbPicks} /> : null}
@@ -1874,5 +1861,65 @@ function CfbBestBetBanner({ picks }: { picks: CfbPick[] }) {
         );
       })}
     </section>
+  );
+}
+
+/**
+ * The score box's "Spread · O/U" line. ESPN's line when it has one; otherwise the line most major books post
+ * (the same saved lines as the Markets tab's All lines, which shares this query), so games ESPN leaves blank,
+ * like many bowls, still show their numbers.
+ */
+function ScoreBoxLines({
+  game,
+  away,
+  home,
+  league,
+}: {
+  game: Game;
+  away: Team;
+  home: Team;
+  league: "nfl" | "cfb";
+}) {
+  const needSpread = !game.spread || game.spread === "—";
+  const needTotal = !(Number.isFinite(game.total) && game.total > 0);
+  const need = needSpread || needTotal;
+  const q = useLineGame(
+    league,
+    need ? fullName(home) : "",
+    need ? fullName(away) : "",
+    game.kickoffIso ?? game.kickoff,
+    game.id,
+  );
+  const rows = need ? fullGameRows(q.data?.books ?? []) : [];
+  const sp = rows.find((r) => r[1] === "sp");
+  const ou = rows.find((r) => r[1] === "ou");
+  const homeSpread = sp ? mainLine(sp) : null;
+  const bookTotal = ou ? mainLine(ou) : null;
+  const spread = !needSpread
+    ? game.spread
+    : homeSpread == null
+      ? game.spread
+      : homeSpread === 0
+        ? "PK"
+        : homeSpread < 0
+          ? `${home.abbr} ${homeSpread}`
+          : `${away.abbr} -${homeSpread}`;
+  const total = !needTotal ? game.total : (bookTotal ?? game.total);
+  const shown = { ...game, spread, total: total ?? 0 } as Game;
+  const { spread: spreadClass, total: totalClass } = marketResultClass(shown, away, home);
+  return (
+    <div className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-t border-line/10 pt-3 font-mono text-[11px] text-mute">
+      <span>Spread:</span>
+
+      <span className={`inline-flex items-center ${spreadClass}`}>
+        <SpreadBadge spread={spread} away={away} home={home} />
+      </span>
+
+      <span className="text-mute">·</span>
+
+      <span>O/U:</span>
+
+      <span className={`font-semibold tabular-nums ${totalClass}`}>{total || "—"}</span>
+    </div>
   );
 }

@@ -1,3 +1,4 @@
+import { collegeLogo } from "@/lib/shared/college-logos";
 /**
  * Browser-safe parsing of ESPN's men's college basketball scoreboard events and odds. Used by the server
  * schedule (cbb.server.ts) and by the dashboard's in-browser fallback when the server returns no live or
@@ -122,7 +123,7 @@ export function teamRefFrom(t: any, confId = ""): CbbTeamRef {
     short: String(t?.shortDisplayName ?? t?.location ?? abbr),
     nickname: String(t?.name ?? ""),
     color: /^[0-9a-f]{6}$/i.test(color) ? `#${color}` : "#8899aa",
-    logo: String(t?.logo ?? t?.logos?.[0]?.href ?? cbbLogoFor(id)),
+    logo: collegeLogo(String(t?.logo ?? t?.logos?.[0]?.href ?? cbbLogoFor(id))),
     confId: t?.conferenceId != null ? String(t.conferenceId) : confId,
   };
 }

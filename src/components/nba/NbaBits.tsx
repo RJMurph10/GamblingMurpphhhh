@@ -1,4 +1,5 @@
 /** Small shared pieces for the NBA pages: team marks, game cards and rows, status text. */
+import { lightCollegeLogo } from "@/lib/shared/college-logos";
 import { useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { Panel, PanelHeader } from "@/components/shared/booth";
@@ -18,15 +19,18 @@ import type { NbaModelRow } from "@/lib/nba/nba-model";
 
 export function NbaLogo({ team, className = "size-6" }: { team: Pick<NbaTeamRef, "abbr" | "logo" | "name">; className?: string }) {
   const [failed, setFailed] = useState(false);
+  const [light, setLight] = useState(false);
   if (failed)
     return <span className={`inline-grid shrink-0 place-items-center font-mono text-[10px] uppercase text-mute ${className}`}>{team.abbr}</span>;
+  const src = team.logo || nbaLogoFor(team.abbr);
   return (
     <img
-      src={team.logo || nbaLogoFor(team.abbr)}
+      src={light ? lightCollegeLogo(src) : src}
       alt={`${team.name} logo`}
       loading="lazy"
       className={`inline-block shrink-0 object-contain ${className}`}
-      onError={() => setFailed(true)}
+      // college game pages use this too: a dark-background logo ESPN lacks falls back to the standard one
+      onError={() => (src.includes("/500-dark/") && !light ? setLight(true) : setFailed(true))}
     />
   );
 }
