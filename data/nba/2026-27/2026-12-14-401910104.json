@@ -479,5 +479,261 @@
    ]
   }
  },
- "props": {}
+ "props": {
+  "open": {
+   "at": "2026-12-14T08:17:47.481Z",
+   "provider": 100,
+   "count": 16,
+   "rows": [
+  {"a":"3134908","t":"First Basket","ti":"94","cur":[null,720,null]},
+  {"a":"3135045","t":"First Basket","ti":"94","cur":[null,830,null]},
+  {"a":"4395625","t":"First Basket","ti":"94","cur":[null,810,null]},
+  {"a":"4395651","t":"First Basket","ti":"94","cur":[null,920,null]},
+  {"a":"4395724","t":"First Basket","ti":"94","cur":[null,690,null]},
+  {"a":"4396971","t":"First Basket","ti":"94","cur":[null,670,null]},
+  {"a":"4433134","t":"First Basket","ti":"94","cur":[null,506,null]},
+  {"a":"4433249","t":"First Basket","ti":"94","cur":[null,1000,null]},
+  {"a":"4433287","t":"First Basket","ti":"94","cur":[null,610,null]},
+  {"a":"4684272","t":"First Basket","ti":"94","cur":[null,940,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[105.5,null,null],"cur":[105.5,null,null],"px":[-115,-115]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[105.5,null,null],"cur":[105.5,null,null],"px":[-105,-105]},
+  {"a":null,"tm":"30","t":"Team Total Points","ti":"98","op":[104.5,null,null],"cur":[104.5,null,null],"px":[-115,-115]},
+  {"a":null,"tm":"30","t":"Team Total Points","ti":"98","op":[104.5,null,null],"cur":[104.5,null,null],"px":[-105,-105]},
+  {"a":null,"t":"Will There Be Overtime?","ti":"153","cur":[null,1500,null]},
+  {"a":null,"t":"Will There Be Overtime?","ti":"153","cur":[null,-3000,null]}
+ ],
+   "sample": [
+    {
+     "competition": {
+      "id": "401910104"
+     },
+     "athlete": {
+      "id": "3134908"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "94",
+      "name": "First Basket"
+     },
+     "odds": {
+      "american": {
+       "value": "+720",
+       "open": "+690"
+      },
+      "decimal": {
+       "value": "8.20",
+       "open": "7.90"
+      },
+      "fraction": {
+       "value": "36/5",
+       "open": "69/10"
+      },
+      "total": {}
+     },
+     "lastUpdated": "2026-12-14T10:52Z",
+     "current": {},
+     "open": {}
+    },
+    {
+     "competition": {
+      "id": "401910104"
+     },
+     "athlete": {
+      "id": "3135045"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "94",
+      "name": "First Basket"
+     },
+     "odds": {
+      "american": {
+       "value": "+830",
+       "open": "+830"
+      },
+      "decimal": {
+       "value": "9.30",
+       "open": "9.30"
+      },
+      "fraction": {
+       "value": "83/10",
+       "open": "83/10"
+      },
+      "total": {}
+     },
+     "lastUpdated": "2026-12-14T10:52Z",
+     "current": {},
+     "open": {}
+    }
+   ]
+  },
+  "latest": {
+   "at": "2026-12-14T08:17:47.481Z",
+   "count": 16,
+   "rows": [
+  {"a":"3134908","t":"First Basket","ti":"94","cur":[null,720,null]},
+  {"a":"3135045","t":"First Basket","ti":"94","cur":[null,830,null]},
+  {"a":"4395625","t":"First Basket","ti":"94","cur":[null,810,null]},
+  {"a":"4395651","t":"First Basket","ti":"94","cur":[null,920,null]},
+  {"a":"4395724","t":"First Basket","ti":"94","cur":[null,690,null]},
+  {"a":"4396971","t":"First Basket","ti":"94","cur":[null,670,null]},
+  {"a":"4433134","t":"First Basket","ti":"94","cur":[null,506,null]},
+  {"a":"4433249","t":"First Basket","ti":"94","cur":[null,1000,null]},
+  {"a":"4433287","t":"First Basket","ti":"94","cur":[null,610,null]},
+  {"a":"4684272","t":"First Basket","ti":"94","cur":[null,940,null]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[105.5,null,null],"cur":[105.5,null,null],"px":[-115,-115]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[105.5,null,null],"cur":[105.5,null,null],"px":[-105,-105]},
+  {"a":null,"tm":"30","t":"Team Total Points","ti":"98","op":[104.5,null,null],"cur":[104.5,null,null],"px":[-115,-115]},
+  {"a":null,"tm":"30","t":"Team Total Points","ti":"98","op":[104.5,null,null],"cur":[104.5,null,null],"px":[-105,-105]},
+  {"a":null,"t":"Will There Be Overtime?","ti":"153","cur":[null,1500,null]},
+  {"a":null,"t":"Will There Be Overtime?","ti":"153","cur":[null,-3000,null]}
+ ]
+  }
+ },
+ "names": {
+  "6450": [
+   "Kawhi Leonard",
+   "TOR"
+  ],
+  "2583632": [
+   "Royce O'Neale",
+   "CHA"
+  ],
+  "2993874": [
+   "Kyle Anderson",
+   "TOR"
+  ],
+  "3032979": [
+   "Dennis Schroder",
+   "CHA"
+  ],
+  "3134908": [
+   "Jakob Poeltl",
+   "TOR"
+  ],
+  "3135045": [
+   "Grayson Allen",
+   "CHA"
+  ],
+  "4066218": [
+   "Grant Williams",
+   "CHA"
+  ],
+  "4395625": [
+   "RJ Barrett",
+   "TOR"
+  ],
+  "4395651": [
+   "Coby White",
+   "CHA"
+  ],
+  "4395724": [
+   "Immanuel Quickley",
+   "TOR"
+  ],
+  "4396971": [
+   "Naz Reid",
+   "CHA"
+  ],
+  "4397784": [
+   "Malachi Smith",
+   "TOR"
+  ],
+  "4411057": [
+   "Kevin McCullar Jr.",
+   "TOR"
+  ],
+  "4431684": [
+   "Trayce Jackson-Davis",
+   "TOR"
+  ],
+  "4431893": [
+   "Jamison Battle",
+   "TOR"
+  ],
+  "4432241": [
+   "Jamal Shead",
+   "TOR"
+  ],
+  "4432586": [
+   "Nate Bittle",
+   "TOR"
+  ],
+  "4432737": [
+   "Jaden Bradley",
+   "TOR"
+  ],
+  "4433134": [
+   "Scottie Barnes",
+   "TOR"
+  ],
+  "4433249": [
+   "Moussa Diabate",
+   "CHA"
+  ],
+  "4433287": [
+   "Brandon Miller",
+   "CHA"
+  ],
+  "4576060": [
+   "Ryan Kalkbrenner",
+   "CHA"
+  ],
+  "4602025": [
+   "Sion James",
+   "CHA"
+  ],
+  "4684269": [
+   "Kylan Boswell",
+   "CHA"
+  ],
+  "4684272": [
+   "Ja'Kobe Walter",
+   "TOR"
+  ],
+  "4701225": [
+   "PJ Hall",
+   "CHA"
+  ],
+  "4702656": [
+   "Alijah Martin",
+   "TOR"
+  ],
+  "5060701": [
+   "Christian Anderson",
+   "CHA"
+  ],
+  "5061575": [
+   "Kon Knueppel",
+   "CHA"
+  ],
+  "5093267": [
+   "Collin Murray-Boyles",
+   "TOR"
+  ],
+  "5149115": [
+   "Allen Graves",
+   "TOR"
+  ],
+  "5176517": [
+   "Michael Ajayi",
+   "CHA"
+  ],
+  "5211176": [
+   "Tidjane Salaun",
+   "CHA"
+  ],
+  "5239590": [
+   "Liam McNeeley",
+   "CHA"
+  ],
+  "5281370": [
+   "Hannes Steinbach",
+   "CHA"
+  ]
+ }
 }

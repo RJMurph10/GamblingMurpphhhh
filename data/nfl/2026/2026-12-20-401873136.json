@@ -478,5 +478,735 @@
    ]
   }
  },
- "props": {}
+ "props": {
+  "open": {
+   "at": "2026-12-14T08:17:47.481Z",
+   "provider": 100,
+   "count": 12,
+   "rows": [
+  {"a":null,"t":"1st Half Total","ti":"72","op":[26.5,null,null],"cur":[26.5,null,null]},
+  {"a":null,"t":"1st Half Total","ti":"72","op":[26.5,null,null],"cur":[26.5,null,null]},
+  {"a":null,"tm":"6","t":"1st Half Moneyline","ti":"73"},
+  {"a":null,"tm":"14","t":"1st Half Moneyline","ti":"73"},
+  {"a":null,"tm":"6","t":"1st Half Spread","ti":"74","op":[2.5,null,null],"cur":[2.5,null,null]},
+  {"a":null,"tm":"14","t":"1st Half Spread","ti":"74","op":[-2.5,null,null],"cur":[-2.5,null,null]},
+  {"a":null,"t":"1st Quarter Total","ti":"75","op":[9.5,null,null],"cur":[9.5,null,null]},
+  {"a":null,"t":"1st Quarter Total","ti":"75","op":[9.5,null,null],"cur":[9.5,null,null]},
+  {"a":null,"tm":"6","t":"1st Quarter Moneyline","ti":"76"},
+  {"a":null,"tm":"14","t":"1st Quarter Moneyline","ti":"76"},
+  {"a":null,"tm":"6","t":"1st Quarter Spread","ti":"77","op":[0.5,null,null],"cur":[0.5,null,null]},
+  {"a":null,"tm":"14","t":"1st Quarter Spread","ti":"77","op":[-0.5,null,null],"cur":[-0.5,null,null]}
+ ],
+   "sample": [
+    {
+     "competition": {
+      "id": "401873136"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "72",
+      "name": "1st Half Total"
+     },
+     "lastUpdated": "2026-12-14T10:42Z",
+     "current": {
+      "target": {
+       "value": 26.5,
+       "displayValue": "26.5"
+      }
+     },
+     "open": {
+      "target": {
+       "value": 26.5,
+       "displayValue": "26.5"
+      }
+     }
+    },
+    {
+     "competition": {
+      "id": "401873136"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "72",
+      "name": "1st Half Total"
+     },
+     "lastUpdated": "2026-12-14T10:42Z",
+     "current": {
+      "target": {
+       "value": 26.5,
+       "displayValue": "26.5"
+      }
+     },
+     "open": {
+      "target": {
+       "value": 26.5,
+       "displayValue": "26.5"
+      }
+     }
+    }
+   ]
+  }
+ },
+ "names": {
+  "12483": [
+   "Matthew Stafford",
+   "LAR"
+  ],
+  "14950": [
+   "Bryan Anger",
+   "DAL"
+  ],
+  "15946": [
+   "David Quessenberry",
+   "LAR"
+  ],
+  "16339": [
+   "Brandon McManus",
+   "LAR"
+  ],
+  "16716": [
+   "Aaron Donald",
+   "LAR"
+  ],
+  "16800": [
+   "Davante Adams",
+   "LAR"
+  ],
+  "2510863": [
+   "Eric Kendricks",
+   "LAR"
+  ],
+  "2573401": [
+   "Tyler Higbee",
+   "LAR"
+  ],
+  "2575907": [
+   "Joe Cardona",
+   "LAR"
+  ],
+  "2577417": [
+   "Dak Prescott",
+   "DAL"
+  ],
+  "2980097": [
+   "Jonathan Bullard",
+   "DAL"
+  ],
+  "3051738": [
+   "Marquez Valdes-Scantling",
+   "DAL"
+  ],
+  "3052180": [
+   "Coleman Shelton",
+   "LAR"
+  ],
+  "3052357": [
+   "Trent Sieg",
+   "DAL"
+  ],
+  "3116135": [
+   "Blake Hance",
+   "LAR"
+  ],
+  "3121415": [
+   "Malik Hooker",
+   "DAL"
+  ],
+  "3122132": [
+   "Myles Garrett",
+   "LAR"
+  ],
+  "3122752": [
+   "Kenny Clark",
+   "DAL"
+  ],
+  "3125114": [
+   "Poona Ford",
+   "LAR"
+  ],
+  "3676833": [
+   "KaVontae Turpin",
+   "DAL"
+  ],
+  "3912189": [
+   "Bill Murray",
+   "LAR"
+  ],
+  "3915834": [
+   "Terence Steele",
+   "DAL"
+  ],
+  "3917599": [
+   "Kevin Dotson",
+   "LAR"
+  ],
+  "3919510": [
+   "Alex Bachman",
+   "LAR"
+  ],
+  "3920591": [
+   "Nick Leverett",
+   "DAL"
+  ],
+  "3929850": [
+   "P.J. Locke",
+   "DAL"
+  ],
+  "3953687": [
+   "Brandon Aubrey",
+   "DAL"
+  ],
+  "4034862": [
+   "Jack Stoll",
+   "LAR"
+  ],
+  "4034946": [
+   "Kyle Trask",
+   "DAL"
+  ],
+  "4036135": [
+   "Alaric Jackson",
+   "LAR"
+  ],
+  "4038843": [
+   "Keir Thomas II",
+   "LAR"
+  ],
+  "4039170": [
+   "Elijah Garcia",
+   "DAL"
+  ],
+  "4040982": [
+   "Quinnen Williams",
+   "DAL"
+  ],
+  "4043089": [
+   "Jalen Thompson",
+   "DAL"
+  ],
+  "4044138": [
+   "Matt Hennessy",
+   "DAL"
+  ],
+  "4044448": [
+   "Curtis Robinson",
+   "DAL"
+  ],
+  "4045161": [
+   "Zech McPhearson",
+   "LAR"
+  ],
+  "4046523": [
+   "Rashan Gary",
+   "DAL"
+  ],
+  "4046536": [
+   "David Long Jr.",
+   "LAR"
+  ],
+  "4051353": [
+   "Michael Niese",
+   "LAR"
+  ],
+  "4240123": [
+   "Larrell Murchison",
+   "LAR"
+  ],
+  "4240255": [
+   "Grant Stuard",
+   "LAR"
+  ],
+  "4240545": [
+   "Bryce Baringer",
+   "LAR"
+  ],
+  "4240603": [
+   "Malik Davis",
+   "DAL"
+  ],
+  "4240608": [
+   "James Houston",
+   "DAL"
+  ],
+  "4241389": [
+   "CeeDee Lamb",
+   "DAL"
+  ],
+  "4241921": [
+   "Markquese Bell",
+   "DAL"
+  ],
+  "4242154": [
+   "Kam Curl",
+   "LAR"
+  ],
+  "4242355": [
+   "Jake Ferguson",
+   "DAL"
+  ],
+  "4242442": [
+   "Princeton Fant",
+   "DAL"
+  ],
+  "4242557": [
+   "Colby Parkinson",
+   "LAR"
+  ],
+  "4243003": [
+   "Ronnie Rivers",
+   "LAR"
+  ],
+  "4243181": [
+   "Nate Landman",
+   "LAR"
+  ],
+  "4248911": [
+   "DaRon Bland",
+   "DAL"
+  ],
+  "4249128": [
+   "Quentin Lake",
+   "LAR"
+  ],
+  "4250621": [
+   "Kobie Turner",
+   "LAR"
+  ],
+  "4258485": [
+   "Jon Rhattigan",
+   "LAR"
+  ],
+  "4259546": [
+   "Ameer Speed",
+   "DAL"
+  ],
+  "4259553": [
+   "Stetson Bennett IV",
+   "LAR"
+  ],
+  "4259619": [
+   "Blake Grupe",
+   "LAR"
+  ],
+  "4360307": [
+   "Derion Kendrick",
+   "DAL"
+  ],
+  "4360590": [
+   "Juanyeh Thomas",
+   "DAL"
+  ],
+  "4360797": [
+   "Tutu Atwell",
+   "LAR"
+  ],
+  "4360859": [
+   "Justin Dedich",
+   "LAR"
+  ],
+  "4360967": [
+   "Brevyn Spann-Ford",
+   "DAL"
+  ],
+  "4361579": [
+   "Javonte Williams",
+   "DAL"
+  ],
+  "4361651": [
+   "Tanner Ingle",
+   "LAR"
+  ],
+  "4361988": [
+   "James Mitchell",
+   "DAL"
+  ],
+  "4362066": [
+   "Elijah Klein",
+   "DAL"
+  ],
+  "4362088": [
+   "DeMarvion Overshown",
+   "DAL"
+  ],
+  "4362245": [
+   "Braden Fiske",
+   "LAR"
+  ],
+  "4362294": [
+   "Desjuan Johnson",
+   "LAR"
+  ],
+  "4362474": [
+   "Steve Avila",
+   "LAR"
+  ],
+  "4363547": [
+   "Marcellus Johnson",
+   "DAL"
+  ],
+  "4367210": [
+   "Otito Ogbonnia",
+   "DAL"
+  ],
+  "4367330": [
+   "Tyrek Funderburk",
+   "DAL"
+  ],
+  "4372096": [
+   "Luke Schoonmaker",
+   "DAL"
+  ],
+  "4372519": [
+   "Jashaun Corbin",
+   "DAL"
+  ],
+  "4374196": [
+   "Wyatt Bowles",
+   "LAR"
+  ],
+  "4383396": [
+   "Hunter Luepke",
+   "DAL"
+  ],
+  "4383405": [
+   "Jake Kubas",
+   "DAL"
+  ],
+  "4384549": [
+   "Cobie Durant",
+   "DAL"
+  ],
+  "4386544": [
+   "Xavier Smith",
+   "LAR"
+  ],
+  "4426354": [
+   "George Pickens",
+   "DAL"
+  ],
+  "4426401": [
+   "Bill Norton",
+   "LAR"
+  ],
+  "4426405": [
+   "Trent McDuffie",
+   "LAR"
+  ],
+  "4426485": [
+   "Jonathan Mingo",
+   "DAL"
+  ],
+  "4426506": [
+   "Joey Porter Jr.",
+   "DAL"
+  ],
+  "4426512": [
+   "Warren McClendon Jr.",
+   "LAR"
+  ],
+  "4426515": [
+   "Puka Nacua",
+   "LAR"
+  ],
+  "4426553": [
+   "Davis Allen",
+   "LAR"
+  ],
+  "4426663": [
+   "Cooper Beebe",
+   "DAL"
+  ],
+  "4426752": [
+   "Jack Bouwmeester",
+   "LAR"
+  ],
+  "4426875": [
+   "Sam Howell",
+   "DAL"
+  ],
+  "4427120": [
+   "Jaylen McCollough",
+   "LAR"
+  ],
+  "4427752": [
+   "Cam Lampkin",
+   "LAR"
+  ],
+  "4427816": [
+   "Marist Liufau",
+   "DAL"
+  ],
+  "4428550": [
+   "Omar Speights",
+   "LAR"
+  ],
+  "4428803": [
+   "Jordan Waters",
+   "LAR"
+  ],
+  "4428914": [
+   "Dee Winters",
+   "DAL"
+  ],
+  "4428990": [
+   "Broderick Jones",
+   "DAL"
+  ],
+  "4429096": [
+   "Blake Corum",
+   "LAR"
+  ],
+  "4429202": [
+   "Israel Abanikanda",
+   "DAL"
+  ],
+  "4429249": [
+   "Justin Barron",
+   "DAL"
+  ],
+  "4429676": [
+   "Tyler Goodson",
+   "DAL"
+  ],
+  "4429767": [
+   "Emmanuel Forbes Jr.",
+   "LAR"
+  ],
+  "4430155": [
+   "Dylan McMahon",
+   "LAR"
+  ],
+  "4430737": [
+   "Kyren Williams",
+   "LAR"
+  ],
+  "4430919": [
+   "Wesley Bailey",
+   "LAR"
+  ],
+  "4431118": [
+   "Ty Hamilton",
+   "LAR"
+  ],
+  "4431342": [
+   "Brennan Presley",
+   "LAR"
+  ],
+  "4431547": [
+   "Kelvin Gilliam Jr.",
+   "DAL"
+  ],
+  "4565908": [
+   "Tyler Scott",
+   "LAR"
+  ],
+  "4566192": [
+   "Joshua Karty",
+   "LAR"
+  ],
+  "4567175": [
+   "Beaux Limmer",
+   "LAR"
+  ],
+  "4567480": [
+   "Damarion Williams",
+   "LAR"
+  ],
+  "4568217": [
+   "Tyler Davis",
+   "LAR"
+  ],
+  "4568652": [
+   "Tyler Smith",
+   "DAL"
+  ],
+  "4569382": [
+   "Jordan Whittington",
+   "LAR"
+  ],
+  "4570037": [
+   "Terrance Ferguson",
+   "LAR"
+  ],
+  "4572371": [
+   "Josh Wallace",
+   "LAR"
+  ],
+  "4574551": [
+   "Isaiah Land",
+   "DAL"
+  ],
+  "4575003": [
+   "Keagen Trost",
+   "LAR"
+  ],
+  "4594749": [
+   "Michael Trigg",
+   "DAL"
+  ],
+  "4595352": [
+   "Alijah Clark",
+   "DAL"
+  ],
+  "4596363": [
+   "Kamren Kinchens",
+   "LAR"
+  ],
+  "4598574": [
+   "Darryl Peterson III",
+   "LAR"
+  ],
+  "4599739": [
+   "Kendre Miller",
+   "DAL"
+  ],
+  "4605951": [
+   "CJ Daniels",
+   "LAR"
+  ],
+  "4608858": [
+   "Dan Villari",
+   "LAR"
+  ],
+  "4609048": [
+   "Tyler Guyton",
+   "DAL"
+  ],
+  "4682983": [
+   "Josaiah Stewart",
+   "LAR"
+  ],
+  "4683848": [
+   "Donovan Ezeiruaku",
+   "DAL"
+  ],
+  "4685110": [
+   "Anthony Smith",
+   "DAL"
+  ],
+  "4685120": [
+   "T.J. Bass",
+   "DAL"
+  ],
+  "4685263": [
+   "Tyler Booker",
+   "DAL"
+  ],
+  "4685266": [
+   "Jaishawn Barham",
+   "DAL"
+  ],
+  "4685400": [
+   "Shemar James",
+   "DAL"
+  ],
+  "4685409": [
+   "Jordan Hudson",
+   "DAL"
+  ],
+  "4685522": [
+   "Ty Simpson",
+   "LAR"
+  ],
+  "4685554": [
+   "Drew Shelton",
+   "DAL"
+  ],
+  "4689364": [
+   "Tommy Dunn Jr.",
+   "DAL"
+  ],
+  "4690182": [
+   "Nick Andersen",
+   "LAR"
+  ],
+  "4693848": [
+   "Shaun Dolac",
+   "LAR"
+  ],
+  "4695022": [
+   "Daniel Rickert",
+   "LAR"
+  ],
+  "4697639": [
+   "Jaylen Watson",
+   "LAR"
+  ],
+  "4702577": [
+   "Devin Moore",
+   "DAL"
+  ],
+  "4710067": [
+   "Malachi Lawrence",
+   "DAL"
+  ],
+  "4710855": [
+   "Konata Mumpfield",
+   "LAR"
+  ],
+  "4791223": [
+   "Jaxson Moi",
+   "LAR"
+  ],
+  "4808759": [
+   "Camden Brown",
+   "DAL"
+  ],
+  "4833029": [
+   "Max Klare",
+   "LAR"
+  ],
+  "4870706": [
+   "Caleb Downs",
+   "DAL"
+  ],
+  "4870960": [
+   "LT Overton",
+   "DAL"
+  ],
+  "4875196": [
+   "Byron Young",
+   "LAR"
+  ],
+  "4877357": [
+   "Eddie Walls III",
+   "LAR"
+  ],
+  "4877717": [
+   "Matthew Caldwell",
+   "LAR"
+  ],
+  "5066095": [
+   "Adedayo Odeleye",
+   "DAL"
+  ],
+  "5082269": [
+   "Dean Connors",
+   "LAR"
+  ],
+  "5082391": [
+   "Maximus Pulley",
+   "LAR"
+  ],
+  "5083754": [
+   "Ryan Flournoy",
+   "DAL"
+  ],
+  "5095865": [
+   "Shavon Revel Jr.",
+   "DAL"
+  ],
+  "5125875": [
+   "Ethan Evans",
+   "LAR"
+  ],
+  "5160648": [
+   "Nyzier Fourqurean",
+   "LAR"
+  ]
+ }
 }

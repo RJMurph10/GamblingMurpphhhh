@@ -478,5 +478,691 @@
    ]
   }
  },
- "props": {}
+ "props": {
+  "open": {
+   "at": "2026-12-14T08:17:47.481Z",
+   "provider": 100,
+   "count": 12,
+   "rows": [
+  {"a":null,"t":"1st Half Total","ti":"72","op":[23.5,null,null],"cur":[23.5,null,null]},
+  {"a":null,"t":"1st Half Total","ti":"72","op":[23.5,null,null],"cur":[23.5,null,null]},
+  {"a":null,"tm":"18","t":"1st Half Moneyline","ti":"73"},
+  {"a":null,"tm":"27","t":"1st Half Moneyline","ti":"73"},
+  {"a":null,"tm":"18","t":"1st Half Spread","ti":"74","op":[3.5,null,null],"cur":[3.5,null,null]},
+  {"a":null,"tm":"27","t":"1st Half Spread","ti":"74","op":[-3.5,null,null],"cur":[-3.5,null,null]},
+  {"a":null,"t":"1st Quarter Total","ti":"75","op":[9.5,null,null],"cur":[9.5,null,null]},
+  {"a":null,"t":"1st Quarter Total","ti":"75","op":[9.5,null,null],"cur":[9.5,null,null]},
+  {"a":null,"tm":"18","t":"1st Quarter Moneyline","ti":"76"},
+  {"a":null,"tm":"27","t":"1st Quarter Moneyline","ti":"76"},
+  {"a":null,"tm":"18","t":"1st Quarter Spread","ti":"77","op":[2.5,null,null],"cur":[2.5,null,null]},
+  {"a":null,"tm":"27","t":"1st Quarter Spread","ti":"77","op":[-2.5,null,null],"cur":[-2.5,null,null]}
+ ],
+   "sample": [
+    {
+     "competition": {
+      "id": "401873134"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "72",
+      "name": "1st Half Total"
+     },
+     "lastUpdated": "2026-12-14T10:41Z",
+     "current": {
+      "target": {
+       "value": 23.5,
+       "displayValue": "23.5"
+      }
+     },
+     "open": {
+      "target": {
+       "value": 23.5,
+       "displayValue": "23.5"
+      }
+     }
+    },
+    {
+     "competition": {
+      "id": "401873134"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "72",
+      "name": "1st Half Total"
+     },
+     "lastUpdated": "2026-12-14T10:41Z",
+     "current": {
+      "target": {
+       "value": 23.5,
+       "displayValue": "23.5"
+      }
+     },
+     "open": {
+      "target": {
+       "value": 23.5,
+       "displayValue": "23.5"
+      }
+     }
+    }
+   ]
+  }
+ },
+ "names": {
+  "13971": [
+   "Cameron Jordan",
+   "NO"
+  ],
+  "2575164": [
+   "Miles Killebrew",
+   "TB"
+  ],
+  "2575453": [
+   "Rakeem Nunez-Roches",
+   "TB"
+  ],
+  "2575788": [
+   "Zach Wood",
+   "NO"
+  ],
+  "2577619": [
+   "Riley Dixon",
+   "TB"
+  ],
+  "2979482": [
+   "Dan Feeney",
+   "TB"
+  ],
+  "3043107": [
+   "Alex Anzalone",
+   "TB"
+  ],
+  "3051942": [
+   "Al-Quadin Muhammad",
+   "TB"
+  ],
+  "3052587": [
+   "Baker Mayfield",
+   "TB"
+  ],
+  "3054850": [
+   "Alvin Kamara",
+   "NO"
+  ],
+  "3054857": [
+   "A'Shawn Robinson",
+   "TB"
+  ],
+  "3116165": [
+   "Chris Godwin Jr.",
+   "TB"
+  ],
+  "3120590": [
+   "Easton Stick",
+   "TB"
+  ],
+  "3124890": [
+   "Kaden Elliss",
+   "NO"
+  ],
+  "3134362": [
+   "Vita Vea",
+   "TB"
+  ],
+  "3150744": [
+   "Chase McLaughlin",
+   "TB"
+  ],
+  "3894856": [
+   "Anthony Nelson",
+   "TB"
+  ],
+  "3909013": [
+   "Christian Rozeboom",
+   "TB"
+  ],
+  "3915777": [
+   "Justin Skule",
+   "TB"
+  ],
+  "3917331": [
+   "Erik McCoy",
+   "NO"
+  ],
+  "3917660": [
+   "David Edwards",
+   "NO"
+  ],
+  "3918310": [
+   "Carl Granderson",
+   "NO"
+  ],
+  "3925350": [
+   "Anfernee Jennings",
+   "NO"
+  ],
+  "3929645": [
+   "Juwan Johnson",
+   "NO"
+  ],
+  "4032481": [
+   "Jonah Williams",
+   "NO"
+  ],
+  "4034779": [
+   "Ko Kieft",
+   "TB"
+  ],
+  "4034790": [
+   "Antoine Winfield Jr.",
+   "TB"
+  ],
+  "4035661": [
+   "Julian Blackmon",
+   "NO"
+  ],
+  "4036131": [
+   "Noah Fant",
+   "NO"
+  ],
+  "4040945": [
+   "Dillon Radunz",
+   "NO"
+  ],
+  "4046551": [
+   "Ben Bredeson",
+   "TB"
+  ],
+  "4076951": [
+   "Nathan Shepherd",
+   "NO"
+  ],
+  "4239996": [
+   "Travis Etienne Jr.",
+   "NO"
+  ],
+  "4240401": [
+   "Ifeatu Melifonwu",
+   "TB"
+  ],
+  "4240475": [
+   "Chris Rumph II",
+   "NO"
+  ],
+  "4240589": [
+   "Tristan Wirfs",
+   "TB"
+  ],
+  "4241986": [
+   "Chase Young",
+   "NO"
+  ],
+  "4241993": [
+   "Pete Werner",
+   "NO"
+  ],
+  "4242431": [
+   "Ty Chandler",
+   "NO"
+  ],
+  "4243186": [
+   "William Sherman",
+   "NO"
+  ],
+  "4243331": [
+   "Cade Otton",
+   "TB"
+  ],
+  "4248047": [
+   "John Ridgeway III",
+   "NO"
+  ],
+  "4248533": [
+   "Josh Hayes",
+   "TB"
+  ],
+  "4248545": [
+   "Cody Mauch",
+   "TB"
+  ],
+  "4250392": [
+   "Zyon McCollum",
+   "TB"
+  ],
+  "4257580": [
+   "Christian Braswell",
+   "NO"
+  ],
+  "4258199": [
+   "Cesar Ruiz",
+   "NO"
+  ],
+  "4360689": [
+   "Tyler Shough",
+   "NO"
+  ],
+  "4360949": [
+   "Jordan Howden",
+   "NO"
+  ],
+  "4361101": [
+   "Jackson Sirmon",
+   "NO"
+  ],
+  "4361194": [
+   "Isaiah Stalbird",
+   "NO"
+  ],
+  "4361259": [
+   "Zach Wilson",
+   "NO"
+  ],
+  "4361370": [
+   "Chris Olave",
+   "NO"
+  ],
+  "4361600": [
+   "Nick Saldiveri",
+   "NO"
+  ],
+  "4361727": [
+   "Evan Deckers",
+   "TB"
+  ],
+  "4361777": [
+   "Zamir White",
+   "NO"
+  ],
+  "4361823": [
+   "Ryan Wright",
+   "NO"
+  ],
+  "4367775": [
+   "Colby Sorsdal",
+   "NO"
+  ],
+  "4369863": [
+   "Cedric Tillman",
+   "NO"
+  ],
+  "4371733": [
+   "Kenny Gainwell",
+   "TB"
+  ],
+  "4372505": [
+   "Payne Durham",
+   "TB"
+  ],
+  "4372533": [
+   "Tyree Wilson",
+   "NO"
+  ],
+  "4372758": [
+   "Kevin Austin Jr.",
+   "NO"
+  ],
+  "4380507": [
+   "Luke Goedeke",
+   "TB"
+  ],
+  "4383391": [
+   "Jayden Price",
+   "NO"
+  ],
+  "4384595": [
+   "Khristian Boyd",
+   "NO"
+  ],
+  "4421446": [
+   "Craig Reynolds",
+   "TB"
+  ],
+  "4426339": [
+   "Spencer Rattler",
+   "NO"
+  ],
+  "4426507": [
+   "David Ojabo",
+   "NO"
+  ],
+  "4426990": [
+   "Jalen Moreno-Cropper",
+   "NO"
+  ],
+  "4427140": [
+   "Trevor Keegan",
+   "TB"
+  ],
+  "4427673": [
+   "Calijah Kancey",
+   "TB"
+  ],
+  "4428350": [
+   "Quincy Riley",
+   "NO"
+  ],
+  "4428522": [
+   "Tykee Smith",
+   "TB"
+  ],
+  "4428941": [
+   "Javin Wright",
+   "TB"
+  ],
+  "4428988": [
+   "Bryan Bresee",
+   "NO"
+  ],
+  "4429007": [
+   "DeMonte Capehart",
+   "TB"
+  ],
+  "4429040": [
+   "Vernon Broughton",
+   "NO"
+  ],
+  "4429073": [
+   "Fadil Diggs",
+   "NO"
+  ],
+  "4429251": [
+   "Graham Barton",
+   "TB"
+  ],
+  "4429511": [
+   "SirVocea Dennis",
+   "TB"
+  ],
+  "4429568": [
+   "Martin Emerson Jr.",
+   "NO"
+  ],
+  "4429847": [
+   "Garrett Greene",
+   "TB"
+  ],
+  "4430379": [
+   "Asim Richards",
+   "NO"
+  ],
+  "4430478": [
+   "Elijah Simmons",
+   "TB"
+  ],
+  "4430684": [
+   "Treyton Welch",
+   "NO"
+  ],
+  "4430834": [
+   "Jalen McMillan",
+   "TB"
+  ],
+  "4430871": [
+   "Sean Tucker",
+   "TB"
+  ],
+  "4431184": [
+   "Jayson Jones",
+   "TB"
+  ],
+  "4432731": [
+   "Moliki Matavao",
+   "NO"
+  ],
+  "4432768": [
+   "Lorenzo Styles Jr.",
+   "NO"
+  ],
+  "4433930": [
+   "Alex Wollschlaeger",
+   "NO"
+  ],
+  "4433938": [
+   "Jeremiah Wright",
+   "NO"
+  ],
+  "4433975": [
+   "Kool-Aid McKinstry",
+   "NO"
+  ],
+  "4566088": [
+   "Jaylan Ford",
+   "NO"
+  ],
+  "4566165": [
+   "JJ Roberts",
+   "TB"
+  ],
+  "4567224": [
+   "Colby Wooden",
+   "NO"
+  ],
+  "4567750": [
+   "Emeka Egbuka",
+   "TB"
+  ],
+  "4567896": [
+   "Paul Rubelt",
+   "TB"
+  ],
+  "4568024": [
+   "Josh Williams",
+   "TB"
+  ],
+  "4569202": [
+   "Ben Scott",
+   "TB"
+  ],
+  "4569559": [
+   "Devaughn Vele",
+   "NO"
+  ],
+  "4569682": [
+   "Audric Estime",
+   "NO"
+  ],
+  "4573697": [
+   "Mason Tipton",
+   "NO"
+  ],
+  "4574860": [
+   "Kyrese Rowan",
+   "NO"
+  ],
+  "4577189": [
+   "Jalen Hunt",
+   "NO"
+  ],
+  "4594329": [
+   "Henry Lutovsky",
+   "TB"
+  ],
+  "4596448": [
+   "Bucky Irving",
+   "TB"
+  ],
+  "4596472": [
+   "Jalon Daniels",
+   "TB"
+  ],
+  "4596545": [
+   "CJ Dippre",
+   "TB"
+  ],
+  "4602648": [
+   "Kevin Knowles",
+   "TB"
+  ],
+  "4605498": [
+   "Decamerion Richardson",
+   "NO"
+  ],
+  "4606711": [
+   "Taliese Fuaga",
+   "NO"
+  ],
+  "4608810": [
+   "Tez Johnson",
+   "TB"
+  ],
+  "4682479": [
+   "Mason Murphy",
+   "NO"
+  ],
+  "4683096": [
+   "Caden Fordham",
+   "TB"
+  ],
+  "4683215": [
+   "Danny Stutsman",
+   "NO"
+  ],
+  "4683813": [
+   "Jonas Sanker",
+   "NO"
+  ],
+  "4685260": [
+   "Kelvin Banks Jr.",
+   "NO"
+  ],
+  "4685479": [
+   "Christen Miller",
+   "NO"
+  ],
+  "4685549": [
+   "Billy Schrauth",
+   "TB"
+  ],
+  "4686334": [
+   "Yaya Diaby",
+   "TB"
+  ],
+  "4686884": [
+   "Luke Haggard",
+   "TB"
+  ],
+  "4690787": [
+   "Benjamin Chukwuma",
+   "TB"
+  ],
+  "4690795": [
+   "Elijah Roberts",
+   "TB"
+  ],
+  "4696043": [
+   "Rejzohn Wright",
+   "NO"
+  ],
+  "4696736": [
+   "Tanner Brown",
+   "NO"
+  ],
+  "4698597": [
+   "Barion Brown",
+   "NO"
+  ],
+  "4702559": [
+   "Oscar Delp",
+   "NO"
+  ],
+  "4713277": [
+   "Eric Rivers Jr.",
+   "TB"
+  ],
+  "4775268": [
+   "Mike Reid",
+   "NO"
+  ],
+  "4816107": [
+   "Benjamin Morrison",
+   "TB"
+  ],
+  "4870617": [
+   "Rueben Bain Jr.",
+   "TB"
+  ],
+  "4870998": [
+   "Josiah Trotter",
+   "TB"
+  ],
+  "4873075": [
+   "TJ Hall Jr.",
+   "NO"
+  ],
+  "4875613": [
+   "Dean Patterson",
+   "TB"
+  ],
+  "4879276": [
+   "Bryce Lance",
+   "NO"
+  ],
+  "4880219": [
+   "Silas Walters",
+   "TB"
+  ],
+  "4880281": [
+   "Jordyn Tyson",
+   "NO"
+  ],
+  "4890373": [
+   "Bauer Sharp",
+   "TB"
+  ],
+  "4890885": [
+   "Ayden Garnes",
+   "TB"
+  ],
+  "4912847": [
+   "Jacob Parrish",
+   "TB"
+  ],
+  "5081999": [
+   "CJ Donaldson",
+   "NO"
+  ],
+  "5082633": [
+   "Evan Svoboda",
+   "NO"
+  ],
+  "5085355": [
+   "David Walker",
+   "TB"
+  ],
+  "5093694": [
+   "Keionte Scott",
+   "TB"
+  ],
+  "5097554": [
+   "Kameron Johnson",
+   "TB"
+  ],
+  "5164879": [
+   "Alan Herron",
+   "NO"
+  ],
+  "5208518": [
+   "Charlie Smyth",
+   "NO"
+  ],
+  "5209791": [
+   "Patrick Murtagh",
+   "NO"
+  ],
+  "5213029": [
+   "Jay'viar Suggs",
+   "NO"
+  ],
+  "5220680": [
+   "Ted Hurst III",
+   "TB"
+  ],
+  "5225091": [
+   "Yasir Holmes",
+   "TB"
+  ]
+ }
 }

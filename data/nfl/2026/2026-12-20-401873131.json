@@ -478,5 +478,715 @@
    ]
   }
  },
- "props": {}
+ "props": {
+  "open": {
+   "at": "2026-12-14T08:17:47.481Z",
+   "provider": 100,
+   "count": 12,
+   "rows": [
+  {"a":null,"t":"1st Half Total","ti":"72","op":[23.5,null,null],"cur":[23.5,null,null]},
+  {"a":null,"t":"1st Half Total","ti":"72","op":[23.5,null,null],"cur":[23.5,null,null]},
+  {"a":null,"tm":"10","t":"1st Half Moneyline","ti":"73"},
+  {"a":null,"tm":"11","t":"1st Half Moneyline","ti":"73"},
+  {"a":null,"tm":"10","t":"1st Half Spread","ti":"74","op":[0.5,null,null],"cur":[0.5,null,null]},
+  {"a":null,"tm":"11","t":"1st Half Spread","ti":"74","op":[-0.5,null,null],"cur":[-0.5,null,null]},
+  {"a":null,"t":"1st Quarter Total","ti":"75","op":[9.5,null,null],"cur":[9.5,null,null]},
+  {"a":null,"t":"1st Quarter Total","ti":"75","op":[9.5,null,null],"cur":[9.5,null,null]},
+  {"a":null,"tm":"10","t":"1st Quarter Moneyline","ti":"76"},
+  {"a":null,"tm":"11","t":"1st Quarter Moneyline","ti":"76"},
+  {"a":null,"tm":"10","t":"1st Quarter Spread","ti":"77","op":[0.5,null,null],"cur":[0.5,null,null]},
+  {"a":null,"tm":"11","t":"1st Quarter Spread","ti":"77","op":[-0.5,null,null],"cur":[-0.5,null,null]}
+ ],
+   "sample": [
+    {
+     "competition": {
+      "id": "401873131"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "72",
+      "name": "1st Half Total"
+     },
+     "lastUpdated": "2026-12-14T10:41Z",
+     "current": {
+      "target": {
+       "value": 23.5,
+       "displayValue": "23.5"
+      }
+     },
+     "open": {
+      "target": {
+       "value": 23.5,
+       "displayValue": "23.5"
+      }
+     }
+    },
+    {
+     "competition": {
+      "id": "401873131"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "72",
+      "name": "1st Half Total"
+     },
+     "lastUpdated": "2026-12-14T10:41Z",
+     "current": {
+      "target": {
+       "value": 23.5,
+       "displayValue": "23.5"
+      }
+     },
+     "open": {
+      "target": {
+       "value": 23.5,
+       "displayValue": "23.5"
+      }
+     }
+    }
+   ]
+  }
+ },
+ "names": {
+  "12701": [
+   "Thomas Morstead",
+   "TEN"
+  ],
+  "13848": [
+   "Morgan Cox",
+   "TEN"
+  ],
+  "2566045": [
+   "Luke Rhodes",
+   "IND"
+  ],
+  "2971281": [
+   "Pharaoh Brown",
+   "IND"
+  ],
+  "2998565": [
+   "Mo Alie-Cox",
+   "IND"
+  ],
+  "3039707": [
+   "Mitchell Trubisky",
+   "TEN"
+  ],
+  "3051889": [
+   "Laquon Treadwell",
+   "IND"
+  ],
+  "3051911": [
+   "Carl Lawson",
+   "IND"
+  ],
+  "3117258": [
+   "Solomon Thomas",
+   "TEN"
+  ],
+  "3120464": [
+   "John Franklin-Myers",
+   "TEN"
+  ],
+  "3121414": [
+   "Jalyn Holmes",
+   "TEN"
+  ],
+  "3124084": [
+   "Joey Slye",
+   "TEN"
+  ],
+  "3138764": [
+   "Jacob Martin",
+   "TEN"
+  ],
+  "3843843": [
+   "Arden Key",
+   "IND"
+  ],
+  "3863182": [
+   "Jerry Tillery",
+   "IND"
+  ],
+  "3914922": [
+   "Rigoberto Sanchez",
+   "IND"
+  ],
+  "3915398": [
+   "Tommy Townsend",
+   "TEN"
+  ],
+  "3915437": [
+   "Isaiah Oliver",
+   "TEN"
+  ],
+  "3916148": [
+   "Tony Pollard",
+   "TEN"
+  ],
+  "3916204": [
+   "James Proche II",
+   "TEN"
+  ],
+  "3916566": [
+   "K.J. Osborn",
+   "TEN"
+  ],
+  "3917142": [
+   "Akeem Davis-Gaither",
+   "IND"
+  ],
+  "3925357": [
+   "Calvin Ridley",
+   "TEN"
+  ],
+  "3926229": [
+   "Cody Barton",
+   "TEN"
+  ],
+  "3929641": [
+   "Kevin Givens",
+   "IND"
+  ],
+  "3929785": [
+   "Nick Westbrook-Ikhine",
+   "IND"
+  ],
+  "4027873": [
+   "Samori Toure",
+   "IND"
+  ],
+  "4035004": [
+   "Mecole Hardman Jr.",
+   "IND"
+  ],
+  "4035663": [
+   "Terrell Burgess",
+   "TEN"
+  ],
+  "4035861": [
+   "Cam Bynum",
+   "IND"
+  ],
+  "4037361": [
+   "Charvarius Ward",
+   "IND"
+  ],
+  "4038544": [
+   "Austin Schlottmann",
+   "TEN"
+  ],
+  "4039034": [
+   "Shane Buechele",
+   "IND"
+  ],
+  "4039160": [
+   "Kylen Granson",
+   "TEN"
+  ],
+  "4040774": [
+   "Harrison Bryant",
+   "IND"
+  ],
+  "4043625": [
+   "Nazeeh Johnson",
+   "TEN"
+  ],
+  "4050373": [
+   "Quez Watkins",
+   "IND"
+  ],
+  "4058825": [
+   "Grover Stewart",
+   "IND"
+  ],
+  "4061956": [
+   "Ashton Dulin",
+   "IND"
+  ],
+  "4240532": [
+   "Tony Adams",
+   "TEN"
+  ],
+  "4240657": [
+   "Michael Carter",
+   "TEN"
+  ],
+  "4240858": [
+   "Hendon Hooker",
+   "TEN"
+  ],
+  "4240896": [
+   "Micheal Clemons",
+   "IND"
+  ],
+  "4240920": [
+   "Dan Moore Jr.",
+   "TEN"
+  ],
+  "4242335": [
+   "Jonathan Taylor",
+   "IND"
+  ],
+  "4242415": [
+   "Daniel Scott",
+   "IND"
+  ],
+  "4243923": [
+   "Cameron Sample",
+   "IND"
+  ],
+  "4249030": [
+   "D.J. Montgomery",
+   "IND"
+  ],
+  "4258181": [
+   "James Hudson III",
+   "TEN"
+  ],
+  "4331768": [
+   "Jonathan Owens",
+   "IND"
+  ],
+  "4360078": [
+   "Alec Pierce",
+   "IND"
+  ],
+  "4360318": [
+   "Mario Goodrich III",
+   "TEN"
+  ],
+  "4360978": [
+   "David Martin-Robinson",
+   "TEN"
+  ],
+  "4361196": [
+   "Cam Taylor-Britt",
+   "IND"
+  ],
+  "4361516": [
+   "Daniel Bellinger",
+   "TEN"
+  ],
+  "4361979": [
+   "Luke Tenuta",
+   "IND"
+  ],
+  "4362523": [
+   "Will Mallory",
+   "IND"
+  ],
+  "4362570": [
+   "Joel Wilson",
+   "TEN"
+  ],
+  "4362580": [
+   "Bernhard Raimann",
+   "IND"
+  ],
+  "4367202": [
+   "Atonio Mafi",
+   "TEN"
+  ],
+  "4367567": [
+   "Julius Chestnut",
+   "TEN"
+  ],
+  "4367828": [
+   "Truman Jones",
+   "TEN"
+  ],
+  "4367835": [
+   "Chris Smith",
+   "TEN"
+  ],
+  "4369835": [
+   "Alontae Taylor",
+   "TEN"
+  ],
+  "4370363": [
+   "Dalton Tucker",
+   "IND"
+  ],
+  "4371336": [
+   "Shemar Bartholomew",
+   "IND"
+  ],
+  "4373320": [
+   "Erick Hallett II",
+   "TEN"
+  ],
+  "4373956": [
+   "Jonah Laulu",
+   "TEN"
+  ],
+  "4374171": [
+   "Austin Ajiake",
+   "IND"
+  ],
+  "4426473": [
+   "Laiatu Latu",
+   "IND"
+  ],
+  "4426698": [
+   "Tatum Bethune",
+   "TEN"
+  ],
+  "4426987": [
+   "Brandon Crenshaw-Dickson",
+   "TEN"
+  ],
+  "4427250": [
+   "Sauce Gardner",
+   "IND"
+  ],
+  "4427298": [
+   "Matt Goncalves",
+   "IND"
+  ],
+  "4427635": [
+   "Adetomiwa Adebawore",
+   "IND"
+  ],
+  "4428557": [
+   "Tyjae Spears",
+   "TEN"
+  ],
+  "4428678": [
+   "Jamari Thrash",
+   "TEN"
+  ],
+  "4429058": [
+   "Jaylen Harrell",
+   "TEN"
+  ],
+  "4429084": [
+   "Anthony Richardson Sr.",
+   "IND"
+  ],
+  "4429100": [
+   "Peter Skoronski",
+   "TEN"
+  ],
+  "4429121": [
+   "Kalel Mullings",
+   "TEN"
+  ],
+  "4429142": [
+   "Nazir Stackhouse",
+   "TEN"
+  ],
+  "4429366": [
+   "Derrick Canteen",
+   "TEN"
+  ],
+  "4429607": [
+   "Cor'Dale Flott",
+   "TEN"
+  ],
+  "4429684": [
+   "Anthony Gould",
+   "IND"
+  ],
+  "4429834": [
+   "Cedric Gray",
+   "TEN"
+  ],
+  "4429951": [
+   "Reid Holskey",
+   "IND"
+  ],
+  "4430815": [
+   "Sedrick Van Pran-Granger",
+   "IND"
+  ],
+  "4430957": [
+   "Tanor Bortolini",
+   "IND"
+  ],
+  "4431252": [
+   "Garrett Dellinger",
+   "TEN"
+  ],
+  "4431268": [
+   "Chimere Dike",
+   "TEN"
+  ],
+  "4431353": [
+   "Xavier Restrepo",
+   "TEN"
+  ],
+  "4431426": [
+   "Corey Thornton",
+   "TEN"
+  ],
+  "4431437": [
+   "JC Latham",
+   "TEN"
+  ],
+  "4431459": [
+   "Tyler Warren",
+   "IND"
+  ],
+  "4431587": [
+   "Nolan Rucci",
+   "IND"
+  ],
+  "4431613": [
+   "James Williams Sr.",
+   "TEN"
+  ],
+  "4432789": [
+   "Hunter Wohler",
+   "IND"
+  ],
+  "4566154": [
+   "Jaylahn Tuimoloau",
+   "IND"
+  ],
+  "4567962": [
+   "Jermaine Johnson II",
+   "TEN"
+  ],
+  "4568699": [
+   "Rasheed Miller",
+   "TEN"
+  ],
+  "4569587": [
+   "Wan'Dale Robinson",
+   "TEN"
+  ],
+  "4570469": [
+   "Marcus Harris",
+   "TEN"
+  ],
+  "4570561": [
+   "Eric Gray",
+   "IND"
+  ],
+  "4570577": [
+   "Wanya Morris",
+   "IND"
+  ],
+  "4571557": [
+   "Spencer Shrader",
+   "IND"
+  ],
+  "4573318": [
+   "Dorian Mausi",
+   "TEN"
+  ],
+  "4585317": [
+   "Kendell Brooks",
+   "TEN"
+  ],
+  "4587724": [
+   "West Weeks",
+   "IND"
+  ],
+  "4596542": [
+   "Pat Coogan",
+   "TEN"
+  ],
+  "4599160": [
+   "Trey Washington",
+   "IND"
+  ],
+  "4601021": [
+   "Jaylon Carlies",
+   "IND"
+  ],
+  "4612272": [
+   "Jakob Robinson",
+   "TEN"
+  ],
+  "4682909": [
+   "Justin Walley",
+   "IND"
+  ],
+  "4683151": [
+   "Deion Burks",
+   "IND"
+  ],
+  "4683423": [
+   "Riley Leonard",
+   "IND"
+  ],
+  "4683455": [
+   "Jalen McMurray",
+   "TEN"
+  ],
+  "4685145": [
+   "Jaylon Jones",
+   "TEN"
+  ],
+  "4685324": [
+   "Caden Curry",
+   "IND"
+  ],
+  "4685555": [
+   "Nicholas Singleton",
+   "TEN"
+  ],
+  "4685617": [
+   "Kevin Winston Jr.",
+   "TEN"
+  ],
+  "4685970": [
+   "Kenneth Harris",
+   "IND"
+  ],
+  "4686468": [
+   "Seth McGowan",
+   "IND"
+  ],
+  "4686728": [
+   "Gunnar Helm",
+   "TEN"
+  ],
+  "4688380": [
+   "Cam Ward",
+   "TEN"
+  ],
+  "4689988": [
+   "Jason Brownlee",
+   "TEN"
+  ],
+  "4691878": [
+   "Cameron Ball",
+   "IND"
+  ],
+  "4692033": [
+   "Tim Smith",
+   "IND"
+  ],
+  "4692638": [
+   "Tahj Chambers",
+   "IND"
+  ],
+  "4693205": [
+   "Mitchell Melton",
+   "IND"
+  ],
+  "4695280": [
+   "Micah Robinson",
+   "TEN"
+  ],
+  "4695991": [
+   "Johnathan Edwards",
+   "IND"
+  ],
+  "4696488": [
+   "Easton Kilty",
+   "IND"
+  ],
+  "4702120": [
+   "Carson Towt",
+   "IND"
+  ],
+  "4708238": [
+   "George Gumbs Jr.",
+   "IND"
+  ],
+  "4710000": [
+   "Fernando Carmona",
+   "TEN"
+  ],
+  "4710661": [
+   "Chandler Zavala",
+   "TEN"
+  ],
+  "4722908": [
+   "Drew Ogletree",
+   "IND"
+  ],
+  "4838270": [
+   "Jalen Farmer",
+   "IND"
+  ],
+  "4870598": [
+   "CJ Allen",
+   "IND"
+  ],
+  "4870707": [
+   "Keldric Faulk",
+   "TEN"
+  ],
+  "4870805": [
+   "Anthony Hill Jr.",
+   "TEN"
+  ],
+  "4871023": [
+   "Carnell Tate",
+   "TEN"
+  ],
+  "4874509": [
+   "DJ Giddens",
+   "IND"
+  ],
+  "4876057": [
+   "Oluwafemi Oladejo",
+   "TEN"
+  ],
+  "4876319": [
+   "Jackson Slater",
+   "TEN"
+  ],
+  "4877034": [
+   "Jaren Kanak",
+   "TEN"
+  ],
+  "4879480": [
+   "Drew Moss",
+   "TEN"
+  ],
+  "4883647": [
+   "Elic Ayomanor",
+   "TEN"
+  ],
+  "4892240": [
+   "Jalen Travis",
+   "IND"
+  ],
+  "4905664": [
+   "A.J. Haulcy",
+   "IND"
+  ],
+  "4917635": [
+   "Joshua Williams",
+   "TEN"
+  ],
+  "5024661": [
+   "Roy Mbaeteka",
+   "IND"
+  ],
+  "5081785": [
+   "Jackie Marshall",
+   "TEN"
+  ],
+  "5088571": [
+   "Bryce Boettcher",
+   "IND"
+  ],
+  "5103197": [
+   "Tyren Montgomery",
+   "TEN"
+  ],
+  "5153072": [
+   "Kapena Gushiken",
+   "IND"
+  ],
+  "5153650": [
+   "Davon Booth",
+   "IND"
+  ],
+  "5278710": [
+   "Laki Tasi",
+   "TEN"
+  ]
+ }
 }
