@@ -16,6 +16,9 @@
  * plus the spread, both counted; not when both teams had one (Miami–Syracuse 2024, Georgia–Georgia
  * Tech 2025). Rivalry counts are left as bet (the Heisman rule takes the spread from 2027 on).
  * research: claude/cfb-heisman-last-game.md.
+ * "bowl-cold" / "bowl-title-loser": non-playoff bowls (2006–25 bowl lines from cfbfastR-data postseason rows, scores
+ * from its ESPN schedules), graded as the site bets them: when the two point at different teams neither is
+ * bet; when they agree the pick counts under "bowl-cold". Research: claude/cfb-bowls.md.
  */
 import type { CfbRuleId } from "@/lib/cfb/cfb-model";
 
@@ -28,6 +31,8 @@ export const CFB_HISTORY: Record<number, Partial<Record<CfbRuleId, [number, numb
     "open-total": [102, 103, 3],
     rivalry: [23, 21, 2],
     "snow-wind": [1, 0, 0],
+    "bowl-cold": [1, 2, 0],
+    "bowl-title-loser": [1, 0, 0],
   },
   2014: {
     bounce: [27, 31, 0],
@@ -37,6 +42,8 @@ export const CFB_HISTORY: Record<number, Partial<Record<CfbRuleId, [number, numb
     "open-total": [93, 74, 0],
     rivalry: [21, 19, 2],
     "snow-wind": [1, 0, 0],
+    "bowl-cold": [1, 0, 0],
+    "bowl-title-loser": [0, 1, 0],
   },
   2015: {
     bounce: [33, 24, 1],
@@ -45,6 +52,8 @@ export const CFB_HISTORY: Record<number, Partial<Record<CfbRuleId, [number, numb
     academy: [3, 0, 0],
     "open-total": [89, 93, 1],
     rivalry: [25, 15, 0],
+    "bowl-cold": [1, 0, 0],
+    "bowl-title-loser": [1, 0, 0],
   },
   2016: {
     bounce: [35, 22, 0],
@@ -54,6 +63,8 @@ export const CFB_HISTORY: Record<number, Partial<Record<CfbRuleId, [number, numb
     "open-total": [99, 87, 2],
     rivalry: [28, 14, 0],
     "snow-wind": [3, 0, 0],
+    "bowl-cold": [2, 0, 0],
+    "bowl-title-loser": [0, 1, 0],
   },
   2017: {
     bounce: [33, 30, 2],
@@ -63,6 +74,8 @@ export const CFB_HISTORY: Record<number, Partial<Record<CfbRuleId, [number, numb
     "open-total": [89, 93, 0],
     rivalry: [26, 18, 1],
     "snow-wind": [1, 0, 0],
+    "bowl-cold": [0, 1, 0],
+    "bowl-title-loser": [2, 1, 0],
   },
   2018: {
     bounce: [35, 23, 1],
@@ -72,6 +85,8 @@ export const CFB_HISTORY: Record<number, Partial<Record<CfbRuleId, [number, numb
     "open-total": [74, 59, 1],
     rivalry: [27, 16, 0],
     "snow-wind": [3, 0, 0],
+    "bowl-cold": [1, 0, 0],
+    "bowl-title-loser": [1, 0, 0],
   },
   2019: {
     bounce: [33, 24, 2],
@@ -81,6 +96,7 @@ export const CFB_HISTORY: Record<number, Partial<Record<CfbRuleId, [number, numb
     "open-total": [82, 67, 0],
     rivalry: [23, 17, 2],
     "snow-wind": [1, 2, 0],
+    "bowl-cold": [1, 0, 0],
   },
   2020: {
     bounce: [23, 19, 2],
@@ -89,6 +105,8 @@ export const CFB_HISTORY: Record<number, Partial<Record<CfbRuleId, [number, numb
     academy: [2, 1, 0],
     rivalry: [20, 15, 0],
     "snow-wind": [1, 0, 0],
+    "bowl-cold": [2, 0, 0],
+    "bowl-title-loser": [2, 0, 0],
   },
   2021: {
     bounce: [29, 30, 0],
@@ -97,6 +115,8 @@ export const CFB_HISTORY: Record<number, Partial<Record<CfbRuleId, [number, numb
     academy: [3, 0, 0],
     "open-total": [78, 63, 2],
     rivalry: [27, 25, 2],
+    "bowl-cold": [0, 1, 0],
+    "bowl-title-loser": [2, 0, 0],
   },
   2022: {
     bounce: [31, 30, 1],
@@ -106,6 +126,8 @@ export const CFB_HISTORY: Record<number, Partial<Record<CfbRuleId, [number, numb
     "open-total": [84, 76, 1],
     rivalry: [31, 18, 1],
     "snow-wind": [1, 0, 0],
+    "bowl-cold": [3, 0, 0],
+    "bowl-title-loser": [1, 1, 0],
   },
   2023: {
     bounce: [37, 24, 1],
@@ -114,6 +136,8 @@ export const CFB_HISTORY: Record<number, Partial<Record<CfbRuleId, [number, numb
     academy: [2, 0, 1],
     "open-total": [87, 74, 1],
     rivalry: [29, 22, 1],
+    "bowl-cold": [6, 1, 0],
+    "bowl-title-loser": [1, 1, 0],
   },
   2024: {
     bounce: [28, 24, 1],
@@ -123,6 +147,8 @@ export const CFB_HISTORY: Record<number, Partial<Record<CfbRuleId, [number, numb
     "open-total": [93, 46, 1],
     rivalry: [27, 20, 1],
     heisman: [10, 2, 0],
+    "bowl-cold": [4, 0, 0],
+    "bowl-title-loser": [2, 0, 0],
   },
   2025: {
     bounce: [41, 16, 1],
@@ -133,5 +159,7 @@ export const CFB_HISTORY: Record<number, Partial<Record<CfbRuleId, [number, numb
     rivalry: [22, 23, 5],
     "snow-wind": [4, 2, 0],
     heisman: [11, 1, 0],
+    "bowl-cold": [3, 0, 0],
+    "bowl-title-loser": [2, 0, 0],
   },
 };

@@ -404,6 +404,8 @@ export interface ModelPick {
     | "snow-wind"
     | "rivalry"
     | "heisman"
+    | "bowl-cold"
+    | "bowl-title-loser"
     | "linc"
     | "rest";
   /** Points (spread/total) or probability (moneyline) by which the model beats the market. */

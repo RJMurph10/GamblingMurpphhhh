@@ -196,7 +196,7 @@ function CfbModel() {
             <li>
               ★ Best bets use the four college rules above instead of the NFL ones: road
               bounce-back, cross-country trips, early-season unders and service academies. A rule
-              sets the side on its market. Bowls get every-game calls but no ★.
+              sets the side on its market. Bowls get every-game calls and only the two bowl rules.
             </li>
             <li>
               Every pick risks {MODEL_SETTINGS.stake} unit. Spreads and totals are graded at{" "}
