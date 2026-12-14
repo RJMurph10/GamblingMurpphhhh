@@ -342,6 +342,15 @@ export function coldBowlSide(g: Game): "home" | "away" | null {
   return warm >= BOWL_COLD.warmF || warm - cold >= BOWL_COLD.gapF ? side : null;
 }
 
+/**
+ * Starting QBs matter in bowls (opt-outs, portal, injuries): a team without the QB who started its last game
+ * covered 40-56 (42%) in non-playoff bowls 2014–25, even after the line moved ~2 points its way. Both bowl
+ * rules did best when the other team's starter was out (cold site 11-1, title-loser fade 6-1). Not automated:
+ * the note asks to check.
+ */
+export const BOWL_QB_NOTE =
+  "check both starting QBs: pass if ours is out, best when theirs is (teams without their starter covered 42%)";
+
 /** Power conferences (and Notre Dame); everyone else counts as Group of 5. */
 const POWER_CONF = /^(sec|big ten|b1g|big 12|big twelve|acc|atlantic coast|southeastern)/i;
 const NOTRE_DAME = "cfb-87";
@@ -928,9 +937,9 @@ function ruleNote(p: CfbPick): string {
   if (p.rule === "heisman")
     return `Heisman contender's last game · ${p.heisman ?? ""} · team total over and the spread`;
   if (p.rule === "bowl-cold")
-    return `Bowl at a cold outdoor site · the colder school vs a warm-weather team${p.both ? " · also fades a Group of 5 title-game loser" : ""}${p.line > 0 ? " · underdog: the moneyline also paid" : ""}`;
+    return `Bowl at a cold outdoor site · the colder school vs a warm-weather team${p.both ? " · also fades a Group of 5 title-game loser" : ""}${p.line > 0 ? " · underdog: the moneyline also paid" : ""} · ${BOWL_QB_NOTE}`;
   if (p.rule === "bowl-title-loser")
-    return "Bowl · fade a Group of 5 team that lost its conference title game and is the underdog · bet when lines post";
+    return `Bowl · fade a Group of 5 team that lost its conference title game and is the underdog · bet when lines post · ${BOWL_QB_NOTE}`;
   return "Service academies under";
 }
 
