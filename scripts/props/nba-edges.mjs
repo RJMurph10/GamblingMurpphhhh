@@ -20,6 +20,7 @@
  */
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { playerPropsOf } from "../line-history/sgo-games.mjs";
 
 const args = process.argv.slice(2);
 const opt = (n, d) => {
@@ -150,6 +151,45 @@ export function propBooks(e) {
   return out;
 }
 
+/** SportsGameOdds stat ids → the props board's NBA labels (build-upcoming.mjs). */
+export const SITE_LABELS = {
+  points: "Points",
+  rebounds: "Rebounds",
+  assists: "Assists",
+  threePointersMade: "3-pointers",
+  "points+rebounds+assists": "Pts+Reb+Ast",
+  "points+rebounds": "Pts+Reb",
+  "points+assists": "Pts+Ast",
+  "rebounds+assists": "Reb+Ast",
+  steals: "Steals",
+  blocks: "Blocks",
+  turnovers: "Turnovers",
+};
+
+/** SportsGameOdds team names that ESPN spells another way (the prices are matched on ESPN's home name). */
+const ESPN_NAME = { "Los Angeles Clippers": "LA Clippers" };
+export const espnName = (n) => ESPN_NAME[n] ?? n;
+
+/**
+ * The best over and the best under price for every player prop line across the big books (DraftKings,
+ * FanDuel, BetMGM, Caesars, theScore Bet, Fanatics, Hard Rock, bet365), in the shape the props board reads
+ * (odds-api-prices.mjs): [[player, label, line, best over, its book, best under, its book]].
+ */
+export function bestPricesOf(e) {
+  const pay = (p) => (p > 0 ? p / 100 : 100 / -p);
+  const best = new Map();
+  for (const [name, , stat, line, o, u, book] of playerPropsOf(e, Object.keys(BETTABLE))) {
+    const label = SITE_LABELS[stat];
+    if (!label) continue;
+    const k = `${name}|${label}|${line}`;
+    const row = best.get(k) ?? [name, label, line, null, null, null, null];
+    if (o != null && (row[3] == null || pay(o) > pay(row[3]))) [row[3], row[4]] = [o, BETTABLE[book]];
+    if (u != null && (row[5] == null || pay(u) > pay(row[5]))) [row[5], row[6]] = [u, BETTABLE[book]];
+    best.set(k, row);
+  }
+  return [...best.values()];
+}
+
 /** The best edge on one prop (or null): book, side, line, price, EV, consensus line, number of books. */
 export function bestEdge(rec) {
   const books = [...rec.books].filter(
@@ -252,9 +292,19 @@ async function pull(file, now) {
   const seenStats = new Set();
   let added = 0;
   let props = 0;
+  const prices = [];
   for (const e of events) {
     const start = e.status?.startsAt;
     if (!start || e.status?.started) continue;
+    const bp = bestPricesOf(e);
+    if (bp.length)
+      prices.push({
+        home: espnName(e.teams?.home?.names?.long ?? ""),
+        away: espnName(e.teams?.away?.names?.long ?? ""),
+        commence: start,
+        at: new Date(now).toISOString(),
+        bp,
+      });
     for (const m of Object.values(e.odds ?? {})) if (m.playerID) seenStats.add(m.statID);
     const home = e.teams?.home?.names?.long ?? e.teams?.home?.names?.medium ?? "";
     const away = e.teams?.away?.names?.long ?? e.teams?.away?.names?.medium ?? "";
@@ -298,6 +348,16 @@ async function pull(file, now) {
     }
   }
   console.log(`${events.length} games, ${props} props with 3+ books, ${added} new flags`);
+  if (prices.length) {
+    // the props board's best price across books (build-upcoming.mjs --prices <out>/nba/odds-api)
+    const dir = join(OUT, "nba", "odds-api");
+    await mkdir(dir, { recursive: true });
+    await writeFile(
+      join(dir, `sgo-${new Date(now).toISOString().slice(0, 13)}.json`),
+      JSON.stringify(prices),
+    );
+    console.log(`best prices: ${prices.length} games → ${dir}`);
+  }
   if (!props) console.log(`player stat ids seen: ${[...seenStats].slice(0, 40).join(", ")}`);
   return added;
 }

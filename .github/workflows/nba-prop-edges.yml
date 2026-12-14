@@ -3,7 +3,8 @@ name: NBA prop edge finder
 # Once a day before the evening games (11:10pm UTC ≈ 6:10pm Eastern): every book's NBA player props from
 # SportsGameOdds (one event per game, about 10 a day), flags a book whose line or price is off the other
 # books' consensus (scripts/props/nba-edges.mjs), grades earlier flags from ESPN box scores, and publishes
-# props-site nba/edges-<season>.json. Skips the pull (grades only) when fewer than 300 of the month's
+# props-site nba/edges-<season>.json, plus each prop's best price across the big books for the game
+# pages' props board (nba/odds-api/, read by the hourly line-history job). Skips the pull (grades only) when fewer than 300 of the month's
 # 2,500 SportsGameOdds events are left, so the NFL, NHL and college basketball pulls keep their share.
 # Needs the repository secret SPORTSGAMEODDS_API_KEY; without it the job only grades.
 
@@ -54,7 +55,14 @@ jobs:
           node app/scripts/props/nba-edges.mjs --out out --hours "$HOURS" $NOPULL
           for attempt in 1 2 3 4 5; do
             rm -rf site-repo && git clone -q --depth 1 --branch props-site "$url" site-repo
-            mkdir -p site-repo/nba && cp out/nba/edges-*.json site-repo/nba/
+            mkdir -p site-repo/nba/odds-api && cp out/nba/edges-*.json site-repo/nba/
+            cp out/nba/odds-api/*.json site-repo/nba/odds-api/ 2>/dev/null || true
+            # best-price pulls older than 3 days aren't needed (the board only shows upcoming games)
+            old=$(date -u -d '3 days ago' +%Y-%m-%dT%H)
+            for f in site-repo/nba/odds-api/sgo-*.json; do
+              [ -e "$f" ] || continue
+              b=$(basename "$f" .json); [ "${b#sgo-}" \< "$old" ] && rm -f "$f"
+            done
             cd site-repo
             git config user.name "line-history-bot"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
