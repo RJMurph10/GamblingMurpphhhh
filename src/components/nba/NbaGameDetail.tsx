@@ -13,7 +13,7 @@ import { ClosedPropLines, UpcomingPropLines } from "@/components/shared/GameProp
 import { HalftimeLines, LivePropsViews } from "@/components/shared/HalftimeLines";
 import { PageTitle, Panel, PanelHeader, VenueImage } from "@/components/shared/booth";
 import { BASKETBALL_CLOCK, ProbabilityGraph } from "@/components/shared/ProbabilityGraph";
-import { NbaLogo, oddsLine, statusText } from "@/components/nba/NbaBits";
+import { NbaLogo, statusText } from "@/components/nba/NbaBits";
 import { NbaLiveScoreboard } from "@/components/nba/NbaLiveCourt";
 import {
   atsResult,
@@ -451,24 +451,7 @@ function GameInfo({ game, info }: { game: NbaGame; info?: NbaGameDetail["info"] 
   );
 }
 
-function Header({
-  game,
-  plays,
-  box,
-}: {
-  game: NbaGame;
-  plays: NbaPlay[];
-  box: NbaBoxTeam[];
-}) {
-  const when = game.date
-    ? new Date(game.date).toLocaleString([], {
-        weekday: "short",
-        month: "short",
-        day: "numeric",
-        hour: "numeric",
-        minute: "2-digit",
-      })
-    : "";
+function Header({ game, plays, box }: { game: NbaGame; plays: NbaPlay[]; box: NbaBoxTeam[] }) {
   const finalDate = game.date
     ? new Date(game.date).toLocaleDateString("en-US", {
         timeZone: "America/New_York",
@@ -479,15 +462,6 @@ function Header({
     : "";
   const isFinal = game.status === "final";
   const isOT = game.period > 4 || /\b\d?OT\b/i.test(game.statusDetail);
-  const spread = game.odds?.spread;
-  const favorite =
-    spread == null || spread === 0 ? null : spread < 0 ? game.home.team : game.away.team;
-  const spreadLabel =
-    spread == null
-      ? "—"
-      : spread === 0
-        ? "PK"
-        : `-${Math.abs(spread).toFixed(1).replace(/\.0$/, "")}`;
 
   if (isFinal) {
     const awayWon = hasScore(game) && (game.away.score as number) > (game.home.score as number);
@@ -543,21 +517,7 @@ function Header({
               </Link>
             </div>
           </div>
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-t border-line/10 pt-3 font-mono text-[11px] text-mute">
-            <span>Spread:</span>
-            {favorite ? (
-              <span className="inline-flex items-center gap-1">
-                <NbaLogo team={favorite} className="size-4" />
-                <span className="font-semibold text-foreground">{spreadLabel}</span>
-              </span>
-            ) : (
-              <span className="font-semibold text-foreground">{spreadLabel}</span>
-            )}
-            <span>·</span>
-            <span>
-              O/U: <span className="font-semibold text-foreground">{game.odds?.total ?? "—"}</span>
-            </span>
-          </div>
+          <LinesBar game={game} />
         </Panel>
       </>
     );
@@ -571,57 +531,89 @@ function Header({
     );
   }
 
+  // before tip-off: the NFL page's layout (logo with the record under it, "VS" and the time between)
+  const time = game.date
+    ? new Date(game.date).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })
+    : "";
+  const day = game.date
+    ? new Date(game.date).toLocaleDateString([], {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+      })
+    : "";
+  const team = (side: typeof game.away) => (
+    <Link
+      to="/nba/teams/$teamId"
+      params={{ teamId: side.team.id }}
+      className="group flex min-w-0 flex-col items-center gap-1 text-center"
+      title={side.team.name}
+    >
+      <NbaLogo
+        team={side.team}
+        className="size-10 transition-transform group-hover:scale-105 sm:size-14"
+      />
+      <span className="font-mono text-[10px] text-mute group-hover:text-acc sm:text-xs">
+        {side.record ?? ""}
+      </span>
+    </Link>
+  );
   return (
     <>
       <Panel className="mb-6">
-        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
-          {[game.away, game.home].map((s, i) => (
-            <div key={s.team.id} className={i === 0 ? "order-1" : "order-3 text-right"}>
-              <div className={`flex items-center gap-3 ${i === 1 ? "flex-row-reverse" : ""}`}>
-                <Link to="/nba/teams/$teamId" params={{ teamId: s.team.id }}>
-                  <NbaLogo team={s.team} className="size-14 sm:size-16" />
-                </Link>
-                <div className="min-w-0">
-                  <Link
-                    to="/nba/teams/$teamId"
-                    params={{ teamId: s.team.id }}
-                    className="block truncate font-disp text-xl font-bold uppercase leading-none tracking-tight hover:text-acc sm:text-3xl"
-                  >
-                    {s.team.nickname}
-                  </Link>
-                  <span className="font-mono text-[10px] uppercase tracking-wider text-faint">
-                    {i === 0 ? "Away" : "Home"}
-                    {s.record ? ` · ${s.record}` : ""}
-                  </span>
-                </div>
-                {hasScore(game) && game.status !== "scheduled" ? (
-                  <span className="font-mono text-3xl font-semibold tabular-nums sm:text-5xl">
-                    {s.score}
-                  </span>
-                ) : null}
-              </div>
-            </div>
-          ))}
-          <div className="order-2 text-center">
-            <p
-              className="font-mono text-xs uppercase tracking-wider text-mute"
-              suppressHydrationWarning
-            >
-              {statusText(game)}
-            </p>
-            <p
-              className="mt-1 font-mono text-[10px] uppercase tracking-wider text-faint"
-              suppressHydrationWarning
-            >
-              {when}
-            </p>
+        <div className="mx-auto grid max-w-2xl grid-cols-[1fr_auto_1fr] items-center gap-2">
+          <div className="flex justify-start pl-1 sm:pl-6">{team(game.away)}</div>
+          <div className="flex min-w-0 flex-col items-center text-center">
+            <span className="font-disp text-base font-bold tracking-wider text-mute sm:text-lg">
+              {game.status === "scheduled" ? "VS" : statusText(game)}
+            </span>
+            <span className="font-mono text-[11px] text-mute" suppressHydrationWarning>
+              {time}
+            </span>
+            <span className="font-mono text-[10px] text-faint" suppressHydrationWarning>
+              {day}
+            </span>
+            {game.venue || game.broadcast ? (
+              <span className="mt-0.5 max-w-[14rem] truncate font-mono text-[10px] text-faint">
+                {[game.venue, game.broadcast].filter(Boolean).join(" · ")}
+              </span>
+            ) : null}
           </div>
+          <div className="flex justify-end pr-1 sm:pr-6">{team(game.home)}</div>
         </div>
-        <p className="mt-3 font-mono text-[10px] uppercase tracking-wider text-faint">
-          {[game.venue, game.broadcast, oddsLine(game)].filter(Boolean).join(" · ")}
-        </p>
+        <LinesBar game={game} />
       </Panel>
     </>
+  );
+}
+
+/** The score box's "Spread: [logo] -1.5 · O/U: 210.5" line, as on the NFL page. */
+function LinesBar({ game }: { game: NbaGame }) {
+  const spread = game.odds?.spread;
+  const favorite =
+    spread == null || spread === 0 ? null : spread < 0 ? game.home.team : game.away.team;
+  const spreadLabel =
+    spread == null
+      ? "—"
+      : spread === 0
+        ? "PK"
+        : `-${Math.abs(spread).toFixed(1).replace(/\.0$/, "")}`;
+  return (
+    <div className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-t border-line/10 pt-3 font-mono text-[11px] text-mute">
+      <span>Spread:</span>
+      {favorite ? (
+        <span className="inline-flex items-center gap-1">
+          <NbaLogo team={favorite} className="size-4" />
+          <span className="font-semibold text-foreground">{spreadLabel}</span>
+        </span>
+      ) : (
+        <span className="font-semibold text-foreground">{spreadLabel}</span>
+      )}
+      <span>·</span>
+      <span>
+        O/U: <span className="font-semibold text-foreground">{game.odds?.total ?? "—"}</span>
+      </span>
+    </div>
   );
 }
 
