@@ -1,7 +1,23 @@
 {
  "day": "2026-12-14",
- "updated": "2026-12-14T05:20:54.790Z",
+ "updated": "2026-12-14T21:43:08.201Z",
  "picks": [
+  {
+   "id": "401921750-spread",
+   "game": "STET @ CIN",
+   "tip": "2026-12-15T00:00Z",
+   "market": "spread",
+   "pick": "STET +30.5",
+   "line": -30.5,
+   "open": -30.5,
+   "model": -24,
+   "edge": 6.5,
+   "best": true,
+   "firstSeen": "2026-12-14T21:43:08.201Z",
+   "latest": -29.5,
+   "latestAt": "2026-12-14T21:43:08.201Z",
+   "alerted": false
+  },
   {
    "id": "401926737-total",
    "game": "NWST @ UTM",
@@ -14,8 +30,24 @@
    "edge": 10.6,
    "best": true,
    "firstSeen": "2026-12-14T05:20:54.790Z",
-   "latest": 129.5,
-   "latestAt": "2026-12-14T05:20:54.790Z",
+   "latest": 131.5,
+   "latestAt": "2026-12-14T21:43:08.201Z",
+   "alerted": false
+  },
+  {
+   "id": "401921730-spread",
+   "game": "UNCO @ STAN",
+   "tip": "2026-12-15T03:00Z",
+   "market": "spread",
+   "pick": "UNCO +22.5",
+   "line": -22.5,
+   "open": -22.5,
+   "model": -14.4,
+   "edge": 8.1,
+   "best": true,
+   "firstSeen": "2026-12-14T21:43:08.201Z",
+   "latest": -21.5,
+   "latestAt": "2026-12-14T21:43:08.201Z",
    "alerted": false
   }
  ]
