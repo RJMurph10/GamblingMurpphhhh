@@ -365,8 +365,8 @@ export interface CbbModelRow {
   spread: { pick: "home" | "away"; line: number; edge: number; result: PickResult | null; clv: number | null } | null;
   total: { pick: "over" | "under"; line: number; edge: number; result: PickResult | null; clv: number | null } | null;
   /**
-   * ★ best bet. rule "edge": the total, when the model is BEST_TOTAL_EDGE+ points from the opening total
-   * (graded at the opener, which is when it has to be bet). rule "conf": the under in a conference game of
+   * ★ best bet. rule "edge": the total, when the model is BEST_TOTAL_EDGE+ points from the opening total in a
+   * home-court game (graded at the opener, which is when it has to be bet). rule "conf": the under in a conference game of
    * an UNDER_CONFERENCES conference (graded at the closing total; edge is 0).
    */
   best: { pick: "over" | "under"; line: number; edge: number; result: PickResult | null; rule: "edge" | "conf"; clv: number | null } | null;
@@ -434,7 +434,9 @@ export function rowFor(game: CbbGame, pred: Prediction): CbbModelRow {
   const opener = game.open?.total ?? null;
   // ★ only once the market's view is in the projection (both teams have a few games)
   const blended = (pred as Prediction & { market?: boolean }).market !== false;
-  if (opener !== null && !game.nonDivisionI && blended) {
+  // Home-court games only (since Dec 2026, like the spread pick): neutral-site ★ totals went 134-113 (54%) in
+  // 2023-26 vs 517-355 (59.3%) at home, and 22-25 in the 2026-27 replay through Dec 13.
+  if (opener !== null && !game.nonDivisionI && blended && !game.neutral) {
     const edge = pred.total - opener;
     if (Math.abs(edge) >= BEST_TOTAL_EDGE) {
       const pick = edge > 0 ? "over" : "under";

@@ -11,7 +11,7 @@ import { useCbbModel, useCbbSchedule } from "@/lib/cbb/use-cbb";
 /** Live results rows (the "Latest graded" list follows the first row). */
 const CBB_GROUPS = [
   { label: "★ All (totals and spreads)", test: (p: LivePick) => p.best },
-  { label: "★ Totals (6+ off the opener)", test: (p: LivePick) => p.best && p.market === "total" },
+  { label: "★ Totals (6+ off the opener, home court)", test: (p: LivePick) => p.best && p.market === "total" },
   { label: "★ Spreads (6+ off the opener)", test: (p: LivePick) => p.best && p.market === "spread" },
   { label: "★ Unders", test: (p: LivePick) => p.best && p.pick.startsWith("Under") },
 ];
@@ -30,11 +30,14 @@ export const Route = createFileRoute("/cbb/model")({
   component: CbbModelPage,
 });
 
-/** Season, ★ wins, ★ losses, ★ units (totals 6+ pts off the opener, graded at the opener). */
+/**
+ * Season, ★ wins, ★ losses, ★ units (totals 6+ pts off the opener in home-court games, graded at the opener).
+ * All games, before the Dec 2026 home-court-only change: 178-131, 175-132, 298-205 (+123.8u).
+ */
 const BEST: [string, number, number, number][] = [
-  ["2023-24", 178, 131, 30.8],
-  ["2024-25", 175, 132, 27.1],
-  ["2025-26", 298, 205, 65.9],
+  ["2023-24", 144, 93, 37.9],
+  ["2024-25", 124, 98, 14.7],
+  ["2025-26", 249, 164, 62.4],
 ];
 
 /** Season, ATS %, ATS picks, ATS units, O/U %, O/U picks, O/U units, model margin miss, line miss, model total miss, line total miss. */
@@ -190,7 +193,7 @@ function CbbModelPage() {
         </Panel>
 
         <Panel padded={false}>
-          <PanelHeader title="★ Best bets by season" aside={<span className="label-mono">total {BEST_TOTAL_EDGE}+ pts off the opener · 1u at −110</span>} />
+          <PanelHeader title="★ Best bets by season" aside={<span className="label-mono">total {BEST_TOTAL_EDGE}+ pts off the opener · home court · 1u at −110</span>} />
           <div className="overflow-x-auto">
             <table className="w-full min-w-[420px] text-sm">
               <thead>
