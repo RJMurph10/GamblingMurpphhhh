@@ -237,6 +237,7 @@ function timingOf(pick: ModelPick): BetTimingKind | null {
     pick.reason === "wind" ||
     pick.reason === "open-total" ||
     pick.reason === "snow-wind" ||
+    pick.reason === "bowl-title-loser" ||
     pick.reason === "linc"
   )
     return "now";
@@ -259,6 +260,8 @@ const REASON_TEXT: Record<NonNullable<ModelPick["reason"]>, string> = {
   rivalry: "road team in a rivalry game",
   "snow-wind": "snow + wind under",
   heisman: "Heisman contender's last game",
+  "bowl-cold": "bowl: colder school vs a warm-weather team at a cold outdoor site",
+  "bowl-title-loser": "bowl: fade a Group of 5 title-game loser who is the underdog",
   linc: "calm day at the Linc, total under 45: over",
   rest: "week 18: a playoff team resting its QB (at home, or vs a defense allowing 23+): over",
 };

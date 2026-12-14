@@ -12,7 +12,10 @@
  * - Service academies: the under when Army, Navy and Air Force play each other (option offenses
  *   that know each other and keep the clock running).
  *
- * FBS vs FBS regular-season games only. Pure functions (browser- and server-safe).
+ * - Bowls (non-playoff): the colder school at a cold outdoor bowl against a warm-weather team, and fading
+ *   a Group of 5 title-game loser who is the underdog (research: claude/cfb-bowls.md).
+ *
+ * FBS vs FBS games. Pure functions (browser- and server-safe).
  */
 
 import { gameScore, type Game } from "@/data/shared/games";
@@ -36,7 +39,16 @@ import { homeLine } from "../shared/season-pulse";
 import { OPEN_TOTAL, openTotalProjections } from "./cfb-open-total";
 
 export type CfbRuleId =
-  "bounce" | "travel" | "early" | "academy" | "open-total" | "rivalry" | "snow-wind" | "heisman";
+  | "bounce"
+  | "travel"
+  | "early"
+  | "academy"
+  | "open-total"
+  | "rivalry"
+  | "snow-wind"
+  | "heisman"
+  | "bowl-cold"
+  | "bowl-title-loser";
 
 export interface CfbRule {
   id: CfbRuleId;
@@ -113,6 +125,24 @@ export const CFB_RULES: CfbRule[] = [
     found: "21-3 · 87.5% · +16.1u (2024–25, Heisman top-10 voting; team total + spread)",
     tested: "9-1 · 90.0% (2026, pre-game odds; team total 5-0, spread 4-1)",
   },
+  {
+    id: "bowl-cold",
+    title: "Bowl: warm-weather team at a cold site",
+    bet: "In an outdoor bowl outside the warm states, the colder school against the spread when the other school's home climate is 68°F+ or 12°F+ warmer (non-playoff bowls)",
+    why: "Teams from warm climates flop in cold outdoor bowls (Pinstripe, Fenway, Military, Duke's Mayo, Myrtle Beach, Idaho Potato, New Mexico, Liberty, Music City): 30-9 since 2006, as favorite (15-6) or underdog (15-3), at the open or the close. The same colder team is only 55% in warm bowls and 51% in domes, so it's the cold site. Stronger the warmer the other team's climate (≥72°F: 14-1). The ★ is the spread; the underdog's moneyline also paid (+10.6u on 18).",
+    found: "10-6 · 62.5% · +3.1u (2006–17)",
+    tested:
+      "20-2 · 90.9% · +16.2u (2018–25; chosen on all seasons, so 2026 bowls are its first true test)",
+  },
+  {
+    id: "bowl-title-loser",
+    title: "Bowl: fade a Group of 5 title-game loser",
+    bet: "Against the spread, the opponent of a Group of 5 team that lost its conference title game and is the bowl underdog (non-playoff bowls; bet when lines post)",
+    why: "Group of 5 title-game losers often lose their coach to a bigger job in December, plus transfers and opt-outs, and show up deflated as an underdog. Other Group of 5 underdogs off a loss are 31-31 and Power-conference title losers 4-8-2, so it's this spot only. Better at the opener (19-3) than the close (19-5).",
+    found: "4-3 · 57.1% · +0.6u (2013–17)",
+    tested:
+      "11-2 · 84.6% · +8.0u (2018–25, games the cold-site rule doesn't take; on its own 15-2. Chosen on all seasons, so 2026 bowls are its first true test)",
+  },
 ];
 
 /** Snow + wind ★: snow during the game (in), and wind (mph) or gusts (mph). Open-Meteo units, as researched. */
@@ -182,6 +212,8 @@ export interface CfbPick {
   /** Rivalry rule: the road team's opening spread, and points the line has moved its way since. */
   open?: number;
   moved?: number;
+  /** Bowl rules: both bowl rules pointed at this team. */
+  both?: boolean;
 }
 
 const WIN_UNITS = 100 / 110;
@@ -220,6 +252,103 @@ function rivalryMove(g: Game, roadLine: number): { open?: number; moved?: number
 /** A move of this many points toward the home team marks the rivalry rule's best spot. */
 export const RIVALRY_STEAM = 0.5;
 
+/**
+ * Bowl ★ rules (research: claude/cfb-bowls.md; 533 bowl and playoff games 2006–25, consensus closing lines).
+ * Cold site: an outdoor bowl outside these states (and Puerto Rico / abroad, which are skipped).
+ */
+export const BOWL_COLD = { warmF: 68, gapF: 12 } as const;
+const WARM_STATES = new Set([
+  "FL",
+  "TX",
+  "AZ",
+  "CA",
+  "LA",
+  "AL",
+  "MS",
+  "HI",
+  "PR",
+  "FLORIDA",
+  "TEXAS",
+  "ARIZONA",
+  "CALIFORNIA",
+  "LOUISIANA",
+  "ALABAMA",
+  "MISSISSIPPI",
+  "HAWAII",
+  "PUERTO RICO",
+]);
+const US_STATES = new Set(
+  (
+    "AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND " +
+    "OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY"
+  ).split(" "),
+);
+const STATE_NAMES: Record<string, string> = {
+  idaho: "ID",
+  "new mexico": "NM",
+  "new york": "NY",
+  massachusetts: "MA",
+  maryland: "MD",
+  "district of columbia": "DC",
+  "north carolina": "NC",
+  "south carolina": "SC",
+  tennessee: "TN",
+  nevada: "NV",
+  georgia: "GA",
+  virginia: "VA",
+  pennsylvania: "PA",
+  ohio: "OH",
+  michigan: "MI",
+  indiana: "IN",
+  minnesota: "MN",
+  missouri: "MO",
+  oklahoma: "OK",
+  kentucky: "KY",
+  utah: "UT",
+  colorado: "CO",
+  oregon: "OR",
+  washington: "WA",
+  montana: "MT",
+  "north dakota": "ND",
+};
+/** Bowl stadiums with a roof (and any venue named a dome). */
+const DOME_VENUE =
+  /dome|superdome|state farm stadium|at&t stadium|nrg stadium|mercedes-benz stadium|ford field|allegiant|lucas oil|tropicana|ford center|sofi stadium|u\.s\. bank|caesars|chase field|lumen|indoor/i;
+
+/** True for an outdoor bowl in a cold or mild US state (not FL/TX/AZ/CA/LA/AL/MS/HI/PR, not a dome). */
+export function coldBowlSite(g: Pick<Game, "venue" | "location">): boolean {
+  if (DOME_VENUE.test(g.venue ?? "")) return false;
+  const region =
+    String(g.location ?? "")
+      .split(",")
+      .pop()
+      ?.trim() ?? "";
+  const up = region.toUpperCase();
+  const code = US_STATES.has(up) ? up : STATE_NAMES[region.toLowerCase()];
+  if (!code) return false; // unknown, abroad or Puerto Rico
+  return !WARM_STATES.has(code);
+}
+
+const climateOf = (teamId: string) => CFB_CLIMATE_F[Number(teamId.replace(/^cfb-/, ""))];
+
+/** The colder school when its opponent is a warm-weather school (≥68°F, or 12°F+ warmer). */
+export function coldBowlSide(g: Game): "home" | "away" | null {
+  if (!coldBowlSite(g)) return null;
+  const home = climateOf(g.homeTeamId);
+  const away = climateOf(g.awayTeamId);
+  if (home === undefined || away === undefined || home === away) return null;
+  const [cold, warm, side] =
+    home < away ? [home, away, "home" as const] : [away, home, "away" as const];
+  return warm >= BOWL_COLD.warmF || warm - cold >= BOWL_COLD.gapF ? side : null;
+}
+
+/** Power conferences (and Notre Dame); everyone else counts as Group of 5. */
+const POWER_CONF = /^(sec|big ten|b1g|big 12|big twelve|acc|atlantic coast|southeastern)/i;
+const NOTRE_DAME = "cfb-87";
+
+const isPlayoff = (g: Game) =>
+  /playoff|cfp|national championship|semifinal|quarterfinal|first round/i.test(g.note ?? "");
+
 /** First season the Heisman rule bets (2026 was its out-of-sample test, before it was added). */
 export const HEISMAN_FROM = 2027;
 
@@ -257,8 +386,12 @@ export function cfbBestBets(games: Game[], priorSeason: PriorResult[] = []): Cfb
     if (reg.length) lastRegular.set(team, reg[reg.length - 1].id);
   }
   for (const g of games) {
-    // FCS opponents and bowls weren't in the history the rules were tested on.
-    if (g.fcs || g.postseason) continue;
+    if (g.fcs) continue;
+    // Bowls get only the bowl rules (the regular-season rules weren't tested on bowls).
+    if (g.postseason) {
+      picks.push(...bowlPicks(g, byTeam));
+      continue;
+    }
     const final = g.status === "final";
     const s = final ? gameScore(g) : null;
     const academy = ACADEMY_IDS.has(g.homeTeamId) && ACADEMY_IDS.has(g.awayTeamId);
@@ -393,6 +526,60 @@ export function cfbBestBets(games: Game[], priorSeason: PriorResult[] = []): Cfb
     }
   }
   return picks.sort((a, b) => kickoff(a.game) - kickoff(b.game));
+}
+
+/** A team's conference short name, from the teams the game carries (college teams travel with it). */
+function conferenceOf(g: Game, teamId: string): string | undefined {
+  return g.teamRefs?.find((t) => t.id === teamId)?.conference;
+}
+
+/** The team's last game before this one, when it was a conference title game it lost. */
+function lostTitleGame(g: Game, teamId: string, byTeam: Map<string, Game[]>): boolean {
+  const before = (byTeam.get(teamId) ?? []).filter((x) => x !== g && kickoff(x) < kickoff(g));
+  const prev = before[before.length - 1];
+  if (!prev || prev.postseason || prev.status !== "final" || !/championship/i.test(prev.note ?? ""))
+    return false;
+  const s = gameScore(prev);
+  const margin = prev.homeTeamId === teamId ? s.home - s.away : s.away - s.home;
+  return margin < 0;
+}
+
+/**
+ * Bowl ★ picks (non-playoff bowls): the colder school at a cold outdoor site, and the opponent of a
+ * Group of 5 title-game loser who is the underdog. When the two point at different teams, neither is bet;
+ * when they agree, one pick carries both reasons.
+ */
+export function bowlPicks(g: Game, byTeam: Map<string, Game[]> = new Map()): CfbPick[] {
+  if (isPlayoff(g)) return [];
+  const home = homeLine(g);
+  if (home === null) return [];
+  const cold = coldBowlSide(g);
+  let fade: "home" | "away" | null = null;
+  for (const [side, teamId, line] of [
+    ["home", g.homeTeamId, home],
+    ["away", g.awayTeamId, -home],
+  ] as const) {
+    const conf = conferenceOf(g, teamId);
+    const g5 = teamId !== NOTRE_DAME && conf !== undefined && !POWER_CONF.test(conf);
+    if (g5 && line > 0 && lostTitleGame(g, teamId, byTeam))
+      fade = side === "home" ? "away" : "home";
+  }
+  if (cold && fade && cold !== fade) return [];
+  const side = cold ?? fade;
+  if (!side) return [];
+  const s = g.status === "final" ? gameScore(g) : null;
+  const line = side === "home" ? home : -home;
+  return [
+    {
+      game: g,
+      rule: cold ? "bowl-cold" : "bowl-title-loser",
+      market: "spread",
+      side,
+      line,
+      both: !!(cold && fade),
+      ...grade(s ? (side === "home" ? s.home - s.away : s.away - s.home) + line : null),
+    },
+  ];
 }
 
 export interface CfbRecord {
@@ -740,6 +927,10 @@ function ruleNote(p: CfbPick): string {
   if (p.rule === "snow-wind") return "Snow + wind under · bet when the forecast shows it";
   if (p.rule === "heisman")
     return `Heisman contender's last game · ${p.heisman ?? ""} · team total over and the spread`;
+  if (p.rule === "bowl-cold")
+    return `Bowl at a cold outdoor site · the colder school vs a warm-weather team${p.both ? " · also fades a Group of 5 title-game loser" : ""}${p.line > 0 ? " · underdog: the moneyline also paid" : ""}`;
+  if (p.rule === "bowl-title-loser")
+    return "Bowl · fade a Group of 5 team that lost its conference title game and is the underdog · bet when lines post";
   return "Service academies under";
 }
 
@@ -764,7 +955,7 @@ export const CFB_CONFIG: ModelConfig = {
 /**
  * The NFL game model run on the college season: team ratings from this season's scores, anchored
  * to the betting line, a call on every game (winner, spread side, over/under), with the college
- * ★ best-bet rules in place of the NFL ones. Bowls get every-game calls but no ★.
+ * ★ best-bet rules in place of the NFL ones. Bowls get every-game calls and only the bowl ★ rules.
  */
 export function runCfbModel(
   games: Game[],
