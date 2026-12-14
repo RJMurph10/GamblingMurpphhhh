@@ -498,7 +498,7 @@ function ModelCard({ row }: { row: NbaModelRow }) {
   return (
     <Panel>
       <h2 className="font-disp text-xl font-semibold uppercase tracking-tight">Model</h2>
-      <p className="label-mono mb-3">Earlier games only · blended with the market's view · ★ = total 6+ pts off the opener</p>
+      <p className="label-mono mb-3">Earlier games only · blended with the market's view · ★ = total 6+ pts off the opener (home court), and the spread pick</p>
       <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 font-mono tabular-nums">
         <span className="text-2xl">{pred.away.toFixed(0)}</span>
         <span className="text-[10px] uppercase tracking-wider text-faint">proj. score</span>
@@ -517,7 +517,9 @@ function ModelCard({ row }: { row: NbaModelRow }) {
           <dd className={`font-mono ${result(row.moneyline.result)}`}>{fav.abbr} by {Math.abs(pred.margin).toFixed(1)}{row.moneyline.result ? ` · ${row.moneyline.result}` : ""}</dd>
         </div>
         <div className="flex justify-between gap-3">
-          <dt className="text-mute">Spread</dt>
+          <dt className="text-mute">
+            {row.spread ? <span className="text-acc">★ </span> : null}Spread
+          </dt>
           <dd className={`font-mono ${result(row.spread?.result)}`}>
             {row.spread
               ? `${row.spread.pick === "home" ? game.home.team.abbr : game.away.team.abbr} ${spreadText(game, row.spread.line)} (${row.spread.edge.toFixed(1)} pt edge)${row.spread.result ? ` · ${row.spread.result}` : ""}`

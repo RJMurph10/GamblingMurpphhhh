@@ -1,6 +1,7 @@
 /**
- * Men's college basketball ★ totals at the opener: run with the NBA picks job (GitHub Actions). Uses the
- * site's own model on the live schedule and records each ★ total (model 6+ points off the opening total)
+ * Men's college basketball ★ picks at the opener: run with the NBA picks job (GitHub Actions). Uses the
+ * site's own model on the live schedule and records each ★ total (model 6+ points off the opening total) and
+ * ★ spread (6+ off the opening spread, home-court games; a ★ since Dec 2026)
  * the first time it appears, with the line and time, then tracks where the total goes until tip.
  * Same file format as nba-picks.ts: <out-dir>/cbb/<ET day>.json; graded by grade-picks.mjs.
  *
@@ -21,7 +22,7 @@ interface Saved {
   id: string;
   game: string;
   tip: string;
-  market: "total";
+  market: "total" | "spread";
   pick: string;
   line: number;
   open: number | null;
@@ -41,11 +42,35 @@ async function main() {
   const byDay = new Map<string, Saved[]>();
   for (const r of runCbbModel(games)) {
     const g = r.game;
-    const b = r.best;
-    if (!b || b.rule !== "edge" || g.status !== "scheduled" || g.nonDivisionI) continue;
+    if (g.status !== "scheduled" || g.nonDivisionI) continue;
     if (Date.parse(g.date) - now > HOURS * 3_600_000 || Date.parse(g.date) < now) continue;
     const day = etDayKey(g.date);
     const list = byDay.get(day) ?? [];
+    // ★ spread (since Dec 2026): 6+ off the opening spread, home-court games; `line` is the home team's number
+    const sp = r.spread;
+    if (sp) {
+      const team = sp.pick === "home" ? g.home.team.abbr : g.away.team.abbr;
+      const num = sp.pick === "home" ? sp.line : -sp.line;
+      list.push({
+        id: `${g.id}-spread`,
+        game: `${g.away.team.abbr} @ ${g.home.team.abbr}`,
+        tip: g.date,
+        market: "spread",
+        pick: `${team} ${num > 0 ? "+" : ""}${num}`,
+        line: sp.line,
+        open: g.open?.spread ?? null,
+        model: Math.round(-r.pred.margin * 10) / 10,
+        edge: Math.round(sp.edge * 10) / 10,
+        best: true,
+        firstSeen: stamp,
+        latest: g.odds?.spread ?? null,
+        latestAt: stamp,
+        alerted: false,
+      });
+    }
+    byDay.set(day, list);
+    const b = r.best;
+    if (!b || b.rule !== "edge") continue;
     const dir = b.pick === "over" ? 1 : -1;
     list.push({
       id: `${g.id}-total`,
@@ -66,10 +91,13 @@ async function main() {
     byDay.set(day, list);
   }
   // keep tracking the line for picks already saved, even ones the model has since dropped
-  const live = new Map(
+  const live = new Map<string, number | null>(
     games
       .filter((g) => g.status === "scheduled")
-      .map((g) => [`${g.id}-total`, g.odds?.total ?? null]),
+      .flatMap((g) => [
+        [`${g.id}-total`, g.odds?.total ?? null] as const,
+        [`${g.id}-spread`, g.odds?.spread ?? null] as const,
+      ]),
   );
   await mkdir(join(OUT, "cbb"), { recursive: true });
   const fresh: Saved[] = [];
@@ -105,11 +133,11 @@ async function main() {
     console.log(`${day}: ${picks.length} ★ picks`);
   }
   if (!fresh.length || !TOPIC) return;
-  const lines = fresh.map((p) => `★ ${p.pick} · ${p.game} (model ${p.model}, ${p.edge} off)`);
+  const lines = fresh.map((p) => `★ ${p.pick} · ${p.game} (${p.edge} off the opener)`);
   const res = await fetch(`https://ntfy.sh/${encodeURIComponent(TOPIC)}`, {
     method: "POST",
     headers: {
-      Title: `College hoops ★ totals: ${fresh.length} new`,
+      Title: `College hoops ★: ${fresh.length} new`,
       Tags: "basketball",
       Priority: "high",
     },

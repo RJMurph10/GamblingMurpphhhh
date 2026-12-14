@@ -53,6 +53,10 @@ export const MARGIN_SD = 11;
  * opener), home-court games only, once the market's view is in the projection; graded at that line.
  * Smaller edges lose (2–4 pts: 50–53%), and neutral-site games dragged every season down.
  */
+/**
+ * ★ since Dec 2026: 2023-24 to 2025-26 72-50, 145-105, 150-101 (59.0%) at the opener; 2026-27 live replay
+ * through Dec 13 132-102 (56.4%, +18u) with the line moving toward the pick 148 times and away 49.
+ */
 export const SPREAD_PICK_MIN = 6;
 /**
  * Total picks: the model total this far from the OPENING total (the closing total when there's no opener),
@@ -361,8 +365,8 @@ export interface CbbModelRow {
   spread: { pick: "home" | "away"; line: number; edge: number; result: PickResult | null; clv: number | null } | null;
   total: { pick: "over" | "under"; line: number; edge: number; result: PickResult | null; clv: number | null } | null;
   /**
-   * ★ best bet. rule "edge": the total, when the model is BEST_TOTAL_EDGE+ points from the opening total
-   * (graded at the opener, which is when it has to be bet). rule "conf": the under in a conference game of
+   * ★ best bet. rule "edge": the total, when the model is BEST_TOTAL_EDGE+ points from the opening total in a
+   * home-court game (graded at the opener, which is when it has to be bet). rule "conf": the under in a conference game of
    * an UNDER_CONFERENCES conference (graded at the closing total; edge is 0).
    */
   best: { pick: "over" | "under"; line: number; edge: number; result: PickResult | null; rule: "edge" | "conf"; clv: number | null } | null;
@@ -430,7 +434,9 @@ export function rowFor(game: CbbGame, pred: Prediction): CbbModelRow {
   const opener = game.open?.total ?? null;
   // ★ only once the market's view is in the projection (both teams have a few games)
   const blended = (pred as Prediction & { market?: boolean }).market !== false;
-  if (opener !== null && !game.nonDivisionI && blended) {
+  // Home-court games only (since Dec 2026, like the spread pick): neutral-site ★ totals went 134-113 (54%) in
+  // 2023-26 vs 517-355 (59.3%) at home, and 22-25 in the 2026-27 replay through Dec 13.
+  if (opener !== null && !game.nonDivisionI && blended && !game.neutral) {
     const edge = pred.total - opener;
     if (Math.abs(edge) >= BEST_TOTAL_EDGE) {
       const pick = edge > 0 ? "over" : "under";
@@ -527,7 +533,10 @@ export interface CbbSeasonGrade {
   moneyline: CbbRecord;
   spread: CbbRecord;
   total: CbbRecord;
-  /** ★ best bets (totals 6+ points off the opener), graded at the opening total. */
+  /**
+   * ★ best bets, graded at the opener: totals 6+ points off the opening total, plus the spread pick (6+ off the
+   * opening spread, home-court games), which became a ★ in December 2026 after its live season held up.
+   */
   best: CbbRecord;
   /** Closing-line value of the finished totals picks (and ★) that had an opener. */
   clv: { picks: number; beat: number | null; lost: number | null; avg: number | null };
@@ -586,6 +595,8 @@ export function gradeCbbSeason(rows: CbbModelRow[], before?: Date): CbbSeasonGra
       [r.spread, out.spread],
       [r.total, out.total],
       [r.best, out.best],
+      // the spread pick is a ★ too (SPREAD_PICK_MIN+ off the opening spread, home-court games)
+      [r.spread, out.best],
     ] as const) {
       if (!pick?.result) continue;
       if (pick.result === "win") {
