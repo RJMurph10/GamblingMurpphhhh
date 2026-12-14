@@ -68,7 +68,7 @@ describe("PLL player stats from the Cannons sheets", () => {
       }
   });
   it("builds players with slugs and kinds", () => {
-    expect(pllPlayers().size).toBe(464);
+    expect(pllPlayers().size).toBe(493);
     const h = pllPlayer(playerSlug("Marcus Holman"));
     expect(h?.games.length).toBeGreaterThan(0);
     expect(playerKind(pllPlayer(playerSlug("Colin Kirst"))!)).toBe("goalie");
@@ -204,13 +204,15 @@ const BOX_SCORE_GAPS: Record<string, number> = {
   "Whipsnakes 2021-06-27": 1,
 };
 
-describe.each([2021, 2022, 2023, 2024, 2025])("%i sheets", (season) => {
+describe.each([2020, 2021, 2022, 2023, 2024, 2025])("%i sheets", (season) => {
   type Line = { stats?: Record<string, number | null> };
   const goals = (ps: Line[]) => ps.reduce((n, p) => n + (p.stats ? p.stats.P! - p.stats.A! : 0), 0);
   const against = (ps: Line[]) => ps.reduce((n, p) => n + (p.stats?.SA ?? 0), 0);
   it("match ESPN's final scores", async () => {
-    // 2021 isn't on ESPN: its results come from the site's Wikipedia data (pll-2021-results.json)
-    const espn = (season === 2021
+    // 2020 and 2021 aren't on ESPN: their results come from the site's Wikipedia data (pll-<season>-results.json)
+    const espn = (season === 2020
+      ? await import("@/test/fixtures/pll-2020-results.json")
+      : season === 2021
       ? await import("@/test/fixtures/pll-2021-results.json")
       : season === 2022
         ? await import("@/test/fixtures/pll-2022-espn.json")
