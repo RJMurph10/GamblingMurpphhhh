@@ -32,7 +32,9 @@ export const LEAGUES = {
   // start 5 days out (not 48 hours) and the Upcoming tab gets them as soon as they're up
   nfl: { sport: "football", league: "nfl", latestWindow: 5 * 24 * 3_600_000 },
   cfb: { sport: "football", league: "college-football", query: "groups=80&limit=400" },
-  nba: { sport: "basketball", league: "nba" },
+  // NBA: DraftKings posts specials (first basket…) early and player lines game by game through the
+  // day, so a board with few player lines is checked every hour instead of every LATEST_EVERY
+  nba: { sport: "basketball", league: "nba", thinPlayers: 40 },
   nhl: { sport: "hockey", league: "nhl" },
   mlb: { sport: "baseball", league: "mlb", query: "limit=500" },
   // WNBA (May–October): DraftKings props on ESPN since 2026 are milestones ("15+ points"); the
@@ -67,6 +69,18 @@ const FINAL_UNTIL = 4 * DAY; // …for up to 4 days
 const PROP_PROVIDER = 100; // DraftKings on ESPN's core feed
 const LATEST_WINDOW = 48 * HOUR; // games this close get a fresh "latest" props snapshot…
 const LATEST_EVERY = 3 * HOUR; // …at most this often (the site's Upcoming tab reads it)
+const THIN_EVERY = HOUR; // …or this often while the board is thin (see LEAGUES[].thinPlayers)
+
+/** Player over/under lines on a props snapshot: distinct (player, market) pairs with a number. */
+export function playerLines(rows) {
+  const seen = new Set();
+  for (const r of rows ?? []) {
+    if (!r.a) continue;
+    const b = r.cur ?? r.op ?? r.cl;
+    if (b && b[0] != null) seen.add(`${r.a}|${r.t}`);
+  }
+  return seen.size;
+}
 
 const BROWSER = {
   "User-Agent":
@@ -312,7 +326,11 @@ export async function updateGame(g, rec, now, fetchers = { gameLines, props, nam
         if (closing) rec.lines.close = { ...snap };
       }
     }
-    const stale = !rec.props.latest || now - Date.parse(rec.props.latest.at) >= LATEST_EVERY;
+    const thinAt = LEAGUES[g.league]?.thinPlayers;
+    const thin = thinAt != null && rec.props.latest && playerLines(rec.props.latest.rows) < thinAt;
+    const stale =
+      !rec.props.latest ||
+      now - Date.parse(rec.props.latest.at) >= (thin ? THIN_EVERY : LATEST_EVERY);
     // an opening snapshot taken before any player props were up (only game-level markets like
     // 1st-half totals) isn't a real opener: keep looking until players appear
     const noPlayers = rec.props.open && !rec.props.open.rows?.some((r) => r.a);
