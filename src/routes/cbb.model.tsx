@@ -10,9 +10,10 @@ import { useCbbModel, useCbbSchedule } from "@/lib/cbb/use-cbb";
 
 /** Live results rows (the "Latest graded" list follows the first row). */
 const CBB_GROUPS = [
-  { label: "★ Totals (6+ off the opener)", test: (p: LivePick) => p.best },
+  { label: "★ All (totals and spreads)", test: (p: LivePick) => p.best },
+  { label: "★ Totals (6+ off the opener)", test: (p: LivePick) => p.best && p.market === "total" },
+  { label: "★ Spreads (6+ off the opener)", test: (p: LivePick) => p.best && p.market === "spread" },
   { label: "★ Unders", test: (p: LivePick) => p.best && p.pick.startsWith("Under") },
-  { label: "★ Overs", test: (p: LivePick) => p.best && p.pick.startsWith("Over") },
 ];
 
 export const Route = createFileRoute("/cbb/model")({
@@ -176,7 +177,9 @@ function CbbModelPage() {
               (mostly early-season tournaments, where the lines and ESPN&apos;s odds data are messiest) it went{" "}
               <b>60-45 (57.1%), 131-105 (55.5%) and 133-104 (56.1%)</b>, every season above break-even. That&apos;s the
               dashboard&apos;s spread pick from November 2026, graded at the opener. It was found by splitting the data,
-              so its live record has to hold up before it&apos;s a ★. Every 6+ pick has been on the underdog. The model also
+              so its live record had to hold up before it became a ★. It did: <b>132-102 (56.4%, +18u)</b> in 2026-27 through
+              Dec 13, with the line moving toward the pick 148 times and away 49, so since December 2026 the spread pick
+              is a ★ too. Every 6+ pick has been on the underdog. The model also
               adds each team&apos;s own home edge (how much it has beaten the closing spread at home in past seasons):
               the market gives every team about the same home court, but some buildings are worth more and some less.
               With it the rule went <b>60-36, 128-95 and 142-98 (59.0%)</b>; with the early-season weighting below,{" "}

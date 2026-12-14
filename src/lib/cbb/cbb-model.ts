@@ -53,6 +53,10 @@ export const MARGIN_SD = 11;
  * opener), home-court games only, once the market's view is in the projection; graded at that line.
  * Smaller edges lose (2–4 pts: 50–53%), and neutral-site games dragged every season down.
  */
+/**
+ * ★ since Dec 2026: 2023-24 to 2025-26 72-50, 145-105, 150-101 (59.0%) at the opener; 2026-27 live replay
+ * through Dec 13 132-102 (56.4%, +18u) with the line moving toward the pick 148 times and away 49.
+ */
 export const SPREAD_PICK_MIN = 6;
 /**
  * Total picks: the model total this far from the OPENING total (the closing total when there's no opener),
@@ -527,7 +531,10 @@ export interface CbbSeasonGrade {
   moneyline: CbbRecord;
   spread: CbbRecord;
   total: CbbRecord;
-  /** ★ best bets (totals 6+ points off the opener), graded at the opening total. */
+  /**
+   * ★ best bets, graded at the opener: totals 6+ points off the opening total, plus the spread pick (6+ off the
+   * opening spread, home-court games), which became a ★ in December 2026 after its live season held up.
+   */
   best: CbbRecord;
   /** Closing-line value of the finished totals picks (and ★) that had an opener. */
   clv: { picks: number; beat: number | null; lost: number | null; avg: number | null };
@@ -586,6 +593,8 @@ export function gradeCbbSeason(rows: CbbModelRow[], before?: Date): CbbSeasonGra
       [r.spread, out.spread],
       [r.total, out.total],
       [r.best, out.best],
+      // the spread pick is a ★ too (SPREAD_PICK_MIN+ off the opening spread, home-court games)
+      [r.spread, out.best],
     ] as const) {
       if (!pick?.result) continue;
       if (pick.result === "win") {

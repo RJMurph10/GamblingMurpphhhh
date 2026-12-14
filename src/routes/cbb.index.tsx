@@ -208,7 +208,7 @@ function CbbDashboard() {
         </div>
         <p className="mt-2 font-mono text-[10px] uppercase tracking-wider text-faint">
           {grade.games} games graded{through ? ` through ${through}` : ""} · flat 1u per pick at
-          -110, totals and ★ at the opening total · picks made before tip-off from earlier games
+          -110, totals, spreads and ★ at the opening line (★ = totals 6+ off the opening total and the spread pick) · picks made before tip-off from earlier games
           only ·{" "}
           {nonD1 ? (
             <>
