@@ -478,5 +478,800 @@
    ]
   }
  },
- "props": {}
+ "props": {
+  "open": {
+   "at": "2026-12-14T10:59:35.041Z",
+   "provider": 100,
+   "count": 45,
+   "rows": [
+  {"a":null,"t":"1st Half Total","ti":"72","op":[23.5,null,null],"cur":[23.5,null,null]},
+  {"a":null,"t":"1st Half Total","ti":"72","op":[23.5,null,null],"cur":[23.5,null,null]},
+  {"a":null,"tm":"30","t":"1st Half Moneyline","ti":"73"},
+  {"a":null,"tm":"34","t":"1st Half Moneyline","ti":"73"},
+  {"a":null,"tm":"30","t":"1st Half Spread","ti":"74","op":[-1.5,null,null],"cur":[-1.5,null,null]},
+  {"a":null,"tm":"34","t":"1st Half Spread","ti":"74","op":[1.5,null,null],"cur":[1.5,null,null]},
+  {"a":null,"t":"1st Quarter Total","ti":"75","op":[9.5,null,null],"cur":[9.5,null,null]},
+  {"a":null,"t":"1st Quarter Total","ti":"75","op":[9.5,null,null],"cur":[9.5,null,null]},
+  {"a":null,"tm":"30","t":"1st Quarter Moneyline","ti":"76"},
+  {"a":null,"tm":"34","t":"1st Quarter Moneyline","ti":"76"},
+  {"a":null,"tm":"30","t":"1st Quarter Spread","ti":"77","op":[-0.5,null,null],"cur":[-0.5,null,null]},
+  {"a":null,"tm":"34","t":"1st Quarter Spread","ti":"77","op":[0.5,null,null],"cur":[0.5,null,null]},
+  {"a":null,"tm":"30","t":"Team Total Points","ti":"98","op":[24.5,null,null],"cur":[14.5,null,null]},
+  {"a":null,"tm":"30","t":"Team Total Points","ti":"98","op":[24.5,null,null],"cur":[15.5,null,null]},
+  {"a":null,"tm":"30","t":"Team Total Points","ti":"98","op":[24.5,null,null],"cur":[17.5,null,null]},
+  {"a":null,"tm":"30","t":"Team Total Points","ti":"98","op":[24.5,null,null],"cur":[18.5,null,null]},
+  {"a":null,"tm":"30","t":"Team Total Points","ti":"98","op":[24.5,null,null],"cur":[19.5,null,null]},
+  {"a":null,"tm":"30","t":"Team Total Points","ti":"98","op":[24.5,null,null],"cur":[20.5,null,null]},
+  {"a":null,"tm":"30","t":"Team Total Points","ti":"98","op":[24.5,null,null],"cur":[22.5,null,null]},
+  {"a":null,"tm":"30","t":"Team Total Points","ti":"98","op":[24.5,null,null],"cur":[23.5,null,null]},
+  {"a":null,"tm":"30","t":"Team Total Points","ti":"98","op":[24.5,null,null],"cur":[24.5,null,null]},
+  {"a":null,"tm":"30","t":"Team Total Points","ti":"98","op":[24.5,null,null],"cur":[25.5,null,null]},
+  {"a":null,"tm":"30","t":"Team Total Points","ti":"98","op":[24.5,null,null],"cur":[29.5,null,null]},
+  {"a":null,"tm":"30","t":"Team Total Points","ti":"98","op":[24.5,null,null],"cur":[31.5,null,null]},
+  {"a":null,"tm":"30","t":"Team Total Points","ti":"98","op":[24.5,null,null],"cur":[32.5,null,null]},
+  {"a":null,"tm":"30","t":"Team Total Points","ti":"98","op":[24.5,null,null],"cur":[33.5,null,null]},
+  {"a":null,"tm":"30","t":"Team Total Points","ti":"98","op":[24.5,null,null],"cur":[34.5,null,null]},
+  {"a":null,"tm":"30","t":"Team Total Points","ti":"98","op":[24.5,null,null],"cur":[16.5,null,null]},
+  {"a":null,"tm":"30","t":"Team Total Points","ti":"98","op":[24.5,null,null],"cur":[18.5,null,null]},
+  {"a":null,"tm":"30","t":"Team Total Points","ti":"98","op":[24.5,null,null],"cur":[20.5,null,null]},
+  {"a":null,"tm":"30","t":"Team Total Points","ti":"98","op":[24.5,null,null],"cur":[22.5,null,null]},
+  {"a":null,"tm":"30","t":"Team Total Points","ti":"98","op":[24.5,null,null],"cur":[24.5,null,null]},
+  {"a":null,"tm":"30","t":"Team Total Points","ti":"98","op":[24.5,null,null],"cur":[29.5,null,null]},
+  {"a":null,"tm":"34","t":"Team Total Points","ti":"98","op":[22.5,null,null],"cur":[22.5,null,null]},
+  {"a":null,"tm":"34","t":"Team Total Points","ti":"98","op":[22.5,null,null],"cur":[22.5,null,null]},
+  {"a":null,"tm":"34","t":"Team Total Points","ti":"98","op":[22.5,null,null],"cur":[23.5,null,null]},
+  {"a":null,"tm":"34","t":"Team Total Points","ti":"98","op":[22.5,null,null],"cur":[24.5,null,null]},
+  {"a":null,"tm":"34","t":"Team Total Points","ti":"98","op":[22.5,null,null],"cur":[26.5,null,null]},
+  {"a":null,"tm":"34","t":"Team Total Points","ti":"98","op":[22.5,null,null],"cur":[28.5,null,null]},
+  {"a":null,"tm":"30","t":"Team Total Touchdowns","ti":"104","op":[2.5,null,null],"cur":[2.5,null,null]},
+  {"a":null,"tm":"30","t":"Team Total Touchdowns","ti":"104","op":[2.5,null,null],"cur":[2.5,null,null]},
+  {"a":null,"tm":"34","t":"Team Total Touchdowns","ti":"104","op":[2.5,null,null],"cur":[2.5,null,null]},
+  {"a":null,"tm":"34","t":"Team Total Touchdowns","ti":"104","op":[2.5,null,null],"cur":[2.5,null,null]},
+  {"a":null,"t":"Will There Be Overtime?","ti":"153"},
+  {"a":null,"t":"Will There Be Overtime?","ti":"153"}
+ ],
+   "sample": [
+    {
+     "competition": {
+      "id": "401873132"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "72",
+      "name": "1st Half Total"
+     },
+     "lastUpdated": "2026-12-14T12:39Z",
+     "current": {
+      "target": {
+       "value": 23.5,
+       "displayValue": "23.5"
+      }
+     },
+     "open": {
+      "target": {
+       "value": 23.5,
+       "displayValue": "23.5"
+      }
+     }
+    },
+    {
+     "competition": {
+      "id": "401873132"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "72",
+      "name": "1st Half Total"
+     },
+     "lastUpdated": "2026-12-14T12:39Z",
+     "current": {
+      "target": {
+       "value": 23.5,
+       "displayValue": "23.5"
+      }
+     },
+     "open": {
+      "target": {
+       "value": 23.5,
+       "displayValue": "23.5"
+      }
+     }
+    }
+   ]
+  }
+ },
+ "names": {
+  "16734": [
+   "Jadeveon Clowney",
+   "HOU"
+  ],
+  "2576336": [
+   "Ameer Abdullah",
+   "JAX"
+  ],
+  "2969921": [
+   "Mario Edwards Jr.",
+   "HOU"
+  ],
+  "2970204": [
+   "Sheldon Rankins",
+   "HOU"
+  ],
+  "2970716": [
+   "Eric Murray",
+   "JAX"
+  ],
+  "2971275": [
+   "Arik Armstead",
+   "JAX"
+  ],
+  "2971573": [
+   "Ka'imi Fairbairn",
+   "HOU"
+  ],
+  "2976560": [
+   "Danielle Hunter",
+   "HOU"
+  ],
+  "2983509": [
+   "Dare Ogunbowale",
+   "HOU"
+  ],
+  "3043109": [
+   "Trent Brown",
+   "HOU"
+  ],
+  "3045207": [
+   "Jourdan Lewis",
+   "JAX"
+  ],
+  "3045474": [
+   "Wyatt Teller",
+   "HOU"
+  ],
+  "3050073": [
+   "Foyesade Oluokun",
+   "JAX"
+  ],
+  "3050199": [
+   "George Odum",
+   "HOU"
+  ],
+  "3071353": [
+   "E.J. Speed",
+   "HOU"
+  ],
+  "3115383": [
+   "Davon Godchaux",
+   "JAX"
+  ],
+  "3115480": [
+   "Logan Cooke",
+   "JAX"
+  ],
+  "3116679": [
+   "M.J. Stewart",
+   "HOU"
+  ],
+  "3117256": [
+   "Dalton Schultz",
+   "HOU"
+  ],
+  "3121595": [
+   "Braden Smith",
+   "HOU"
+  ],
+  "3124587": [
+   "Jahlani Tavai",
+   "JAX"
+  ],
+  "3128412": [
+   "Evan Brown",
+   "HOU"
+  ],
+  "3129307": [
+   "Sam Mustipher",
+   "JAX"
+  ],
+  "3134316": [
+   "Matt Dickerson",
+   "JAX"
+  ],
+  "3134448": [
+   "Tremon Smith",
+   "HOU"
+  ],
+  "3707061": [
+   "Cody Ford",
+   "JAX"
+  ],
+  "3843945": [
+   "Foster Moreau",
+   "HOU"
+  ],
+  "3863820": [
+   "Patrick Mekari",
+   "JAX"
+  ],
+  "3915239": [
+   "Josh Hines-Allen",
+   "JAX"
+  ],
+  "3915520": [
+   "DaVon Hamilton",
+   "JAX"
+  ],
+  "3916414": [
+   "Geron Christian",
+   "JAX"
+  ],
+  "3916433": [
+   "Jakobi Meyers",
+   "JAX"
+  ],
+  "3919117": [
+   "Azeez Al-Shaair",
+   "HOU"
+  ],
+  "3919512": [
+   "Jessie Bates III",
+   "JAX"
+  ],
+  "3928931": [
+   "Ross Matiscik",
+   "JAX"
+  ],
+  "4033812": [
+   "Jake Hansen",
+   "HOU"
+  ],
+  "4035538": [
+   "David Montgomery",
+   "HOU"
+  ],
+  "4035791": [
+   "Cole Van Lanen",
+   "JAX"
+  ],
+  "4037584": [
+   "Bryce Hall",
+   "HOU"
+  ],
+  "4046716": [
+   "Naquan Jones",
+   "HOU"
+  ],
+  "4047655": [
+   "Jaylon Jones",
+   "JAX"
+  ],
+  "4048231": [
+   "Ezra Cleveland",
+   "JAX"
+  ],
+  "4051069": [
+   "Caleb Johnson",
+   "HOU"
+  ],
+  "4240059": [
+   "Ja'Marcus Ingram",
+   "HOU"
+  ],
+  "4240610": [
+   "Ventrell Miller",
+   "JAX"
+  ],
+  "4241223": [
+   "Jalen Pitre",
+   "HOU"
+  ],
+  "4241250": [
+   "Jake Hummel",
+   "HOU"
+  ],
+  "4241394": [
+   "Kenneth Murray Jr.",
+   "HOU"
+  ],
+  "4241985": [
+   "J.K. Dobbins",
+   "JAX"
+  ],
+  "4242149": [
+   "Montaric Brown",
+   "JAX"
+  ],
+  "4242227": [
+   "Ed Ingram",
+   "HOU"
+  ],
+  "4242229": [
+   "Austin Deculus",
+   "HOU"
+  ],
+  "4242391": [
+   "Robert Hainsey",
+   "JAX"
+  ],
+  "4242546": [
+   "Davis Mills",
+   "HOU"
+  ],
+  "4242554": [
+   "Walker Little",
+   "JAX"
+  ],
+  "4243321": [
+   "Ali Gaye",
+   "HOU"
+  ],
+  "4243332": [
+   "Keith Taylor",
+   "JAX"
+  ],
+  "4243956": [
+   "Reed Blankenship",
+   "HOU"
+  ],
+  "4244049": [
+   "Quintin Morris",
+   "JAX"
+  ],
+  "4244300": [
+   "Dominique Robinson",
+   "HOU"
+  ],
+  "4244856": [
+   "Austin Trammell",
+   "JAX"
+  ],
+  "4245131": [
+   "Tim Jones",
+   "JAX"
+  ],
+  "4258173": [
+   "Nico Collins",
+   "HOU"
+  ],
+  "4334300": [
+   "Dennis Gardeck",
+   "JAX"
+  ],
+  "4360189": [
+   "Logan Hall",
+   "HOU"
+  ],
+  "4360310": [
+   "Trevor Lawrence",
+   "JAX"
+  ],
+  "4360502": [
+   "Kaevon Merriweather",
+   "JAX"
+  ],
+  "4360964": [
+   "Daniel Faalele",
+   "JAX"
+  ],
+  "4361366": [
+   "Tommy Togiai",
+   "HOU"
+  ],
+  "4361419": [
+   "Jesse Luketa",
+   "HOU"
+  ],
+  "4361689": [
+   "Solomon Byrd",
+   "HOU"
+  ],
+  "4361707": [
+   "Chad Muma",
+   "HOU"
+  ],
+  "4362260": [
+   "Carter Bradley",
+   "JAX"
+  ],
+  "4362478": [
+   "Emari Demercado",
+   "HOU"
+  ],
+  "4362504": [
+   "Brevin Jordan",
+   "HOU"
+  ],
+  "4362603": [
+   "Brenden Bates",
+   "JAX"
+  ],
+  "4362617": [
+   "Bryce Oliver",
+   "HOU"
+  ],
+  "4362619": [
+   "Chris Rodriguez Jr.",
+   "JAX"
+  ],
+  "4362732": [
+   "Jake Andrews",
+   "HOU"
+  ],
+  "4366031": [
+   "Tank Dell",
+   "HOU"
+  ],
+  "4372716": [
+   "Nikko Remigio",
+   "HOU"
+  ],
+  "4373273": [
+   "British Brooks",
+   "HOU"
+  ],
+  "4374066": [
+   "Dylan Horton",
+   "HOU"
+  ],
+  "4381558": [
+   "Jordan Davis",
+   "JAX"
+  ],
+  "4426335": [
+   "Graham Mertz",
+   "HOU"
+  ],
+  "4426349": [
+   "Travon Walker",
+   "JAX"
+  ],
+  "4426350": [
+   "Henry To'oTo'o",
+   "HOU"
+  ],
+  "4426434": [
+   "Derek Stingley Jr.",
+   "HOU"
+  ],
+  "4426435": [
+   "Jaden Davis",
+   "HOU"
+  ],
+  "4426448": [
+   "Jarrian Jones",
+   "JAX"
+  ],
+  "4426496": [
+   "Cade Stover",
+   "HOU"
+  ],
+  "4426646": [
+   "Jared Bartlett",
+   "JAX"
+  ],
+  "4426981": [
+   "Eli Cox",
+   "JAX"
+  ],
+  "4428125": [
+   "Maema Njongmeta",
+   "JAX"
+  ],
+  "4428656": [
+   "Nate Thomas",
+   "HOU"
+  ],
+  "4428989": [
+   "Chris Braswell",
+   "HOU"
+  ],
+  "4429022": [
+   "Kayshon Boutte",
+   "HOU"
+  ],
+  "4429059": [
+   "Woody Marks",
+   "HOU"
+  ],
+  "4429111": [
+   "BJ Ojulari",
+   "JAX"
+  ],
+  "4429168": [
+   "Antonio Johnson",
+   "JAX"
+  ],
+  "4429693": [
+   "Aireontae Ersery",
+   "HOU"
+  ],
+  "4429939": [
+   "Jawhar Jordan",
+   "HOU"
+  ],
+  "4430271": [
+   "Ruke Orhorhoro",
+   "JAX"
+  ],
+  "4430481": [
+   "Jonah Monheim",
+   "JAX"
+  ],
+  "4430539": [
+   "Brenton Strange",
+   "JAX"
+  ],
+  "4431162": [
+   "T.J. Bollers",
+   "JAX"
+  ],
+  "4431463": [
+   "Wyatt Milum",
+   "JAX"
+  ],
+  "4431517": [
+   "Calen Bullock",
+   "HOU"
+  ],
+  "4432440": [
+   "Jabbar Muhammad",
+   "JAX"
+  ],
+  "4432577": [
+   "C.J. Stroud",
+   "HOU"
+  ],
+  "4432620": [
+   "Parker Washington",
+   "JAX"
+  ],
+  "4432631": [
+   "Noah Whittington",
+   "HOU"
+  ],
+  "4432699": [
+   "Blake Fisher",
+   "HOU"
+  ],
+  "4432708": [
+   "Marvin Harrison Jr.",
+   "HOU"
+  ],
+  "4432773": [
+   "Brian Thomas Jr.",
+   "JAX"
+  ],
+  "4570033": [
+   "Kai Kroeger",
+   "HOU"
+  ],
+  "4572675": [
+   "Evan Beerntsen",
+   "HOU"
+  ],
+  "4572704": [
+   "Branson Combs",
+   "JAX"
+  ],
+  "4573319": [
+   "Danny Striggow",
+   "JAX"
+  ],
+  "4575558": [
+   "Josh Kelly",
+   "HOU"
+  ],
+  "4575862": [
+   "Trebor Pena",
+   "JAX"
+  ],
+  "4576129": [
+   "Jalen McLeod",
+   "JAX"
+  ],
+  "4577494": [
+   "Alijah Huzzie",
+   "JAX"
+  ],
+  "4586312": [
+   "Jaylin Noel",
+   "HOU"
+  ],
+  "4594277": [
+   "Jaylin Smith",
+   "HOU"
+  ],
+  "4602699": [
+   "Kamari Lassiter",
+   "HOU"
+  ],
+  "4608929": [
+   "Emmanuel Pregnon",
+   "JAX"
+  ],
+  "4612298": [
+   "Albert Regis",
+   "JAX"
+  ],
+  "4683159": [
+   "Lewis Bond",
+   "HOU"
+  ],
+  "4683347": [
+   "Caleb Ransaw",
+   "JAX"
+  ],
+  "4684542": [
+   "Garrett DiGiorgio",
+   "JAX"
+  ],
+  "4684970": [
+   "Jimto Obidegwu",
+   "JAX"
+  ],
+  "4685415": [
+   "Travis Hunter",
+   "JAX"
+  ],
+  "4685518": [
+   "Kamari Ramsey",
+   "HOU"
+  ],
+  "4685724": [
+   "Will Anderson Jr.",
+   "HOU"
+  ],
+  "4686248": [
+   "Nate Boerkircher",
+   "JAX"
+  ],
+  "4686361": [
+   "Cam Little",
+   "JAX"
+  ],
+  "4686422": [
+   "Xavier Hutchinson",
+   "HOU"
+  ],
+  "4687188": [
+   "K.C. Ossai",
+   "HOU"
+  ],
+  "4689088": [
+   "Kilian Zierer",
+   "JAX"
+  ],
+  "4690999": [
+   "Austin Brinkman",
+   "HOU"
+  ],
+  "4692525": [
+   "Anton Harrison",
+   "JAX"
+  ],
+  "4695705": [
+   "Marlin Klein",
+   "HOU"
+  ],
+  "4699802": [
+   "Sabastian Harsh",
+   "HOU"
+  ],
+  "4713118": [
+   "J'Mari Taylor",
+   "JAX"
+  ],
+  "4832922": [
+   "Wesley Williams",
+   "JAX"
+  ],
+  "4833376": [
+   "Collin Wright",
+   "HOU"
+  ],
+  "4836472": [
+   "Bryan Thomas Jr.",
+   "JAX"
+  ],
+  "4837286": [
+   "Wade Woodaz",
+   "HOU"
+  ],
+  "4839498": [
+   "Keylan Rutledge",
+   "HOU"
+  ],
+  "4844640": [
+   "Max Pircher",
+   "HOU"
+  ],
+  "4870893": [
+   "Kayden McDonald",
+   "HOU"
+  ],
+  "4875266": [
+   "B.J. Green II",
+   "JAX"
+  ],
+  "4877475": [
+   "Cam'Ron Silmon-Craig",
+   "JAX"
+  ],
+  "4877706": [
+   "Jayden Higgins",
+   "HOU"
+  ],
+  "4878293": [
+   "Daniel Sobkowicz",
+   "HOU"
+  ],
+  "4879194": [
+   "Josh Cameron",
+   "JAX"
+  ],
+  "4879242": [
+   "Sam Hagen",
+   "HOU"
+  ],
+  "4880675": [
+   "Rayuan Lane III",
+   "JAX"
+  ],
+  "4880861": [
+   "Parker Hughes",
+   "JAX"
+  ],
+  "4880873": [
+   "Febechi Nwaiwu",
+   "HOU"
+  ],
+  "4882093": [
+   "Bhayshul Tuten",
+   "JAX"
+  ],
+  "4889929": [
+   "Quinn Ewers",
+   "JAX"
+  ],
+  "4911851": [
+   "LeQuint Allen Jr.",
+   "JAX"
+  ],
+  "4912185": [
+   "Jalen Huskey",
+   "JAX"
+  ],
+  "4917427": [
+   "Tanner Koziol",
+   "JAX"
+  ],
+  "5081880": [
+   "James Neal III",
+   "HOU"
+  ],
+  "5083287": [
+   "Devon Marshall",
+   "JAX"
+  ],
+  "5085024": [
+   "CJ Williams",
+   "JAX"
+  ],
+  "5085942": [
+   "Treyvhon Saunders",
+   "HOU"
+  ],
+  "5121433": [
+   "Zach Durfee",
+   "JAX"
+  ],
+  "5152117": [
+   "Michael Wortham",
+   "JAX"
+  ]
+ }
 }
