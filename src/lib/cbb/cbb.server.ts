@@ -1,3 +1,4 @@
+import { collegeLogo } from "@/lib/shared/college-logos";
 /**
  * Server-only men's college basketball data (Division I):
  *  - finished games with closing lines from the season file the hourly line saver publishes
@@ -112,7 +113,7 @@ function teamFromFile(
     short: t[2] || t[1] || t[0],
     nickname: t[3] || "",
     color: /^[0-9a-f]{6}$/i.test(color) ? `#${color}` : "#8899aa",
-    logo: t[5] || cbbLogoFor(id),
+    logo: t[5] ? collegeLogo(t[5]) : cbbLogoFor(id),
     confId: t[6] ?? "",
   };
 }

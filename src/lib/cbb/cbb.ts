@@ -1,3 +1,4 @@
+import { collegeLogo } from "@/lib/shared/college-logos";
 /**
  * Browser-safe men's college basketball types and helpers shared by the server adapter
  * (cbb.server.ts), the model (cbb-model.ts) and the /cbb pages. Nothing here touches the network.
@@ -193,8 +194,9 @@ export const cbbHeadshot = (playerId: string) =>
 export const pct = (n: number | null | undefined, digits = 1) =>
   n === null || n === undefined || !Number.isFinite(n) ? "—" : `${(n * 100).toFixed(digits)}%`;
 
+/** ESPN's logo for a school, the dark-background version for the hard-to-see ones (same list as football). */
 export const cbbLogoFor = (teamId: string) =>
-  teamId ? `https://a.espncdn.com/i/teamlogos/ncaa/500/${teamId}.png` : "";
+  teamId ? collegeLogo(`https://a.espncdn.com/i/teamlogos/ncaa/500/${teamId}.png`) : "";
 
 /* ---------- standings (from the season's games) ---------- */
 

@@ -1,6 +1,7 @@
 /** Small shared pieces for the college basketball pages: team logo, team link, the empty panel. */
 import { useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
+import { lightCollegeLogo } from "@/lib/shared/college-logos";
 import { Panel } from "@/components/shared/booth";
 import { wcbbLogoFor, type WcbbSide, type WcbbTeamRef } from "@/lib/wcbb/wcbb";
 
@@ -12,19 +13,22 @@ export function WcbbLogo({
   className?: string;
 }) {
   const [failed, setFailed] = useState(false);
+  const [light, setLight] = useState(false);
   if (failed || !(team.logo || team.id))
     return (
       <span className={`inline-grid shrink-0 place-items-center font-mono text-[9px] uppercase text-mute ${className}`}>
         {team.abbr}
       </span>
     );
+  const src = team.logo || wcbbLogoFor(team.id);
   return (
     <img
-      src={team.logo || wcbbLogoFor(team.id)}
+      src={light ? lightCollegeLogo(src) : src}
       alt={`${team.name} logo`}
       loading="lazy"
       className={`inline-block shrink-0 object-contain ${className}`}
-      onError={() => setFailed(true)}
+      // a dark-background logo ESPN doesn't have: try the standard one first
+      onError={() => (src.includes("/500-dark/") && !light ? setLight(true) : setFailed(true))}
     />
   );
 }

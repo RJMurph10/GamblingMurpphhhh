@@ -1,3 +1,4 @@
+import { collegeLogo } from "@/lib/shared/college-logos";
 /**
  * Server-only women's college basketball data (Division I):
  *  - finished games with closing lines from the season file the hourly line saver publishes
@@ -183,7 +184,7 @@ function teamFromFile(id: string, t: SeasonFile["teams"] extends Record<string, 
     short: t[2] || t[1] || t[0],
     nickname: t[3] || "",
     color: /^[0-9a-f]{6}$/i.test(color) ? `#${color}` : "#8899aa",
-    logo: t[5] || wcbbLogoFor(id),
+    logo: t[5] ? collegeLogo(t[5]) : wcbbLogoFor(id),
     confId: t[6] ?? "",
   };
 }
@@ -199,7 +200,7 @@ function teamRefFrom(t: any, confId = ""): WcbbTeamRef {
     short: String(t?.shortDisplayName ?? t?.location ?? abbr),
     nickname: String(t?.name ?? ""),
     color: /^[0-9a-f]{6}$/i.test(color) ? `#${color}` : "#8899aa",
-    logo: String(t?.logo ?? t?.logos?.[0]?.href ?? wcbbLogoFor(id)),
+    logo: collegeLogo(String(t?.logo ?? t?.logos?.[0]?.href ?? wcbbLogoFor(id))),
     confId: t?.conferenceId != null ? String(t.conferenceId) : confId,
   };
 }

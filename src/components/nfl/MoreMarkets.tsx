@@ -22,7 +22,8 @@ import { useNflPartials } from "@/lib/nfl/use-more-markets";
 import { useLineGame } from "@/lib/shared/use-all-lines";
 import { bookName } from "@/lib/shared/best-lines";
 
-const fullName = (t: Team) => `${t.city} ${t.name}`.trim();
+/** The full name the books use ("Tulsa Golden Hurricane"), also the saved lines' lookup key. */
+export const fullName = (t: Team) => `${t.city} ${t.name}`.trim();
 
 const record = (x: number[] | undefined) => {
   const [w = 0, l = 0, p = 0, u = 0] = x ?? [];
