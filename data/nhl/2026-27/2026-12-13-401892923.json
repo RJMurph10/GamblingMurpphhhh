@@ -7,18 +7,18 @@
   "id": "29",
   "abbr": "CBJ",
   "name": "Columbus Blue Jackets",
-  "score": 0
+  "score": 1
  },
  "home": {
   "id": "13",
   "abbr": "NYR",
   "name": "New York Rangers",
-  "score": 0
+  "score": 2
  },
  "neutral": false,
  "venue": "Madison Square Garden",
  "seasonType": 2,
- "state": "pre",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-12T22:20:57.971Z",
@@ -1408,5 +1408,9 @@
    "Alberts Smits",
    "NYR"
   ]
+ },
+ "final": {
+  "away": 1,
+  "home": 2
  }
 }

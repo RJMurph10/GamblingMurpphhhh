@@ -7,18 +7,18 @@
   "id": "14",
   "abbr": "LAR",
   "name": "Los Angeles Rams",
-  "score": 0
+  "score": 12
  },
  "home": {
   "id": "25",
   "abbr": "SF",
   "name": "San Francisco 49ers",
-  "score": 0
+  "score": 27
  },
  "neutral": false,
  "venue": "Levi's Stadium",
  "seasonType": 2,
- "state": "pre",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-06T22:29:30.103Z",
@@ -326,6 +326,243 @@
       "total": {
        "alternateDisplayValue": "47.5",
        "american": "47.5"
+      }
+     }
+    }
+   ]
+  },
+  "final": {
+   "at": "2026-12-14T01:58:46.621Z",
+   "books": [
+    {
+     "provider": {
+      "id": "100",
+      "name": "Draft Kings",
+      "priority": 1
+     },
+     "details": "SF -4.5",
+     "overUnder": 46.5,
+     "spread": -4.5,
+     "overOdds": -103,
+     "underOdds": -117,
+     "awayTeamOdds": {
+      "favorite": false,
+      "underdog": true,
+      "moneyLine": 196,
+      "spreadOdds": -104,
+      "open": {
+       "favorite": true,
+       "pointSpread": {
+        "alternateDisplayValue": "-1.5",
+        "american": "-1.5"
+       },
+       "spread": {
+        "value": 1.95,
+        "displayValue": "20/21",
+        "alternateDisplayValue": "-105",
+        "decimal": 1.95,
+        "fraction": "20/21",
+        "american": "-105"
+       },
+       "moneyLine": {
+        "value": 1.83,
+        "displayValue": "5/6",
+        "alternateDisplayValue": "-120",
+        "decimal": 1.83,
+        "fraction": "5/6",
+        "american": "-120"
+       }
+      },
+      "close": {
+       "pointSpread": {
+        "alternateDisplayValue": "+4.5",
+        "american": "+4.5"
+       },
+       "spread": {
+        "value": 1.96,
+        "displayValue": "25/26",
+        "alternateDisplayValue": "-104",
+        "decimal": 1.96,
+        "fraction": "25/26",
+        "american": "-104"
+       },
+       "moneyLine": {
+        "value": 2.96,
+        "displayValue": "49/25",
+        "alternateDisplayValue": "+196",
+        "decimal": 2.96,
+        "fraction": "49/25",
+        "american": "+196"
+       }
+      },
+      "current": {
+       "pointSpread": {
+        "alternateDisplayValue": "+4.5",
+        "american": "+4.5"
+       },
+       "spread": {
+        "value": 1.96,
+        "displayValue": "25/26",
+        "alternateDisplayValue": "-104",
+        "decimal": 1.96,
+        "fraction": "25/26",
+        "american": "-104"
+       },
+       "moneyLine": {
+        "value": 2.96,
+        "displayValue": "49/25",
+        "alternateDisplayValue": "+196",
+        "decimal": 2.96,
+        "fraction": "49/25",
+        "american": "+196"
+       }
+      },
+      "team": {
+       "id": "14"
+      }
+     },
+     "homeTeamOdds": {
+      "favorite": true,
+      "underdog": false,
+      "moneyLine": -237,
+      "spreadOdds": -116,
+      "open": {
+       "favorite": false,
+       "pointSpread": {
+        "alternateDisplayValue": "+1.5",
+        "american": "+1.5"
+       },
+       "spread": {
+        "value": 1.86,
+        "displayValue": "20/23",
+        "alternateDisplayValue": "-115",
+        "decimal": 1.86,
+        "fraction": "20/23",
+        "american": "-115"
+       },
+       "moneyLine": {
+        "value": 2,
+        "displayValue": "1/1",
+        "alternateDisplayValue": "+100",
+        "decimal": 2,
+        "fraction": "1/1",
+        "american": "+100"
+       }
+      },
+      "close": {
+       "pointSpread": {
+        "alternateDisplayValue": "-4.5",
+        "american": "-4.5"
+       },
+       "spread": {
+        "value": 1.86,
+        "displayValue": "25/29",
+        "alternateDisplayValue": "-116",
+        "decimal": 1.86,
+        "fraction": "25/29",
+        "american": "-116"
+       },
+       "moneyLine": {
+        "value": 1.42,
+        "displayValue": "100/237",
+        "alternateDisplayValue": "-237",
+        "decimal": 1.42,
+        "fraction": "100/237",
+        "american": "-237"
+       }
+      },
+      "current": {
+       "pointSpread": {
+        "alternateDisplayValue": "-4.5",
+        "american": "-4.5"
+       },
+       "spread": {
+        "value": 1.86,
+        "displayValue": "25/29",
+        "alternateDisplayValue": "-116",
+        "decimal": 1.86,
+        "fraction": "25/29",
+        "american": "-116"
+       },
+       "moneyLine": {
+        "value": 1.42,
+        "displayValue": "100/237",
+        "alternateDisplayValue": "-237",
+        "decimal": 1.42,
+        "fraction": "100/237",
+        "american": "-237"
+       }
+      },
+      "team": {
+       "id": "25"
+      }
+     },
+     "moneylineWinner": false,
+     "spreadWinner": false,
+     "open": {
+      "over": {
+       "value": 1.9,
+       "displayValue": "10/11",
+       "alternateDisplayValue": "-110",
+       "decimal": 1.9,
+       "fraction": "10/11",
+       "american": "-110"
+      },
+      "under": {
+       "value": 1.9,
+       "displayValue": "10/11",
+       "alternateDisplayValue": "-110",
+       "decimal": 1.9,
+       "fraction": "10/11",
+       "american": "-110"
+      },
+      "total": {
+       "alternateDisplayValue": "49.5",
+       "american": "49.5"
+      }
+     },
+     "close": {
+      "over": {
+       "value": 1.97,
+       "displayValue": "100/103",
+       "alternateDisplayValue": "-103",
+       "decimal": 1.97,
+       "fraction": "100/103",
+       "american": "-103"
+      },
+      "under": {
+       "value": 1.85,
+       "displayValue": "100/117",
+       "alternateDisplayValue": "-117",
+       "decimal": 1.85,
+       "fraction": "100/117",
+       "american": "-117"
+      },
+      "total": {
+       "alternateDisplayValue": "46.5",
+       "american": "46.5"
+      }
+     },
+     "current": {
+      "over": {
+       "value": 1.97,
+       "displayValue": "100/103",
+       "alternateDisplayValue": "-103",
+       "decimal": 1.97,
+       "fraction": "100/103",
+       "american": "-103"
+      },
+      "under": {
+       "value": 1.85,
+       "displayValue": "100/117",
+       "alternateDisplayValue": "-117",
+       "decimal": 1.85,
+       "fraction": "100/117",
+       "american": "-117"
+      },
+      "total": {
+       "alternateDisplayValue": "46.5",
+       "american": "46.5"
       }
      }
     }
@@ -3366,5 +3603,9 @@
    "Nyzier Fourqurean",
    "LAR"
   ]
+ },
+ "final": {
+  "away": 12,
+  "home": 27
  }
 }
