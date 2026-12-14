@@ -33,7 +33,15 @@ const record = (x: number[] | undefined) => {
 };
 
 /** A market as a labelled row of price boxes (team totals, touchdowns, specials). */
-function OptionRows({ rows, ctx, title }: { rows: MarketRow[]; ctx: BoardCtx; title?: string }) {
+export function OptionRows({
+  rows,
+  ctx,
+  title,
+}: {
+  rows: MarketRow[];
+  ctx: BoardCtx;
+  title?: string;
+}) {
   if (!rows.length) return null;
   const H = ctx.home.name;
   const A = ctx.away.name;
@@ -79,13 +87,14 @@ function OptionRows({ rows, ctx, title }: { rows: MarketRow[]; ctx: BoardCtx; ti
   );
 }
 
-const PART_TABS: [string, string][] = [
+export const PART_TABS: [string, string][] = [
   ["1h", "1st Half"],
   ["1q", "1st Quarter"],
   ["2q", "2nd Quarter"],
   ["3q", "3rd Quarter"],
   ["4q", "4th Quarter"],
   ["2h", "2nd Half"],
+  ["reg", "Regulation"],
   ["tt", "Team Totals"],
   ["sp", "Specials"],
 ];

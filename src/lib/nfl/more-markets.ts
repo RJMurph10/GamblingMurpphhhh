@@ -207,7 +207,9 @@ const STAT: Record<string, string> = {
 export function marketName(r: MarketRow, home: string, away: string): string {
   const [, bet, who, stat] = r;
   const team = who === "home" ? home : who === "away" ? away : "";
-  const s = STAT[stat] ?? stat;
+  // "firstTo20": the race to 20 points
+  const race = /^firstTo(\d+)$/.exec(stat)?.[1];
+  const s = STAT[stat] ?? (race ? `first to ${race} points` : stat);
   if (bet === "sp") return "Spread";
   if (bet === "ml" && stat === "points") return "Moneyline";
   if (bet === "ml") return s[0].toUpperCase() + s.slice(1);

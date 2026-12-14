@@ -20,7 +20,8 @@
  */
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { playerPropsOf } from "../line-history/sgo-games.mjs";
+import { booksOf, playerPropsOf } from "../line-history/sgo-games.mjs";
+import { fullLineOf, marketsOf } from "../line-history/sgo-markets.mjs";
 
 const args = process.argv.slice(2);
 const opt = (n, d) => {
@@ -293,9 +294,22 @@ async function pull(file, now) {
   let added = 0;
   let props = 0;
   const prices = [];
+  const more = [];
+  const full = [];
   for (const e of events) {
     const start = e.status?.startsAt;
     if (!start || e.status?.started) continue;
+    // every book's game lines (halves, quarters, team totals, first-to-X races) for the Markets tab
+    const g = {
+      home: e.teams?.home?.names?.long ?? "",
+      away: e.teams?.away?.names?.long ?? "",
+      commence: start,
+      at: new Date(now).toISOString(),
+    };
+    const books = booksOf(e);
+    const mk = marketsOf(e);
+    if (books.length) full.push({ ...g, books });
+    if (mk.length) more.push({ ...g, full: fullLineOf(books), mk, pp: [] });
     const bp = bestPricesOf(e);
     if (bp.length)
       prices.push({
@@ -357,6 +371,15 @@ async function pull(file, now) {
       JSON.stringify(prices),
     );
     console.log(`best prices: ${prices.length} games → ${dir}`);
+  }
+  // the Markets tab's game lines (scripts/line-history/save-market-games.mjs <site>/markets/nba <more> <best>)
+  if (more.length || full.length) {
+    const at = new Date(now).toISOString();
+    await mkdir(join(OUT, "nba"), { recursive: true });
+    await writeFile(join(OUT, "nba", "more-markets.json"), JSON.stringify({ at, games: more }));
+    await writeFile(join(OUT, "nba", "best-lines.json"), JSON.stringify({ at, games: full }));
+    const stats = new Set(more.flatMap((x) => x.mk.map((r) => `${r[0]}:${r[1]}:${r[3]}`)));
+    console.log(`game markets: ${more.length} games, ${stats.size} market types`);
   }
   if (!props) console.log(`player stat ids seen: ${[...seenStats].slice(0, 40).join(", ")}`);
   return added;
