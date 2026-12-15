@@ -75,6 +75,8 @@ export function NbaTeamDetail({ team }: { team: NbaTeamRef }) {
   const teamGames = useMemo(
     () =>
       (past ? (pastQ.data ?? []) : games)
+        // preseason games are left out (they don't count and books barely price them)
+        .filter((g) => g.part !== "pre")
         .filter((g) => (past ? g.home.team.abbr === team.abbr || g.away.team.abbr === team.abbr : g.home.team.id === team.id || g.away.team.id === team.id))
         .sort((a, b) => a.date.localeCompare(b.date)),
     [past, pastQ.data, games, team.id, team.abbr],
@@ -268,10 +270,10 @@ function Schedule({ team, games, loading }: { team: NbaTeamRef; games: NbaGame[]
       <table className="w-full text-sm">
         <thead>
           <tr className="text-left font-mono text-[10px] uppercase tracking-wider text-faint">
-            <th className="py-2 pl-3 pr-1 font-normal sm:px-4">Date</th>
-            <th className="px-1 py-2 text-center font-normal sm:px-2">Matchup</th>
-            <th className="px-1 py-2 text-right font-normal sm:px-2">Spread</th>
-            <th className="py-2 pl-1 pr-3 text-right font-normal sm:px-4">Total</th>
+            <th className="px-4 py-2 font-normal">Date</th>
+            <th className="px-2 py-2 text-center font-normal">Matchup</th>
+            <th className="px-2 py-2 text-right font-normal">Spread</th>
+            <th className="px-4 py-2 text-right font-normal">Total</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-line/5">
@@ -298,40 +300,41 @@ function NbaScheduleRow({ game: g, team }: { game: NbaGame; team: NbaTeamRef }) 
   const d = new Date(g.date);
   const showScore = final || live;
   const ot = g.period > 4 || /OT/i.test(g.statusDetail);
-  const under = g.note || (g.part === "pre" ? "Preseason" : g.venue);
+  // short: "NBA Cup - Group Play" → "NBA Cup" (the full note and the venue are on hover)
+  const under = g.note ? g.note.split(" - ")[0] : g.venue;
   return (
     <tr className="hover:bg-line/5">
-      <td suppressHydrationWarning className="whitespace-nowrap py-2.5 pl-3 pr-1 font-mono text-mute sm:px-4">
+      <td suppressHydrationWarning className="whitespace-nowrap px-4 py-2.5 font-mono text-mute">
         {d.getMonth() + 1}/{d.getDate()}
         {live ? (
           <span className="block text-[10px] text-acc">{statusText(g)}</span>
         ) : !final ? (
           <span className="block text-[10px] text-faint">{d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</span>
         ) : under ? (
-          <span className="block max-w-[6.5rem] truncate text-[10px] text-faint" title={under}>
+          <span className="block max-w-[5.5rem] truncate text-[10px] text-faint" title={[g.note, g.venue].filter(Boolean).join(" · ")}>
             {under}
           </span>
         ) : null}
       </td>
-      <td className="px-1 py-2.5 text-center sm:px-2">
+      <td className="px-2 py-2.5 text-center">
         <Link
           to="/nba/games/$gameId"
           params={{ gameId: g.id }}
-          className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-1 font-mono font-semibold tabular-nums hover:text-acc sm:gap-1.5"
+          className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-1.5 font-mono font-semibold tabular-nums hover:text-acc"
         >
           <span className="flex justify-end">
-            <span className="inline-flex items-center gap-1 sm:gap-1.5">
-              <span className="w-7 text-right sm:w-8">{showScore ? g.away.score : ""}</span>
-              <NbaLogo team={g.away.team} className="size-6" />
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-8 text-right">{showScore ? g.away.score : ""}</span>
+              <NbaLogo team={g.away.team} className="size-4" />
             </span>
           </span>
           <span className="text-center font-sans font-normal text-mute">@</span>
           <span className="flex justify-start">
-            <span className="relative inline-flex items-center gap-1 sm:gap-1.5">
-              <NbaLogo team={g.home.team} className="size-6" />
-              <span className="w-7 text-left sm:w-8">{showScore ? g.home.score : ""}</span>
+            <span className="relative inline-flex items-center gap-1.5">
+              <NbaLogo team={g.home.team} className="size-4" />
+              <span className="w-8 text-left">{showScore ? g.home.score : ""}</span>
               {ot && showScore ? (
-                <span className="absolute left-full top-1/2 ml-1 -translate-y-1/2 whitespace-nowrap font-mono text-[10px] font-normal text-mute">
+                <span className="absolute left-full top-1/2 ml-1.5 -translate-y-1/2 whitespace-nowrap font-mono text-[10px] font-normal text-mute">
                   (OT)
                 </span>
               ) : null}
@@ -339,17 +342,17 @@ function NbaScheduleRow({ game: g, team }: { game: NbaGame; team: NbaTeamRef }) 
           </span>
         </Link>
       </td>
-      <td className={`whitespace-nowrap px-1 py-2.5 text-right font-mono tabular-nums sm:px-2 ${spreadClass}`}>
+      <td className={`whitespace-nowrap px-2 py-2.5 text-right font-mono tabular-nums ${spreadClass}`}>
         {mine == null ? (
           "—"
         ) : (
           <span className="inline-flex items-center justify-end gap-1">
-            <NbaLogo team={me} className="size-4 sm:size-5" />
+            <NbaLogo team={me} className="size-3.5" />
             {teamSpread(mine)}
           </span>
         )}
       </td>
-      <td className={`whitespace-nowrap py-2.5 pl-1 pr-3 text-right font-mono tabular-nums sm:px-4 ${totalClass}`}>
+      <td className={`whitespace-nowrap px-4 py-2.5 text-right font-mono tabular-nums ${totalClass}`}>
         {g.odds?.total ?? "—"}
       </td>
     </tr>
