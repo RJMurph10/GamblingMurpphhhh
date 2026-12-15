@@ -23,7 +23,8 @@ import { useNbaModelRows, useNbaPrior, useNbaSchedule, useNbaStandings } from "@
 const NBA_GROUPS = [
   { label: "★ Totals (8+ off)", test: (p: LivePick) => p.market === "total" && p.best },
   { label: "All totals (5+ off)", test: (p: LivePick) => p.market === "total" },
-  { label: "Spreads (no proven edge)", test: (p: LivePick) => p.market === "spread" },
+  { label: "Watch: line steam (book 1+ off, game day)", test: (p: LivePick) => p.tag === "steam" },
+  { label: "Model spreads (no proven edge)", test: (p: LivePick) => p.market === "spread" && p.tag !== "steam" },
 ];
 
 export const Route = createFileRoute("/nba/model")({
