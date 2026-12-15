@@ -945,7 +945,12 @@ async function loadGameDetail(
     if (!comp) return null;
     const week = d?.header?.week ?? 0;
     const base = mapEvent(
-      { id: eventId, date: comp.date ?? d?.header?.date, competitions: [comp] },
+      {
+        id: eventId,
+        date: comp.date ?? d?.header?.date,
+        competitions: [comp],
+        season: d?.header?.season,
+      },
       week,
     );
     if (!base) return null;

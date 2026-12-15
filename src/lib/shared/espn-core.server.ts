@@ -6,7 +6,7 @@
  */
 
 import { closingLookups, finalLinesStore } from "@/lib/shared/final-cache.server";
-import type { Game, TeamGameStats } from "@/data/shared/games";
+import { nflPlayoffRound, type Game, type TeamGameStats } from "@/data/shared/games";
 import { registerTeams, teamByAbbr, teamById, type Team } from "@/data/shared/teams";
 import { rekeyCollegeTeams } from "@/lib/cfb/cfb";
 
@@ -1026,5 +1026,9 @@ export function mapEvent(event: any, week: number): Game | null {
     drives: [],
     stats: { away: zeroStats(), home: zeroStats() },
     boxScore: [],
+    // NFL only (college season type 3 is bowls and the playoff)
+    playoffRound: /^cfb-/.test(String(homeTeam.id))
+      ? undefined
+      : nflPlayoffRound(event.season?.type ?? comp.season?.type, event.week?.number ?? week),
   };
 }

@@ -75,6 +75,7 @@ export function pastGame(r: Row): Game {
     drives: [],
     stats: { away: zero, home: zero },
     boxScore: [],
+    playoffRound: type === "REG" ? undefined : (type as Game["playoffRound"]),
   };
 }
 
