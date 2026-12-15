@@ -14,6 +14,7 @@ import { gamesByTeam } from "@/data/shared/games";
 import { playersByTeam } from "@/data/nfl/players";
 import { NFL_CURRENT_SEASON, NFL_PAST_SEASONS, loadPastNflSeason } from "@/data/nfl/past-seasons";
 import { LineRecordStrip } from "@/components/shared/LineRecordStrip";
+import { SeasonSelect } from "@/components/shared/SeasonSelect";
 import { isCollegeId, teamById, type Team } from "@/data/shared/teams";
 import { teamLineRecord } from "@/lib/shared/team-record";
 import { getConferenceTeamOverviewStats } from "@/lib/cfb/cfb.functions";
@@ -312,27 +313,11 @@ export function TeamDetail({ team }: { team: Team }) {
 /** NFL team pages: the season shown (this season from ESPN, past seasons with their closing lines). */
 function SeasonPicker({ season, onChange }: { season: number; onChange: (season: number) => void }) {
   return (
-    <div className="relative mb-4 w-full">
-      <select
-        aria-label="Season"
-        value={season}
-        onChange={(e) => onChange(Number(e.target.value))}
-        className="h-8 w-full cursor-pointer appearance-none rounded-lg border border-acc/60 bg-acc px-8 text-center font-mono text-[11px] font-semibold uppercase tracking-wider text-black shadow-[0_0_16px_-8px_var(--color-acc)] [text-align-last:center] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acc focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-      >
-        {[NFL_CURRENT_SEASON, ...NFL_PAST_SEASONS].map((y) => (
-          <option key={y} value={y} className="bg-panel text-foreground">
-            {y} Season
-          </option>
-        ))}
-      </select>
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 20 20"
-        className="pointer-events-none absolute right-3 top-1/2 size-3.5 -translate-y-1/2 text-black"
-      >
-        <path d="M5 7.5l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    </div>
+    <SeasonSelect
+      value={String(season)}
+      onChange={(v) => onChange(Number(v))}
+      options={[NFL_CURRENT_SEASON, ...NFL_PAST_SEASONS].map((y) => ({ value: String(y), label: `${y} Season` }))}
+    />
   );
 }
 

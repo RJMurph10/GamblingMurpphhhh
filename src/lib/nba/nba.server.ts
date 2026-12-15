@@ -425,6 +425,52 @@ async function closingOdds(game: NbaGame): Promise<NbaOdds | null> {
   return odds;
 }
 
+/**
+ * The season's saved closing (and opening) lines by ESPN id: the weekly nba-lines export on the
+ * props-history branch (nba-lines.yml). Finished games ESPN no longer prices get their lines from here.
+ */
+let savedSeason: { at: number; label: string; byId: Map<string, NbaOdds> } | null = null;
+async function savedSeasonLines(): Promise<Map<string, NbaOdds>> {
+  const y = nbaSeasonYear();
+  const label = `${y - 1}-${String(y).slice(2)}`;
+  if (savedSeason && savedSeason.label === label && Date.now() - savedSeason.at < HOUR)
+    return savedSeason.byId;
+  const byId = new Map<string, NbaOdds>();
+  try {
+    const res = await fetch(
+      `https://raw.githubusercontent.com/RJMurph10/GamblingMurpphhhh/props-history/nba-lines/nba-lines-${label}.json`,
+      { signal: AbortSignal.timeout(8000) },
+    );
+    if (res.ok) {
+      const rows = (await res.json()) as {
+        id: string;
+        book?: string;
+        open?: (number | null)[];
+        close?: (number | null)[];
+      }[];
+      for (const r of rows) {
+        const c = r.close ?? [];
+        const o = r.open ?? [];
+        if (c[0] == null && c[1] == null) continue;
+        byId.set(String(r.id), {
+          spread: c[0] ?? null,
+          total: c[1] ?? null,
+          ...(o[0] != null ? { spreadOpen: o[0] } : {}),
+          ...(o[1] != null ? { totalOpen: o[1] } : {}),
+          mlHome: c[2] ?? null,
+          mlAway: c[3] ?? null,
+          ...(r.book ? { provider: r.book } : {}),
+        });
+      }
+    }
+  } catch {
+    // keep the last good copy (or none)
+    if (savedSeason?.label === label) return savedSeason.byId;
+  }
+  savedSeason = { at: Date.now(), label, byId };
+  return byId;
+}
+
 /** Fills in missing spreads/totals on live and finished games (newest first, a bounded batch per refresh). */
 async function withClosingOdds(games: NbaGame[]): Promise<NbaGame[]> {
   const missing = (g: NbaGame) =>
@@ -441,6 +487,14 @@ async function withClosingOdds(games: NbaGame[]): Promise<NbaGame[]> {
   // Lines of finished games never change: read them from the long-term store first.
   const finals = todo.filter((g) => g.status === "final");
   const stored = finals.length ? await finalLines.get(finals) : new Map<string, NbaOdds>();
+  // then the season's saved closing lines (every finished game, refreshed weekly)
+  if (finals.some((g) => !stored.has(g.id))) {
+    const saved = await savedSeasonLines();
+    for (const g of finals) {
+      const o = saved.get(g.id);
+      if (!stored.has(g.id) && o) stored.set(g.id, o);
+    }
+  }
   const rest = todo.filter((g) => !stored.has(g.id));
   // Cached answers are free; only a bounded number of new lookups run per refresh.
   const lookups = [...rest.filter(fresh), ...rest.filter((g) => !fresh(g)).slice(0, closingLookups())];
