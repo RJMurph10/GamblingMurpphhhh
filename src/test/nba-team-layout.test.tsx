@@ -1,0 +1,56 @@
+import type { ReactNode } from "react";
+import { describe, expect, it, vi } from "vitest";
+import { render, screen } from "@testing-library/react";
+
+vi.mock("@tanstack/react-router", () => ({
+  Link: ({ children, className }: { children: ReactNode; className?: string }) => (
+    <a className={className}>{children}</a>
+  ),
+}));
+
+const bulls = { id: "4", abbr: "CHI", name: "Chicago Bulls", color: "#ce1141" };
+const heat = { id: "14", abbr: "MIA", name: "Miami Heat", color: "#98002e" };
+const game = (id: string, hs: number, as: number, spread: number, total: number) => ({
+  id,
+  date: `2026-11-0${id}T00:00:00Z`,
+  status: "final",
+  statusDetail: "Final",
+  period: 4,
+  clock: "0:00",
+  part: "regular",
+  home: { team: bulls, score: hs },
+  away: { team: heat, score: as },
+  odds: { spread, total },
+});
+const games = [game("1", 110, 100, -4.5, 220.5), game("2", 101, 104, -2.5, 210.5)];
+
+vi.mock("@/lib/nba/use-nba", () => ({
+  useNbaSchedule: () => ({ games, isLoading: false }),
+  useNbaStandings: () => ({ rows: [], isLoading: false }),
+  useNbaPrior: () => [],
+  useNbaRoster: () => ({ data: [], isLoading: false }),
+  useNbaPlayerIndex: () => ({ data: undefined, isLoading: false }),
+}));
+
+import { NbaTeamDetail, nbaLineRecord } from "@/components/nba/NbaTeamDetail";
+
+describe("NBA team page, NFL layout", () => {
+  it("counts the tiles from the team's side", () => {
+    const r = nbaLineRecord(games as never, "4");
+    expect(r.su).toEqual({ w: 1, l: 1, t: 0 });
+    expect(r.ats).toEqual({ w: 1, l: 1, p: 0 }); // won by 10 laying 4.5; lost by 3 laying 2.5
+    expect(r.ou).toEqual({ o: 0, u: 2, p: 0 });
+    expect(r.avgVsSpread).toBeCloseTo((5.5 + -5.5) / 2);
+  });
+  it("shows the name, the NFL record tiles and the tabs", () => {
+    render(<NbaTeamDetail team={bulls as never} />);
+    expect(screen.getByText("Chicago Bulls")).toBeTruthy();
+    expect(screen.getByText("Straight up")).toBeTruthy();
+    expect(screen.getByText("Against the spread")).toBeTruthy();
+    expect(screen.getByRole("tab", { name: "Stats" })).toBeTruthy();
+    // the team's own spread, colored by the cover
+    expect(screen.getByText("-4.5").className).toContain("text-win");
+    expect(screen.getByText("-2.5").className).toContain("text-loss");
+    expect(screen.getByText("U 220.5").className).toContain("text-loss");
+  });
+});
