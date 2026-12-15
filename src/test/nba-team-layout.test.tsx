@@ -23,7 +23,11 @@ const game = (id: string, hs: number, as: number, spread: number, total: number)
   away: { team: heat, score: as },
   odds: { spread, total },
 });
-const games = [game("1", 110, 100, -4.5, 220.5), game("2", 101, 104, -2.5, 210.5)];
+const games = [
+  { ...game("0", 120, 90, -9.5, 215.5), part: "pre" },
+  game("1", 110, 100, -4.5, 220.5),
+  game("2", 101, 104, -2.5, 210.5),
+];
 
 vi.mock("@/lib/nba/use-nba", () => ({
   useNbaSchedule: () => ({ games, isLoading: false }),
@@ -61,6 +65,8 @@ describe("NBA team page, NFL layout", () => {
     expect(screen.getByText("-4.5").closest("td")!.className).toContain("text-green-500");
     expect(screen.getByText("-2.5").closest("td")!.className).toContain("text-red-500");
     expect(screen.getByText("220.5").className).toContain("text-red-500");
+    // preseason games are left off
+    expect(screen.queryByText("-9.5")).toBeNull();
   });
   it("loads a past season from the picker", async () => {
     renderPage();
