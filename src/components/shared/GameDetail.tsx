@@ -1801,12 +1801,24 @@ function NflRoundBanner({ game, home }: { game: Game; home: Team | undefined }) 
   const [logoOk, setLogoOk] = useState(true);
   if (!round) return null;
   const word = "font-disp text-base font-semibold uppercase tracking-[0.15em] text-ink sm:text-lg";
-  if (round === "SB")
+  if (round === "SB") {
+    const numeral = superBowlNumber(game.kickoffIso);
     return (
       <div className="mb-3 flex items-center justify-center">
-        <span className={word}>Super Bowl {superBowlNumber(game.kickoffIso)}</span>
+        {/* the game's own logo (public/logos/super-bowl/<numeral>.png); its name when there's none */}
+        {logoOk ? (
+          <img
+            src={`/logos/super-bowl/${numeral}.png`}
+            alt={`Super Bowl ${numeral}`}
+            className="h-12 w-auto max-w-[7rem] object-contain sm:h-14 sm:max-w-[8rem]"
+            onError={() => setLogoOk(false)}
+          />
+        ) : (
+          <span className={word}>Super Bowl {numeral}</span>
+        )}
       </div>
     );
+  }
   return (
     <div className="mb-3 flex items-center justify-center gap-2">
       {conf ? (
