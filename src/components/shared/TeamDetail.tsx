@@ -26,7 +26,7 @@ import {
   getTeamOverviewStats,
   getLeagueTeamOverviewStats,
 } from "@/lib/shared/espn.functions";
-import type { DepthChartEntry, LiveRosterPlayer, TeamSeasonStatRow, TeamOverviewStats } from "@/lib/shared/espn-teams-players.server";
+import type { DepthChartEntry, LiveRosterPlayer, TeamSeasonStatRow, TeamOverviewStats, TeamSideTotals } from "@/lib/shared/espn-teams-players.server";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 /**
@@ -290,7 +290,7 @@ export function TeamDetail({ team }: { team: Team }) {
         </TabsContent>
 
         <TabsContent value="stats" className="mt-5">
-          <SeasonStats stats={seasonStats} loading={statsLoading} />
+          <StatsTab stats={seasonStats} loading={statsLoading} />
         </TabsContent>
 
         <TabsContent value="roster" className="mt-5">
@@ -561,6 +561,85 @@ function stat(row: TeamSeasonStatRow, key: string): number {
   return Number(row.stats[key] ?? 0) || 0;
 }
 
+/** The Stats tab: team totals (and what opponents did against them) or each player's season. */
+function StatsTab({ stats, loading }: { stats: any; loading: boolean }) {
+  const [view, setView] = useState<"team" | "players">("team");
+  return (
+    <div className="space-y-5">
+      <div className="flex gap-1 rounded-lg border border-line/10 bg-panel p-1" role="tablist" aria-label="Stats view">
+        {(["team", "players"] as const).map((v) => (
+          <button
+            key={v}
+            type="button"
+            role="tab"
+            aria-selected={view === v}
+            onClick={() => setView(v)}
+            className={`flex-1 rounded-md px-4 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider transition-colors ${
+              view === v ? "bg-acc text-black" : "text-mute hover:text-foreground"
+            }`}
+          >
+            {v === "team" ? "Team" : "Players"}
+          </button>
+        ))}
+      </div>
+      {view === "team" ? <TeamTotals stats={stats} loading={loading} /> : <SeasonStats stats={stats} loading={loading} />}
+    </div>
+  );
+}
+
+type Side = TeamSideTotals;
+
+/** Team totals vs opponents: per game, rates and season sums from each game's box score. */
+function TeamTotals({ stats, loading }: { stats: any; loading: boolean }) {
+  if (loading || !stats) return <LoadingPanel label="Loading season statistics…" />;
+  const t = stats.team as { games: number; for: Side; against: Side } | undefined;
+  if (!t?.games)
+    return (
+      <Panel>
+        <p className="font-mono text-[11px] uppercase tracking-wider text-faint">No finished games yet this season.</p>
+      </Panel>
+    );
+  const g = t.games;
+  const pg = (n: number) => (n / g).toFixed(1);
+  const pct = (m: number, a: number) => (a ? `${Math.round((m / a) * 100)}%` : "—");
+  const clock = (sec: number) => {
+    const avg = Math.round(sec / g);
+    return `${Math.floor(avg / 60)}:${String(avg % 60).padStart(2, "0")}`;
+  };
+  const rows: [string, (x: Side) => string, string?][] = [
+    ["Points / game", (x) => pg(x.points)],
+    ["Yards / game", (x) => pg(x.totalYards)],
+    ["Passing yards / game", (x) => pg(x.passYards)],
+    ["Rushing yards / game", (x) => pg(x.rushYards)],
+    ["Yards / play", (x) => (x.plays ? (x.totalYards / x.plays).toFixed(1) : "—")],
+    ["First downs / game", (x) => pg(x.firstDowns)],
+    ["3rd down", (x) => `${pct(x.thirdDownMade, x.thirdDownAtt)} (${x.thirdDownMade}/${x.thirdDownAtt})`],
+    ["4th down", (x) => `${pct(x.fourthDownMade, x.fourthDownAtt)} (${x.fourthDownMade}/${x.fourthDownAtt})`],
+    ["Red zone TDs", (x) => `${pct(x.redZoneMade, x.redZoneAtt)} (${x.redZoneMade}/${x.redZoneAtt})`],
+    ["Turnovers", (x) => String(x.turnovers)],
+    ["Penalties / game", (x) => `${pg(x.penalties)} (${pg(x.penaltyYards)} yds)`],
+    ["Time of possession", (x) => clock(x.possession)],
+  ];
+  const margin = t.against.turnovers - t.for.turnovers;
+  return (
+    <Panel padded={false}>
+      <PanelHeader
+        title="Team stats"
+        aside={
+          <span className="label-mono">
+            {g} GP · TO margin {margin > 0 ? `+${margin}` : margin}
+          </span>
+        }
+      />
+      <StatTable
+        narrow
+        headers={["", "Team", "Opponents"]}
+        rows={rows.map(([label, f]) => [label, f(t.for), f(t.against)])}
+      />
+    </Panel>
+  );
+}
+
 function SeasonStats({ stats, loading }: { stats: any; loading: boolean }) {
   if (loading || !stats) return <LoadingPanel label="Loading season statistics…" />;
   const passing = stats.offense.passing;
@@ -598,8 +677,8 @@ function SeasonStats({ stats, loading }: { stats: any; loading: boolean }) {
 
 function PlayerLink({ id, name }: { id: string; name: string }) { const league = useLeague(); return <Link to={playerRoute(league)} params={{ playerId: id }} className="hover:text-acc">{name}</Link>; }
 
-function StatTable({ headers, rows }: { headers: string[]; rows: (ReactNode)[][] }) {
-  return <div className="overflow-x-auto"><table className="w-full min-w-[560px] text-sm"><thead><tr className="text-left font-mono text-[10px] uppercase tracking-wider text-faint">{headers.map((h) => <th key={h} className="px-3 py-2 font-normal first:px-4 last:px-4">{h}</th>)}</tr></thead><tbody className="divide-y divide-line/5">{rows.map((row, i) => <tr key={`${String(row[0])}-${i}`} className="hover:bg-line/5">{row.map((cell, j) => <td key={j} className={`px-3 py-2.5 ${j === 0 ? "px-4 font-medium" : "font-mono tabular-nums text-mute"}`}>{cell}</td>)}</tr>)}</tbody></table></div>;
+function StatTable({ headers, rows, narrow = false }: { headers: string[]; rows: (ReactNode)[][]; narrow?: boolean }) {
+  return <div className="overflow-x-auto"><table className={`w-full text-sm ${narrow ? "" : "min-w-[560px]"}`}><thead><tr className="text-left font-mono text-[10px] uppercase tracking-wider text-faint">{headers.map((h) => <th key={h} className="px-3 py-2 font-normal first:px-4 last:px-4">{h}</th>)}</tr></thead><tbody className="divide-y divide-line/5">{rows.map((row, i) => <tr key={`${String(row[0])}-${i}`} className="hover:bg-line/5">{row.map((cell, j) => <td key={j} className={`px-3 py-2.5 ${j === 0 ? "px-4 font-medium" : "font-mono tabular-nums text-mute"}`}>{cell}</td>)}</tr>)}</tbody></table></div>;
 }
 
 function RosterTab({ roster, loading }: { roster: LiveRosterPlayer[]; loading: boolean }) {
