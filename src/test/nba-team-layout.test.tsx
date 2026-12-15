@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 vi.mock("@tanstack/react-router", () => ({
   Link: ({ children, className }: { children: ReactNode; className?: string }) => (
@@ -30,27 +31,42 @@ vi.mock("@/lib/nba/use-nba", () => ({
   useNbaPrior: () => [],
   useNbaRoster: () => ({ data: [], isLoading: false }),
   useNbaPlayerIndex: () => ({ data: undefined, isLoading: false }),
+  useNbaTeams: () => ({ teams: [bulls, heat] }),
 }));
 
 import { NbaTeamDetail, nbaLineRecord } from "@/components/nba/NbaTeamDetail";
 
+const renderPage = () =>
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <NbaTeamDetail team={bulls as never} />
+    </QueryClientProvider>,
+  );
+
 describe("NBA team page, NFL layout", () => {
   it("counts the tiles from the team's side", () => {
-    const r = nbaLineRecord(games as never, "4");
+    const r = nbaLineRecord(games as never, { id: "4", abbr: "CHI" });
     expect(r.su).toEqual({ w: 1, l: 1, t: 0 });
     expect(r.ats).toEqual({ w: 1, l: 1, p: 0 }); // won by 10 laying 4.5; lost by 3 laying 2.5
     expect(r.ou).toEqual({ o: 0, u: 2, p: 0 });
     expect(r.avgVsSpread).toBeCloseTo((5.5 + -5.5) / 2);
   });
   it("shows the name, the NFL record tiles and the tabs", () => {
-    render(<NbaTeamDetail team={bulls as never} />);
+    renderPage();
     expect(screen.getByText("Chicago Bulls")).toBeTruthy();
     expect(screen.getByText("Straight up")).toBeTruthy();
     expect(screen.getByText("Against the spread")).toBeTruthy();
     expect(screen.getByRole("tab", { name: "Stats" })).toBeTruthy();
-    // the team's own spread, colored by the cover
-    expect(screen.getByText("-4.5").className).toContain("text-win");
-    expect(screen.getByText("-2.5").className).toContain("text-loss");
-    expect(screen.getByText("U 220.5").className).toContain("text-loss");
+    // the team's own spread, colored by the cover (NFL schedule colors)
+    expect(screen.getByText("-4.5").closest("td")!.className).toContain("text-green-500");
+    expect(screen.getByText("-2.5").closest("td")!.className).toContain("text-red-500");
+    expect(screen.getByText("220.5").className).toContain("text-red-500");
+  });
+  it("loads a past season from the picker", async () => {
+    renderPage();
+    fireEvent.change(screen.getByLabelText("Season"), { target: { value: "2025-26" } });
+    await waitFor(() => expect(screen.getByText("2025-26 · closing lines")).toBeTruthy());
+    await waitFor(() => expect(screen.getAllByRole("row").length).toBeGreaterThan(80));
+    expect(screen.queryByRole("tab", { name: "Stats" })).toBeNull();
   });
 });

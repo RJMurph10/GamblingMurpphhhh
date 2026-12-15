@@ -3,9 +3,12 @@
  * ATS / over-under / vs-spread tiles, then Schedule, Stats (Team | Players) and Roster tabs.
  */
 import { useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { PageTitle, Panel, PanelHeader } from "@/components/shared/booth";
 import { LineRecordStrip } from "@/components/shared/LineRecordStrip";
+import { SeasonSelect } from "@/components/shared/SeasonSelect";
+import { NBA_CURRENT_SEASON, NBA_PAST_SEASONS, loadPastNbaSeason } from "@/data/nba/past-seasons";
 import type { TeamLineRecord } from "@/lib/shared/team-record";
 import { NbaLogo, statusText } from "@/components/nba/NbaBits";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -23,7 +26,7 @@ import {
   type NbaTeamRef,
 } from "@/lib/nba/nba";
 import { buildRatings, ratingRows } from "@/lib/nba/nba-model";
-import { useNbaPlayerIndex, useNbaPrior, useNbaRoster, useNbaSchedule, useNbaStandings } from "@/lib/nba/use-nba";
+import { useNbaPlayerIndex, useNbaPrior, useNbaRoster, useNbaSchedule, useNbaStandings, useNbaTeams } from "@/lib/nba/use-nba";
 
 const tabClass =
   "rounded-none border-b-2 border-transparent px-5 py-3 data-[state=active]:border-acc data-[state=active]:bg-transparent";
@@ -53,6 +56,16 @@ function Metric({ label, value, sub, rank, of }: { label: string; value: string;
 
 export function NbaTeamDetail({ team }: { team: NbaTeamRef }) {
   const { games, isLoading } = useNbaSchedule(5 * 60_000);
+  const { teams } = useNbaTeams();
+  // the season picker: this season from ESPN, past seasons from the saved closing lines
+  const [season, setSeason] = useState(NBA_CURRENT_SEASON);
+  const past = season !== NBA_CURRENT_SEASON;
+  const pastQ = useQuery({
+    queryKey: ["nba-past-season", season, teams.length],
+    queryFn: () => loadPastNbaSeason(season, teams),
+    staleTime: Infinity,
+    enabled: past,
+  });
   const standings = useNbaStandings();
   const prior = useNbaPrior();
   const row = standings.rows.find((r) => r.teamId === team.id);
@@ -60,8 +73,11 @@ export function NbaTeamDetail({ team }: { team: NbaTeamRef }) {
   const [tab, setTab] = useState("schedule");
 
   const teamGames = useMemo(
-    () => games.filter((g) => g.home.team.id === team.id || g.away.team.id === team.id).sort((a, b) => a.date.localeCompare(b.date)),
-    [games, team.id],
+    () =>
+      (past ? (pastQ.data ?? []) : games)
+        .filter((g) => (past ? g.home.team.abbr === team.abbr || g.away.team.abbr === team.abbr : g.home.team.id === team.id || g.away.team.id === team.id))
+        .sort((a, b) => a.date.localeCompare(b.date)),
+    [past, pastQ.data, games, team.id, team.abbr],
   );
 
   const rating = useMemo(() => {
@@ -71,9 +87,10 @@ export function NbaTeamDetail({ team }: { team: NbaTeamRef }) {
   }, [games, prior, team.id]);
 
   // Straight up, against the spread and totals, from finished regular-season games (like the NFL tiles).
-  const record = useMemo(() => nbaLineRecord(teamGames, team.id), [teamGames, team.id]);
+  const record = useMemo(() => nbaLineRecord(teamGames, team), [teamGames, team]);
 
-  const eyebrow = [division ? `${division.conference}ern Conference` : "", division?.name].filter(Boolean).join(" · ") || "NBA";
+  // short like the NFL's "AFC East", so the logo stays beside the name on a phone
+  const eyebrow = [division?.conference, division?.name].filter(Boolean).join(" · ") || "NBA";
   const sub = [
     row?.seed ? `#${row.seed} seed` : "",
     row?.streak && `Streak ${row.streak}`,
@@ -83,33 +100,49 @@ export function NbaTeamDetail({ team }: { team: NbaTeamRef }) {
   ].filter(Boolean).join(" · ");
   return (
     <>
-      <div className="mb-4 flex flex-wrap items-center gap-4">
-        <NbaLogo team={team} className="size-16" />
+      <div className="mb-4 flex items-center gap-4">
+        <NbaLogo team={team} className="size-14 shrink-0 sm:size-16" />
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-3">
             <PageTitle eyebrow={eyebrow} title={team.name} />
             <span className="font-mono text-sm font-semibold tabular-nums text-mute">
-              {row ? `${row.wins}-${row.losses}` : record.su.w + record.su.l ? `${record.su.w}-${record.su.l}` : ""}
+              {!past && row ? `${row.wins}-${row.losses}` : record.su.w + record.su.l ? `${record.su.w}-${record.su.l}` : ""}
             </span>
           </div>
-          <p className="mt-1 font-mono text-[10px] uppercase tracking-wider text-faint">
-            {sub || (standings.isLoading ? "Loading record…" : "")}
-          </p>
+          {past ? null : (
+            <p className="mt-1 font-mono text-[10px] uppercase tracking-wider text-faint">
+              {sub || (standings.isLoading ? "Loading record…" : "")}
+            </p>
+          )}
         </div>
       </div>
+
+      <SeasonSelect
+        value={season}
+        onChange={(v) => {
+          setSeason(v);
+          setTab("schedule");
+        }}
+        options={[NBA_CURRENT_SEASON, ...NBA_PAST_SEASONS].map((y) => ({ value: y, label: `${y} Season` }))}
+      />
 
       <LineRecordStrip record={record} />
 
       <Tabs value={tab} onValueChange={setTab} className="mt-6">
         <TabsList className="w-full justify-start overflow-x-auto rounded-none border-b border-line/10 bg-transparent p-0">
           <TabsTrigger value="schedule" className={tabClass}>Schedule</TabsTrigger>
-          <TabsTrigger value="stats" className={tabClass}>Stats</TabsTrigger>
-          <TabsTrigger value="roster" className={tabClass}>Roster</TabsTrigger>
+          {/* stats and roster are this season's (ESPN); a past season shows its schedule only */}
+          {past ? null : (
+            <>
+              <TabsTrigger value="stats" className={tabClass}>Stats</TabsTrigger>
+              <TabsTrigger value="roster" className={tabClass}>Roster</TabsTrigger>
+            </>
+          )}
         </TabsList>
         <TabsContent value="schedule" className="mt-5">
           <Panel padded={false}>
-            <PanelHeader title="Schedule" aside={<span className="label-mono">2026-27 · ESPN</span>} />
-            <Schedule team={team} games={teamGames} loading={isLoading} />
+            <PanelHeader title="Schedule" aside={<span className="label-mono">{past ? `${season} · closing lines` : `${NBA_CURRENT_SEASON} · ESPN`}</span>} />
+            <Schedule team={team} games={teamGames} loading={past ? pastQ.isLoading : isLoading} />
           </Panel>
         </TabsContent>
         <TabsContent value="stats" className="mt-5">
@@ -127,12 +160,12 @@ export function NbaTeamDetail({ team }: { team: NbaTeamRef }) {
 }
 
 /** The NFL page's tiles for an NBA team: straight up, ATS, over/under and average margin vs the spread. */
-export function nbaLineRecord(games: NbaGame[], teamId: string): TeamLineRecord {
+export function nbaLineRecord(games: NbaGame[], team: Pick<NbaTeamRef, "id" | "abbr">): TeamLineRecord {
   const r: TeamLineRecord = { su: { w: 0, l: 0, t: 0 }, ats: { w: 0, l: 0, p: 0 }, ou: { o: 0, u: 0, p: 0 }, avgVsSpread: null };
   const vs: number[] = [];
   for (const g of games) {
     if (g.part === "pre" || g.status !== "final" || !hasScore(g)) continue;
-    const home = g.home.team.id === teamId;
+    const home = g.home.team.id === team.id || g.home.team.abbr === team.abbr;
     const margin = home ? (g.home.score as number) - (g.away.score as number) : (g.away.score as number) - (g.home.score as number);
     if (margin > 0) r.su.w++;
     else if (margin < 0) r.su.l++;
@@ -213,71 +246,113 @@ function StatsTab({
   );
 }
 
-const teamSpread = (n: number) => (n === 0 ? "PK" : n > 0 ? `+${n.toFixed(1)}` : n.toFixed(1));
+/** The team's own spread text: "-4.5", "+3", "PK". */
+const teamSpread = (n: number) => (n === 0 ? "PK" : n > 0 ? `+${n}` : String(n));
+const RESULT = {
+  win: "text-green-500 font-semibold",
+  loss: "text-red-500 font-semibold",
+  push: "text-yellow-400 font-semibold",
+  none: "text-mute",
+};
 
+/** The NFL schedule's columns: date (and where / what), the matchup with scores, the team's spread, the total. */
 function Schedule({ team, games, loading }: { team: NbaTeamRef; games: NbaGame[]; loading: boolean }) {
-  if (!games.length) return <p className="px-4 py-8 text-center font-mono text-xs text-mute">{loading ? "Loading schedule…" : "No games on ESPN's schedule yet."}</p>;
+  if (!games.length)
+    return (
+      <p className="px-4 py-6 font-mono text-[11px] uppercase tracking-wider text-faint">
+        {loading ? "Loading schedule…" : "No games available."}
+      </p>
+    );
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[560px] text-sm">
+      <table className="w-full text-sm">
         <thead>
           <tr className="text-left font-mono text-[10px] uppercase tracking-wider text-faint">
-            <th className="px-4 py-2 font-normal">Date</th>
-            <th className="px-2 py-2 font-normal">Opponent</th>
-            <th className="px-2 py-2 font-normal">Result</th>
-            <th className="px-2 py-2 text-right font-normal">Spread</th>
-            <th className="px-4 py-2 text-right font-normal">Total</th>
+            <th className="py-2 pl-3 pr-1 font-normal sm:px-4">Date</th>
+            <th className="px-1 py-2 text-center font-normal sm:px-2">Matchup</th>
+            <th className="px-1 py-2 text-right font-normal sm:px-2">Spread</th>
+            <th className="py-2 pl-1 pr-3 text-right font-normal sm:px-4">Total</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-line/5">
-          {games.map((g) => {
-            const home = g.home.team.id === team.id;
-            const opp = home ? g.away.team : g.home.team;
-            const w = winnerOf(g);
-            const won = w ? (w === "home") === home : null;
-            const ats = atsResult(g);
-            const mine = home ? "home" : "away";
-            const ou = ouResult(g);
-            return (
-              <tr key={g.id} className="hover:bg-line/5">
-                <td className="px-4 py-2.5 font-mono text-[11px] text-mute" suppressHydrationWarning>
-                  {new Date(g.date).toLocaleDateString([], { month: "short", day: "numeric" })}
-                  {g.part === "pre" ? <span className="ml-1 text-faint">pre</span> : null}
-                </td>
-                <td className="px-2 py-2.5">
-                  <Link to="/nba/games/$gameId" params={{ gameId: g.id }} className="inline-flex items-center gap-2 hover:text-acc">
-                    <span className="font-mono text-[10px] text-faint">{home ? "vs" : "@"}</span>
-                    <NbaLogo team={opp} className="size-5" />
-                    {opp.name}
-                  </Link>
-                </td>
-                <td className="px-2 py-2.5 font-mono text-[12px]">
-                  {g.status === "final" && hasScore(g) ? (
-                    <span className={won ? "text-win" : "text-loss"}>
-                      {won ? "W" : "L"} {home ? `${g.home.score}-${g.away.score}` : `${g.away.score}-${g.home.score}`}
-                    </span>
-                  ) : (
-                    <span className={g.status === "live" ? "text-win" : "text-mute"} suppressHydrationWarning>{statusText(g)}</span>
-                  )}
-                </td>
-                {/* the team's own number, green when they covered / red when they didn't (NFL schedule style) */}
-                <td
-                  className={`px-2 py-2.5 text-right font-mono text-[12px] tabular-nums ${ats === "push" || !ats ? "text-mute" : ats === mine ? "text-win" : "text-loss"}`}
-                  title={g.odds?.spread != null ? spreadText(g, g.odds.spread) : undefined}
-                >
-                  {g.odds?.spread == null ? "—" : teamSpread(home ? g.odds.spread : -g.odds.spread)}
-                </td>
-                <td
-                  className={`px-4 py-2.5 text-right font-mono text-[12px] tabular-nums ${ou === "over" ? "text-win" : ou === "under" ? "text-loss" : "text-mute"}`}
-                >
-                  {g.odds?.total ? `${ou === "over" ? "O " : ou === "under" ? "U " : ""}${g.odds.total}` : "—"}
-                </td>
-              </tr>
-            );
-          })}
+          {games.map((g) => (
+            <NbaScheduleRow key={g.id} game={g} team={team} />
+          ))}
         </tbody>
       </table>
     </div>
+  );
+}
+
+function NbaScheduleRow({ game: g, team }: { game: NbaGame; team: NbaTeamRef }) {
+  const isHome = g.home.team.id === team.id || g.home.team.abbr === team.abbr;
+  const me = isHome ? g.home.team : g.away.team;
+  const final = g.status === "final" && hasScore(g);
+  const live = g.status === "live";
+  const spread = g.odds?.spread;
+  const mine = spread == null ? null : isHome ? spread : -spread;
+  const ats = final ? atsResult(g) : null;
+  const ou = final ? ouResult(g) : null;
+  const spreadClass = !ats ? RESULT.none : ats === "push" ? RESULT.push : ats === (isHome ? "home" : "away") ? RESULT.win : RESULT.loss;
+  const totalClass = !ou ? RESULT.none : ou === "push" ? RESULT.push : ou === "over" ? RESULT.win : RESULT.loss;
+  const d = new Date(g.date);
+  const showScore = final || live;
+  const ot = g.period > 4 || /OT/i.test(g.statusDetail);
+  const under = g.note || (g.part === "pre" ? "Preseason" : g.venue);
+  return (
+    <tr className="hover:bg-line/5">
+      <td suppressHydrationWarning className="whitespace-nowrap py-2.5 pl-3 pr-1 font-mono text-mute sm:px-4">
+        {d.getMonth() + 1}/{d.getDate()}
+        {live ? (
+          <span className="block text-[10px] text-acc">{statusText(g)}</span>
+        ) : !final ? (
+          <span className="block text-[10px] text-faint">{d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</span>
+        ) : under ? (
+          <span className="block max-w-[6.5rem] truncate text-[10px] text-faint" title={under}>
+            {under}
+          </span>
+        ) : null}
+      </td>
+      <td className="px-1 py-2.5 text-center sm:px-2">
+        <Link
+          to="/nba/games/$gameId"
+          params={{ gameId: g.id }}
+          className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-1 font-mono font-semibold tabular-nums hover:text-acc sm:gap-1.5"
+        >
+          <span className="flex justify-end">
+            <span className="inline-flex items-center gap-1 sm:gap-1.5">
+              <span className="w-7 text-right sm:w-8">{showScore ? g.away.score : ""}</span>
+              <NbaLogo team={g.away.team} className="size-6" />
+            </span>
+          </span>
+          <span className="text-center font-sans font-normal text-mute">@</span>
+          <span className="flex justify-start">
+            <span className="relative inline-flex items-center gap-1 sm:gap-1.5">
+              <NbaLogo team={g.home.team} className="size-6" />
+              <span className="w-7 text-left sm:w-8">{showScore ? g.home.score : ""}</span>
+              {ot && showScore ? (
+                <span className="absolute left-full top-1/2 ml-1 -translate-y-1/2 whitespace-nowrap font-mono text-[10px] font-normal text-mute">
+                  (OT)
+                </span>
+              ) : null}
+            </span>
+          </span>
+        </Link>
+      </td>
+      <td className={`whitespace-nowrap px-1 py-2.5 text-right font-mono tabular-nums sm:px-2 ${spreadClass}`}>
+        {mine == null ? (
+          "—"
+        ) : (
+          <span className="inline-flex items-center justify-end gap-1">
+            <NbaLogo team={me} className="size-4 sm:size-5" />
+            {teamSpread(mine)}
+          </span>
+        )}
+      </td>
+      <td className={`whitespace-nowrap py-2.5 pl-1 pr-3 text-right font-mono tabular-nums sm:px-4 ${totalClass}`}>
+        {g.odds?.total ?? "—"}
+      </td>
+    </tr>
   );
 }
 
