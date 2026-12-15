@@ -12,6 +12,7 @@ import {
 } from "@/components/shared/booth";
 import { gamesByTeam } from "@/data/shared/games";
 import { playersByTeam } from "@/data/nfl/players";
+import { NFL_CURRENT_SEASON, NFL_PAST_SEASONS, loadPastNflSeason } from "@/data/nfl/past-seasons";
 import { isCollegeId, teamById, type Team } from "@/data/shared/teams";
 import { teamLineRecord, type TeamLineRecord } from "@/lib/shared/team-record";
 import { getConferenceTeamOverviewStats } from "@/lib/cfb/cfb.functions";
@@ -39,7 +40,11 @@ export function TeamDetail({ team }: { team: Team }) {
   // (owner's call; kept for later use): the record tiles lead instead.
   const showTeamMetrics = false;
   const key = teamKey(team);
-  const [activeTab, setActiveTab] = useState("schedule");
+  const [tab, setActiveTab] = useState("schedule");
+  // NFL team pages: the season picker under the logo (past seasons: schedule, scores, closing lines)
+  const [season, setSeason] = useState(NFL_CURRENT_SEASON);
+  const past = !college && season !== NFL_CURRENT_SEASON;
+  const activeTab = past ? "schedule" : tab;
   const [selectedRanking, setSelectedRanking] = useState<{ label: string; key: string; higherIsBetter: boolean; compositeMetrics?: [string, boolean][] } | null>(null);
   const fallbackRoster = playersByTeam(team.id);
 
@@ -52,7 +57,13 @@ export function TeamDetail({ team }: { team: Team }) {
   });
   const { games: collegeGames } = useCfbSchedule(5 * 60 * 1000, college);
   const liveGames = college ? collegeGames : nflGames;
-  const liveTeamGames = (liveGames ?? []).filter(
+  const { data: pastGames, isLoading: pastLoading } = useQuery({
+    queryKey: ["nfl-past-season", season],
+    queryFn: () => loadPastNflSeason(season),
+    staleTime: Infinity,
+    enabled: past,
+  });
+  const liveTeamGames = (past ? (pastGames ?? []) : (liveGames ?? [])).filter(
     (g) => g.homeTeamId === team.id || g.awayTeamId === team.id,
   );
   const { data: overviewStats, isLoading: overviewLoading } = useQuery<TeamOverviewStats>({
@@ -75,7 +86,7 @@ export function TeamDetail({ team }: { team: Team }) {
     enabled: showTeamMetrics,
     retry: 1,
   });
-  const schedule = (liveTeamGames.length || college ? liveTeamGames : gamesByTeam(team.id))
+  const schedule = (liveTeamGames.length || college || past ? liveTeamGames : gamesByTeam(team.id))
     .slice()
     .sort((a, b) => a.week - b.week);
 
@@ -122,7 +133,14 @@ export function TeamDetail({ team }: { team: Team }) {
   return (
     <>
       <div className="mb-4 flex flex-wrap items-center gap-4">
-        <TeamMark team={team} size="lg" />
+        {college ? (
+          <TeamMark team={team} size="lg" />
+        ) : (
+          <div className="flex flex-col items-center gap-2">
+            <TeamMark team={team} size="lg" />
+            <SeasonPicker season={season} onChange={setSeason} />
+          </div>
+        )}
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-3">
             <PageTitle
@@ -222,15 +240,29 @@ export function TeamDetail({ team }: { team: Team }) {
       <Tabs value={activeTab} onValueChange={setActiveTab} className="mt-6">
         <TabsList className="w-full justify-start overflow-x-auto rounded-none border-b border-line/10 bg-transparent p-0">
           <TabsTrigger value="schedule" className="rounded-none border-b-2 border-transparent px-5 py-3 data-[state=active]:border-acc data-[state=active]:bg-transparent">Schedule</TabsTrigger>
-          <TabsTrigger value="stats" className="rounded-none border-b-2 border-transparent px-5 py-3 data-[state=active]:border-acc data-[state=active]:bg-transparent">Stats</TabsTrigger>
-          <TabsTrigger value="roster" className="rounded-none border-b-2 border-transparent px-5 py-3 data-[state=active]:border-acc data-[state=active]:bg-transparent">Roster</TabsTrigger>
-          <TabsTrigger value="depth-chart" className="rounded-none border-b-2 border-transparent px-5 py-3 data-[state=active]:border-acc data-[state=active]:bg-transparent">Depth Chart</TabsTrigger>
+          {/* stats, roster and depth chart are this season's (ESPN); a past season shows its schedule only */}
+          {past ? null : (
+            <>
+              <TabsTrigger value="stats" className="rounded-none border-b-2 border-transparent px-5 py-3 data-[state=active]:border-acc data-[state=active]:bg-transparent">Stats</TabsTrigger>
+              <TabsTrigger value="roster" className="rounded-none border-b-2 border-transparent px-5 py-3 data-[state=active]:border-acc data-[state=active]:bg-transparent">Roster</TabsTrigger>
+              <TabsTrigger value="depth-chart" className="rounded-none border-b-2 border-transparent px-5 py-3 data-[state=active]:border-acc data-[state=active]:bg-transparent">Depth Chart</TabsTrigger>
+            </>
+          )}
         </TabsList>
 
         <TabsContent value="schedule" className="mt-5">
           <Panel padded={false}>
-            <PanelHeader title="Schedule" aside={<span className="label-mono">2026 · ESPN</span>} />
-            {schedule.length === 0 ? (
+            <PanelHeader
+              title="Schedule"
+              aside={
+                <span className="label-mono">
+                  {past ? `${season} · closing lines` : `${NFL_CURRENT_SEASON} · ESPN`}
+                </span>
+              }
+            />
+            {past && pastLoading ? (
+              <p className="px-4 py-6 font-mono text-[11px] uppercase tracking-wider text-faint">Loading {season} season…</p>
+            ) : schedule.length === 0 ? (
               <p className="px-4 py-6 font-mono text-[11px] uppercase tracking-wider text-faint">No games available.</p>
             ) : (
               <div className="overflow-x-auto">
@@ -280,6 +312,24 @@ export function TeamDetail({ team }: { team: Team }) {
   );
 }
 
+
+/** NFL team pages: the season shown (this season from ESPN, past seasons with their closing lines). */
+function SeasonPicker({ season, onChange }: { season: number; onChange: (season: number) => void }) {
+  return (
+    <select
+      aria-label="Season"
+      value={season}
+      onChange={(e) => onChange(Number(e.target.value))}
+      className="h-7 w-40 cursor-pointer rounded-full border border-line/15 bg-panel px-3 text-center font-mono text-[11px] uppercase tracking-wider text-ink [text-align-last:center] hover:border-acc/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acc"
+    >
+      {[NFL_CURRENT_SEASON, ...NFL_PAST_SEASONS].map((y) => (
+        <option key={y} value={y}>
+          {y} Season
+        </option>
+      ))}
+    </select>
+  );
+}
 
 /** NFL and college team pages: straight-up, against-the-spread and over/under records, and the average margin vs the spread. */
 function LineRecordStrip({ record }: { record: TeamLineRecord }) {
