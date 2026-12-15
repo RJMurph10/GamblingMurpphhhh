@@ -17,7 +17,7 @@ import {
   fetchJson,
   teamOf,
 } from "@/lib/shared/espn-core.server";
-import { fetchGameDetail, parsePair } from "@/lib/shared/espn-game-detail.server";
+import { fetchGameDetail, mapTeamStats, parsePair } from "@/lib/shared/espn-game-detail.server";
 import { fetchSummaryFor, scheduleForTeam, teamFeed, teamForKey } from "@/lib/cfb/cfb-espn.server";
 
 export interface PlayerProfileStat {
@@ -551,8 +551,31 @@ export interface TeamSeasonStatRow {
   stats: Record<string, number | string>;
 }
 
+/** Season totals for one side of a team's games (the team, or its opponents). */
+export interface TeamSideTotals {
+  points: number;
+  totalYards: number;
+  passYards: number;
+  rushYards: number;
+  plays: number;
+  firstDowns: number;
+  thirdDownMade: number;
+  thirdDownAtt: number;
+  fourthDownMade: number;
+  fourthDownAtt: number;
+  redZoneMade: number;
+  redZoneAtt: number;
+  turnovers: number;
+  penalties: number;
+  penaltyYards: number;
+  /** Time of possession, seconds. */
+  possession: number;
+}
+
 export interface TeamSeasonStats {
   gamesPlayed: number;
+  /** Team totals and what opponents did against them, from each game's box score. */
+  team?: { games: number; for: TeamSideTotals; against: TeamSideTotals };
   offense: {
     passing: TeamSeasonStatRow[];
     rushing: TeamSeasonStatRow[];
@@ -715,9 +738,62 @@ export async function fetchTeamSeasonStats(teamAbbr: string): Promise<TeamSeason
         }),
       );
 
+      const side = (): TeamSideTotals => ({
+        points: 0,
+        totalYards: 0,
+        passYards: 0,
+        rushYards: 0,
+        plays: 0,
+        firstDowns: 0,
+        thirdDownMade: 0,
+        thirdDownAtt: 0,
+        fourthDownMade: 0,
+        fourthDownAtt: 0,
+        redZoneMade: 0,
+        redZoneAtt: 0,
+        turnovers: 0,
+        penalties: 0,
+        penaltyYards: 0,
+        possession: 0,
+      });
+      const teamTotals = { games: 0, for: side(), against: side() };
+      const addSide = (into: TeamSideTotals, stats: any[], points: number) => {
+        const s = mapTeamStats(stats);
+        const [mm, ss] = String(s.timeOfPossession ?? "").split(":").map(Number);
+        into.points += points;
+        into.totalYards += s.totalYards;
+        into.passYards += s.passYards;
+        into.rushYards += s.rushYards;
+        into.plays +=
+          Number(stats.find((x: any) => x?.name === "totalOffensivePlays")?.displayValue) || 0;
+        into.firstDowns += s.firstDowns;
+        into.thirdDownMade += s.thirdDownMade ?? 0;
+        into.thirdDownAtt += s.thirdDownAtt ?? 0;
+        into.fourthDownMade += s.fourthDownMade ?? 0;
+        into.fourthDownAtt += s.fourthDownAtt ?? 0;
+        into.redZoneMade += s.redZoneMade ?? 0;
+        into.redZoneAtt += s.redZoneAtt ?? 0;
+        into.turnovers += s.turnovers;
+        into.penalties += s.penalties;
+        into.penaltyYards += s.penaltyYards ?? 0;
+        into.possession += (mm || 0) * 60 + (ss || 0);
+      };
+
       for (const result of summaries) {
         if (!result) continue;
         const { gameId, summary } = result;
+        // team totals: this team's box-score line and its opponent's
+        const sides: any[] = summary?.boxscore?.teams ?? [];
+        const comps: any[] = summary?.header?.competitions?.[0]?.competitors ?? [];
+        const ours = sides.find((t) => teamOf(t?.team)?.id === team.id);
+        const theirs = sides.find((t) => t !== ours);
+        if (ours && theirs) {
+          const pts = (t: any) =>
+            Number(comps.find((c) => String(c?.team?.id) === String(t?.team?.id))?.score) || 0;
+          teamTotals.games += 1;
+          addSide(teamTotals.for, ours.statistics ?? [], pts(ours));
+          addSide(teamTotals.against, theirs.statistics ?? [], pts(theirs));
+        }
         const blocks = summary?.boxscore?.players ?? [];
         for (const block of blocks) {
           if (teamOf(block?.team)?.id !== team.id) continue;
@@ -814,6 +890,7 @@ export async function fetchTeamSeasonStats(teamAbbr: string): Promise<TeamSeason
 
       return {
         gamesPlayed: games.length,
+        team: teamTotals.games ? teamTotals : undefined,
         offense: {
           passing: rowsFor("passing"),
           rushing: rowsFor("rushing"),

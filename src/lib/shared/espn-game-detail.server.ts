@@ -119,7 +119,7 @@ export function parsePair(text: unknown): [number, number] {
   return m ? [Number(m[1]), Number(m[2])] : [0, 0];
 }
 
-function mapTeamStats(stats: any[]): TeamGameStats {
+export function mapTeamStats(stats: any[]): TeamGameStats {
   const [thirdMade, thirdAtt] = parsePair(findStat(stats, "thirdDownEff")?.displayValue);
   const [fourthMade, fourthAtt] = parsePair(findStat(stats, "fourthDownEff")?.displayValue);
   const [rzMade, rzAtt] = parsePair(findStat(stats, "redZoneAttempts", "redZoneEff")?.displayValue);
