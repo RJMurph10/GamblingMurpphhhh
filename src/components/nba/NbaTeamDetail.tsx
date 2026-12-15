@@ -267,11 +267,11 @@ function Schedule({ team, games, loading }: { team: NbaTeamRef; games: NbaGame[]
     );
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-sm">
+      <table className="w-full min-w-[480px] text-sm">
         <thead>
           <tr className="text-left font-mono text-[10px] uppercase tracking-wider text-faint">
             <th className="px-4 py-2 font-normal">Date</th>
-            <th className="px-2 py-2 text-center font-normal">Matchup</th>
+            <th className="px-2 py-2 font-normal">Matchup</th>
             <th className="px-2 py-2 text-right font-normal">Spread</th>
             <th className="px-4 py-2 text-right font-normal">Total</th>
           </tr>
@@ -311,7 +311,7 @@ function NbaScheduleRow({ game: g, team }: { game: NbaGame; team: NbaTeamRef }) 
         ) : !final ? (
           <span className="block text-[10px] text-faint">{d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</span>
         ) : under ? (
-          <span className="block max-w-[5.5rem] truncate text-[10px] text-faint" title={[g.note, g.venue].filter(Boolean).join(" · ")}>
+          <span className="block max-w-[12rem] truncate text-[10px] text-faint" title={[g.note, g.venue].filter(Boolean).join(" · ")}>
             {under}
           </span>
         ) : null}
