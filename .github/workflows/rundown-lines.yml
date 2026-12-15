@@ -9,6 +9,8 @@ name: Game lines (The Rundown)
 #   About 4,000 points a day, ~120,000 a month; each pull stops when the day's or month's points run low.
 # Saves snapshots to props-site/extra-lines/rundown/<league>/, merges them into best-lines/<league>.json
 # (line shopping, pregame models) and the Markets tab's "All lines" (markets/<league>).
+# NBA pulls also run the line steam watch list (scripts/picks/nba-steam.mjs → props-site picks/nba/<day>.json,
+# phone alert through NTFY_TOPIC).
 # Needs the repository secret RUNDOWN_API_KEY; without it the job does nothing.
 
 on:
@@ -44,6 +46,7 @@ jobs:
       - name: Pull and publish
         env:
           RUNDOWN_API_KEY: ${{ secrets.RUNDOWN_API_KEY }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
         run: |
           set -e
           if [ -z "$RUNDOWN_API_KEY" ]; then echo "RUNDOWN_API_KEY isn't set"; exit 0; fi
@@ -68,6 +71,10 @@ jobs:
               node app/scripts/line-history/merge-best-lines.mjs site-repo/best-lines/$lg.json $snaps
               # the Markets tab's "All lines" (an NFL game keeps the halves / quarters an earlier pull saved)
               node app/scripts/line-history/save-market-games.mjs site-repo/markets/$lg - $snaps
+              # NBA line steam watch list: a book 1+ pt off the others on game day (scripts/picks/nba-steam.mjs)
+              if [ "$lg" = nba ]; then
+                node app/scripts/picks/nba-steam.mjs --picks site-repo/picks --alerts steam-alerts.json $snaps || echo "steam check failed"
+              fi
             done
             cd site-repo
             git config user.name "line-history-bot"
@@ -75,7 +82,11 @@ jobs:
             git add -A
             if git diff --cached --quiet; then echo "no changes"; exit 0; fi
             git commit -q -m "Game lines (The Rundown) $(date -u +%Y-%m-%dT%H:%MZ)"
-            if git push -q origin props-site; then exit 0; fi
+            if git push -q origin props-site; then
+              cd ..
+              [ -f steam-alerts.json ] && node app/scripts/picks/nba-steam.mjs --send steam-alerts.json || true
+              exit 0
+            fi
             cd ..
             sleep $((attempt * 15))
           done
