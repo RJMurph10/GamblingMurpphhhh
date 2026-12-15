@@ -831,7 +831,11 @@ export function GameDetail({ gameId }: { gameId: string }) {
     <>
       {/* Traditional NFL Score Box */}
       <Panel className="p-4 sm:p-6">
-        {college ? <TitleGameBanner note={game.note} /> : null}
+        {college ? (
+          <TitleGameBanner note={game.note} />
+        ) : (
+          <NflRoundBanner game={game} home={home} />
+        )}
         {(() => {
           const possessingTeam =
             game.possession === "away" ? away : game.possession === "home" ? home : null;
@@ -1758,6 +1762,71 @@ export function GameDetail({ gameId }: { gameId: string }) {
         </>
       ) : null}
     </>
+  );
+}
+
+const NFL_ROUND_LABEL = { WC: "Wild Card", DIV: "Divisional", CON: "Championship" } as const;
+/** ESPN's AFC / NFC marks (their Pro Bowl "teams"); the conference's name in its color if one won't load. */
+const NFL_CONF_LOGO = {
+  AFC: "https://a.espncdn.com/i/teamlogos/nfl/500/afc.png",
+  NFC: "https://a.espncdn.com/i/teamlogos/nfl/500/nfc.png",
+} as const;
+
+/** Super Bowl LX = the 2025 season's game, played in February 2026. */
+export function superBowlNumber(kickoffIso: string | undefined): string {
+  const year = new Date(kickoffIso ?? Date.now()).getUTCFullYear();
+  let n = year - 1966;
+  const parts: [number, string][] = [
+    [50, "L"],
+    [40, "XL"],
+    [10, "X"],
+    [9, "IX"],
+    [5, "V"],
+    [4, "IV"],
+    [1, "I"],
+  ];
+  let out = "";
+  for (const [v, r] of parts) while (n >= v) ((out += r), (n -= v));
+  return out;
+}
+
+/**
+ * NFL playoff games, like college's title-game banner: "[AFC] Championship" / "[NFC] Wild Card" over the
+ * matchup, and "Super Bowl LX" for the Super Bowl (no "Championship").
+ */
+function NflRoundBanner({ game, home }: { game: Game; home: Team | undefined }) {
+  const round = game.playoffRound;
+  const conf =
+    home?.conference === "AFC" || home?.conference === "NFC" ? home.conference : undefined;
+  const [logoOk, setLogoOk] = useState(true);
+  if (!round) return null;
+  const word = "font-disp text-base font-semibold uppercase tracking-[0.15em] text-ink sm:text-lg";
+  if (round === "SB")
+    return (
+      <div className="mb-3 flex items-center justify-center">
+        <span className={word}>Super Bowl {superBowlNumber(game.kickoffIso)}</span>
+      </div>
+    );
+  return (
+    <div className="mb-3 flex items-center justify-center gap-2">
+      {conf ? (
+        logoOk ? (
+          <img
+            src={NFL_CONF_LOGO[conf]}
+            alt={conf}
+            className="h-7 w-auto max-w-[3.5rem] object-contain sm:h-8"
+            onError={() => setLogoOk(false)}
+          />
+        ) : (
+          <span
+            className={`font-disp text-base font-bold uppercase tracking-wide sm:text-lg ${conf === "AFC" ? "text-loss" : "text-acc"}`}
+          >
+            {conf}
+          </span>
+        )
+      ) : null}
+      <span className={word}>{NFL_ROUND_LABEL[round]}</span>
+    </div>
   );
 }
 

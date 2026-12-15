@@ -158,6 +158,16 @@ export interface GameOdds {
   totalOpen?: number;
 }
 
+export type NflPlayoffRound = "WC" | "DIV" | "CON" | "SB";
+
+/** ESPN's NFL postseason weeks (season type 3): 1 Wild Card, 2 Divisional, 3 Conference, 4 Pro Bowl, 5 Super Bowl. */
+export function nflPlayoffRound(seasonType: unknown, week: unknown): NflPlayoffRound | undefined {
+  if (Number(seasonType) !== 3) return undefined;
+  return ({ 1: "WC", 2: "DIV", 3: "CON", 5: "SB" } as Record<number, NflPlayoffRound>)[
+    Number(week)
+  ];
+}
+
 export interface Game {
   id: string;
   week: number;
@@ -219,6 +229,8 @@ export interface Game {
   postseason?: boolean;
   /** College: ESPN's note for the game, e.g. "Rose Bowl - CFP Quarterfinal". */
   note?: string;
+  /** NFL playoff round: Wild Card, Divisional, Conference Championship, Super Bowl. */
+  playoffRound?: NflPlayoffRound;
   /**
    * College: kickoff weather at the home stadium (kickoff to +3 h) saved by the cfb-open-totals
    * workflow: the forecast until kickoff, then frozen ("forecast"), or measured for games before
