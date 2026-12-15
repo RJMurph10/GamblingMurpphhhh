@@ -57,6 +57,10 @@ jobs:
             rm -rf site-repo && git clone -q --depth 1 --branch props-site "$url" site-repo
             mkdir -p site-repo/nba/odds-api && cp out/nba/edges-*.json site-repo/nba/
             cp out/nba/odds-api/*.json site-repo/nba/odds-api/ 2>/dev/null || true
+            # every book's quarters, halves, team totals and races for the game pages' Markets tab
+            if [ -f out/nba/more-markets.json ]; then
+              node app/scripts/line-history/save-market-games.mjs site-repo/markets/nba out/nba/more-markets.json out/nba/best-lines.json
+            fi
             # best-price pulls older than 3 days aren't needed (the board only shows upcoming games)
             old=$(date -u -d '3 days ago' +%Y-%m-%dT%H)
             for f in site-repo/nba/odds-api/sgo-*.json; do
