@@ -1,0 +1,2074 @@
+{
+ "id": "401873139",
+ "league": "nfl",
+ "date": "2026-12-22T01:15Z",
+ "name": "NE @ KC",
+ "away": {
+  "id": "17",
+  "abbr": "NE",
+  "name": "New England Patriots",
+  "score": 0
+ },
+ "home": {
+  "id": "12",
+  "abbr": "KC",
+  "name": "Kansas City Chiefs",
+  "score": 0
+ },
+ "neutral": false,
+ "venue": "Arrowhead Stadium",
+ "seasonType": 2,
+ "state": "pre",
+ "lines": {
+  "open": {
+   "at": "2026-12-15T12:13:59.583Z",
+   "scoreboard": [
+    {
+     "provider": {
+      "id": "100",
+      "name": "DraftKings",
+      "priority": 1,
+      "displayName": "DraftKings"
+     },
+     "details": "KC -10.5",
+     "overUnder": 38.5,
+     "spread": -10.5,
+     "awayTeamOdds": {
+      "favorite": false,
+      "underdog": true,
+      "team": {
+       "id": "17",
+       "uid": "s:20~l:28~t:17",
+       "abbreviation": "NE",
+       "name": "Patriots",
+       "displayName": "New England Patriots",
+       "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/ne.png"
+      },
+      "favoriteAtOpen": false
+     },
+     "homeTeamOdds": {
+      "favorite": true,
+      "underdog": false,
+      "team": {
+       "id": "12",
+       "uid": "s:20~l:28~t:12",
+       "abbreviation": "KC",
+       "name": "Chiefs",
+       "displayName": "Kansas City Chiefs",
+       "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/kc.png"
+      },
+      "favoriteAtOpen": true
+     },
+     "moneyline": {
+      "displayName": "Moneyline",
+      "shortDisplayName": "ML",
+      "home": {
+       "close": {
+        "odds": "-610",
+        "link": {
+         "language": "en-US",
+         "rel": [
+          "home",
+          "desktop",
+          "bets",
+          "draftkings"
+         ],
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F34118257%3Foutcomes%3D0ML84695700_1",
+         "text": "Home Bet",
+         "shortText": "Home Bet",
+         "isExternal": true,
+         "isPremium": false,
+         "tracking": {
+          "campaign": "betting-integrations",
+          "tags": {
+           "league": "nfl",
+           "sport": "football",
+           "gameId": 401873139,
+           "betSide": "home",
+           "betType": "straight"
+          }
+         }
+        }
+       },
+       "open": {
+        "odds": "-142"
+       }
+      },
+      "away": {
+       "close": {
+        "odds": "+450",
+        "link": {
+         "language": "en-US",
+         "rel": [
+          "away",
+          "desktop",
+          "bets",
+          "draftkings"
+         ],
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F34118257%3Foutcomes%3D0ML84695700_3",
+         "text": "Away Bet",
+         "shortText": "Away Bet",
+         "isExternal": true,
+         "isPremium": false,
+         "tracking": {
+          "campaign": "betting-integrations",
+          "tags": {
+           "league": "nfl",
+           "sport": "football",
+           "gameId": 401873139,
+           "betSide": "away",
+           "betType": "straight"
+          }
+         }
+        }
+       },
+       "open": {
+        "odds": "+120"
+       }
+      }
+     },
+     "pointSpread": {
+      "displayName": "Spread",
+      "shortDisplayName": "Spread",
+      "home": {
+       "close": {
+        "line": "-10.5",
+        "odds": "-110",
+        "link": {
+         "language": "en-US",
+         "rel": [
+          "homeSpread",
+          "desktop",
+          "bets"
+         ],
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F34118257%3Foutcomes%3D0HC84695700N1050_1",
+         "text": "Home Point Spread",
+         "shortText": "Home Point Spread",
+         "isExternal": true,
+         "isPremium": false,
+         "tracking": {
+          "campaign": "betting-integrations",
+          "tags": {
+           "league": "nfl",
+           "sport": "football",
+           "gameId": 401873139,
+           "betSide": "none",
+           "betType": "straight",
+           "betDetails": "Spread:KC-10.5"
+          }
+         }
+        }
+       },
+       "open": {
+        "line": "-2.5",
+        "odds": "-110"
+       }
+      },
+      "away": {
+       "close": {
+        "line": "+10.5",
+        "odds": "-109",
+        "link": {
+         "language": "en-US",
+         "rel": [
+          "awaySpread",
+          "desktop",
+          "bets"
+         ],
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F34118257%3Foutcomes%3D0HC84695700P1050_3",
+         "text": "Away Point Spread",
+         "shortText": "Away Point Spread",
+         "isExternal": true,
+         "isPremium": false,
+         "tracking": {
+          "campaign": "betting-integrations",
+          "tags": {
+           "league": "nfl",
+           "sport": "football",
+           "gameId": 401873139,
+           "betSide": "none",
+           "betType": "straight",
+           "betDetails": "Spread:NE+10.5"
+          }
+         }
+        }
+       },
+       "open": {
+        "line": "+2.5",
+        "odds": "-110"
+       }
+      }
+     },
+     "total": {
+      "displayName": "Total",
+      "shortDisplayName": "Total",
+      "over": {
+       "close": {
+        "line": "o38.5",
+        "odds": "-117",
+        "link": {
+         "language": "en-US",
+         "rel": [
+          "over",
+          "desktop",
+          "bets"
+         ],
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F34118257%3Foutcomes%3D0OU84695700O3850_1",
+         "text": "Over Odds",
+         "shortText": "Over Odds",
+         "isExternal": true,
+         "isPremium": false,
+         "tracking": {
+          "campaign": "betting-integrations",
+          "tags": {
+           "league": "nfl",
+           "sport": "football",
+           "gameId": 401873139,
+           "betSide": "over",
+           "betType": "straight",
+           "betDetails": "Over:38.5"
+          }
+         }
+        }
+       },
+       "open": {
+        "line": "o45.5",
+        "odds": "-110"
+       }
+      },
+      "under": {
+       "close": {
+        "line": "u38.5",
+        "odds": "-103",
+        "link": {
+         "language": "en-US",
+         "rel": [
+          "under",
+          "desktop",
+          "bets"
+         ],
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F34118257%3Foutcomes%3D0OU84695700U3850_3",
+         "text": "Under Odds",
+         "shortText": "Under Odds",
+         "isExternal": true,
+         "isPremium": false,
+         "tracking": {
+          "campaign": "betting-integrations",
+          "tags": {
+           "league": "nfl",
+           "sport": "football",
+           "gameId": 401873139,
+           "betSide": "under",
+           "betType": "straight",
+           "betDetails": "Under:38.5"
+          }
+         }
+        }
+       },
+       "open": {
+        "line": "u45.5",
+        "odds": "-110"
+       }
+      }
+     },
+     "link": {
+      "language": "en-US",
+      "rel": [
+       "game",
+       "desktop",
+       "bets"
+      ],
+      "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F34118257",
+      "text": "See More Odds",
+      "shortText": "Game",
+      "isExternal": true,
+      "isPremium": false,
+      "tracking": {
+       "campaign": "betting-integrations",
+       "tags": {
+        "league": "nfl",
+        "sport": "football",
+        "gameId": 401873139,
+        "betSide": "none",
+        "betType": "straight"
+       }
+      }
+     },
+     "header": {
+      "logo": {
+       "dark": "https://a.espncdn.com/i/espnbet/dark/espn-bet-square-off.svg",
+       "light": "https://a.espncdn.com/i/espnbet/espn-bet-square-off.svg",
+       "exclusivesLogoDark": "https://a.espncdn.com/i/espnbet/espn-bet-square-mint.svg",
+       "exclusivesLogoLight": "https://a.espncdn.com/i/espnbet/espn-bet-square-mint.svg"
+      },
+      "text": "Game Odds"
+     },
+     "showTeamLogos": true,
+     "footer": {
+      "disclaimer": "GAMBLING PROBLEM? CALL 1-800-GAMBLER or 1-800-MY-RESET, (800) 327-5050 or visit gamblinghelplinema.org (MA). Call 877-8-HOPENY/text HOPENY (467369) (NY). Call 888-789-7777/visit ccpg.org (CT), or visit www.mdgamblinghelp.org (MD), 1-800-981-0023 (PR). 21+ and present in most states. (18+ DC/KY/NH/PR/WY). Void in ONT. Eligibility restrictions apply. Terms: draftkings.com/sportsbook. On behalf of Boot Hill Casino (KS). Pass-thru of per wager tax may apply in IL."
+     }
+    }
+   ],
+   "books": [
+    {
+     "provider": {
+      "id": "100",
+      "name": "DraftKings",
+      "priority": 1
+     },
+     "details": "KC -10.5",
+     "overUnder": 38.5,
+     "spread": -10.5,
+     "overOdds": -117,
+     "underOdds": -103,
+     "awayTeamOdds": {
+      "favorite": false,
+      "underdog": true,
+      "moneyLine": 450,
+      "spreadOdds": -109,
+      "open": {
+       "favorite": false,
+       "pointSpread": {
+        "alternateDisplayValue": "+2.5",
+        "american": "+2.5"
+       },
+       "spread": {
+        "value": 1.9,
+        "displayValue": "10/11",
+        "alternateDisplayValue": "-110",
+        "decimal": 1.9,
+        "fraction": "10/11",
+        "american": "-110"
+       },
+       "moneyLine": {
+        "value": 2.2,
+        "displayValue": "6/5",
+        "alternateDisplayValue": "+120",
+        "decimal": 2.2,
+        "fraction": "6/5",
+        "american": "+120"
+       }
+      },
+      "current": {
+       "pointSpread": {
+        "alternateDisplayValue": "+10.5",
+        "american": "+10.5"
+       },
+       "spread": {
+        "value": 1.91,
+        "displayValue": "100/109",
+        "alternateDisplayValue": "-109",
+        "decimal": 1.91,
+        "fraction": "100/109",
+        "american": "-109"
+       },
+       "moneyLine": {
+        "value": 5.5,
+        "displayValue": "9/2",
+        "alternateDisplayValue": "+450",
+        "decimal": 5.5,
+        "fraction": "9/2",
+        "american": "+450"
+       }
+      },
+      "team": {
+       "id": "17"
+      }
+     },
+     "homeTeamOdds": {
+      "favorite": true,
+      "underdog": false,
+      "moneyLine": -610,
+      "spreadOdds": -110,
+      "open": {
+       "favorite": true,
+       "pointSpread": {
+        "alternateDisplayValue": "-2.5",
+        "american": "-2.5"
+       },
+       "spread": {
+        "value": 1.9,
+        "displayValue": "10/11",
+        "alternateDisplayValue": "-110",
+        "decimal": 1.9,
+        "fraction": "10/11",
+        "american": "-110"
+       },
+       "moneyLine": {
+        "value": 1.7,
+        "displayValue": "50/71",
+        "alternateDisplayValue": "-142",
+        "decimal": 1.7,
+        "fraction": "50/71",
+        "american": "-142"
+       }
+      },
+      "current": {
+       "pointSpread": {
+        "alternateDisplayValue": "-10.5",
+        "american": "-10.5"
+       },
+       "spread": {
+        "value": 1.9,
+        "displayValue": "10/11",
+        "alternateDisplayValue": "-110",
+        "decimal": 1.9,
+        "fraction": "10/11",
+        "american": "-110"
+       },
+       "moneyLine": {
+        "value": 1.16,
+        "displayValue": "10/61",
+        "alternateDisplayValue": "-610",
+        "decimal": 1.16,
+        "fraction": "10/61",
+        "american": "-610"
+       }
+      },
+      "team": {
+       "id": "12"
+      }
+     },
+     "moneylineWinner": false,
+     "spreadWinner": false,
+     "open": {
+      "over": {
+       "value": 1.9,
+       "displayValue": "10/11",
+       "alternateDisplayValue": "-110",
+       "decimal": 1.9,
+       "fraction": "10/11",
+       "american": "-110"
+      },
+      "under": {
+       "value": 1.9,
+       "displayValue": "10/11",
+       "alternateDisplayValue": "-110",
+       "decimal": 1.9,
+       "fraction": "10/11",
+       "american": "-110"
+      },
+      "total": {
+       "alternateDisplayValue": "45.5",
+       "american": "45.5"
+      }
+     },
+     "current": {
+      "over": {
+       "value": 1.85,
+       "displayValue": "100/117",
+       "alternateDisplayValue": "-117",
+       "decimal": 1.85,
+       "fraction": "100/117",
+       "american": "-117"
+      },
+      "under": {
+       "value": 1.97,
+       "displayValue": "100/103",
+       "alternateDisplayValue": "-103",
+       "decimal": 1.97,
+       "fraction": "100/103",
+       "american": "-103"
+      },
+      "total": {
+       "alternateDisplayValue": "38.5",
+       "american": "38.5"
+      }
+     }
+    }
+   ]
+  }
+ },
+ "props": {
+  "open": {
+   "at": "2026-12-15T12:13:59.583Z",
+   "provider": 100,
+   "count": 875,
+   "rows": [
+  {"a":"3139477","t":"Total Passing Yards (incl. overtime)","ti":"8","op":[235.5,null,null],"cur":[232.5,null,null]},
+  {"a":"3139477","t":"Total Passing Yards (incl. overtime)","ti":"8","op":[235.5,null,null],"cur":[232.5,null,null]},
+  {"a":"4240391","t":"Total Passing Yards (incl. overtime)","ti":"8","op":[176.5,null,null],"cur":[176.5,null,null]},
+  {"a":"4240391","t":"Total Passing Yards (incl. overtime)","ti":"8","op":[176.5,null,null],"cur":[176.5,null,null]},
+  {"a":"3139477","t":"Total Pass Completions (incl. overtime)","ti":"9","op":[20.5,null,null],"cur":[20.5,null,null]},
+  {"a":"3139477","t":"Total Pass Completions (incl. overtime)","ti":"9","op":[20.5,null,null],"cur":[20.5,null,null]},
+  {"a":"3139477","t":"Total Passing Touchdowns (incl. overtime)","ti":"10","op":[1.5,null,null],"cur":[1.5,null,null]},
+  {"a":"3139477","t":"Total Passing Touchdowns (incl. overtime)","ti":"10","op":[1.5,null,null],"cur":[1.5,null,null]},
+  {"a":"4240391","t":"Total Passing Touchdowns (incl. overtime)","ti":"10","op":[0.5,null,null],"cur":[0.5,null,null]},
+  {"a":"4240391","t":"Total Passing Touchdowns (incl. overtime)","ti":"10","op":[0.5,null,null],"cur":[0.5,null,null]},
+  {"a":"4567048","t":"Total Carries (incl. overtime)","ti":"11","op":[19.5,null,null],"cur":[19.5,null,null]},
+  {"a":"4567048","t":"Total Carries (incl. overtime)","ti":"11","op":[19.5,null,null],"cur":[19.5,null,null]},
+  {"a":"4569173","t":"Total Carries (incl. overtime)","ti":"11","op":[14.5,null,null],"cur":[14.5,null,null]},
+  {"a":"4569173","t":"Total Carries (incl. overtime)","ti":"11","op":[14.5,null,null],"cur":[14.5,null,null]},
+  {"a":"3139477","t":"Total Rushing Yards (incl. overtime)","ti":"12","op":[10.5,null,null],"cur":[8.5,null,null]},
+  {"a":"3139477","t":"Total Rushing Yards (incl. overtime)","ti":"12","op":[10.5,null,null],"cur":[8.5,null,null]},
+  {"a":"4240391","t":"Total Rushing Yards (incl. overtime)","ti":"12","op":[15.5,null,null],"cur":[14.5,null,null]},
+  {"a":"4240391","t":"Total Rushing Yards (incl. overtime)","ti":"12","op":[15.5,null,null],"cur":[14.5,null,null]},
+  {"a":"4567048","t":"Total Rushing Yards (incl. overtime)","ti":"12","op":[87.5,null,null],"cur":[87.5,null,null]},
+  {"a":"4567048","t":"Total Rushing Yards (incl. overtime)","ti":"12","op":[87.5,null,null],"cur":[87.5,null,null]},
+  {"a":"4569173","t":"Total Rushing Yards (incl. overtime)","ti":"12","op":[49.5,null,null],"cur":[50.5,null,null]},
+  {"a":"4569173","t":"Total Rushing Yards (incl. overtime)","ti":"12","op":[49.5,null,null],"cur":[50.5,null,null]},
+  {"a":"4832955","t":"Total Rushing Yards (incl. overtime)","ti":"12","op":[12.5,null,null],"cur":[12.5,null,null]},
+  {"a":"4832955","t":"Total Rushing Yards (incl. overtime)","ti":"12","op":[12.5,null,null],"cur":[12.5,null,null]},
+  {"a":"15847","t":"Total Receiving Yards (incl. overtime)","ti":"13","op":[42.5,null,null],"cur":[42.5,null,null]},
+  {"a":"15847","t":"Total Receiving Yards (incl. overtime)","ti":"13","op":[42.5,null,null],"cur":[42.5,null,null]},
+  {"a":"2991662","t":"Total Receiving Yards (incl. overtime)","ti":"13","op":[30.5,null,null],"cur":[31.5,null,null]},
+  {"a":"2991662","t":"Total Receiving Yards (incl. overtime)","ti":"13","op":[30.5,null,null],"cur":[31.5,null,null]},
+  {"a":"3046439","t":"Total Receiving Yards (incl. overtime)","ti":"13","op":[27.5,null,null],"cur":[28.5,null,null]},
+  {"a":"3046439","t":"Total Receiving Yards (incl. overtime)","ti":"13","op":[27.5,null,null],"cur":[28.5,null,null]},
+  {"a":"4361432","t":"Total Receiving Yards (incl. overtime)","ti":"13","op":[28.5,null,null],"cur":[27.5,null,null]},
+  {"a":"4361432","t":"Total Receiving Yards (incl. overtime)","ti":"13","op":[28.5,null,null],"cur":[27.5,null,null]},
+  {"a":"4427095","t":"Total Receiving Yards (incl. overtime)","ti":"13","op":[22.5,null,null],"cur":[21.5,null,null]},
+  {"a":"4427095","t":"Total Receiving Yards (incl. overtime)","ti":"13","op":[22.5,null,null],"cur":[21.5,null,null]},
+  {"a":"4428331","t":"Total Receiving Yards (incl. overtime)","ti":"13","op":[35.5,null,null],"cur":[34.5,null,null]},
+  {"a":"4428331","t":"Total Receiving Yards (incl. overtime)","ti":"13","op":[35.5,null,null],"cur":[34.5,null,null]},
+  {"a":"4567048","t":"Total Receiving Yards (incl. overtime)","ti":"13","op":[18.5,null,null],"cur":[17.5,null,null]},
+  {"a":"4567048","t":"Total Receiving Yards (incl. overtime)","ti":"13","op":[18.5,null,null],"cur":[17.5,null,null]},
+  {"a":"4569173","t":"Total Receiving Yards (incl. overtime)","ti":"13","op":[18.5,null,null],"cur":[18.5,null,null]},
+  {"a":"4569173","t":"Total Receiving Yards (incl. overtime)","ti":"13","op":[18.5,null,null],"cur":[18.5,null,null]},
+  {"a":"4683062","t":"Total Receiving Yards (incl. overtime)","ti":"13","op":[15.5,null,null],"cur":[15.5,null,null]},
+  {"a":"4683062","t":"Total Receiving Yards (incl. overtime)","ti":"13","op":[15.5,null,null],"cur":[15.5,null,null]},
+  {"a":"4688813","t":"Total Receiving Yards (incl. overtime)","ti":"13","op":[41.5,null,null],"cur":[41.5,null,null]},
+  {"a":"4688813","t":"Total Receiving Yards (incl. overtime)","ti":"13","op":[41.5,null,null],"cur":[41.5,null,null]},
+  {"a":"4831959","t":"Total Receiving Yards (incl. overtime)","ti":"13","op":[16.5,null,null],"cur":[17.5,null,null]},
+  {"a":"4831959","t":"Total Receiving Yards (incl. overtime)","ti":"13","op":[16.5,null,null],"cur":[17.5,null,null]},
+  {"a":"4832955","t":"Total Receiving Yards (incl. overtime)","ti":"13","op":[11.5,null,null],"cur":[10.5,null,null]},
+  {"a":"4832955","t":"Total Receiving Yards (incl. overtime)","ti":"13","op":[11.5,null,null],"cur":[10.5,null,null]},
+  {"a":"4912218","t":"Total Receiving Yards (incl. overtime)","ti":"13","op":[16.5,null,null],"cur":[15.5,null,null]},
+  {"a":"4912218","t":"Total Receiving Yards (incl. overtime)","ti":"13","op":[16.5,null,null],"cur":[15.5,null,null]},
+  {"a":"15847","t":"Total Receptions (incl. overtime)","ti":"14","op":[3.5,null,null],"cur":[3.5,null,null]},
+  {"a":"15847","t":"Total Receptions (incl. overtime)","ti":"14","op":[3.5,null,null],"cur":[3.5,null,null]},
+  {"a":"2991662","t":"Total Receptions (incl. overtime)","ti":"14","op":[3.5,null,null],"cur":[3.5,null,null]},
+  {"a":"2991662","t":"Total Receptions (incl. overtime)","ti":"14","op":[3.5,null,null],"cur":[3.5,null,null]},
+  {"a":"3046439","t":"Total Receptions (incl. overtime)","ti":"14","op":[3.5,null,null],"cur":[2.5,null,null]},
+  {"a":"3046439","t":"Total Receptions (incl. overtime)","ti":"14","op":[3.5,null,null],"cur":[2.5,null,null]},
+  {"a":"4361432","t":"Total Receptions (incl. overtime)","ti":"14","op":[2.5,null,null],"cur":[2.5,null,null]},
+  {"a":"4361432","t":"Total Receptions (incl. overtime)","ti":"14","op":[2.5,null,null],"cur":[2.5,null,null]},
+  {"a":"4427095","t":"Total Receptions (incl. overtime)","ti":"14","op":[2.5,null,null],"cur":[2.5,null,null]},
+  {"a":"4427095","t":"Total Receptions (incl. overtime)","ti":"14","op":[2.5,null,null],"cur":[2.5,null,null]},
+  {"a":"4428331","t":"Total Receptions (incl. overtime)","ti":"14","op":[3.5,null,null],"cur":[3.5,null,null]},
+  {"a":"4428331","t":"Total Receptions (incl. overtime)","ti":"14","op":[3.5,null,null],"cur":[3.5,null,null]},
+  {"a":"4567048","t":"Total Receptions (incl. overtime)","ti":"14","op":[2.5,null,null],"cur":[2.5,null,null]},
+  {"a":"4567048","t":"Total Receptions (incl. overtime)","ti":"14","op":[2.5,null,null],"cur":[2.5,null,null]},
+  {"a":"4569173","t":"Total Receptions (incl. overtime)","ti":"14","op":[3.5,null,null],"cur":[2.5,null,null]},
+  {"a":"4569173","t":"Total Receptions (incl. overtime)","ti":"14","op":[3.5,null,null],"cur":[2.5,null,null]},
+  {"a":"4683062","t":"Total Receptions (incl. overtime)","ti":"14","op":[1.5,null,null],"cur":[1.5,null,null]},
+  {"a":"4683062","t":"Total Receptions (incl. overtime)","ti":"14","op":[1.5,null,null],"cur":[1.5,null,null]},
+  {"a":"4688813","t":"Total Receptions (incl. overtime)","ti":"14","op":[4.5,null,null],"cur":[3.5,null,null]},
+  {"a":"4688813","t":"Total Receptions (incl. overtime)","ti":"14","op":[4.5,null,null],"cur":[3.5,null,null]},
+  {"a":"4831959","t":"Total Receptions (incl. overtime)","ti":"14","op":[2.5,null,null],"cur":[2.5,null,null]},
+  {"a":"4831959","t":"Total Receptions (incl. overtime)","ti":"14","op":[2.5,null,null],"cur":[2.5,null,null]},
+  {"a":"4832955","t":"Total Receptions (incl. overtime)","ti":"14","op":[1.5,null,null],"cur":[1.5,null,null]},
+  {"a":"4832955","t":"Total Receptions (incl. overtime)","ti":"14","op":[1.5,null,null],"cur":[1.5,null,null]},
+  {"a":"4912218","t":"Total Receptions (incl. overtime)","ti":"14","op":[1.5,null,null],"cur":[1.5,null,null]},
+  {"a":"4912218","t":"Total Receptions (incl. overtime)","ti":"14","op":[1.5,null,null],"cur":[1.5,null,null]},
+  {"a":"3139477","t":"Total Passing Interceptions (incl. overtime)","ti":"15","op":[0.5,null,null],"cur":[0.5,null,null]},
+  {"a":"3139477","t":"Total Passing Interceptions (incl. overtime)","ti":"15","op":[0.5,null,null],"cur":[0.5,null,null]},
+  {"a":"4240391","t":"Total Passing Interceptions (incl. overtime)","ti":"15","op":[0.5,null,null],"cur":[0.5,null,null]},
+  {"a":"4240391","t":"Total Passing Interceptions (incl. overtime)","ti":"15","op":[0.5,null,null],"cur":[0.5,null,null]},
+  {"a":"3139477","t":"Total Passing Attempts (incl. overtime)","ti":"16","op":[32.5,null,null],"cur":[32.5,null,null]},
+  {"a":"3139477","t":"Total Passing Attempts (incl. overtime)","ti":"16","op":[32.5,null,null],"cur":[32.5,null,null]},
+  {"a":"3139477","t":"Total Passing Plus Rushing Yards (incl. overtime)","ti":"18","op":[250.5,null,null],"cur":[245.5,null,null]},
+  {"a":"3139477","t":"Total Passing Plus Rushing Yards (incl. overtime)","ti":"18","op":[250.5,null,null],"cur":[245.5,null,null]},
+  {"a":"4240391","t":"Total Passing Plus Rushing Yards (incl. overtime)","ti":"18","op":[195.5,null,null],"cur":[193.5,null,null]},
+  {"a":"4240391","t":"Total Passing Plus Rushing Yards (incl. overtime)","ti":"18","op":[195.5,null,null],"cur":[193.5,null,null]},
+  {"a":"15847","t":"Longest Reception (incl. overtime)","ti":"19","op":[18.5,null,null],"cur":[18.5,null,null]},
+  {"a":"15847","t":"Longest Reception (incl. overtime)","ti":"19","op":[18.5,null,null],"cur":[18.5,null,null]},
+  {"a":"2991662","t":"Longest Reception (incl. overtime)","ti":"19","op":[16.5,null,null],"cur":[16.5,null,null]},
+  {"a":"2991662","t":"Longest Reception (incl. overtime)","ti":"19","op":[16.5,null,null],"cur":[16.5,null,null]},
+  {"a":"3046439","t":"Longest Reception (incl. overtime)","ti":"19","op":[14.5,null,null],"cur":[15.5,null,null]},
+  {"a":"3046439","t":"Longest Reception (incl. overtime)","ti":"19","op":[14.5,null,null],"cur":[15.5,null,null]},
+  {"a":"4361432","t":"Longest Reception (incl. overtime)","ti":"19","op":[17.5,null,null],"cur":[17.5,null,null]},
+  {"a":"4361432","t":"Longest Reception (incl. overtime)","ti":"19","op":[17.5,null,null],"cur":[17.5,null,null]},
+  {"a":"4427095","t":"Longest Reception (incl. overtime)","ti":"19","op":[14.5,null,null],"cur":[14.5,null,null]},
+  {"a":"4427095","t":"Longest Reception (incl. overtime)","ti":"19","op":[14.5,null,null],"cur":[14.5,null,null]},
+  {"a":"4428331","t":"Longest Reception (incl. overtime)","ti":"19","op":[16.5,null,null],"cur":[16.5,null,null]},
+  {"a":"4428331","t":"Longest Reception (incl. overtime)","ti":"19","op":[16.5,null,null],"cur":[16.5,null,null]},
+  {"a":"4567048","t":"Longest Reception (incl. overtime)","ti":"19","op":[9.5,null,null],"cur":[9.5,null,null]},
+  {"a":"4567048","t":"Longest Reception (incl. overtime)","ti":"19","op":[9.5,null,null],"cur":[9.5,null,null]},
+  {"a":"4683062","t":"Longest Reception (incl. overtime)","ti":"19","op":[13.5,null,null],"cur":[13.5,null,null]},
+  {"a":"4683062","t":"Longest Reception (incl. overtime)","ti":"19","op":[13.5,null,null],"cur":[13.5,null,null]},
+  {"a":"4688813","t":"Longest Reception (incl. overtime)","ti":"19","op":[17.5,null,null],"cur":[17.5,null,null]},
+  {"a":"4688813","t":"Longest Reception (incl. overtime)","ti":"19","op":[17.5,null,null],"cur":[17.5,null,null]},
+  {"a":"4912218","t":"Longest Reception (incl. overtime)","ti":"19","op":[14.5,null,null],"cur":[14.5,null,null]},
+  {"a":"4912218","t":"Longest Reception (incl. overtime)","ti":"19","op":[14.5,null,null],"cur":[14.5,null,null]},
+  {"a":"4567048","t":"Total Rushing Plus Receiving Yards (incl. overtime)","ti":"20","op":[110.5,null,null],"cur":[109.5,null,null]},
+  {"a":"4567048","t":"Total Rushing Plus Receiving Yards (incl. overtime)","ti":"20","op":[110.5,null,null],"cur":[109.5,null,null]},
+  {"a":"4569173","t":"Total Rushing Plus Receiving Yards (incl. overtime)","ti":"20","op":[73.5,null,null],"cur":[72.5,null,null]},
+  {"a":"4569173","t":"Total Rushing Plus Receiving Yards (incl. overtime)","ti":"20","op":[73.5,null,null],"cur":[72.5,null,null]},
+  {"a":"4832955","t":"Total Rushing Plus Receiving Yards (incl. overtime)","ti":"20","op":[28.5,null,null],"cur":[27.5,null,null]},
+  {"a":"4832955","t":"Total Rushing Plus Receiving Yards (incl. overtime)","ti":"20","op":[28.5,null,null],"cur":[27.5,null,null]},
+  {"a":"4567048","t":"Longest Rush (incl. overtime)","ti":"21","op":[16.5,null,null],"cur":[16.5,null,null]},
+  {"a":"4567048","t":"Longest Rush (incl. overtime)","ti":"21","op":[16.5,null,null],"cur":[16.5,null,null]},
+  {"a":"4569173","t":"Longest Rush (incl. overtime)","ti":"21","op":[11.5,null,null],"cur":[11.5,null,null]},
+  {"a":"4569173","t":"Longest Rush (incl. overtime)","ti":"21","op":[11.5,null,null],"cur":[11.5,null,null]},
+  {"a":"15847","t":"First Touchdown Scorer","ti":"29"},
+  {"a":"2991662","t":"First Touchdown Scorer","ti":"29"},
+  {"a":"3046439","t":"First Touchdown Scorer","ti":"29"},
+  {"a":"3139477","t":"First Touchdown Scorer","ti":"29"},
+  {"a":"4039505","t":"First Touchdown Scorer","ti":"29"},
+  {"a":"4240391","t":"First Touchdown Scorer","ti":"29"},
+  {"a":"4240472","t":"First Touchdown Scorer","ti":"29"},
+  {"a":"4361432","t":"First Touchdown Scorer","ti":"29"},
+  {"a":"4372026","t":"First Touchdown Scorer","ti":"29"},
+  {"a":"4379401","t":"First Touchdown Scorer","ti":"29"},
+  {"a":"4427095","t":"First Touchdown Scorer","ti":"29"},
+  {"a":"4428331","t":"First Touchdown Scorer","ti":"29"},
+  {"a":"4431196","t":"First Touchdown Scorer","ti":"29"},
+  {"a":"4431431","t":"First Touchdown Scorer","ti":"29"},
+  {"a":"4567048","t":"First Touchdown Scorer","ti":"29"},
+  {"a":"4569173","t":"First Touchdown Scorer","ti":"29"},
+  {"a":"4613202","t":"First Touchdown Scorer","ti":"29"},
+  {"a":"4683062","t":"First Touchdown Scorer","ti":"29"},
+  {"a":"4685489","t":"First Touchdown Scorer","ti":"29"},
+  {"a":"4688813","t":"First Touchdown Scorer","ti":"29"},
+  {"a":"4695193","t":"First Touchdown Scorer","ti":"29"},
+  {"a":"4698253","t":"First Touchdown Scorer","ti":"29"},
+  {"a":"4831959","t":"First Touchdown Scorer","ti":"29"},
+  {"a":"4832955","t":"First Touchdown Scorer","ti":"29"},
+  {"a":"4912218","t":"First Touchdown Scorer","ti":"29"},
+  {"a":"5093923","t":"First Touchdown Scorer","ti":"29"},
+  {"a":null,"tm":"12","t":"First Touchdown Scorer","ti":"29"},
+  {"a":null,"tm":"17","t":"First Touchdown Scorer","ti":"29"},
+  {"a":null,"t":"First Touchdown Scorer","ti":"29"},
+  {"a":"15847","t":"Last Touchdown Scorer","ti":"30"},
+  {"a":"2991662","t":"Last Touchdown Scorer","ti":"30"},
+  {"a":"3046439","t":"Last Touchdown Scorer","ti":"30"},
+  {"a":"3139477","t":"Last Touchdown Scorer","ti":"30"},
+  {"a":"4039505","t":"Last Touchdown Scorer","ti":"30"},
+  {"a":"4240391","t":"Last Touchdown Scorer","ti":"30"},
+  {"a":"4240472","t":"Last Touchdown Scorer","ti":"30"},
+  {"a":"4361432","t":"Last Touchdown Scorer","ti":"30"},
+  {"a":"4372026","t":"Last Touchdown Scorer","ti":"30"},
+  {"a":"4379401","t":"Last Touchdown Scorer","ti":"30"},
+  {"a":"4427095","t":"Last Touchdown Scorer","ti":"30"},
+  {"a":"4428331","t":"Last Touchdown Scorer","ti":"30"},
+  {"a":"4431196","t":"Last Touchdown Scorer","ti":"30"},
+  {"a":"4431431","t":"Last Touchdown Scorer","ti":"30"},
+  {"a":"4567048","t":"Last Touchdown Scorer","ti":"30"},
+  {"a":"4569173","t":"Last Touchdown Scorer","ti":"30"},
+  {"a":"4613202","t":"Last Touchdown Scorer","ti":"30"},
+  {"a":"4683062","t":"Last Touchdown Scorer","ti":"30"},
+  {"a":"4685489","t":"Last Touchdown Scorer","ti":"30"},
+  {"a":"4688813","t":"Last Touchdown Scorer","ti":"30"},
+  {"a":"4695193","t":"Last Touchdown Scorer","ti":"30"},
+  {"a":"4698253","t":"Last Touchdown Scorer","ti":"30"},
+  {"a":"4831959","t":"Last Touchdown Scorer","ti":"30"},
+  {"a":"4832955","t":"Last Touchdown Scorer","ti":"30"},
+  {"a":"4912218","t":"Last Touchdown Scorer","ti":"30"},
+  {"a":"5093923","t":"Last Touchdown Scorer","ti":"30"},
+  {"a":null,"tm":"12","t":"Last Touchdown Scorer","ti":"30"},
+  {"a":null,"tm":"17","t":"Last Touchdown Scorer","ti":"30"},
+  {"a":null,"t":"Last Touchdown Scorer","ti":"30"},
+  {"a":"15847","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":"2991662","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":"3046439","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":"3139477","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":"4039505","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":"4240391","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":"4240472","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":"4361432","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":"4372026","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":"4379401","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":"4427095","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":"4428331","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":"4431196","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":"4431431","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":"4567048","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":"4569173","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":"4613202","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":"4683062","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":"4685489","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":"4688813","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":"4695193","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":"4698253","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":"4831959","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":"4832955","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":"4912218","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":"5093923","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":null,"tm":"12","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":null,"tm":"17","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":"15847","t":"Player to score 2 or more touchdowns","ti":"32"},
+  {"a":"2991662","t":"Player to score 2 or more touchdowns","ti":"32"},
+  {"a":"3046439","t":"Player to score 2 or more touchdowns","ti":"32"},
+  {"a":"3139477","t":"Player to score 2 or more touchdowns","ti":"32"},
+  {"a":"4240391","t":"Player to score 2 or more touchdowns","ti":"32"},
+  {"a":"4240472","t":"Player to score 2 or more touchdowns","ti":"32"},
+  {"a":"4361432","t":"Player to score 2 or more touchdowns","ti":"32"},
+  {"a":"4379401","t":"Player to score 2 or more touchdowns","ti":"32"},
+  {"a":"4427095","t":"Player to score 2 or more touchdowns","ti":"32"},
+  {"a":"4428331","t":"Player to score 2 or more touchdowns","ti":"32"},
+  {"a":"4431196","t":"Player to score 2 or more touchdowns","ti":"32"},
+  {"a":"4431431","t":"Player to score 2 or more touchdowns","ti":"32"},
+  {"a":"4567048","t":"Player to score 2 or more touchdowns","ti":"32"},
+  {"a":"4569173","t":"Player to score 2 or more touchdowns","ti":"32"},
+  {"a":"4613202","t":"Player to score 2 or more touchdowns","ti":"32"},
+  {"a":"4683062","t":"Player to score 2 or more touchdowns","ti":"32"},
+  {"a":"4685489","t":"Player to score 2 or more touchdowns","ti":"32"},
+  {"a":"4688813","t":"Player to score 2 or more touchdowns","ti":"32"},
+  {"a":"4695193","t":"Player to score 2 or more touchdowns","ti":"32"},
+  {"a":"4698253","t":"Player to score 2 or more touchdowns","ti":"32"},
+  {"a":"4831959","t":"Player to score 2 or more touchdowns","ti":"32"},
+  {"a":"4832955","t":"Player to score 2 or more touchdowns","ti":"32"},
+  {"a":"4912218","t":"Player to score 2 or more touchdowns","ti":"32"},
+  {"a":"5093923","t":"Player to score 2 or more touchdowns","ti":"32"},
+  {"a":null,"tm":"12","t":"Player to score 2 or more touchdowns","ti":"32"},
+  {"a":null,"tm":"17","t":"Player to score 2 or more touchdowns","ti":"32"},
+  {"a":"15847","t":"1st Half Touchdown Scorer","ti":"66"},
+  {"a":"2991662","t":"1st Half Touchdown Scorer","ti":"66"},
+  {"a":"3046439","t":"1st Half Touchdown Scorer","ti":"66"},
+  {"a":"3139477","t":"1st Half Touchdown Scorer","ti":"66"},
+  {"a":"4039505","t":"1st Half Touchdown Scorer","ti":"66"},
+  {"a":"4240391","t":"1st Half Touchdown Scorer","ti":"66"},
+  {"a":"4240472","t":"1st Half Touchdown Scorer","ti":"66"},
+  {"a":"4361432","t":"1st Half Touchdown Scorer","ti":"66"},
+  {"a":"4372026","t":"1st Half Touchdown Scorer","ti":"66"},
+  {"a":"4379401","t":"1st Half Touchdown Scorer","ti":"66"},
+  {"a":"4427095","t":"1st Half Touchdown Scorer","ti":"66"},
+  {"a":"4428331","t":"1st Half Touchdown Scorer","ti":"66"},
+  {"a":"4431196","t":"1st Half Touchdown Scorer","ti":"66"},
+  {"a":"4431431","t":"1st Half Touchdown Scorer","ti":"66"},
+  {"a":"4567048","t":"1st Half Touchdown Scorer","ti":"66"},
+  {"a":"4569173","t":"1st Half Touchdown Scorer","ti":"66"},
+  {"a":"4613202","t":"1st Half Touchdown Scorer","ti":"66"},
+  {"a":"4683062","t":"1st Half Touchdown Scorer","ti":"66"},
+  {"a":"4685489","t":"1st Half Touchdown Scorer","ti":"66"},
+  {"a":"4688813","t":"1st Half Touchdown Scorer","ti":"66"},
+  {"a":"4695193","t":"1st Half Touchdown Scorer","ti":"66"},
+  {"a":"4698253","t":"1st Half Touchdown Scorer","ti":"66"},
+  {"a":"4831959","t":"1st Half Touchdown Scorer","ti":"66"},
+  {"a":"4832955","t":"1st Half Touchdown Scorer","ti":"66"},
+  {"a":"4912218","t":"1st Half Touchdown Scorer","ti":"66"},
+  {"a":"5093923","t":"1st Half Touchdown Scorer","ti":"66"},
+  {"a":null,"tm":"12","t":"1st Half Touchdown Scorer","ti":"66"},
+  {"a":null,"tm":"17","t":"1st Half Touchdown Scorer","ti":"66"},
+  {"a":null,"t":"1st Half Total","ti":"72","op":[19.5,null,null],"cur":[19.5,null,null]},
+  {"a":null,"t":"1st Half Total","ti":"72","op":[19.5,null,null],"cur":[19.5,null,null]},
+  {"a":null,"tm":"12","t":"1st Half Moneyline","ti":"73"},
+  {"a":null,"tm":"17","t":"1st Half Moneyline","ti":"73"},
+  {"a":null,"tm":"12","t":"1st Half Spread","ti":"74","op":[-6.5,null,null],"cur":[-6.5,null,null]},
+  {"a":null,"tm":"17","t":"1st Half Spread","ti":"74","op":[6.5,null,null],"cur":[6.5,null,null]},
+  {"a":null,"t":"1st Quarter Total","ti":"75","op":[7.5,null,null],"cur":[7.5,null,null]},
+  {"a":null,"t":"1st Quarter Total","ti":"75","op":[7.5,null,null],"cur":[7.5,null,null]},
+  {"a":null,"tm":"12","t":"1st Quarter Moneyline","ti":"76"},
+  {"a":null,"tm":"17","t":"1st Quarter Moneyline","ti":"76"},
+  {"a":null,"tm":"12","t":"1st Quarter Spread","ti":"77","op":[-2.5,null,null],"cur":[-2.5,null,null]},
+  {"a":null,"tm":"17","t":"1st Quarter Spread","ti":"77","op":[2.5,null,null],"cur":[2.5,null,null]},
+  {"a":null,"t":"2nd Quarter Total","ti":"78","op":[12.5,null,null],"cur":[12.5,null,null]},
+  {"a":null,"t":"2nd Quarter Total","ti":"78","op":[12.5,null,null],"cur":[12.5,null,null]},
+  {"a":null,"tm":"12","t":"2nd Quarter Moneyline","ti":"79"},
+  {"a":null,"tm":"17","t":"2nd Quarter Moneyline","ti":"79"},
+  {"a":null,"tm":"12","t":"2nd Quarter Spread","ti":"80","op":[-4.5,null,null],"cur":[-4.5,null,null]},
+  {"a":null,"tm":"17","t":"2nd Quarter Spread","ti":"80","op":[4.5,null,null],"cur":[4.5,null,null]},
+  {"a":null,"t":"3rd Quarter Total","ti":"81","op":[7.5,null,null],"cur":[7.5,null,null]},
+  {"a":null,"t":"3rd Quarter Total","ti":"81","op":[7.5,null,null],"cur":[7.5,null,null]},
+  {"a":null,"tm":"12","t":"3rd Quarter Moneyline","ti":"82"},
+  {"a":null,"tm":"17","t":"3rd Quarter Moneyline","ti":"82"},
+  {"a":null,"tm":"12","t":"3rd Quarter Spread","ti":"83","op":[-2.5,null,null],"cur":[-2.5,null,null]},
+  {"a":null,"tm":"17","t":"3rd Quarter Spread","ti":"83","op":[2.5,null,null],"cur":[2.5,null,null]},
+  {"a":null,"t":"4th Quarter Total","ti":"84","op":[10.5,null,null],"cur":[10.5,null,null]},
+  {"a":null,"t":"4th Quarter Total","ti":"84","op":[10.5,null,null],"cur":[10.5,null,null]},
+  {"a":null,"tm":"12","t":"4th Quarter Moneyline","ti":"85"},
+  {"a":null,"tm":"17","t":"4th Quarter Moneyline","ti":"85"},
+  {"a":null,"tm":"12","t":"4th Quarter Spread","ti":"86","op":[-2.5,null,null],"cur":[-2.5,null,null]},
+  {"a":null,"tm":"17","t":"4th Quarter Spread","ti":"86","op":[2.5,null,null],"cur":[2.5,null,null]},
+  {"a":null,"tm":"12","t":"Team Total Points","ti":"98","op":[25.5,null,null],"cur":[14.5,null,null]},
+  {"a":null,"tm":"12","t":"Team Total Points","ti":"98","op":[25.5,null,null],"cur":[15.5,null,null]},
+  {"a":null,"tm":"12","t":"Team Total Points","ti":"98","op":[25.5,null,null],"cur":[16.5,null,null]},
+  {"a":null,"tm":"12","t":"Team Total Points","ti":"98","op":[25.5,null,null],"cur":[17.5,null,null]},
+  {"a":null,"tm":"12","t":"Team Total Points","ti":"98","op":[25.5,null,null],"cur":[18.5,null,null]},
+  {"a":null,"tm":"12","t":"Team Total Points","ti":"98","op":[25.5,null,null],"cur":[19.5,null,null]},
+  {"a":null,"tm":"12","t":"Team Total Points","ti":"98","op":[25.5,null,null],"cur":[20.5,null,null]},
+  {"a":null,"tm":"12","t":"Team Total Points","ti":"98","op":[25.5,null,null],"cur":[21.5,null,null]},
+  {"a":null,"tm":"12","t":"Team Total Points","ti":"98","op":[25.5,null,null],"cur":[22.5,null,null]},
+  {"a":null,"tm":"12","t":"Team Total Points","ti":"98","op":[25.5,null,null],"cur":[23.5,null,null]},
+  {"a":null,"tm":"12","t":"Team Total Points","ti":"98","op":[25.5,null,null],"cur":[24.5,null,null]},
+  {"a":null,"tm":"12","t":"Team Total Points","ti":"98","op":[25.5,null,null],"cur":[25.5,null,null]},
+  {"a":null,"tm":"12","t":"Team Total Points","ti":"98","op":[25.5,null,null],"cur":[26.5,null,null]},
+  {"a":null,"tm":"12","t":"Team Total Points","ti":"98","op":[25.5,null,null],"cur":[27.5,null,null]},
+  {"a":null,"tm":"12","t":"Team Total Points","ti":"98","op":[25.5,null,null],"cur":[28.5,null,null]},
+  {"a":null,"tm":"12","t":"Team Total Points","ti":"98","op":[25.5,null,null],"cur":[29.5,null,null]},
+  {"a":null,"tm":"12","t":"Team Total Points","ti":"98","op":[25.5,null,null],"cur":[30.5,null,null]},
+  {"a":null,"tm":"12","t":"Team Total Points","ti":"98","op":[25.5,null,null],"cur":[31.5,null,null]},
+  {"a":null,"tm":"12","t":"Team Total Points","ti":"98","op":[25.5,null,null],"cur":[32.5,null,null]},
+  {"a":null,"tm":"12","t":"Team Total Points","ti":"98","op":[25.5,null,null],"cur":[33.5,null,null]},
+  {"a":null,"tm":"12","t":"Team Total Points","ti":"98","op":[25.5,null,null],"cur":[34.5,null,null]},
+  {"a":null,"tm":"12","t":"Team Total Points","ti":"98","op":[25.5,null,null],"cur":[14.5,null,null]},
+  {"a":null,"tm":"12","t":"Team Total Points","ti":"98","op":[25.5,null,null],"cur":[15.5,null,null]},
+  {"a":null,"tm":"12","t":"Team Total Points","ti":"98","op":[25.5,null,null],"cur":[16.5,null,null]},
+  {"a":null,"tm":"12","t":"Team Total Points","ti":"98","op":[25.5,null,null],"cur":[17.5,null,null]},
+  {"a":null,"tm":"12","t":"Team Total Points","ti":"98","op":[25.5,null,null],"cur":[18.5,null,null]},
+  {"a":null,"tm":"12","t":"Team Total Points","ti":"98","op":[25.5,null,null],"cur":[19.5,null,null]},
+  {"a":null,"tm":"12","t":"Team Total Points","ti":"98","op":[25.5,null,null],"cur":[20.5,null,null]},
+  {"a":null,"tm":"12","t":"Team Total Points","ti":"98","op":[25.5,null,null],"cur":[21.5,null,null]},
+  {"a":null,"tm":"12","t":"Team Total Points","ti":"98","op":[25.5,null,null],"cur":[22.5,null,null]},
+  {"a":null,"tm":"12","t":"Team Total Points","ti":"98","op":[25.5,null,null],"cur":[23.5,null,null]},
+  {"a":null,"tm":"12","t":"Team Total Points","ti":"98","op":[25.5,null,null],"cur":[24.5,null,null]},
+  {"a":null,"tm":"12","t":"Team Total Points","ti":"98","op":[25.5,null,null],"cur":[25.5,null,null]},
+  {"a":null,"tm":"12","t":"Team Total Points","ti":"98","op":[25.5,null,null],"cur":[26.5,null,null]},
+  {"a":null,"tm":"12","t":"Team Total Points","ti":"98","op":[25.5,null,null],"cur":[27.5,null,null]},
+  {"a":null,"tm":"12","t":"Team Total Points","ti":"98","op":[25.5,null,null],"cur":[28.5,null,null]},
+  {"a":null,"tm":"12","t":"Team Total Points","ti":"98","op":[25.5,null,null],"cur":[29.5,null,null]},
+  {"a":null,"tm":"12","t":"Team Total Points","ti":"98","op":[25.5,null,null],"cur":[30.5,null,null]},
+  {"a":null,"tm":"12","t":"Team Total Points","ti":"98","op":[25.5,null,null],"cur":[31.5,null,null]},
+  {"a":null,"tm":"12","t":"Team Total Points","ti":"98","op":[25.5,null,null],"cur":[32.5,null,null]},
+  {"a":null,"tm":"12","t":"Team Total Points","ti":"98","op":[25.5,null,null],"cur":[33.5,null,null]},
+  {"a":null,"tm":"12","t":"Team Total Points","ti":"98","op":[25.5,null,null],"cur":[34.5,null,null]},
+  {"a":null,"tm":"17","t":"Team Total Points","ti":"98","op":[13.5,null,null],"cur":[10.5,null,null]},
+  {"a":null,"tm":"17","t":"Team Total Points","ti":"98","op":[13.5,null,null],"cur":[11.5,null,null]},
+  {"a":null,"tm":"17","t":"Team Total Points","ti":"98","op":[13.5,null,null],"cur":[12.5,null,null]},
+  {"a":null,"tm":"17","t":"Team Total Points","ti":"98","op":[13.5,null,null],"cur":[13.5,null,null]},
+  {"a":null,"tm":"17","t":"Team Total Points","ti":"98","op":[13.5,null,null],"cur":[14.5,null,null]},
+  {"a":null,"tm":"17","t":"Team Total Points","ti":"98","op":[13.5,null,null],"cur":[15.5,null,null]},
+  {"a":null,"tm":"17","t":"Team Total Points","ti":"98","op":[13.5,null,null],"cur":[16.5,null,null]},
+  {"a":null,"tm":"17","t":"Team Total Points","ti":"98","op":[13.5,null,null],"cur":[17.5,null,null]},
+  {"a":null,"tm":"17","t":"Team Total Points","ti":"98","op":[13.5,null,null],"cur":[18.5,null,null]},
+  {"a":null,"tm":"17","t":"Team Total Points","ti":"98","op":[13.5,null,null],"cur":[19.5,null,null]},
+  {"a":null,"tm":"17","t":"Team Total Points","ti":"98","op":[13.5,null,null],"cur":[20.5,null,null]},
+  {"a":null,"tm":"17","t":"Team Total Points","ti":"98","op":[13.5,null,null],"cur":[21.5,null,null]},
+  {"a":null,"tm":"17","t":"Team Total Points","ti":"98","op":[13.5,null,null],"cur":[22.5,null,null]},
+  {"a":null,"tm":"17","t":"Team Total Points","ti":"98","op":[13.5,null,null],"cur":[23.5,null,null]},
+  {"a":null,"tm":"17","t":"Team Total Points","ti":"98","op":[13.5,null,null],"cur":[7.5,null,null]},
+  {"a":null,"tm":"17","t":"Team Total Points","ti":"98","op":[13.5,null,null],"cur":[8.5,null,null]},
+  {"a":null,"tm":"17","t":"Team Total Points","ti":"98","op":[13.5,null,null],"cur":[9.5,null,null]},
+  {"a":null,"tm":"17","t":"Team Total Points","ti":"98","op":[13.5,null,null],"cur":[10.5,null,null]},
+  {"a":null,"tm":"17","t":"Team Total Points","ti":"98","op":[13.5,null,null],"cur":[11.5,null,null]},
+  {"a":null,"tm":"17","t":"Team Total Points","ti":"98","op":[13.5,null,null],"cur":[12.5,null,null]},
+  {"a":null,"tm":"17","t":"Team Total Points","ti":"98","op":[13.5,null,null],"cur":[13.5,null,null]},
+  {"a":null,"tm":"17","t":"Team Total Points","ti":"98","op":[13.5,null,null],"cur":[14.5,null,null]},
+  {"a":null,"tm":"17","t":"Team Total Points","ti":"98","op":[13.5,null,null],"cur":[15.5,null,null]},
+  {"a":null,"tm":"17","t":"Team Total Points","ti":"98","op":[13.5,null,null],"cur":[16.5,null,null]},
+  {"a":null,"tm":"17","t":"Team Total Points","ti":"98","op":[13.5,null,null],"cur":[17.5,null,null]},
+  {"a":null,"tm":"17","t":"Team Total Points","ti":"98","op":[13.5,null,null],"cur":[18.5,null,null]},
+  {"a":null,"tm":"17","t":"Team Total Points","ti":"98","op":[13.5,null,null],"cur":[19.5,null,null]},
+  {"a":null,"tm":"17","t":"Team Total Points","ti":"98","op":[13.5,null,null],"cur":[20.5,null,null]},
+  {"a":null,"tm":"17","t":"Team Total Points","ti":"98","op":[13.5,null,null],"cur":[21.5,null,null]},
+  {"a":null,"tm":"17","t":"Team Total Points","ti":"98","op":[13.5,null,null],"cur":[22.5,null,null]},
+  {"a":null,"tm":"17","t":"Team Total Points","ti":"98","op":[13.5,null,null],"cur":[23.5,null,null]},
+  {"a":null,"tm":"17","t":"Team Total Points","ti":"98","op":[13.5,null,null],"cur":[7.5,null,null]},
+  {"a":null,"tm":"17","t":"Team Total Points","ti":"98","op":[13.5,null,null],"cur":[8.5,null,null]},
+  {"a":null,"tm":"17","t":"Team Total Points","ti":"98","op":[13.5,null,null],"cur":[9.5,null,null]},
+  {"a":null,"tm":"12","t":"Team 1st Half Total Points","ti":"99","op":[13.5,null,null],"cur":[13.5,null,null]},
+  {"a":null,"tm":"12","t":"Team 1st Half Total Points","ti":"99","op":[13.5,null,null],"cur":[13.5,null,null]},
+  {"a":null,"tm":"17","t":"Team 1st Half Total Points","ti":"99","op":[6.5,null,null],"cur":[6.5,null,null]},
+  {"a":null,"tm":"17","t":"Team 1st Half Total Points","ti":"99","op":[6.5,null,null],"cur":[6.5,null,null]},
+  {"a":null,"tm":"12","t":"Team Total Touchdowns","ti":"104","op":[2.5,null,null],"cur":[2.5,null,null]},
+  {"a":null,"tm":"12","t":"Team Total Touchdowns","ti":"104","op":[2.5,null,null],"cur":[2.5,null,null]},
+  {"a":null,"tm":"17","t":"Team Total Touchdowns","ti":"104","op":[1.5,null,null],"cur":[1.5,null,null]},
+  {"a":null,"tm":"17","t":"Team Total Touchdowns","ti":"104","op":[1.5,null,null],"cur":[1.5,null,null]},
+  {"a":null,"t":"Will There Be Overtime?","ti":"153"},
+  {"a":null,"t":"Will There Be Overtime?","ti":"153"},
+  {"a":"3139477","t":"Passing Yards Milestones","ti":"194","op":[240,null,null],"cur":[150,null,null]},
+  {"a":"3139477","t":"Passing Yards Milestones","ti":"194","op":[240,null,null],"cur":[160,null,null]},
+  {"a":"3139477","t":"Passing Yards Milestones","ti":"194","op":[240,null,null],"cur":[170,null,null]},
+  {"a":"3139477","t":"Passing Yards Milestones","ti":"194","op":[240,null,null],"cur":[180,null,null]},
+  {"a":"3139477","t":"Passing Yards Milestones","ti":"194","op":[240,null,null],"cur":[190,null,null]},
+  {"a":"3139477","t":"Passing Yards Milestones","ti":"194","op":[240,null,null],"cur":[200,null,null]},
+  {"a":"3139477","t":"Passing Yards Milestones","ti":"194","op":[240,null,null],"cur":[210,null,null]},
+  {"a":"3139477","t":"Passing Yards Milestones","ti":"194","op":[240,null,null],"cur":[220,null,null]},
+  {"a":"3139477","t":"Passing Yards Milestones","ti":"194","op":[240,null,null],"cur":[230,null,null]},
+  {"a":"3139477","t":"Passing Yards Milestones","ti":"194","op":[240,null,null],"cur":[240,null,null]},
+  {"a":"3139477","t":"Passing Yards Milestones","ti":"194","op":[240,null,null],"cur":[250,null,null]},
+  {"a":"3139477","t":"Passing Yards Milestones","ti":"194","op":[240,null,null],"cur":[260,null,null]},
+  {"a":"3139477","t":"Passing Yards Milestones","ti":"194","op":[240,null,null],"cur":[270,null,null]},
+  {"a":"3139477","t":"Passing Yards Milestones","ti":"194","op":[240,null,null],"cur":[280,null,null]},
+  {"a":"3139477","t":"Passing Yards Milestones","ti":"194","op":[240,null,null],"cur":[290,null,null]},
+  {"a":"3139477","t":"Passing Yards Milestones","ti":"194","op":[240,null,null],"cur":[300,null,null]},
+  {"a":"3139477","t":"Passing Yards Milestones","ti":"194","op":[240,null,null],"cur":[310,null,null]},
+  {"a":"3139477","t":"Passing Yards Milestones","ti":"194","op":[240,null,null],"cur":[320,null,null]},
+  {"a":"3139477","t":"Passing Yards Milestones","ti":"194","op":[240,null,null],"cur":[330,null,null]},
+  {"a":"3139477","t":"Passing Yards Milestones","ti":"194","op":[240,null,null],"cur":[340,null,null]},
+  {"a":"3139477","t":"Passing Yards Milestones","ti":"194","op":[240,null,null],"cur":[350,null,null]},
+  {"a":"3139477","t":"Passing Yards Milestones","ti":"194","op":[240,null,null],"cur":[360,null,null]},
+  {"a":"3139477","t":"Passing Yards Milestones","ti":"194","op":[240,null,null],"cur":[370,null,null]},
+  {"a":"3139477","t":"Passing Yards Milestones","ti":"194","op":[240,null,null],"cur":[380,null,null]},
+  {"a":"3139477","t":"Passing Yards Milestones","ti":"194","op":[240,null,null],"cur":[390,null,null]},
+  {"a":"3139477","t":"Passing Yards Milestones","ti":"194","op":[240,null,null],"cur":[400,null,null]},
+  {"a":"3139477","t":"Passing Yards Milestones","ti":"194","op":[240,null,null],"cur":[233,null,null]},
+  {"a":"4240391","t":"Passing Yards Milestones","ti":"194","op":[180,null,null],"cur":[150,null,null]},
+  {"a":"4240391","t":"Passing Yards Milestones","ti":"194","op":[180,null,null],"cur":[160,null,null]},
+  {"a":"4240391","t":"Passing Yards Milestones","ti":"194","op":[180,null,null],"cur":[170,null,null]},
+  {"a":"4240391","t":"Passing Yards Milestones","ti":"194","op":[180,null,null],"cur":[180,null,null]},
+  {"a":"4240391","t":"Passing Yards Milestones","ti":"194","op":[180,null,null],"cur":[190,null,null]},
+  {"a":"4240391","t":"Passing Yards Milestones","ti":"194","op":[180,null,null],"cur":[200,null,null]},
+  {"a":"4240391","t":"Passing Yards Milestones","ti":"194","op":[180,null,null],"cur":[210,null,null]},
+  {"a":"4240391","t":"Passing Yards Milestones","ti":"194","op":[180,null,null],"cur":[220,null,null]},
+  {"a":"4240391","t":"Passing Yards Milestones","ti":"194","op":[180,null,null],"cur":[230,null,null]},
+  {"a":"4240391","t":"Passing Yards Milestones","ti":"194","op":[180,null,null],"cur":[240,null,null]},
+  {"a":"4240391","t":"Passing Yards Milestones","ti":"194","op":[180,null,null],"cur":[250,null,null]},
+  {"a":"4240391","t":"Passing Yards Milestones","ti":"194","op":[180,null,null],"cur":[260,null,null]},
+  {"a":"4240391","t":"Passing Yards Milestones","ti":"194","op":[180,null,null],"cur":[270,null,null]},
+  {"a":"4240391","t":"Passing Yards Milestones","ti":"194","op":[180,null,null],"cur":[280,null,null]},
+  {"a":"4240391","t":"Passing Yards Milestones","ti":"194","op":[180,null,null],"cur":[290,null,null]},
+  {"a":"4240391","t":"Passing Yards Milestones","ti":"194","op":[180,null,null],"cur":[300,null,null]},
+  {"a":"4240391","t":"Passing Yards Milestones","ti":"194","op":[180,null,null],"cur":[310,null,null]},
+  {"a":"4240391","t":"Passing Yards Milestones","ti":"194","op":[180,null,null],"cur":[320,null,null]},
+  {"a":"4240391","t":"Passing Yards Milestones","ti":"194","op":[180,null,null],"cur":[330,null,null]},
+  {"a":"4240391","t":"Passing Yards Milestones","ti":"194","op":[180,null,null],"cur":[177,null,null]},
+  {"a":"4240391","t":"Passing Yards Milestones","ti":"194","op":[180,null,null],"cur":[340,null,null]},
+  {"a":"15847","t":"Receiving Yards Milestones","ti":"195","op":[43,null,null],"cur":[10,null,null]},
+  {"a":"15847","t":"Receiving Yards Milestones","ti":"195","op":[43,null,null],"cur":[15,null,null]},
+  {"a":"15847","t":"Receiving Yards Milestones","ti":"195","op":[43,null,null],"cur":[20,null,null]},
+  {"a":"15847","t":"Receiving Yards Milestones","ti":"195","op":[43,null,null],"cur":[25,null,null]},
+  {"a":"15847","t":"Receiving Yards Milestones","ti":"195","op":[43,null,null],"cur":[30,null,null]},
+  {"a":"15847","t":"Receiving Yards Milestones","ti":"195","op":[43,null,null],"cur":[40,null,null]},
+  {"a":"15847","t":"Receiving Yards Milestones","ti":"195","op":[43,null,null],"cur":[50,null,null]},
+  {"a":"15847","t":"Receiving Yards Milestones","ti":"195","op":[43,null,null],"cur":[60,null,null]},
+  {"a":"15847","t":"Receiving Yards Milestones","ti":"195","op":[43,null,null],"cur":[70,null,null]},
+  {"a":"15847","t":"Receiving Yards Milestones","ti":"195","op":[43,null,null],"cur":[80,null,null]},
+  {"a":"15847","t":"Receiving Yards Milestones","ti":"195","op":[43,null,null],"cur":[90,null,null]},
+  {"a":"15847","t":"Receiving Yards Milestones","ti":"195","op":[43,null,null],"cur":[100,null,null]},
+  {"a":"15847","t":"Receiving Yards Milestones","ti":"195","op":[43,null,null],"cur":[110,null,null]},
+  {"a":"15847","t":"Receiving Yards Milestones","ti":"195","op":[43,null,null],"cur":[120,null,null]},
+  {"a":"15847","t":"Receiving Yards Milestones","ti":"195","op":[43,null,null],"cur":[130,null,null]},
+  {"a":"15847","t":"Receiving Yards Milestones","ti":"195","op":[43,null,null],"cur":[43,null,null]},
+  {"a":"2991662","t":"Receiving Yards Milestones","ti":"195","op":[31,null,null],"cur":[10,null,null]},
+  {"a":"2991662","t":"Receiving Yards Milestones","ti":"195","op":[31,null,null],"cur":[15,null,null]},
+  {"a":"2991662","t":"Receiving Yards Milestones","ti":"195","op":[31,null,null],"cur":[20,null,null]},
+  {"a":"2991662","t":"Receiving Yards Milestones","ti":"195","op":[31,null,null],"cur":[25,null,null]},
+  {"a":"2991662","t":"Receiving Yards Milestones","ti":"195","op":[31,null,null],"cur":[30,null,null]},
+  {"a":"2991662","t":"Receiving Yards Milestones","ti":"195","op":[31,null,null],"cur":[40,null,null]},
+  {"a":"2991662","t":"Receiving Yards Milestones","ti":"195","op":[31,null,null],"cur":[50,null,null]},
+  {"a":"2991662","t":"Receiving Yards Milestones","ti":"195","op":[31,null,null],"cur":[60,null,null]},
+  {"a":"2991662","t":"Receiving Yards Milestones","ti":"195","op":[31,null,null],"cur":[70,null,null]},
+  {"a":"2991662","t":"Receiving Yards Milestones","ti":"195","op":[31,null,null],"cur":[80,null,null]},
+  {"a":"2991662","t":"Receiving Yards Milestones","ti":"195","op":[31,null,null],"cur":[90,null,null]},
+  {"a":"2991662","t":"Receiving Yards Milestones","ti":"195","op":[31,null,null],"cur":[100,null,null]},
+  {"a":"2991662","t":"Receiving Yards Milestones","ti":"195","op":[31,null,null],"cur":[110,null,null]},
+  {"a":"2991662","t":"Receiving Yards Milestones","ti":"195","op":[31,null,null],"cur":[120,null,null]},
+  {"a":"2991662","t":"Receiving Yards Milestones","ti":"195","op":[31,null,null],"cur":[32,null,null]},
+  {"a":"3046439","t":"Receiving Yards Milestones","ti":"195","op":[30,null,null],"cur":[10,null,null]},
+  {"a":"3046439","t":"Receiving Yards Milestones","ti":"195","op":[30,null,null],"cur":[15,null,null]},
+  {"a":"3046439","t":"Receiving Yards Milestones","ti":"195","op":[30,null,null],"cur":[20,null,null]},
+  {"a":"3046439","t":"Receiving Yards Milestones","ti":"195","op":[30,null,null],"cur":[25,null,null]},
+  {"a":"3046439","t":"Receiving Yards Milestones","ti":"195","op":[30,null,null],"cur":[30,null,null]},
+  {"a":"3046439","t":"Receiving Yards Milestones","ti":"195","op":[30,null,null],"cur":[40,null,null]},
+  {"a":"3046439","t":"Receiving Yards Milestones","ti":"195","op":[30,null,null],"cur":[50,null,null]},
+  {"a":"3046439","t":"Receiving Yards Milestones","ti":"195","op":[30,null,null],"cur":[60,null,null]},
+  {"a":"3046439","t":"Receiving Yards Milestones","ti":"195","op":[30,null,null],"cur":[70,null,null]},
+  {"a":"3046439","t":"Receiving Yards Milestones","ti":"195","op":[30,null,null],"cur":[80,null,null]},
+  {"a":"3046439","t":"Receiving Yards Milestones","ti":"195","op":[30,null,null],"cur":[90,null,null]},
+  {"a":"3046439","t":"Receiving Yards Milestones","ti":"195","op":[30,null,null],"cur":[100,null,null]},
+  {"a":"3046439","t":"Receiving Yards Milestones","ti":"195","op":[30,null,null],"cur":[110,null,null]},
+  {"a":"3046439","t":"Receiving Yards Milestones","ti":"195","op":[30,null,null],"cur":[29,null,null]},
+  {"a":"4361432","t":"Receiving Yards Milestones","ti":"195","op":[30,null,null],"cur":[10,null,null]},
+  {"a":"4361432","t":"Receiving Yards Milestones","ti":"195","op":[30,null,null],"cur":[15,null,null]},
+  {"a":"4361432","t":"Receiving Yards Milestones","ti":"195","op":[30,null,null],"cur":[20,null,null]},
+  {"a":"4361432","t":"Receiving Yards Milestones","ti":"195","op":[30,null,null],"cur":[25,null,null]},
+  {"a":"4361432","t":"Receiving Yards Milestones","ti":"195","op":[30,null,null],"cur":[30,null,null]},
+  {"a":"4361432","t":"Receiving Yards Milestones","ti":"195","op":[30,null,null],"cur":[40,null,null]},
+  {"a":"4361432","t":"Receiving Yards Milestones","ti":"195","op":[30,null,null],"cur":[50,null,null]},
+  {"a":"4361432","t":"Receiving Yards Milestones","ti":"195","op":[30,null,null],"cur":[60,null,null]},
+  {"a":"4361432","t":"Receiving Yards Milestones","ti":"195","op":[30,null,null],"cur":[70,null,null]},
+  {"a":"4361432","t":"Receiving Yards Milestones","ti":"195","op":[30,null,null],"cur":[80,null,null]},
+  {"a":"4361432","t":"Receiving Yards Milestones","ti":"195","op":[30,null,null],"cur":[90,null,null]},
+  {"a":"4361432","t":"Receiving Yards Milestones","ti":"195","op":[30,null,null],"cur":[100,null,null]},
+  {"a":"4361432","t":"Receiving Yards Milestones","ti":"195","op":[30,null,null],"cur":[110,null,null]},
+  {"a":"4361432","t":"Receiving Yards Milestones","ti":"195","op":[30,null,null],"cur":[28,null,null]},
+  {"a":"4427095","t":"Receiving Yards Milestones","ti":"195","op":[25,null,null],"cur":[10,null,null]},
+  {"a":"4427095","t":"Receiving Yards Milestones","ti":"195","op":[25,null,null],"cur":[15,null,null]},
+  {"a":"4427095","t":"Receiving Yards Milestones","ti":"195","op":[25,null,null],"cur":[20,null,null]},
+  {"a":"4427095","t":"Receiving Yards Milestones","ti":"195","op":[25,null,null],"cur":[25,null,null]},
+  {"a":"4427095","t":"Receiving Yards Milestones","ti":"195","op":[25,null,null],"cur":[30,null,null]},
+  {"a":"4427095","t":"Receiving Yards Milestones","ti":"195","op":[25,null,null],"cur":[40,null,null]},
+  {"a":"4427095","t":"Receiving Yards Milestones","ti":"195","op":[25,null,null],"cur":[50,null,null]},
+  {"a":"4427095","t":"Receiving Yards Milestones","ti":"195","op":[25,null,null],"cur":[60,null,null]},
+  {"a":"4427095","t":"Receiving Yards Milestones","ti":"195","op":[25,null,null],"cur":[70,null,null]},
+  {"a":"4427095","t":"Receiving Yards Milestones","ti":"195","op":[25,null,null],"cur":[80,null,null]},
+  {"a":"4427095","t":"Receiving Yards Milestones","ti":"195","op":[25,null,null],"cur":[90,null,null]},
+  {"a":"4427095","t":"Receiving Yards Milestones","ti":"195","op":[25,null,null],"cur":[22,null,null]},
+  {"a":"4428331","t":"Receiving Yards Milestones","ti":"195","op":[36,null,null],"cur":[10,null,null]},
+  {"a":"4428331","t":"Receiving Yards Milestones","ti":"195","op":[36,null,null],"cur":[15,null,null]},
+  {"a":"4428331","t":"Receiving Yards Milestones","ti":"195","op":[36,null,null],"cur":[20,null,null]},
+  {"a":"4428331","t":"Receiving Yards Milestones","ti":"195","op":[36,null,null],"cur":[25,null,null]},
+  {"a":"4428331","t":"Receiving Yards Milestones","ti":"195","op":[36,null,null],"cur":[30,null,null]},
+  {"a":"4428331","t":"Receiving Yards Milestones","ti":"195","op":[36,null,null],"cur":[40,null,null]},
+  {"a":"4428331","t":"Receiving Yards Milestones","ti":"195","op":[36,null,null],"cur":[50,null,null]},
+  {"a":"4428331","t":"Receiving Yards Milestones","ti":"195","op":[36,null,null],"cur":[60,null,null]},
+  {"a":"4428331","t":"Receiving Yards Milestones","ti":"195","op":[36,null,null],"cur":[70,null,null]},
+  {"a":"4428331","t":"Receiving Yards Milestones","ti":"195","op":[36,null,null],"cur":[80,null,null]},
+  {"a":"4428331","t":"Receiving Yards Milestones","ti":"195","op":[36,null,null],"cur":[90,null,null]},
+  {"a":"4428331","t":"Receiving Yards Milestones","ti":"195","op":[36,null,null],"cur":[100,null,null]},
+  {"a":"4428331","t":"Receiving Yards Milestones","ti":"195","op":[36,null,null],"cur":[110,null,null]},
+  {"a":"4428331","t":"Receiving Yards Milestones","ti":"195","op":[36,null,null],"cur":[120,null,null]},
+  {"a":"4428331","t":"Receiving Yards Milestones","ti":"195","op":[36,null,null],"cur":[35,null,null]},
+  {"a":"4567048","t":"Receiving Yards Milestones","ti":"195","op":[20,null,null],"cur":[10,null,null]},
+  {"a":"4567048","t":"Receiving Yards Milestones","ti":"195","op":[20,null,null],"cur":[15,null,null]},
+  {"a":"4567048","t":"Receiving Yards Milestones","ti":"195","op":[20,null,null],"cur":[20,null,null]},
+  {"a":"4567048","t":"Receiving Yards Milestones","ti":"195","op":[20,null,null],"cur":[25,null,null]},
+  {"a":"4567048","t":"Receiving Yards Milestones","ti":"195","op":[20,null,null],"cur":[30,null,null]},
+  {"a":"4567048","t":"Receiving Yards Milestones","ti":"195","op":[20,null,null],"cur":[40,null,null]},
+  {"a":"4567048","t":"Receiving Yards Milestones","ti":"195","op":[20,null,null],"cur":[50,null,null]},
+  {"a":"4567048","t":"Receiving Yards Milestones","ti":"195","op":[20,null,null],"cur":[60,null,null]},
+  {"a":"4567048","t":"Receiving Yards Milestones","ti":"195","op":[20,null,null],"cur":[70,null,null]},
+  {"a":"4567048","t":"Receiving Yards Milestones","ti":"195","op":[20,null,null],"cur":[80,null,null]},
+  {"a":"4567048","t":"Receiving Yards Milestones","ti":"195","op":[20,null,null],"cur":[18,null,null]},
+  {"a":"4569173","t":"Receiving Yards Milestones","ti":"195","op":[20,null,null],"cur":[10,null,null]},
+  {"a":"4569173","t":"Receiving Yards Milestones","ti":"195","op":[20,null,null],"cur":[15,null,null]},
+  {"a":"4569173","t":"Receiving Yards Milestones","ti":"195","op":[20,null,null],"cur":[20,null,null]},
+  {"a":"4569173","t":"Receiving Yards Milestones","ti":"195","op":[20,null,null],"cur":[25,null,null]},
+  {"a":"4569173","t":"Receiving Yards Milestones","ti":"195","op":[20,null,null],"cur":[30,null,null]},
+  {"a":"4569173","t":"Receiving Yards Milestones","ti":"195","op":[20,null,null],"cur":[40,null,null]},
+  {"a":"4569173","t":"Receiving Yards Milestones","ti":"195","op":[20,null,null],"cur":[50,null,null]},
+  {"a":"4569173","t":"Receiving Yards Milestones","ti":"195","op":[20,null,null],"cur":[60,null,null]},
+  {"a":"4569173","t":"Receiving Yards Milestones","ti":"195","op":[20,null,null],"cur":[70,null,null]},
+  {"a":"4569173","t":"Receiving Yards Milestones","ti":"195","op":[20,null,null],"cur":[80,null,null]},
+  {"a":"4569173","t":"Receiving Yards Milestones","ti":"195","op":[20,null,null],"cur":[19,null,null]},
+  {"a":"4683062","t":"Receiving Yards Milestones","ti":"195","op":[16,null,null],"cur":[10,null,null]},
+  {"a":"4683062","t":"Receiving Yards Milestones","ti":"195","op":[16,null,null],"cur":[15,null,null]},
+  {"a":"4683062","t":"Receiving Yards Milestones","ti":"195","op":[16,null,null],"cur":[20,null,null]},
+  {"a":"4683062","t":"Receiving Yards Milestones","ti":"195","op":[16,null,null],"cur":[25,null,null]},
+  {"a":"4683062","t":"Receiving Yards Milestones","ti":"195","op":[16,null,null],"cur":[30,null,null]},
+  {"a":"4683062","t":"Receiving Yards Milestones","ti":"195","op":[16,null,null],"cur":[40,null,null]},
+  {"a":"4683062","t":"Receiving Yards Milestones","ti":"195","op":[16,null,null],"cur":[50,null,null]},
+  {"a":"4683062","t":"Receiving Yards Milestones","ti":"195","op":[16,null,null],"cur":[60,null,null]},
+  {"a":"4683062","t":"Receiving Yards Milestones","ti":"195","op":[16,null,null],"cur":[70,null,null]},
+  {"a":"4683062","t":"Receiving Yards Milestones","ti":"195","op":[16,null,null],"cur":[80,null,null]},
+  {"a":"4683062","t":"Receiving Yards Milestones","ti":"195","op":[16,null,null],"cur":[90,null,null]},
+  {"a":"4683062","t":"Receiving Yards Milestones","ti":"195","op":[16,null,null],"cur":[16,null,null]},
+  {"a":"4688813","t":"Receiving Yards Milestones","ti":"195","op":[42,null,null],"cur":[10,null,null]},
+  {"a":"4688813","t":"Receiving Yards Milestones","ti":"195","op":[42,null,null],"cur":[15,null,null]},
+  {"a":"4688813","t":"Receiving Yards Milestones","ti":"195","op":[42,null,null],"cur":[20,null,null]},
+  {"a":"4688813","t":"Receiving Yards Milestones","ti":"195","op":[42,null,null],"cur":[25,null,null]},
+  {"a":"4688813","t":"Receiving Yards Milestones","ti":"195","op":[42,null,null],"cur":[30,null,null]},
+  {"a":"4688813","t":"Receiving Yards Milestones","ti":"195","op":[42,null,null],"cur":[40,null,null]},
+  {"a":"4688813","t":"Receiving Yards Milestones","ti":"195","op":[42,null,null],"cur":[50,null,null]},
+  {"a":"4688813","t":"Receiving Yards Milestones","ti":"195","op":[42,null,null],"cur":[60,null,null]},
+  {"a":"4688813","t":"Receiving Yards Milestones","ti":"195","op":[42,null,null],"cur":[70,null,null]},
+  {"a":"4688813","t":"Receiving Yards Milestones","ti":"195","op":[42,null,null],"cur":[80,null,null]},
+  {"a":"4688813","t":"Receiving Yards Milestones","ti":"195","op":[42,null,null],"cur":[90,null,null]},
+  {"a":"4688813","t":"Receiving Yards Milestones","ti":"195","op":[42,null,null],"cur":[100,null,null]},
+  {"a":"4688813","t":"Receiving Yards Milestones","ti":"195","op":[42,null,null],"cur":[110,null,null]},
+  {"a":"4688813","t":"Receiving Yards Milestones","ti":"195","op":[42,null,null],"cur":[120,null,null]},
+  {"a":"4688813","t":"Receiving Yards Milestones","ti":"195","op":[42,null,null],"cur":[130,null,null]},
+  {"a":"4688813","t":"Receiving Yards Milestones","ti":"195","op":[42,null,null],"cur":[42,null,null]},
+  {"a":"4831959","t":"Receiving Yards Milestones","ti":"195","op":[17,null,null],"cur":[10,null,null]},
+  {"a":"4831959","t":"Receiving Yards Milestones","ti":"195","op":[17,null,null],"cur":[15,null,null]},
+  {"a":"4831959","t":"Receiving Yards Milestones","ti":"195","op":[17,null,null],"cur":[20,null,null]},
+  {"a":"4831959","t":"Receiving Yards Milestones","ti":"195","op":[17,null,null],"cur":[25,null,null]},
+  {"a":"4831959","t":"Receiving Yards Milestones","ti":"195","op":[17,null,null],"cur":[30,null,null]},
+  {"a":"4831959","t":"Receiving Yards Milestones","ti":"195","op":[17,null,null],"cur":[40,null,null]},
+  {"a":"4831959","t":"Receiving Yards Milestones","ti":"195","op":[17,null,null],"cur":[50,null,null]},
+  {"a":"4831959","t":"Receiving Yards Milestones","ti":"195","op":[17,null,null],"cur":[60,null,null]},
+  {"a":"4831959","t":"Receiving Yards Milestones","ti":"195","op":[17,null,null],"cur":[70,null,null]},
+  {"a":"4831959","t":"Receiving Yards Milestones","ti":"195","op":[17,null,null],"cur":[80,null,null]},
+  {"a":"4831959","t":"Receiving Yards Milestones","ti":"195","op":[17,null,null],"cur":[18,null,null]},
+  {"a":"4832955","t":"Receiving Yards Milestones","ti":"195","op":[12,null,null],"cur":[10,null,null]},
+  {"a":"4832955","t":"Receiving Yards Milestones","ti":"195","op":[12,null,null],"cur":[15,null,null]},
+  {"a":"4832955","t":"Receiving Yards Milestones","ti":"195","op":[12,null,null],"cur":[20,null,null]},
+  {"a":"4832955","t":"Receiving Yards Milestones","ti":"195","op":[12,null,null],"cur":[25,null,null]},
+  {"a":"4832955","t":"Receiving Yards Milestones","ti":"195","op":[12,null,null],"cur":[30,null,null]},
+  {"a":"4832955","t":"Receiving Yards Milestones","ti":"195","op":[12,null,null],"cur":[40,null,null]},
+  {"a":"4832955","t":"Receiving Yards Milestones","ti":"195","op":[12,null,null],"cur":[50,null,null]},
+  {"a":"4832955","t":"Receiving Yards Milestones","ti":"195","op":[12,null,null],"cur":[60,null,null]},
+  {"a":"4832955","t":"Receiving Yards Milestones","ti":"195","op":[12,null,null],"cur":[11,null,null]},
+  {"a":"4832955","t":"Receiving Yards Milestones","ti":"195","op":[12,null,null],"cur":[70,null,null]},
+  {"a":"4912218","t":"Receiving Yards Milestones","ti":"195","op":[17,null,null],"cur":[10,null,null]},
+  {"a":"4912218","t":"Receiving Yards Milestones","ti":"195","op":[17,null,null],"cur":[15,null,null]},
+  {"a":"4912218","t":"Receiving Yards Milestones","ti":"195","op":[17,null,null],"cur":[20,null,null]},
+  {"a":"4912218","t":"Receiving Yards Milestones","ti":"195","op":[17,null,null],"cur":[25,null,null]},
+  {"a":"4912218","t":"Receiving Yards Milestones","ti":"195","op":[17,null,null],"cur":[30,null,null]},
+  {"a":"4912218","t":"Receiving Yards Milestones","ti":"195","op":[17,null,null],"cur":[40,null,null]},
+  {"a":"4912218","t":"Receiving Yards Milestones","ti":"195","op":[17,null,null],"cur":[50,null,null]},
+  {"a":"4912218","t":"Receiving Yards Milestones","ti":"195","op":[17,null,null],"cur":[60,null,null]},
+  {"a":"4912218","t":"Receiving Yards Milestones","ti":"195","op":[17,null,null],"cur":[70,null,null]},
+  {"a":"4912218","t":"Receiving Yards Milestones","ti":"195","op":[17,null,null],"cur":[80,null,null]},
+  {"a":"4912218","t":"Receiving Yards Milestones","ti":"195","op":[17,null,null],"cur":[16,null,null]},
+  {"a":"4912218","t":"Receiving Yards Milestones","ti":"195","op":[17,null,null],"cur":[90,null,null]},
+  {"a":"3139477","t":"Rushing Yards Milestones","ti":"196","op":[11,null,null],"cur":[10,null,null]},
+  {"a":"3139477","t":"Rushing Yards Milestones","ti":"196","op":[11,null,null],"cur":[15,null,null]},
+  {"a":"3139477","t":"Rushing Yards Milestones","ti":"196","op":[11,null,null],"cur":[20,null,null]},
+  {"a":"3139477","t":"Rushing Yards Milestones","ti":"196","op":[11,null,null],"cur":[25,null,null]},
+  {"a":"3139477","t":"Rushing Yards Milestones","ti":"196","op":[11,null,null],"cur":[30,null,null]},
+  {"a":"3139477","t":"Rushing Yards Milestones","ti":"196","op":[11,null,null],"cur":[40,null,null]},
+  {"a":"3139477","t":"Rushing Yards Milestones","ti":"196","op":[11,null,null],"cur":[50,null,null]},
+  {"a":"3139477","t":"Rushing Yards Milestones","ti":"196","op":[11,null,null],"cur":[9,null,null]},
+  {"a":"4240391","t":"Rushing Yards Milestones","ti":"196","op":[16,null,null],"cur":[10,null,null]},
+  {"a":"4240391","t":"Rushing Yards Milestones","ti":"196","op":[16,null,null],"cur":[15,null,null]},
+  {"a":"4240391","t":"Rushing Yards Milestones","ti":"196","op":[16,null,null],"cur":[20,null,null]},
+  {"a":"4240391","t":"Rushing Yards Milestones","ti":"196","op":[16,null,null],"cur":[25,null,null]},
+  {"a":"4240391","t":"Rushing Yards Milestones","ti":"196","op":[16,null,null],"cur":[30,null,null]},
+  {"a":"4240391","t":"Rushing Yards Milestones","ti":"196","op":[16,null,null],"cur":[40,null,null]},
+  {"a":"4240391","t":"Rushing Yards Milestones","ti":"196","op":[16,null,null],"cur":[50,null,null]},
+  {"a":"4240391","t":"Rushing Yards Milestones","ti":"196","op":[16,null,null],"cur":[60,null,null]},
+  {"a":"4567048","t":"Rushing Yards Milestones","ti":"196","op":[90,null,null],"cur":[50,null,null]},
+  {"a":"4567048","t":"Rushing Yards Milestones","ti":"196","op":[90,null,null],"cur":[60,null,null]},
+  {"a":"4567048","t":"Rushing Yards Milestones","ti":"196","op":[90,null,null],"cur":[70,null,null]},
+  {"a":"4567048","t":"Rushing Yards Milestones","ti":"196","op":[90,null,null],"cur":[80,null,null]},
+  {"a":"4567048","t":"Rushing Yards Milestones","ti":"196","op":[90,null,null],"cur":[90,null,null]},
+  {"a":"4567048","t":"Rushing Yards Milestones","ti":"196","op":[90,null,null],"cur":[100,null,null]},
+  {"a":"4567048","t":"Rushing Yards Milestones","ti":"196","op":[90,null,null],"cur":[110,null,null]},
+  {"a":"4567048","t":"Rushing Yards Milestones","ti":"196","op":[90,null,null],"cur":[120,null,null]},
+  {"a":"4567048","t":"Rushing Yards Milestones","ti":"196","op":[90,null,null],"cur":[130,null,null]},
+  {"a":"4567048","t":"Rushing Yards Milestones","ti":"196","op":[90,null,null],"cur":[140,null,null]},
+  {"a":"4567048","t":"Rushing Yards Milestones","ti":"196","op":[90,null,null],"cur":[150,null,null]},
+  {"a":"4567048","t":"Rushing Yards Milestones","ti":"196","op":[90,null,null],"cur":[160,null,null]},
+  {"a":"4567048","t":"Rushing Yards Milestones","ti":"196","op":[90,null,null],"cur":[170,null,null]},
+  {"a":"4567048","t":"Rushing Yards Milestones","ti":"196","op":[90,null,null],"cur":[180,null,null]},
+  {"a":"4567048","t":"Rushing Yards Milestones","ti":"196","op":[90,null,null],"cur":[190,null,null]},
+  {"a":"4567048","t":"Rushing Yards Milestones","ti":"196","op":[90,null,null],"cur":[88,null,null]},
+  {"a":"4569173","t":"Rushing Yards Milestones","ti":"196","op":[50,null,null],"cur":[20,null,null]},
+  {"a":"4569173","t":"Rushing Yards Milestones","ti":"196","op":[50,null,null],"cur":[25,null,null]},
+  {"a":"4569173","t":"Rushing Yards Milestones","ti":"196","op":[50,null,null],"cur":[30,null,null]},
+  {"a":"4569173","t":"Rushing Yards Milestones","ti":"196","op":[50,null,null],"cur":[40,null,null]},
+  {"a":"4569173","t":"Rushing Yards Milestones","ti":"196","op":[50,null,null],"cur":[50,null,null]},
+  {"a":"4569173","t":"Rushing Yards Milestones","ti":"196","op":[50,null,null],"cur":[60,null,null]},
+  {"a":"4569173","t":"Rushing Yards Milestones","ti":"196","op":[50,null,null],"cur":[70,null,null]},
+  {"a":"4569173","t":"Rushing Yards Milestones","ti":"196","op":[50,null,null],"cur":[80,null,null]},
+  {"a":"4569173","t":"Rushing Yards Milestones","ti":"196","op":[50,null,null],"cur":[90,null,null]},
+  {"a":"4569173","t":"Rushing Yards Milestones","ti":"196","op":[50,null,null],"cur":[100,null,null]},
+  {"a":"4569173","t":"Rushing Yards Milestones","ti":"196","op":[50,null,null],"cur":[110,null,null]},
+  {"a":"4569173","t":"Rushing Yards Milestones","ti":"196","op":[50,null,null],"cur":[120,null,null]},
+  {"a":"4569173","t":"Rushing Yards Milestones","ti":"196","op":[50,null,null],"cur":[130,null,null]},
+  {"a":"4569173","t":"Rushing Yards Milestones","ti":"196","op":[50,null,null],"cur":[51,null,null]},
+  {"a":"4832955","t":"Rushing Yards Milestones","ti":"196","op":[15,null,null],"cur":[10,null,null]},
+  {"a":"4832955","t":"Rushing Yards Milestones","ti":"196","op":[15,null,null],"cur":[15,null,null]},
+  {"a":"4832955","t":"Rushing Yards Milestones","ti":"196","op":[15,null,null],"cur":[20,null,null]},
+  {"a":"4832955","t":"Rushing Yards Milestones","ti":"196","op":[15,null,null],"cur":[25,null,null]},
+  {"a":"4832955","t":"Rushing Yards Milestones","ti":"196","op":[15,null,null],"cur":[30,null,null]},
+  {"a":"4832955","t":"Rushing Yards Milestones","ti":"196","op":[15,null,null],"cur":[40,null,null]},
+  {"a":"4832955","t":"Rushing Yards Milestones","ti":"196","op":[15,null,null],"cur":[50,null,null]},
+  {"a":"4832955","t":"Rushing Yards Milestones","ti":"196","op":[15,null,null],"cur":[60,null,null]},
+  {"a":"4832955","t":"Rushing Yards Milestones","ti":"196","op":[15,null,null],"cur":[70,null,null]},
+  {"a":"4832955","t":"Rushing Yards Milestones","ti":"196","op":[15,null,null],"cur":[13,null,null]},
+  {"a":"4832955","t":"Rushing Yards Milestones","ti":"196","op":[15,null,null],"cur":[80,null,null]},
+  {"a":"4567048","t":"Rushing + Receiving Yards Milestones","ti":"197","op":[111,null,null],"cur":[60,null,null]},
+  {"a":"4567048","t":"Rushing + Receiving Yards Milestones","ti":"197","op":[111,null,null],"cur":[70,null,null]},
+  {"a":"4567048","t":"Rushing + Receiving Yards Milestones","ti":"197","op":[111,null,null],"cur":[80,null,null]},
+  {"a":"4567048","t":"Rushing + Receiving Yards Milestones","ti":"197","op":[111,null,null],"cur":[90,null,null]},
+  {"a":"4567048","t":"Rushing + Receiving Yards Milestones","ti":"197","op":[111,null,null],"cur":[100,null,null]},
+  {"a":"4567048","t":"Rushing + Receiving Yards Milestones","ti":"197","op":[111,null,null],"cur":[110,null,null]},
+  {"a":"4567048","t":"Rushing + Receiving Yards Milestones","ti":"197","op":[111,null,null],"cur":[120,null,null]},
+  {"a":"4567048","t":"Rushing + Receiving Yards Milestones","ti":"197","op":[111,null,null],"cur":[130,null,null]},
+  {"a":"4567048","t":"Rushing + Receiving Yards Milestones","ti":"197","op":[111,null,null],"cur":[140,null,null]},
+  {"a":"4567048","t":"Rushing + Receiving Yards Milestones","ti":"197","op":[111,null,null],"cur":[150,null,null]},
+  {"a":"4567048","t":"Rushing + Receiving Yards Milestones","ti":"197","op":[111,null,null],"cur":[160,null,null]},
+  {"a":"4567048","t":"Rushing + Receiving Yards Milestones","ti":"197","op":[111,null,null],"cur":[170,null,null]},
+  {"a":"4567048","t":"Rushing + Receiving Yards Milestones","ti":"197","op":[111,null,null],"cur":[180,null,null]},
+  {"a":"4567048","t":"Rushing + Receiving Yards Milestones","ti":"197","op":[111,null,null],"cur":[190,null,null]},
+  {"a":"4567048","t":"Rushing + Receiving Yards Milestones","ti":"197","op":[111,null,null],"cur":[200,null,null]},
+  {"a":"4567048","t":"Rushing + Receiving Yards Milestones","ti":"197","op":[111,null,null],"cur":[210,null,null]},
+  {"a":"4567048","t":"Rushing + Receiving Yards Milestones","ti":"197","op":[111,null,null],"cur":[220,null,null]},
+  {"a":"4569173","t":"Rushing + Receiving Yards Milestones","ti":"197","op":[74,null,null],"cur":[40,null,null]},
+  {"a":"4569173","t":"Rushing + Receiving Yards Milestones","ti":"197","op":[74,null,null],"cur":[50,null,null]},
+  {"a":"4569173","t":"Rushing + Receiving Yards Milestones","ti":"197","op":[74,null,null],"cur":[60,null,null]},
+  {"a":"4569173","t":"Rushing + Receiving Yards Milestones","ti":"197","op":[74,null,null],"cur":[70,null,null]},
+  {"a":"4569173","t":"Rushing + Receiving Yards Milestones","ti":"197","op":[74,null,null],"cur":[80,null,null]},
+  {"a":"4569173","t":"Rushing + Receiving Yards Milestones","ti":"197","op":[74,null,null],"cur":[90,null,null]},
+  {"a":"4569173","t":"Rushing + Receiving Yards Milestones","ti":"197","op":[74,null,null],"cur":[100,null,null]},
+  {"a":"4569173","t":"Rushing + Receiving Yards Milestones","ti":"197","op":[74,null,null],"cur":[110,null,null]},
+  {"a":"4569173","t":"Rushing + Receiving Yards Milestones","ti":"197","op":[74,null,null],"cur":[120,null,null]},
+  {"a":"4569173","t":"Rushing + Receiving Yards Milestones","ti":"197","op":[74,null,null],"cur":[130,null,null]},
+  {"a":"4569173","t":"Rushing + Receiving Yards Milestones","ti":"197","op":[74,null,null],"cur":[140,null,null]},
+  {"a":"4569173","t":"Rushing + Receiving Yards Milestones","ti":"197","op":[74,null,null],"cur":[150,null,null]},
+  {"a":"4569173","t":"Rushing + Receiving Yards Milestones","ti":"197","op":[74,null,null],"cur":[160,null,null]},
+  {"a":"4569173","t":"Rushing + Receiving Yards Milestones","ti":"197","op":[74,null,null],"cur":[170,null,null]},
+  {"a":"4569173","t":"Rushing + Receiving Yards Milestones","ti":"197","op":[74,null,null],"cur":[73,null,null]},
+  {"a":"4832955","t":"Rushing + Receiving Yards Milestones","ti":"197","op":[29,null,null],"cur":[25,null,null]},
+  {"a":"4832955","t":"Rushing + Receiving Yards Milestones","ti":"197","op":[29,null,null],"cur":[40,null,null]},
+  {"a":"4832955","t":"Rushing + Receiving Yards Milestones","ti":"197","op":[29,null,null],"cur":[50,null,null]},
+  {"a":"4832955","t":"Rushing + Receiving Yards Milestones","ti":"197","op":[29,null,null],"cur":[60,null,null]},
+  {"a":"4832955","t":"Rushing + Receiving Yards Milestones","ti":"197","op":[29,null,null],"cur":[70,null,null]},
+  {"a":"4832955","t":"Rushing + Receiving Yards Milestones","ti":"197","op":[29,null,null],"cur":[80,null,null]},
+  {"a":"4832955","t":"Rushing + Receiving Yards Milestones","ti":"197","op":[29,null,null],"cur":[90,null,null]},
+  {"a":"4832955","t":"Rushing + Receiving Yards Milestones","ti":"197","op":[29,null,null],"cur":[100,null,null]},
+  {"a":"4832955","t":"Rushing + Receiving Yards Milestones","ti":"197","op":[29,null,null],"cur":[28,null,null]},
+  {"a":"4832955","t":"Rushing + Receiving Yards Milestones","ti":"197","op":[29,null,null],"cur":[110,null,null]},
+  {"a":"3139477","t":"Passing Touchdown Milestones","ti":"198","op":[2,null,null],"cur":[1,null,null]},
+  {"a":"3139477","t":"Passing Touchdown Milestones","ti":"198","op":[2,null,null],"cur":[2,null,null]},
+  {"a":"3139477","t":"Passing Touchdown Milestones","ti":"198","op":[2,null,null],"cur":[3,null,null]},
+  {"a":"3139477","t":"Passing Touchdown Milestones","ti":"198","op":[2,null,null],"cur":[4,null,null]},
+  {"a":"3139477","t":"Passing Touchdown Milestones","ti":"198","op":[2,null,null],"cur":[5,null,null]},
+  {"a":"4240391","t":"Passing Touchdown Milestones","ti":"198","op":[1,null,null],"cur":[1,null,null]},
+  {"a":"4240391","t":"Passing Touchdown Milestones","ti":"198","op":[1,null,null],"cur":[2,null,null]},
+  {"a":"4240391","t":"Passing Touchdown Milestones","ti":"198","op":[1,null,null],"cur":[3,null,null]},
+  {"a":"3139477","t":"Interceptions Thrown Milestones","ti":"199","op":[1,null,null],"cur":[1,null,null]},
+  {"a":"3139477","t":"Interceptions Thrown Milestones","ti":"199","op":[1,null,null],"cur":[2,null,null]},
+  {"a":"4240391","t":"Interceptions Thrown Milestones","ti":"199","op":[1,null,null],"cur":[1,null,null]},
+  {"a":"4240391","t":"Interceptions Thrown Milestones","ti":"199","op":[1,null,null],"cur":[2,null,null]},
+  {"a":"4240391","t":"Interceptions Thrown Milestones","ti":"199","op":[1,null,null],"cur":[3,null,null]},
+  {"a":"3139477","t":"Passing Attempts Milestones","ti":"200","op":[33,null,null],"cur":[26,null,null]},
+  {"a":"3139477","t":"Passing Attempts Milestones","ti":"200","op":[33,null,null],"cur":[28,null,null]},
+  {"a":"3139477","t":"Passing Attempts Milestones","ti":"200","op":[33,null,null],"cur":[30,null,null]},
+  {"a":"3139477","t":"Passing Attempts Milestones","ti":"200","op":[33,null,null],"cur":[32,null,null]},
+  {"a":"3139477","t":"Passing Attempts Milestones","ti":"200","op":[33,null,null],"cur":[34,null,null]},
+  {"a":"3139477","t":"Passing Attempts Milestones","ti":"200","op":[33,null,null],"cur":[36,null,null]},
+  {"a":"3139477","t":"Passing Attempts Milestones","ti":"200","op":[33,null,null],"cur":[38,null,null]},
+  {"a":"3139477","t":"Passing Attempts Milestones","ti":"200","op":[33,null,null],"cur":[40,null,null]},
+  {"a":"3139477","t":"Passing Attempts Milestones","ti":"200","op":[33,null,null],"cur":[42,null,null]},
+  {"a":"3139477","t":"Passing Attempts Milestones","ti":"200","op":[33,null,null],"cur":[44,null,null]},
+  {"a":"3139477","t":"Passing Attempts Milestones","ti":"200","op":[33,null,null],"cur":[24,null,null]},
+  {"a":"3139477","t":"Passing Attempts Milestones","ti":"200","op":[33,null,null],"cur":[33,null,null]},
+  {"a":"4567048","t":"Rushing Attempts Milestones","ti":"201","op":[20,null,null],"cur":[14,null,null]},
+  {"a":"4567048","t":"Rushing Attempts Milestones","ti":"201","op":[20,null,null],"cur":[16,null,null]},
+  {"a":"4567048","t":"Rushing Attempts Milestones","ti":"201","op":[20,null,null],"cur":[18,null,null]},
+  {"a":"4567048","t":"Rushing Attempts Milestones","ti":"201","op":[20,null,null],"cur":[20,null,null]},
+  {"a":"4567048","t":"Rushing Attempts Milestones","ti":"201","op":[20,null,null],"cur":[22,null,null]},
+  {"a":"4567048","t":"Rushing Attempts Milestones","ti":"201","op":[20,null,null],"cur":[24,null,null]},
+  {"a":"4567048","t":"Rushing Attempts Milestones","ti":"201","op":[20,null,null],"cur":[26,null,null]},
+  {"a":"4567048","t":"Rushing Attempts Milestones","ti":"201","op":[20,null,null],"cur":[28,null,null]},
+  {"a":"4567048","t":"Rushing Attempts Milestones","ti":"201","op":[20,null,null],"cur":[30,null,null]},
+  {"a":"4569173","t":"Rushing Attempts Milestones","ti":"201","op":[15,null,null],"cur":[10,null,null]},
+  {"a":"4569173","t":"Rushing Attempts Milestones","ti":"201","op":[15,null,null],"cur":[12,null,null]},
+  {"a":"4569173","t":"Rushing Attempts Milestones","ti":"201","op":[15,null,null],"cur":[14,null,null]},
+  {"a":"4569173","t":"Rushing Attempts Milestones","ti":"201","op":[15,null,null],"cur":[16,null,null]},
+  {"a":"4569173","t":"Rushing Attempts Milestones","ti":"201","op":[15,null,null],"cur":[18,null,null]},
+  {"a":"4569173","t":"Rushing Attempts Milestones","ti":"201","op":[15,null,null],"cur":[20,null,null]},
+  {"a":"4569173","t":"Rushing Attempts Milestones","ti":"201","op":[15,null,null],"cur":[22,null,null]},
+  {"a":"4569173","t":"Rushing Attempts Milestones","ti":"201","op":[15,null,null],"cur":[24,null,null]},
+  {"a":"4569173","t":"Rushing Attempts Milestones","ti":"201","op":[15,null,null],"cur":[15,null,null]},
+  {"a":"15847","t":"Receptions Milestones","ti":"202","op":[4,null,null],"cur":[2,null,null]},
+  {"a":"15847","t":"Receptions Milestones","ti":"202","op":[4,null,null],"cur":[3,null,null]},
+  {"a":"15847","t":"Receptions Milestones","ti":"202","op":[4,null,null],"cur":[4,null,null]},
+  {"a":"15847","t":"Receptions Milestones","ti":"202","op":[4,null,null],"cur":[5,null,null]},
+  {"a":"15847","t":"Receptions Milestones","ti":"202","op":[4,null,null],"cur":[6,null,null]},
+  {"a":"15847","t":"Receptions Milestones","ti":"202","op":[4,null,null],"cur":[7,null,null]},
+  {"a":"15847","t":"Receptions Milestones","ti":"202","op":[4,null,null],"cur":[8,null,null]},
+  {"a":"15847","t":"Receptions Milestones","ti":"202","op":[4,null,null],"cur":[9,null,null]},
+  {"a":"2991662","t":"Receptions Milestones","ti":"202","op":[4,null,null],"cur":[2,null,null]},
+  {"a":"2991662","t":"Receptions Milestones","ti":"202","op":[4,null,null],"cur":[3,null,null]},
+  {"a":"2991662","t":"Receptions Milestones","ti":"202","op":[4,null,null],"cur":[4,null,null]},
+  {"a":"2991662","t":"Receptions Milestones","ti":"202","op":[4,null,null],"cur":[5,null,null]},
+  {"a":"2991662","t":"Receptions Milestones","ti":"202","op":[4,null,null],"cur":[6,null,null]},
+  {"a":"2991662","t":"Receptions Milestones","ti":"202","op":[4,null,null],"cur":[7,null,null]},
+  {"a":"2991662","t":"Receptions Milestones","ti":"202","op":[4,null,null],"cur":[8,null,null]},
+  {"a":"2991662","t":"Receptions Milestones","ti":"202","op":[4,null,null],"cur":[9,null,null]},
+  {"a":"3046439","t":"Receptions Milestones","ti":"202","op":[4,null,null],"cur":[2,null,null]},
+  {"a":"3046439","t":"Receptions Milestones","ti":"202","op":[4,null,null],"cur":[3,null,null]},
+  {"a":"3046439","t":"Receptions Milestones","ti":"202","op":[4,null,null],"cur":[4,null,null]},
+  {"a":"3046439","t":"Receptions Milestones","ti":"202","op":[4,null,null],"cur":[5,null,null]},
+  {"a":"3046439","t":"Receptions Milestones","ti":"202","op":[4,null,null],"cur":[6,null,null]},
+  {"a":"3046439","t":"Receptions Milestones","ti":"202","op":[4,null,null],"cur":[7,null,null]},
+  {"a":"3046439","t":"Receptions Milestones","ti":"202","op":[4,null,null],"cur":[8,null,null]},
+  {"a":"4361432","t":"Receptions Milestones","ti":"202","op":[3,null,null],"cur":[2,null,null]},
+  {"a":"4361432","t":"Receptions Milestones","ti":"202","op":[3,null,null],"cur":[3,null,null]},
+  {"a":"4361432","t":"Receptions Milestones","ti":"202","op":[3,null,null],"cur":[4,null,null]},
+  {"a":"4361432","t":"Receptions Milestones","ti":"202","op":[3,null,null],"cur":[5,null,null]},
+  {"a":"4361432","t":"Receptions Milestones","ti":"202","op":[3,null,null],"cur":[6,null,null]},
+  {"a":"4361432","t":"Receptions Milestones","ti":"202","op":[3,null,null],"cur":[7,null,null]},
+  {"a":"4427095","t":"Receptions Milestones","ti":"202","op":[3,null,null],"cur":[2,null,null]},
+  {"a":"4427095","t":"Receptions Milestones","ti":"202","op":[3,null,null],"cur":[3,null,null]},
+  {"a":"4427095","t":"Receptions Milestones","ti":"202","op":[3,null,null],"cur":[4,null,null]},
+  {"a":"4427095","t":"Receptions Milestones","ti":"202","op":[3,null,null],"cur":[5,null,null]},
+  {"a":"4427095","t":"Receptions Milestones","ti":"202","op":[3,null,null],"cur":[6,null,null]},
+  {"a":"4427095","t":"Receptions Milestones","ti":"202","op":[3,null,null],"cur":[7,null,null]},
+  {"a":"4428331","t":"Receptions Milestones","ti":"202","op":[4,null,null],"cur":[2,null,null]},
+  {"a":"4428331","t":"Receptions Milestones","ti":"202","op":[4,null,null],"cur":[3,null,null]},
+  {"a":"4428331","t":"Receptions Milestones","ti":"202","op":[4,null,null],"cur":[4,null,null]},
+  {"a":"4428331","t":"Receptions Milestones","ti":"202","op":[4,null,null],"cur":[5,null,null]},
+  {"a":"4428331","t":"Receptions Milestones","ti":"202","op":[4,null,null],"cur":[6,null,null]},
+  {"a":"4428331","t":"Receptions Milestones","ti":"202","op":[4,null,null],"cur":[7,null,null]},
+  {"a":"4428331","t":"Receptions Milestones","ti":"202","op":[4,null,null],"cur":[8,null,null]},
+  {"a":"4567048","t":"Receptions Milestones","ti":"202","op":[3,null,null],"cur":[2,null,null]},
+  {"a":"4567048","t":"Receptions Milestones","ti":"202","op":[3,null,null],"cur":[3,null,null]},
+  {"a":"4567048","t":"Receptions Milestones","ti":"202","op":[3,null,null],"cur":[4,null,null]},
+  {"a":"4567048","t":"Receptions Milestones","ti":"202","op":[3,null,null],"cur":[5,null,null]},
+  {"a":"4567048","t":"Receptions Milestones","ti":"202","op":[3,null,null],"cur":[6,null,null]},
+  {"a":"4567048","t":"Receptions Milestones","ti":"202","op":[3,null,null],"cur":[7,null,null]},
+  {"a":"4569173","t":"Receptions Milestones","ti":"202","op":[4,null,null],"cur":[2,null,null]},
+  {"a":"4569173","t":"Receptions Milestones","ti":"202","op":[4,null,null],"cur":[3,null,null]},
+  {"a":"4569173","t":"Receptions Milestones","ti":"202","op":[4,null,null],"cur":[4,null,null]},
+  {"a":"4569173","t":"Receptions Milestones","ti":"202","op":[4,null,null],"cur":[5,null,null]},
+  {"a":"4569173","t":"Receptions Milestones","ti":"202","op":[4,null,null],"cur":[6,null,null]},
+  {"a":"4569173","t":"Receptions Milestones","ti":"202","op":[4,null,null],"cur":[7,null,null]},
+  {"a":"4569173","t":"Receptions Milestones","ti":"202","op":[4,null,null],"cur":[8,null,null]},
+  {"a":"4683062","t":"Receptions Milestones","ti":"202","op":[2,null,null],"cur":[2,null,null]},
+  {"a":"4683062","t":"Receptions Milestones","ti":"202","op":[2,null,null],"cur":[3,null,null]},
+  {"a":"4683062","t":"Receptions Milestones","ti":"202","op":[2,null,null],"cur":[4,null,null]},
+  {"a":"4683062","t":"Receptions Milestones","ti":"202","op":[2,null,null],"cur":[5,null,null]},
+  {"a":"4688813","t":"Receptions Milestones","ti":"202","op":[5,null,null],"cur":[2,null,null]},
+  {"a":"4688813","t":"Receptions Milestones","ti":"202","op":[5,null,null],"cur":[3,null,null]},
+  {"a":"4688813","t":"Receptions Milestones","ti":"202","op":[5,null,null],"cur":[4,null,null]},
+  {"a":"4688813","t":"Receptions Milestones","ti":"202","op":[5,null,null],"cur":[5,null,null]},
+  {"a":"4688813","t":"Receptions Milestones","ti":"202","op":[5,null,null],"cur":[6,null,null]},
+  {"a":"4688813","t":"Receptions Milestones","ti":"202","op":[5,null,null],"cur":[7,null,null]},
+  {"a":"4688813","t":"Receptions Milestones","ti":"202","op":[5,null,null],"cur":[8,null,null]},
+  {"a":"4688813","t":"Receptions Milestones","ti":"202","op":[5,null,null],"cur":[9,null,null]},
+  {"a":"4688813","t":"Receptions Milestones","ti":"202","op":[5,null,null],"cur":[10,null,null]},
+  {"a":"4831959","t":"Receptions Milestones","ti":"202","op":[3,null,null],"cur":[2,null,null]},
+  {"a":"4831959","t":"Receptions Milestones","ti":"202","op":[3,null,null],"cur":[3,null,null]},
+  {"a":"4831959","t":"Receptions Milestones","ti":"202","op":[3,null,null],"cur":[4,null,null]},
+  {"a":"4831959","t":"Receptions Milestones","ti":"202","op":[3,null,null],"cur":[5,null,null]},
+  {"a":"4831959","t":"Receptions Milestones","ti":"202","op":[3,null,null],"cur":[6,null,null]},
+  {"a":"4831959","t":"Receptions Milestones","ti":"202","op":[3,null,null],"cur":[7,null,null]},
+  {"a":"4832955","t":"Receptions Milestones","ti":"202","op":[2,null,null],"cur":[2,null,null]},
+  {"a":"4832955","t":"Receptions Milestones","ti":"202","op":[2,null,null],"cur":[3,null,null]},
+  {"a":"4832955","t":"Receptions Milestones","ti":"202","op":[2,null,null],"cur":[4,null,null]},
+  {"a":"4832955","t":"Receptions Milestones","ti":"202","op":[2,null,null],"cur":[5,null,null]},
+  {"a":"4832955","t":"Receptions Milestones","ti":"202","op":[2,null,null],"cur":[6,null,null]},
+  {"a":"4912218","t":"Receptions Milestones","ti":"202","op":[2,null,null],"cur":[2,null,null]},
+  {"a":"4912218","t":"Receptions Milestones","ti":"202","op":[2,null,null],"cur":[3,null,null]},
+  {"a":"4912218","t":"Receptions Milestones","ti":"202","op":[2,null,null],"cur":[4,null,null]},
+  {"a":"3139477","t":"Passing Completions Milestones","ti":"207","op":[21,null,null],"cur":[16,null,null]},
+  {"a":"3139477","t":"Passing Completions Milestones","ti":"207","op":[21,null,null],"cur":[18,null,null]},
+  {"a":"3139477","t":"Passing Completions Milestones","ti":"207","op":[21,null,null],"cur":[20,null,null]},
+  {"a":"3139477","t":"Passing Completions Milestones","ti":"207","op":[21,null,null],"cur":[22,null,null]},
+  {"a":"3139477","t":"Passing Completions Milestones","ti":"207","op":[21,null,null],"cur":[24,null,null]},
+  {"a":"3139477","t":"Passing Completions Milestones","ti":"207","op":[21,null,null],"cur":[26,null,null]},
+  {"a":"3139477","t":"Passing Completions Milestones","ti":"207","op":[21,null,null],"cur":[28,null,null]},
+  {"a":"3139477","t":"Passing Completions Milestones","ti":"207","op":[21,null,null],"cur":[30,null,null]},
+  {"a":"3139477","t":"Passing Completions Milestones","ti":"207","op":[21,null,null],"cur":[14,null,null]},
+  {"a":"3139477","t":"Passing Completions Milestones","ti":"207","op":[21,null,null],"cur":[21,null,null]},
+  {"a":"3139477","t":"Passing + Rushing Yards Milestones","ti":"209","op":[260,null,null],"cur":[160,null,null]},
+  {"a":"3139477","t":"Passing + Rushing Yards Milestones","ti":"209","op":[260,null,null],"cur":[170,null,null]},
+  {"a":"3139477","t":"Passing + Rushing Yards Milestones","ti":"209","op":[260,null,null],"cur":[180,null,null]},
+  {"a":"3139477","t":"Passing + Rushing Yards Milestones","ti":"209","op":[260,null,null],"cur":[190,null,null]},
+  {"a":"3139477","t":"Passing + Rushing Yards Milestones","ti":"209","op":[260,null,null],"cur":[200,null,null]},
+  {"a":"3139477","t":"Passing + Rushing Yards Milestones","ti":"209","op":[260,null,null],"cur":[210,null,null]},
+  {"a":"3139477","t":"Passing + Rushing Yards Milestones","ti":"209","op":[260,null,null],"cur":[220,null,null]},
+  {"a":"3139477","t":"Passing + Rushing Yards Milestones","ti":"209","op":[260,null,null],"cur":[230,null,null]},
+  {"a":"3139477","t":"Passing + Rushing Yards Milestones","ti":"209","op":[260,null,null],"cur":[240,null,null]},
+  {"a":"3139477","t":"Passing + Rushing Yards Milestones","ti":"209","op":[260,null,null],"cur":[250,null,null]},
+  {"a":"3139477","t":"Passing + Rushing Yards Milestones","ti":"209","op":[260,null,null],"cur":[260,null,null]},
+  {"a":"3139477","t":"Passing + Rushing Yards Milestones","ti":"209","op":[260,null,null],"cur":[270,null,null]},
+  {"a":"3139477","t":"Passing + Rushing Yards Milestones","ti":"209","op":[260,null,null],"cur":[280,null,null]},
+  {"a":"3139477","t":"Passing + Rushing Yards Milestones","ti":"209","op":[260,null,null],"cur":[290,null,null]},
+  {"a":"3139477","t":"Passing + Rushing Yards Milestones","ti":"209","op":[260,null,null],"cur":[300,null,null]},
+  {"a":"3139477","t":"Passing + Rushing Yards Milestones","ti":"209","op":[260,null,null],"cur":[310,null,null]},
+  {"a":"3139477","t":"Passing + Rushing Yards Milestones","ti":"209","op":[260,null,null],"cur":[320,null,null]},
+  {"a":"3139477","t":"Passing + Rushing Yards Milestones","ti":"209","op":[260,null,null],"cur":[330,null,null]},
+  {"a":"3139477","t":"Passing + Rushing Yards Milestones","ti":"209","op":[260,null,null],"cur":[340,null,null]},
+  {"a":"3139477","t":"Passing + Rushing Yards Milestones","ti":"209","op":[260,null,null],"cur":[350,null,null]},
+  {"a":"3139477","t":"Passing + Rushing Yards Milestones","ti":"209","op":[260,null,null],"cur":[360,null,null]},
+  {"a":"3139477","t":"Passing + Rushing Yards Milestones","ti":"209","op":[260,null,null],"cur":[370,null,null]},
+  {"a":"3139477","t":"Passing + Rushing Yards Milestones","ti":"209","op":[260,null,null],"cur":[380,null,null]},
+  {"a":"3139477","t":"Passing + Rushing Yards Milestones","ti":"209","op":[260,null,null],"cur":[390,null,null]},
+  {"a":"3139477","t":"Passing + Rushing Yards Milestones","ti":"209","op":[260,null,null],"cur":[400,null,null]},
+  {"a":"3139477","t":"Passing + Rushing Yards Milestones","ti":"209","op":[260,null,null],"cur":[410,null,null]},
+  {"a":"3139477","t":"Passing + Rushing Yards Milestones","ti":"209","op":[260,null,null],"cur":[420,null,null]},
+  {"a":"3139477","t":"Passing + Rushing Yards Milestones","ti":"209","op":[260,null,null],"cur":[150,null,null]},
+  {"a":"3139477","t":"Passing + Rushing Yards Milestones","ti":"209","op":[260,null,null],"cur":[246,null,null]},
+  {"a":"4240391","t":"Passing + Rushing Yards Milestones","ti":"209","op":[200,null,null],"cur":[150,null,null]},
+  {"a":"4240391","t":"Passing + Rushing Yards Milestones","ti":"209","op":[200,null,null],"cur":[160,null,null]},
+  {"a":"4240391","t":"Passing + Rushing Yards Milestones","ti":"209","op":[200,null,null],"cur":[170,null,null]},
+  {"a":"4240391","t":"Passing + Rushing Yards Milestones","ti":"209","op":[200,null,null],"cur":[180,null,null]},
+  {"a":"4240391","t":"Passing + Rushing Yards Milestones","ti":"209","op":[200,null,null],"cur":[190,null,null]},
+  {"a":"4240391","t":"Passing + Rushing Yards Milestones","ti":"209","op":[200,null,null],"cur":[200,null,null]},
+  {"a":"4240391","t":"Passing + Rushing Yards Milestones","ti":"209","op":[200,null,null],"cur":[210,null,null]},
+  {"a":"4240391","t":"Passing + Rushing Yards Milestones","ti":"209","op":[200,null,null],"cur":[220,null,null]},
+  {"a":"4240391","t":"Passing + Rushing Yards Milestones","ti":"209","op":[200,null,null],"cur":[230,null,null]},
+  {"a":"4240391","t":"Passing + Rushing Yards Milestones","ti":"209","op":[200,null,null],"cur":[240,null,null]},
+  {"a":"4240391","t":"Passing + Rushing Yards Milestones","ti":"209","op":[200,null,null],"cur":[250,null,null]},
+  {"a":"4240391","t":"Passing + Rushing Yards Milestones","ti":"209","op":[200,null,null],"cur":[260,null,null]},
+  {"a":"4240391","t":"Passing + Rushing Yards Milestones","ti":"209","op":[200,null,null],"cur":[270,null,null]},
+  {"a":"4240391","t":"Passing + Rushing Yards Milestones","ti":"209","op":[200,null,null],"cur":[280,null,null]},
+  {"a":"4240391","t":"Passing + Rushing Yards Milestones","ti":"209","op":[200,null,null],"cur":[290,null,null]},
+  {"a":"4240391","t":"Passing + Rushing Yards Milestones","ti":"209","op":[200,null,null],"cur":[300,null,null]},
+  {"a":"4240391","t":"Passing + Rushing Yards Milestones","ti":"209","op":[200,null,null],"cur":[310,null,null]},
+  {"a":"4240391","t":"Passing + Rushing Yards Milestones","ti":"209","op":[200,null,null],"cur":[320,null,null]},
+  {"a":"4240391","t":"Passing + Rushing Yards Milestones","ti":"209","op":[200,null,null],"cur":[330,null,null]},
+  {"a":"4240391","t":"Passing + Rushing Yards Milestones","ti":"209","op":[200,null,null],"cur":[340,null,null]},
+  {"a":"4240391","t":"Passing + Rushing Yards Milestones","ti":"209","op":[200,null,null],"cur":[350,null,null]},
+  {"a":"4240391","t":"Passing + Rushing Yards Milestones","ti":"209","op":[200,null,null],"cur":[194,null,null]},
+  {"a":"4240391","t":"Passing + Rushing Yards Milestones","ti":"209","op":[200,null,null],"cur":[360,null,null]}
+ ],
+   "sample": [
+    {
+     "competition": {
+      "id": "401873139"
+     },
+     "athlete": {
+      "id": "3139477"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "8",
+      "name": "Total Passing Yards (incl. overtime)"
+     },
+     "lastUpdated": "2026-12-15T14:14Z",
+     "current": {
+      "target": {
+       "value": 232.5,
+       "displayValue": "232.5"
+      }
+     },
+     "open": {
+      "target": {
+       "value": 235.5,
+       "displayValue": "235.5"
+      }
+     }
+    },
+    {
+     "competition": {
+      "id": "401873139"
+     },
+     "athlete": {
+      "id": "3139477"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "8",
+      "name": "Total Passing Yards (incl. overtime)"
+     },
+     "lastUpdated": "2026-12-15T14:14Z",
+     "current": {
+      "target": {
+       "value": 232.5,
+       "displayValue": "232.5"
+      }
+     },
+     "open": {
+      "target": {
+       "value": 235.5,
+       "displayValue": "235.5"
+      }
+     }
+    }
+   ]
+  }
+ },
+ "names": {
+  "15683": [
+   "Justin Tucker",
+   "KC"
+  ],
+  "15718": [
+   "Greg Van Roten",
+   "NE"
+  ],
+  "15847": [
+   "Travis Kelce",
+   "KC"
+  ],
+  "16665": [
+   "James Winchester",
+   "KC"
+  ],
+  "16771": [
+   "Morgan Moses",
+   "NE"
+  ],
+  "16910": [
+   "DaQuan Jones",
+   "NE"
+  ],
+  "2574056": [
+   "Kevin Byard",
+   "NE"
+  ],
+  "2574511": [
+   "Brandon Allen",
+   "NE"
+  ],
+  "2977740": [
+   "Emmanuel Ogbah",
+   "KC"
+  ],
+  "2991662": [
+   "Mack Hollins",
+   "NE"
+  ],
+  "3044859": [
+   "Chris Jones",
+   "KC"
+  ],
+  "3046439": [
+   "Hunter Henry",
+   "NE"
+  ],
+  "3055886": [
+   "Matt Pryor",
+   "NE"
+  ],
+  "3055899": [
+   "Harrison Butker",
+   "KC"
+  ],
+  "3118892": [
+   "Justin Watson",
+   "KC"
+  ],
+  "3122793": [
+   "Harold Landry III",
+   "NE"
+  ],
+  "3129310": [
+   "Drue Tranquill",
+   "KC"
+  ],
+  "3129446": [
+   "Robert Spillane",
+   "NE"
+  ],
+  "3139477": [
+   "Patrick Mahomes",
+   "KC"
+  ],
+  "3915106": [
+   "Fred Johnson",
+   "KC"
+  ],
+  "3915525": [
+   "Dre'Mont Jones",
+   "NE"
+  ],
+  "3916923": [
+   "Carlton Davis III",
+   "NE"
+  ],
+  "4035433": [
+   "Kristian Fulton",
+   "KC"
+  ],
+  "4035685": [
+   "Mitch Wishnowsky",
+   "NE"
+  ],
+  "4036651": [
+   "Kindle Vildor",
+   "NE"
+  ],
+  "4036959": [
+   "Cole Christiansen",
+   "KC"
+  ],
+  "4039413": [
+   "Alohi Gilman",
+   "KC"
+  ],
+  "4039505": [
+   "Reggie Gilliam",
+   "NE"
+  ],
+  "4040432": [
+   "L'Jarius Sneed",
+   "KC"
+  ],
+  "4040761": [
+   "Devin Singletary",
+   "KC"
+  ],
+  "4043039": [
+   "Mike Caliendo",
+   "KC"
+  ],
+  "4043041": [
+   "Jaylon Moore",
+   "KC"
+  ],
+  "4046545": [
+   "Mike Onwenu",
+   "NE"
+  ],
+  "4047646": [
+   "A.J. Brown",
+   "NE"
+  ],
+  "4047941": [
+   "Brenden Schooler",
+   "NE"
+  ],
+  "4239699": [
+   "Milton Williams",
+   "NE"
+  ],
+  "4240042": [
+   "Cory Durden",
+   "NE"
+  ],
+  "4240391": [
+   "Tommy DeVito",
+   "NE"
+  ],
+  "4240472": [
+   "Noah Gray",
+   "KC"
+  ],
+  "4241385": [
+   "Creed Humphrey",
+   "KC"
+  ],
+  "4241720": [
+   "Marcus Jones",
+   "NE"
+  ],
+  "4242459": [
+   "Trey Smith",
+   "KC"
+  ],
+  "4242996": [
+   "Arron Mosby",
+   "NE"
+  ],
+  "4244310": [
+   "Mike Brown",
+   "NE"
+  ],
+  "4245273": [
+   "Christian Elliss",
+   "NE"
+  ],
+  "4247722": [
+   "Benton Whitley",
+   "NE"
+  ],
+  "4249766": [
+   "Jack Cochrane",
+   "KC"
+  ],
+  "4256074": [
+   "Khyiris Tonga",
+   "KC"
+  ],
+  "4259646": [
+   "Alijah Vera-Tucker",
+   "NE"
+  ],
+  "4360063": [
+   "Lorenz Metz",
+   "NE"
+  ],
+  "4360413": [
+   "Shaka Heyward",
+   "NE"
+  ],
+  "4361340": [
+   "Tyreke Smith",
+   "KC"
+  ],
+  "4361432": [
+   "Romeo Doubs",
+   "NE"
+  ],
+  "4361496": [
+   "Matt Araiza",
+   "KC"
+  ],
+  "4361964": [
+   "Chamarri Conner",
+   "KC"
+  ],
+  "4362759": [
+   "Nick Bolton",
+   "KC"
+  ],
+  "4362887": [
+   "Justin Fields",
+   "KC"
+  ],
+  "4362890": [
+   "Ben Brown",
+   "NE"
+  ],
+  "4362921": [
+   "Tyquan Thornton",
+   "KC"
+  ],
+  "4363554": [
+   "Thomas Odukoya",
+   "KC"
+  ],
+  "4365395": [
+   "Julian Hill",
+   "NE"
+  ],
+  "4367645": [
+   "Hunter Nourzad",
+   "KC"
+  ],
+  "4368113": [
+   "Charles Woods",
+   "NE"
+  ],
+  "4369466": [
+   "Ryan Miller",
+   "NE"
+  ],
+  "4370876": [
+   "Matt Waletzko",
+   "KC"
+  ],
+  "4372026": [
+   "Cameron Latu",
+   "NE"
+  ],
+  "4372070": [
+   "Ben VanSumeren",
+   "KC"
+  ],
+  "4373280": [
+   "Joshua Ezeudu",
+   "KC"
+  ],
+  "4379401": [
+   "John FitzPatrick",
+   "KC"
+  ],
+  "4426659": [
+   "George Karlaftis",
+   "KC"
+  ],
+  "4427095": [
+   "DeMario Douglas",
+   "NE"
+  ],
+  "4427600": [
+   "Terrell Jennings",
+   "NE"
+  ],
+  "4428072": [
+   "Darius Muasau",
+   "NE"
+  ],
+  "4428232": [
+   "Dell Pettus",
+   "NE"
+  ],
+  "4428331": [
+   "Rashee Rice",
+   "KC"
+  ],
+  "4428383": [
+   "Chris Roland-Wallace",
+   "KC"
+  ],
+  "4428394": [
+   "Walter Rouse",
+   "NE"
+  ],
+  "4428930": [
+   "Craig Woodson",
+   "NE"
+  ],
+  "4430723": [
+   "Jared Wiley",
+   "KC"
+  ],
+  "4431142": [
+   "Jimmy Holiday",
+   "KC"
+  ],
+  "4431196": [
+   "Jake Briningstool",
+   "KC"
+  ],
+  "4431431": [
+   "Corey Kiner",
+   "NE"
+  ],
+  "4431452": [
+   "Drake Maye",
+   "NE"
+  ],
+  "4431465": [
+   "Behren Morton",
+   "NE"
+  ],
+  "4431526": [
+   "Dametrious Crownover",
+   "NE"
+  ],
+  "4431534": [
+   "Ethan Downs",
+   "KC"
+  ],
+  "4431561": [
+   "Bryson Eason",
+   "KC"
+  ],
+  "4431595": [
+   "Kingsley Suamataia",
+   "KC"
+  ],
+  "4431598": [
+   "Leonard Taylor III",
+   "NE"
+  ],
+  "4432710": [
+   "TreVeyon Henderson",
+   "NE"
+  ],
+  "4432758": [
+   "Jaylen Reed",
+   "NE"
+  ],
+  "4565293": [
+   "Marcus Bryant",
+   "NE"
+  ],
+  "4566190": [
+   "Kahlil Benson",
+   "KC"
+  ],
+  "4567048": [
+   "Kenneth Walker III",
+   "KC"
+  ],
+  "4567171": [
+   "Eric Gregory",
+   "NE"
+  ],
+  "4567747": [
+   "Garrett Nussmeier",
+   "KC"
+  ],
+  "4567826": [
+   "Cooper McDonald",
+   "KC"
+  ],
+  "4569001": [
+   "Cameron Ross",
+   "KC"
+  ],
+  "4569173": [
+   "Rhamondre Stevenson",
+   "NE"
+  ],
+  "4569659": [
+   "Josh Simmons",
+   "KC"
+  ],
+  "4569923": [
+   "Andy Borregales",
+   "NE"
+  ],
+  "4571627": [
+   "Ethan Driskell",
+   "KC"
+  ],
+  "4573152": [
+   "Marcus Harris",
+   "KC"
+  ],
+  "4573243": [
+   "Chandler Brayboy",
+   "NE"
+  ],
+  "4591008": [
+   "Omarr Norman-Lott",
+   "KC"
+  ],
+  "4596602": [
+   "Brashard Smith",
+   "KC"
+  ],
+  "4599198": [
+   "Jared Wilson",
+   "NE"
+  ],
+  "4602389": [
+   "Jeffrey Bassa",
+   "KC"
+  ],
+  "4602984": [
+   "Diego Pounds",
+   "KC"
+  ],
+  "4605841": [
+   "Nate Carter",
+   "KC"
+  ],
+  "4606666": [
+   "Karon Prunty",
+   "NE"
+  ],
+  "4610705": [
+   "Nohl Williams",
+   "KC"
+  ],
+  "4611993": [
+   "Joshua Farmer",
+   "NE"
+  ],
+  "4612387": [
+   "Felix Anudike-Uzomah",
+   "KC"
+  ],
+  "4613202": [
+   "Kyle Williams",
+   "NE"
+  ],
+  "4676889": [
+   "Myles Montgomery",
+   "NE"
+  ],
+  "4682626": [
+   "Pete Nygra",
+   "KC"
+  ],
+  "4683062": [
+   "Xavier Worthy",
+   "KC"
+  ],
+  "4683308": [
+   "Tanner Arkin",
+   "NE"
+  ],
+  "4683450": [
+   "Tommy Akingbesote",
+   "NE"
+  ],
+  "4684432": [
+   "Ashton Gillotte",
+   "KC"
+  ],
+  "4685232": [
+   "Jaden Hicks",
+   "KC"
+  ],
+  "4685298": [
+   "Will Campbell",
+   "NE"
+  ],
+  "4685489": [
+   "Jaydn Ott",
+   "KC"
+  ],
+  "4685491": [
+   "Xavier Nwankpa",
+   "KC"
+  ],
+  "4686447": [
+   "J.R. Singleton",
+   "KC"
+  ],
+  "4686772": [
+   "Christian Gonzalez",
+   "NE"
+  ],
+  "4688366": [
+   "Elliott Davison",
+   "NE"
+  ],
+  "4688432": [
+   "Elijah Ponder",
+   "NE"
+  ],
+  "4688779": [
+   "Channing Canada",
+   "NE"
+  ],
+  "4688813": [
+   "Josh Downs",
+   "KC"
+  ],
+  "4690606": [
+   "Al'zillion Hamilton",
+   "NE"
+  ],
+  "4695193": [
+   "Efton Chism III",
+   "NE"
+  ],
+  "4695254": [
+   "Julian Ashby",
+   "NE"
+  ],
+  "4698181": [
+   "Quintayvious Hutchins",
+   "NE"
+  ],
+  "4698253": [
+   "Lan Larison",
+   "NE"
+  ],
+  "4702908": [
+   "Omari Evans",
+   "KC"
+  ],
+  "4705926": [
+   "Michael Heldman",
+   "KC"
+  ],
+  "4708490": [
+   "John Michael Gyllenborg",
+   "KC"
+  ],
+  "4710706": [
+   "Jadon Canady",
+   "KC"
+  ],
+  "4831959": [
+   "Eli Raridon",
+   "NE"
+  ],
+  "4832955": [
+   "Emmett Johnson",
+   "KC"
+  ],
+  "4837244": [
+   "Gabe Jacas",
+   "NE"
+  ],
+  "4837252": [
+   "Jack Pyburn",
+   "KC"
+  ],
+  "4871063": [
+   "Peter Woods",
+   "KC"
+  ],
+  "4880124": [
+   "Mansoor Delane",
+   "KC"
+  ],
+  "4880312": [
+   "D'Arco Perkins-McAllister",
+   "KC"
+  ],
+  "4885466": [
+   "Jeff Caldwell",
+   "KC"
+  ],
+  "4890074": [
+   "Erick Hunter",
+   "NE"
+  ],
+  "4912116": [
+   "Khalil Jacobs",
+   "NE"
+  ],
+  "4912218": [
+   "Cyrus Allen",
+   "KC"
+  ],
+  "4912338": [
+   "Aiden Fisher",
+   "KC"
+  ],
+  "4916597": [
+   "Andrew Rupcich",
+   "NE"
+  ],
+  "4921438": [
+   "Caleb Lomu",
+   "NE"
+  ],
+  "5011554": [
+   "Kyle Dixon",
+   "NE"
+  ],
+  "5081093": [
+   "DeShon Singleton",
+   "KC"
+  ],
+  "5081728": [
+   "Jeremiah Pharms Jr.",
+   "NE"
+  ],
+  "5081927": [
+   "R Mason Thomas",
+   "KC"
+  ],
+  "5082630": [
+   "Jalen Royals",
+   "KC"
+  ],
+  "5085407": [
+   "Namdi Obiazor",
+   "NE"
+  ],
+  "5093923": [
+   "Andrew Armstrong",
+   "KC"
+  ],
+  "5278708": [
+   "Melvin Smith Jr.",
+   "KC"
+  ]
+ }
+}
