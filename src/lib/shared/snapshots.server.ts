@@ -120,7 +120,22 @@ export function etDays(games: readonly GameLike[]): Date[] {
   return [...keys].sort().map((k) => new Date(`${k}T00:00:00Z`));
 }
 
-/** The copy with these fresh games laid over it (matched by id); a field the fresh game lacks keeps the copy's. */
+/** Live play-by-play fields (football): taken from the fresh scoreboard only, never from the copy. */
+const LIVE_PLAY_FIELDS = [
+  "possession",
+  "isRedZone",
+  "downDistance",
+  "ballSpot",
+  "timeouts",
+  "scoringAlert",
+  "kicking",
+  "playState",
+] as const;
+
+/**
+ * The copy with these fresh games laid over it (matched by id); a field the fresh game lacks keeps the
+ * copy's, except the live play state (LIVE_PLAY_FIELDS), which only the fresh game sets.
+ */
 export function overlayGames<T>(data: T, fresh: readonly GameLike[]): T {
   const byId = new Map(fresh.filter((g) => g.id).map((g) => [g.id as string, g]));
   if (!byId.size) return data;
@@ -128,6 +143,9 @@ export function overlayGames<T>(data: T, fresh: readonly GameLike[]): T {
     const f = old.id ? byId.get(old.id) : undefined;
     if (!f) return old;
     const out: Record<string, unknown> = { ...old };
+    // The moment-to-moment play state is the scoreboard's alone: a down, kickoff or score the copy
+    // caught hours ago must not stand in for what ESPN leaves out now.
+    for (const k of LIVE_PLAY_FIELDS) delete out[k];
     for (const [k, v] of Object.entries(f)) if (v !== undefined && v !== null) out[k] = v;
     return out as GameLike;
   };

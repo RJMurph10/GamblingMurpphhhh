@@ -35,15 +35,18 @@ export function LiveGameRow({ game, showDown }: { game: Game; showDown: boolean 
   // live down-and-distance to report. As soon as downs return, show them.
   const liveDownDistance = game.downDistance?.trim() ?? "";
   const hasLiveDowns = liveDownDistance !== "" && !/^[-—]+$/.test(liveDownDistance);
-  // After the extra point (or on the kickoff), the team that scored is kicking off to the other.
-  const kickoffTeam = game.kicking && !hasLiveDowns ? teamById(game.kicking.teamId) : undefined;
-  // The TD / FG label only belongs to the play right after the score; once ESPN's last play is
-  // something else (a punt on the next drive, say), it must not come back.
+  // The TD / FG label stays from the score through the extra point and the kickoff after it (ESPN
+  // logs the extra point within seconds, so ending it there hid it almost every time). Once ESPN's
+  // last play is something else (a punt on the next drive, say), or downs are back, it's gone.
   const showScoringTransition =
     Boolean(game.scoringAlert) &&
     !hasLiveDowns &&
-    !kickoffTeam &&
-    (game.playState === undefined || game.playState === "score");
+    (game.playState === undefined || game.playState === "score" || game.playState === "kick");
+  // A kickoff with no score just before it (the start of a half): the kicking team.
+  const kickoffTeam =
+    game.kicking && !hasLiveDowns && !showScoringTransition
+      ? teamById(game.kicking.teamId)
+      : undefined;
   // Team whose side of the field the ball is on (none at midfield).
   const ballTeam =
     game.ballSpot?.side === "away" ? away : game.ballSpot?.side === "home" ? home : null;
