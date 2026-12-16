@@ -1,0 +1,27 @@
+name: polymarket live probe
+on:
+  push: { branches: [polymarket-live-probe] }
+  workflow_dispatch:
+    inputs:
+      minutes: { default: "45" }
+permissions: { contents: write }
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install websockets
+      - run: python3 probe/poly_vs_espn.py ${{ github.event.inputs.minutes || '45' }}
+      - run: python3 probe/poly_analyze.py | tee probe/poly-summary.txt
+      - if: always()
+        run: |
+          git config user.name probe; git config user.email probe@users.noreply.github.com
+          stamp=$(date -u +%Y%m%d%H%M)
+          cp probe/poly-log.jsonl /tmp/log.jsonl; cp probe/poly-raw.jsonl /tmp/raw.jsonl; cp probe/poly-summary.txt /tmp/summary.txt || true
+          git fetch -q origin props-site && git checkout -q -B props-site origin/props-site
+          mkdir -p probes
+          gzip -c /tmp/log.jsonl > probes/poly-vs-espn-$stamp.jsonl.gz
+          gzip -c /tmp/raw.jsonl > probes/poly-raw-$stamp.jsonl.gz
+          cp /tmp/summary.txt probes/poly-vs-espn-$stamp.txt || true
+          git add probes && git commit -qm "probe: polymarket vs espn log" && git push -q origin props-site
