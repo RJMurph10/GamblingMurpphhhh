@@ -19,7 +19,7 @@ export function LiveResults({
   groups,
   footnote,
 }: {
-  league: "nba" | "cbb" | "nfl" | "cfb" | "nhl";
+  league: "nba" | "cbb" | "nfl" | "cfb" | "nhl" | "mlb";
   /** Rows of the summary table: a label and which recorded picks belong to it. */
   groups: { label: string; test: (p: LivePick) => boolean }[];
   footnote?: string;

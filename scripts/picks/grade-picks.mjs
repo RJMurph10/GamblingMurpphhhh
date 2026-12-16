@@ -21,6 +21,7 @@ const LEAGUES = {
   nfl: "football/nfl",
   cfb: "football/college-football",
   nhl: "hockey/nhl",
+  mlb: "baseball/mlb",
 };
 
 /**
@@ -34,7 +35,8 @@ export function closeFrom(summary) {
   let home = null;
   const d = String(pc.details ?? "").trim();
   const teams = summary?.header?.competitions?.[0]?.competitors ?? [];
-  const abbrOf = (h) => String(teams.find((x) => x.homeAway === h)?.team?.abbreviation ?? "").toUpperCase();
+  const abbrOf = (h) =>
+    String(teams.find((x) => x.homeAway === h)?.team?.abbreviation ?? "").toUpperCase();
   if (/^(even|pk|pick)/i.test(d)) home = 0;
   else {
     const m = d.match(/^(\S+)\s+([+-]?\d+(?:\.\d+)?)$/);
@@ -77,6 +79,8 @@ async function get(url, tries = 3) {
   return null;
 }
 
+/** MLB seasons are calendar years ("2027"); the rest run fall to spring ("2026-27"). */
+const seasonFor = (league, day) => (league === "mlb" ? day.slice(0, 4) : seasonOf(day));
 const seasonOf = (day) => {
   const [y, m] = day.split("-").map(Number);
   const end = m >= 8 ? y + 1 : y;
@@ -98,7 +102,12 @@ export function grade(p, score) {
     if (score) {
       const won = pickHome ? score[1] > score[0] : score[0] > score[1];
       result = score[0] === score[1] ? "push" : won ? "win" : "loss";
-      units = result === "win" ? Math.round(payout(p.price ?? p.line) * 100) / 100 : result === "loss" ? -1 : 0;
+      units =
+        result === "win"
+          ? Math.round(payout(p.price ?? p.line) * 100) / 100
+          : result === "loss"
+            ? -1
+            : 0;
     }
     const c = p.closeMl;
     if (c && p.openHome != null && p.openAway != null) {
@@ -181,7 +190,7 @@ async function main() {
       }
       if (changed) await writeFile(file, JSON.stringify(data, null, 1));
       const day = f.slice(0, 10);
-      const list = seasons.get(seasonOf(day)) ?? [];
+      const list = seasons.get(seasonFor(league, day)) ?? [];
       for (const p of data.picks ?? []) {
         if (p.void) continue;
         const { result, clv, units } = grade(p, p.score ?? null);
@@ -210,7 +219,7 @@ async function main() {
           ...(p.market === "moneyline" ? { price: p.price ?? p.line, units } : {}),
         });
       }
-      seasons.set(seasonOf(day), list);
+      seasons.set(seasonFor(league, day), list);
     }
     for (const [season, picks] of seasons)
       await writeFile(
