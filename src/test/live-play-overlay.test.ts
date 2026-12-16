@@ -29,4 +29,26 @@ describe("overlayGames live play state", () => {
     // other fields the scoreboard lacks still come from the copy
     expect(g.spread).toBe("JAX -3");
   });
+
+  it("keeps the copy's puck line and total when the scoreboard only has the moneyline", () => {
+    const copy = [
+      {
+        id: "401",
+        status: "final",
+        odds: { spread: -1.5, total: 6.5, mlHome: -150, mlAway: 130 },
+        away: { team: { id: "1" }, score: 2 },
+      },
+    ];
+    const fresh = [
+      {
+        id: "401",
+        status: "final",
+        odds: { spread: null, total: null, mlHome: -155, mlAway: 135 },
+        away: { team: { id: "1" }, score: 3 },
+      },
+    ];
+    const [g] = overlayGames(copy, fresh) as Record<string, any>[];
+    expect(g.odds).toEqual({ spread: -1.5, total: 6.5, mlHome: -155, mlAway: 135 });
+    expect(g.away.score).toBe(3);
+  });
 });
