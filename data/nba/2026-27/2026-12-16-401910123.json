@@ -437,5 +437,319 @@
    ]
   }
  },
- "props": {}
+ "props": {
+  "open": {
+   "at": "2026-12-16T10:18:13.244Z",
+   "provider": 100,
+   "count": 34,
+   "rows": [
+  {"a":"3134908","t":"Total Points","ti":"1","op":[10.5,null,null],"cur":[10.5,null,null],"px":[103,107]},
+  {"a":"3134908","t":"Total Points","ti":"1","op":[10.5,null,null],"cur":[10.5,null,null],"px":[-132,-137]},
+  {"a":"4395625","t":"Total Points","ti":"1","op":[14.5,null,null],"cur":[14.5,null,null],"px":[-106,-109]},
+  {"a":"4395625","t":"Total Points","ti":"1","op":[14.5,null,null],"cur":[14.5,null,null],"px":[-120,-117]},
+  {"a":"4395724","t":"Total Points","ti":"1","op":[15.5,null,null],"cur":[15.5,null,null],"px":[-108,-107]},
+  {"a":"4395724","t":"Total Points","ti":"1","op":[15.5,null,null],"cur":[15.5,null,null],"px":[-118,-119]},
+  {"a":"4433134","t":"Total Points","ti":"1","op":[26.5,null,null],"cur":[27.5,null,null],"px":[-108,-123]},
+  {"a":"4433134","t":"Total Points","ti":"1","op":[26.5,null,null],"cur":[27.5,null,null],"px":[-118,-103]},
+  {"a":"4684272","t":"Total Points","ti":"1","op":[8.5,null,null],"cur":[8.5,null,null],"px":[-123,-123]},
+  {"a":"4684272","t":"Total Points","ti":"1","op":[8.5,null,null],"cur":[8.5,null,null],"px":[-104,-104]},
+  {"a":"4395625","t":"Total 3-Point Field Goals","ti":"4","op":[1.5,null,null],"cur":[1.5,null,null],"px":[151,145]},
+  {"a":"4395625","t":"Total 3-Point Field Goals","ti":"4","op":[1.5,null,null],"cur":[1.5,null,null],"px":[-201,-192]},
+  {"a":"4395630","t":"Total 3-Point Field Goals","ti":"4","op":[1.5,null,null],"cur":[1.5,null,null],"px":[-169,-169]},
+  {"a":"4395630","t":"Total 3-Point Field Goals","ti":"4","op":[1.5,null,null],"cur":[1.5,null,null],"px":[128,128]},
+  {"a":"4395724","t":"Total 3-Point Field Goals","ti":"4","op":[2.5,null,null],"cur":[2.5,null,null],"px":[119,105]},
+  {"a":"4395724","t":"Total 3-Point Field Goals","ti":"4","op":[2.5,null,null],"cur":[2.5,null,null],"px":[-157,-139]},
+  {"a":"4433134","t":"Total 3-Point Field Goals","ti":"4","op":[0.5,null,null],"cur":[1.5,null,null],"px":[173,-224]},
+  {"a":"4433134","t":"Total 3-Point Field Goals","ti":"4","op":[0.5,null,null],"cur":[1.5,null,null],"px":[-232,167]},
+  {"a":"4592479","t":"Total 3-Point Field Goals","ti":"4","op":[2.5,null,null],"cur":[2.5,null,null],"px":[139,147]},
+  {"a":"4592479","t":"Total 3-Point Field Goals","ti":"4","op":[2.5,null,null],"cur":[2.5,null,null],"px":[-184,-195]},
+  {"a":"4684272","t":"Total 3-Point Field Goals","ti":"4","op":[1.5,null,null],"cur":[1.5,null,null],"px":[-142,-162]},
+  {"a":"4684272","t":"Total 3-Point Field Goals","ti":"4","op":[1.5,null,null],"cur":[1.5,null,null],"px":[108,123]},
+  {"a":"4845367","t":"Total 3-Point Field Goals","ti":"4","op":[1.5,null,null],"cur":[1.5,null,null],"px":[-165,-169]},
+  {"a":"4845367","t":"Total 3-Point Field Goals","ti":"4","op":[1.5,null,null],"cur":[1.5,null,null],"px":[125,128]},
+  {"a":"5037871","t":"Total 3-Point Field Goals","ti":"4","op":[0.5,null,null],"cur":[0.5,null,null],"px":[-236,-239]},
+  {"a":"5037871","t":"Total 3-Point Field Goals","ti":"4","op":[0.5,null,null],"cur":[0.5,null,null],"px":[176,178]},
+  {"a":"5104157","t":"Total 3-Point Field Goals","ti":"4","op":[2.5,null,null],"cur":[1.5,null,null],"px":[-189,145]},
+  {"a":"5104157","t":"Total 3-Point Field Goals","ti":"4","op":[2.5,null,null],"cur":[1.5,null,null],"px":[142,-193]},
+  {"a":null,"tm":"24","t":"Team Total Points","ti":"98","op":[109.5,null,null],"cur":[109.5,null,null],"px":[-115,-115]},
+  {"a":null,"tm":"24","t":"Team Total Points","ti":"98","op":[109.5,null,null],"cur":[109.5,null,null],"px":[-105,-105]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[109.5,null,null],"cur":[108.5,null,null],"px":[-118,-105]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[109.5,null,null],"cur":[108.5,null,null],"px":[-102,-115]},
+  {"a":null,"t":"Will There Be Overtime?","ti":"153","cur":[null,1500,null]},
+  {"a":null,"t":"Will There Be Overtime?","ti":"153","cur":[null,-3000,null]}
+ ],
+   "sample": [
+    {
+     "competition": {
+      "id": "401910123"
+     },
+     "athlete": {
+      "id": "3134908"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "1",
+      "name": "Total Points"
+     },
+     "odds": {
+      "american": {
+       "value": "+103",
+       "open": "+107"
+      },
+      "decimal": {
+       "value": "2.03",
+       "open": "2.07"
+      },
+      "fraction": {
+       "value": "103/100",
+       "open": "107/100"
+      },
+      "total": {
+       "value": "10.5",
+       "open": "10.5"
+      }
+     },
+     "lastUpdated": "2026-12-16T12:44Z",
+     "current": {
+      "target": {
+       "value": 10.5,
+       "displayValue": "10.5"
+      }
+     },
+     "open": {
+      "target": {
+       "value": 10.5,
+       "displayValue": "10.5"
+      }
+     }
+    },
+    {
+     "competition": {
+      "id": "401910123"
+     },
+     "athlete": {
+      "id": "3134908"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "1",
+      "name": "Total Points"
+     },
+     "odds": {
+      "american": {
+       "value": "-132",
+       "open": "-137"
+      },
+      "decimal": {
+       "value": "1.75",
+       "open": "1.72"
+      },
+      "fraction": {
+       "value": "25/33",
+       "open": "100/137"
+      },
+      "total": {
+       "value": "10.5",
+       "open": "10.5"
+      }
+     },
+     "lastUpdated": "2026-12-16T12:44Z",
+     "current": {
+      "target": {
+       "value": 10.5,
+       "displayValue": "10.5"
+      }
+     },
+     "open": {
+      "target": {
+       "value": 10.5,
+       "displayValue": "10.5"
+      }
+     }
+    }
+   ]
+  },
+  "latest": {
+   "at": "2026-12-16T10:18:13.244Z",
+   "count": 34,
+   "rows": [
+  {"a":"3134908","t":"Total Points","ti":"1","op":[10.5,null,null],"cur":[10.5,null,null],"px":[103,107]},
+  {"a":"3134908","t":"Total Points","ti":"1","op":[10.5,null,null],"cur":[10.5,null,null],"px":[-132,-137]},
+  {"a":"4395625","t":"Total Points","ti":"1","op":[14.5,null,null],"cur":[14.5,null,null],"px":[-106,-109]},
+  {"a":"4395625","t":"Total Points","ti":"1","op":[14.5,null,null],"cur":[14.5,null,null],"px":[-120,-117]},
+  {"a":"4395724","t":"Total Points","ti":"1","op":[15.5,null,null],"cur":[15.5,null,null],"px":[-108,-107]},
+  {"a":"4395724","t":"Total Points","ti":"1","op":[15.5,null,null],"cur":[15.5,null,null],"px":[-118,-119]},
+  {"a":"4433134","t":"Total Points","ti":"1","op":[26.5,null,null],"cur":[27.5,null,null],"px":[-108,-123]},
+  {"a":"4433134","t":"Total Points","ti":"1","op":[26.5,null,null],"cur":[27.5,null,null],"px":[-118,-103]},
+  {"a":"4684272","t":"Total Points","ti":"1","op":[8.5,null,null],"cur":[8.5,null,null],"px":[-123,-123]},
+  {"a":"4684272","t":"Total Points","ti":"1","op":[8.5,null,null],"cur":[8.5,null,null],"px":[-104,-104]},
+  {"a":"4395625","t":"Total 3-Point Field Goals","ti":"4","op":[1.5,null,null],"cur":[1.5,null,null],"px":[151,145]},
+  {"a":"4395625","t":"Total 3-Point Field Goals","ti":"4","op":[1.5,null,null],"cur":[1.5,null,null],"px":[-201,-192]},
+  {"a":"4395630","t":"Total 3-Point Field Goals","ti":"4","op":[1.5,null,null],"cur":[1.5,null,null],"px":[-169,-169]},
+  {"a":"4395630","t":"Total 3-Point Field Goals","ti":"4","op":[1.5,null,null],"cur":[1.5,null,null],"px":[128,128]},
+  {"a":"4395724","t":"Total 3-Point Field Goals","ti":"4","op":[2.5,null,null],"cur":[2.5,null,null],"px":[119,105]},
+  {"a":"4395724","t":"Total 3-Point Field Goals","ti":"4","op":[2.5,null,null],"cur":[2.5,null,null],"px":[-157,-139]},
+  {"a":"4433134","t":"Total 3-Point Field Goals","ti":"4","op":[0.5,null,null],"cur":[1.5,null,null],"px":[173,-224]},
+  {"a":"4433134","t":"Total 3-Point Field Goals","ti":"4","op":[0.5,null,null],"cur":[1.5,null,null],"px":[-232,167]},
+  {"a":"4592479","t":"Total 3-Point Field Goals","ti":"4","op":[2.5,null,null],"cur":[2.5,null,null],"px":[139,147]},
+  {"a":"4592479","t":"Total 3-Point Field Goals","ti":"4","op":[2.5,null,null],"cur":[2.5,null,null],"px":[-184,-195]},
+  {"a":"4684272","t":"Total 3-Point Field Goals","ti":"4","op":[1.5,null,null],"cur":[1.5,null,null],"px":[-142,-162]},
+  {"a":"4684272","t":"Total 3-Point Field Goals","ti":"4","op":[1.5,null,null],"cur":[1.5,null,null],"px":[108,123]},
+  {"a":"4845367","t":"Total 3-Point Field Goals","ti":"4","op":[1.5,null,null],"cur":[1.5,null,null],"px":[-165,-169]},
+  {"a":"4845367","t":"Total 3-Point Field Goals","ti":"4","op":[1.5,null,null],"cur":[1.5,null,null],"px":[125,128]},
+  {"a":"5037871","t":"Total 3-Point Field Goals","ti":"4","op":[0.5,null,null],"cur":[0.5,null,null],"px":[-236,-239]},
+  {"a":"5037871","t":"Total 3-Point Field Goals","ti":"4","op":[0.5,null,null],"cur":[0.5,null,null],"px":[176,178]},
+  {"a":"5104157","t":"Total 3-Point Field Goals","ti":"4","op":[2.5,null,null],"cur":[1.5,null,null],"px":[-189,145]},
+  {"a":"5104157","t":"Total 3-Point Field Goals","ti":"4","op":[2.5,null,null],"cur":[1.5,null,null],"px":[142,-193]},
+  {"a":null,"tm":"24","t":"Team Total Points","ti":"98","op":[109.5,null,null],"cur":[109.5,null,null],"px":[-115,-115]},
+  {"a":null,"tm":"24","t":"Team Total Points","ti":"98","op":[109.5,null,null],"cur":[109.5,null,null],"px":[-105,-105]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[109.5,null,null],"cur":[108.5,null,null],"px":[-118,-105]},
+  {"a":null,"tm":"28","t":"Team Total Points","ti":"98","op":[109.5,null,null],"cur":[108.5,null,null],"px":[-102,-115]},
+  {"a":null,"t":"Will There Be Overtime?","ti":"153","cur":[null,1500,null]},
+  {"a":null,"t":"Will There Be Overtime?","ti":"153","cur":[null,-3000,null]}
+ ]
+  }
+ },
+ "names": {
+  "6440": [
+   "Tobias Harris",
+   "SA"
+  ],
+  "6450": [
+   "Kawhi Leonard",
+   "TOR"
+  ],
+  "6578": [
+   "Harrison Barnes",
+   "SA"
+  ],
+  "2993874": [
+   "Kyle Anderson",
+   "TOR"
+  ],
+  "3064560": [
+   "Luke Kornet",
+   "SA"
+  ],
+  "3134908": [
+   "Jakob Poeltl",
+   "TOR"
+  ],
+  "3134916": [
+   "Jordan McLaughlin",
+   "SA"
+  ],
+  "4066259": [
+   "De'Aaron Fox",
+   "SA"
+  ],
+  "4395625": [
+   "RJ Barrett",
+   "TOR"
+  ],
+  "4395630": [
+   "Devin Vassell",
+   "SA"
+  ],
+  "4395723": [
+   "Keldon Johnson",
+   "SA"
+  ],
+  "4395724": [
+   "Immanuel Quickley",
+   "TOR"
+  ],
+  "4397784": [
+   "Malachi Smith",
+   "TOR"
+  ],
+  "4411057": [
+   "Kevin McCullar Jr.",
+   "TOR"
+  ],
+  "4431684": [
+   "Trayce Jackson-Davis",
+   "TOR"
+  ],
+  "4431893": [
+   "Jamison Battle",
+   "TOR"
+  ],
+  "4432241": [
+   "Jamal Shead",
+   "TOR"
+  ],
+  "4432586": [
+   "Nate Bittle",
+   "TOR"
+  ],
+  "4432737": [
+   "Jaden Bradley",
+   "TOR"
+  ],
+  "4433134": [
+   "Scottie Barnes",
+   "TOR"
+  ],
+  "4592479": [
+   "Julian Champagnie",
+   "SA"
+  ],
+  "4684272": [
+   "Ja'Kobe Walter",
+   "TOR"
+  ],
+  "4702656": [
+   "Alijah Martin",
+   "TOR"
+  ],
+  "4713010": [
+   "David Jones Garcia",
+   "SA"
+  ],
+  "4845367": [
+   "Stephon Castle",
+   "SA"
+  ],
+  "5037871": [
+   "Dylan Harper",
+   "SA"
+  ],
+  "5061568": [
+   "Carter Bryant",
+   "SA"
+  ],
+  "5093267": [
+   "Collin Murray-Boyles",
+   "TOR"
+  ],
+  "5101845": [
+   "Jayden Quaintance",
+   "SA"
+  ],
+  "5104157": [
+   "Victor Wembanyama",
+   "SA"
+  ],
+  "5105337": [
+   "Maliq Brown",
+   "SA"
+  ],
+  "5105809": [
+   "Tarris Reed Jr.",
+   "SA"
+  ],
+  "5107968": [
+   "Ja'Kobi Gillespie",
+   "SA"
+  ],
+  "5149115": [
+   "Allen Graves",
+   "TOR"
+  ]
+ }
 }
