@@ -140,9 +140,11 @@ export function UpcomingByDay<G>({
               <thead>
                 <tr className="text-left font-mono text-[10px] uppercase tracking-wider text-faint">
                   <th className="w-[23%] px-4 py-2 font-normal">Time</th>
-                  <th className="w-[37%] px-2 py-2 text-center font-normal">Matchup</th>
-                  <th className="w-[20%] px-2 py-2 text-right font-normal">{spreadLabel}</th>
-                  <th className="w-[20%] px-4 py-2 text-right font-normal">Total</th>
+                  <th className="w-[34%] px-2 py-2 text-center font-normal">Matchup</th>
+                  <th className="w-[24%] whitespace-nowrap px-2 py-2 text-right font-normal">
+                    {spreadLabel}
+                  </th>
+                  <th className="w-[19%] px-4 py-2 text-right font-normal">Total</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line/5">
