@@ -591,6 +591,16 @@ async function loadGameDetail(gameId: string): Promise<CbbGameDetail> {
     scoring: Boolean(p?.scoringPlay),
     scoreValue: Number(p?.scoreValue ?? 0) || 0,
     ...shotSpot(p),
+    // the live court's lineups and named plays (same fields as the NBA's)
+    ...(p?.type?.text ? { kind: String(p.type.text) } : {}),
+    ...(Array.isArray(p?.participants) && p.participants.length
+      ? {
+          who: p.participants
+            .map((a: any) => String(a?.athlete?.id ?? ""))
+            .filter((id: string) => id),
+        }
+      : {}),
+    ...(p?.shootingPlay ? { shooting: true } : {}),
   }));
   const samples = (json?.winprobability ?? [])
     .map((w: any) => ({

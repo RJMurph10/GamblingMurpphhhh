@@ -13,7 +13,9 @@ import { linesFromOdds } from "@/lib/shared/pregame";
 import { PREGAME_NOTES, pregameSide } from "@/lib/shared/pregame-notes";
 import { COLLEGE_BASKETBALL_CLOCK, ProbabilityGraph } from "@/components/shared/ProbabilityGraph";
 import { CbbLogo as NbaLogo } from "@/components/cbb/CbbBits";
-import { CbbLiveScoreboard } from "@/components/cbb/CbbLiveCourt";
+import { COLLEGE_COURT, NbaLiveScoreboard } from "@/components/nba/NbaLiveCourt";
+import { COLLEGE_RULES } from "@/lib/nba/nba-live";
+import type { NbaBoxTeam as LeagueBoxTeam, NbaGame as LeagueGame, NbaPlay as LeaguePlay } from "@/lib/nba/nba";
 import {
   atsResult,
   cbbHeadshot,
@@ -100,7 +102,7 @@ export function CbbGameDetailView({ gameId }: { gameId: string }) {
   ];
   return (
     <>
-      <Header game={game} plays={data?.plays ?? []} />
+      <Header game={game} plays={data?.plays ?? []} box={data?.box ?? []} />
       <nav
         className={`grid border-b border-line/15 ${tabs.length === 3 ? "grid-cols-3" : "grid-cols-4"}`}
         aria-label="Game details tabs"
@@ -336,7 +338,7 @@ function GameInfo({ game }: { game: NbaGame }) {
   );
 }
 
-function Header({ game, plays }: { game: NbaGame; plays: NbaPlay[] }) {
+function Header({ game, plays, box }: { game: NbaGame; plays: NbaPlay[]; box: CbbBoxTeam[] }) {
   const finalDate = game.date
     ? new Date(game.date).toLocaleDateString("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric" })
     : "";
@@ -378,7 +380,17 @@ function Header({ game, plays }: { game: NbaGame; plays: NbaPlay[] }) {
   if (game.status === "live") {
     return (
       <>
-        <CbbLiveScoreboard game={game} plays={plays} />
+        {/* the NBA page's live court (the five on the floor, this half's shots, the latest action, an
+            estimated shot clock) with college markings and rules; no timeout dots */}
+        <NbaLiveScoreboard
+          game={game as unknown as LeagueGame}
+          plays={plays as unknown as LeaguePlay[]}
+          box={box as unknown as LeagueBoxTeam[]}
+          court={COLLEGE_COURT}
+          rules={COLLEGE_RULES}
+          timeoutCount={0}
+          league="cbb"
+        />
       </>
     );
   }

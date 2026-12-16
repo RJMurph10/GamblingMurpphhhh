@@ -7,6 +7,34 @@
  */
 import type { NbaGame, NbaPlay } from "./nba";
 
+/**
+ * The game rules the live helpers need (the NBA's by default; men's college basketball passes its own):
+ * regulation periods and their length, overtime length, the shot clock and its reset after an
+ * offensive rebound or a defensive foul.
+ */
+export interface LiveRules {
+  periods: number;
+  periodSeconds: number;
+  overtimeSeconds: number;
+  shotClock: number;
+  shortReset: number;
+}
+export const NBA_RULES: LiveRules = {
+  periods: 4,
+  periodSeconds: 720,
+  overtimeSeconds: 300,
+  shotClock: 24,
+  shortReset: 14,
+};
+/** NCAA men: two 20-minute halves, 5-minute overtimes, a 30-second shot clock reset to 20. */
+export const COLLEGE_RULES: LiveRules = {
+  periods: 2,
+  periodSeconds: 1200,
+  overtimeSeconds: 300,
+  shotClock: 30,
+  shortReset: 20,
+};
+
 /** Timeouts per team in regulation, and per overtime period. */
 const REGULATION_TIMEOUTS = 7;
 const OVERTIME_TIMEOUTS = 2;
@@ -99,8 +127,12 @@ const ordinal = (n: number) =>
   n > 4 ? (n === 5 ? "OT" : `${n - 4}OT`) : (["1ST", "2ND", "3RD", "4TH"][n - 1] ?? "");
 
 /** A short badge over the clock: a timeout, the end of a period, or halftime. */
-export function liveBadge(plays: NbaPlay[], game: NbaGame): string | undefined {
-  if (/half/i.test(game.statusDetail)) return "END OF 2ND";
+export function liveBadge(
+  plays: NbaPlay[],
+  game: NbaGame,
+  rules: LiveRules = NBA_RULES,
+): string | undefined {
+  if (/halftime/i.test(game.statusDetail)) return rules.periods === 2 ? "HALFTIME" : "END OF 2ND";
   const last = plays[plays.length - 1];
   if (!last) return undefined;
   if (/^end of /i.test(last.text) || /end of (?:the )?\d/i.test(game.statusDetail))
@@ -118,7 +150,7 @@ export function liveBadge(plays: NbaPlay[], game: NbaGame): string | undefined {
 }
 
 /** True between periods, when the court is shown plain. */
-export const isBreak = (game: NbaGame) => /half|end of/i.test(game.statusDetail);
+export const isBreak = (game: NbaGame) => /halftime|end of/i.test(game.statusDetail);
 
 /* ---------- who's on the court, the latest action, the shot clock ---------- */
 
@@ -304,13 +336,19 @@ export function periodShots(plays: NbaPlay[], period: number) {
  * kicked ball; minus the game time since. Null when it can't be told, or when the game clock is
  * under the shot clock (the shot clock is off).
  */
-export function estimateShotClock(plays: NbaPlay[], game: NbaGame): number | null {
+export function estimateShotClock(
+  plays: NbaPlay[],
+  game: NbaGame,
+  rules: LiveRules = NBA_RULES,
+): number | null {
   if (game.status !== "live" || isBreak(game)) return null;
   const now = clockSeconds(game.clock);
   const period = game.period;
-  const periodLen = period > 4 ? 300 : 720;
+  const periodLen = period > rules.periods ? rules.overtimeSeconds : rules.periodSeconds;
+  const FULL = rules.shotClock;
+  const SHORT = rules.shortReset;
   let resetAt = periodLen;
-  let value = 24;
+  let value = FULL;
   const left = (at: number) => value - (resetAt - at);
   for (const p of plays) {
     if (p.period !== period) continue;
@@ -321,33 +359,33 @@ export function estimateShotClock(plays: NbaPlay[], game: NbaGame): number | nul
       const m = /(\d) of (\d)/i.exec(kind || text);
       if (m && m[1] === m[2] && made(p)) {
         resetAt = at;
-        value = 24;
+        value = FULL;
       }
     } else if (isShot(p) && made(p)) {
       resetAt = at;
-      value = 24;
+      value = FULL;
     } else if (/defensive rebound/i.test(kind)) {
       resetAt = at;
-      value = 24;
+      value = FULL;
     } else if (/offensive rebound/i.test(kind)) {
       // a team rebound off a missed free throw or a shot-clock violation keeps 24: treat all as 14
       resetAt = at;
-      value = 14;
+      value = SHORT;
     } else if (/turnover|steal|jump ball/i.test(kind) || /turnover|steals/i.test(text)) {
       resetAt = at;
-      value = 24;
+      value = FULL;
     } else if (
       /(personal|loose ball|kicked ball|defensive 3-seconds|flagrant)/i.test(`${kind} ${text}`)
     ) {
       // a defensive foul or kicked ball: back up to 14 if under it
-      if (left(at) < 14) {
+      if (left(at) < SHORT) {
         resetAt = at;
-        value = 14;
+        value = SHORT;
       }
     }
   }
   const shot = left(now);
-  if (shot < 0 || shot > 24) return null;
+  if (shot < 0 || shot > FULL) return null;
   if (now < shot) return null; // shot clock off
   return Math.floor(shot);
 }

@@ -15,7 +15,9 @@ import {
   isBreak,
   latestAction,
   liveBadge,
+  NBA_RULES,
   nbaTimeoutsLeft,
+  type LiveRules,
   onCourt,
   periodShots,
 } from "@/lib/nba/nba-live";
@@ -25,12 +27,27 @@ const W = 940;
 const VH = 500;
 const MID = VH / 2;
 const PAINT_LEN = 190; // 19 ft
-const PAINT_HALF = 80; // 16 ft wide
 const FT_RADIUS = 60; // 6 ft
 const HOOP_X = 52.5; // 5.25 ft from the baseline
-const ARC_RADIUS = 237.5; // 23.75 ft from the hoop
-const CORNER_OFF = 220; // corner threes: 22 ft from the hoop, 3 ft inside the sideline
-const CORNER_LEN = HOOP_X + Math.sqrt(ARC_RADIUS ** 2 - CORNER_OFF ** 2); // where the arc starts
+
+/** The markings that differ by level: the lane's half width and the three-point line. */
+export interface CourtMarks {
+  paintHalf: number;
+  arcRadius: number;
+  cornerOff: number;
+  /** Where the arc starts (distance from the baseline). */
+  cornerLen: number;
+}
+const marks = (paintHalf: number, arcRadius: number, cornerOff: number): CourtMarks => ({
+  paintHalf,
+  arcRadius,
+  cornerOff,
+  cornerLen: HOOP_X + Math.sqrt(arcRadius ** 2 - cornerOff ** 2),
+});
+/** NBA: 16-ft lane, 23.75-ft arc, 22-ft corners. */
+export const NBA_COURT = marks(80, 237.5, 220);
+/** College: 12-ft lane, 22-ft-1.75-in arc, 21-ft-8-in corners. */
+export const COLLEGE_COURT = marks(60, 221.5, 216.7);
 const LINE = {
   stroke: "currentColor",
   strokeOpacity: 0.3,
@@ -40,33 +57,44 @@ const LINE = {
 } as const;
 
 /** Is a point (distance from the baseline, offset from the middle) inside the 3-point line? */
-function insideArc(depth: number, off: number): boolean {
-  if (depth <= CORNER_LEN) return Math.abs(off) <= CORNER_OFF;
-  return Math.hypot(depth - HOOP_X, off) <= ARC_RADIUS;
+function insideArc(depth: number, off: number, c: CourtMarks): boolean {
+  if (depth <= c.cornerLen) return Math.abs(off) <= c.cornerOff;
+  return Math.hypot(depth - HOOP_X, off) <= c.arcRadius;
 }
 
 /**
  * Map an ESPN shot spot (feet across 0–50, feet from the baseline) onto the court. ESPN's spots
  * are rounded, so a three right on the line is nudged just outside it and a two just inside.
  */
-function shotPoint(x: number, y: number, value: number): { depth: number; off: number } {
+function shotPoint(
+  x: number,
+  y: number,
+  value: number,
+  c: CourtMarks,
+): { depth: number; off: number } {
   let depth = Math.min(460, Math.max(10, (y + 5) * 10));
   let off = Math.min(MID - 14, Math.max(-(MID - 14), (x - 25) * 10));
-  const inside = insideArc(depth, off);
+  const inside = insideArc(depth, off, c);
   if ((value === 3 && inside) || (value === 2 && !inside)) {
     const out = value === 3 ? 12 : -12;
-    if (depth <= CORNER_LEN) off = Math.sign(off || 1) * Math.min(MID - 14, CORNER_OFF + out);
+    if (depth <= c.cornerLen) off = Math.sign(off || 1) * Math.min(MID - 14, c.cornerOff + out);
     else {
       const a = Math.atan2(off, depth - HOOP_X);
-      depth = HOOP_X + Math.cos(a) * (ARC_RADIUS + out);
-      off = Math.sin(a) * (ARC_RADIUS + out);
+      depth = HOOP_X + Math.cos(a) * (c.arcRadius + out);
+      off = Math.sin(a) * (c.arcRadius + out);
     }
   }
   return { depth, off };
 }
 
-const periodName = (p: number) =>
-  p > 4 ? (p === 5 ? "OT" : `${p - 4}OT`) : (["1st", "2nd", "3rd", "4th"][p - 1] ?? "");
+const periodName = (p: number, periods = 4) =>
+  p > periods
+    ? p === periods + 1
+      ? "OT"
+      : `${p - periods}OT`
+    : periods === 2
+      ? (["1st Half", "2nd Half"][p - 1] ?? "")
+      : (["1st", "2nd", "3rd", "4th"][p - 1] ?? "");
 
 /** Team colors on a dark court: lift very dark brand colors so they stay visible. */
 function courtColor(hex: string): string {
@@ -81,7 +109,7 @@ function courtColor(hex: string): string {
   return `#${mix.map((c) => c.toString(16).padStart(2, "0")).join("")}`;
 }
 
-function Basket({ side, color }: { side: "left" | "right"; color: string }) {
+function Basket({ side, color, court: c }: { side: "left" | "right"; color: string; court: CourtMarks }) {
   const left = side === "left";
   const at = (d: number) => (left ? d : W - d); // distance from this baseline → x
   const sweep = left ? 1 : 0;
@@ -89,22 +117,22 @@ function Basket({ side, color }: { side: "left" | "right"; color: string }) {
     <g>
       <rect
         x={left ? 0 : W - PAINT_LEN}
-        y={MID - PAINT_HALF}
+        y={MID - c.paintHalf}
         width={PAINT_LEN}
-        height={PAINT_HALF * 2}
+        height={c.paintHalf * 2}
         fill={color}
         fillOpacity={0.28}
       />
       <rect
         x={left ? 0 : W - PAINT_LEN}
-        y={MID - PAINT_HALF}
+        y={MID - c.paintHalf}
         width={PAINT_LEN}
-        height={PAINT_HALF * 2}
+        height={c.paintHalf * 2}
         {...LINE}
       />
       <circle cx={at(PAINT_LEN)} cy={MID} r={FT_RADIUS} {...LINE} />
       <path
-        d={`M ${at(0)} ${MID - CORNER_OFF} L ${at(CORNER_LEN)} ${MID - CORNER_OFF} A ${ARC_RADIUS} ${ARC_RADIUS} 0 0 ${sweep} ${at(CORNER_LEN)} ${MID + CORNER_OFF} L ${at(0)} ${MID + CORNER_OFF}`}
+        d={`M ${at(0)} ${MID - c.cornerOff} L ${at(c.cornerLen)} ${MID - c.cornerOff} A ${c.arcRadius} ${c.arcRadius} 0 0 ${sweep} ${at(c.cornerLen)} ${MID + c.cornerOff} L ${at(0)} ${MID + c.cornerOff}`}
         {...LINE}
       />
       <line
@@ -141,18 +169,28 @@ export function NbaLiveScoreboard({
   game,
   plays,
   box = [],
+  court = NBA_COURT,
+  rules = NBA_RULES,
+  timeoutCount = 7,
+  league = "nba",
 }: {
   game: NbaGame;
   plays: NbaPlay[];
   /** The box score: names, numbers and today's points for the players on the floor. */
   box?: NbaBoxTeam[];
+  /** College games pass their court markings, rules, and no timeout dots (0). */
+  court?: CourtMarks;
+  rules?: LiveRules;
+  timeoutCount?: number;
+  /** Where the team logos link: NBA or men's college team pages. */
+  league?: "nba" | "cbb";
 }) {
   const { away, home } = game;
   const timeouts = nbaTimeoutsLeft(plays, game);
-  const badge = liveBadge(plays, game);
+  const badge = liveBadge(plays, game, rules);
   const onBreak = isBreak(game);
   const action = onBreak ? undefined : latestAction(plays);
-  const shotClock = estimateShotClock(plays, game);
+  const shotClock = estimateShotClock(plays, game, rules);
   const people = new Map(
     box.flatMap((t) => t.players.map((p) => [p.id, { ...p, teamId: t.teamId }] as const)),
   );
@@ -167,11 +205,11 @@ export function NbaLiveScoreboard({
     id === away.team.id ? away.team : id === home.team.id ? home.team : undefined;
   const awayColor = courtColor(away.team.color);
   const homeColor = courtColor(home.team.color);
-  const clockText = /half/i.test(game.statusDetail)
+  const clockText = /halftime/i.test(game.statusDetail)
     ? "Halftime"
     : onBreak
       ? game.statusDetail
-      : `${periodName(game.period)} ${game.clock}`.trim();
+      : `${periodName(game.period, rules.periods)} ${game.clock}`.trim();
   const spread = game.odds?.spread;
   const favorite = spread == null || spread === 0 ? null : spread < 0 ? home.team : away.team;
   const spreadLabel =
@@ -184,7 +222,7 @@ export function NbaLiveScoreboard({
   // Away shoots at the right basket, home at the left (like the NFL field's drive arrow).
   const colorOf = (teamId?: string) => (teamId === away.team.id ? awayColor : homeColor);
   const spot = (teamId: string, x: number, y: number, value: number) => {
-    const { depth, off } = shotPoint(x, y, value);
+    const { depth, off } = shotPoint(x, y, value, court);
     return teamId === away.team.id ? { x: W - depth, y: MID + off } : { x: depth, y: MID - off };
   };
   const hoop = (teamId: string) => ({ x: teamId === away.team.id ? W - HOOP_X : HOOP_X, y: MID });
@@ -243,9 +281,11 @@ export function NbaLiveScoreboard({
   // Same sizes as the NFL live scoreboard and the NBA final header.
   const side = (s: typeof away, i: number) => (
     <div className={`flex items-center gap-3 sm:gap-6 ${i === 1 ? "flex-row-reverse" : ""}`}>
-      <TimeoutDots remaining={i === 0 ? timeouts.away : timeouts.home} total={7} />
+      {timeoutCount ? (
+        <TimeoutDots remaining={i === 0 ? timeouts.away : timeouts.home} total={timeoutCount} />
+      ) : null}
       <Link
-        to="/nba/teams/$teamId"
+        to={league === "cbb" ? "/cbb/teams/$teamId" : "/nba/teams/$teamId"}
         params={{ teamId: s.team.id }}
         className="group flex flex-col items-center gap-1 text-center"
       >
@@ -323,8 +363,8 @@ export function NbaLiveScoreboard({
           aria-label="Court with this period's shots and the latest action"
         >
           <rect width={W} height={VH} rx={8} fill="var(--court)" />
-          <Basket side="left" color={homeColor} />
-          <Basket side="right" color={awayColor} />
+          <Basket side="left" color={homeColor} court={court} />
+          <Basket side="right" color={awayColor} court={court} />
           <line x1={W / 2} x2={W / 2} y1={0} y2={VH} {...LINE} />
           <circle cx={W / 2} cy={MID} r={FT_RADIUS} {...LINE} />
           {!onBreak ? (
@@ -435,7 +475,7 @@ export function NbaLiveScoreboard({
                 fill="currentColor"
                 className="font-disp uppercase"
               >
-                {/half/i.test(game.statusDetail) ? "Halftime" : (badge ?? "Break")}
+                {/halftime/i.test(game.statusDetail) ? "Halftime" : (badge ?? "Break")}
               </text>
             </g>
           ) : null}
