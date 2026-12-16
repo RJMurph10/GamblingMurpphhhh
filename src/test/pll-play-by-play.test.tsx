@@ -98,7 +98,11 @@ describe("PLL international games (national teams in ESPN's PLL feed)", () => {
     );
     vi.resetModules(); // the season above is cached in the module
     const { fetchPllSeason: fresh } = await import("@/lib/pll/pll.server");
-    const s = await fresh(2026);
+    // the fixture was saved Nov 21, 2026, when these December games were still upcoming: read it on
+    // that day (later, a game still "scheduled" 2+ days after its start is dropped as never played)
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-11-21T12:00:00Z"));
+    const s = await fresh(2026).finally(() => vi.useRealTimers());
     const games = s.games.filter((g) => g.phase === "intl");
     expect(games.length).toBe(8);
     const names = new Set(
