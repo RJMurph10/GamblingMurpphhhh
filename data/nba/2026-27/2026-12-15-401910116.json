@@ -7,18 +7,18 @@
   "id": "7",
   "abbr": "DEN",
   "name": "Denver Nuggets",
-  "score": 0
+  "score": 120
  },
  "home": {
   "id": "22",
   "abbr": "POR",
   "name": "Portland Trail Blazers",
-  "score": 0
+  "score": 111
  },
  "neutral": false,
  "venue": "Moda Center",
  "seasonType": 2,
- "state": "pre",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-15T12:13:59.583Z",
@@ -3057,5 +3057,9 @@
    "Yang Hansen",
    "POR"
   ]
+ },
+ "final": {
+  "away": 120,
+  "home": 111
  }
 }
