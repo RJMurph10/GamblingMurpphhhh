@@ -97,11 +97,6 @@ function Row({
             <span className="relative inline-flex items-center gap-1.5">
               <NllLogo team={home} className="size-6" />
               <span className="w-6 text-left">{started ? (game.home.score ?? "") : ""}</span>
-              {started && game.ot ? (
-                <span className="absolute left-full top-1/2 ml-1.5 -translate-y-1/2 whitespace-nowrap font-mono text-[10px] font-normal text-mute">
-                  (OT)
-                </span>
-              ) : null}
             </span>
           </span>
         </Link>

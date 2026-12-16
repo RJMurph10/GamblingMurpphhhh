@@ -531,20 +531,11 @@ function GameLog({
                       params={{ gameId: e.gameId }}
                       className="inline-flex items-center justify-center gap-1.5 font-mono font-semibold tabular-nums hover:text-acc"
                     >
-                      {/* Invisible twin of the (OT) tag so every matchup lines up */}
-                      {e.overtime ? (
-                        <span aria-hidden="true" className="invisible font-mono text-[10px] font-normal">
-                          (OT)
-                        </span>
-                      ) : null}
                       <span className="w-6 text-right">{e.awayScore}</span>
                       <TeamLogo team={away} />
                       <span className="font-sans font-normal text-mute">@</span>
                       <TeamLogo team={home} />
                       <span className="w-6 text-left">{e.homeScore}</span>
-                      {e.overtime ? (
-                        <span className="font-mono text-[10px] font-normal text-mute">(OT)</span>
-                      ) : null}
                     </Link>
                   ) : (
                     "—"

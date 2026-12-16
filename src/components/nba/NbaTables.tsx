@@ -53,7 +53,6 @@ export function NbaSpread({ game }: { game: NbaGame }) {
 
 export function NbaMatchup({ game }: { game: NbaGame }) {
   const shown = game.status !== "scheduled";
-  const ot = game.period > 4 || /\b\d?OT\b/i.test(game.statusDetail);
   return (
     <Link
       to="/nba/games/$gameId"
@@ -76,9 +75,6 @@ export function NbaMatchup({ game }: { game: NbaGame }) {
           <span className="w-8 text-left">{shown ? (game.home.score ?? "") : ""}</span>
           {game.status === "live" && game.possessionTeamId === game.home.team.id ? (
             <span aria-label="Possession" title="Possession" className="text-sm leading-none">🏀</span>
-          ) : null}
-          {ot && shown ? (
-            <span className="absolute left-full top-1/2 ml-1.5 -translate-y-1/2 whitespace-nowrap font-mono text-[10px] font-normal text-mute">(OT)</span>
           ) : null}
         </span>
       </span>

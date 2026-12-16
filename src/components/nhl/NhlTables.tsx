@@ -83,8 +83,6 @@ function NhlPuckLine({ game }: { game: NhlGame }) {
 
 export function NhlMatchup({ game }: { game: NhlGame }) {
   const shown = game.status === "live" || game.status === "final";
-  const extra = game.period > 3 || /\b(ot|so)\b|shootout|overtime/i.test(game.statusDetail);
-  const tag = /\bso\b|shootout/i.test(game.statusDetail) || game.period === 5 ? "(SO)" : "(OT)";
   return (
     <Link
       to="/nhl/games/$gameId"
@@ -102,11 +100,6 @@ export function NhlMatchup({ game }: { game: NhlGame }) {
         <span className="relative inline-flex items-center gap-1.5">
           <NhlLogo team={game.home.team} className="size-5" />
           <span className="w-6 text-left">{shown ? (game.home.score ?? "") : ""}</span>
-          {extra && shown ? (
-            <span className="absolute left-full top-1/2 ml-1.5 -translate-y-1/2 whitespace-nowrap font-mono text-[10px] font-normal text-mute">
-              {tag}
-            </span>
-          ) : null}
         </span>
       </span>
     </Link>

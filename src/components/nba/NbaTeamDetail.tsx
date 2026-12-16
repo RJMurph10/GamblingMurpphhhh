@@ -18,8 +18,6 @@ import {
   hasScore,
   nbaHeadshot,
   ouResult,
-  spreadText,
-  winnerOf,
   type NbaGame,
   type NbaPlayer,
   type NbaStandingRow,
@@ -299,7 +297,6 @@ function NbaScheduleRow({ game: g, team }: { game: NbaGame; team: NbaTeamRef }) 
   const totalClass = !ou ? RESULT.none : ou === "push" ? RESULT.push : ou === "over" ? RESULT.win : RESULT.loss;
   const d = new Date(g.date);
   const showScore = final || live;
-  const ot = g.period > 4 || /OT/i.test(g.statusDetail);
   // short: "NBA Cup - Group Play" → "NBA Cup" (the full note and the venue are on hover)
   const under = g.note ? g.note.split(" - ")[0] : g.venue;
   return (
@@ -333,11 +330,6 @@ function NbaScheduleRow({ game: g, team }: { game: NbaGame; team: NbaTeamRef }) 
             <span className="relative inline-flex items-center gap-1.5">
               <NbaLogo team={g.home.team} className="size-4" />
               <span className="w-8 text-left">{showScore ? g.home.score : ""}</span>
-              {ot && showScore ? (
-                <span className="absolute left-full top-1/2 ml-1.5 -translate-y-1/2 whitespace-nowrap font-mono text-[10px] font-normal text-mute">
-                  (OT)
-                </span>
-              ) : null}
             </span>
           </span>
         </Link>

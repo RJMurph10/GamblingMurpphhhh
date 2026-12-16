@@ -28,7 +28,6 @@ const Ball = () => (
 
 function Matchup({ game }: { game: CbbGame }) {
   const started = game.status !== "scheduled" && hasScore(game);
-  const ot = game.period > 2 && game.status !== "scheduled";
   const ball = game.status === "live" ? game.possessionTeamId : undefined;
   return (
     <Link
@@ -50,9 +49,6 @@ function Matchup({ game }: { game: CbbGame }) {
           <RankedLogo side={game.home} />
           <span className="w-7 text-left">{started ? game.home.score : ""}</span>
           {ball === game.home.team.id ? <Ball /> : null}
-          {ot ? (
-            <span className="absolute left-full top-1/2 ml-1 -translate-y-1/2 font-mono text-[10px] font-normal text-mute">(OT)</span>
-          ) : null}
         </span>
       </span>
     </Link>

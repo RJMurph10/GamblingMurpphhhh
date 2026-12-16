@@ -1274,7 +1274,6 @@ export function MatchupLink({
   home,
   awayScore,
   homeScore,
-  showOT = false,
   showPossession = false,
 }: {
   game: Game;
@@ -1282,7 +1281,6 @@ export function MatchupLink({
   home: Team;
   awayScore: number | string;
   homeScore: number | string;
-  showOT?: boolean;
   showPossession?: boolean;
 }) {
   const awayBall = showPossession && game.possession === "away";
@@ -1309,12 +1307,10 @@ export function MatchupLink({
         <span className="relative inline-flex items-center gap-1.5">
           <RankedLogo team={home} rank={game.homeRank} />
           <span className="w-6 text-left">{homeScore}</span>
-          {showOT || homeBall ? (
+          {/* overtime shows on the game page (FINAL/OT), not in the row */}
+          {homeBall ? (
             <span className="absolute left-full top-1/2 ml-1.5 flex -translate-y-1/2 items-center gap-1.5 whitespace-nowrap">
-              {showOT ? (
-                <span className="font-mono text-[10px] font-normal text-mute">(OT)</span>
-              ) : null}
-              {homeBall ? <FootballIcon isRedZone={game.isRedZone} /> : null}
+              <FootballIcon isRedZone={game.isRedZone} />
             </span>
           ) : null}
         </span>
@@ -1362,11 +1358,6 @@ export function GameRow({
 
   if (!away || !home) return null;
 
-  const isOT =
-    (game.quarters?.away?.length ?? 0) > 4 ||
-    (game.quarters?.home?.length ?? 0) > 4 ||
-    Boolean(game.clock?.toUpperCase().includes("OT"));
-  const showOT = isOT && game.status !== "scheduled";
   const kickoffTime = game.kickoffIso
     ? new Date(game.kickoffIso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })
     : (game.time ?? game.kickoff.replace(/^\w+\s+/, "")).replace(/\s*(ET|EDT|EST)$/i, "");
@@ -1404,7 +1395,6 @@ export function GameRow({
           home={home}
           awayScore={game.status !== "scheduled" ? score.away : ""}
           homeScore={game.status !== "scheduled" ? score.home : ""}
-          showOT={showOT}
           showPossession={game.status === "live"}
         />
       </td>
