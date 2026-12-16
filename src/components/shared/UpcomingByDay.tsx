@@ -136,7 +136,7 @@ export function UpcomingByDay<G>({
             ))}
           </div>
           <div className={tall ? "max-h-[720px] overflow-auto" : "overflow-x-auto"}>
-            <table className="w-full min-w-[340px] text-sm" style={{ tableLayout: "fixed" }}>
+            <table className="w-full min-w-[320px] text-sm" style={{ tableLayout: "fixed" }}>
               <thead>
                 <tr className="text-left font-mono text-[10px] uppercase tracking-wider text-faint">
                   <th className="w-[23%] px-4 py-2 font-normal">Time</th>

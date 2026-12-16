@@ -1367,7 +1367,7 @@ export function GameRow({
       <td
         suppressHydrationWarning
         title={showTime ? undefined : kickoffTime}
-        className="whitespace-nowrap px-4 py-2.5 font-mono text-mute"
+        className="overflow-hidden whitespace-nowrap px-4 py-2.5 font-mono text-mute"
       >
         {formatNumericDate(game.date)}
         {/* finished: where it was played, under the date */}
