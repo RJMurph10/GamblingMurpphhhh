@@ -6,7 +6,7 @@ import { teamOf, type PllGame, type PllSeason } from "@/lib/pll/pll";
 
 /**
  * Dashboard game tables laid out like the NFL dashboard's: Date (city under it for finished games),
- * Time, a centered matchup (score, logo @ logo, score, (OT)), the spread as the favorite's logo and
+ * Time, a centered matchup (score, logo @ logo, score), the spread as the favorite's logo and
  * number (green covered, red didn't, yellow push) and the total (green over, red under).
  */
 const WIN = "text-win font-semibold";
@@ -25,7 +25,6 @@ function PllDashRow({
   const away = teamOf(season, game.away.teamId);
   const home = teamOf(season, game.home.teamId);
   const started = game.status !== "scheduled";
-  const ot = started && (game.home.quarters.length > 4 || /OT/i.test(game.detail));
   const d = new Date(game.date);
   const lg = linesFor(game, season, lines);
   const line = lg?.latest;
@@ -84,11 +83,6 @@ function PllDashRow({
             <span className="relative inline-flex items-center gap-1.5">
               <PllLogo team={home} className="size-6" />
               <span className="w-6 text-left">{started ? (game.home.score ?? "") : ""}</span>
-              {ot ? (
-                <span className="absolute left-full top-1/2 ml-1.5 -translate-y-1/2 whitespace-nowrap font-mono text-[10px] font-normal text-mute">
-                  (OT)
-                </span>
-              ) : null}
             </span>
           </span>
         </Link>
