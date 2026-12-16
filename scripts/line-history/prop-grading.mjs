@@ -184,11 +184,32 @@ const periodStat =
     for (const q of quarters) for (const k of keys) v += ev.per[a]?.[q]?.[k] ?? 0;
     return v;
   };
-/** Longest completion (full game), from the play-by-play, when the passer's yards add up. */
+const completionsOf = (s) => {
+  const m = String(s?.["passing.C/ATT"] ?? "").match(/^\s*(\d+)/);
+  return m ? Number(m[1]) : null;
+};
+/**
+ * Longest completion (full game). The box score has no passing "long", so:
+ *  1. the passer was his team's only completer: the team's longest reception (box score) is his;
+ *  2. otherwise the play-by-play's longest, when its completions (or yards) match his box score.
+ */
 const longestCompletion = (s, { a, g }) => {
-  if (!g.ev?.per || g.ev.bad?.[a]?.includes("py")) return null;
   if (s["passing.YDS"] == null) return null;
-  return g.ev.lc?.[a] ?? 0;
+  const me = g.box?.[a];
+  const comp = completionsOf(s);
+  if (comp === 0) return 0;
+  if (me?.tm && g.box) {
+    const mates = Object.values(g.box).filter((p) => p?.tm === me.tm);
+    const throwers = mates.filter((p) => (completionsOf(p.s) ?? 0) > 0);
+    const longs = mates
+      .map((p) => Number(String(p.s?.["receiving.LONG"] ?? "").match(/^-?\d+/)?.[0]))
+      .filter(Number.isFinite);
+    if (throwers.length === 1 && longs.length) return Math.max(...longs);
+  }
+  if (!g.ev?.per) return null;
+  const bad = g.ev.bad?.[a] ?? [];
+  if (bad.includes("pc") && bad.includes("py")) return null;
+  return g.ev.lc?.[a] ?? null;
 };
 
 /** Site label → stat, for a league. */
