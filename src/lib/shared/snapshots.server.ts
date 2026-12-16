@@ -136,6 +136,16 @@ const LIVE_PLAY_FIELDS = [
  * The copy with these fresh games laid over it (matched by id); a field the fresh game lacks keeps the
  * copy's, except the live play state (LIVE_PLAY_FIELDS), which only the fresh game sets.
  */
+const isPlainObject = (v: unknown): v is Record<string, unknown> =>
+  typeof v === "object" && v !== null && !Array.isArray(v);
+
+/** The old object with every non-null field of the new one laid over it. */
+function mergeDefined(old: Record<string, unknown>, fresh: Record<string, unknown>) {
+  const out: Record<string, unknown> = { ...old };
+  for (const [k, v] of Object.entries(fresh)) if (v !== undefined && v !== null) out[k] = v;
+  return out;
+}
+
 export function overlayGames<T>(data: T, fresh: readonly GameLike[]): T {
   const byId = new Map(fresh.filter((g) => g.id).map((g) => [g.id as string, g]));
   if (!byId.size) return data;
@@ -146,7 +156,12 @@ export function overlayGames<T>(data: T, fresh: readonly GameLike[]): T {
     // The moment-to-moment play state is the scoreboard's alone: a down, kickoff or score the copy
     // caught hours ago must not stand in for what ESPN leaves out now.
     for (const k of LIVE_PLAY_FIELDS) delete out[k];
-    for (const [k, v] of Object.entries(f)) if (v !== undefined && v !== null) out[k] = v;
+    for (const [k, v] of Object.entries(f)) {
+      if (v === undefined || v === null) continue;
+      // nested objects (odds, sides) merge field by field: a scoreboard that drops the spread and
+      // total once a game starts must not wipe the copy's closing lines
+      out[k] = isPlainObject(v) && isPlainObject(out[k]) ? mergeDefined(out[k], v) : v;
+    }
     return out as GameLike;
   };
   if (Array.isArray(data)) return data.map(merge) as T;
