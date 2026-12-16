@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Panel, PanelHeader } from "@/components/shared/booth";
+import { UpcomingByDay } from "@/components/shared/UpcomingByDay";
 import { PllLogo } from "@/components/pll/PllBits";
 import { lineResult, linesFor, spreadText, type PllLinesFile } from "@/lib/pll/lines";
 import { teamOf, type PllGame, type PllSeason } from "@/lib/pll/pll";
@@ -13,6 +14,51 @@ const WIN = "text-win font-semibold";
 const LOSS = "text-loss font-semibold";
 const PUSH = "text-acc font-semibold";
 
+/** A game's matchup link, spread (favorite's logo and number) and total, from its saved lines. */
+function gameParts(game: PllGame, season?: PllSeason, lines?: PllLinesFile | null) {
+  const away = teamOf(season, game.away.teamId);
+  const home = teamOf(season, game.home.teamId);
+  const started = game.status !== "scheduled";
+  const line = linesFor(game, season, lines)?.latest;
+  // the favorite lays the points: its logo and the number
+  const fav = line?.spread == null ? undefined : line.spread <= 0 ? home : away;
+  const favPts = line?.spread == null ? null : spreadText(-Math.abs(line.spread));
+  const matchup = (
+    <Link
+      to="/pll/games/$gameId"
+      params={{ gameId: game.id }}
+      className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-1.5 font-mono font-semibold tabular-nums hover:text-acc"
+    >
+      <span className="flex justify-end">
+        <span className="inline-flex items-center gap-1.5">
+          <span className="w-6 text-right">{started ? (game.away.score ?? "") : ""}</span>
+          <PllLogo team={away} className="size-6" />
+        </span>
+      </span>
+      <span className="text-center font-sans font-normal text-mute">@</span>
+      <span className="flex justify-start">
+        <span className="relative inline-flex items-center gap-1.5">
+          <PllLogo team={home} className="size-6" />
+          <span className="w-6 text-left">{started ? (game.home.score ?? "") : ""}</span>
+        </span>
+      </span>
+    </Link>
+  );
+  const spread = (
+    <>
+      {favPts ? (
+        <span className="inline-flex items-center justify-end gap-1">
+          <PllLogo team={fav} className="size-4" />
+          {favPts}
+        </span>
+      ) : (
+        "—"
+      )}
+    </>
+  );
+  return { line, matchup, spread, total: line?.total ?? "—" };
+}
+
 function PllDashRow({
   game,
   season,
@@ -22,16 +68,10 @@ function PllDashRow({
   season?: PllSeason;
   lines?: PllLinesFile | null;
 }) {
-  const away = teamOf(season, game.away.teamId);
-  const home = teamOf(season, game.home.teamId);
-  const started = game.status !== "scheduled";
   const d = new Date(game.date);
-  const lg = linesFor(game, season, lines);
-  const line = lg?.latest;
+  const parts = gameParts(game, season, lines);
+  const line = parts.line;
   const res = line ? lineResult(game, line) : null;
-  // the favorite lays the points: its logo and the number
-  const fav = line?.spread == null ? undefined : line.spread <= 0 ? home : away;
-  const favPts = line?.spread == null ? null : spreadText(-Math.abs(line.spread));
   const spreadClass =
     !res?.cover || line?.spread == null
       ? "text-mute"
@@ -66,38 +106,11 @@ function PllDashRow({
           <span className="block text-[10px] text-acc">{game.detail || "Live"}</span>
         ) : null}
       </td>
-      <td className="px-2 py-2.5 text-center">
-        <Link
-          to="/pll/games/$gameId"
-          params={{ gameId: game.id }}
-          className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-1.5 font-mono font-semibold tabular-nums hover:text-acc"
-        >
-          <span className="flex justify-end">
-            <span className="inline-flex items-center gap-1.5">
-              <span className="w-6 text-right">{started ? (game.away.score ?? "") : ""}</span>
-              <PllLogo team={away} className="size-6" />
-            </span>
-          </span>
-          <span className="text-center font-sans font-normal text-mute">@</span>
-          <span className="flex justify-start">
-            <span className="relative inline-flex items-center gap-1.5">
-              <PllLogo team={home} className="size-6" />
-              <span className="w-6 text-left">{started ? (game.home.score ?? "") : ""}</span>
-            </span>
-          </span>
-        </Link>
-      </td>
+      <td className="px-2 py-2.5 text-center">{parts.matchup}</td>
       <td
         className={`whitespace-nowrap px-2 py-2.5 text-right font-mono tabular-nums ${spreadClass}`}
       >
-        {favPts ? (
-          <span className="inline-flex items-center justify-end gap-1">
-            <PllLogo team={fav} className="size-4" />
-            {favPts}
-          </span>
-        ) : (
-          "—"
-        )}
+        {parts.spread}
       </td>
       <td
         className={`whitespace-nowrap px-4 py-2.5 text-right font-mono tabular-nums ${totalClass}`}
@@ -152,5 +165,25 @@ export function PllDashGames({
         </table>
       </div>
     </Panel>
+  );
+}
+
+/** The dashboard's upcoming games: one tab per day, time · matchup · spread · total. */
+export function PllUpcomingGames({
+  games,
+  season,
+  lines,
+}: {
+  games: PllGame[];
+  season?: PllSeason;
+  lines?: PllLinesFile | null;
+}) {
+  return (
+    <UpcomingByDay
+      games={games}
+      startOf={(g) => g.date}
+      idOf={(g) => g.id}
+      cells={(g) => gameParts(g, season, lines)}
+    />
   );
 }

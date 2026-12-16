@@ -3,7 +3,7 @@ import { showUpcoming } from "@/lib/shared/season-window";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageTitle, Panel, PanelHeader, StatCard } from "@/components/shared/booth";
 import { MlbLogo } from "@/components/mlb/MlbBits";
-import { MlbGamesTable } from "@/components/mlb/MlbGamesTable";
+import { MlbGamesTable, MlbUpcomingGames } from "@/components/mlb/MlbGamesTable";
 import { buildMlbStandings, etDayKey, hasScore, isWrigleyBestBet, localTip } from "@/lib/mlb/mlb";
 import { gradeMlbSeason, mlbTotalStars, winPct, type MlbRecord } from "@/lib/mlb/mlb-model";
 import {
@@ -187,12 +187,7 @@ function MlbDashboard() {
             <MlbGamesTable title="Live now" games={live} live starred={bestBets} />
           ) : null}
           {upcoming.length && inSeason ? (
-            <MlbGamesTable
-              title="Upcoming games"
-              aside={`${new Date(upcoming[0].date).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" })} · ${upcoming.length} games`}
-              games={upcoming}
-              starred={bestBets}
-            />
+            <MlbUpcomingGames games={upcoming} starred={bestBets} />
           ) : isLoading || (isError && !games.length) || inSeason ? (
             <Panel>
               <h2 className="font-disp text-xl font-semibold uppercase tracking-tight">

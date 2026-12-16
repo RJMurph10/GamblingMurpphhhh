@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageTitle, Panel, PanelHeader, StatCard } from "@/components/shared/booth";
 import { NllLogo, NllSeasonPicker, NllSourceNote } from "@/components/nll/NllBits";
-import { NllDashGames } from "@/components/nll/NllDashGames";
+import { NllDashGames, NllUpcomingGames } from "@/components/nll/NllDashGames";
 import {
   captureStatus,
   nllPulse,
@@ -195,20 +195,7 @@ function NllDashboard() {
               aside={<span className="label-mono text-acc">now</span>}
             />
           ) : null}
-          {upcoming.length ? (
-            <NllDashGames
-              title="Upcoming games"
-              games={upcoming}
-              season={s}
-              lines={lines}
-              emptyText=""
-              aside={
-                <span className="label-mono">
-                  capture opening when posted, closing within 3 h of the start
-                </span>
-              }
-            />
-          ) : null}
+          {upcoming.length ? <NllUpcomingGames games={upcoming} season={s} lines={lines} /> : null}
           <NllDashGames
             title="Recent games"
             games={recent}

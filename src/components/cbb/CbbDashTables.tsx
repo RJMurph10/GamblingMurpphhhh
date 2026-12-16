@@ -3,11 +3,12 @@
  * football dashboard's: logos with AP ranks around a centered "@", the favorite's logo on the spread,
  * and finished lines colored by result.
  */
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Link } from "@tanstack/react-router";
 import { Panel, PanelHeader } from "@/components/shared/booth";
+import { UpcomingByDay } from "@/components/shared/UpcomingByDay";
 import { CbbLogo } from "@/components/cbb/CbbBits";
-import { atsResult, etDayKey, hasScore, ouResult, statusText, type CbbGame, type CbbSide } from "@/lib/cbb/cbb";
+import { atsResult, hasScore, ouResult, statusText, type CbbGame, type CbbSide } from "@/lib/cbb/cbb";
 import type { CbbModelRow } from "@/lib/cbb/cbb-model";
 
 function RankedLogo({ side }: { side: CbbSide }) {
@@ -209,74 +210,24 @@ export function CbbLiveGames({ games, model }: { games: CbbGame[]; model?: Map<s
   );
 }
 
-const DAY_FMT = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric" });
 
 /** Upcoming games, one tab per day (Eastern), the next 7 days. Ranked teams first within a day. */
-export function CbbUpcomingGames({ games, model }: { games: CbbGame[]; model?: Map<string, CbbModelRow> }) {
-  const days = useMemo(() => {
-    const list = games.filter((g) => g.status === "scheduled").sort((a, b) => a.date.localeCompare(b.date));
-    const out: { key: string; label: string; date: string; games: CbbGame[] }[] = [];
-    for (const g of list) {
-      const key = etDayKey(g.date);
-      let day = out.find((d) => d.key === key);
-      if (!day) {
-        if (out.length >= 7) break;
-        const [weekday, ...rest] = DAY_FMT.format(new Date(g.date)).split(", ");
-        day = { key, label: weekday, date: rest.join(", "), games: [] };
-        out.push(day);
-      }
-      day.games.push(g);
-    }
-    const weight = (g: CbbGame) => (g.home.rank || g.away.rank ? 0 : g.odds?.spread != null ? 1 : 2);
-    for (const d of out) d.games.sort((a, b) => weight(a) - weight(b) || a.date.localeCompare(b.date));
-    return out;
-  }, [games]);
-  const [selected, setSelected] = useState<string | null>(null);
-  const active = days.find((d) => d.key === selected) ?? days[0];
+export function CbbUpcomingGames({ games }: { games: CbbGame[]; model?: Map<string, CbbModelRow> }) {
+  const upcoming = useMemo(() => games.filter((g) => g.status === "scheduled"), [games]);
+  const weight = (g: CbbGame) => (g.home.rank || g.away.rank ? 0 : g.odds?.spread != null ? 1 : 2);
   return (
-    <Panel padded={false}>
-      <PanelHeader
-        title="Upcoming games"
-        aside={
-          active ? (
-            <span className="font-mono text-[10px] uppercase tracking-wider text-mute">
-              {active.date} · {active.games.length} {active.games.length === 1 ? "game" : "games"}
-            </span>
-          ) : null
-        }
-      />
-      {active ? (
-        <>
-          <div className="flex gap-2 overflow-x-auto px-4 py-3">
-            {days.map((d) => (
-              <button
-                key={d.key}
-                type="button"
-                onClick={() => setSelected(d.key)}
-                aria-pressed={d.key === active.key}
-                className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1 font-mono text-[11px] uppercase tracking-wider ring-1 ${
-                  d.key === active.key ? "bg-acc/10 text-acc ring-acc/25" : "bg-panel2 text-mute ring-line/10 hover:text-acc"
-                }`}
-              >
-                {d.label}
-              </button>
-            ))}
-          </div>
-          <div className="max-h-[720px] overflow-auto">
-            <table className="w-full min-w-[620px] text-sm" style={{ tableLayout: "fixed" }}>
-              <Head />
-              <tbody className="divide-y divide-line/5">
-                {active.games.map((g) => (
-                  <GameRow key={g.id} game={g} row={model?.get(g.id)} />
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </>
-      ) : (
-        <div className="px-4 py-6 text-center font-mono text-xs text-mute">No upcoming games scheduled</div>
-      )}
-    </Panel>
+    <UpcomingByDay
+      games={upcoming}
+      startOf={(g) => g.date}
+      idOf={(g) => g.id}
+      order={(a, b) => weight(a) - weight(b) || a.date.localeCompare(b.date)}
+      tall
+      cells={(g) => ({
+        matchup: <Matchup game={g} />,
+        spread: <Spread game={g} />,
+        total: g.odds?.total ?? "—",
+      })}
+    />
   );
 }
 
