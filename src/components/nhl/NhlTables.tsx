@@ -53,20 +53,6 @@ function marketClasses(game: NhlGame): { ml: string; spread: string; total: stri
   return { ml, spread, total };
 }
 
-/** Favorite's logo and moneyline, e.g. [BOS] -150. */
-function NhlMoneyline({ game }: { game: NhlGame }) {
-  const fav = mlFavorite(game);
-  if (!fav) return <span>—</span>;
-  const team = fav === "home" ? game.home.team : game.away.team;
-  const price = fav === "home" ? game.odds?.mlHome : game.odds?.mlAway;
-  return (
-    <span className="inline-flex items-center gap-1 font-mono tabular-nums">
-      <NhlLogo team={team} className="size-3.5" />
-      <span>{americanText(price)}</span>
-    </span>
-  );
-}
-
 /** Favorite's logo and puck line, e.g. [BOS] -1.5. */
 function NhlPuckLine({ game }: { game: NhlGame }) {
   const s = game.odds?.spread;
@@ -110,11 +96,6 @@ function MarketCells({ game }: { game: NhlGame }) {
   const c = marketClasses(game);
   return (
     <>
-      <td className={`whitespace-nowrap px-2 py-2.5 text-right font-mono tabular-nums ${c.ml}`}>
-        <div className="flex items-center justify-end">
-          <NhlMoneyline game={game} />
-        </div>
-      </td>
       <td className={`whitespace-nowrap px-2 py-2.5 text-right font-mono tabular-nums ${c.spread}`}>
         <div className="flex items-center justify-end">
           <NhlPuckLine game={game} />
@@ -148,11 +129,10 @@ const HEAD = (
     <tr className="text-left font-mono text-[10px] uppercase tracking-wider text-faint">
       <th className="w-[11%] px-4 py-2 font-normal">Date</th>
       <th className="w-[11%] px-2 py-2 font-normal">Time</th>
-      <th className="w-[24%] px-2 py-2 text-center font-normal">Matchup</th>
-      <th className="w-[16%] px-2 py-2 font-normal">Venue</th>
-      <th className="w-[12%] px-2 py-2 text-right font-normal">ML</th>
-      <th className="w-[13%] px-2 py-2 text-right font-normal">Puck line</th>
-      <th className="w-[13%] px-4 py-2 text-right font-normal">Total</th>
+      <th className="w-[28%] px-2 py-2 text-center font-normal">Matchup</th>
+      <th className="w-[20%] px-2 py-2 font-normal">Venue</th>
+      <th className="w-[15%] px-2 py-2 text-right font-normal">Puck line</th>
+      <th className="w-[15%] px-4 py-2 text-right font-normal">Total</th>
     </tr>
   </thead>
 );
@@ -161,14 +141,14 @@ const HEAD = (
 export function NhlGameTable({ games, emptyText }: { games: NhlGame[]; emptyText: string }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[760px] text-sm" style={{ tableLayout: "fixed" }}>
+      <table className="w-full min-w-[680px] text-sm" style={{ tableLayout: "fixed" }}>
         {HEAD}
         <tbody className="divide-y divide-line/5">
           {games.length ? (
             games.map((g) => <GameTableRow key={g.id} game={g} />)
           ) : (
             <tr>
-              <td colSpan={7} className="px-4 py-6 text-center font-mono text-xs text-mute">
+              <td colSpan={6} className="px-4 py-6 text-center font-mono text-xs text-mute">
                 {emptyText}
               </td>
             </tr>
@@ -196,14 +176,13 @@ export function NhlLivePanel({ games }: { games: NhlGame[] }) {
         }
       />
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[680px] text-sm" style={{ tableLayout: "fixed" }}>
+        <table className="w-full min-w-[560px] text-sm" style={{ tableLayout: "fixed" }}>
           <thead>
             <tr className="text-left font-mono text-[10px] uppercase tracking-wider text-faint">
-              <th className="w-[16%] px-4 py-2 font-normal">Game Clock</th>
-              <th className="w-[28%] px-2 py-2 text-center font-normal">Matchup</th>
-              <th className="w-[18%] px-2 py-2 text-right font-normal">ML</th>
-              <th className="w-[19%] px-2 py-2 text-right font-normal">Puck line</th>
-              <th className="w-[19%] px-4 py-2 text-right font-normal">Total</th>
+              <th className="w-[20%] px-4 py-2 font-normal">Game Clock</th>
+              <th className="w-[36%] px-2 py-2 text-center font-normal">Matchup</th>
+              <th className="w-[22%] px-2 py-2 text-right font-normal">Puck line</th>
+              <th className="w-[22%] px-4 py-2 text-right font-normal">Total</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line/5">
@@ -216,11 +195,6 @@ export function NhlLivePanel({ games }: { games: NhlGame[] }) {
                   </td>
                   <td className="px-2 py-2.5 text-center">
                     <NhlMatchup game={g} />
-                  </td>
-                  <td className={`whitespace-nowrap px-2 py-2.5 text-right font-mono tabular-nums ${c.ml}`}>
-                    <div className="flex items-center justify-end">
-                      <NhlMoneyline game={g} />
-                    </div>
                   </td>
                   <td className={`whitespace-nowrap px-2 py-2.5 text-right font-mono tabular-nums ${c.spread}`}>
                     <div className="flex items-center justify-end">
