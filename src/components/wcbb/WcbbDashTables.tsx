@@ -37,8 +37,13 @@ function Matchup({ game }: { game: WcbbGame }) {
       title={`${game.away.team.name} at ${game.home.team.name}`}
     >
       <span className="flex justify-end">
-        <span className="inline-flex items-center gap-1.5">
-          {ball === game.away.team.id ? <Ball /> : null}
+        <span className="relative inline-flex items-center gap-1.5">
+          {/* possession floats outside the score, like the football row's ball, so nothing shifts */}
+          {ball === game.away.team.id ? (
+            <span className="absolute right-full top-1/2 mr-1 -translate-y-1/2">
+              <Ball />
+            </span>
+          ) : null}
           <span className="w-7 text-right">{started ? game.away.score : ""}</span>
           <RankedLogo side={game.away} />
         </span>
@@ -48,7 +53,11 @@ function Matchup({ game }: { game: WcbbGame }) {
         <span className="relative inline-flex items-center gap-1.5">
           <RankedLogo side={game.home} />
           <span className="w-7 text-left">{started ? game.home.score : ""}</span>
-          {ball === game.home.team.id ? <Ball /> : null}
+          {ball === game.home.team.id ? (
+            <span className="absolute left-full top-1/2 ml-1 -translate-y-1/2">
+              <Ball />
+            </span>
+          ) : null}
         </span>
       </span>
     </Link>

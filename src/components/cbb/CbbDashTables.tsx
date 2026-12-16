@@ -37,8 +37,13 @@ function Matchup({ game }: { game: CbbGame }) {
       title={`${game.away.team.name} at ${game.home.team.name}`}
     >
       <span className="flex justify-end">
-        <span className="inline-flex items-center gap-1.5">
-          {ball === game.away.team.id ? <Ball /> : null}
+        <span className="relative inline-flex items-center gap-1.5">
+          {/* possession floats outside the score, like the football row's ball, so nothing shifts */}
+          {ball === game.away.team.id ? (
+            <span className="absolute right-full top-1/2 mr-1 -translate-y-1/2">
+              <Ball />
+            </span>
+          ) : null}
           <span className="w-7 text-right">{started ? game.away.score : ""}</span>
           <RankedLogo side={game.away} />
         </span>
@@ -48,7 +53,11 @@ function Matchup({ game }: { game: CbbGame }) {
         <span className="relative inline-flex items-center gap-1.5">
           <RankedLogo side={game.home} />
           <span className="w-7 text-left">{started ? game.home.score : ""}</span>
-          {ball === game.home.team.id ? <Ball /> : null}
+          {ball === game.home.team.id ? (
+            <span className="absolute left-full top-1/2 ml-1 -translate-y-1/2">
+              <Ball />
+            </span>
+          ) : null}
         </span>
       </span>
     </Link>
@@ -182,7 +191,7 @@ export function CbbLiveGames({ games, model }: { games: CbbGame[]; model?: Map<s
         aside={<span className="font-mono text-[10px] uppercase tracking-wider text-mute">{games.length} in progress</span>}
       />
       <div className="overflow-x-auto">
-        <table className="w-full text-sm sm:min-w-[560px]" style={{ tableLayout: "fixed" }}>
+        <table className="w-full min-w-[560px] text-sm" style={{ tableLayout: "fixed" }}>
           <thead>
             <tr className="text-left font-mono text-[10px] uppercase tracking-wider text-faint">
               <th className="w-[22%] px-4 py-2 font-normal">Game clock</th>
@@ -273,7 +282,7 @@ export function CbbUpcomingGames({ games, model }: { games: CbbGame[]; model?: M
             ))}
           </div>
           <div className="max-h-[720px] overflow-auto">
-            <table className="w-full text-sm sm:min-w-[620px]" style={{ tableLayout: "fixed" }}>
+            <table className="w-full min-w-[620px] text-sm" style={{ tableLayout: "fixed" }}>
               <Head />
               <tbody className="divide-y divide-line/5">
                 {active.games.map((g) => (
@@ -303,7 +312,7 @@ export function CbbRecentGames({ games, emptyText, model }: { games: CbbGame[]; 
         }
       />
       <div className="overflow-x-auto">
-        <table className="w-full text-sm sm:min-w-[620px]" style={{ tableLayout: "fixed" }}>
+        <table className="w-full min-w-[620px] text-sm" style={{ tableLayout: "fixed" }}>
           <Head />
           <tbody className="divide-y divide-line/5">
             {games.length ? (
