@@ -128,7 +128,6 @@ function FinalMatchup({ game }: { game: Game }) {
       home={home}
       awayScore={score.away}
       homeScore={score.home}
-      showOT={game.quarters.away.length > 4 || game.quarters.home.length > 4}
     />
   );
 }

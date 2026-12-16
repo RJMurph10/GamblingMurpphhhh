@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Panel, PanelHeader } from "@/components/shared/booth";
+import { UpcomingByDay } from "@/components/shared/UpcomingByDay";
 import { NllCaptureBadge, NllLogo } from "@/components/nll/NllBits";
 import {
   captureStatus,
@@ -22,6 +23,68 @@ const WIN = "text-win font-semibold";
 const LOSS = "text-loss font-semibold";
 const PUSH = "text-acc font-semibold";
 
+/** A game's matchup link, spread (favorite's logo and number) and total, from its saved lines. */
+function gameParts(game: NllGame, season?: NllSeason, lines?: NllLinesFile | null) {
+  const away = teamOf(season, game.away.teamId);
+  const home = teamOf(season, game.home.teamId);
+  const started = game.status !== "scheduled";
+  const snaps = season ? snapshotsFor(game, season, lines) : [];
+  const line = primaryLine(snaps);
+  const fav = line?.spread == null ? undefined : line.spread <= 0 ? home : away;
+  const favPts = line?.spread == null ? null : signed(-Math.abs(line.spread));
+  const matchup = (
+    <Link
+      to="/nll/games/$gameId"
+      params={{ gameId: game.id }}
+      className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-1.5 font-mono font-semibold tabular-nums hover:text-acc"
+    >
+      <span className="flex justify-end">
+        <span className="inline-flex items-center gap-1.5">
+          <span className="w-6 text-right">{started ? (game.away.score ?? "") : ""}</span>
+          <NllLogo team={away} className="size-6" />
+        </span>
+      </span>
+      <span className="text-center font-sans font-normal text-mute">@</span>
+      <span className="flex justify-start">
+        <span className="relative inline-flex items-center gap-1.5">
+          <NllLogo team={home} className="size-6" />
+          <span className="w-6 text-left">{started ? (game.home.score ?? "") : ""}</span>
+        </span>
+      </span>
+    </Link>
+  );
+  const spread = (
+    <>
+      {favPts ? (
+        <span className="inline-flex items-center justify-end gap-1">
+          <NllLogo team={fav} className="size-4" />
+          {favPts}
+        </span>
+      ) : line && line.spread == null && snaps.some((s) => s.spread) ? (
+        <span className="font-mono text-[10px] text-acc" title="Books disagree on the favorite">
+          split
+        </span>
+      ) : (
+        "—"
+      )}
+    </>
+  );
+  const total = (
+    <>
+      {line?.total ?? "—"}
+      {line && line.source !== "draftkings" ? (
+        <span
+          className="block text-[9px] font-normal text-faint"
+          title="No DraftKings line saved: median of the other books"
+        >
+          no DK
+        </span>
+      ) : null}
+    </>
+  );
+  return { snaps, line, matchup, spread, total };
+}
+
 function Row({
   game,
   season,
@@ -31,15 +94,10 @@ function Row({
   season?: NllSeason;
   lines?: NllLinesFile | null;
 }) {
-  const away = teamOf(season, game.away.teamId);
-  const home = teamOf(season, game.home.teamId);
-  const started = game.status !== "scheduled";
   const d = new Date(game.date);
-  const snaps = season ? snapshotsFor(game, season, lines) : [];
-  const line = primaryLine(snaps);
+  const parts = gameParts(game, season, lines);
+  const { snaps, line } = parts;
   const res = line ? lineResult(game, line) : null;
-  const fav = line?.spread == null ? undefined : line.spread <= 0 ? home : away;
-  const favPts = line?.spread == null ? null : signed(-Math.abs(line.spread));
   const spreadClass =
     !res?.cover || line?.spread == null
       ? "text-mute"
@@ -80,60 +138,16 @@ function Row({
           </span>
         ) : null}
       </td>
-      <td className="px-2 py-2.5 text-center">
-        <Link
-          to="/nll/games/$gameId"
-          params={{ gameId: game.id }}
-          className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-1.5 font-mono font-semibold tabular-nums hover:text-acc"
-        >
-          <span className="flex justify-end">
-            <span className="inline-flex items-center gap-1.5">
-              <span className="w-6 text-right">{started ? (game.away.score ?? "") : ""}</span>
-              <NllLogo team={away} className="size-6" />
-            </span>
-          </span>
-          <span className="text-center font-sans font-normal text-mute">@</span>
-          <span className="flex justify-start">
-            <span className="relative inline-flex items-center gap-1.5">
-              <NllLogo team={home} className="size-6" />
-              <span className="w-6 text-left">{started ? (game.home.score ?? "") : ""}</span>
-              {started && game.ot ? (
-                <span className="absolute left-full top-1/2 ml-1.5 -translate-y-1/2 whitespace-nowrap font-mono text-[10px] font-normal text-mute">
-                  (OT)
-                </span>
-              ) : null}
-            </span>
-          </span>
-        </Link>
-      </td>
+      <td className="px-2 py-2.5 text-center">{parts.matchup}</td>
       <td
         className={`whitespace-nowrap px-2 py-2.5 text-right font-mono tabular-nums ${spreadClass}`}
       >
-        {favPts ? (
-          <span className="inline-flex items-center justify-end gap-1">
-            <NllLogo team={fav} className="size-4" />
-            {favPts}
-          </span>
-        ) : line && line.spread == null && snaps.some((s) => s.spread) ? (
-          <span className="font-mono text-[10px] text-acc" title="Books disagree on the favorite">
-            split
-          </span>
-        ) : (
-          "—"
-        )}
+        {parts.spread}
       </td>
       <td
         className={`whitespace-nowrap px-4 py-2.5 text-right font-mono tabular-nums ${totalClass}`}
       >
-        {line?.total ?? "—"}
-        {line && line.source !== "draftkings" ? (
-          <span
-            className="block text-[9px] font-normal text-faint"
-            title="No DraftKings line saved: median of the other books"
-          >
-            no DK
-          </span>
-        ) : null}
+        {parts.total}
       </td>
     </tr>
   );
@@ -182,5 +196,25 @@ export function NllDashGames({
         </table>
       </div>
     </Panel>
+  );
+}
+
+/** The dashboard's upcoming games: one tab per day, time · matchup · spread · total. */
+export function NllUpcomingGames({
+  games,
+  season,
+  lines,
+}: {
+  games: NllGame[];
+  season?: NllSeason;
+  lines?: NllLinesFile | null;
+}) {
+  return (
+    <UpcomingByDay
+      games={games}
+      startOf={(g) => g.date}
+      idOf={(g) => g.id}
+      cells={(g) => gameParts(g, season, lines)}
+    />
   );
 }

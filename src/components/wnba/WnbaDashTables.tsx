@@ -2,11 +2,12 @@
  * WNBA dashboard tables (live, upcoming by day, recent), drawn like the other leagues' dashboards:
  * logos around a centered "@", the favorite's logo on the spread, and finished lines colored by result.
  */
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Link } from "@tanstack/react-router";
 import { Panel, PanelHeader } from "@/components/shared/booth";
+import { UpcomingByDay } from "@/components/shared/UpcomingByDay";
 import { WnbaLogo } from "@/components/wnba/WnbaBits";
-import { atsResult, etDayKey, hasScore, ouResult, statusText, type WnbaGame, type WnbaSide } from "@/lib/wnba/wnba";
+import { atsResult, hasScore, ouResult, statusText, type WnbaGame, type WnbaSide } from "@/lib/wnba/wnba";
 import type { WnbaModelRow } from "@/lib/wnba/wnba-model";
 
 function RankedLogo({ side }: { side: WnbaSide }) {
@@ -21,7 +22,6 @@ const Ball = () => (
 
 function Matchup({ game }: { game: WnbaGame }) {
   const started = game.status !== "scheduled" && hasScore(game);
-  const ot = game.period > 4 && game.status !== "scheduled";
   const ball = game.status === "live" ? game.possessionTeamId : undefined;
   return (
     <Link
@@ -31,8 +31,13 @@ function Matchup({ game }: { game: WnbaGame }) {
       title={`${game.away.team.name} at ${game.home.team.name}`}
     >
       <span className="flex justify-end">
-        <span className="inline-flex items-center gap-1.5">
-          {ball === game.away.team.id ? <Ball /> : null}
+        <span className="relative inline-flex items-center gap-1.5">
+          {/* possession floats outside the score, like the football row's ball, so nothing shifts */}
+          {ball === game.away.team.id ? (
+            <span className="absolute right-full top-1/2 mr-1 -translate-y-1/2">
+              <Ball />
+            </span>
+          ) : null}
           <span className="w-7 text-right">{started ? game.away.score : ""}</span>
           <RankedLogo side={game.away} />
         </span>
@@ -42,9 +47,10 @@ function Matchup({ game }: { game: WnbaGame }) {
         <span className="relative inline-flex items-center gap-1.5">
           <RankedLogo side={game.home} />
           <span className="w-7 text-left">{started ? game.home.score : ""}</span>
-          {ball === game.home.team.id ? <Ball /> : null}
-          {ot ? (
-            <span className="absolute left-full top-1/2 ml-1 -translate-y-1/2 font-mono text-[10px] font-normal text-mute">(OT)</span>
+          {ball === game.home.team.id ? (
+            <span className="absolute left-full top-1/2 ml-1 -translate-y-1/2">
+              <Ball />
+            </span>
           ) : null}
         </span>
       </span>
@@ -209,74 +215,28 @@ export function WnbaLiveGames({ games, model }: { games: WnbaGame[]; model?: Map
   );
 }
 
-const DAY_FMT = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric" });
 
 /** Upcoming games, one tab per day (Eastern), the next 7 days. Games with lines first within a day. */
 export function WnbaUpcomingGames({ games, model }: { games: WnbaGame[]; model?: Map<string, WnbaModelRow> }) {
-  const days = useMemo(() => {
-    const list = games.filter((g) => g.status === "scheduled").sort((a, b) => a.date.localeCompare(b.date));
-    const out: { key: string; label: string; date: string; games: WnbaGame[] }[] = [];
-    for (const g of list) {
-      const key = etDayKey(g.date);
-      let day = out.find((d) => d.key === key);
-      if (!day) {
-        if (out.length >= 7) break;
-        const [weekday, ...rest] = DAY_FMT.format(new Date(g.date)).split(", ");
-        day = { key, label: weekday, date: rest.join(", "), games: [] };
-        out.push(day);
-      }
-      day.games.push(g);
-    }
-    const weight = (g: WnbaGame) => (g.odds?.spread != null ? 0 : 1);
-    for (const d of out) d.games.sort((a, b) => weight(a) - weight(b) || a.date.localeCompare(b.date));
-    return out;
-  }, [games]);
-  const [selected, setSelected] = useState<string | null>(null);
-  const active = days.find((d) => d.key === selected) ?? days[0];
+  const upcoming = useMemo(() => games.filter((g) => g.status === "scheduled"), [games]);
+  const weight = (g: WnbaGame) => (g.odds?.spread != null ? 0 : 1);
   return (
-    <Panel padded={false}>
-      <PanelHeader
-        title="Upcoming games"
-        aside={
-          active ? (
-            <span className="font-mono text-[10px] uppercase tracking-wider text-mute">
-              {active.date} · {active.games.length} {active.games.length === 1 ? "game" : "games"}
-            </span>
-          ) : null
-        }
-      />
-      {active ? (
-        <>
-          <div className="flex gap-2 overflow-x-auto px-4 py-3">
-            {days.map((d) => (
-              <button
-                key={d.key}
-                type="button"
-                onClick={() => setSelected(d.key)}
-                aria-pressed={d.key === active.key}
-                className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1 font-mono text-[11px] uppercase tracking-wider ring-1 ${
-                  d.key === active.key ? "bg-acc/10 text-acc ring-acc/25" : "bg-panel2 text-mute ring-line/10 hover:text-acc"
-                }`}
-              >
-                {d.label}
-              </button>
-            ))}
-          </div>
-          <div className="max-h-[720px] overflow-auto">
-            <table className="w-full min-w-[620px] text-sm" style={{ tableLayout: "fixed" }}>
-              <Head />
-              <tbody className="divide-y divide-line/5">
-                {active.games.map((g) => (
-                  <GameRow key={g.id} game={g} row={model?.get(g.id)} />
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </>
-      ) : (
-        <div className="px-4 py-6 text-center font-mono text-xs text-mute">No upcoming games scheduled</div>
-      )}
-    </Panel>
+    <UpcomingByDay
+      games={upcoming}
+      startOf={(g) => g.date}
+      idOf={(g) => g.id}
+      order={(a, b) => weight(a) - weight(b) || a.date.localeCompare(b.date)}
+      cells={(g) => ({
+        matchup: <Matchup game={g} />,
+        spread: <Spread game={g} />,
+        total: (
+          <>
+            <BestTag row={model?.get(g.id)} />
+            {g.odds?.total ?? "—"}
+          </>
+        ),
+      })}
+    />
   );
 }
 

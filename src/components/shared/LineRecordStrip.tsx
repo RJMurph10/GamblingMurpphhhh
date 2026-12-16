@@ -2,7 +2,17 @@ import { Panel } from "@/components/shared/booth";
 import type { TeamLineRecord } from "@/lib/shared/team-record";
 
 /** Straight up / against the spread / over-under / average vs the spread tiles (NFL, college and NBA team pages). */
-export function LineRecordStrip({ record }: { record: TeamLineRecord }) {
+export function LineRecordStrip({
+  record,
+  spreadLabel = "Against the spread",
+  unit = "points",
+}: {
+  record: TeamLineRecord;
+  /** "Puck line" for hockey. */
+  spreadLabel?: string;
+  /** "goals" for hockey. */
+  unit?: string;
+}) {
   const { su, ats, ou, avgVsSpread } = record;
   const atsN = ats.w + ats.l;
   const ouN = ou.o + ou.u;
@@ -13,7 +23,7 @@ export function LineRecordStrip({ record }: { record: TeamLineRecord }) {
       sub: "wins – losses",
     },
     {
-      label: "Against the spread",
+      label: spreadLabel,
       value: `${ats.w}-${ats.l}${ats.p ? `-${ats.p}` : ""}`,
       sub: atsN ? `${Math.round((100 * ats.w) / atsN)}% covered` : "no lines yet",
       tone: atsN ? (ats.w > ats.l ? "text-win" : ats.w < ats.l ? "text-loss" : "") : "",
@@ -26,7 +36,7 @@ export function LineRecordStrip({ record }: { record: TeamLineRecord }) {
     {
       label: "Avg vs spread",
       value: avgVsSpread === null ? "—" : `${avgVsSpread > 0 ? "+" : ""}${avgVsSpread.toFixed(1)}`,
-      sub: "points per game vs the line",
+      sub: `${unit} per game vs the line`,
       tone:
         avgVsSpread === null
           ? ""

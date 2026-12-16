@@ -32,6 +32,7 @@ import {
 } from "@/lib/cbb/cbb";
 import { UNDER_CONFERENCES, type CbbModelRow } from "@/lib/cbb/cbb-model";
 import { useCbbGameDetail, useCbbModel, useCbbSchedule } from "@/lib/cbb/use-cbb";
+import { CbbBestBetBanner } from "@/components/cbb/CbbBestBetBanner";
 
 type GameTab = "gamecast" | "stats" | "markets" | "information";
 type NbaGame = CbbGame;
@@ -103,6 +104,7 @@ export function CbbGameDetailView({ gameId }: { gameId: string }) {
   return (
     <>
       <Header game={game} plays={data?.plays ?? []} box={data?.box ?? []} />
+      <CbbBestBetBanner row={row} />
       <nav
         className={`grid border-b border-line/15 ${tabs.length === 3 ? "grid-cols-3" : "grid-cols-4"}`}
         aria-label="Game details tabs"

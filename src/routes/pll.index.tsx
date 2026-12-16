@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageTitle, Panel, PanelHeader, StatCard } from "@/components/shared/booth";
 import { PllLinesNote, PllLogo, PllSeasonPicker, PllSourceNote } from "@/components/pll/PllBits";
 import { PllChampionships, PllTotals } from "@/components/pll/PllHistory";
-import { PllDashGames } from "@/components/pll/PllDashGames";
+import { PllDashGames, PllUpcomingGames } from "@/components/pll/PllDashGames";
 import { PllAwards, PllLeaders } from "@/components/pll/PllPlayers";
 import { linesSummary } from "@/lib/pll/lines";
 import {
@@ -211,15 +211,7 @@ function PllDashboard() {
               aside={<span className="label-mono text-acc">now</span>}
             />
           ) : null}
-          {upcoming.length ? (
-            <PllDashGames
-              title="Upcoming games"
-              games={upcoming}
-              season={s}
-              lines={lines}
-              emptyText=""
-            />
-          ) : null}
+          {upcoming.length ? <PllUpcomingGames games={upcoming} season={s} lines={lines} /> : null}
           <PllDashGames
             title="Recent games"
             games={recent}

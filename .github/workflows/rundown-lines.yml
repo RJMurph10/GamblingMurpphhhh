@@ -57,7 +57,7 @@ jobs:
             "33 21 * * *")
               pull cbb 0; pull cfb 0 ;;
             *)
-              pull nba 0,1; pull nhl 0; pull nfl 0,1,2,3; pull cfb 0,1,2 ;;
+              pull nba 0,1; pull nhl 0,1; pull nfl 0,1,2,3; pull cfb 0,1,2 ;;
           esac
           if [ -z "$(find pull -name '*.json' 2>/dev/null)" ]; then echo "nothing pulled"; exit 0; fi
           url="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"

@@ -136,23 +136,62 @@ const LIVE_PLAY_FIELDS = [
  * The copy with these fresh games laid over it (matched by id); a field the fresh game lacks keeps the
  * copy's, except the live play state (LIVE_PLAY_FIELDS), which only the fresh game sets.
  */
+const isPlainObject = (v: unknown): v is Record<string, unknown> =>
+  typeof v === "object" && v !== null && !Array.isArray(v);
+
+/** The old object with every non-null field of the new one laid over it. */
+function mergeDefined(old: Record<string, unknown>, fresh: Record<string, unknown>) {
+  const out: Record<string, unknown> = { ...old };
+  for (const [k, v] of Object.entries(fresh)) if (v !== undefined && v !== null) out[k] = v;
+  return out;
+}
+
+/** A copy's game with a fresh one laid over it (see overlayGames). */
+function layer(old: GameLike, f: GameLike): GameLike {
+  const out: Record<string, unknown> = { ...old };
+  // The moment-to-moment play state is the scoreboard's alone: a down, kickoff or score the copy
+  // caught hours ago must not stand in for what ESPN leaves out now.
+  for (const k of LIVE_PLAY_FIELDS) delete out[k];
+  for (const [k, v] of Object.entries(f)) {
+    if (v === undefined || v === null) continue;
+    // nested objects (odds, sides) merge field by field: a scoreboard that drops the spread and
+    // total once a game starts must not wipe the copy's closing lines
+    out[k] = isPlainObject(v) && isPlainObject(out[k]) ? mergeDefined(out[k], v) : v;
+  }
+  return out as GameLike;
+}
+
+function mapGames<T>(data: T, fn: (g: GameLike) => GameLike): T {
+  if (Array.isArray(data)) return data.map(fn) as T;
+  const games = (data as { games?: unknown } | null)?.games;
+  if (Array.isArray(games)) return { ...(data as object), games: games.map(fn) } as T;
+  return data;
+}
+
 export function overlayGames<T>(data: T, fresh: readonly GameLike[]): T {
   const byId = new Map(fresh.filter((g) => g.id).map((g) => [g.id as string, g]));
   if (!byId.size) return data;
-  const merge = (old: GameLike) => {
+  return mapGames(data, (old) => {
     const f = old.id ? byId.get(old.id) : undefined;
-    if (!f) return old;
-    const out: Record<string, unknown> = { ...old };
-    // The moment-to-moment play state is the scoreboard's alone: a down, kickoff or score the copy
-    // caught hours ago must not stand in for what ESPN leaves out now.
-    for (const k of LIVE_PLAY_FIELDS) delete out[k];
-    for (const [k, v] of Object.entries(f)) if (v !== undefined && v !== null) out[k] = v;
-    return out as GameLike;
-  };
-  if (Array.isArray(data)) return data.map(merge) as T;
-  const games = (data as { games?: unknown } | null)?.games;
-  if (Array.isArray(games)) return { ...(data as object), games: games.map(merge) } as T;
-  return data;
+    return f ? layer(old, f) : old;
+  });
+}
+
+/**
+ * A full fresh schedule with anything ESPN no longer carries (the closing lines of finished games)
+ * taken from an older copy. Games only in the copy are dropped; fresh values always win.
+ */
+export function fillFromCopy<T>(fresh: T, copy: unknown): T {
+  const byId = new Map(
+    gamesOf(copy)
+      .filter((g) => g.id)
+      .map((g) => [g.id as string, g]),
+  );
+  if (!byId.size) return fresh;
+  return mapGames(fresh, (f) => {
+    const old = f.id ? byId.get(f.id) : undefined;
+    return old ? layer(old, f) : f;
+  });
 }
 
 /** Games in a schedule's data (an array of games, or an object with `games`). */
@@ -211,10 +250,15 @@ export async function scheduleFirst<T>(
   };
   // the job has stopped: the whole schedule from ESPN (the copy if ESPN fails too)
   if (Date.now() - Date.parse(snap.savedAt) > SCHEDULE_STALE)
-    return withTimeout(load(), ESPN_WAIT).catch(fallback("schedule"));
+    return withTimeout(load(), ESPN_WAIT)
+      .then((fresh) => fillFromCopy(fresh, snap.data))
+      .catch(fallback("schedule"));
   const busy = busyGames(gamesOf(snap.data));
   if (!busy.length) return snap.data;
-  if (!opts.live) return withTimeout(load(), ESPN_WAIT).catch(fallback("schedule"));
+  if (!opts.live)
+    return withTimeout(load(), ESPN_WAIT)
+      .then((fresh) => fillFromCopy(fresh, snap.data))
+      .catch(fallback("schedule"));
   try {
     const fresh = await withTimeout(opts.live(busy), ESPN_WAIT);
     return overlayGames(snap.data, fresh);

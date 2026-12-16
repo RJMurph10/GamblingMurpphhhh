@@ -1,20 +1,10 @@
 /** NHL game tables (live, upcoming by day, recent, all games): same layout as the NFL/NBA ones. */
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Link } from "@tanstack/react-router";
 import { Panel, PanelHeader } from "@/components/shared/booth";
+import { UpcomingByDay } from "@/components/shared/UpcomingByDay";
 import { NhlLogo } from "@/components/nhl/NhlBits";
-import {
-  americanText,
-  etDayKey,
-  etShortLabel,
-  hasScore,
-  leader,
-  localTip,
-  mlFavorite,
-  shortDate,
-  statusText,
-  type NhlGame,
-} from "@/lib/nhl/nhl";
+import { americanText, hasScore, leader, localTip, mlFavorite, shortDate, statusText, type NhlGame } from "@/lib/nhl/nhl";
 
 /**
  * Moneyline / puck line / total colouring, the same rules as the NFL tables: neutral until a game
@@ -53,20 +43,6 @@ function marketClasses(game: NhlGame): { ml: string; spread: string; total: stri
   return { ml, spread, total };
 }
 
-/** Favorite's logo and moneyline, e.g. [BOS] -150. */
-function NhlMoneyline({ game }: { game: NhlGame }) {
-  const fav = mlFavorite(game);
-  if (!fav) return <span>—</span>;
-  const team = fav === "home" ? game.home.team : game.away.team;
-  const price = fav === "home" ? game.odds?.mlHome : game.odds?.mlAway;
-  return (
-    <span className="inline-flex items-center gap-1 font-mono tabular-nums">
-      <NhlLogo team={team} className="size-3.5" />
-      <span>{americanText(price)}</span>
-    </span>
-  );
-}
-
 /** Favorite's logo and puck line, e.g. [BOS] -1.5. */
 function NhlPuckLine({ game }: { game: NhlGame }) {
   const s = game.odds?.spread;
@@ -83,8 +59,6 @@ function NhlPuckLine({ game }: { game: NhlGame }) {
 
 export function NhlMatchup({ game }: { game: NhlGame }) {
   const shown = game.status === "live" || game.status === "final";
-  const extra = game.period > 3 || /\b(ot|so)\b|shootout|overtime/i.test(game.statusDetail);
-  const tag = /\bso\b|shootout/i.test(game.statusDetail) || game.period === 5 ? "(SO)" : "(OT)";
   return (
     <Link
       to="/nhl/games/$gameId"
@@ -102,11 +76,6 @@ export function NhlMatchup({ game }: { game: NhlGame }) {
         <span className="relative inline-flex items-center gap-1.5">
           <NhlLogo team={game.home.team} className="size-5" />
           <span className="w-6 text-left">{shown ? (game.home.score ?? "") : ""}</span>
-          {extra && shown ? (
-            <span className="absolute left-full top-1/2 ml-1.5 -translate-y-1/2 whitespace-nowrap font-mono text-[10px] font-normal text-mute">
-              {tag}
-            </span>
-          ) : null}
         </span>
       </span>
     </Link>
@@ -117,11 +86,6 @@ function MarketCells({ game }: { game: NhlGame }) {
   const c = marketClasses(game);
   return (
     <>
-      <td className={`whitespace-nowrap px-2 py-2.5 text-right font-mono tabular-nums ${c.ml}`}>
-        <div className="flex items-center justify-end">
-          <NhlMoneyline game={game} />
-        </div>
-      </td>
       <td className={`whitespace-nowrap px-2 py-2.5 text-right font-mono tabular-nums ${c.spread}`}>
         <div className="flex items-center justify-end">
           <NhlPuckLine game={game} />
@@ -155,11 +119,10 @@ const HEAD = (
     <tr className="text-left font-mono text-[10px] uppercase tracking-wider text-faint">
       <th className="w-[11%] px-4 py-2 font-normal">Date</th>
       <th className="w-[11%] px-2 py-2 font-normal">Time</th>
-      <th className="w-[24%] px-2 py-2 text-center font-normal">Matchup</th>
-      <th className="w-[16%] px-2 py-2 font-normal">Venue</th>
-      <th className="w-[12%] px-2 py-2 text-right font-normal">ML</th>
-      <th className="w-[13%] px-2 py-2 text-right font-normal">Puck line</th>
-      <th className="w-[13%] px-4 py-2 text-right font-normal">Total</th>
+      <th className="w-[28%] px-2 py-2 text-center font-normal">Matchup</th>
+      <th className="w-[20%] px-2 py-2 font-normal">Venue</th>
+      <th className="w-[15%] px-2 py-2 text-right font-normal">Puck line</th>
+      <th className="w-[15%] px-4 py-2 text-right font-normal">Total</th>
     </tr>
   </thead>
 );
@@ -168,14 +131,14 @@ const HEAD = (
 export function NhlGameTable({ games, emptyText }: { games: NhlGame[]; emptyText: string }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[760px] text-sm" style={{ tableLayout: "fixed" }}>
+      <table className="w-full min-w-[680px] text-sm" style={{ tableLayout: "fixed" }}>
         {HEAD}
         <tbody className="divide-y divide-line/5">
           {games.length ? (
             games.map((g) => <GameTableRow key={g.id} game={g} />)
           ) : (
             <tr>
-              <td colSpan={7} className="px-4 py-6 text-center font-mono text-xs text-mute">
+              <td colSpan={6} className="px-4 py-6 text-center font-mono text-xs text-mute">
                 {emptyText}
               </td>
             </tr>
@@ -203,14 +166,13 @@ export function NhlLivePanel({ games }: { games: NhlGame[] }) {
         }
       />
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[680px] text-sm" style={{ tableLayout: "fixed" }}>
+        <table className="w-full min-w-[560px] text-sm" style={{ tableLayout: "fixed" }}>
           <thead>
             <tr className="text-left font-mono text-[10px] uppercase tracking-wider text-faint">
-              <th className="w-[16%] px-4 py-2 font-normal">Game Clock</th>
-              <th className="w-[28%] px-2 py-2 text-center font-normal">Matchup</th>
-              <th className="w-[18%] px-2 py-2 text-right font-normal">ML</th>
-              <th className="w-[19%] px-2 py-2 text-right font-normal">Puck line</th>
-              <th className="w-[19%] px-4 py-2 text-right font-normal">Total</th>
+              <th className="w-[20%] px-4 py-2 font-normal">Game Clock</th>
+              <th className="w-[36%] px-2 py-2 text-center font-normal">Matchup</th>
+              <th className="w-[22%] px-2 py-2 text-right font-normal">Puck line</th>
+              <th className="w-[22%] px-4 py-2 text-right font-normal">Total</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line/5">
@@ -223,11 +185,6 @@ export function NhlLivePanel({ games }: { games: NhlGame[] }) {
                   </td>
                   <td className="px-2 py-2.5 text-center">
                     <NhlMatchup game={g} />
-                  </td>
-                  <td className={`whitespace-nowrap px-2 py-2.5 text-right font-mono tabular-nums ${c.ml}`}>
-                    <div className="flex items-center justify-end">
-                      <NhlMoneyline game={g} />
-                    </div>
                   </td>
                   <td className={`whitespace-nowrap px-2 py-2.5 text-right font-mono tabular-nums ${c.spread}`}>
                     <div className="flex items-center justify-end">
@@ -249,57 +206,22 @@ export function NhlLivePanel({ games }: { games: NhlGame[] }) {
 
 /** Upcoming games with one tab per day (Eastern Time), next 7 days. */
 export function NhlUpcomingGames({ games }: { games: NhlGame[] }) {
-  const days = useMemo(() => {
-    const upcoming = games
-      .filter((g) => g.status === "scheduled" && g.date && g.part !== "pre")
-      .sort((a, b) => a.date.localeCompare(b.date));
-    const map = new Map<string, NhlGame[]>();
-    let first = 0;
-    for (const g of upcoming) {
-      const key = etDayKey(g.date);
-      const idx = Math.floor(new Date(`${key}T12:00:00Z`).getTime() / 86_400_000);
-      if (!map.size) first = idx;
-      if (idx - first > 6) break;
-      map.set(key, [...(map.get(key) ?? []), g]);
-    }
-    return [...map.entries()];
-  }, [games]);
-  const [selected, setSelected] = useState<string | null>(null);
-  const active = days.find(([k]) => k === selected) ?? days[0];
-
+  const upcoming = useMemo(
+    () => games.filter((g) => g.status === "scheduled" && g.date && g.part !== "pre"),
+    [games],
+  );
   return (
-    <Panel padded={false}>
-      <PanelHeader
-        title="Upcoming games"
-        aside={
-          active ? (
-            <span className="font-mono text-[10px] uppercase tracking-wider text-mute">
-              {etShortLabel(active[0])} · {active[1].length} {active[1].length === 1 ? "game" : "games"}
-            </span>
-          ) : null
-        }
-      />
-      {active ? (
-        <>
-          <div className="flex gap-2 overflow-x-auto px-4 py-3">
-            {days.map(([key]) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => setSelected(key)}
-                aria-pressed={key === active[0]}
-                className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1 font-mono text-[11px] uppercase tracking-wider ring-1 ${key === active[0] ? "bg-acc/10 text-acc ring-acc/25" : "bg-panel2 text-mute ring-line/10 hover:text-acc"}`}
-              >
-                {etShortLabel(key).split(",")[0]}
-              </button>
-            ))}
-          </div>
-          <NhlGameTable games={active[1]} emptyText="No upcoming games scheduled" />
-        </>
-      ) : (
-        <div className="px-4 py-6 text-center font-mono text-xs text-mute">No upcoming games scheduled</div>
-      )}
-    </Panel>
+    <UpcomingByDay
+      games={upcoming}
+      startOf={(g) => g.date}
+      idOf={(g) => g.id}
+      spreadLabel="Puck line"
+      cells={(g) => ({
+        matchup: <NhlMatchup game={g} />,
+        spread: <NhlPuckLine game={g} />,
+        total: g.odds?.total ?? "—",
+      })}
+    />
   );
 }
 

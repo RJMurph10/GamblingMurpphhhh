@@ -1,9 +1,10 @@
 /** NBA dashboard game tables (live, upcoming by day, recent): same layout as the NFL/CFB ones. */
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Link } from "@tanstack/react-router";
 import { Panel, PanelHeader } from "@/components/shared/booth";
+import { UpcomingByDay } from "@/components/shared/UpcomingByDay";
 import { NbaLogo, statusText } from "@/components/nba/NbaBits";
-import { etDayKey, etShortLabel, hasScore, localTip, type NbaGame } from "@/lib/nba/nba";
+import { hasScore, localTip, type NbaGame } from "@/lib/nba/nba";
 
 /**
  * Spread / total colouring, same rules as the NFL tables (marketResultClass): neutral until a game
@@ -53,7 +54,6 @@ export function NbaSpread({ game }: { game: NbaGame }) {
 
 export function NbaMatchup({ game }: { game: NbaGame }) {
   const shown = game.status !== "scheduled";
-  const ot = game.period > 4 || /\b\d?OT\b/i.test(game.statusDetail);
   return (
     <Link
       to="/nba/games/$gameId"
@@ -76,9 +76,6 @@ export function NbaMatchup({ game }: { game: NbaGame }) {
           <span className="w-8 text-left">{shown ? (game.home.score ?? "") : ""}</span>
           {game.status === "live" && game.possessionTeamId === game.home.team.id ? (
             <span aria-label="Possession" title="Possession" className="text-sm leading-none">🏀</span>
-          ) : null}
-          {ot && shown ? (
-            <span className="absolute left-full top-1/2 ml-1.5 -translate-y-1/2 whitespace-nowrap font-mono text-[10px] font-normal text-mute">(OT)</span>
           ) : null}
         </span>
       </span>
@@ -169,58 +166,18 @@ export function NbaLivePanel({ games }: { games: NbaGame[] }) {
 
 /** Upcoming games with one tab per day (Eastern Time), next 7 days. */
 export function NbaUpcomingGames({ games }: { games: NbaGame[] }) {
-  const days = useMemo(() => {
-    const upcoming = games
-      .filter((g) => g.status === "scheduled" && g.date)
-      .sort((a, b) => a.date.localeCompare(b.date));
-    const map = new Map<string, NbaGame[]>();
-    let first = 0;
-    for (const g of upcoming) {
-      const key = etDayKey(g.date);
-      const idx = Math.floor(new Date(`${key}T12:00:00Z`).getTime() / 86_400_000);
-      if (!map.size) first = idx;
-      if (idx - first > 6) break;
-      map.set(key, [...(map.get(key) ?? []), g]);
-    }
-    return [...map.entries()];
-  }, [games]);
-  const [selected, setSelected] = useState<string | null>(null);
-  const active = days.find(([k]) => k === selected) ?? days[0];
-
+  const upcoming = useMemo(() => games.filter((g) => g.status === "scheduled" && g.date), [games]);
   return (
-    <Panel padded={false}>
-      <PanelHeader
-        title="Upcoming games"
-        aside={active ? <span className="font-mono text-[10px] uppercase tracking-wider text-mute">{etShortLabel(active[0])} · {active[1].length} {active[1].length === 1 ? "game" : "games"}</span> : null}
-      />
-      {active ? (
-        <>
-          <div className="flex gap-2 overflow-x-auto px-4 py-3">
-            {days.map(([key]) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => setSelected(key)}
-                aria-pressed={key === active[0]}
-                className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1 font-mono text-[11px] uppercase tracking-wider ring-1 ${key === active[0] ? "bg-acc/10 text-acc ring-acc/25" : "bg-panel2 text-mute ring-line/10 hover:text-acc"}`}
-              >
-                {etShortLabel(key).split(",")[0]}
-              </button>
-            ))}
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[620px] text-sm" style={{ tableLayout: "fixed" }}>
-              {HEAD}
-              <tbody className="divide-y divide-line/5">
-                {active[1].map((g) => <GameTableRow key={g.id} game={g} />)}
-              </tbody>
-            </table>
-          </div>
-        </>
-      ) : (
-        <div className="px-4 py-6 text-center font-mono text-xs text-mute">No upcoming games scheduled</div>
-      )}
-    </Panel>
+    <UpcomingByDay
+      games={upcoming}
+      startOf={(g) => g.date}
+      idOf={(g) => g.id}
+      cells={(g) => ({
+        matchup: <NbaMatchup game={g} />,
+        spread: <NbaSpread game={g} />,
+        total: g.odds?.total ?? "—",
+      })}
+    />
   );
 }
 

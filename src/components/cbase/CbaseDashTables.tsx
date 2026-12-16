@@ -3,11 +3,12 @@
  * college football and basketball dashboards: logos with the model's top-25 rank around a centered "@",
  * the favorite's logo on the moneyline and run line, and finished lines colored by result.
  */
-import { useMemo, useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { Panel, PanelHeader } from "@/components/shared/booth";
+import { UpcomingByDay } from "@/components/shared/UpcomingByDay";
 import { CbaseLogo, PickChip, type CbaseRow } from "@/components/cbase/CbaseBits";
-import { american, etDay, teamName, type CbaseTeam } from "@/lib/cbase/cbase";
+import { american, teamName, type CbaseTeam } from "@/lib/cbase/cbase";
 
 type Teams = Record<string, CbaseTeam>;
 
@@ -83,6 +84,19 @@ function FavLogo({ row, teams, home }: { row: CbaseRow; teams: Teams; home: bool
   );
 }
 
+/** The side giving runs, with its price: [logo] -1.5 +130. */
+function runLine(row: CbaseRow, teams: Teams): ReactNode {
+  const line = row.close ?? row.open;
+  if (line?.rl == null) return "—";
+  const favHome = line.rl < 0;
+  return (
+    <span className="inline-flex items-center gap-1">
+      <FavLogo row={row} teams={teams} home={favHome} />-{Math.abs(line.rl)}
+      <span className="text-[10px] text-faint">{american(favHome ? line.rlH : line.rlA)}</span>
+    </span>
+  );
+}
+
 function GameRow({ row, teams }: { row: CbaseRow; teams: Teams }) {
   const line = row.close ?? row.open;
   const final = row.hr != null && row.ar != null;
@@ -101,17 +115,10 @@ function GameRow({ row, teams }: { row: CbaseRow; teams: Teams }) {
     if (final && margin !== 0) mlCls = margin > 0 === favHome ? WIN : LOSS;
   }
   // run line: the side giving runs and the price
-  let rl: ReactNode = "—";
+  const rl = runLine(row, teams);
   let rlCls = "text-mute";
   if (line?.rl != null) {
     const favHome = line.rl < 0;
-    const price = favHome ? line.rlH : line.rlA;
-    rl = (
-      <span className="inline-flex items-center gap-1">
-        <FavLogo row={row} teams={teams} home={favHome} />-{Math.abs(line.rl)}
-        <span className="text-[10px] text-faint">{american(price)}</span>
-      </span>
-    );
     if (final) {
       const v = (favHome ? margin : -margin) - Math.abs(line.rl);
       rlCls = v > 0 ? WIN : v < 0 ? LOSS : PUSH;
@@ -194,13 +201,6 @@ function Table({ rows, teams, empty }: { rows: CbaseRow[]; teams: Teams; empty: 
   );
 }
 
-const DAY_FMT = new Intl.DateTimeFormat("en-US", {
-  timeZone: "America/New_York",
-  weekday: "short",
-  month: "short",
-  day: "numeric",
-});
-
 /** Upcoming games with lines, one tab per day (Eastern), the next 7 days. */
 export function CbaseUpcomingGames({
   rows,
@@ -211,68 +211,25 @@ export function CbaseUpcomingGames({
   teams: Teams;
   empty: ReactNode;
 }) {
-  const days = useMemo(() => {
-    const out: { key: string; label: string; date: string; rows: CbaseRow[] }[] = [];
-    for (const r of [...rows].sort((a, b) => a.start.localeCompare(b.start))) {
-      const key = etDay(r.start);
-      let day = out.find((d) => d.key === key);
-      if (!day) {
-        if (out.length >= 7) break;
-        const [weekday, ...rest] = DAY_FMT.format(new Date(r.start)).split(", ");
-        day = { key, label: weekday, date: rest.join(", "), rows: [] };
-        out.push(day);
-      }
-      day.rows.push(r);
-    }
-    // watch picks and ranked teams first within a day
-    const rank = (k: string | null) => (k && teams[k]?.rank) || 99;
-    const weight = (r: CbaseRow) =>
-      r.picks?.length ? 0 : Math.min(rank(r.home), rank(r.away)) <= 25 ? 1 : 2;
-    for (const d of out)
-      d.rows.sort((a, b) => weight(a) - weight(b) || a.start.localeCompare(b.start));
-    return out;
-  }, [rows, teams]);
-  const [selected, setSelected] = useState<string | null>(null);
-  const active = days.find((d) => d.key === selected) ?? days[0];
+  // watch picks and ranked teams first within a day
+  const rank = (k: string | null) => (k && teams[k]?.rank) || 99;
+  const weight = (r: CbaseRow) =>
+    r.picks?.length ? 0 : Math.min(rank(r.home), rank(r.away)) <= 25 ? 1 : 2;
   return (
-    <Panel padded={false}>
-      <PanelHeader
-        title="Upcoming games"
-        aside={
-          active ? (
-            <span className="font-mono text-[10px] uppercase tracking-wider text-mute">
-              {active.date} · {active.rows.length} {active.rows.length === 1 ? "game" : "games"}
-            </span>
-          ) : null
-        }
-      />
-      {active ? (
-        <>
-          <div className="flex gap-2 overflow-x-auto px-4 py-3">
-            {days.map((d) => (
-              <button
-                key={d.key}
-                type="button"
-                onClick={() => setSelected(d.key)}
-                aria-pressed={d.key === active.key}
-                className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1 font-mono text-[11px] uppercase tracking-wider ring-1 ${
-                  d.key === active.key
-                    ? "bg-acc/10 text-acc ring-acc/25"
-                    : "bg-panel2 text-mute ring-line/10 hover:text-acc"
-                }`}
-              >
-                {d.label}
-              </button>
-            ))}
-          </div>
-          <div className="max-h-[720px] overflow-auto">
-            <Table rows={active.rows} teams={teams} empty="No games" />
-          </div>
-        </>
-      ) : (
-        <div className="px-4 py-6 text-center font-mono text-xs text-mute">{empty}</div>
-      )}
-    </Panel>
+    <UpcomingByDay
+      games={rows}
+      startOf={(r) => r.start}
+      idOf={(r) => r.id}
+      order={(a, b) => weight(a) - weight(b) || a.start.localeCompare(b.start)}
+      spreadLabel="Run line"
+      tall
+      emptyText={empty}
+      cells={(r) => ({
+        matchup: <Matchup row={r} teams={teams} />,
+        spread: runLine(r, teams),
+        total: (r.close ?? r.open)?.tot ?? "—",
+      })}
+    />
   );
 }
 
