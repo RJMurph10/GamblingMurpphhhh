@@ -8,7 +8,7 @@ import { Link } from "@tanstack/react-router";
 import { Panel, PanelHeader } from "@/components/shared/booth";
 import { CbbLogo } from "@/components/cbb/CbbBits";
 import { atsResult, etDayKey, hasScore, ouResult, statusText, type CbbGame, type CbbSide } from "@/lib/cbb/cbb";
-import { UNDER_CONFERENCES, type CbbModelRow } from "@/lib/cbb/cbb-model";
+import type { CbbModelRow } from "@/lib/cbb/cbb-model";
 
 function RankedLogo({ side }: { side: CbbSide }) {
   if (!side.rank) return <CbbLogo team={side.team} className="size-5" />;
@@ -107,23 +107,6 @@ const shortDate = (iso: string) => new Date(iso).toLocaleDateString([], { month:
 const shortTime = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 const where = (g: CbbGame) => g.location || (g.neutral ? "Neutral site" : g.venue) || g.home.team.short;
 
-/** A ★ best bet: the model's total pick against the opening total, or a conference under. */
-function BestTag({ row }: { row?: CbbModelRow }) {
-  const b = row?.best;
-  if (!b) return null;
-  const tone = b.result === "win" ? "text-win" : b.result === "loss" ? "text-loss" : "text-acc";
-  return (
-    <span className={`block sm:mr-1.5 sm:inline ${tone}`} title={
-        b.rule === "conf"
-          ? `★ Best bet: under ${b.line} (${UNDER_CONFERENCES[row!.game.home.team.confId]} conference game, closing total)`
-          : `★ Best bet: ${b.pick} ${b.line} (opening total; model ${row!.pred.total.toFixed(1)})`
-      }>
-      ★ {b.pick === "over" ? "o" : "u"}
-      {b.line}
-    </span>
-  );
-}
-
 function GameRow({ game, row }: { game: CbbGame; row?: CbbModelRow }) {
   const cls = resultClasses(game);
   return (
@@ -148,7 +131,6 @@ function GameRow({ game, row }: { game: CbbGame; row?: CbbModelRow }) {
         </div>
       </td>
       <td className={`whitespace-nowrap px-3 py-2.5 text-right font-mono text-xs tabular-nums sm:px-4 sm:text-sm ${cls.total}`}>
-        <BestTag row={row} />
         {game.odds?.total ?? "—"}
       </td>
     </tr>
@@ -210,7 +192,6 @@ export function CbbLiveGames({ games, model }: { games: CbbGame[]; model?: Map<s
                     </div>
                   </td>
                   <td className={`whitespace-nowrap px-4 py-2.5 text-right font-mono tabular-nums ${cls.total}`}>
-                    <BestTag row={model?.get(g.id)} />
                     {g.odds?.total ?? "—"}
                   </td>
                 </tr>
