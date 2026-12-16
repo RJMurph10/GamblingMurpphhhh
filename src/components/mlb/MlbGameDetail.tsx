@@ -84,8 +84,9 @@ export function MlbGameDetailView({ gameId }: { gameId: string }) {
   return (
     <>
       {game.status === "live" ? <MlbLiveScoreboard game={game} /> : <Header game={game} />}
+      {/* one column per tab (Props joined later: five didn't fit four columns and wrapped) */}
       <nav
-        className={`grid border-b border-line/15 ${tabs.length === 3 ? "grid-cols-3" : "grid-cols-4"}`}
+        className={`grid border-b border-line/15 ${["grid-cols-3", "grid-cols-4", "grid-cols-5"][Math.min(Math.max(tabs.length, 3), 5) - 3]}`}
         aria-label="Game details tabs"
       >
         {tabs.map(([key, label]) => (
