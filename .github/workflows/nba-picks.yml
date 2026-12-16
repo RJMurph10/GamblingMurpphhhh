@@ -3,7 +3,7 @@ name: NBA picks at the opener
 # Records the NBA model's spread and total picks the first time they appear (with the opening line),
 # tracks how the line moves after, and pushes new ★ totals to your phone through ntfy.sh (free) when
 # the NTFY_TOPIC secret is set. Files: props-site/picks/nba/<day>.json.
-# Also records college basketball ★ totals (cbb-picks.ts) and grades finished picks for the site's Live
+# Also records college basketball ★ totals (cbb-picks.ts), NHL ★ moneylines (nhl-picks.ts) and grades finished picks for the site's Live
 # results panels (grade-picks.mjs → picks/<league>/season-<season>.json).
 # Also rebuilds this season's star list (nba/stars-<season>.json) for the star-absence total adjustment.
 # Runs 8:47am, 12:47pm, 4:47pm and 10:47pm Central, October through June.
@@ -44,6 +44,8 @@ jobs:
             node "$RUNNER_TEMP/tsx/node_modules/tsx/dist/cli.mjs" --tsconfig app/tsconfig.json app/scripts/picks/nba-picks.ts site/picks
           # college basketball ★ totals (November to early April); a failure doesn't stop the rest
           node "$RUNNER_TEMP/tsx/node_modules/tsx/dist/cli.mjs" --tsconfig app/tsconfig.json app/scripts/picks/cbb-picks.ts site/picks || echo "cbb picks failed"
+          # NHL ★ moneylines vs the opener (October to June); a failure doesn't stop the rest
+          node "$RUNNER_TEMP/tsx/node_modules/tsx/dist/cli.mjs" --tsconfig app/tsconfig.json app/scripts/picks/nhl-picks.ts site/picks || echo "nhl picks failed"
           # grade finished picks and rebuild the season files the site reads
           node app/scripts/picks/grade-picks.mjs site/picks || echo "grading failed"
           cd site

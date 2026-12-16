@@ -6,6 +6,20 @@
 import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { PageTitle, Panel, PanelHeader, StatCard } from "@/components/shared/booth";
+import { LiveResults } from "@/components/shared/LiveResults";
+import type { LivePick } from "@/lib/shared/live-results";
+
+const NHL_LIVE_GROUPS = [
+  { label: "★ Moneyline vs opener", test: (p: LivePick) => p.market === "moneyline" && p.best },
+  {
+    label: "★ Underdogs",
+    test: (p: LivePick) => p.market === "moneyline" && p.best && (p.price ?? 0) > 0,
+  },
+  {
+    label: "★ Favorites",
+    test: (p: LivePick) => p.market === "moneyline" && p.best && (p.price ?? 0) < 0,
+  },
+];
 import { NhlLogo } from "@/components/nhl/NhlBits";
 import { NHL_HISTORY, type NhlHistoryRecord } from "@/data/nhl/nhl-history";
 import { NHL_MODEL_PARAMS } from "@/data/nhl/nhl-model-params";
@@ -308,6 +322,12 @@ export function NhlModelBoard({
               tone={t.units > 0 ? "win" : t.units < 0 ? "loss" : "mute"}
             />
           </div>
+
+          <LiveResults
+            league="nhl"
+            groups={NHL_LIVE_GROUPS}
+            footnote={`★ = the model's side when its win chance beats the no-vig opening moneyline by more than ${Math.round(TRACK_EDGE * 100)} points (2009-26 walk-forward: +148u on 2,437 bets, +6.1%; the close moved toward the pick 74% of the time). Logged by the picks job 4 times a day the first time it appears, graded at the price then; 1u per pick. Beat the close: points of no-vig win chance the closing price moved toward the pick.`}
+          />
 
           <Panel>
             <h2 className="font-disp text-lg font-semibold uppercase tracking-tight">What the model has learned</h2>

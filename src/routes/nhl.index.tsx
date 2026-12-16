@@ -1,4 +1,7 @@
 import { useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { getLivePicks } from "@/lib/shared/live-results.functions";
+import { liveRecord } from "@/lib/shared/live-results";
 import { showUpcoming } from "@/lib/shared/season-window";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageTitle, Panel, PanelHeader, StatCard } from "@/components/shared/booth";
@@ -64,6 +67,18 @@ function NhlDashboard() {
   const every = grade.moneyline.units + grade.puckLine.units + grade.total.units;
   const everyPrev = gradePrev.moneyline.units + gradePrev.puckLine.units + gradePrev.total.units;
   const everyChange = hasPrev ? Math.round((every - everyPrev) * 100) / 100 : null;
+  // ★ best bets: the logged picks (model vs the no-vig opening moneyline), graded at the logged price
+  const liveQ = useQuery({
+    queryKey: ["live-picks", "nhl"],
+    queryFn: () => getLivePicks({ data: { league: "nhl" } }),
+    staleTime: 10 * 60_000,
+    retry: 1,
+  });
+  const star = useMemo(
+    () => liveRecord((liveQ.data ?? []).filter((p) => p.market === "moneyline" && p.best)),
+    [liveQ.data],
+  );
+  const starRoi = star.wins + star.losses ? (100 * star.units) / (star.wins + star.losses) : 0;
   const loading = isLoading ? "Loading…" : undefined;
 
   const standings = useMemo(() => buildStandings(games), [games]);
@@ -122,18 +137,15 @@ function NhlDashboard() {
             tone={tone(plChange)}
           />
           <StatCard
-            label="Model · every pick"
-            value={unitsText(every)}
+            label="Model edge · ★ best bets"
+            value={star.wins + star.losses ? unitsText(star.units) : "—"}
             note={
               loading ??
-              note(
-                everyChange !== null &&
-                  `${everyChange > 0 ? "▲" : everyChange < 0 ? "▼" : "—"} ${Math.abs(everyChange).toFixed(2)}u wk/wk`,
-                `moneyline ${unitsText(grade.moneyline.units)}`,
-                "no ★ best bets for hockey yet",
-              )
+              (star.wins + star.losses
+                ? `${star.wins}-${star.losses} · ROI ${starRoi > 0 ? "+" : ""}${starRoi.toFixed(1)}% · every game ${unitsText(every)}`
+                : `logging from Dec 17 · 2009-26 history +148u, +6.1% · every game ${unitsText(every)}`)
             }
-            tone={every > 0 ? "win" : every < 0 ? "loss" : "mute"}
+            tone={star.units > 0 ? "win" : star.units < 0 ? "loss" : "mute"}
           />
         </div>
         <p className="mt-2 font-mono text-[10px] uppercase tracking-wider text-faint">
