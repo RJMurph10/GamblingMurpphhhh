@@ -221,22 +221,21 @@ export function RecentGamesPanel({
         }
       />
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[560px] text-sm" style={{ tableLayout: "fixed" }}>
+        <table className="w-full min-w-[440px] text-sm" style={{ tableLayout: "fixed" }}>
           <thead>
             <tr className="text-left font-mono text-[10px] uppercase tracking-wider text-faint">
-              <th className="w-[22%] px-4 py-2 font-normal">Date</th>
-              <th className="w-[20%] px-2 py-2 font-normal">Time</th>
-              <th className="w-[34%] px-2 py-2 text-center font-normal">Matchup</th>
-              <th className="w-[12%] px-2 py-2 text-right font-normal">Spread</th>
-              <th className="w-[12%] px-4 py-2 text-right font-normal">Total</th>
+              <th className="w-[28%] px-4 py-2 font-normal">Date</th>
+              <th className="w-[40%] px-2 py-2 text-center font-normal">Matchup</th>
+              <th className="w-[16%] px-2 py-2 text-right font-normal">Spread</th>
+              <th className="w-[16%] px-4 py-2 text-right font-normal">Total</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line/5">
             {recent.length > 0 ? (
-              recent.map((g) => <GameRow key={g.id} game={g} />)
+              recent.map((g) => <GameRow key={g.id} game={g} showTime={false} />)
             ) : (
               <tr>
-                <td colSpan={5} className="px-4 py-6 text-center font-mono text-xs text-mute">
+                <td colSpan={4} className="px-4 py-6 text-center font-mono text-xs text-mute">
                   {emptyText}
                 </td>
               </tr>
