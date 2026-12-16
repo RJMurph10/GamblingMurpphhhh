@@ -221,13 +221,13 @@ export function RecentGamesPanel({
         }
       />
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[440px] text-sm" style={{ tableLayout: "fixed" }}>
+        <table className="w-full min-w-[320px] text-sm" style={{ tableLayout: "fixed" }}>
           <thead>
             <tr className="text-left font-mono text-[10px] uppercase tracking-wider text-faint">
-              <th className="w-[28%] px-4 py-2 font-normal">Date</th>
-              <th className="w-[40%] px-2 py-2 text-center font-normal">Matchup</th>
-              <th className="w-[16%] px-2 py-2 text-right font-normal">Spread</th>
-              <th className="w-[16%] px-4 py-2 text-right font-normal">Total</th>
+              <th className="w-[23%] px-4 py-2 font-normal">Date</th>
+              <th className="w-[37%] px-2 py-2 text-center font-normal">Matchup</th>
+              <th className="w-[20%] px-2 py-2 text-right font-normal">Spread</th>
+              <th className="w-[20%] px-4 py-2 text-right font-normal">Total</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line/5">
