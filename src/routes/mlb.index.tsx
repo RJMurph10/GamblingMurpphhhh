@@ -3,7 +3,7 @@ import { showUpcoming } from "@/lib/shared/season-window";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageTitle, Panel, PanelHeader, StatCard } from "@/components/shared/booth";
 import { MlbLogo } from "@/components/mlb/MlbBits";
-import { MlbGamesTable, MlbUpcomingGames } from "@/components/mlb/MlbGamesTable";
+import { MlbGamesTable, MlbRecentGames, MlbUpcomingGames } from "@/components/mlb/MlbGamesTable";
 import { buildMlbStandings, etDayKey, hasScore, isWrigleyBestBet, localTip } from "@/lib/mlb/mlb";
 import { gradeMlbSeason, mlbTotalStars, winPct, type MlbRecord } from "@/lib/mlb/mlb-model";
 import {
@@ -204,10 +204,8 @@ function MlbDashboard() {
               </p>
             </Panel>
           ) : null}
-          <MlbGamesTable
-            title="Recent games"
+          <MlbRecentGames
             games={recent}
-            link
             emptyText={
               isLoading ? "Loading games from ESPN…" : "No finished MLB games available from ESPN."
             }
