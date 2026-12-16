@@ -4,13 +4,17 @@
  * (MLB has no player or roster feed on the site yet, so there's no Players or Roster tab.)
  */
 import { useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
+import { SeasonSelect } from "@/components/shared/SeasonSelect";
+import { MLB_LINES_NOTE, MLB_PAST_SEASONS, loadPastMlbSeason } from "@/data/mlb/past-seasons";
 import { PageTitle, Panel, PanelHeader } from "@/components/shared/booth";
 import { LineRecordStrip } from "@/components/shared/LineRecordStrip";
 import { MlbLogo } from "@/components/mlb/MlbBits";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { TeamLineRecord } from "@/lib/shared/team-record";
 import {
+  buildMlbStandings,
   hasScore,
   inningText,
   mlbTeamBetting,
@@ -120,13 +124,44 @@ export function MlbTeamDetail({
   loading: boolean;
 }) {
   const [tab, setTab] = useState("schedule");
+  // the season picker: this season from ESPN, past seasons from the saved closing lines
+  const currentSeason = useMemo(
+    () => String(new Date(games.find((g) => g.part === "reg")?.date ?? Date.now()).getFullYear()),
+    [games],
+  );
+  const [season, setSeason] = useState<string | null>(null);
+  const liveGames = games; // this season's games: their team names and logos dress past seasons
+  const past = season !== null && season !== currentSeason;
+  const pastQ = useQuery({
+    queryKey: ["mlb-past-season", season, games.length > 0],
+    queryFn: () => loadPastMlbSeason(season!, liveGames),
+    staleTime: Infinity,
+    enabled: past,
+  });
+  const seasonGames = past ? (pastQ.data ?? []) : games;
+  const pastStandings = useMemo(
+    () => (past ? buildMlbStandings(pastQ.data ?? []) : []),
+    [past, pastQ.data],
+  );
+  if (past) {
+    games = seasonGames;
+    standings = pastStandings;
+    loading = pastQ.isLoading;
+  }
+  // a past season's team is matched by abbreviation (this season's id is on the live games only)
+  const mineOf = (g: MlbGame) =>
+    past
+      ? g.home.team.abbr === team.abbr || g.away.team.abbr === team.abbr
+      : g.home.team.id === team.id || g.away.team.id === team.id;
+  const pastTeam = past
+    ? (seasonGames.find((g) => g.home.team.abbr === team.abbr)?.home.team ?? team)
+    : team;
+  team = pastTeam;
   const row = standings.find((r) => r.teamId === team.id);
   const teamGames = useMemo(
-    () =>
-      games
-        .filter((g) => g.home.team.id === team.id || g.away.team.id === team.id)
-        .sort((a, b) => a.date.localeCompare(b.date)),
-    [games, team.id],
+    () => games.filter(mineOf).sort((a, b) => a.date.localeCompare(b.date)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [games, team.id, past],
   );
   const record = useMemo(() => mlbLineRecord(teamGames, team.id), [teamGames, team.id]);
   const divRank = row
@@ -165,6 +200,17 @@ export function MlbTeamDetail({
         </div>
       </div>
 
+      <SeasonSelect
+        value={season ?? currentSeason}
+        onChange={(v) => {
+          setSeason(v);
+          setTab("schedule");
+        }}
+        options={[currentSeason, ...MLB_PAST_SEASONS.filter((y) => y !== currentSeason)].map(
+          (y) => ({ value: y, label: `${y} Season` }),
+        )}
+      />
+
       <LineRecordStrip record={record} spreadLabel="Run line" unit="runs" />
 
       <Tabs value={tab} onValueChange={setTab} className="mt-6">
@@ -180,7 +226,13 @@ export function MlbTeamDetail({
           <Panel padded={false}>
             <PanelHeader
               title="Schedule"
-              aside={<span className="label-mono">ESPN · this season</span>}
+              aside={
+                <span className="label-mono">
+                  {past
+                    ? `${season} · closing lines${MLB_LINES_NOTE[season!] ? ` (${MLB_LINES_NOTE[season!]})` : ""}`
+                    : `${currentSeason} · ESPN`}
+                </span>
+              }
             />
             <Schedule team={team} games={teamGames} loading={loading} />
           </Panel>
@@ -417,25 +469,44 @@ function ScheduleRow({ game: g, team }: { game: MlbGame; team: MlbTeamRef }) {
         ) : null}
       </td>
       <td className="px-2 py-2.5 text-center">
-        <Link
-          to="/mlb/games/$gameId"
-          params={{ gameId: g.id }}
-          className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-1.5 font-mono font-semibold tabular-nums hover:text-acc"
-        >
-          <span className="flex justify-end">
-            <span className="inline-flex items-center gap-1.5">
-              <span className="w-6 text-right">{showScore ? g.away.score : ""}</span>
-              <MlbLogo team={g.away.team} className="size-4" />
+        {/* past seasons have no ESPN game page */}
+        {g.id.startsWith("sbr-") ? (
+          <div className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-1.5 font-mono font-semibold tabular-nums">
+            <span className="flex justify-end">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="w-6 text-right">{showScore ? g.away.score : ""}</span>
+                <MlbLogo team={g.away.team} className="size-4" />
+              </span>
             </span>
-          </span>
-          <span className="text-center font-sans font-normal text-mute">@</span>
-          <span className="flex justify-start">
-            <span className="relative inline-flex items-center gap-1.5">
-              <MlbLogo team={g.home.team} className="size-4" />
-              <span className="w-6 text-left">{showScore ? g.home.score : ""}</span>
+            <span className="text-center font-sans font-normal text-mute">@</span>
+            <span className="flex justify-start">
+              <span className="relative inline-flex items-center gap-1.5">
+                <MlbLogo team={g.home.team} className="size-4" />
+                <span className="w-6 text-left">{showScore ? g.home.score : ""}</span>
+              </span>
             </span>
-          </span>
-        </Link>
+          </div>
+        ) : (
+          <Link
+            to="/mlb/games/$gameId"
+            params={{ gameId: g.id }}
+            className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-1.5 font-mono font-semibold tabular-nums hover:text-acc"
+          >
+            <span className="flex justify-end">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="w-6 text-right">{showScore ? g.away.score : ""}</span>
+                <MlbLogo team={g.away.team} className="size-4" />
+              </span>
+            </span>
+            <span className="text-center font-sans font-normal text-mute">@</span>
+            <span className="flex justify-start">
+              <span className="relative inline-flex items-center gap-1.5">
+                <MlbLogo team={g.home.team} className="size-4" />
+                <span className="w-6 text-left">{showScore ? g.home.score : ""}</span>
+              </span>
+            </span>
+          </Link>
+        )}
       </td>
       <td
         className={`whitespace-nowrap px-2 py-2.5 text-right font-mono tabular-nums ${spreadClass}`}
