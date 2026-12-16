@@ -1,20 +1,10 @@
 /** NHL game tables (live, upcoming by day, recent, all games): same layout as the NFL/NBA ones. */
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Link } from "@tanstack/react-router";
 import { Panel, PanelHeader } from "@/components/shared/booth";
+import { UpcomingByDay } from "@/components/shared/UpcomingByDay";
 import { NhlLogo } from "@/components/nhl/NhlBits";
-import {
-  americanText,
-  etDayKey,
-  etShortLabel,
-  hasScore,
-  leader,
-  localTip,
-  mlFavorite,
-  shortDate,
-  statusText,
-  type NhlGame,
-} from "@/lib/nhl/nhl";
+import { americanText, hasScore, leader, localTip, mlFavorite, shortDate, statusText, type NhlGame } from "@/lib/nhl/nhl";
 
 /**
  * Moneyline / puck line / total colouring, the same rules as the NFL tables: neutral until a game
@@ -216,57 +206,22 @@ export function NhlLivePanel({ games }: { games: NhlGame[] }) {
 
 /** Upcoming games with one tab per day (Eastern Time), next 7 days. */
 export function NhlUpcomingGames({ games }: { games: NhlGame[] }) {
-  const days = useMemo(() => {
-    const upcoming = games
-      .filter((g) => g.status === "scheduled" && g.date && g.part !== "pre")
-      .sort((a, b) => a.date.localeCompare(b.date));
-    const map = new Map<string, NhlGame[]>();
-    let first = 0;
-    for (const g of upcoming) {
-      const key = etDayKey(g.date);
-      const idx = Math.floor(new Date(`${key}T12:00:00Z`).getTime() / 86_400_000);
-      if (!map.size) first = idx;
-      if (idx - first > 6) break;
-      map.set(key, [...(map.get(key) ?? []), g]);
-    }
-    return [...map.entries()];
-  }, [games]);
-  const [selected, setSelected] = useState<string | null>(null);
-  const active = days.find(([k]) => k === selected) ?? days[0];
-
+  const upcoming = useMemo(
+    () => games.filter((g) => g.status === "scheduled" && g.date && g.part !== "pre"),
+    [games],
+  );
   return (
-    <Panel padded={false}>
-      <PanelHeader
-        title="Upcoming games"
-        aside={
-          active ? (
-            <span className="font-mono text-[10px] uppercase tracking-wider text-mute">
-              {etShortLabel(active[0])} · {active[1].length} {active[1].length === 1 ? "game" : "games"}
-            </span>
-          ) : null
-        }
-      />
-      {active ? (
-        <>
-          <div className="flex gap-2 overflow-x-auto px-4 py-3">
-            {days.map(([key]) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => setSelected(key)}
-                aria-pressed={key === active[0]}
-                className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1 font-mono text-[11px] uppercase tracking-wider ring-1 ${key === active[0] ? "bg-acc/10 text-acc ring-acc/25" : "bg-panel2 text-mute ring-line/10 hover:text-acc"}`}
-              >
-                {etShortLabel(key).split(",")[0]}
-              </button>
-            ))}
-          </div>
-          <NhlGameTable games={active[1]} emptyText="No upcoming games scheduled" />
-        </>
-      ) : (
-        <div className="px-4 py-6 text-center font-mono text-xs text-mute">No upcoming games scheduled</div>
-      )}
-    </Panel>
+    <UpcomingByDay
+      games={upcoming}
+      startOf={(g) => g.date}
+      idOf={(g) => g.id}
+      spreadLabel="Puck line"
+      cells={(g) => ({
+        matchup: <NhlMatchup game={g} />,
+        spread: <NhlPuckLine game={g} />,
+        total: g.odds?.total ?? "—",
+      })}
+    />
   );
 }
 

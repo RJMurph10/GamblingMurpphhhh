@@ -2,6 +2,7 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { Panel, PanelHeader } from "@/components/shared/booth";
+import { UpcomingByDay } from "@/components/shared/UpcomingByDay";
 import { MlbLogo } from "@/components/mlb/MlbBits";
 import { americanText, hasScore, inningText, type MlbGame } from "@/lib/mlb/mlb";
 
@@ -152,5 +153,51 @@ function Row({ game, live, star }: { game: MlbGame; live: boolean; star?: boolea
         {t ?? "—"}
       </td>
     </tr>
+  );
+}
+
+/** The dashboard's upcoming games: one tab per day, time · matchup · run line · total. */
+export function MlbUpcomingGames({ games, starred }: { games: MlbGame[]; starred?: Set<string> }) {
+  return (
+    <UpcomingByDay
+      games={games}
+      startOf={(g) => g.date}
+      idOf={(g) => g.id}
+      spreadLabel="Run line"
+      cells={(g) => {
+        const s = g.odds?.spread;
+        const fav = s == null || s === 0 ? null : s < 0 ? g.home : g.away;
+        return {
+          matchup: (
+            <Link
+              to="/mlb/games/$gameId"
+              params={{ gameId: g.id }}
+              className="inline-flex items-center gap-2 hover:text-acc"
+            >
+              <MlbLogo team={g.away.team} className="size-6" />
+              <span className="text-faint">@</span>
+              <MlbLogo team={g.home.team} className="size-6" />
+            </Link>
+          ),
+          spread: fav ? (
+            <span className="inline-flex items-center gap-1">
+              <MlbLogo team={fav.team} className="size-4" />-{Math.abs(s!)}
+            </span>
+          ) : (
+            "—"
+          ),
+          total: (
+            <>
+              {starred?.has(g.id) ? (
+                <span className="mr-1 text-acc" title="Best bet: over (Wrigley wind blowing out)">
+                  ★ o
+                </span>
+              ) : null}
+              {g.odds?.total ?? "—"}
+            </>
+          ),
+        };
+      }}
+    />
   );
 }
