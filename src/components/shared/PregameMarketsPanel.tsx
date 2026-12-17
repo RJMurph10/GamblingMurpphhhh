@@ -292,16 +292,15 @@ function OutcomeChart({
 
   // alternate lines around the posted one (table view of the same numbers)
   const alts = (sd < 5 ? [-2, -1, 0, 1, 2] : [-7, -3, 0, 3, 7]).map((d) => line + d);
+  // no Push column when none of these lines can push (all half points)
+  const altPush = alts.some((a) => a % 1 === 0);
 
   return (
     <div className="mt-4">
-      <div className="grid grid-cols-3 gap-2 text-center">
+      {/* a half-point line can't push, so it's just the two sides; whole numbers can land on the line */}
+      <div className={`grid gap-2 text-center ${half ? "grid-cols-2" : "grid-cols-3"}`}>
         <Stat label={labels.below} value={pct(s.below)} color={belowColor} />
-        <Stat
-          label={half ? "No push (half point)" : "Push"}
-          value={half ? "—" : pct(s.on)}
-          color={half ? undefined : "var(--ink)"}
-        />
+        {half ? null : <Stat label="Push" value={pct(s.on)} color="var(--ink)" />}
         <Stat label={labels.above} value={pct(s.above)} color={aboveColor} />
       </div>
 
@@ -396,7 +395,7 @@ function OutcomeChart({
             <th className="py-1 text-right font-normal">
               {isMargin ? `${home.abbr} covers` : "Over"}
             </th>
-            <th className="py-1 text-right font-normal">Push</th>
+            {altPush ? <th className="py-1 text-right font-normal">Push</th> : null}
             <th className="py-1 text-right font-normal">
               {isMargin ? `${away.abbr} covers` : "Under"}
             </th>
@@ -412,7 +411,7 @@ function OutcomeChart({
               >
                 <td className="py-1">{isMargin ? signed(-a) : a}</td>
                 <td className="py-1 text-right">{pct(t.above)}</td>
-                <td className="py-1 text-right">{t.on ? pct(t.on) : "—"}</td>
+                {altPush ? <td className="py-1 text-right">{t.on ? pct(t.on) : "—"}</td> : null}
                 <td className="py-1 text-right">{pct(t.below)}</td>
               </tr>
             );
