@@ -98,6 +98,11 @@ describe("finished games", () => {
       season: "2026-27",
       day: "2027-04-02",
     });
+    // WNBA seasons are the calendar year; a late-night tip is still the US day
+    expect(historyKey("2025-08-20T02:00:00Z", "wnba")).toEqual({
+      season: "2025",
+      day: "2025-08-19",
+    });
   });
 
   it("shows the closing line, the player's number and over/under", () => {
