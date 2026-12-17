@@ -107,18 +107,6 @@ const shortDate = (iso: string) => new Date(iso).toLocaleDateString([], { month:
 const shortTime = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 const where = (g: WnbaGame) => g.location || (g.neutral ? "Neutral site" : g.venue) || g.home.team.short;
 
-/** A ★ best bet: the model's total pick against the opening total. */
-function BestTag({ row }: { row?: WnbaModelRow }) {
-  const b = row?.best;
-  if (!b) return null;
-  const tone = b.result === "win" ? "text-win" : b.result === "loss" ? "text-loss" : "text-acc";
-  return (
-    <span className={`mr-1.5 ${tone}`} title={`★ Best bet: ${b.pick} ${b.line} (opening total; model ${row!.pred.total.toFixed(1)})`}>
-      ★ {b.pick === "over" ? "o" : "u"}
-      {b.line}
-    </span>
-  );
-}
 
 /** A finished game in the NFL's layout: date (venue under it, time on hover), matchup, spread, total. */
 function RecentRow({ game, row }: { game: WnbaGame; row?: WnbaModelRow }) {
@@ -147,7 +135,6 @@ function RecentRow({ game, row }: { game: WnbaGame; row?: WnbaModelRow }) {
         </div>
       </td>
       <td className={`whitespace-nowrap px-4 py-2.5 text-right font-mono tabular-nums ${cls.total}`}>
-        <BestTag row={row} />
         {game.odds?.total ?? "—"}
       </td>
     </tr>
@@ -193,7 +180,6 @@ export function WnbaLiveGames({ games, model }: { games: WnbaGame[]; model?: Map
                     </div>
                   </td>
                   <td className={`whitespace-nowrap px-4 py-2.5 text-right font-mono tabular-nums ${cls.total}`}>
-                    <BestTag row={model?.get(g.id)} />
                     {g.odds?.total ?? "—"}
                   </td>
                 </tr>
@@ -220,12 +206,7 @@ export function WnbaUpcomingGames({ games, model }: { games: WnbaGame[]; model?:
       cells={(g) => ({
         matchup: <Matchup game={g} />,
         spread: <Spread game={g} />,
-        total: (
-          <>
-            <BestTag row={model?.get(g.id)} />
-            {g.odds?.total ?? "—"}
-          </>
-        ),
+        total: g.odds?.total ?? "—",
       })}
     />
   );
