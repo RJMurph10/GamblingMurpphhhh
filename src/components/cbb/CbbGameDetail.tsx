@@ -1,13 +1,13 @@
 /**
  * One men's college basketball game, laid out like the NBA game page: header (the live court card
- * during games), then Gamecast / Stats / Markets / Information tabs.
+ * during games), then Gamecast / Stats / Markets / Props / Information tabs.
  */
 import { EspnGameLines } from "@/components/shared/GameLinesPanel";
 import { MarketsViewTabs } from "@/components/shared/MarketsViewTabs";
 import { BookLogo } from "@/components/shared/BookLogo";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { PageTitle, Panel, PanelHeader } from "@/components/shared/booth";
+import { PageTitle, Panel, PanelHeader, VenueImage } from "@/components/shared/booth";
 import { PostedLinePregamePanel } from "@/components/shared/PostedLinePregamePanel";
 import { linesFromOdds } from "@/lib/shared/pregame";
 import { PREGAME_NOTES, pregameSide } from "@/lib/shared/pregame-notes";
@@ -33,9 +33,10 @@ import {
 import { UNDER_CONFERENCES, type CbbModelRow } from "@/lib/cbb/cbb-model";
 import { useCbbGameDetail, useCbbModel, useCbbSchedule } from "@/lib/cbb/use-cbb";
 import { CbbBestBetBanner } from "@/components/cbb/CbbBestBetBanner";
+import { CbbPropsTab } from "@/components/cbb/CbbPropsTab";
 import { CBB_TIMEOUTS, cbbTimeoutsLeft } from "@/lib/cbb/cbb-live";
 
-type GameTab = "gamecast" | "stats" | "markets" | "information";
+type GameTab = "gamecast" | "stats" | "markets" | "props" | "information";
 type NbaGame = CbbGame;
 type NbaGameDetail = CbbGameDetail;
 type NbaPlay = CbbPlay;
@@ -69,10 +70,6 @@ export function CbbGameDetailView({ gameId }: { gameId: string }) {
   const [tab, setTab] = useState<GameTab | null>(null);
   const [marketsView, setMarketsView] = useState<"model" | "lines">("model");
   const activeTab: GameTab = tab ?? (started0 ? "gamecast" : "markets");
-  // Information isn't offered during live games.
-  useEffect(() => {
-    if (game?.status === "live" && tab === "information") setTab("gamecast");
-  }, [game?.status, tab]);
 
   const rows = useCbbModel(schedule.games);
   const row: NbaModelRow | null = useMemo(() => rows.find((r) => r.game.id === gameId) ?? null, [rows, gameId]);
@@ -100,14 +97,15 @@ export function CbbGameDetailView({ gameId }: { gameId: string }) {
     ["gamecast", "Gamecast"],
     ["stats", "Stats"],
     ["markets", "Markets"],
-    ...(game.status !== "live" ? ([["information", "Information"]] as [GameTab, string][]) : []),
+    ["props", "Props"],
+    ["information", "Information"],
   ];
   return (
     <>
       <Header game={game} plays={data?.plays ?? []} box={data?.box ?? []} />
       <CbbBestBetBanner row={row} />
       <nav
-        className={`grid border-b border-line/15 ${tabs.length === 3 ? "grid-cols-3" : "grid-cols-4"}`}
+        className="grid grid-cols-5 border-b border-line/15"
         aria-label="Game details tabs"
       >
         {tabs.map(([key, label]) => (
@@ -215,9 +213,16 @@ export function CbbGameDetailView({ gameId }: { gameId: string }) {
         </div>
       ) : null}
 
-      {activeTab === "information" && game.status !== "live" ? (
+      {activeTab === "props" ? (
+        <div className="mt-6">
+          <CbbPropsTab game={game} box={data?.box ?? []} />
+        </div>
+      ) : null}
+
+      {activeTab === "information" ? (
         <div className="mt-6 grid gap-6 lg:grid-cols-2">
-          <GameInfo game={game} />
+          <GameInfo game={game} info={data?.info} />
+          <Injuries game={game} injuries={data?.injuries ?? []} />
           {row ? <ModelCard row={row} /> : null}
         </div>
       ) : null}
@@ -303,8 +308,8 @@ function Probabilities({ game, detail }: { game: NbaGame; detail?: NbaGameDetail
   );
 }
 
-/** Where and when: the Information tab's facts. */
-function GameInfo({ game }: { game: NbaGame }) {
+/** Where and when: the Information tab's facts, laid out like the NBA page's (arena photo, officials). */
+function GameInfo({ game, info }: { game: NbaGame; info?: NbaGameDetail["info"] }) {
   const when = game.date
     ? new Date(game.date).toLocaleString([], {
         weekday: "long",
@@ -318,25 +323,106 @@ function GameInfo({ game }: { game: NbaGame }) {
   const rows: [string, string | undefined][] = [
     ["Tip-off", when || undefined],
     ["Arena", game.venue],
-    ["TV", game.broadcast],
-    ["Where", [game.location, game.neutral ? "neutral site" : ""].filter(Boolean).join(" · ") || undefined],
-    ["Game", [game.part === "post" ? "Postseason" : game.conference ? "Conference game" : "Non-conference", game.nonDivisionI ? "vs non-Division I" : "", game.note].filter(Boolean).join(" · ")],
+    [
+      "Location",
+      [info?.location ?? game.location, game.neutral ? "neutral site" : ""]
+        .filter(Boolean)
+        .join(" · ") || undefined,
+    ],
+    ["Capacity", info?.capacity ? info.capacity.toLocaleString() : undefined],
+    ["TV", info?.broadcast ?? game.broadcast],
+    [
+      "Game",
+      [
+        game.part === "post" ? "Postseason" : game.conference ? "Conference game" : "Non-conference",
+        game.nonDivisionI ? "vs non-Division I" : "",
+        game.note,
+      ]
+        .filter(Boolean)
+        .join(" · "),
+    ],
+    [
+      "Attendance",
+      game.status !== "scheduled" && info?.attendance ? info.attendance.toLocaleString() : undefined,
+    ],
   ];
   return (
-    <Panel>
-      <h2 className="font-disp text-xl font-semibold uppercase tracking-tight">Game information</h2>
-      <dl className="mt-3 space-y-2 text-sm">
+    <Panel padded={false}>
+      <div className="border-b border-line/10 px-4 py-3">
+        <h2 className="font-disp text-xl font-semibold uppercase tracking-tight">Game information</h2>
+        <div className="mt-2 flex items-center gap-2">
+          <NbaLogo team={game.away.team} className="size-7" />
+          <span className="font-mono text-sm text-mute">@</span>
+          <NbaLogo team={game.home.team} className="size-7" />
+        </div>
+      </div>
+      {info?.venueImages?.length ? (
+        <VenueImage urls={info.venueImages} alt={game.venue ?? "Arena"} />
+      ) : null}
+      <dl className="divide-y divide-line/10 px-4 sm:px-5">
         {rows
           .filter(([, v]) => v)
           .map(([k, v]) => (
-            <div key={k} className="flex justify-between gap-3">
-              <dt className="text-mute">{k}</dt>
-              <dd className="text-right font-mono" suppressHydrationWarning>
+            <div key={k} className="flex items-start justify-between gap-4 py-3 text-sm">
+              <dt className="font-mono text-[11px] uppercase tracking-wider text-faint">{k}</dt>
+              <dd suppressHydrationWarning className="text-right font-semibold text-foreground">
                 {v}
               </dd>
             </div>
           ))}
       </dl>
+      {info?.officials?.length ? (
+        <div className="border-t border-line/10 px-4 py-3 sm:px-5">
+          <h3 className="font-mono text-[11px] uppercase tracking-wider text-faint">Officials</h3>
+          <ul className="mt-2 grid grid-cols-1 gap-1.5 text-sm">
+            {info.officials.map((o) => (
+              <li key={`${o.role}-${o.name}`} className="flex justify-between gap-3">
+                <span className="text-mute">{o.role ?? "Official"}</span>
+                <span className="text-right font-semibold text-foreground">{o.name}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+    </Panel>
+  );
+}
+
+/** Players listed as injured (college teams list few; an empty list says so). */
+function Injuries({
+  game,
+  injuries,
+}: {
+  game: NbaGame;
+  injuries: NonNullable<NbaGameDetail["injuries"]>;
+}) {
+  if (!injuries.length)
+    return (
+      <Panel>
+        <h2 className="font-disp text-xl font-semibold uppercase tracking-tight">Injuries</h2>
+        <p className="mt-3 font-mono text-xs text-mute">No injuries listed.</p>
+      </Panel>
+    );
+  return (
+    <Panel padded={false}>
+      <PanelHeader title="Injuries" />
+      <div className="divide-y divide-line/5">
+        {injuries.slice(0, 14).map((i, n) => {
+          const t = i.teamId === game.home.team.id ? game.home.team : game.away.team;
+          return (
+            <div key={`${i.name}-${n}`} className="flex items-center gap-2 px-4 py-2 text-sm">
+              <NbaLogo team={t} className="size-4" />
+              <span className="flex-1 truncate">{i.name}</span>
+              <span
+                className={`font-mono text-[10px] uppercase tracking-wider ${/out/i.test(i.status) ? "text-loss" : "text-mute"}`}
+              >
+                {i.status}
+                {i.detail ? ` · ${i.detail}` : ""}
+              </span>
+            </div>
+          );
+        })}
+      </div>
     </Panel>
   );
 }

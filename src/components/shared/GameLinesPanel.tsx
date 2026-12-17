@@ -283,12 +283,36 @@ const linesTeamOf = (t: EspnTeamRef): LinesTeam => ({
 });
 
 /** "All lines" for an NBA, college basketball or NHL game page. */
+/**
+ * Men's college halves in the quarter slots the panel settles by: 1st half → Q1 (+ an empty Q2), 2nd half
+ * → Q3 (+ an empty Q4), overtime after. A half under way stays the last slot, so it isn't read as over.
+ */
+export function halvesAsQuarters(
+  halves: number[],
+  status: "scheduled" | "live" | "final",
+): number[] {
+  if (!halves.length) return [];
+  const [h1, h2, ...ot] = halves;
+  if (status === "final") return [h1, 0, h2 ?? 0, 0, ...ot];
+  if (halves.length === 1) return [h1, 0];
+  if (halves.length === 2) return [h1, 0, h2];
+  return [h1, 0, h2, 0, ...ot];
+}
+
 export function EspnGameLines({ league, game }: { league: LineLeague; game: EspnLinesGame }) {
   const status = game.status === "final" ? "final" : game.status === "live" ? "live" : "scheduled";
-  // NBA and WNBA quarters only (college halves and NHL periods would misread as quarters)
+  // NBA, WNBA and women's college quarters as they are; men's college halves spread over the quarter
+  // slots (NHL periods would misread as quarters)
   const quarters =
-    (league === "nba" || league === "wnba") && game.home.periods && game.away.periods
-      ? { home: game.home.periods, away: game.away.periods }
+    game.home.periods && game.away.periods
+      ? league === "cbb"
+        ? {
+            home: halvesAsQuarters(game.home.periods, status),
+            away: halvesAsQuarters(game.away.periods, status),
+          }
+        : league === "nba" || league === "wnba" || league === "wcbb"
+          ? { home: game.home.periods, away: game.away.periods }
+          : undefined
       : undefined;
   return (
     <GameLinesPanel

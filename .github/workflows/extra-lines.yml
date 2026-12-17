@@ -68,7 +68,7 @@ jobs:
           have=$(gh api "repos/${{ github.repository }}/contents/extra-lines/sgo/cbb?ref=props-site" --jq '.[].name' 2>/dev/null | grep -c "^$today" || true)
           if [ "$cron" = "10 15 * * *" ] || [ "${{ github.event_name }}" != "schedule" ] || [ "$have" = "0" ]; then
             # player props come in the same events at no extra cost: saved to extra-lines/sgo-props/cbb
-            node app/scripts/line-history/sgo-games.mjs --league NCAAB --hours 30 --out pull/sgo/cbb --props pull/sgo-props/cbb --alts alts/cbb || echo "SportsGameOdds pull failed"
+            node app/scripts/line-history/sgo-games.mjs --league NCAAB --hours 30 --out pull/sgo/cbb --props pull/sgo-props/cbb --alts alts/cbb --markets more/cbb.json || echo "SportsGameOdds pull failed"
             # NBA, for line shopping only (every book's lines; ~8 events a day)
             node app/scripts/line-history/sgo-games.mjs --league NBA --hours 30 --out pull/sgo/nba --alts alts/nba || echo "SportsGameOdds NBA pull failed"
           fi
@@ -92,7 +92,10 @@ jobs:
             # (the last pull before it is the close); src/lib/shared/all-lines.ts reads them
             for lg in cbb nba wcbb cfb nhl; do
               snaps=$(ls pull/sgo/$lg/*.json pull/oddsapi/$lg/*.json 2>/dev/null || true)
-              if [ -n "$snaps" ]; then node app/scripts/line-history/save-market-games.mjs site-repo/markets/$lg - $snaps; fi
+              # halves, team totals and other markets from the same SportsGameOdds events (men's only)
+              more=-
+              if [ -f more/$lg.json ]; then more=more/$lg.json; fi
+              if [ -n "$snaps" ]; then node app/scripts/line-history/save-market-games.mjs site-repo/markets/$lg $more $snaps; fi
             done
             cd site-repo
             git config user.name "line-history-bot"

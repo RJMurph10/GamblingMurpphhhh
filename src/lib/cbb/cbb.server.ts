@@ -21,6 +21,7 @@ import {
   type CbbTeamRef,
 } from "./cbb";
 import { readFinal, writeFinal } from "../shared/final-cache.server";
+import { parseGameInfo } from "../shared/espn-core.server";
 import { american, lineNum, num, parseEvent, parseOdds, teamRefFrom } from "./cbb-parse";
 export { oddsSwapped, parseEvent, parseOdds } from "./cbb-parse";
 import { possessionFromSummary } from "../shared/basketball-possession";
@@ -502,7 +503,8 @@ export function fetchCbbRankings(): Promise<Record<string, number>> {
 /* ---------- one game ---------- */
 
 export async function fetchCbbGameDetail(gameId: string): Promise<CbbGameDetail> {
-  const key = `cbb-game-v2-${gameId}`;
+  // v3: + injuries and the Information tab's arena / officials / attendance
+  const key = `cbb-game-v3-${gameId}`;
   const stored = await readFinal<CbbGameDetail>(key);
   if (stored) return stored;
   const detail = await cached(`game-${gameId}`, 15_000, () => loadGameDetail(gameId));
@@ -638,7 +640,42 @@ async function loadGameDetail(gameId: string): Promise<CbbGameDetail> {
       ...(c?.leaders?.[0]?.athlete?.id ? { playerId: String(c.leaders[0].athlete.id) } : {}),
     })),
   );
-  return { game, teamStats, box, plays, winProb, probabilities, leaders };
+  const injuries = (json?.injuries ?? []).flatMap((t: any) =>
+    (t?.injuries ?? []).map((i: any) => ({
+      teamId: String(t?.team?.id ?? ""),
+      name: String(i?.athlete?.displayName ?? ""),
+      status: String(i?.status ?? ""),
+      ...(i?.details?.detail || i?.details?.type
+        ? { detail: String(i.details.detail ?? i.details.type) }
+        : {}),
+    })),
+  );
+  // Information tab: arena photo, capacity, attendance, TV, officials (the NFL page's parser), the city
+  const parsed = parseGameInfo(json) ?? {};
+  const address = json?.gameInfo?.venue?.address;
+  const location = [address?.city, address?.state ?? address?.country].filter(Boolean).join(", ");
+  const info: NonNullable<CbbGameDetail["info"]> = {
+    ...(parsed.venueImages?.length
+      ? { venueImages: parsed.venueImages.filter((u) => !/\/venues\/nfl\//.test(u)) }
+      : {}),
+    ...(parsed.capacity ? { capacity: parsed.capacity } : {}),
+    ...(parsed.attendance ? { attendance: parsed.attendance } : {}),
+    ...(parsed.broadcast ? { broadcast: parsed.broadcast } : {}),
+    ...(parsed.officials?.length ? { officials: parsed.officials } : {}),
+    ...(location ? { location } : {}),
+  };
+  if (!info.venueImages?.length) delete info.venueImages;
+  return {
+    game,
+    teamStats,
+    box,
+    plays,
+    winProb,
+    probabilities,
+    leaders,
+    injuries,
+    ...(Object.keys(info).length ? { info } : {}),
+  };
 }
 
 /** Where a shot was taken: ESPN's court spot (feet across 0–50, from the baseline). */
