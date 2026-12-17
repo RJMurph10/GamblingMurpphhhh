@@ -346,3 +346,23 @@ export interface WnbaRosterPlayer {
   year?: string;
   hometown?: string;
 }
+
+/** A player's per-game regular-season averages (ESPN's byathlete statistics). */
+export interface WnbaPlayerAvg {
+  id: string;
+  name: string;
+  teamId: string;
+  teamAbbr: string;
+  position: string;
+  gp: number;
+  min: number;
+  pts: number;
+  reb: number;
+  ast: number;
+  stl: number;
+  blk: number;
+  tov: number;
+  fgPct: number | null;
+  fg3Pct: number | null;
+  ftPct: number | null;
+}

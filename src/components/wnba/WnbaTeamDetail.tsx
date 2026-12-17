@@ -21,11 +21,12 @@ import {
   statusText,
   type WnbaConference,
   type WnbaGame,
+  type WnbaPlayerAvg,
   type WnbaStandingRow,
   type WnbaTeamRef,
 } from "@/lib/wnba/wnba";
 import { buildRatings, ratingRows } from "@/lib/wnba/wnba-model";
-import { useWnbaRoster } from "@/lib/wnba/use-wnba";
+import { useWnbaPlayerAverages, useWnbaRoster } from "@/lib/wnba/use-wnba";
 
 const tabClass =
   "rounded-none border-b-2 border-transparent px-5 py-3 data-[state=active]:border-acc data-[state=active]:bg-transparent";
@@ -234,7 +235,14 @@ export function WnbaTeamDetail({
           </Panel>
         </TabsContent>
         <TabsContent value="stats" className="mt-5">
-          <StatsTab team={team} row={row} standings={standings} games={games} past={past} />
+          <StatsTab
+            team={team}
+            row={row}
+            standings={standings}
+            games={games}
+            past={past}
+            season={Number(season ?? currentSeason)}
+          />
         </TabsContent>
         <TabsContent value="roster" className="mt-5">
           <Panel padded={false}>
@@ -269,6 +277,7 @@ function StatsTab({
   standings,
   games,
   past,
+  season,
 }: {
   team: WnbaTeamRef;
   row: WnbaStandingRow | undefined;
@@ -276,7 +285,9 @@ function StatsTab({
   games: WnbaGame[];
   /** Past seasons have scores and lines but no box scores, so no possessions for the model. */
   past: boolean;
+  season: number;
 }) {
+  const [view, setView] = useState<"team" | "players">("team");
   const all = [...standings.values()].filter((r) => r.overall.wins + r.overall.losses > 0);
   const ratings = useMemo(() => {
     if (past) return [];
@@ -293,63 +304,159 @@ function StatsTab({
   const gp = row ? row.overall.wins + row.overall.losses : 0;
   const net = row ? row.ppg - row.oppPpg : 0;
   return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      <Metric
-        label="Points / game"
-        value={gp ? row!.ppg.toFixed(1) : "—"}
-        rank={gp ? rankOf(all, team.id, (r) => r.ppg) : null}
-        of={all.length}
-      />
-      <Metric
-        label="Points allowed / game"
-        value={gp ? row!.oppPpg.toFixed(1) : "—"}
-        rank={gp ? rankOf(all, team.id, (r) => r.oppPpg, false) : null}
-        of={all.length}
-        sub="fewer is better"
-      />
-      <Metric
-        label="Point differential"
-        value={gp ? `${net >= 0 ? "+" : ""}${net.toFixed(1)}` : "—"}
-        rank={gp ? rankOf(all, team.id, (r) => r.ppg - r.oppPpg) : null}
-        of={all.length}
-        sub="per game"
-      />
-      <Metric
-        label="Model power"
-        value={mine ? `${mine.net >= 0 ? "+" : ""}${mine.net.toFixed(1)}` : "—"}
-        rank={mine?.rank}
-        of={ratings.length}
-        sub={past ? "this season only" : "per 100 possessions vs average"}
-      />
-      <Metric
-        label="Model offense"
-        value={mine ? mine.offense.toFixed(1) : "—"}
-        rank={rankBy((r) => r.offense)}
-        of={ratings.length}
-        sub={past ? "this season only" : "points per 100 possessions"}
-      />
-      <Metric
-        label="Model defense"
-        value={mine ? mine.defense.toFixed(1) : "—"}
-        rank={rankBy((r) => r.defense, false)}
-        of={ratings.length}
-        sub={past ? "this season only" : "allowed per 100, lower is better"}
-      />
-      <Metric
-        label="Tempo"
-        value={mine ? mine.tempo.toFixed(1) : "—"}
-        rank={rankBy((r) => r.tempo)}
-        of={ratings.length}
-        sub={past ? "this season only" : "possessions per game"}
-      />
-      <Metric
-        label="Last 10"
-        value={
-          row ? `${row.last.filter(Boolean).length}-${row.last.filter((w) => !w).length}` : "—"
-        }
-        sub={row?.streak}
-      />
+    <div className="space-y-5">
+      <div
+        className="flex gap-1 rounded-lg border border-line/10 bg-panel p-1"
+        role="tablist"
+        aria-label="Stats view"
+      >
+        {(["team", "players"] as const).map((v) => (
+          <button
+            key={v}
+            type="button"
+            role="tab"
+            aria-selected={view === v}
+            onClick={() => setView(v)}
+            className={`flex-1 rounded-md px-4 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider transition-colors ${
+              view === v ? "bg-acc text-black" : "text-mute hover:text-foreground"
+            }`}
+          >
+            {v === "team" ? "Team" : "Players"}
+          </button>
+        ))}
+      </div>
+      {view === "players" ? (
+        <PlayerStats team={team} season={season} />
+      ) : (
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <Metric
+            label="Points / game"
+            value={gp ? row!.ppg.toFixed(1) : "—"}
+            rank={gp ? rankOf(all, team.id, (r) => r.ppg) : null}
+            of={all.length}
+          />
+          <Metric
+            label="Points allowed / game"
+            value={gp ? row!.oppPpg.toFixed(1) : "—"}
+            rank={gp ? rankOf(all, team.id, (r) => r.oppPpg, false) : null}
+            of={all.length}
+            sub="fewer is better"
+          />
+          <Metric
+            label="Point differential"
+            value={gp ? `${net >= 0 ? "+" : ""}${net.toFixed(1)}` : "—"}
+            rank={gp ? rankOf(all, team.id, (r) => r.ppg - r.oppPpg) : null}
+            of={all.length}
+            sub="per game"
+          />
+          <Metric
+            label="Model power"
+            value={mine ? `${mine.net >= 0 ? "+" : ""}${mine.net.toFixed(1)}` : "—"}
+            rank={mine?.rank}
+            of={ratings.length}
+            sub={past ? "this season only" : "per 100 possessions vs average"}
+          />
+          <Metric
+            label="Model offense"
+            value={mine ? mine.offense.toFixed(1) : "—"}
+            rank={rankBy((r) => r.offense)}
+            of={ratings.length}
+            sub={past ? "this season only" : "points per 100 possessions"}
+          />
+          <Metric
+            label="Model defense"
+            value={mine ? mine.defense.toFixed(1) : "—"}
+            rank={rankBy((r) => r.defense, false)}
+            of={ratings.length}
+            sub={past ? "this season only" : "allowed per 100, lower is better"}
+          />
+          <Metric
+            label="Tempo"
+            value={mine ? mine.tempo.toFixed(1) : "—"}
+            rank={rankBy((r) => r.tempo)}
+            of={ratings.length}
+            sub={past ? "this season only" : "possessions per game"}
+          />
+          <Metric
+            label="Last 10"
+            value={
+              row ? `${row.last.filter(Boolean).length}-${row.last.filter((w) => !w).length}` : "—"
+            }
+            sub={row?.streak}
+          />
+        </div>
+      )}
     </div>
+  );
+}
+
+/** Per-game averages for the season picked (ESPN keeps every season's), the team's players by points. */
+function PlayerStats({ team, season }: { team: WnbaTeamRef; season: number }) {
+  const q = useWnbaPlayerAverages(season);
+  const roster = useWnbaRoster(team.id);
+  const all = q.data ?? [];
+  const byTeam = all.filter((p) => p.teamId === team.id || p.teamAbbr === team.abbr);
+  // if ESPN's rows carry no team, fall back to the current roster (this season only)
+  const ids = new Set((roster.data ?? []).map((p) => p.id));
+  const players = (byTeam.length ? byTeam : all.filter((p) => ids.has(p.id))).sort(
+    (a, b) => b.pts - a.pts,
+  );
+  if (!players.length)
+    return (
+      <Panel>
+        <p className="py-6 text-center font-mono text-xs text-mute">
+          {q.isLoading ? "Loading player stats…" : "No player stats for this season."}
+        </p>
+      </Panel>
+    );
+  const pct = (v: number | null) => (v === null ? "—" : (v * 100).toFixed(1));
+  const cols: [string, (p: WnbaPlayerAvg) => string][] = [
+    ["GP", (p) => String(p.gp)],
+    ["MIN", (p) => p.min.toFixed(1)],
+    ["PTS", (p) => p.pts.toFixed(1)],
+    ["REB", (p) => p.reb.toFixed(1)],
+    ["AST", (p) => p.ast.toFixed(1)],
+    ["STL", (p) => p.stl.toFixed(1)],
+    ["BLK", (p) => p.blk.toFixed(1)],
+    ["FG%", (p) => pct(p.fgPct)],
+    ["3P%", (p) => pct(p.fg3Pct)],
+  ];
+  return (
+    <Panel padded={false}>
+      <PanelHeader
+        title="Players"
+        aside={<span className="label-mono">per game · {season} regular season</span>}
+      />
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[560px] text-sm">
+          <thead>
+            <tr className="text-left font-mono text-[10px] uppercase tracking-wider text-faint">
+              <th className="px-4 py-2 font-normal">Player</th>
+              {cols.map(([l]) => (
+                <th key={l} className="px-2 py-2 text-right font-normal">
+                  {l}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-line/5">
+            {players.map((p) => (
+              <tr key={p.id} className="hover:bg-line/5">
+                <td className="px-4 py-2.5">
+                  <span className="font-medium">{p.name}</span>
+                  <span className="ml-2 font-mono text-[10px] text-faint">{p.position}</span>
+                </td>
+                {cols.map(([l, f]) => (
+                  <td key={l} className="px-2 py-2.5 text-right font-mono text-[12px] tabular-nums">
+                    {f(p)}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Panel>
   );
 }
 

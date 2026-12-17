@@ -14,6 +14,7 @@ import {
   type WnbaGameDetail,
   type WnbaOdds,
   type WnbaPlay,
+  type WnbaPlayerAvg,
   type WnbaRosterPlayer,
   type WnbaSchedule,
   type WnbaStatus,
@@ -665,5 +666,69 @@ export function fetchWnbaRoster(teamId: string): Promise<WnbaRosterPlayer[]> {
         ...(a.experience?.years != null ? { year: a.experience.years ? `${a.experience.years} yr` : "Rookie" } : {}),
         ...(a.birthPlace?.city ? { hometown: [a.birthPlace.city, a.birthPlace.state].filter(Boolean).join(", ") } : {}),
       }));
+  });
+}
+
+/* ---------- player season averages (team pages' Players view) ---------- */
+
+const WEB = "https://site.web.api.espn.com/apis/common/v3/sports/basketball/wnba";
+
+/** Per-game regular-season averages for every WNBA player ESPN lists that season (one request). */
+export function fetchWnbaPlayerAverages(season: number): Promise<WnbaPlayerAvg[]> {
+  return cached(`avgs-${season}`, 30 * MINUTE, async () => {
+    const out: WnbaPlayerAvg[] = [];
+    for (let page = 1; page <= 2; page++) {
+      let json: any;
+      try {
+        json = await fetchJson(
+          `${WEB}/statistics/byathlete?region=us&lang=en&contentorigin=espn&isqualified=false&page=${page}&limit=200&sort=offensive.avgPoints%3Adesc&season=${season}&seasontype=2`,
+        );
+      } catch {
+        break;
+      }
+      const defs: any[] = json?.categories ?? [];
+      const athletes: any[] = json?.athletes ?? [];
+      for (const entry of athletes) {
+        const a = entry?.athlete ?? {};
+        const id = String(a?.id ?? "");
+        if (!id) continue;
+        const values = new Map<string, number>();
+        (entry?.categories ?? []).forEach((cat: any, i: number) => {
+          const names: string[] = defs[i]?.names ?? cat?.names ?? [];
+          const vals: unknown[] = cat?.values ?? [];
+          names.forEach((n, j) => {
+            const v = num(vals[j]);
+            if (v !== null && !values.has(n)) values.set(n, v);
+          });
+        });
+        const get = (...keys: string[]) => {
+          for (const k of keys) if (values.has(k)) return values.get(k) as number;
+          return null;
+        };
+        const gp = get("gamesPlayed", "avgGamesPlayed");
+        if (gp === null || gp <= 0) continue;
+        const fraction = (v: number | null) => (v === null ? null : v > 1 ? v / 100 : v);
+        out.push({
+          id,
+          name: String(a?.displayName ?? a?.fullName ?? "Unknown"),
+          teamId: String(a?.teamId ?? a?.team?.id ?? ""),
+          teamAbbr: String(a?.teamShortName ?? a?.team?.abbreviation ?? ""),
+          position: String(a?.position?.abbreviation ?? ""),
+          gp,
+          min: get("avgMinutes", "minutes") ?? 0,
+          pts: get("avgPoints", "points") ?? 0,
+          reb: get("avgRebounds", "avgTotalRebounds", "rebounds") ?? 0,
+          ast: get("avgAssists", "assists") ?? 0,
+          stl: get("avgSteals", "steals") ?? 0,
+          blk: get("avgBlocks", "blocks") ?? 0,
+          tov: get("avgTurnovers", "turnovers") ?? 0,
+          fgPct: fraction(get("fieldGoalPct")),
+          fg3Pct: fraction(get("threePointFieldGoalPct", "threePointPct")),
+          ftPct: fraction(get("freeThrowPct")),
+        });
+      }
+      if (athletes.length < 200) break;
+    }
+    return out;
   });
 }
