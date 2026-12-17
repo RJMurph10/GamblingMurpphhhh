@@ -47,7 +47,8 @@ import { GamePropsTab } from "@/components/shared/GamePropsTab";
 import { HalftimeLines, LivePropsViews } from "@/components/shared/HalftimeLines";
 import { AllLines, fullName } from "@/components/nfl/MoreMarkets";
 import { useLineGame } from "@/lib/shared/use-all-lines";
-import { fullGameRows, mainLine } from "@/lib/nfl/more-markets";
+import { fullGameRows, mainLine, type FullBookLine } from "@/lib/nfl/more-markets";
+import type { PregameLines } from "@/lib/shared/pregame";
 import { MarketsViewTabs } from "@/components/shared/MarketsViewTabs";
 import { ProbabilityGraph } from "@/components/shared/ProbabilityGraph";
 
@@ -1738,15 +1739,8 @@ export function GameDetail({ gameId }: { gameId: string }) {
                 // our own pregame model (nflverse lines), not ESPN's Matchup Predictor
                 <PregameModelPanel game={game} away={away} home={home} />
               ) : (
-                // college: our pregame model on the game's posted line
-                <PostedLinePregamePanel
-                  league="cfb"
-                  lines={footballLines(game)}
-                  away={footballSide(away)}
-                  home={footballSide(home)}
-                  notes={PREGAME_NOTES.cfb}
-                  source="ESPN's posted line"
-                />
+                // college: our pregame model on the game's posted line (the books' when ESPN has none)
+                <CfbPregameModel game={game} away={away} home={home} />
               )}
             </section>
           ) : activeGameTab === "props" ? (
@@ -1942,6 +1936,65 @@ function CfbBestBetBanner({ picks }: { picks: CfbPick[] }) {
         );
       })}
     </section>
+  );
+}
+
+/**
+ * The books' main full-game line from the saved lines (home perspective): the spread and total most
+ * major books post, and DraftKings' moneyline (else the first book with both sides).
+ */
+export function bookPregameLines(books: FullBookLine[]): PregameLines | null {
+  const rows = fullGameRows(books);
+  const sp = rows.find((r) => r[1] === "sp");
+  const ou = rows.find((r) => r[1] === "ou");
+  const homeSpread = sp ? mainLine(sp) : null;
+  const total = ou ? mainLine(ou) : null;
+  const ml =
+    books.find((b) => b.key === "draftkings" && b.ml?.[0] != null && b.ml?.[1] != null)?.ml ??
+    books.find((b) => b.key !== "consensus" && b.ml?.[0] != null && b.ml?.[1] != null)?.ml ??
+    null;
+  if (homeSpread == null && total == null && !ml) return null;
+  return {
+    homeFavoredBy: homeSpread == null ? null : -homeSpread,
+    total,
+    homeMoneyline: ml?.[0] ?? null,
+    awayMoneyline: ml?.[1] ?? null,
+  };
+}
+
+/**
+ * College football's Markets › Model: our pregame model on ESPN's posted line, with anything ESPN left
+ * blank (often bowls) filled from the books' saved lines, the same ones the score box falls back to.
+ */
+function CfbPregameModel({ game, away, home }: { game: Game; away: Team; home: Team }) {
+  const espn = footballLines(game);
+  const need = !espn || espn.homeFavoredBy == null || espn.total == null;
+  const q = useLineGame(
+    "cfb",
+    need ? fullName(home) : "",
+    need ? fullName(away) : "",
+    game.kickoffIso ?? game.kickoff,
+    game.id,
+  );
+  const books = need ? bookPregameLines(q.data?.books ?? []) : null;
+  const lines: PregameLines | null =
+    espn && books
+      ? {
+          homeFavoredBy: espn.homeFavoredBy ?? books.homeFavoredBy,
+          total: espn.total ?? books.total,
+          homeMoneyline: espn.homeMoneyline ?? books.homeMoneyline,
+          awayMoneyline: espn.awayMoneyline ?? books.awayMoneyline,
+        }
+      : (espn ?? books);
+  return (
+    <PostedLinePregamePanel
+      league="cfb"
+      lines={lines}
+      away={footballSide(away)}
+      home={footballSide(home)}
+      notes={PREGAME_NOTES.cfb}
+      source={espn && !books ? "ESPN's posted line" : "the books' main line"}
+    />
   );
 }
 
