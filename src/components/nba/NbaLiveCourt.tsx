@@ -172,21 +172,24 @@ export function NbaLiveScoreboard({
   court = NBA_COURT,
   rules = NBA_RULES,
   timeoutCount = 7,
+  timeoutsLeft = nbaTimeoutsLeft,
   league = "nba",
 }: {
   game: NbaGame;
   plays: NbaPlay[];
   /** The box score: names, numbers and today's points for the players on the floor. */
   box?: NbaBoxTeam[];
-  /** College games pass their court markings, rules, and no timeout dots (0). */
+  /** College games pass their court markings, rules and timeout count (0 = no timeout dots). */
   court?: CourtMarks;
   rules?: LiveRules;
   timeoutCount?: number;
+  /** How many timeouts each team has left (the NBA's rules unless the league passes its own). */
+  timeoutsLeft?: (plays: NbaPlay[], game: NbaGame) => { away: number; home: number };
   /** Where the team logos link: NBA or men's college team pages. */
   league?: "nba" | "cbb";
 }) {
   const { away, home } = game;
-  const timeouts = nbaTimeoutsLeft(plays, game);
+  const timeouts = timeoutsLeft(plays, game);
   const badge = liveBadge(plays, game, rules);
   const onBreak = isBreak(game);
   const action = onBreak ? undefined : latestAction(plays);
@@ -282,7 +285,10 @@ export function NbaLiveScoreboard({
   const side = (s: typeof away, i: number) => (
     <div className={`flex items-center gap-3 sm:gap-6 ${i === 1 ? "flex-row-reverse" : ""}`}>
       {timeoutCount ? (
-        <TimeoutDots remaining={i === 0 ? timeouts.away : timeouts.home} total={timeoutCount} />
+        <TimeoutDots
+          remaining={i === 0 ? timeouts.away : timeouts.home}
+          total={Math.max(timeoutCount, i === 0 ? timeouts.away : timeouts.home)}
+        />
       ) : null}
       <Link
         to={league === "cbb" ? "/cbb/teams/$teamId" : "/nba/teams/$teamId"}

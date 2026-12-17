@@ -46,6 +46,49 @@ export const halfName = (p: number) => (p > 2 ? (p === 3 ? "OT" : `${p - 2}OT`) 
 
 const isTimeoutCall = (text: string) => /\btimeout\b/i.test(text) && !/end of|official/i.test(text);
 
+const isRetained = (text: string) => /retain(?:s|ed)? (?:their|its|the) timeout/i.test(text);
+
+/** Timeouts per team per game (televised Division I: one 60-second, three 30-second). */
+export const CBB_TIMEOUTS = 4;
+
+/**
+ * Timeouts each team has left, from ESPN's play-by-play. NCAA Division I men's rules for televised
+ * games: 4 a game (one 60-second, three 30-second); at most two 30-second ones carry into the 2nd
+ * half, so a team has at most 3 after halftime; unused ones carry into overtime, plus 1 more each
+ * overtime period. ESPN doesn't say which kind was called, so 1st-half timeouts are taken to be
+ * 30-second ones (the 60-second one kept). Media ("official" / TV) timeouts aren't charged; a timeout
+ * given back after a successful coach's challenge isn't counted.
+ */
+export function cbbTimeoutsLeft(plays: CbbPlay[], game: CbbGame): { away: number; home: number } {
+  const ids = [game.away.team.id, game.home.team.id];
+  const calls = plays.filter(
+    (p) =>
+      p.teamId &&
+      ids.includes(p.teamId) &&
+      isTimeoutCall(p.text) &&
+      !/tv timeout|media timeout/i.test(p.text),
+  );
+  const given = new Set(
+    plays
+      .filter((p) => p.teamId && isRetained(p.text))
+      .map((p) => `${p.teamId}|${p.period}|${p.clock}`),
+  );
+  const counted = calls.filter((p) => !given.has(`${p.teamId}|${p.period}|${p.clock}`));
+  const period = game.period || Math.max(0, ...plays.map((p) => p.period));
+  const left = (teamId: string): number => {
+    const used = (f: (period: number) => boolean) =>
+      counted.filter((p) => p.teamId === teamId && f(p.period)).length;
+    const first = CBB_TIMEOUTS - used((q) => q === 1);
+    if (period <= 1) return Math.max(0, first);
+    // into the 2nd half: at most the 60-second one plus two 30-second ones
+    let n = Math.min(Math.max(0, first), CBB_TIMEOUTS - 1) - used((q) => q === 2);
+    // overtime: what's left, plus one more as each extra period starts
+    for (let ot = 3; ot <= period; ot++) n = Math.max(0, n) + 1 - used((q) => q === ot);
+    return Math.max(0, n);
+  };
+  return { away: left(game.away.team.id), home: left(game.home.team.id) };
+}
+
 /** A short badge over the clock: a timeout, the end of a period, or halftime. */
 export function liveBadge(plays: CbbPlay[], game: CbbGame): string | undefined {
   if (/half/i.test(game.statusDetail)) return "HALFTIME";
