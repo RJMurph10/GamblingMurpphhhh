@@ -1,0 +1,64 @@
+name: WNBA game lines
+
+# WNBA opening and closing game lines with final scores from ESPN's odds feed
+# (scripts/nba/export-lines.mjs ... wnba), saved to props-history/wnba-lines/wnba-lines-<year>.json for the
+# team pages' season picker and research. Weekly during the season for the current year; a manual run (or
+# a push of the trigger file to the wnba-lines branch) rebuilds 2021 on.
+
+on:
+  schedule:
+    - cron: "20 13 * 5-10 1" # Monday mornings, May to October
+  workflow_dispatch:
+  push:
+    branches: [wnba-lines]
+    paths: [scripts/nba/wnba-lines.trigger]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: props-history-wnba-lines-${{ github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        year: [2021, 2022, 2023, 2024, 2025, 2026]
+    steps:
+      - name: Only the current season on the weekly run
+        id: go
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "${{ matrix.year }}" != "$(date -u +%Y)" ]; then echo "run=no" >> $GITHUB_OUTPUT; else echo "run=yes" >> $GITHUB_OUTPUT; fi
+      - uses: actions/checkout@v4
+        if: steps.go.outputs.run == 'yes'
+        with:
+          path: app
+      - uses: actions/setup-node@v4
+        if: steps.go.outputs.run == 'yes'
+        with:
+          node-version: 22
+      - name: Export and publish
+        if: steps.go.outputs.run == 'yes'
+        run: |
+          set -e
+          node app/scripts/nba/export-lines.mjs ${{ matrix.year }} out wnba
+          url="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          for attempt in 1 2 3 4 5 6; do
+            rm -rf dst && git clone -q --depth 1 --branch props-history "$url" dst
+            mkdir -p dst/wnba-lines && cp out/*.json dst/wnba-lines/
+            cd dst
+            git config user.name "line-history-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git diff --cached --quiet && { echo "nothing new"; exit 0; }
+            git commit -q -m "WNBA game lines ${{ matrix.year }} $(date -u +%Y-%m-%d)"
+            git push -q origin props-history && exit 0
+            cd ..
+            sleep $((attempt * 20))
+          done
+          exit 1
