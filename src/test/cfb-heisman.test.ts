@@ -88,13 +88,16 @@ describe("college ★: Heisman contender's last game", () => {
       ),
     ).toBe(false);
   });
-  it("starts in 2027: 2026's games keep the picks they had", () => {
+  it("counts 2026: Ohio State's last game is a Heisman pick, not a rivalry one", () => {
     const picks = cfbBestBets([
       g("2026", "cfb-194", "cfb-130", -10, 37.5, 45, 0, { kickoffIso: "2026-11-28T17:00:00Z" }),
     ]);
     expect(CFB_HEISMAN[2026].some((c) => c.teamId === "cfb-194")).toBe(true);
-    expect(picks.some((p) => p.rule === "heisman")).toBe(false);
-    expect(picks.some((p) => p.rule === "rivalry")).toBe(true);
+    expect(picks.filter((p) => p.rule === "heisman").map((p) => [p.market, p.result])).toEqual([
+      ["team-total", "win"],
+      ["spread", "win"],
+    ]);
+    expect(picks.some((p) => p.rule === "rivalry")).toBe(false);
   });
   it("puts both picks on the model board", () => {
     setList([{ teamId: "cfb-194", player: "Star" }]);

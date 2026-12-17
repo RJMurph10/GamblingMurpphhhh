@@ -14,7 +14,7 @@
  * "heisman": the team of a Heisman top-10 vote-getter (2024–25; the live rule uses the odds the week
  * before) in its last regular-season game, team total over (its share of the closing spread and total)
  * plus the spread, both counted; not when both teams had one (Miami–Syracuse 2024, Georgia–Georgia
- * Tech 2025). Rivalry counts are left as bet (the Heisman rule takes the spread from 2027 on).
+ * Tech 2025). Rivalry counts are left as bet (the Heisman rule takes the spread from 2026 on).
  * research: claude/cfb-heisman-last-game.md.
  * "bowl-cold" / "bowl-title-loser": non-playoff bowls (2006–25 bowl lines from cfbfastR-data postseason rows, scores
  * from its ESPN schedules), graded as the site bets them: when the two point at different teams neither is

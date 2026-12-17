@@ -358,8 +358,11 @@ const NOTRE_DAME = "cfb-87";
 const isPlayoff = (g: Game) =>
   /playoff|cfp|national championship|semifinal|quarterfinal|first round/i.test(g.note ?? "");
 
-/** First season the Heisman rule bets (2026 was its out-of-sample test, before it was added). */
-export const HEISMAN_FROM = 2027;
+/**
+ * First season the Heisman rule counts. 2026 is in: every rule is re-graded over the whole season the way
+ * the NFL and NBA ones are (the 2026 contenders are from the odds the week before rivalry week).
+ */
+export const HEISMAN_FROM = 2026;
 
 /**
  * The side with a Heisman contender in its last regular-season game, when only one side has one
@@ -372,7 +375,6 @@ function heismanSide(
 ): { side: "home" | "away"; player: string } | null {
   if (academy || g.postseason || /championship/i.test(g.note ?? "")) return null;
   const season = cfbSeasonOf(g.kickoffIso);
-  // live from 2027: added after 2026's last regular-season games, which stay as the rule's test
   if (season === null || season < HEISMAN_FROM) return null;
   const home = heismanContender(g.homeTeamId, season);
   const away = heismanContender(g.awayTeamId, season);
