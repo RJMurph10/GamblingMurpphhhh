@@ -34,6 +34,7 @@ import { UNDER_CONFERENCES, type CbbModelRow } from "@/lib/cbb/cbb-model";
 import { useCbbGameDetail, useCbbModel, useCbbSchedule } from "@/lib/cbb/use-cbb";
 import { CbbBestBetBanner } from "@/components/cbb/CbbBestBetBanner";
 import { CbbPropsTab } from "@/components/cbb/CbbPropsTab";
+import { CBB_TIMEOUTS, cbbTimeoutsLeft } from "@/lib/cbb/cbb-live";
 
 type GameTab = "gamecast" | "stats" | "markets" | "props" | "information";
 type NbaGame = CbbGame;
@@ -469,14 +470,15 @@ function Header({ game, plays, box }: { game: NbaGame; plays: NbaPlay[]; box: Cb
     return (
       <>
         {/* the NBA page's live court (the five on the floor, this half's shots, the latest action, an
-            estimated shot clock) with college markings and rules; no timeout dots */}
+            estimated shot clock) with college markings, rules and timeouts left */}
         <NbaLiveScoreboard
           game={game as unknown as LeagueGame}
           plays={plays as unknown as LeaguePlay[]}
           box={box as unknown as LeagueBoxTeam[]}
           court={COLLEGE_COURT}
           rules={COLLEGE_RULES}
-          timeoutCount={0}
+          timeoutCount={CBB_TIMEOUTS}
+          timeoutsLeft={cbbTimeoutsLeft as unknown as (p: LeaguePlay[], g: LeagueGame) => { away: number; home: number }}
           league="cbb"
         />
       </>
