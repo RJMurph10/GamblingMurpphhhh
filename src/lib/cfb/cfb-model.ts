@@ -72,10 +72,10 @@ export const CFB_RULES: CfbRule[] = [
   {
     id: "travel",
     title: "Cross-country trips",
-    bet: "Home team against the spread when the visitor traveled 2,000+ miles",
+    bet: "Home team against the spread when the visitor traveled 2,500+ miles",
     why: "Lines don't fully price a cross-country flight and a body clock 3+ hours off. Flat before 2020, when few teams flew that far; strong since conference realignment made these trips common.",
     found: "48-53-3 · 47.5% · −9.4u (2013–18)",
-    tested: "79-54-3 · 59.4% · +17.8u (2019–25)",
+    tested: "42-14-2 · 75.0% · +24.2u (2020–25 at 2,500+ miles; 2,000–2,499 went 29-33-1)",
   },
   {
     id: "early",
@@ -159,7 +159,9 @@ export function isSnowWind(w: Game["kickoffWx"] | undefined): boolean {
 export const ACADEMY_IDS = new Set(["cfb-349", "cfb-2426", "cfb-2005"]);
 export const BOUNCE_LOSS_MARGIN = 28;
 export const EARLY_LAST_WEEK = 2;
-export const TRAVEL_MILES = 2000;
+// 2,500 (was 2,000): trips of 2,000–2,499 miles were a coin flip (2020–25 29-33-1, 2026 7-10); 2,500+ won
+// every season 2020–26 (claude/cfb-best-bets-2026-review.md)
+export const TRAVEL_MILES = 2500;
 
 /** Rivalry rule: only trips under this (cross-country rivalries didn't show the road edge). */
 export const RIVALRY_MAX_MILES = 800;
