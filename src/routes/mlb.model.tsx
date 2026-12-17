@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { PageTitle, Panel, PanelHeader } from "@/components/shared/booth";
 import { BestBetsNow, type BestBetItem } from "@/components/shared/BestBetsNow";
+import { LiveResults } from "@/components/shared/LiveResults";
 import { mlbTotalStars, UNDER_STAR_EDGE } from "@/lib/mlb/mlb-model";
 import { useMlbSchedule, useMlbWeather } from "@/lib/mlb/use-mlb";
 
@@ -86,7 +87,12 @@ function MlbModelPage() {
         items={items}
         loading={isLoading || wxLoading}
         empty={`No ★ bets on the board. A total becomes a ★ under when the model gives the under ${Math.round(UNDER_STAR_EDGE * 100)}+ points over 50% at the opening total.`}
-        footnote="★ unders: the site's run projection × game-day factors (first-pitch temperature, wind in/out at each park, day game after a night game), against the opening total. 2021-25: every season profitable at 5%+ edge (+3-4% ROI); against the closing total the edge is gone, so bet early."
+        footnote="★ unders: the site's run projection (team ratings, the probable starters' ERA, park) × game-day factors (first-pitch temperature, wind in/out at each park, day game after a night game), against the opening total. Replay of this rule at DraftKings' openers: 2024 +15.0u (+4.1%), 2025 +19.5u (+3.6%); against the closing total the edge is gone, so bet early."
+      />
+      <LiveResults
+        league="mlb"
+        groups={[{ label: "★ Unders at the opener", test: (p) => p.market === "total" && p.best }]}
+        footnote="Logged by the MLB picks job (4 times a day, March to October) the first time a ★ appears, at that opening total; flat 1u at −110. Beat the close: share of picks posted at a better total than ESPN's closing total, and the average runs."
       />
       <div className="space-y-6">
         <Panel>

@@ -20,6 +20,8 @@ const LEAGUES = {
   cbb: "basketball/mens-college-basketball",
   nfl: "football/nfl",
   cfb: "football/college-football",
+  nhl: "hockey/nhl",
+  mlb: "baseball/mlb",
 };
 
 /**
@@ -33,7 +35,8 @@ export function closeFrom(summary) {
   let home = null;
   const d = String(pc.details ?? "").trim();
   const teams = summary?.header?.competitions?.[0]?.competitors ?? [];
-  const abbrOf = (h) => String(teams.find((x) => x.homeAway === h)?.team?.abbreviation ?? "").toUpperCase();
+  const abbrOf = (h) =>
+    String(teams.find((x) => x.homeAway === h)?.team?.abbreviation ?? "").toUpperCase();
   if (/^(even|pk|pick)/i.test(d)) home = 0;
   else {
     const m = d.match(/^(\S+)\s+([+-]?\d+(?:\.\d+)?)$/);
@@ -44,8 +47,23 @@ export function closeFrom(summary) {
       else if (fav === abbrOf("away")) home = pts;
     }
   }
-  return total === null && home === null ? null : { total, home };
+  const ml = (h) => {
+    const v = Number(pc?.[`${h}TeamOdds`]?.moneyLine);
+    return Number.isFinite(v) && v !== 0 ? v : null;
+  };
+  const mlHome = ml("home");
+  const mlAway = ml("away");
+  if (total === null && home === null && mlHome === null) return null;
+  return mlHome !== null && mlAway !== null ? { total, home, mlHome, mlAway } : { total, home };
 }
+
+/** Profit of 1 unit at American odds `price`. */
+const payout = (price) => (price > 0 ? price / 100 : 100 / -price);
+/** No-vig chance of the side priced `a` against `b`. */
+const noVig = (a, b) => {
+  const q = (x) => (x > 0 ? 100 / (x + 100) : -x / (-x + 100));
+  return q(a) / (q(a) + q(b));
+};
 
 async function get(url, tries = 3) {
   for (let i = 0; i < tries; i++) {
@@ -61,17 +79,44 @@ async function get(url, tries = 3) {
   return null;
 }
 
+/** MLB seasons are calendar years ("2027"); the rest run fall to spring ("2026-27"). */
+const seasonFor = (league, day) => (league === "mlb" ? day.slice(0, 4) : seasonOf(day));
 const seasonOf = (day) => {
   const [y, m] = day.split("-").map(Number);
   const end = m >= 8 ? y + 1 : y;
   return `${end - 1}-${String(end).slice(2)}`;
 };
 
-/** Result and closing-line value for one pick, given the final score [away, home]. */
+/**
+ * Result and closing-line value for one pick, given the final score [away, home]. Moneyline picks
+ * (NHL) also get `units` at the logged price, and clv = how many points the pick side's no-vig
+ * chance rose from the price it was logged at to the close (beat the close > 0).
+ */
 export function grade(p, score) {
   const [away, home] = p.game.split(" @ ");
   let result = null;
   let clv = null;
+  if (p.market === "moneyline") {
+    const pickHome = p.pick.split(" ")[0] === home;
+    let units = null;
+    if (score) {
+      const won = pickHome ? score[1] > score[0] : score[0] > score[1];
+      result = score[0] === score[1] ? "push" : won ? "win" : "loss";
+      units =
+        result === "win"
+          ? Math.round(payout(p.price ?? p.line) * 100) / 100
+          : result === "loss"
+            ? -1
+            : 0;
+    }
+    const c = p.closeMl;
+    if (c && p.openHome != null && p.openAway != null) {
+      const at = pickHome ? noVig(p.openHome, p.openAway) : noVig(p.openAway, p.openHome);
+      const end = pickHome ? noVig(c[1], c[0]) : noVig(c[0], c[1]);
+      clv = Math.round((end - at) * 1000) / 10;
+    }
+    return { result, clv, units };
+  }
   if (p.market === "total") {
     const over = p.pick.startsWith("Over");
     const dir = over ? 1 : -1;
@@ -131,17 +176,24 @@ async function main() {
         const sc = (h) => Number(c.competitors.find((x) => x.homeAway === h)?.score);
         p.score = [sc("away"), sc("home")];
         const close = closeFrom(s);
-        const c2 = close ? (p.market === "total" ? close.total : close.home) : null;
-        if (c2 != null) p.close = c2;
+        if (p.market === "moneyline") {
+          if (close?.mlHome != null && close?.mlAway != null) {
+            p.closeMl = [close.mlAway, close.mlHome];
+            p.close = p.pick.split(" ")[0] === p.game.split(" @ ")[1] ? close.mlHome : close.mlAway;
+          }
+        } else {
+          const c2 = close ? (p.market === "total" ? close.total : close.home) : null;
+          if (c2 != null) p.close = c2;
+        }
         changed = true;
         graded++;
       }
       if (changed) await writeFile(file, JSON.stringify(data, null, 1));
       const day = f.slice(0, 10);
-      const list = seasons.get(seasonOf(day)) ?? [];
+      const list = seasons.get(seasonFor(league, day)) ?? [];
       for (const p of data.picks ?? []) {
         if (p.void) continue;
-        const { result, clv } = grade(p, p.score ?? null);
+        const { result, clv, units } = grade(p, p.score ?? null);
         list.push({
           id: p.id,
           day,
@@ -164,9 +216,10 @@ async function main() {
           score: p.score ?? null,
           result,
           clv,
+          ...(p.market === "moneyline" ? { price: p.price ?? p.line, units } : {}),
         });
       }
-      seasons.set(seasonOf(day), list);
+      seasons.set(seasonFor(league, day), list);
     }
     for (const [season, picks] of seasons)
       await writeFile(

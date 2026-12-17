@@ -8,7 +8,7 @@ export interface LivePick {
   day: string;
   game: string;
   tip: string;
-  market: "total" | "spread";
+  market: "total" | "spread" | "moneyline";
   pick: string;
   line: number;
   latest: number | null;
@@ -30,6 +30,9 @@ export interface LivePick {
    * (> 0 = the pick beat the close). Falls back to the last line seen before tip.
    */
   clv: number | null;
+  /** Moneyline picks (NHL): the American price logged, and the profit at it. */
+  price?: number;
+  units?: number | null;
 }
 
 export interface LiveRecord {
@@ -43,7 +46,7 @@ export interface LiveRecord {
   avgClv: number | null;
 }
 
-/** Flat 1u at −110. */
+/** Flat 1u: at −110, or at the logged price for moneyline picks. */
 export function liveRecord(picks: LivePick[]): LiveRecord {
   const r: LiveRecord = {
     wins: 0,
@@ -61,7 +64,7 @@ export function liveRecord(picks: LivePick[]): LiveRecord {
   for (const p of picks) {
     if (p.result === "win") {
       r.wins++;
-      r.units += 100 / 110;
+      r.units += p.units ?? 100 / 110;
     } else if (p.result === "loss") {
       r.losses++;
       r.units -= 1;

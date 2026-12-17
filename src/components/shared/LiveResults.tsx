@@ -19,7 +19,7 @@ export function LiveResults({
   groups,
   footnote,
 }: {
-  league: "nba" | "cbb" | "nfl" | "cfb";
+  league: "nba" | "cbb" | "nfl" | "cfb" | "nhl" | "mlb";
   /** Rows of the summary table: a label and which recorded picks belong to it. */
   groups: { label: string; test: (p: LivePick) => boolean }[];
   footnote?: string;
@@ -120,6 +120,9 @@ export function LiveResults({
                     <span className="mr-1 text-faint">◦</span>
                   ) : null}
                   {p.pick}
+                  {p.market === "moneyline" && p.price != null ? (
+                    <span className="ml-1 text-mute">{p.price > 0 ? `+${p.price}` : p.price}</span>
+                  ) : null}
                 </span>
                 <span className="w-16 text-right text-mute">
                   {p.score
