@@ -72,34 +72,34 @@ export const CFB_RULES: CfbRule[] = [
   {
     id: "travel",
     title: "Cross-country trips",
-    bet: "Home team against the spread when the visitor traveled 2,000+ miles",
+    bet: "Home team against the spread when the visitor traveled 2,500+ miles",
     why: "Lines don't fully price a cross-country flight and a body clock 3+ hours off. Flat before 2020, when few teams flew that far; strong since conference realignment made these trips common.",
     found: "48-53-3 · 47.5% · −9.4u (2013–18)",
-    tested: "79-54-3 · 59.4% · +17.8u (2019–25)",
+    tested: "42-14-2 · 75.0% · +24.2u (2020–25 at 2,500+ miles; 2,000–2,499 went 29-33-1)",
   },
   {
     id: "early",
     title: "Early-season unders",
-    bet: "Under in weeks 1–2",
+    bet: "Under at the opening total in weeks 1–2 (bet when lines post: the edge is at the opener)",
     why: "Opening totals lean on last season's offenses, and new quarterbacks and transfers start slow. Flat before 2019, strong in the transfer-portal era. Weeks 3 and 4 don't work (47.9% and 47.6%), so it stops after week 2.",
     found: "273-250-5 · 52.2% · −1.8u (2013–18)",
-    tested: "330-253-7 · 56.6% · +47.0u (2019–25)",
+    tested: "338-247-4 · 57.8% · +60.3u (2019–25; at the opener from 2020)",
   },
   {
     id: "academy",
     title: "Service academies",
-    bet: "Under when Army, Navy and Air Force play each other",
+    bet: "Under at the opening total when Army, Navy and Air Force play each other",
     why: "Two option offenses that know each other: long drives, few possessions, a running clock.",
     found: "16-2 · 88.9% · +12.5u (2013–18)",
-    tested: "14-6-1 · 70.0% · +6.7u (2019–25)",
+    tested: "15-6 · 71.4% · +7.6u (2019–25, at the opener)",
   },
   {
     id: "rivalry",
     title: "Road team in a rivalry game",
-    bet: "Road team against the spread in a traditional rivalry game (true home/road, trip under 800 miles)",
+    bet: "Road team against the spread at the opening line in a traditional rivalry game (true home/road, trip under 800 miles)",
     why: "Books give the usual home field, but in a rivalry it mostly disappears: the visitor knows the stadium, the trip is short and half the crowd may be theirs. Road teams covered 57% in rivalries vs 52% on similar short trips without one; cross-country rivalries don't show it, so they're left out. The old \"take the underdog\" saying didn't hold (50%).",
-    found: "150-103-5 · 59.3% · +33.4u (2013–18)",
-    tested: "179-140-12 · 56.1% · +22.7u (2019–25)",
+    found: "153-106-2 · 59.1% · +33.1u (2013–18, at the opener)",
+    tested: "186-139-8 · 57.2% · +30.1u (2019–25, at the opener)",
   },
   {
     id: "open-total",
@@ -159,7 +159,9 @@ export function isSnowWind(w: Game["kickoffWx"] | undefined): boolean {
 export const ACADEMY_IDS = new Set(["cfb-349", "cfb-2426", "cfb-2005"]);
 export const BOUNCE_LOSS_MARGIN = 28;
 export const EARLY_LAST_WEEK = 2;
-export const TRAVEL_MILES = 2000;
+// 2,500 (was 2,000): trips of 2,000–2,499 miles were a coin flip (2020–25 29-33-1, 2026 7-10); 2,500+ won
+// every season 2020–26 (claude/cfb-best-bets-2026-review.md)
+export const TRAVEL_MILES = 2500;
 
 /** Rivalry rule: only trips under this (cross-country rivalries didn't show the road edge). */
 export const RIVALRY_MAX_MILES = 800;
@@ -358,8 +360,11 @@ const NOTRE_DAME = "cfb-87";
 const isPlayoff = (g: Game) =>
   /playoff|cfp|national championship|semifinal|quarterfinal|first round/i.test(g.note ?? "");
 
-/** First season the Heisman rule bets (2026 was its out-of-sample test, before it was added). */
-export const HEISMAN_FROM = 2027;
+/**
+ * First season the Heisman rule counts. 2026 is in: every rule is re-graded over the whole season the way
+ * the NFL and NBA ones are (the 2026 contenders are from the odds the week before rivalry week).
+ */
+export const HEISMAN_FROM = 2026;
 
 /**
  * The side with a Heisman contender in its last regular-season game, when only one side has one
@@ -372,7 +377,6 @@ function heismanSide(
 ): { side: "home" | "away"; player: string } | null {
   if (academy || g.postseason || /championship/i.test(g.note ?? "")) return null;
   const season = cfbSeasonOf(g.kickoffIso);
-  // live from 2027: added after 2026's last regular-season games, which stay as the rule's test
   if (season === null || season < HEISMAN_FROM) return null;
   const home = heismanContender(g.homeTeamId, season);
   const away = heismanContender(g.awayTeamId, season);
@@ -407,13 +411,16 @@ export function cfbBestBets(games: Game[], priorSeason: PriorResult[] = []): Cfb
 
     // Totals: academy games first, so one game never gets two unders.
     if (g.total && g.total > 0 && (academy || g.week <= EARLY_LAST_WEEK)) {
+      // early and academy unders at the opening total (when there is one): early +37.0u vs +23.7u at the
+      // close 2022–25; academies +20.2u vs +19.3u 2013–25
+      const line = g.odds?.totalOpen && g.odds.totalOpen > 0 ? g.odds.totalOpen : g.total;
       picks.push({
         game: g,
         rule: academy ? "academy" : "early",
         market: "total",
         side: "under",
-        line: g.total,
-        ...grade(s ? g.total - (s.home + s.away) : null),
+        line,
+        ...grade(s ? line - (s.home + s.away) : null),
       });
     } else if (isSnowWind(g.kickoffWx) && (g.odds?.totalOpen || g.total)) {
       // snow + wind: under at the opener (the current total when no opener); takes the game's total
@@ -457,12 +464,20 @@ export function cfbBestBets(games: Game[], priorSeason: PriorResult[] = []): Cfb
     // is bet.
     const home = homeLine(g);
     if (home === null) continue;
+    // Heisman and rivalry picks are bet and graded at the opening line (the market moves toward them:
+    // rivalry +63.2u at the opener vs +58.7u at the close, 2013–25); bounce-back and travel stay at the
+    // close (their lines move toward the pick later, so they're bet near kickoff)
+    const homeOpen =
+      g.odds?.homeSpreadOpen !== undefined && g.odds.homeSpreadOpen !== null
+        ? g.odds.homeSpreadOpen
+        : home;
+    const totalOpen = g.odds?.totalOpen && g.odds.totalOpen > 0 ? g.odds.totalOpen : g.total;
     const heisman = heismanSide(g, lastRegular, academy);
     if (heisman) {
       const { side, player } = heisman;
-      const spread = side === "home" ? home : -home;
-      if (g.total && g.total > 0) {
-        const teamTotal = Math.round(((g.total - spread) / 2) * 100) / 100;
+      const spread = side === "home" ? homeOpen : -homeOpen;
+      if (totalOpen && totalOpen > 0) {
+        const teamTotal = Math.round(((totalOpen - spread) / 2) * 100) / 100;
         picks.push({
           game: g,
           rule: "heisman",
@@ -492,10 +507,11 @@ export function cfbBestBets(games: Game[], priorSeason: PriorResult[] = []): Cfb
           rule: "rivalry",
           market: "spread",
           side: "away",
-          line: -home,
+          line: -homeOpen,
           miles: Math.round(trip),
+          // how far the line has moved toward the home team since it opened (the add-on signal)
           ...rivalryMove(g, -home),
-          ...grade(s ? s.away - s.home - home : null),
+          ...grade(s ? s.away - s.home - homeOpen : null),
         });
         continue;
       }
@@ -930,7 +946,8 @@ function ruleNote(p: CfbPick): string {
   }
   if (p.rule === "travel" && p.miles)
     return `Cross-country trip · visitor traveled ${p.miles.toLocaleString()} mi`;
-  if (p.rule === "early") return "Early-season under (weeks 1–2)";
+  if (p.rule === "early")
+    return `Early-season under (weeks 1–2) · opening total ${p.line} · bet at the opener`;
   if (p.rule === "open-total")
     return `Model ${p.model} vs opening total ${p.line} · bet at the opener`;
   if (p.rule === "snow-wind") return "Snow + wind under · bet when the forecast shows it";

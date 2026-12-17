@@ -77,3 +77,20 @@ describe("college ★ rivalry: line movement", () => {
     expect(none.find((x) => x.rule === "rivalry")!.moved).toBeUndefined();
   });
 });
+
+describe("college ★ picks bet at the opener", () => {
+  it("grades the rivalry road team at the opening line", () => {
+    // Auburn opened +7.5, closed +10.5, lost by 9: a loss at the opener (a win at the close)
+    const p = cfbBestBets([
+      g("iron5", "cfb-333", "cfb-2", -10.5, 30, 21, { odds: { homeSpreadOpen: -7.5 } }),
+    ]).find((x) => x.rule === "rivalry")!;
+    expect(p).toMatchObject({ line: 7.5, result: "loss", moved: 3 });
+  });
+  it("grades academy unders at the opening total", () => {
+    // Army (349) vs Navy (2426): opened 38.5, closed 35.5, 37 points: a win at the opener
+    const p = cfbBestBets([
+      g("an", "cfb-2426", "cfb-349", -3, 20, 17, { total: 35.5, odds: { totalOpen: 38.5 } }),
+    ]).find((x) => x.rule === "academy")!;
+    expect(p).toMatchObject({ side: "under", line: 38.5, result: "win" });
+  });
+});
