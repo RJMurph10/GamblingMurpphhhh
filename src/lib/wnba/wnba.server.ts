@@ -676,6 +676,9 @@ const WEB = "https://site.web.api.espn.com/apis/common/v3/sports/basketball/wnba
 /** Per-game regular-season averages for every WNBA player ESPN lists that season (one request). */
 export function fetchWnbaPlayerAverages(season: number): Promise<WnbaPlayerAvg[]> {
   return cached(`avgs-${season}`, 30 * MINUTE, async () => {
+    // saved from ESPN's box scores (scripts/wnba/build-player-stats.mjs); ESPN's stats feed if none
+    const saved = await fetchJson(`${FILES}/players/${season}.json`).catch(() => null);
+    if (Array.isArray(saved?.players) && saved.players.length) return saved.players as WnbaPlayerAvg[];
     const out: WnbaPlayerAvg[] = [];
     for (let page = 1; page <= 2; page++) {
       let json: any;
