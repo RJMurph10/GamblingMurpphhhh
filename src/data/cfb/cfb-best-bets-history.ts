@@ -6,6 +6,9 @@
  * a 28+ point loss; a game where bounce-back and cross-country both fire is bet by neither.
  * "rivalry": road team in a traditional rivalry (src/data/cfb/cfb-rivalries.ts), true home/road, trip < 800 mi
  * (research: claude/cfb-rivalries.md); takes precedence over bounce-back.
+ * "early" from 2020 on is graded at the consensus OPENING total, as the site bets it (football.csv; the
+ * closing counts it replaces match this file exactly for 2020 and 2022–25); 2013–19 stay at the close
+ * (this file's source differs from football.csv there).
  * "open-total" is graded at the consensus OPENING total (research/football/scripts/cfb_totals_open.py, week 3 on;
  * no 2020 openers).
  * "snow-wind": under when 0.1+ in of snow falls during the game with 10+ mph wind or 20+ mph gusts (Open-Meteo,
@@ -111,7 +114,7 @@ export const CFB_HISTORY: Record<number, Partial<Record<CfbRuleId, [number, numb
   2021: {
     bounce: [29, 30, 0],
     travel: [9, 5, 1],
-    early: [57, 36, 2],
+    early: [57, 36, 1],
     academy: [3, 0, 0],
     "open-total": [78, 63, 2],
     rivalry: [27, 25, 2],
@@ -121,7 +124,7 @@ export const CFB_HISTORY: Record<number, Partial<Record<CfbRuleId, [number, numb
   2022: {
     bounce: [31, 30, 1],
     travel: [7, 7, 0],
-    early: [56, 43, 1],
+    early: [54, 44, 2],
     academy: [2, 1, 0],
     "open-total": [84, 76, 1],
     rivalry: [31, 18, 1],
@@ -132,7 +135,7 @@ export const CFB_HISTORY: Record<number, Partial<Record<CfbRuleId, [number, numb
   2023: {
     bounce: [37, 24, 1],
     travel: [10, 6, 0],
-    early: [54, 45, 0],
+    early: [55, 44, 0],
     academy: [2, 0, 1],
     "open-total": [87, 74, 1],
     rivalry: [29, 22, 1],
@@ -142,7 +145,7 @@ export const CFB_HISTORY: Record<number, Partial<Record<CfbRuleId, [number, numb
   2024: {
     bounce: [28, 24, 1],
     travel: [20, 13, 2],
-    early: [53, 33, 2],
+    early: [56, 32, 0],
     academy: [1, 2, 0],
     "open-total": [93, 46, 1],
     rivalry: [27, 20, 1],
@@ -153,7 +156,7 @@ export const CFB_HISTORY: Record<number, Partial<Record<CfbRuleId, [number, numb
   2025: {
     bounce: [41, 16, 1],
     travel: [20, 14, 0],
-    early: [49, 48, 1],
+    early: [55, 43, 0],
     academy: [2, 1, 0],
     "open-total": [73, 52, 0],
     rivalry: [22, 23, 5],

@@ -80,10 +80,10 @@ export const CFB_RULES: CfbRule[] = [
   {
     id: "early",
     title: "Early-season unders",
-    bet: "Under in weeks 1–2",
+    bet: "Under at the opening total in weeks 1–2 (bet when lines post: the edge is at the opener)",
     why: "Opening totals lean on last season's offenses, and new quarterbacks and transfers start slow. Flat before 2019, strong in the transfer-portal era. Weeks 3 and 4 don't work (47.9% and 47.6%), so it stops after week 2.",
     found: "273-250-5 · 52.2% · −1.8u (2013–18)",
-    tested: "330-253-7 · 56.6% · +47.0u (2019–25)",
+    tested: "338-247-4 · 57.8% · +60.3u (2019–25; at the opener from 2020)",
   },
   {
     id: "academy",
@@ -409,13 +409,16 @@ export function cfbBestBets(games: Game[], priorSeason: PriorResult[] = []): Cfb
 
     // Totals: academy games first, so one game never gets two unders.
     if (g.total && g.total > 0 && (academy || g.week <= EARLY_LAST_WEEK)) {
+      // early unders at the opening total (when there is one): +37.0u vs +23.7u at the close, 2022–25
+      const line =
+        !academy && g.odds?.totalOpen && g.odds.totalOpen > 0 ? g.odds.totalOpen : g.total;
       picks.push({
         game: g,
         rule: academy ? "academy" : "early",
         market: "total",
         side: "under",
-        line: g.total,
-        ...grade(s ? g.total - (s.home + s.away) : null),
+        line,
+        ...grade(s ? line - (s.home + s.away) : null),
       });
     } else if (isSnowWind(g.kickoffWx) && (g.odds?.totalOpen || g.total)) {
       // snow + wind: under at the opener (the current total when no opener); takes the game's total
@@ -932,7 +935,8 @@ function ruleNote(p: CfbPick): string {
   }
   if (p.rule === "travel" && p.miles)
     return `Cross-country trip · visitor traveled ${p.miles.toLocaleString()} mi`;
-  if (p.rule === "early") return "Early-season under (weeks 1–2)";
+  if (p.rule === "early")
+    return `Early-season under (weeks 1–2) · opening total ${p.line} · bet at the opener`;
   if (p.rule === "open-total")
     return `Model ${p.model} vs opening total ${p.line} · bet at the opener`;
   if (p.rule === "snow-wind") return "Snow + wind under · bet when the forecast shows it";

@@ -235,6 +235,7 @@ function timingOf(pick: ModelPick): BetTimingKind | null {
   if (
     pick.reason === "wind" ||
     pick.reason === "open-total" ||
+    pick.reason === "early" ||
     pick.reason === "snow-wind" ||
     pick.reason === "bowl-title-loser" ||
     pick.reason === "linc"
