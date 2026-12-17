@@ -9,14 +9,18 @@
  *                                     close: [spread, total, mlHome, mlAway] }]   (spread = home's, negative = home favored)
  *
  *   node scripts/nfl/export-openers.mjs 2025 out
+ *
+ * WNBA (same feed, May–October of one year, label "2025"):
+ *   node scripts/nba/export-lines.mjs 2025 out wnba     → <out>/wnba-lines-2025.json
  */
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 const YEAR = Number(process.argv[2]);
 const OUT = process.argv[3] ?? "out";
-const SITE = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba";
-const CORE = "https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba";
+const LEAGUE = process.argv[4] === "wnba" ? "wnba" : "nba";
+const SITE = `https://site.api.espn.com/apis/site/v2/sports/basketball/${LEAGUE}`;
+const CORE = `https://sports.core.api.espn.com/v2/sports/basketball/leagues/${LEAGUE}`;
 const H = {
   "User-Agent":
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
@@ -94,9 +98,11 @@ async function lines(id) {
 
 async function main() {
   const games = [];
-  const label = `${YEAR}-${String((YEAR + 1) % 100).padStart(2, "0")}`;
-  const end = new Date(Date.UTC(YEAR + 1, 5, 30));
-  for (let d = new Date(Date.UTC(YEAR, 9, 1)); d <= end && d <= new Date(); d = new Date(d.getTime() + 86_400_000)) {
+  // NBA: October to June ("2025-26"); WNBA: May to October of one year ("2025")
+  const label = LEAGUE === "wnba" ? String(YEAR) : `${YEAR}-${String((YEAR + 1) % 100).padStart(2, "0")}`;
+  const start = LEAGUE === "wnba" ? new Date(Date.UTC(YEAR, 3, 25)) : new Date(Date.UTC(YEAR, 9, 1));
+  const end = LEAGUE === "wnba" ? new Date(Date.UTC(YEAR, 9, 31)) : new Date(Date.UTC(YEAR + 1, 5, 30));
+  for (let d = start; d <= end && d <= new Date(); d = new Date(d.getTime() + 86_400_000)) {
     const day = d.toISOString().slice(0, 10).replace(/-/g, "");
     const sb = await get(`${SITE}/scoreboard?dates=${day}&limit=50`);
     const evs = (sb?.events ?? []).filter((e) => e?.competitions?.[0]?.status?.type?.completed && [2, 3, 6].includes(e?.season?.type));
@@ -117,7 +123,7 @@ async function main() {
     games.push(...rows);
   }
   await mkdir(OUT, { recursive: true });
-  await writeFile(join(OUT, `nba-lines-${label}.json`), JSON.stringify(games));
+  await writeFile(join(OUT, `${LEAGUE}-lines-${label}.json`), JSON.stringify(games));
   const cup = games.filter((g) => /cup|in-season/i.test(g.note ?? "")).length;
   const withOpen = games.filter((g) => g.open?.[0] != null).length;
   console.log(`${label}: ${games.length} games (${cup} NBA Cup), ${withOpen} with an opening spread; books ${JSON.stringify([...new Set(games.map((g) => g.book))])}; ${requests} requests`);
