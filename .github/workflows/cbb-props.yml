@@ -1,0 +1,52 @@
+# Men's college basketball player-prop boards for the game page's Props tab: props-site/cbb/props/<day>.json,
+# built from the SportsGameOdds snapshots the morning lines pull (extra-lines.yml) already saves. Reads
+# saved files only: no API requests. Runs after the morning pull (and again in the evening in case
+# GitHub ran that pull late), when this file is pushed to cbb-game-tabs, or on demand.
+name: College basketball prop boards
+
+on:
+  schedule:
+    - cron: "52 17 * * *"
+    - cron: "52 23 * * *"
+  push:
+    branches: [cbb-game-tabs]
+    paths: [.github/workflows/cbb-props.yml]
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cbb-props
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: app
+          sparse-checkout: scripts/cbb
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build and publish
+        run: |
+          set -e
+          url="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          for attempt in 1 2 3 4 5; do
+            rm -rf site && git clone -q --depth 1 --branch props-site "$url" site
+            node app/scripts/cbb/build-cbb-props.mjs --snaps site/extra-lines/sgo-props/cbb --out site/cbb/props
+            cd site
+            git config user.name "line-history-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A cbb/props
+            if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+            git commit -q -m "cbb prop boards $(date -u +%Y-%m-%dT%H:%MZ)"
+            if git push -q origin props-site; then exit 0; fi
+            cd ..
+            sleep $((attempt * 15))
+          done
+          exit 1

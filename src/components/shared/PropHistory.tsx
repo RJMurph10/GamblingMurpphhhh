@@ -23,6 +23,7 @@ const COVERAGE: Record<PropLeague, string> = {
   nba: "From the 2022–23 season on.",
   nhl: "Points, goals, assists, shots, hits, blocks and saves from the 2023–24 season on.",
   mlb: "Hitter props (hits, home runs, runs, RBIs) and pitcher props (strikeouts, outs, earned runs) from 2024 on.",
+  cbb: "Men's college basketball props from SportsGameOdds' morning pull (mostly DraftKings) from November 12, 2026.",
   cfb: "College football props from SportsGameOdds (mostly FanDuel prices) from December 2026, plus each finished game's closing line averaged across books.",
   wnba: 'Points, rebounds, assists and threes for the 2025 season and from late August 2024 (ESPN BET; earlier 2024 games have none). For 2026 DraftKings posted only milestone props ("15+ points"), which aren\'t over/under lines.',
 };
@@ -553,6 +554,7 @@ const CATEGORIES: Record<string, [string, string[]][]> = {
   ],
 };
 CATEGORIES.wnba = CATEGORIES.nba;
+CATEGORIES.cbb = CATEGORIES.nba;
 CATEGORIES.cfb = CATEGORIES.nfl;
 
 /** A tab next to the market tabs with its own content (touchdown scorers, goalscorers, specials). */
@@ -712,7 +714,7 @@ export function GamePropLines({
                 : "bg-panel2/40 text-mute ring-line/10 hover:text-acc"
             }`}
           >
-            {t === "All" ? null : <PropTeam league={league} abbr={t} />}
+            {t === "All" || league === "cbb" ? null : <PropTeam league={league} abbr={t} />}
             {t}
           </button>
         ))}
@@ -862,7 +864,8 @@ export function GamePropLines({
         </table>
       </div>
       <p className={showTable ? "px-4 py-3 font-mono text-[10px] text-faint" : "hidden"}>
-        DraftKings via ESPN{game.at ? `, as of ${kickoff(game.at)}` : ""}
+        {league === "cbb" ? "SportsGameOdds' morning pull" : "DraftKings via ESPN"}
+        {game.at ? `, as of ${kickoff(game.at)}` : ""}
         {closing ? " (the last lines before kickoff)" : ""}.{" "}
         {hasOpen ? 'Move is the change since the line opened ("held" = no move). ' : ""}"—" for
         prices means no price was saved for that line
@@ -875,7 +878,7 @@ export function GamePropLines({
         {graded
           ? live
             ? " Live: each player's number so far, updated every 20 seconds; an over shows once it has cashed, and every under stays open until the final."
-            : ` Result: what the player did against the ${closing ? "closing" : "listed"} line; results fill in a few hours after the game.`
+            : ` Result: what the player did against the ${closing ? "closing" : "listed"} line${league === "cbb" ? ", from ESPN's box score" : "; results fill in a few hours after the game"}.`
           : ""}
       </p>
     </Panel>
@@ -1167,7 +1170,8 @@ function PropTeam({ league, abbr }: { league: PropLeague; abbr: string }) {
   const [failed, setFailed] = useState(false);
   const nfl = league === "nfl" ? teamByAbbr(abbr) : undefined;
   if (nfl) return <TeamLogo team={nfl} className="size-4" />;
-  if (failed || !abbr) return <span className="font-mono text-[10px] text-faint">{abbr}</span>;
+  if (failed || !abbr || league === "cbb")
+    return <span className="font-mono text-[10px] text-faint">{abbr}</span>;
   return (
     <img
       src={`https://a.espncdn.com/i/teamlogos/${league}/500/${abbr.toLowerCase()}.png`}

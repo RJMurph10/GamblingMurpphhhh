@@ -345,6 +345,17 @@ export interface CbbGameDetail {
   /** Per-play moneyline / cover / over-under chances for the Markets tab. */
   probabilities?: import("@/data/shared/games").GameProbabilityPoint[];
   leaders: { teamId: string; category: string; name: string; value: string; playerId?: string }[];
+  /** Listed injuries (empty when ESPN lists none; missing on games saved before December 2026). */
+  injuries?: { teamId: string; name: string; status: string; detail?: string }[];
+  /** Information tab: arena photo, its city, capacity, attendance, TV, officials (from ESPN's game info). */
+  info?: {
+    venueImages?: string[];
+    location?: string;
+    capacity?: number;
+    attendance?: number;
+    broadcast?: string;
+    officials?: { name: string; role?: string }[];
+  };
 }
 
 export interface CbbRosterPlayer {

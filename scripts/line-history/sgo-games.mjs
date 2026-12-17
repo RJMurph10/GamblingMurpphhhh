@@ -12,6 +12,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { altGameOf, saveAltLadders } from "./sgo-alts.mjs";
+import { fullLineOf, marketsOf } from "./sgo-markets.mjs";
 
 const args = process.argv.slice(2);
 const opt = (n, d) => {
@@ -26,6 +27,9 @@ const KEEP = Number(opt("keep", "350"));
 const PROPS_OUT = opt("props", "");
 // alternate spreads / totals from the same events (costs nothing extra): saved under this folder
 const ALTS_OUT = opt("alts", "");
+// halves, quarters, team totals and other game markets (same events, no extra cost): one snapshot
+// file in save-market-games.mjs's "more markets" shape, for the Markets tab's All lines
+const MARKETS_OUT = opt("markets", "");
 /** Books whose player props are kept (SportsGameOdds bookmaker ids). */
 export const PROP_BOOKS = ["draftkings", "fanduel", "betmgm", "caesars"];
 const KEY = process.env.SPORTSGAMEODDS_API_KEY;
@@ -141,6 +145,7 @@ async function main() {
   const games = [];
   const propGames = [];
   const altGames = [];
+  const markets = [];
   let cursor = "";
   for (let page = 0; page < 10; page += 1) {
     const q = new URLSearchParams({
@@ -164,6 +169,15 @@ async function main() {
           books,
         });
       if (ALTS_OUT) altGames.push(altGameOf(e));
+      const mk = MARKETS_OUT ? marketsOf(e) : [];
+      if (mk.length)
+        markets.push({
+          home: name(e.teams?.home),
+          away: name(e.teams?.away),
+          commence: e.status?.startsAt,
+          full: fullLineOf(books),
+          mk,
+        });
       const props = PROPS_OUT ? playerPropsOf(e) : [];
       if (props.length)
         propGames.push({
@@ -190,6 +204,14 @@ async function main() {
     console.log(
       `${LEAGUE}: ${await saveAltLadders(ALTS_OUT, LEAGUE, at, altGames)} games with alt ladders`,
     );
+  if (MARKETS_OUT) {
+    await mkdir(join(MARKETS_OUT, ".."), { recursive: true });
+    await writeFile(
+      MARKETS_OUT,
+      JSON.stringify({ at, source: "sgo", league: LEAGUE, games: markets }),
+    );
+    console.log(`${LEAGUE}: ${markets.length} games with halves / team totals / other markets`);
+  }
   if (PROPS_OUT && propGames.length) {
     // { at, source, league, games: [{ id, home, away, commence, props: [[player, team, statID, line, over, under, book]] }] }
     await mkdir(PROPS_OUT, { recursive: true });
