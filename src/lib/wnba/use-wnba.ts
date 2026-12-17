@@ -1,7 +1,7 @@
 /** WNBA data hooks for the /wnba pages. */
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { getWnbaGameDetail, getWnbaRoster, getWnbaSchedule } from "./wnba.functions";
+import { getWnbaGameDetail, getWnbaPlayerAverages, getWnbaRoster, getWnbaSchedule } from "./wnba.functions";
 import type { WnbaConference, WnbaGame, WnbaSchedule, WnbaTeamRef } from "./wnba";
 import { runWnbaModel, type WnbaModelRow } from "./wnba-model";
 
@@ -52,6 +52,16 @@ export function useWnbaRoster(teamId: string) {
     queryKey: ["wnba-roster", teamId],
     queryFn: () => getWnbaRoster({ data: { teamId } }),
     staleTime: 60 * 60_000,
+    retry: 1,
+  });
+}
+
+/** Every player's per-game averages for one regular season (ESPN), for the team pages' Players view. */
+export function useWnbaPlayerAverages(season: number) {
+  return useQuery({
+    queryKey: ["wnba-player-averages", season],
+    queryFn: () => getWnbaPlayerAverages({ data: { season } }),
+    staleTime: 30 * 60_000,
     retry: 1,
   });
 }
