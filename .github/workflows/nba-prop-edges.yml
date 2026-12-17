@@ -1,6 +1,7 @@
 name: NBA prop edge finder
 
-# Once a day before the evening games (11:10pm UTC ≈ 6:10pm Eastern): every book's NBA player props from
+# Once a day, late morning (4:10pm UTC ≈ 11:10am Eastern), when most of the day's props are posted: every
+# book's NBA player props from
 # SportsGameOdds (one event per game, about 10 a day), flags a book whose line or price is off the other
 # books' consensus (scripts/props/nba-edges.mjs), grades earlier flags from ESPN box scores, and publishes
 # props-site nba/edges-<season>.json, plus each prop's best price across the big books for the game
@@ -10,7 +11,9 @@ name: NBA prop edge finder
 
 on:
   schedule:
-    - cron: "10 23 * 1-6,10-12 *"
+    # late morning, not just before tip-off: GitHub often starts scheduled runs hours late, and a run after
+    # tip-off left the props board with DraftKings only (Dec 16: the 23:10 run started at 03:12 UTC)
+    - cron: "10 16 * 1-6,10-12 *"
     - cron: "40 14 * 1-6,10-12 *" # morning: grade last night's flags (no pull)
   workflow_dispatch:
     inputs:
@@ -25,6 +28,7 @@ on:
 
 permissions:
   contents: write
+  actions: write # start the props board rebuild right after a pull
 
 concurrency:
   group: props-site-nba-edges
@@ -73,7 +77,16 @@ jobs:
             git add -A
             if git diff --cached --quiet; then echo "no changes"; exit 0; fi
             git commit -q -m "NBA prop edges $(date -u +%Y-%m-%dT%H:%MZ)"
-            if git push -q origin props-site; then exit 0; fi
+            if git push -q origin props-site; then
+              # rebuild the game pages' props board now (best prices) instead of waiting for the hourly run
+              if [ -z "$NOPULL" ]; then
+                curl -fsS -X POST -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
+                  -H "Accept: application/vnd.github+json" \
+                  "https://api.github.com/repos/${{ github.repository }}/actions/workflows/line-history.yml/dispatches" \
+                  -d '{"ref":"main"}' || echo "couldn't start the props board rebuild (the hourly run will)"
+              fi
+              exit 0
+            fi
             cd ..
             sleep $((attempt * 15))
           done
