@@ -2,7 +2,6 @@ import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { Game } from "@/data/shared/games";
 import { isCollegeId, type Team } from "@/data/shared/teams";
-import { DraftKingsPropsBoard } from "@/components/shared/DraftKingsPropsBoard";
 import { GamePropLines, type PropExtraTab } from "@/components/shared/PropHistory";
 import { TdScorers, tdName } from "@/components/shared/TdScorers";
 import { PropSpecials } from "@/components/shared/PropSpecials";
@@ -127,14 +126,18 @@ function fromHistory(g: PropHistoryGame): UpcomingPropGame {
 }
 
 /** An NFL game with no prop lines saved: a plain note instead of an empty board. */
-function NoPropLines({ before }: { before: boolean }) {
+function NoPropLines({ before, college }: { before: boolean; college?: boolean }) {
   return (
     <Panel>
       <h2 className="font-disp text-xl font-semibold uppercase tracking-tight">Player props</h2>
       <p className="mt-2 text-sm text-mute">
-        {before
-          ? "No player prop lines are posted for this game yet. The books post NFL props a few days before kickoff; they show here within the hour of being posted, and prices from every book are added with the next price pull."
-          : "No prop lines were saved for this game."}
+        {college
+          ? before
+            ? "No player props are saved for this game yet. College props are priced from every book at 9:41 AM and 5:41 PM Central for games in the next 30 hours, so they show here once the game is inside that window."
+            : "No prop lines were saved for this game."
+          : before
+            ? "No player prop lines are posted for this game yet. The books post NFL props a few days before kickoff; they show here within the hour of being posted, and prices from every book are added with the next price pull."
+            : "No prop lines were saved for this game."}
       </p>
     </Panel>
   );
@@ -379,8 +382,7 @@ export function UpcomingPropLines({
  * - before kickoff: the Prop lines table (line, where it opened, the move, prices, alternate lines);
  * - started or finished: the closing lines with each player's result (ClosedPropLines).
  * College games: the same, from the SportsGameOdds pulls (props-site cfb/: mostly FanDuel prices, the
- * book on each row); ESPN's live DraftKings board when no pull has the game. NFL games with no saved
- * lines: a note that none are posted.
+ * book on each row). Games with no saved lines: a note saying when they arrive.
  */
 export function GamePropsTab({ game, away, home }: { game: Game; away: Team; home: Team }) {
   const league = isCollegeId(game.id) ? "cfb" : "nfl";
@@ -394,8 +396,8 @@ export function GamePropsTab({ game, away, home }: { game: Game; away: Team; hom
     staleTime: 5 * 60_000,
     refetchInterval: 15 * 60_000,
   });
-  const dk = <DraftKingsPropsBoard game={game} away={away} home={home} />;
-  const none = college ? dk : <NoPropLines before={before} />;
+  // (ESPN now refuses the live DraftKings prop feed the college fallback used to read)
+  const none = <NoPropLines before={before} college={college} />;
   if (!before)
     return (
       <div className="space-y-6">
