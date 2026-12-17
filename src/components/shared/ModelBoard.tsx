@@ -17,6 +17,7 @@ import { BetTiming, type BetTimingKind } from "@/components/shared/BetTiming";
 import { BestBetsNow, type BestBetItem } from "@/components/shared/BestBetsNow";
 import { gameScore, type Game } from "@/data/shared/games";
 import { teamById } from "@/data/shared/teams";
+import { homeLine } from "@/lib/shared/season-pulse";
 import { parkWindNote, WIND_RAIN_NOTE, WIND_SNOW_NOTE } from "@/lib/nfl/park-wind";
 
 /** "18 mph wind + rain · wind + rain: unders 196-114 · Linc wind: …" for a ★ wind under. */
@@ -188,6 +189,17 @@ function bestBetItems(rows: GameModelRow[]): BestBetItem[] {
               ? g.odds.homeSpreadOpen
               : -g.odds.homeSpreadOpen
           : (g.odds?.totalOpen ?? null);
+      // the line now (picks bet at the opener carry the opening number as their line)
+      const current = homeLine(g);
+      const now = spread
+        ? current === null
+          ? p.line
+          : p.side === "home"
+            ? current
+            : -current
+        : teamTotal || !(g.total && g.total > 0)
+          ? p.line
+          : g.total;
       items.push({
         id: `${g.id}-${p.market}`,
         matchup: `${away} @ ${home}`,
@@ -199,15 +211,15 @@ function bestBetItems(rows: GameModelRow[]): BestBetItem[] {
               ? "Over"
               : "Under",
         open,
-        now: p.line,
+        now,
         model: null,
         dir: spread ? -1 : teamTotal || p.side === "over" ? 1 : -1,
         timing: timingOf(p),
         note:
           p.reason === "wind" && p.wind !== undefined
             ? windNote(g, p)
-            : p.reason === "rivalry" && open !== null && p.line - open >= 0.5
-              ? `${REASON_TEXT.rivalry} · moved ${Math.round((p.line - open) * 10) / 10} toward the home team: add`
+            : p.reason === "rivalry" && open !== null && now - open >= 0.5
+              ? `${REASON_TEXT.rivalry} · moved ${Math.round((now - open) * 10) / 10} toward the home team: add`
               : p.reason
                 ? REASON_TEXT[p.reason]
                 : undefined,
@@ -236,6 +248,8 @@ function timingOf(pick: ModelPick): BetTimingKind | null {
     pick.reason === "wind" ||
     pick.reason === "open-total" ||
     pick.reason === "early" ||
+    pick.reason === "academy" ||
+    pick.reason === "heisman" ||
     pick.reason === "snow-wind" ||
     pick.reason === "bowl-title-loser" ||
     pick.reason === "linc"

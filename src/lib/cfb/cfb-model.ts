@@ -88,18 +88,18 @@ export const CFB_RULES: CfbRule[] = [
   {
     id: "academy",
     title: "Service academies",
-    bet: "Under when Army, Navy and Air Force play each other",
+    bet: "Under at the opening total when Army, Navy and Air Force play each other",
     why: "Two option offenses that know each other: long drives, few possessions, a running clock.",
     found: "16-2 · 88.9% · +12.5u (2013–18)",
-    tested: "14-6-1 · 70.0% · +6.7u (2019–25)",
+    tested: "15-6 · 71.4% · +7.6u (2019–25, at the opener)",
   },
   {
     id: "rivalry",
     title: "Road team in a rivalry game",
-    bet: "Road team against the spread in a traditional rivalry game (true home/road, trip under 800 miles)",
+    bet: "Road team against the spread at the opening line in a traditional rivalry game (true home/road, trip under 800 miles)",
     why: "Books give the usual home field, but in a rivalry it mostly disappears: the visitor knows the stadium, the trip is short and half the crowd may be theirs. Road teams covered 57% in rivalries vs 52% on similar short trips without one; cross-country rivalries don't show it, so they're left out. The old \"take the underdog\" saying didn't hold (50%).",
-    found: "150-103-5 · 59.3% · +33.4u (2013–18)",
-    tested: "179-140-12 · 56.1% · +22.7u (2019–25)",
+    found: "153-106-2 · 59.1% · +33.1u (2013–18, at the opener)",
+    tested: "186-139-8 · 57.2% · +30.1u (2019–25, at the opener)",
   },
   {
     id: "open-total",
@@ -411,9 +411,9 @@ export function cfbBestBets(games: Game[], priorSeason: PriorResult[] = []): Cfb
 
     // Totals: academy games first, so one game never gets two unders.
     if (g.total && g.total > 0 && (academy || g.week <= EARLY_LAST_WEEK)) {
-      // early unders at the opening total (when there is one): +37.0u vs +23.7u at the close, 2022–25
-      const line =
-        !academy && g.odds?.totalOpen && g.odds.totalOpen > 0 ? g.odds.totalOpen : g.total;
+      // early and academy unders at the opening total (when there is one): early +37.0u vs +23.7u at the
+      // close 2022–25; academies +20.2u vs +19.3u 2013–25
+      const line = g.odds?.totalOpen && g.odds.totalOpen > 0 ? g.odds.totalOpen : g.total;
       picks.push({
         game: g,
         rule: academy ? "academy" : "early",
@@ -464,12 +464,20 @@ export function cfbBestBets(games: Game[], priorSeason: PriorResult[] = []): Cfb
     // is bet.
     const home = homeLine(g);
     if (home === null) continue;
+    // Heisman and rivalry picks are bet and graded at the opening line (the market moves toward them:
+    // rivalry +63.2u at the opener vs +58.7u at the close, 2013–25); bounce-back and travel stay at the
+    // close (their lines move toward the pick later, so they're bet near kickoff)
+    const homeOpen =
+      g.odds?.homeSpreadOpen !== undefined && g.odds.homeSpreadOpen !== null
+        ? g.odds.homeSpreadOpen
+        : home;
+    const totalOpen = g.odds?.totalOpen && g.odds.totalOpen > 0 ? g.odds.totalOpen : g.total;
     const heisman = heismanSide(g, lastRegular, academy);
     if (heisman) {
       const { side, player } = heisman;
-      const spread = side === "home" ? home : -home;
-      if (g.total && g.total > 0) {
-        const teamTotal = Math.round(((g.total - spread) / 2) * 100) / 100;
+      const spread = side === "home" ? homeOpen : -homeOpen;
+      if (totalOpen && totalOpen > 0) {
+        const teamTotal = Math.round(((totalOpen - spread) / 2) * 100) / 100;
         picks.push({
           game: g,
           rule: "heisman",
@@ -499,10 +507,11 @@ export function cfbBestBets(games: Game[], priorSeason: PriorResult[] = []): Cfb
           rule: "rivalry",
           market: "spread",
           side: "away",
-          line: -home,
+          line: -homeOpen,
           miles: Math.round(trip),
+          // how far the line has moved toward the home team since it opened (the add-on signal)
           ...rivalryMove(g, -home),
-          ...grade(s ? s.away - s.home - home : null),
+          ...grade(s ? s.away - s.home - homeOpen : null),
         });
         continue;
       }
