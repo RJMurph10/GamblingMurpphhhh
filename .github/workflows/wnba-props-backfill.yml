@@ -1,12 +1,12 @@
 # One-time backfill of WNBA player props (every book's open and closing line, price, box score) from
 # ESPN's odds feed: per season, builds props-history/wnba/<year>.jsonl.gz (model research, prop history)
 # and props-site's closed lines (the game page's Props tab). A season is only replaced when the new
-# file is bigger than the one saved. Runs when this file is pushed to the wnba-props branch, or on demand.
+# file is bigger than the one saved. Runs when this file is pushed to the wnba-props-backfill branch, or on demand.
 name: WNBA props backfill
 
 on:
   push:
-    branches: [wnba-props]
+    branches: [wnba-props-backfill]
     paths: [.github/workflows/wnba-props-backfill.yml]
   workflow_dispatch: {}
 
