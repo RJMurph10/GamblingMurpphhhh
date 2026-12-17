@@ -16,9 +16,8 @@ const rung = (a: string, t: string, target: number, price: number) => ({
 describe("WNBA games with only milestone bets (June–July 2026)", () => {
   it("turns the rung nearest even money into an over-only line, and leaves normal games alone", async () => {
     vi.resetModules();
-    // @ts-expect-error plain .mjs script without types
-    const { ladderLines, mainLines } =
-      await import("../../scripts/line-history/build-props-site.mjs");
+    const path = "../../scripts/line-history/build-props-site.mjs"; // plain .mjs script without types
+    const { ladderLines, mainLines } = await import(/* @vite-ignore */ path);
     const g = {
       books: {
         "100": {

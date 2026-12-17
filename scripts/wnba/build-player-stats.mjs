@@ -40,16 +40,22 @@ async function get(url) {
 }
 
 const made = (v) => {
-  const [m, a] = String(v ?? "").split("-").map(Number);
+  const [m, a] = String(v ?? "")
+    .split("-")
+    .map(Number);
   return Number.isFinite(m) && Number.isFinite(a) ? [m, a] : [0, 0];
 };
 const n = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 
+/** Commissioner's Cup finals ESPN didn't label as one (2021) or labeled with a curly apostrophe (2023). */
+const CUP_FINALS = new Set(["401353913", "401507376"]);
+
 /** Not a game that counts toward season stats: All-Star, or the Commissioner's Cup final. */
 export function skipGame(ev) {
+  if (CUP_FINALS.has(String(ev?.id))) return true;
   const notes = (ev?.competitions?.[0]?.notes ?? []).map((x) => x?.headline ?? "").join(" ");
   if (/all-star/i.test(`${ev?.name ?? ""} ${notes}`)) return true;
-  if (/commissioner'?s cup/i.test(notes) && /final|championship/i.test(notes)) return true;
+  if (/commissioner.?s cup/i.test(notes) && /final|championship/i.test(notes)) return true;
   return Number(ev?.season?.type ?? 2) !== 2;
 }
 
@@ -156,11 +162,14 @@ async function main() {
       );
   }
   // clubs only: All-Star sides and exhibition opponents play a game or two
-  for (const k of Object.keys(totals)) if ((teamGames[totals[k].teamId] ?? 0) < 20) delete totals[k];
+  for (const k of Object.keys(totals))
+    if ((teamGames[totals[k].teamId] ?? 0) < 20) delete totals[k];
   const players = averages(totals);
   await mkdir(OUT, { recursive: true });
   await writeFile(join(OUT, `${SEASON}.json`), JSON.stringify({ season: SEASON, games, players }));
-  console.log(`wnba ${SEASON}: ${games} games, ${players.length} player rows, ${requests} requests`);
+  console.log(
+    `wnba ${SEASON}: ${games} games, ${players.length} player rows, ${requests} requests`,
+  );
 }
 
 if (process.argv[1]?.endsWith("build-player-stats.mjs"))

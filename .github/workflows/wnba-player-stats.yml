@@ -1,6 +1,6 @@
 # WNBA player season averages from ESPN's box scores, one file per season:
 # props-site/wnba/players/<year>.json (team pages' Players table). The current season is also
-# refreshed nightly by props-daily.yml. Runs when this file is pushed to wnba-player-stats, or on demand.
+# refreshed nightly by props-daily.yml (Cup finals and All-Star games left out). Runs when this file is pushed to wnba-player-stats, or on demand.
 name: WNBA player stats
 
 on:
