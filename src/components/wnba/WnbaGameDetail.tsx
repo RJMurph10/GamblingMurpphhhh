@@ -1,8 +1,9 @@
 /**
  * One WNBA game, laid out like the NBA game page: header (the live court card
- * during games), then Gamecast / Stats / Markets / Information tabs.
+ * during games), then Gamecast / Stats / Markets / Props / Information tabs.
  */
 import { BookLogo } from "@/components/shared/BookLogo";
+import { ClosedPropLines, UpcomingPropLines } from "@/components/shared/GamePropsTab";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { PageTitle, Panel, PanelHeader } from "@/components/shared/booth";
@@ -26,7 +27,7 @@ import {
 import type { WnbaModelRow } from "@/lib/wnba/wnba-model";
 import { useWnbaGameDetail, useWnbaModel, useWnbaSchedule } from "@/lib/wnba/use-wnba";
 
-type GameTab = "gamecast" | "stats" | "markets" | "information";
+type GameTab = "gamecast" | "stats" | "markets" | "props" | "information";
 type NbaGame = WnbaGame;
 type NbaGameDetail = WnbaGameDetail;
 type NbaPlay = WnbaPlay;
@@ -96,13 +97,14 @@ export function WnbaGameDetailView({ gameId }: { gameId: string }) {
     ["gamecast", "Gamecast"],
     ["stats", "Stats"],
     ["markets", "Markets"],
+    ["props", "Props"],
     ...(game.status !== "live" ? ([["information", "Information"]] as [GameTab, string][]) : []),
   ];
   return (
     <>
       <Header game={game} plays={data?.plays ?? []} />
       <nav
-        className={`grid border-b border-line/15 ${tabs.length === 3 ? "grid-cols-3" : "grid-cols-4"}`}
+        className={`grid border-b border-line/15 ${tabs.length === 4 ? "grid-cols-4" : "grid-cols-5"}`}
         aria-label="Game details tabs"
       >
         {tabs.map(([key, label]) => (
@@ -117,6 +119,36 @@ export function WnbaGameDetailView({ gameId }: { gameId: string }) {
           </button>
         ))}
       </nav>
+
+      {activeTab === "props" ? (
+        <div className="mt-6 space-y-4">
+          {started ? (
+            // started or finished: each player's closing line, every book's price and how it graded
+            <ClosedPropLines
+              league="wnba"
+              game={{ id: game.id, date: game.date, away: game.away.team.abbr, home: game.home.team.abbr }}
+              final={game.status === "final"}
+              fallback={
+                <p className="glass p-4 text-center font-mono text-[11px] text-mute">
+                  This game&apos;s closing prop lines aren&apos;t saved yet. Lines are added within a
+                  few hours of tip-off and results after the game.
+                </p>
+              }
+            />
+          ) : (
+            // before tip-off: the saved prop board (where each line opened, best prices, alternates)
+            <UpcomingPropLines
+              league="wnba"
+              game={{ id: game.id, date: game.date, away: game.away.team.abbr, home: game.home.team.abbr }}
+              fallback={
+                <p className="glass p-4 text-center font-mono text-[11px] text-mute">
+                  No player prop lines are posted for this game yet.
+                </p>
+              }
+            />
+          )}
+        </div>
+      ) : null}
 
       {activeTab === "gamecast" ? (
         <div className="mt-6 space-y-6">

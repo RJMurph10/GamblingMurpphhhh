@@ -910,7 +910,7 @@ function BestPrice({
   tag?: string;
   best?: [number | null, string | null];
 }) {
-  if (tag === "CLOSE")
+  if (tag === "CLOSE" || tag === "LADDER")
     return (
       <>
         {american(price)}
@@ -940,7 +940,9 @@ function BookTag({ book }: { book?: string }) {
       title={
         book === "CLOSE"
           ? "DraftKings' price wasn't saved before kickoff; this is the closing price at the same line, averaged across books"
-          : `DraftKings had no price for this prop; this is ${book}'s at the same line`
+          : book === "LADDER"
+            ? "DraftKings only offered milestone bets on this (20+ points and so on); this is the rung priced nearest even money, as an over (no under was offered)"
+            : `DraftKings had no price for this prop; this is ${book}'s at the same line`
       }
     >
       {book}

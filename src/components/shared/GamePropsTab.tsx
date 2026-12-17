@@ -56,11 +56,11 @@ export function nflRef(game: Game, away: Team, home: Team): PropGameRef {
 
 /**
  * Where the prop history keeps a game: its day (US date, UTC−5) and season — the NFL season is the
- * year it starts ("2026"), MLB's is its calendar year, the NBA's and NHL's span two years ("2026-27").
+ * year it starts ("2026"), MLB's and the WNBA's are the calendar year, the NBA's and NHL's span two years ("2026-27").
  */
 export function historyKey(
   startIso: string,
-  league: "nfl" | "nba" | "nhl" | "mlb" | "cfb" = "nfl",
+  league: "nfl" | "nba" | "nhl" | "mlb" | "cfb" | "wnba" = "nfl",
 ) {
   const t = Date.parse(startIso) - 5 * 3_600_000;
   const day = new Date(t).toISOString().slice(0, 10);
@@ -69,7 +69,7 @@ export function historyKey(
     const start = m >= 8 ? y : y - 1;
     return { season: `${start}-${String((start + 1) % 100).padStart(2, "0")}`, day };
   }
-  if (league === "mlb") return { season: String(y), day };
+  if (league === "mlb" || league === "wnba") return { season: String(y), day };
   return { season: String(m >= 3 ? y : y - 1), day };
 }
 
@@ -162,7 +162,7 @@ export function ClosedPropLines({
   final,
   fallback,
 }: {
-  league: "nfl" | "nba" | "nhl" | "mlb" | "cfb";
+  league: "nfl" | "nba" | "nhl" | "mlb" | "cfb" | "wnba";
   game: PropGameRef;
   final: boolean;
   fallback: React.ReactNode;
@@ -321,7 +321,7 @@ export function UpcomingPropLines({
   fallback,
   after,
 }: {
-  league: "nfl" | "nba" | "nhl" | "mlb" | "cfb";
+  league: "nfl" | "nba" | "nhl" | "mlb" | "cfb" | "wnba";
   game: PropGameRef;
   fallback: React.ReactNode;
   /** Shown below the board when it has lines (e.g. the NBA's projections). */
