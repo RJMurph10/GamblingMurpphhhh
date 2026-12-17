@@ -11,6 +11,8 @@ export interface BookLine {
   spread: [number, number | null, number | null] | null;
   /** [total, over price, under price] */
   total: [number, number | null, number | null] | null;
+  /** [home, away] moneyline, when the pull saved one */
+  ml?: [number | null, number | null] | null;
 }
 
 export interface ShopGame {

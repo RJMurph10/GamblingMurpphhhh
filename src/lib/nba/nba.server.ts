@@ -30,6 +30,7 @@ import {
 } from "./nba";
 import { possessionFromSummary } from "../shared/basketball-possession";
 import { parseGameInfo, parsePredictor } from "../shared/espn-core.server";
+import { nameMatch, type ShopFile } from "../shared/best-lines";
 import { finalCached, closingLookups, finalLinesStore, readFinal, writeFinal } from "../shared/final-cache.server";
 import { athleteIdOf, findPropPrice, priceToAmerican } from "../shared/props.parse";
 import { buildNbaProbabilities } from "./nba-probabilities";
@@ -415,11 +416,73 @@ async function loadClosingOdds(game: NbaGame): Promise<NbaOdds | null> {
   return acc.spread === null && acc.total === null && acc.mlHome === null ? null : acc;
 }
 
+/**
+ * How long a looked-up line is kept. Upcoming games: 3 minutes once found (lines move until tip-off),
+ * a minute until a book posts one. Live and final: 12 hours once found; misses a minute (live) or ten.
+ */
+function oddsTtl(game: NbaGame, found: boolean): number {
+  if (game.status === "scheduled") return found ? 3 * MINUTE : MINUTE;
+  return found ? 12 * HOUR : game.status === "live" ? MINUTE : 10 * MINUTE;
+}
+
+/** Upcoming games ESPN's scoreboard hasn't priced yet: those starting within 36 hours get looked up. */
+const SOON = 36 * HOUR;
+const startsSoon = (g: NbaGame) =>
+  g.status === "scheduled" && Date.parse(g.date) - Date.now() < SOON && Date.parse(g.date) > Date.now() - HOUR;
+
+/**
+ * The newest saved lines from every book (props-site best-lines/nba.json, The Rundown's pulls), for
+ * upcoming games ESPN has no line on yet: DraftKings' where listed, else the first book with both.
+ */
+let shop: { at: number; file: ShopFile | null } | null = null;
+async function savedUpcomingLines(): Promise<ShopFile | null> {
+  if (shop && Date.now() - shop.at < 5 * MINUTE) return shop.file;
+  let file: ShopFile | null = shop?.file ?? null;
+  try {
+    const res = await fetch(
+      "https://raw.githubusercontent.com/RJMurph10/GamblingMurpphhhh/props-site/best-lines/nba.json",
+      { signal: AbortSignal.timeout(6000) },
+    );
+    if (res.ok) file = (await res.json()) as ShopFile;
+  } catch {
+    // keep the last copy
+  }
+  shop = { at: Date.now(), file };
+  return file;
+}
+
+/** Book spellings that don't match ESPN's word for word. */
+const fixName = (s: string) => s.replace(/trailblazers/i, "Trail Blazers");
+
+export function linesFromShop(file: ShopFile | null, game: NbaGame): NbaOdds | null {
+  const t = Date.parse(game.date);
+  const g = file?.games.find(
+    (x) =>
+      Math.abs(Date.parse(x.commence) - t) <= 6 * HOUR &&
+      nameMatch(fixName(x.home), game.home.team.name) >= 0.6 &&
+      nameMatch(fixName(x.away), game.away.team.name) >= 0.6,
+  );
+  if (!g) return null;
+  const books = [...g.books].sort(
+    (a, b) => Number(b.key === "draftkings") - Number(a.key === "draftkings"),
+  );
+  const spreadBook = books.find((b) => b.spread?.[0] != null);
+  const totalBook = books.find((b) => b.total?.[0] != null);
+  const mlBook = books.find((b) => b.ml?.[0] != null && b.ml?.[1] != null);
+  if (!spreadBook && !totalBook) return null;
+  const book = spreadBook ?? totalBook;
+  return {
+    spread: spreadBook?.spread?.[0] ?? null,
+    total: totalBook?.total?.[0] ?? null,
+    mlHome: mlBook?.ml?.[0] ?? null,
+    mlAway: mlBook?.ml?.[1] ?? null,
+    ...(book ? { provider: book.key === "draftkings" ? "DraftKings" : book.key } : {}),
+  };
+}
+
 async function closingOdds(game: NbaGame): Promise<NbaOdds | null> {
   const hit = oddsBackfill.get(game.id);
-  // Good results are kept for 12 hours; misses are retried after a minute (live) or ten (final).
-  const ttl = hit?.odds ? 12 * HOUR : game.status === "live" ? MINUTE : 10 * MINUTE;
-  if (hit && Date.now() - hit.at < ttl) return hit.odds;
+  if (hit && Date.now() - hit.at < oddsTtl(game, Boolean(hit.odds))) return hit.odds;
   const odds = await loadClosingOdds(game);
   oddsBackfill.set(game.id, { at: Date.now(), odds });
   return odds;
@@ -471,18 +534,20 @@ async function savedSeasonLines(): Promise<Map<string, NbaOdds>> {
   return byId;
 }
 
-/** Fills in missing spreads/totals on live and finished games (newest first, a bounded batch per refresh). */
+/**
+ * Fills in missing spreads/totals (newest first, a bounded batch per refresh): live and finished games,
+ * and games starting within 36 hours that ESPN's scoreboard hasn't priced yet. Those come from ESPN's
+ * odds feed, which lists a book's line as soon as it's posted (checked every minute until one is, then
+ * every 3 minutes), else the newest saved lines from every book.
+ */
 async function withClosingOdds(games: NbaGame[]): Promise<NbaGame[]> {
   const missing = (g: NbaGame) =>
-    (g.status === "live" || g.status === "final") &&
+    (g.status === "live" || g.status === "final" || startsSoon(g)) &&
     (g.odds?.spread == null || g.odds?.total == null);
   const todo = games.filter(missing).sort((a, b) => b.date.localeCompare(a.date));
   const fresh = (g: NbaGame) => {
     const hit = oddsBackfill.get(g.id);
-    return Boolean(
-      hit &&
-      Date.now() - hit.at < (hit.odds ? 12 * HOUR : g.status === "live" ? MINUTE : 10 * MINUTE),
-    );
+    return Boolean(hit && Date.now() - hit.at < oddsTtl(g, Boolean(hit.odds)));
   };
   // Lines of finished games never change: read them from the long-term store first.
   const finals = todo.filter((g) => g.status === "final");
@@ -509,6 +574,30 @@ async function withClosingOdds(games: NbaGame[]): Promise<NbaGame[]> {
       }
     }),
   );
+  // upcoming games still without a line: the newest saved lines from every book
+  const unpriced = todo.filter(
+    (g) => g.status === "scheduled" && (found.get(g.id)?.spread == null || found.get(g.id)?.total == null),
+  );
+  if (unpriced.length) {
+    const file = await savedUpcomingLines();
+    for (const g of unpriced) {
+      const o = linesFromShop(file, g);
+      if (!o) continue;
+      const had = found.get(g.id);
+      found.set(
+        g.id,
+        had
+          ? {
+              ...had,
+              spread: had.spread ?? o.spread,
+              total: had.total ?? o.total,
+              mlHome: had.mlHome ?? o.mlHome,
+              mlAway: had.mlAway ?? o.mlAway,
+            }
+          : o,
+      );
+    }
+  }
   const newFinals = lookups
     .filter(
       (g) =>

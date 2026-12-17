@@ -52,7 +52,7 @@ export function NbaSpread({ game }: { game: NbaGame }) {
   );
 }
 
-export function NbaMatchup({ game }: { game: NbaGame }) {
+export function NbaMatchup({ game, compact }: { game: NbaGame; compact?: boolean }) {
   const shown = game.status !== "scheduled";
   return (
     <Link
@@ -65,15 +65,15 @@ export function NbaMatchup({ game }: { game: NbaGame }) {
           {game.status === "live" && game.possessionTeamId === game.away.team.id ? (
             <span aria-label="Possession" title="Possession" className="text-sm leading-none">🏀</span>
           ) : null}
-          <span className="w-8 text-right">{shown ? (game.away.score ?? "") : ""}</span>
-          <NbaLogo team={game.away.team} className="size-5" />
+          <span className={`${compact ? "w-7" : "w-8"} text-right`}>{shown ? (game.away.score ?? "") : ""}</span>
+          <NbaLogo team={game.away.team} className={compact ? "size-4" : "size-5"} />
         </span>
       </span>
       <span className="text-center font-sans font-normal text-mute">@</span>
       <span className="flex justify-start">
         <span className="relative inline-flex items-center gap-1.5">
-          <NbaLogo team={game.home.team} className="size-5" />
-          <span className="w-8 text-left">{shown ? (game.home.score ?? "") : ""}</span>
+          <NbaLogo team={game.home.team} className={compact ? "size-4" : "size-5"} />
+          <span className={`${compact ? "w-7" : "w-8"} text-left`}>{shown ? (game.home.score ?? "") : ""}</span>
           {game.status === "live" && game.possessionTeamId === game.home.team.id ? (
             <span aria-label="Possession" title="Possession" className="text-sm leading-none">🏀</span>
           ) : null}
@@ -100,32 +100,29 @@ const shortDate = (iso: string) => {
   return Number.isNaN(d.getTime()) ? "—" : d.toLocaleDateString("en-US", { timeZone: "America/New_York", month: "numeric", day: "numeric" });
 };
 
-function GameTableRow({ game }: { game: NbaGame }) {
+/** A finished game in the NFL's layout: date (arena under it, tip-off time on hover), matchup, spread, total. */
+function RecentRow({ game }: { game: NbaGame }) {
   return (
     <tr className="hover:bg-line/5">
-      <td className="whitespace-nowrap px-4 py-2.5 font-mono text-mute">{shortDate(game.date)}</td>
-      <td suppressHydrationWarning className="whitespace-nowrap px-2 py-2.5 font-mono text-mute">{localTip(game.date)}</td>
-      <td className="px-2 py-2.5 text-center"><NbaMatchup game={game} /></td>
-      <td className="truncate whitespace-nowrap px-2 py-2.5 font-mono text-mute">
-        {game.venue || "—"}
+      <td
+        suppressHydrationWarning
+        className="overflow-hidden whitespace-nowrap px-4 py-2.5 font-mono text-mute"
+        title={localTip(game.date)}
+      >
+        {shortDate(game.date)}
+        {game.venue ? (
+          <span className="block truncate text-[10px] text-faint" title={game.venue}>
+            {game.venue}
+          </span>
+        ) : null}
+      </td>
+      <td className="px-2 py-2.5 text-center">
+        <NbaMatchup game={game} compact />
       </td>
       <MarketCells game={game} />
     </tr>
   );
 }
-
-const HEAD = (
-  <thead>
-    <tr className="text-left font-mono text-[10px] uppercase tracking-wider text-faint">
-      <th className="w-[17%] px-4 py-2 font-normal">Date</th>
-      <th className="w-[15%] px-2 py-2 font-normal">Time</th>
-      <th className="w-[26%] px-2 py-2 text-center font-normal">Matchup</th>
-      <th className="w-[22%] px-2 py-2 font-normal">Venue</th>
-      <th className="w-[10%] px-2 py-2 text-right font-normal">Spread</th>
-      <th className="w-[10%] px-4 py-2 text-right font-normal">Total</th>
-    </tr>
-  </thead>
-);
 
 /** Live games table; renders nothing when no game is in progress. */
 export function NbaLivePanel({ games }: { games: NbaGame[] }) {
@@ -187,13 +184,20 @@ export function NbaRecentGames({ games, emptyText }: { games: NbaGame[]; emptyTe
     <Panel padded={false}>
       <PanelHeader title="Recent games" aside={<Link to="/nba/games" className="font-mono text-[11px] text-acc">View all →</Link>} />
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[680px] text-sm" style={{ tableLayout: "fixed" }}>
-          {HEAD}
+        <table className="w-full min-w-[320px] text-sm" style={{ tableLayout: "fixed" }}>
+          <thead>
+            <tr className="text-left font-mono text-[10px] uppercase tracking-wider text-faint">
+              <th className="w-[21%] px-4 py-2 font-normal">Date</th>
+              <th className="w-[37%] px-2 py-2 text-center font-normal">Matchup</th>
+              <th className="w-[22%] px-2 py-2 text-right font-normal">Spread</th>
+              <th className="w-[20%] px-4 py-2 text-right font-normal">Total</th>
+            </tr>
+          </thead>
           <tbody className="divide-y divide-line/5">
             {games.length ? (
-              games.map((g) => <GameTableRow key={g.id} game={g} />)
+              games.map((g) => <RecentRow key={g.id} game={g} />)
             ) : (
-              <tr><td colSpan={6} className="px-4 py-6 text-center font-mono text-xs text-mute">{emptyText}</td></tr>
+              <tr><td colSpan={4} className="px-4 py-6 text-center font-mono text-xs text-mute">{emptyText}</td></tr>
             )}
           </tbody>
         </table>
