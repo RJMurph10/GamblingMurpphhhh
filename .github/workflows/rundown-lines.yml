@@ -53,7 +53,7 @@ jobs:
           pull() { node app/scripts/line-history/rundown-games.mjs --league "$1" --days "$2" --out "pull/$1" || echo "Rundown $1 pull failed"; sleep 2; }
           case "${{ github.event.schedule }}" in
             "33 23 * * *")
-              pull nba 0; pull nhl 0; pull nfl 0 ;;
+              pull nba 0,1; pull nhl 0; pull nfl 0; pull cfb 0,1,2 ;; # NBA tomorrow too; college football next 3 days (bowls)
             "33 21 * * *")
               pull cbb 0; pull cfb 0 ;;
             *)
