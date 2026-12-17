@@ -36,7 +36,7 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        league: [nba, nfl, nhl, mlb]
+        league: [nba, nfl, nhl, mlb, wnba]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -52,6 +52,7 @@ jobs:
           read SEASON START <<< "$(node -e '
             const lg = process.argv[1]; const d = new Date(); const y = d.getUTCFullYear(), m = d.getUTCMonth() + 1;
             if (lg === "mlb") { console.log(m >= 3 && m <= 10 ? `${y} ${y}-03-15` : "off off"); }
+            else if (lg === "wnba") { console.log(m >= 5 && m <= 10 ? `${y} ${y}-05-01` : "off off"); }
             else if (lg === "nfl" || lg === "cfb") { const s = m <= 2 ? y - 1 : y; console.log(s, `${s}-09-01`); }
             else { const s = m <= 7 ? y - 1 : y; console.log(`${s}-${String(s + 1).slice(2)}`, `${s}-10-01`); }
           ' ${{ matrix.league }})"

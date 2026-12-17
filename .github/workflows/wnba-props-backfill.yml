@@ -1,0 +1,68 @@
+# One-time backfill of WNBA player props (every book's open and closing line, price, box score) from
+# ESPN's odds feed: per season, builds props-history/wnba/<year>.jsonl.gz (model research, prop history)
+# and props-site's closed lines (the game page's Props tab). A season is only replaced when the new
+# file is bigger than the one saved. Runs when this file is pushed to the wnba-props branch, or on demand.
+name: WNBA props backfill
+
+on:
+  push:
+    branches: [wnba-props]
+    paths: [.github/workflows/wnba-props-backfill.yml]
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        year: [2021, 2022, 2023, 2024, 2025, 2026]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: app
+          sparse-checkout: scripts/line-history
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Backfill and build
+        run: |
+          set -e
+          y=${{ matrix.year }}
+          node app/scripts/line-history/backfill-props.mjs --league wnba --from "$y-05-01" --to "$y-10-31" --out work/data
+          node app/scripts/line-history/build-props-history.mjs --league wnba --data work/data --out work/ph
+          ls -la work/ph/wnba || true
+      - name: Publish
+        run: |
+          set -e
+          y=${{ matrix.year }}
+          f="work/ph/wnba/$y.jsonl.gz"
+          if [ ! -s "$f" ]; then echo "no WNBA props for $y"; exit 0; fi
+          url="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          publish() { # branch, build command
+            for attempt in 1 2 3 4 5; do
+              rm -rf dst && git clone -q --depth 1 --branch "$1" "$url" dst
+              ( cd dst && eval "$2" )
+              cd dst
+              git config user.name "line-history-bot"
+              git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+              git add -A
+              if git diff --cached --quiet; then cd ..; return 0; fi
+              git commit -q -m "wnba $y props backfill"
+              if git push -q origin "$1"; then cd ..; return 0; fi
+              cd ..; sleep $((attempt * 15))
+            done
+            return 1
+          }
+          # only replace a saved season with a bigger one
+          old=$(git ls-remote "$url" props-history >/dev/null && curl -s -o /dev/null -w '%{size_download}' "https://raw.githubusercontent.com/${{ github.repository }}/props-history/wnba/$y.jsonl.gz" || echo 0)
+          new=$(stat -c %s "$f")
+          echo "saved $old bytes, new $new bytes"
+          if [ "$new" -le "$old" ]; then echo "keeping the saved $y"; exit 0; fi
+          publish props-history "mkdir -p wnba && cp ../$f wnba/"
+          publish props-site "node ../app/scripts/line-history/build-props-site.mjs --league wnba --data ../work/ph --out . --season $y --prices ./wnba/odds-api"
