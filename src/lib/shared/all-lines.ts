@@ -7,7 +7,7 @@
 import { nameMatch } from "@/lib/shared/best-lines";
 import type { FullBookLine, LineGame, LineIndexRow } from "@/lib/nfl/more-markets";
 
-export const LINE_LEAGUES = ["nfl", "cfb", "nba", "cbb", "wcbb", "nhl"] as const;
+export const LINE_LEAGUES = ["nfl", "cfb", "nba", "cbb", "wcbb", "nhl", "wnba"] as const;
 export type LineLeague = (typeof LINE_LEAGUES)[number];
 
 /** ESPN's sport / league path, for a finished game's own opening and closing lines (its odds feed). */
@@ -18,6 +18,7 @@ export const ESPN_PATH: Record<LineLeague, string> = {
   cbb: "basketball/leagues/mens-college-basketball",
   wcbb: "basketball/leagues/womens-college-basketball",
   nhl: "hockey/leagues/nhl",
+  wnba: "basketball/leagues/wnba",
 };
 
 /** The first day each league's every-book lines were saved (for "no lines were saved" notes). */
@@ -28,6 +29,7 @@ export const SAVED_FROM: Record<LineLeague, string | null> = {
   cbb: "November 6, 2026",
   wcbb: "November 6, 2026",
   nhl: null,
+  wnba: null,
 };
 
 /**

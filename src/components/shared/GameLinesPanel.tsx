@@ -26,6 +26,7 @@ const START: Record<LineLeague, string> = {
   cbb: "tip-off",
   wcbb: "tip-off",
   nhl: "puck drop",
+  wnba: "tip-off",
 };
 
 /**
@@ -284,9 +285,9 @@ const linesTeamOf = (t: EspnTeamRef): LinesTeam => ({
 /** "All lines" for an NBA, college basketball or NHL game page. */
 export function EspnGameLines({ league, game }: { league: LineLeague; game: EspnLinesGame }) {
   const status = game.status === "final" ? "final" : game.status === "live" ? "live" : "scheduled";
-  // NBA quarters only (college halves and NHL periods would misread as quarters)
+  // NBA and WNBA quarters only (college halves and NHL periods would misread as quarters)
   const quarters =
-    league === "nba" && game.home.periods && game.away.periods
+    (league === "nba" || league === "wnba") && game.home.periods && game.away.periods
       ? { home: game.home.periods, away: game.away.periods }
       : undefined;
   return (
