@@ -1,7 +1,7 @@
 # One-time backfill of WNBA player props (every book's open and closing line, price, box score) from
 # ESPN's odds feed: per season, builds props-history/wnba/<year>.jsonl.gz (model research, prop history)
-# and props-site's closed lines (the game page's Props tab). A season is only replaced when the new
-# file is bigger than the one saved. Runs when this file is pushed to the wnba-props-backfill branch, or on demand.
+# and props-site's closed lines (the game page's Props tab). A saved season is only replaced by a bigger
+# file; the site's boards are rebuilt either way. Runs when this file is pushed to the wnba-props-backfill branch, or on demand.
 name: WNBA props backfill
 
 on:
@@ -63,6 +63,11 @@ jobs:
           old=$(git ls-remote "$url" props-history >/dev/null && curl -s -o /dev/null -w '%{size_download}' "https://raw.githubusercontent.com/${{ github.repository }}/props-history/wnba/$y.jsonl.gz" || echo 0)
           new=$(stat -c %s "$f")
           echo "saved $old bytes, new $new bytes"
-          if [ "$new" -le "$old" ]; then echo "keeping the saved $y"; exit 0; fi
-          publish props-history "mkdir -p wnba && cp ../$f wnba/"
+          if [ "$new" -le "$old" ]; then
+            # keep the saved season, but still rebuild the site's boards from it
+            echo "keeping the saved $y"
+            curl -sfL -o "$f" "https://raw.githubusercontent.com/${{ github.repository }}/props-history/wnba/$y.jsonl.gz"
+          else
+            publish props-history "mkdir -p wnba && cp ../$f wnba/"
+          fi
           publish props-site "node ../app/scripts/line-history/build-props-site.mjs --league wnba --data ../work/ph --out . --season $y --prices ./wnba/odds-api"

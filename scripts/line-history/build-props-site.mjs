@@ -95,9 +95,12 @@ export function closingBoard(g, openMain = mainLines(g.books ?? {})) {
   const opened = new Map(openMain.map((p) => [`${p.a}|${p.t}`, p.line]));
   const ladders = laddersOf(g);
   const props = [];
-  for (const p of mainLines(books)) {
+  const bk = {};
+  const closeMain = mainLines(books);
+  for (const p of [...closeMain, ...ladderLines(g, closeMain)]) {
     const bx = g.box?.[p.a];
     if (!bx || bx.dnp) continue;
+    if (p.ladder) bk[`${bx.n}|${MARKETS[p.t][0]}`] = "LADDER";
     const [label] = MARKETS[p.t];
     // milestone rungs other than the main line itself ("1+ hits" is the same bet as over 0.5)
     const ladder = ladders.get(`${p.a}|${label}`)?.filter(([ln]) => ln !== p.line);
@@ -124,10 +127,34 @@ export function closingBoard(g, openMain = mainLines(g.books ?? {})) {
     home: { abbr: g.home?.abbr, name: g.home?.name },
     props,
     ...(sp.length ? { sp } : {}),
+    ...(Object.keys(bk).length ? { bk } : {}),
   };
 }
 
 const imp = (o) => (o < 0 ? -o / (-o + 100) : 100 / (o + 100));
+
+/**
+ * WNBA games where DraftKings only posted milestone ladders ("20+ points", most of June–July 2026 in
+ * ESPN's feed; games with any over/under lines are left as they are): for each player's market, the rung priced nearest even money
+ * as an over-only line ("20+" at −105 → over 19.5), so the game still has a board. Tagged "LADDER".
+ */
+export function ladderLines(g, main) {
+  if (KEY !== "wnba" || main.length) return [];
+  const have = new Set(main.map((p) => `${p.a}|${MARKETS[p.t]?.[0]}`));
+  const typeOf = new Map(Object.entries(MARKETS).map(([t, [label]]) => [label, t]));
+  const out = [];
+  for (const [k, ladder] of laddersOf(g)) {
+    if (have.has(k)) continue;
+    const [a, label] = k.split("|");
+    const t = typeOf.get(label);
+    if (!t || !ladder.length) continue;
+    const [line, o] = ladder.reduce((x, y) =>
+      Math.abs(imp(y[1]) - 0.5) < Math.abs(imp(x[1]) - 0.5) ? y : x,
+    );
+    out.push({ a, t, line, o, u: null, ladder: true });
+  }
+  return out;
+}
 
 export function mainLines(books) {
   // book preference: DraftKings (40 old, 100 new), then ESPN BET, then anything
@@ -235,7 +262,7 @@ async function main() {
             .map((p) => ({ a: p.a, line: p.line, u: p.u })),
         });
       }
-      for (const p of main) {
+      for (const p of [...main, ...ladderLines(g, main)]) {
         let bx = g.box?.[p.a];
         // NFL: no box-score line. Played (on the game roster) = 0 of everything; didn't play = void.
         const ro = !bx ? g.roster?.[p.a] : undefined;
@@ -252,6 +279,7 @@ async function main() {
           continue;
         }
         const [label, stat] = MARKETS[p.t];
+        if (p.ladder) bk[`${bx.n}|${label}`] = "LADDER";
         let { line, o, u } = p;
         if (o == null && u == null && price.size) {
           // ESPN's NFL lines have no prices: use DraftKings' priced line from the last pull before
