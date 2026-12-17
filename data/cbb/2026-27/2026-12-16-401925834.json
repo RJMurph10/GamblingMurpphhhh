@@ -7,18 +7,18 @@
   "id": "2737",
   "abbr": "WIN",
   "name": "Winthrop Eagles",
-  "score": 0
+  "score": 67
  },
  "home": {
   "id": "249",
   "abbr": "UNT",
   "name": "North Texas Mean Green",
-  "score": 0
+  "score": 74
  },
  "neutral": false,
  "venue": "The Super Pit",
  "seasonType": 2,
- "state": "pre",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-16T06:59:56.913Z",
@@ -933,5 +933,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 67,
+  "home": 74
+ }
 }

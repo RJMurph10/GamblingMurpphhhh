@@ -7,18 +7,18 @@
   "id": "91",
   "abbr": "BELL",
   "name": "Bellarmine Knights",
-  "score": 0
+  "score": 67
  },
  "home": {
   "id": "88",
   "abbr": "USI",
   "name": "Southern Indiana Screaming Eagles",
-  "score": 0
+  "score": 74
  },
  "neutral": false,
  "venue": "Liberty Arena (IN)",
  "seasonType": 2,
- "state": "pre",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-16T06:59:56.913Z",
@@ -933,5 +933,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 67,
+  "home": 74
+ }
 }

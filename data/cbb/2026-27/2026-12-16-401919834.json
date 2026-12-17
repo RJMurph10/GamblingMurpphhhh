@@ -7,18 +7,18 @@
   "id": "2385",
   "abbr": "MERC",
   "name": "Mercyhurst Lakers",
-  "score": 0
+  "score": 67
  },
  "home": {
   "id": "77",
   "abbr": "NU",
   "name": "Northwestern Wildcats",
-  "score": 0
+  "score": 75
  },
  "neutral": false,
  "venue": "Welsh-Ryan Arena",
  "seasonType": 2,
- "state": "pre",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-16T06:59:56.913Z",
@@ -933,5 +933,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 67,
+  "home": 75
+ }
 }
