@@ -10,8 +10,8 @@ import { WnbaLogo } from "@/components/wnba/WnbaBits";
 import { atsResult, hasScore, ouResult, statusText, type WnbaGame, type WnbaSide } from "@/lib/wnba/wnba";
 import type { WnbaModelRow } from "@/lib/wnba/wnba-model";
 
-function RankedLogo({ side }: { side: WnbaSide }) {
-  return <WnbaLogo team={side.team} className="size-5" />;
+function RankedLogo({ side, small }: { side: WnbaSide; small?: boolean }) {
+  return <WnbaLogo team={side.team} className={small ? "size-4" : "size-5"} />;
 }
 
 const Ball = () => (
@@ -20,7 +20,8 @@ const Ball = () => (
   </span>
 );
 
-function Matchup({ game }: { game: WnbaGame }) {
+/** `compact`: the NFL recent-games size (smaller logos, narrower scores) so it fits a phone. */
+function Matchup({ game, compact }: { game: WnbaGame; compact?: boolean }) {
   const started = game.status !== "scheduled" && hasScore(game);
   const ball = game.status === "live" ? game.possessionTeamId : undefined;
   return (
@@ -38,15 +39,15 @@ function Matchup({ game }: { game: WnbaGame }) {
               <Ball />
             </span>
           ) : null}
-          <span className="w-7 text-right">{started ? game.away.score : ""}</span>
-          <RankedLogo side={game.away} />
+          <span className={`${compact ? "w-6" : "w-7"} text-right`}>{started ? game.away.score : ""}</span>
+          <RankedLogo side={game.away} small={compact} />
         </span>
       </span>
       <span className="text-center font-sans font-normal text-mute">@</span>
       <span className="flex justify-start">
         <span className="relative inline-flex items-center gap-1.5">
-          <RankedLogo side={game.home} />
-          <span className="w-7 text-left">{started ? game.home.score : ""}</span>
+          <RankedLogo side={game.home} small={compact} />
+          <span className={`${compact ? "w-6" : "w-7"} text-left`}>{started ? game.home.score : ""}</span>
           {ball === game.home.team.id ? (
             <span className="absolute left-full top-1/2 ml-1 -translate-y-1/2">
               <Ball />
@@ -119,21 +120,26 @@ function BestTag({ row }: { row?: WnbaModelRow }) {
   );
 }
 
-function GameRow({ game, row }: { game: WnbaGame; row?: WnbaModelRow }) {
+/** A finished game in the NFL's layout: date (venue under it, time on hover), matchup, spread, total. */
+function RecentRow({ game, row }: { game: WnbaGame; row?: WnbaModelRow }) {
   const cls = resultClasses(game);
+  const venue = where(game);
   return (
     <tr className="hover:bg-line/5">
-      <td className="whitespace-nowrap px-4 py-2.5 font-mono text-mute" suppressHydrationWarning>
+      <td
+        className="overflow-hidden whitespace-nowrap px-4 py-2.5 font-mono text-mute"
+        title={shortTime(game.date)}
+        suppressHydrationWarning
+      >
         {shortDate(game.date)}
-      </td>
-      <td className="whitespace-nowrap px-2 py-2.5 font-mono text-mute" suppressHydrationWarning>
-        {shortTime(game.date)}
+        {venue ? (
+          <span className="block truncate text-[10px] text-faint" title={venue}>
+            {venue}
+          </span>
+        ) : null}
       </td>
       <td className="px-2 py-2.5 text-center">
-        <Matchup game={game} />
-      </td>
-      <td className="truncate whitespace-nowrap px-2 py-2.5 font-mono text-mute">
-        {game.status === "live" ? statusText(game) : where(game)}
+        <Matchup game={game} compact />
       </td>
       <td className={`whitespace-nowrap px-2 py-2.5 text-right font-mono tabular-nums ${cls.spread}`}>
         <div className="flex items-center justify-end">
@@ -145,21 +151,6 @@ function GameRow({ game, row }: { game: WnbaGame; row?: WnbaModelRow }) {
         {game.odds?.total ?? "—"}
       </td>
     </tr>
-  );
-}
-
-function Head() {
-  return (
-    <thead>
-      <tr className="text-left font-mono text-[10px] uppercase tracking-wider text-faint">
-        <th className="w-[13%] px-4 py-2 font-normal">Date</th>
-        <th className="w-[15%] px-2 py-2 font-normal">Time</th>
-        <th className="w-[30%] px-2 py-2 text-center font-normal">Matchup</th>
-        <th className="w-[22%] px-2 py-2 font-normal">Venue</th>
-        <th className="w-[10%] px-2 py-2 text-right font-normal">Spread</th>
-        <th className="w-[10%] px-4 py-2 text-right font-normal">Total</th>
-      </tr>
-    </thead>
   );
 }
 
@@ -253,14 +244,21 @@ export function WnbaRecentGames({ games, emptyText, model }: { games: WnbaGame[]
         }
       />
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[620px] text-sm" style={{ tableLayout: "fixed" }}>
-          <Head />
+        <table className="w-full min-w-[320px] text-sm" style={{ tableLayout: "fixed" }}>
+          <thead>
+            <tr className="text-left font-mono text-[10px] uppercase tracking-wider text-faint">
+              <th className="w-[21%] px-4 py-2 font-normal">Date</th>
+              <th className="w-[36%] px-2 py-2 text-center font-normal">Matchup</th>
+              <th className="w-[22%] px-2 py-2 text-right font-normal">Spread</th>
+              <th className="w-[21%] px-4 py-2 text-right font-normal">Total</th>
+            </tr>
+          </thead>
           <tbody className="divide-y divide-line/5">
             {games.length ? (
-              games.map((g) => <GameRow key={g.id} game={g} row={model?.get(g.id)} />)
+              games.map((g) => <RecentRow key={g.id} game={g} row={model?.get(g.id)} />)
             ) : (
               <tr>
-                <td colSpan={6} className="px-4 py-6 text-center font-mono text-xs text-mute">
+                <td colSpan={4} className="px-4 py-6 text-center font-mono text-xs text-mute">
                   {emptyText}
                 </td>
               </tr>
