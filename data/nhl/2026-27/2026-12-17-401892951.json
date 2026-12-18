@@ -7,18 +7,18 @@
   "id": "124292",
   "abbr": "SEA",
   "name": "Seattle Kraken",
-  "score": 2
+  "score": 3
  },
  "home": {
   "id": "29",
   "abbr": "CBJ",
   "name": "Columbus Blue Jackets",
-  "score": 3
+  "score": 4
  },
  "neutral": false,
  "venue": "Nationwide Arena",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-16T18:02:06.480Z",
@@ -2922,5 +2922,9 @@
    "Jack Williams",
    "CBJ"
   ]
+ },
+ "final": {
+  "away": 3,
+  "home": 4
  }
 }
