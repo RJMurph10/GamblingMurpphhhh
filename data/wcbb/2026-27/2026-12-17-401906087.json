@@ -7,18 +7,18 @@
   "id": "94",
   "abbr": "NKU",
   "name": "Northern Kentucky Norse",
-  "score": 0
+  "score": 32
  },
  "home": {
   "id": "97",
   "abbr": "LOU",
   "name": "Louisville Cardinals",
-  "score": 0
+  "score": 89
  },
  "neutral": false,
  "venue": "KFC Yum! Center",
  "seasonType": 2,
- "state": "pre",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-17T19:04:49.872Z",
@@ -769,5 +769,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 32,
+  "home": 89
+ }
 }
