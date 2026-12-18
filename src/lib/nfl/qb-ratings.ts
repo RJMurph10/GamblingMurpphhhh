@@ -26,6 +26,20 @@ export const QB_SETTINGS = {
   pointsPerEpa: 30,
   /** Largest adjustment for one game (points of margin). */
   maxAdjustment: 7,
+  /**
+   * Regular starter = most starts in the team's last N games (ties → the newest), the QB news
+   * watcher's rule; 0 = the older rule (most starts over two seasons, each a bit less per game since).
+   * 4 since Dec 18, 2026: the older rule kept a benched or released QB as the "regular" for weeks
+   * (Cousins over Mendoza at LV after 4 Mendoza starts). It changes only who counts as a QB change, not
+   * the model's line (replay 2013–26 in research/football/scripts/nfl_qb_tune.ts).
+   */
+  usualLastGames: 4,
+  /**
+   * When the regular has started at least this many of the team's last 4 games, he is the baseline
+   * (he moves the line 0); 0 = always measure from the blend of the team's last starts. Tested and left
+   * at 0: 2 or 3 made the model's line slightly worse in every era (nfl_qb_tune.ts).
+   */
+  settledStarts: 0,
 } as const;
 
 /** One quarterback start with how his team passed that game. */
@@ -119,7 +133,16 @@ export function buildQbRatings(
         const w = S.usualDecay ** (list.length - 1 - i) * (s.season === season ? 1 : 0.5);
         score.set(s.qb, (score.get(s.qb) ?? 0) + w);
       });
-      const best = [...score.entries()].sort((a, b) => b[1] - a[1])[0];
+      let best = [...score.entries()].sort((a, b) => b[1] - a[1])[0];
+      if (S.usualLastGames > 0) {
+        // most starts in the team's last N games, ties → whoever started most recently
+        const lastN = list.slice(-S.usualLastGames);
+        const count = new Map<string, number>();
+        lastN.forEach((s) => count.set(s.qb, (count.get(s.qb) ?? 0) + 1));
+        const top = Math.max(...count.values());
+        const who = [...lastN].reverse().find((s) => count.get(s.qb) === top)?.qb;
+        if (who) best = [who, top];
+      }
       if (!best) continue;
       const regular = best[0];
       // The baseline the adjustment is measured from is what the team has actually been
@@ -133,8 +156,11 @@ export function buildQbRatings(
         num += w * rating(s.qb);
         den += w;
       });
+      const settled =
+        S.settledStarts > 0 &&
+        list.slice(-4).filter((s) => s.qb === regular).length >= S.settledStarts;
       usual.set(team, {
-        value: num / den,
+        value: settled ? rating(regular) : num / den,
         qb: regular,
         name: [...list].reverse().find((s) => s.qb === regular)?.name ?? "",
       });
