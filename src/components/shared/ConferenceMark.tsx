@@ -17,8 +17,30 @@ const LOGO_IDS: [RegExp, string][] = [
   [/^(mac|mid-american)/, "15"],
   [/^(mwc?|mountain west)\b/, "17"],
   [/^(sun ?belt)/, "37"],
-  [/^(aac|american)/, "151"],
+  [/^(aac|american)\b(?! east)/, "151"],
+  // FCS football conferences that also play lacrosse and basketball (ESPN's FCS group ids)
+  [/^(ivy|ivy league)\b/, "22"],
+  [/^(nec|northeast)\b/, "25"],
+  [/^(patriot)\b/, "27"],
+  [/^(caa|coastal athletic|colonial athletic)\b/, "48"],
+  [/^(big sky)\b/, "20"],
+  [/^(mvfc|missouri valley football)\b/, "21"],
+  [/^(socon|southern)\b/, "29"],
+  [/^(southland)\b/, "30"],
+  [/^(swac|southwestern athletic)\b/, "31"],
+  [/^(meac|mid-eastern)\b/, "24"],
+  [/^(ovc|ohio valley)\b/, "26"],
+  [/^(big south)\b/, "40"],
+  // conferences without football, by our own copies in public/logos/conferences/<name>.png (the owner's)
+  [/^(big east)\b/, "big-east"],
+  [/^(america east)\b/, "america-east"],
+  [/^(a-?10|atlantic 10)\b/, "atlantic-10"],
+  [/^(maac|metro|metro atlantic)\b/, "maac"],
+  [/^(asun|atlantic sun)\b/, "asun"],
 ];
+
+/** Our own logo copies with no ESPN version: tried as /logos/conferences/<name>.png, else the name. */
+const OWN_ONLY = new Set(["big-east", "america-east", "atlantic-10", "maac", "asun"]);
 
 /** Logos kept in public/logos/conferences (ESPN's dark-background ones are missing or don't show). */
 const OWN = new Set(["12", "17", "37"]);
@@ -35,6 +57,7 @@ export function conferenceLogoId(name: string | undefined): string | undefined {
 
 function logoUrl(id: string | undefined, dark: boolean): string | undefined {
   if (!id) return undefined;
+  if (OWN_ONLY.has(id)) return dark ? `/logos/conferences/${id}.png` : undefined;
   if (dark && OWN.has(id)) return `/logos/conferences/${id}.png`;
   return `https://a.espncdn.com/i/teamlogos/ncaa_conf/${dark ? "500-dark" : "500"}/${id}.png`;
 }
