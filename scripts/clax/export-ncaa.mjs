@@ -217,6 +217,8 @@ for (const g of games.values()) {
   byDay.get(d).push(g);
 }
 let espnDays = 0;
+// ESPN's lacrosse scoreboard leaves the venue out: its game summary has it
+const espnEvent = new Map();
 let placed = 0;
 const dayList = [...byDay.keys()];
 let nd = 0;
@@ -262,9 +264,31 @@ await Promise.all(
             g[12] = where;
             g[13] = c.neutralSite ? 1 : 0;
             placed += 1;
-          }
+          } else espnEvent.set(g, String(ev.id));
           break;
         }
+      }
+    }
+  }),
+);
+let fromSummary = 0;
+const pending = [...espnEvent.entries()];
+let ns = 0;
+await Promise.all(
+  Array.from({ length: 4 }, async () => {
+    while (ns < pending.length) {
+      const [g, id] = pending[ns++];
+      const j = await get(
+        `https://site.api.espn.com/apis/site/v2/sports/lacrosse/mens-college-lacrosse/summary?event=${id}`,
+        2,
+      );
+      const v = j?.gameInfo?.venue;
+      const [venue, where] = placeOf(v);
+      if (venue || where) {
+        g[11] = venue;
+        g[12] = where;
+        g[13] = j?.header?.competitions?.[0]?.neutralSite ? 1 : 0;
+        fromSummary += 1;
       }
     }
   }),
@@ -308,5 +332,5 @@ await writeFile(
   }),
 );
 console.log(
-  `men's lacrosse ${YEAR}: ${list.length} games (${list.filter((g) => g[2] === "final").length} final, ${fromGql} from GraphQL), ${Object.keys(teams).length} teams, ${missed} days unread; places: ${placed} from ESPN (${espnDays} ESPN days), ${fromNcaa} from the NCAA; ${Object.keys(learned).length} ESPN ids learned`,
+  `men's lacrosse ${YEAR}: ${list.length} games (${list.filter((g) => g[2] === "final").length} final, ${fromGql} from GraphQL), ${Object.keys(teams).length} teams, ${missed} days unread; places: ${placed} from ESPN's scoreboard, ${fromSummary} from its game pages (${espnEvent.size} matched, ${espnDays} ESPN days), ${fromNcaa} from the NCAA; ${Object.keys(learned).length} ESPN ids learned`,
 );
