@@ -13,7 +13,7 @@ import { SeasonSelect } from "@/components/shared/SeasonSelect";
 import { WnbaLogo } from "@/components/wnba/WnbaBits";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { WNBA_PAST_SEASONS, loadPastWnbaSeason } from "@/data/wnba/past-seasons";
-import type { TeamLineRecord } from "@/lib/shared/team-record";
+import { addGameUnits, newUnits, type TeamLineRecord } from "@/lib/shared/team-record";
 import {
   buildWnbaStandings,
   hasScore,
@@ -85,6 +85,7 @@ export function wnbaLineRecord(games: WnbaGame[], teamId: string): TeamLineRecor
     ats: { w: 0, l: 0, p: 0 },
     ou: { o: 0, u: 0, p: 0 },
     avgVsSpread: null,
+    units: newUnits(),
   };
   const vs: number[] = [];
   for (const g of games) {
@@ -94,6 +95,17 @@ export function wnbaLineRecord(games: WnbaGame[], teamId: string): TeamLineRecor
     if (margin > 0) r.su.w++;
     else if (margin < 0) r.su.l++;
     const line = teamLine(g, teamId);
+    const home = isHomeOf(g, teamId);
+    addGameUnits(r.units!, {
+      margin,
+      points: (g.home.score as number) + (g.away.score as number),
+      ml: home ? g.odds?.mlHome : g.odds?.mlAway,
+      line,
+      linePrice: home ? g.odds?.spreadOddsHome : g.odds?.spreadOddsAway,
+      total: g.odds?.total ?? null,
+      overPrice: g.odds?.overOdds,
+      underPrice: g.odds?.underOdds,
+    });
     if (line !== null) {
       const v = margin + line;
       vs.push(v);

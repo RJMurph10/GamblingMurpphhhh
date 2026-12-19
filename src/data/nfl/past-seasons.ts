@@ -22,6 +22,8 @@ type Row = [
   total: number | null,
   type: string,
   stadium: string,
+  /** Closing prices: home ML, away ML, home spread, away spread, over, under (null = none). */
+  prices?: (number | null)[] | null,
 ];
 
 const files = import.meta.glob<{ default: Row[] }>("./seasons/*.json");
@@ -45,7 +47,8 @@ const ROUND: Record<string, string> = {
 };
 
 export function pastGame(r: Row): Game {
-  const [id, week, iso, away, home, as, hs, ot, homeSpread, total, type, stadium] = r;
+  const [id, week, iso, away, home, as, hs, ot, homeSpread, total, type, stadium, prices] = r;
+  const px = (i: number) => (prices?.[i] == null ? undefined : (prices[i] as number));
   const pad = (s: number) => (ot ? [s, 0, 0, 0, 0] : [s, 0, 0, 0]);
   const d = new Date(iso);
   return {
@@ -76,6 +79,18 @@ export function pastGame(r: Row): Game {
     stats: { away: zero, home: zero },
     boxScore: [],
     playoffRound: type === "REG" ? undefined : (type as Game["playoffRound"]),
+    ...(prices
+      ? {
+          odds: {
+            homeMoneyline: px(0),
+            awayMoneyline: px(1),
+            homeSpreadOdds: px(2),
+            awaySpreadOdds: px(3),
+            overOdds: px(4),
+            underOdds: px(5),
+          },
+        }
+      : {}),
   };
 }
 

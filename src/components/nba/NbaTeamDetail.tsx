@@ -9,7 +9,7 @@ import { PageTitle, Panel, PanelHeader } from "@/components/shared/booth";
 import { LineRecordStrip } from "@/components/shared/LineRecordStrip";
 import { SeasonSelect } from "@/components/shared/SeasonSelect";
 import { NBA_CURRENT_SEASON, NBA_PAST_SEASONS, loadPastNbaSeason } from "@/data/nba/past-seasons";
-import type { TeamLineRecord } from "@/lib/shared/team-record";
+import { addGameUnits, newUnits, type TeamLineRecord } from "@/lib/shared/team-record";
 import { NbaLogo, statusText } from "@/components/nba/NbaBits";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
@@ -161,7 +161,7 @@ export function NbaTeamDetail({ team }: { team: NbaTeamRef }) {
 
 /** The NFL page's tiles for an NBA team: straight up, ATS, over/under and average margin vs the spread. */
 export function nbaLineRecord(games: NbaGame[], team: Pick<NbaTeamRef, "id" | "abbr">): TeamLineRecord {
-  const r: TeamLineRecord = { su: { w: 0, l: 0, t: 0 }, ats: { w: 0, l: 0, p: 0 }, ou: { o: 0, u: 0, p: 0 }, avgVsSpread: null };
+  const r: TeamLineRecord = { su: { w: 0, l: 0, t: 0 }, ats: { w: 0, l: 0, p: 0 }, ou: { o: 0, u: 0, p: 0 }, avgVsSpread: null, units: newUnits() };
   const vs: number[] = [];
   for (const g of games) {
     if (g.part === "pre" || g.status !== "final" || !hasScore(g)) continue;
@@ -171,6 +171,14 @@ export function nbaLineRecord(games: NbaGame[], team: Pick<NbaTeamRef, "id" | "a
     else if (margin < 0) r.su.l++;
     else r.su.t++;
     const spread = g.odds?.spread;
+    // ESPN's NBA odds keep no spread/total prices: those are graded at −110
+    addGameUnits(r.units!, {
+      margin,
+      points: (g.home.score as number) + (g.away.score as number),
+      ml: home ? g.odds?.mlHome : g.odds?.mlAway,
+      line: spread === null || spread === undefined ? null : home ? spread : -spread,
+      total: g.odds?.total ?? null,
+    });
     if (spread !== null && spread !== undefined) {
       const mine = home ? spread : -spread;
       const v = margin + mine;

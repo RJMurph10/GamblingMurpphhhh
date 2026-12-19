@@ -31,6 +31,9 @@ for (let y = Number(first); y <= Number(last); y++) {
       g.type,
       g.note ?? null,
       g.neutral ? 1 : 0,
+      // closing moneylines (home, away), for the team pages' units
+      g.close?.[2] ?? null,
+      g.close?.[3] ?? null,
     ]);
   // the Commissioner's Cup final doesn't count in the standings: mark it like a playoff game (type 3).
   // ESPN labels it "…Championship" from 2022; 2021's is the lone Cup game weeks after the rest.
