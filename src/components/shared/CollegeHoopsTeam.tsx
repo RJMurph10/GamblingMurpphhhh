@@ -130,8 +130,8 @@ export function CollegeSchedule({
                   : RESULT.loss;
             const d = new Date(g.date);
             const showScore = final || live;
-            // where it's played ("Durham, NC", else the arena or the event), under the matchup
-            const under = g.location || g.venue || (g.note ? g.note.split(" - ")[0] : "");
+            // where it's played ("Kansas City, MO", else the arena); never the event name (that's on hover)
+            const under = g.location || g.venue || "";
             return (
               <tr key={g.id} className="hover:bg-line/5">
                 <td

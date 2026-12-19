@@ -155,7 +155,8 @@ export function parseEvent(e: any): CbbGame | null {
   const status = statusOf(type);
   const started = status === "live" || status === "final";
   const side = (c: any) => {
-    const rank = num(c?.curatedRank?.current);
+    // NCAA / NIT games: ESPN puts the tournament seed here, not the AP rank (the poll fills those)
+    const rank = Number(e?.season?.type) === 3 ? null : num(c?.curatedRank?.current);
     return {
       team: teamRefFrom(c.team),
       score: started ? num(c?.score?.value ?? c?.score?.displayValue ?? c?.score) : null,

@@ -5,7 +5,12 @@ name: CBB history
 on:
   push:
     paths: [scripts/cbb/history.trigger]
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      years:
+        description: 'Seasons to export, as a JSON list of start years (e.g. [2022]); empty = all'
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -22,7 +27,7 @@ jobs:
       fail-fast: false
       max-parallel: 3
       matrix:
-        year: [2019, 2020, 2021, 2022, 2023, 2024, 2025]
+        year: ${{ fromJSON(inputs.years != '' && inputs.years || '[2019, 2020, 2021, 2022, 2023, 2024, 2025]') }}
     steps:
       - uses: actions/checkout@v4
         with:

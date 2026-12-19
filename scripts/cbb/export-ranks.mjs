@@ -22,6 +22,7 @@ const ESPN_LEAGUE = { cbb: "mens-college-basketball", wcbb: "womens-college-bask
 if (!ESPN_LEAGUE || !Number.isFinite(YEAR))
   throw new Error("usage: export-ranks.mjs <year> <out> [--league wcbb]");
 const SITE = `https://site.api.espn.com/apis/site/v2/sports/basketball/${ESPN_LEAGUE}`;
+const CORE = `https://sports.core.api.espn.com/v2/sports/basketball/leagues/${ESPN_LEAGUE}`;
 const LABEL = `${YEAR}-${String(YEAR + 1).slice(2)}`;
 const H = { "User-Agent": "GamblingNFL/1.0", Accept: "application/json" };
 
@@ -45,6 +46,8 @@ const rankOf = (c) => {
 };
 
 const ranks = {};
+/** Every finished game: [id, date, homeId, awayId], to fill ranks the scoreboard left out. */
+const seen = [];
 const places = {};
 const start = Date.UTC(YEAR, 10, 1);
 const end = Math.min(Date.now(), Date.UTC(YEAR + 1, 3, 12));
@@ -58,8 +61,12 @@ for (let t = start; t <= end; t += 86_400_000) {
     if (!comp?.status?.type?.completed) continue;
     const h = comp.competitors?.find((c) => c.homeAway === "home");
     const a = comp.competitors?.find((c) => c.homeAway === "away");
-    const hr = rankOf(h);
-    const ar = rankOf(a);
+    // NCAA / NIT games: ESPN's scoreboard shows tournament seeds there, not AP ranks; the last
+    // regular-season poll fills them below
+    const post = Number(e?.season?.type) === 3;
+    const hr = post ? 0 : rankOf(h);
+    const ar = post ? 0 : rankOf(a);
+    seen.push([String(e.id), String(e.date), String(h?.team?.id ?? ""), String(a?.team?.id ?? "")]);
     if (hr || ar) ranks[String(e.id)] = [hr, ar];
     const addr = comp.venue?.address;
     const location = [addr?.city, addr?.state ?? addr?.country].filter(Boolean).join(", ");
@@ -67,6 +74,55 @@ for (let t = start; t <= end; t += 86_400_000) {
     if (location || venue) places[String(e.id)] = [location, venue];
   }
 }
+// Older scoreboards leave some ranks out (Challenge games, some conference tournament games): fill a
+// team's rank from the AP poll in force that week (preseason and regular-season weeks; tournament games
+// keep the last regular-season poll).
+const fix = (u) => String(u ?? "").replace(/^http:\/\//, "https://");
+const polls = [];
+for (const type of [1, 2]) {
+  const list = await get(`${CORE}/seasons/${YEAR + 1}/types/${type}/weeks?limit=40`);
+  for (const w of list?.items ?? []) {
+    const week = w?.$ref ? await get(fix(w.$ref)) : w;
+    const start = String(week?.startDate ?? "");
+    const listRef =
+      week?.rankings?.$ref ?? (w?.$ref ? fix(w.$ref).replace(/\?.*$/, "") + "/rankings" : "");
+    if (!start || !listRef) continue;
+    const rl = await get(fix(listRef));
+    for (const it of rl?.items ?? []) {
+      const poll = it?.$ref ? await get(fix(it.$ref)) : it;
+      if (!/\bap\b/i.test(`${poll?.type ?? ""} ${poll?.name ?? ""} ${poll?.shortName ?? ""}`))
+        continue;
+      const r = {};
+      for (const x of poll?.ranks ?? []) {
+        const id =
+          /\/teams\/(\d+)/.exec(String(x?.team?.$ref ?? ""))?.[1] ??
+          (x?.team?.id ? String(x.team.id) : "");
+        const n = Number(x?.current);
+        if (id && n >= 1 && n <= 25) r[id] = n;
+      }
+      if (Object.keys(r).length) polls.push({ start, r });
+      break;
+    }
+  }
+}
+polls.sort((x, y) => x.start.localeCompare(y.start));
+let filled = 0;
+for (const [id, date, hid, aid] of seen) {
+  let p;
+  for (const q of polls) {
+    if (q.start <= date) p = q;
+    else break;
+  }
+  if (!p) continue;
+  const cur = ranks[id] ?? [0, 0];
+  const next = [cur[0] || p.r[hid] || 0, cur[1] || p.r[aid] || 0];
+  if (next[0] !== cur[0] || next[1] !== cur[1]) {
+    ranks[id] = next;
+    filled += 1;
+  }
+}
+console.log(`${polls.length} weekly AP polls; ${filled} games' ranks filled from them`);
+
 await mkdir(OUT, { recursive: true });
 await writeFile(join(OUT, `${LABEL}-ranks.json`), JSON.stringify(ranks));
 await writeFile(join(OUT, `${LABEL}-places.json`), JSON.stringify(places));
