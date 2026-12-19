@@ -71,6 +71,9 @@ interface NcaaSeasonFile {
     string?,
     string?,
     number?,
+    /** Quarter-by-quarter scoring (ESPN's), away then home. */
+    number[]?,
+    number[]?,
   ][];
 }
 
@@ -138,6 +141,8 @@ export function gameFromRow(
     venue,
     place,
     neutral,
+    awayQ,
+    homeQ,
   ] = row;
   const status = state === "final" ? "final" : state === "live" ? "live" : "scheduled";
   const ot = /OT/i.exec(final)?.[0];
@@ -167,13 +172,13 @@ export function gameFromRow(
       team: teamRef(aSeo, teams[aSeo]),
       score: aScore,
       ...(rank(aRank) ? { rank: rank(aRank) } : {}),
-      periods: [],
+      periods: Array.isArray(awayQ) ? awayQ : [],
     },
     home: {
       team: teamRef(hSeo, teams[hSeo]),
       score: hScore,
       ...(rank(hRank) ? { rank: rank(hRank) } : {}),
-      periods: [],
+      periods: Array.isArray(homeQ) ? homeQ : [],
     },
   };
 }

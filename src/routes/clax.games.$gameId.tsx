@@ -1,16 +1,9 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageTitle, Panel, PanelHeader } from "@/components/shared/booth";
-import { CbbLogo } from "@/components/cbb/CbbBits";
 import { ConferenceTourneyBanner } from "@/components/shared/ConferenceTourneyBanner";
 import { ClaxRankedLogo, ClaxSpread, claxResultClasses } from "@/components/clax/ClaxTables";
-import {
-  claxPeriodLabel,
-  claxRecord,
-  claxSeasonOf,
-  claxStatusText,
-  hasScore,
-} from "@/lib/clax/clax";
+import { claxRecord, claxSeasonOf, claxStatusText, hasScore } from "@/lib/clax/clax";
 import { useClaxGame, useClaxSeason } from "@/lib/clax/use-clax";
 
 /** The NFL game page's tabs; Stats and Props wait for data the NCAA doesn't publish. */
@@ -27,6 +20,10 @@ export const Route = createFileRoute("/clax/games/$gameId")({
   head: () => ({ meta: [{ title: "Game — GamblingCLAX" }] }),
   component: ClaxGamePage,
 });
+
+/** "1st"…"4th", then "OT", "OT2"… (lacrosse plays sudden-victory overtime periods). */
+const quarterLabel = (i: number) =>
+  i < 4 ? ["1st", "2nd", "3rd", "4th"][i] : i === 4 ? "OT" : `OT${i - 3}`;
 
 const american = (n: number | null | undefined) => (n == null ? "—" : n > 0 ? `+${n}` : String(n));
 
@@ -195,47 +192,60 @@ function ClaxGamePage() {
       ) : null}
 
       <div className={tab === "gamecast" || tab === "information" ? "" : "hidden"}>
-        <Panel padded={false} className={tab === "gamecast" ? "" : "hidden"}>
-          <PanelHeader title="Scoring" aside={<span className="label-mono">by quarter</span>} />
-          {periods ? (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="font-mono text-[10px] uppercase tracking-wider text-faint">
-                    <th className="px-4 py-2 text-left font-normal">Team</th>
-                    {Array.from({ length: periods }, (_, i) => (
-                      <th key={i} className="px-2 py-2 text-right font-normal">
-                        {claxPeriodLabel(i)}
+        {/* the NFL's box score: each quarter (OT when played), the final with the winner lit */}
+        <Panel className={tab === "gamecast" ? "" : "hidden"}>
+          <div className="flex items-center justify-between">
+            <h2 className="font-disp text-xl font-semibold uppercase tracking-tight">Box score</h2>
+            <span className="label-mono">scoring</span>
+          </div>
+          {periods || game.status === "final" ? (
+            <table className="mt-3 w-full text-center font-mono text-sm">
+              <thead>
+                <tr className="text-[10px] uppercase tracking-wider text-faint">
+                  <th className="text-left font-normal">Team</th>
+                  {Array.from(
+                    { length: Math.max(periods, game.status === "live" ? 1 : 4) },
+                    (_, i) => (
+                      <th key={i} className="font-normal">
+                        {quarterLabel(i)}
                       </th>
-                    ))}
-                    <th className="px-4 py-2 text-right font-normal">T</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-line/5 font-mono tabular-nums">
-                  {[game.away, game.home].map((s) => (
-                    <tr key={s.team.id}>
-                      <td className="px-4 py-2">
-                        <span className="inline-flex items-center gap-2">
-                          <CbbLogo team={s.team} className="size-5" />
-                          {s.team.abbr}
-                        </span>
-                      </td>
-                      {Array.from({ length: periods }, (_, i) => (
-                        <td key={i} className="px-2 py-2 text-right text-mute">
-                          {s.periods[i] ?? "—"}
+                    ),
+                  )}
+                  {game.status === "final" ? (
+                    <th className="text-right font-normal">Final</th>
+                  ) : null}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line/5">
+                {[game.away, game.home].map((s) => (
+                  <tr key={s.team.id}>
+                    <td className="max-w-[7rem] truncate py-2 text-left font-medium sm:max-w-none">
+                      {s.team.short || s.team.name}
+                    </td>
+                    {Array.from(
+                      { length: Math.max(periods, game.status === "live" ? 1 : 4) },
+                      (_, i) => (
+                        <td key={i} className="py-2 tabular-nums text-mute">
+                          {s.periods[i] ?? (periods ? 0 : "—")}
                         </td>
-                      ))}
-                      <td className="px-4 py-2 text-right font-semibold">{s.score ?? "—"}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                      ),
+                    )}
+                    {game.status === "final" ? (
+                      <td
+                        className={`py-2 text-right font-semibold tabular-nums ${
+                          (s === game.home ? homeWon : awayWon) ? "text-acc" : ""
+                        }`}
+                      >
+                        {s.score ?? "—"}
+                      </td>
+                    ) : null}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           ) : (
-            <p className="px-4 py-6 text-center font-mono text-xs text-mute">
-              {game.status === "scheduled"
-                ? "Scoring shows once the game starts."
-                : "The NCAA didn't save this game's quarter-by-quarter scoring."}
+            <p className="py-6 text-center font-mono text-xs text-mute">
+              Scoring shows once the game starts.
             </p>
           )}
         </Panel>
