@@ -93,6 +93,7 @@ function PllTeamPage() {
         <TabsContent value="schedule" className="mt-5">
           <PllDashGames
             title="Schedule"
+            stacked
             games={games}
             season={q.data}
             lines={linesQ.data}

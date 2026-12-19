@@ -89,10 +89,13 @@ function Row({
   game,
   season,
   lines,
+  stacked = false,
 }: {
   game: NllGame;
   season?: NllSeason;
   lines?: NllLinesFile | null;
+  /** Team pages: the time (live clock) under the date and where it's played under the matchup. */
+  stacked?: boolean;
 }) {
   const d = new Date(game.date);
   const parts = gameParts(game, season, lines);
@@ -113,6 +116,47 @@ function Row({
       : res.ou === "under"
         ? LOSS
         : PUSH;
+  if (stacked) {
+    const place = game.city || game.venue;
+    return (
+      <tr className="hover:bg-line/5">
+        <td
+          className="overflow-hidden whitespace-nowrap px-4 py-2.5 font-mono text-mute"
+          suppressHydrationWarning
+        >
+          {d.getMonth() + 1}/{d.getDate()}
+          {game.status === "live" ? (
+            <span className="block text-[10px] text-acc">{game.detail || "Live"}</span>
+          ) : (
+            <span className="block text-[10px] text-faint">
+              {d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
+            </span>
+          )}
+        </td>
+        <td className="px-2 py-2.5 text-center">
+          {parts.matchup}
+          {place ? (
+            <span
+              className="mx-auto block max-w-full truncate text-[10px] font-normal text-faint"
+              title={game.venue && game.city ? `${game.venue}, ${game.city}` : place}
+            >
+              {place}
+            </span>
+          ) : null}
+        </td>
+        <td
+          className={`whitespace-nowrap px-2 py-2.5 text-right font-mono tabular-nums ${spreadClass}`}
+        >
+          {parts.spread}
+        </td>
+        <td
+          className={`whitespace-nowrap px-4 py-2.5 text-right font-mono tabular-nums ${totalClass}`}
+        >
+          {parts.total}
+        </td>
+      </tr>
+    );
+  }
   return (
     <tr className="hover:bg-line/5">
       <td
@@ -171,7 +215,10 @@ export function NllDashGames({
   lines,
   emptyText,
   aside,
+  stacked = false,
 }: {
+  /** Team pages: no Time column; the time goes under the date and the place under the matchup. */
+  stacked?: boolean;
   title: string;
   games: NllGame[];
   season?: NllSeason;
@@ -187,16 +234,38 @@ export function NllDashGames({
         <table className="w-full min-w-[320px] text-sm" style={{ tableLayout: "fixed" }}>
           <thead>
             <tr className="text-left font-mono text-[10px] uppercase tracking-wider text-faint">
-              <th className="w-[23%] px-4 py-2 font-normal sm:w-[20%]">Date</th>
-              <th className="hidden px-2 py-2 font-normal sm:table-cell sm:w-[22%]">Time</th>
-              <th className="w-[37%] px-2 py-2 text-center font-normal sm:w-[34%]">Matchup</th>
-              <th className="w-[20%] px-2 py-2 text-right font-normal sm:w-[12%]">Spread</th>
-              <th className="w-[20%] px-4 py-2 text-right font-normal sm:w-[12%]">Total</th>
+              <th className={`w-[23%] px-4 py-2 font-normal ${stacked ? "" : "sm:w-[20%]"}`}>
+                Date
+              </th>
+              <th
+                className={
+                  stacked ? "hidden" : "hidden px-2 py-2 font-normal sm:table-cell sm:w-[22%]"
+                }
+              >
+                Time
+              </th>
+              <th
+                className={`w-[37%] px-2 py-2 text-center font-normal ${stacked ? "" : "sm:w-[34%]"}`}
+              >
+                Matchup
+              </th>
+              <th
+                className={`w-[20%] px-2 py-2 text-right font-normal ${stacked ? "" : "sm:w-[12%]"}`}
+              >
+                Spread
+              </th>
+              <th
+                className={`w-[20%] px-4 py-2 text-right font-normal ${stacked ? "" : "sm:w-[12%]"}`}
+              >
+                Total
+              </th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line/5">
             {games.length ? (
-              games.map((g) => <Row key={g.id} game={g} season={season} lines={lines} />)
+              games.map((g) => (
+                <Row key={g.id} game={g} season={season} lines={lines} stacked={stacked} />
+              ))
             ) : (
               <tr>
                 <td colSpan={5} className="px-4 py-6 text-center font-mono text-xs text-mute">

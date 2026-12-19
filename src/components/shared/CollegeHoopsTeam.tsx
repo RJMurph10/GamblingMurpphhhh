@@ -130,7 +130,8 @@ export function CollegeSchedule({
                   : RESULT.loss;
             const d = new Date(g.date);
             const showScore = final || live;
-            const under = g.note ? g.note.split(" - ")[0] : g.venue;
+            // where it's played ("Durham, NC", else the arena or the event), under the matchup
+            const under = g.location || g.venue || (g.note ? g.note.split(" - ")[0] : "");
             return (
               <tr key={g.id} className="hover:bg-line/5">
                 <td
@@ -140,18 +141,12 @@ export function CollegeSchedule({
                   {d.getMonth() + 1}/{d.getDate()}
                   {live ? (
                     <span className="block text-[10px] text-acc">{statusText(g)}</span>
-                  ) : !final ? (
+                  ) : (
+                    // the tip-off time under the date; where it's played goes under the matchup
                     <span className="block text-[10px] text-faint">
                       {d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
                     </span>
-                  ) : under ? (
-                    <span
-                      className="block truncate text-[10px] text-faint"
-                      title={[g.note, g.venue].filter(Boolean).join(" · ")}
-                    >
-                      {under}
-                    </span>
-                  ) : null}
+                  )}
                 </td>
                 <td className="px-2 py-2.5 text-center">
                   <Link
@@ -175,6 +170,14 @@ export function CollegeSchedule({
                       </span>
                     </span>
                   </Link>
+                  {under ? (
+                    <span
+                      className="mx-auto block max-w-full truncate text-[10px] font-normal text-faint"
+                      title={[g.venue, g.location, g.note].filter(Boolean).join(" · ")}
+                    >
+                      {under}
+                    </span>
+                  ) : null}
                 </td>
                 <td
                   className={`whitespace-nowrap px-2 py-2.5 text-right font-mono tabular-nums ${spreadClass}`}
