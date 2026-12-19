@@ -8,7 +8,8 @@
  */
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Panel, PanelHeader } from "@/components/shared/booth";
+import { Panel, PanelHeader, TeamLogo } from "@/components/shared/booth";
+import { teamByAbbr } from "@/data/shared/teams";
 import { getNflHistory } from "@/lib/shared/history.functions";
 import { qbStartsFrom, readHistory } from "@/lib/nfl/model-history";
 import { buildQbRatings } from "@/lib/nfl/qb-ratings";
@@ -24,8 +25,28 @@ const LEVEL: Record<string, number> = {
   "physically unable to perform": 3,
 };
 const level = (s: string) => LEVEL[s.toLowerCase()] ?? 1;
-const spreadText = (team: string, v: number | null) =>
-  v === null ? "—" : `${team} ${v === 0 ? "PK" : v > 0 ? `+${v}` : v}`;
+/** A team's logo (its abbreviation when it isn't an NFL team we know). */
+function Logo({ abbr, className = "size-4" }: { abbr: string; className?: string }) {
+  const team = teamByAbbr(abbr);
+  return team ? (
+    <span title={abbr} className="inline-flex shrink-0">
+      <TeamLogo team={team} className={className} />
+    </span>
+  ) : (
+    <span className="font-semibold text-foreground">{abbr}</span>
+  );
+}
+
+/** "[logo] -3.5", or "—" with no line. */
+function SpreadText({ team, v }: { team: string; v: number | null }) {
+  if (v === null) return <>—</>;
+  return (
+    <span className="inline-flex items-center gap-1">
+      <Logo abbr={team} className="size-3.5" />
+      {v === 0 ? "PK" : v > 0 ? `+${v}` : v}
+    </span>
+  );
+}
 function ago(iso: string) {
   const m = Math.round((Date.now() - Date.parse(iso)) / 60_000);
   if (m < 60) return `${m}m ago`;
@@ -117,7 +138,7 @@ export function QbNewsPanel() {
             rows.map(({ ev, expected, moved, verdict }) => (
               <div key={ev.id} className="space-y-0.5 px-3 py-2 font-mono text-[11px]">
                 <div className="flex items-center gap-2">
-                  <span className="font-semibold text-foreground">{ev.team}</span>
+                  <Logo abbr={ev.team} />
                   <span className="min-w-0 flex-1 truncate">
                     {ev.name}
                     {ev.pos ? <span className="text-faint"> {ev.pos}</span> : null}: {ev.from} → <span className={level(ev.to) >= 2 ? "text-loss" : level(ev.to) === 0 ? "text-win" : ""}>{ev.to}</span>
@@ -128,10 +149,13 @@ export function QbNewsPanel() {
                 </div>
                 {ev.game ? (
                   <div className="flex flex-wrap items-center gap-x-2 text-mute">
-                    <span>{ev.game.name}</span>
-                    <span>
-                      {spreadText(ev.team, ev.atNews)}
-                      {ev.late ? " (first line after)" : ""} → {spreadText(ev.team, ev.now)}
+                    <span className="inline-flex items-center gap-1" title={ev.game.name}>
+                      <Logo abbr={ev.game.away} className="size-3.5" />@
+                      <Logo abbr={ev.game.home} className="size-3.5" />
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <SpreadText team={ev.team} v={ev.atNews} />
+                      {ev.late ? " (first line after)" : ""} → <SpreadText team={ev.team} v={ev.now} />
                     </span>
                     {expected !== null && (
                       <span className="text-faint">
