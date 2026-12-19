@@ -8,6 +8,7 @@
  */
 import type { CbbGame, CbbTeamRef } from "@/lib/cbb/cbb";
 import type { ApPoll } from "./college-polls";
+import { collegeLogo } from "./college-logos";
 
 const HISTORY = "https://raw.githubusercontent.com/RJMurph10/gamblingnfl";
 
@@ -40,17 +41,26 @@ async function getJson(url: string): Promise<any> {
 
 const teamIdFromRef = (ref: unknown) => /\/teams\/(\d+)/.exec(String(ref ?? ""))?.[1];
 
-/** One week's AP poll from a week object (null when the week has no AP poll). */
-async function apPollOfWeek(week: any): Promise<ApPoll | null> {
+/**
+ * One week's poll from a week object: the first of `prefer` the week has (AP by default; football puts
+ * the CFP rankings first once they're out), null when it has none.
+ */
+async function apPollOfWeek(week: any, prefer: RegExp[]): Promise<ApPoll | null> {
   const start = String(week?.startDate ?? "");
   const listRef = week?.rankings?.$ref;
   if (!start || !listRef) return null;
   const list = await getJson(listRef);
-  for (const item of list?.items ?? []) {
-    const poll = item?.$ref ? await getJson(item.$ref).catch(() => null) : item;
+  const polls = (
+    await Promise.all(
+      (list?.items ?? []).map((item: any) =>
+        item?.$ref ? getJson(item.$ref).catch(() => null) : item,
+      ),
+    )
+  ).filter(Boolean);
+  const nameOf = (p: any) => `${p.type ?? ""} ${p.name ?? ""} ${p.shortName ?? ""}`;
+  for (const re of prefer) {
+    const poll = polls.find((p: any) => re.test(nameOf(p)));
     if (!poll) continue;
-    const name = `${poll.type ?? ""} ${poll.name ?? ""} ${poll.shortName ?? ""}`;
-    if (!/\bap\b/i.test(name)) continue;
     const ranks: Record<string, number> = {};
     for (const r of poll.ranks ?? []) {
       const id = teamIdFromRef(r?.team?.$ref) ?? (r?.team?.id ? String(r.team.id) : undefined);
@@ -63,22 +73,29 @@ async function apPollOfWeek(week: any): Promise<ApPoll | null> {
 }
 
 /**
- * Every AP poll of a season (ESPN season year: 2027 for 2026-27), oldest first: the preseason poll and
- * each regular-season / postseason week's. A game uses the latest poll whose week started on or before it.
+ * Every weekly poll of a season (ESPN season year: 2027 for 2026-27), oldest first: the preseason poll and
+ * each regular-season week's. A game uses the latest poll whose week started on or before it.
  */
-export function fetchApPolls(core: string, espnSeason: number, past: boolean): Promise<ApPoll[]> {
+export function fetchApPolls(
+  core: string,
+  espnSeason: number,
+  past: boolean,
+  prefer: RegExp[] = [/\bap\b/i],
+): Promise<ApPoll[]> {
   // a past season never changes; this season's newest poll also comes from the live rankings feed
   const ttl = past ? 30 * 24 * 3_600_000 : 3 * 3_600_000;
-  return cached(`polls-${core}-${espnSeason}`, ttl, async () => {
+  return cached(`polls-${core}-${espnSeason}-${prefer.join("|")}`, ttl, async () => {
     const polls: ApPoll[] = [];
-    for (const type of [1, 2, 3]) {
+    // preseason and regular season only: the postseason "week" carries the final poll, taken after the
+    // bowls / tournament, so bowl and tournament games keep the last regular-season poll (the CFP's final)
+    for (const type of [1, 2]) {
       const list = await getJson(
         `${core}/seasons/${espnSeason}/types/${type}/weeks?limit=40`,
       ).catch(() => null);
       const weeks = await Promise.all(
         (list?.items ?? []).map((i: any) => (i?.$ref ? getJson(i.$ref).catch(() => null) : i)),
       );
-      const found = await Promise.all(weeks.map((w) => apPollOfWeek(w).catch(() => null)));
+      const found = await Promise.all(weeks.map((w) => apPollOfWeek(w, prefer).catch(() => null)));
       for (const p of found) if (p) polls.push(p);
     }
     polls.sort((a, b) => a.start.localeCompare(b.start));
@@ -193,7 +210,8 @@ export async function fetchPastTeamSeason(
         short: t.short,
         nickname: t.nickname,
         color: t.color,
-        logo: t.logo,
+        // the site's version (dark-background logo for Iowa, Ohio State...), like the live games
+        logo: collegeLogo(t.logo || `https://a.espncdn.com/i/teamlogos/ncaa/500/${t.id}.png`),
         confId: t.conf,
       },
     ]),
