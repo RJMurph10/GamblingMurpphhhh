@@ -1320,12 +1320,37 @@ export function MatchupLink({
 }
 
 /** A game's city under its date / time in the schedule tables (stadium on hover). */
+/** The spread and total cells of a game row, colored by result. */
+function MarketCells({
+  game,
+  away,
+  home,
+  perspectiveTeam,
+}: {
+  game: Game;
+  away: Team;
+  home: Team;
+  perspectiveTeam?: Team;
+}) {
+  const { spread: spreadClass, total: totalClass } = marketResultClass(game, away, home, perspectiveTeam);
+  return (
+    <>
+      <td className={`whitespace-nowrap px-2 py-2.5 text-right font-mono tabular-nums ${spreadClass}`}>
+        <div className="flex items-center justify-end">
+          <SpreadBadge spread={game.spread} away={away} home={home} perspectiveTeam={perspectiveTeam} />
+        </div>
+      </td>
+      <td className={`whitespace-nowrap px-4 py-2.5 text-right font-mono tabular-nums ${totalClass}`}>{game.total || "—"}</td>
+    </>
+  );
+}
+
 function RowLocation({ game }: { game: Game }) {
   const where = game.location || game.venue;
   if (!where) return null;
   return (
     <span
-      className="block max-w-[12rem] truncate text-[10px] text-faint"
+      className="mx-auto block max-w-[12rem] truncate text-[10px] text-faint"
       title={game.venue && game.location ? `${game.venue}, ${game.location}` : where}
     >
       {where}
@@ -1338,9 +1363,15 @@ export function GameRow({
   showMarket = true,
   showTime = true,
   timeOnWide = false,
+  stacked = false,
   perspectiveTeamId,
 }: {
   game: Game;
+  /**
+   * Team pages: the kickoff time (the live clock during a game) under the date, and where it's played
+   * under the matchup; no Time column.
+   */
+  stacked?: boolean;
   showMarket?: boolean;
   /** false hides the Time column; the kickoff time stays in the data and in the date's tooltip. */
   showTime?: boolean;
@@ -1364,6 +1395,37 @@ export function GameRow({
   const kickoffTime = game.kickoffIso
     ? new Date(game.kickoffIso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })
     : (game.time ?? game.kickoff.replace(/^\w+\s+/, "")).replace(/\s*(ET|EDT|EST)$/i, "");
+
+  if (stacked)
+    return (
+      <tr className="hover:bg-line/5">
+        <td
+          suppressHydrationWarning
+          className="overflow-hidden whitespace-nowrap px-4 py-2.5 font-mono text-mute"
+        >
+          {formatNumericDate(game.date)}
+          {game.status === "live" ? (
+            <span className="block text-[10px] text-acc">{runningClock || "Live"}</span>
+          ) : (
+            <span className="block text-[10px] text-faint">{kickoffTime}</span>
+          )}
+        </td>
+        <td className="px-2 py-2.5 text-center">
+          <MatchupLink
+            game={game}
+            away={away}
+            home={home}
+            awayScore={game.status !== "scheduled" ? score.away : ""}
+            homeScore={game.status !== "scheduled" ? score.home : ""}
+            showPossession={game.status === "live"}
+          />
+          <span className="mx-auto block max-w-full">
+            <RowLocation game={game} />
+          </span>
+        </td>
+        {showMarket ? <MarketCells game={game} away={away} home={home} perspectiveTeam={perspectiveTeam} /> : null}
+      </tr>
+    );
 
   return (
     <tr className="hover:bg-line/5">

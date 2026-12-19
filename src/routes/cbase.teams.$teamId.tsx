@@ -182,6 +182,8 @@ interface SchedRow {
   hr?: number;
   ar?: number;
   line?: CbaseLine | null;
+  /** The start has a real time (not just the day). */
+  timed?: boolean;
 }
 
 /** The NBA schedule's columns: date, the matchup with scores, the team's run line, the total. */
@@ -194,6 +196,7 @@ function CbaseSchedule({
   teamId: string;
   lined: Map<string, CbaseLinedGame>;
 }) {
+  const town = (r: SchedRow) => (r.home ? data.teams[r.home]?.town : null) ?? "";
   const name = (k: string | null, fallback = "") => (k ? (data.teams[k]?.name ?? k) : fallback);
   const rows: SchedRow[] = [
     ...data.results.map(([id, date, home, away, hr, ar]) => {
@@ -209,6 +212,7 @@ function CbaseSchedule({
         hr,
         ar,
         line: g ? (g.close ?? g.open) : null,
+        timed: Boolean(g),
       };
     }),
     ...data.upcoming.map((u) => ({
@@ -219,6 +223,7 @@ function CbaseSchedule({
       homeName: u.homeName,
       awayName: u.awayName,
       line: u.close ?? u.open ?? null,
+      timed: true,
     })),
   ].sort((a, b) => a.start.localeCompare(b.start));
   if (!rows.length)
@@ -300,12 +305,12 @@ function CbaseSchedule({
                   className="overflow-hidden whitespace-nowrap px-4 py-2.5 font-mono text-mute"
                 >
                   {d.getMonth() + 1}/{d.getDate()}
-                  <span
-                    className="block truncate text-[10px] text-faint"
-                    title={`${r.awayName} @ ${r.homeName}`}
-                  >
-                    {isHome ? `vs ${r.awayName}` : `@ ${r.homeName}`}
-                  </span>
+                  {/* the first-pitch time (results without lines saved only the day) */}
+                  {r.timed ? (
+                    <span className="block text-[10px] text-faint">
+                      {d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
+                    </span>
+                  ) : null}
                 </td>
                 <td className="px-2 py-2.5 text-center">
                   {r.gameId ? (
@@ -319,6 +324,15 @@ function CbaseSchedule({
                   ) : (
                     <span className={cls}>{matchup}</span>
                   )}
+                  {/* where it's played: the home team's town */}
+                  {town(r) ? (
+                    <span
+                      className="mx-auto block max-w-full truncate text-[10px] font-normal text-faint"
+                      title={town(r)}
+                    >
+                      {town(r)}
+                    </span>
+                  ) : null}
                 </td>
                 <td
                   className={`whitespace-nowrap px-2 py-2.5 text-right font-mono tabular-nums ${spreadClass}`}

@@ -519,7 +519,7 @@ function ScheduleRow({ game: g, team }: { game: WnbaGame; team: WnbaTeamRef }) {
         : RESULT.loss;
   const d = new Date(g.date);
   const showScore = final || live;
-  const where = g.note?.split(" - ")[0] || g.location || g.venue;
+  const where = g.location || g.venue || g.note?.split(" - ")[0];
   return (
     <tr className="hover:bg-line/5">
       <td
@@ -529,15 +529,12 @@ function ScheduleRow({ game: g, team }: { game: WnbaGame; team: WnbaTeamRef }) {
         {d.getMonth() + 1}/{d.getDate()}
         {live ? (
           <span className="block text-[10px] text-acc">{statusText(g)}</span>
-        ) : !final ? (
+        ) : (
+          // the start time under the date; where it's played goes under the matchup
           <span className="block text-[10px] text-faint">
             {d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
           </span>
-        ) : where ? (
-          <span className="block truncate text-[10px] text-faint" title={where}>
-            {where}
-          </span>
-        ) : null}
+        )}
       </td>
       <td className="px-2 py-2.5 text-center">
         <Link
@@ -559,6 +556,14 @@ function ScheduleRow({ game: g, team }: { game: WnbaGame; team: WnbaTeamRef }) {
             </span>
           </span>
         </Link>
+        {where ? (
+          <span
+            className="mx-auto block max-w-full truncate text-[10px] font-normal text-faint"
+            title={where}
+          >
+            {where}
+          </span>
+        ) : null}
       </td>
       <td
         className={`whitespace-nowrap px-2 py-2.5 text-right font-mono tabular-nums ${spreadClass}`}

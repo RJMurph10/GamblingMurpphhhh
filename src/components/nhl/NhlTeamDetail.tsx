@@ -439,15 +439,12 @@ function NhlScheduleRow({ game: g, team }: { game: NhlGame; team: NhlTeamRef }) 
         {d.getMonth() + 1}/{d.getDate()}
         {live ? (
           <span className="block text-[10px] text-acc">{statusText(g)}</span>
-        ) : !final ? (
+        ) : (
+          // the start time under the date; where it's played goes under the matchup
           <span className="block text-[10px] text-faint">
             {d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
           </span>
-        ) : g.venue ? (
-          <span className="block truncate text-[10px] text-faint" title={g.venue}>
-            {g.venue}
-          </span>
-        ) : null}
+        )}
       </td>
       <td className="px-2 py-2.5 text-center">
         <Link
@@ -469,6 +466,14 @@ function NhlScheduleRow({ game: g, team }: { game: NhlGame; team: NhlTeamRef }) 
             </span>
           </span>
         </Link>
+        {g.venue ? (
+          <span
+            className="mx-auto block max-w-full truncate text-[10px] font-normal text-faint"
+            title={g.venue}
+          >
+            {g.venue}
+          </span>
+        ) : null}
       </td>
       <td
         className={`whitespace-nowrap px-2 py-2.5 text-right font-mono tabular-nums ${spreadClass}`}

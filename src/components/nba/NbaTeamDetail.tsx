@@ -295,21 +295,18 @@ function NbaScheduleRow({ game: g, team }: { game: NbaGame; team: NbaTeamRef }) 
   const totalClass = !ou ? RESULT.none : ou === "push" ? RESULT.push : ou === "over" ? RESULT.win : RESULT.loss;
   const d = new Date(g.date);
   const showScore = final || live;
-  // short: "NBA Cup - Group Play" → "NBA Cup" (the full note and the venue are on hover)
-  const under = g.note ? g.note.split(" - ")[0] : g.venue;
+  // where it's played (the arena), under the matchup; the note ("NBA Cup - Group Play") is on hover
+  const under = g.venue || (g.note ? g.note.split(" - ")[0] : "");
   return (
     <tr className="hover:bg-line/5">
       <td suppressHydrationWarning className="overflow-hidden whitespace-nowrap px-4 py-2.5 font-mono text-mute">
         {d.getMonth() + 1}/{d.getDate()}
         {live ? (
           <span className="block text-[10px] text-acc">{statusText(g)}</span>
-        ) : !final ? (
+        ) : (
+          // the start time under the date; where it's played goes under the matchup
           <span className="block text-[10px] text-faint">{d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</span>
-        ) : under ? (
-          <span className="block truncate text-[10px] text-faint" title={[g.note, g.venue].filter(Boolean).join(" · ")}>
-            {under}
-          </span>
-        ) : null}
+        )}
       </td>
       <td className="px-2 py-2.5 text-center">
         <Link
@@ -331,6 +328,11 @@ function NbaScheduleRow({ game: g, team }: { game: NbaGame; team: NbaTeamRef }) 
             </span>
           </span>
         </Link>
+        {under ? (
+          <span className="mx-auto block max-w-full truncate text-[10px] font-normal text-faint" title={[g.venue, g.note].filter(Boolean).join(" · ")}>
+            {under}
+          </span>
+        ) : null}
       </td>
       <td className={`whitespace-nowrap px-2 py-2.5 text-right font-mono tabular-nums ${spreadClass}`}>
         {mine == null ? (

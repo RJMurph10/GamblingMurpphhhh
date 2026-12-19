@@ -125,6 +125,7 @@ function NllTeamPage() {
             <TabsContent value="schedule" className="mt-5 space-y-4">
               <NllDashGames
                 title="Schedule"
+                stacked
                 games={games}
                 season={data}
                 lines={linesQ.data}
