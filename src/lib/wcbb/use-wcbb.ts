@@ -2,7 +2,7 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { withPollRanks } from "@/lib/shared/college-polls";
-import { getWcbbGameDetail, getWcbbPastTeamSeason, getWcbbPolls, getWcbbRankings, getWcbbRoster, getWcbbSchedule } from "./wcbb.functions";
+import { getWcbbGameDetail, getWcbbPastTeamSeason, getWcbbPolls, getWcbbRankings, getWcbbTeamSchedule, getWcbbRoster, getWcbbSchedule } from "./wcbb.functions";
 import type { WcbbConference, WcbbGame, WcbbSchedule, WcbbTeamRef } from "./wcbb";
 import { runWcbbModel, type WcbbModelRow } from "./wcbb-model";
 
@@ -102,4 +102,15 @@ export function useWcbbPastTeamSeason(label: string, teamId: string, enabled: bo
     [games.data, polls.data],
   );
   return { games: ranked, isLoading: games.isLoading };
+}
+
+/** A team's whole season from ESPN (every game to come, not just the next week's). */
+export function useWcbbTeamSchedule(teamId: string, enabled = true) {
+  return useQuery({
+    queryKey: ["wcbb-team-schedule", teamId],
+    queryFn: () => getWcbbTeamSchedule({ data: { teamId } }),
+    enabled: enabled && /^\d+$/.test(teamId),
+    staleTime: 10 * 60_000,
+    retry: 1,
+  });
 }

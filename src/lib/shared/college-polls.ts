@@ -33,8 +33,8 @@ interface RankedGame {
 }
 
 /**
- * Ranks on every game: a finished game gets that week's poll (falling back to the rank ESPN put on the
- * game); a game not yet final gets the live poll (so a new poll shows at once, and a team that drops
+ * Ranks on every game: a finished game keeps the rank ESPN showed at game time (saved from its
+ * scoreboard), else gets that week's poll; a game not yet final gets the live poll (so a new poll shows at once, and a team that drops
  * out loses its number). With no live poll loaded, ESPN's own rank on the game stays.
  */
 export function withPollRanks<G extends RankedGame>(
@@ -50,8 +50,8 @@ export function withPollRanks<G extends RankedGame>(
       if (!p) return g;
       return {
         ...g,
-        away: { ...g.away, rank: p.ranks[g.away.team.id] ?? g.away.rank },
-        home: { ...g.home, rank: p.ranks[g.home.team.id] ?? g.home.rank },
+        away: { ...g.away, rank: g.away.rank ?? p.ranks[g.away.team.id] },
+        home: { ...g.home, rank: g.home.rank ?? p.ranks[g.home.team.id] },
       };
     }
     if (!haveLive) return g;

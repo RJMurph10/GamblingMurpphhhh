@@ -6,6 +6,7 @@ import { espnSeasonOf, type ApPoll } from "@/lib/shared/college-polls";
 import {
   fetchWcbbGameDetail,
   fetchWcbbRankings,
+  fetchWcbbTeamSchedule,
   fetchWcbbRoster,
   fetchWcbbDays,
   fetchWcbbSchedule,
@@ -56,3 +57,8 @@ export const getWcbbPastTeamSeason = createServerFn({ method: "GET" })
       .parse(data),
   )
   .handler(async ({ data }) => fetchPastTeamSeason("wcbb-history", data.label, data.teamId));
+
+/** A team's whole season from ESPN (games to come too, not just the next week's). */
+export const getWcbbTeamSchedule = createServerFn({ method: "GET" })
+  .inputValidator((data) => z.object({ teamId: z.string().regex(/^\d+$/) }).parse(data))
+  .handler(async ({ data }) => fetchWcbbTeamSchedule(data.teamId).catch(() => []));

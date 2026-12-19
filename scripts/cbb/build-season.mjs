@@ -8,6 +8,7 @@
  *     games: [[id, date, homeId, homeScore, awayId, awayScore, neutral, conf, type, line|null, note, location]] }
  *   lines: { gameId: line }  (pregame lines of live and upcoming games, yesterday through next week)
  *   opens: { gameId: [homeSpread, total] }  (their opening lines)
+ *   ranks: { gameId: [homeRank, awayRank] }  (AP ranks on ESPN's scoreboard at game time; 0 = unranked)
  * game rows end with possessions (from the box score) and the opening [homeSpread, total]
  * line = [homeSpread, total, mlHome, mlAway, spreadOddsHome, spreadOddsAway, overOdds, underOdds]
  *
@@ -160,9 +161,15 @@ async function main() {
     }
   }
 
-  // days to read: the whole season on the first run, then the last five days
+  // days to read: the whole season on the first run (and once more to fill in the ranks), then the last
+  // five days
+  const ranks = file.ranks ?? {};
   const start = Date.UTC(YEAR, 10, 1);
-  const from = games.size ? Math.max(start, now.getTime() - 5 * 86_400_000) : start;
+  const from = games.size && file.ranks ? Math.max(start, now.getTime() - 5 * 86_400_000) : start;
+  const rankOf = (c) => {
+    const r = Number(c?.curatedRank?.current);
+    return r >= 1 && r <= 25 ? r : 0;
+  };
   const finals = [];
   for (let t = from; t <= now.getTime(); t += 86_400_000) {
     const sb = await get(`${SITE}/scoreboard?dates=${ymd(t)}&groups=50&limit=1000`);
@@ -173,8 +180,15 @@ async function main() {
       const h = side("home");
       const a = side("away");
       if (!h?.team?.id || !a?.team?.id) continue;
+      // the teams' ranks when the game was played (ESPN keeps them on past scoreboards)
+      const hr = rankOf(h);
+      const ar = rankOf(a);
+      if (hr || ar) ranks[String(e.id)] = [hr, ar];
+      else delete ranks[String(e.id)];
       for (const c of [h, a]) {
         const tm = c.team;
+        // a team ESPN's conference list saved with no color: take the scoreboard's
+        if (file.teams[tm.id] && !file.teams[tm.id][4] && tm.color) file.teams[tm.id][4] = String(tm.color);
         if (!file.teams[tm.id])
           file.teams[tm.id] = [
             String(tm.abbreviation ?? ""),
@@ -328,6 +342,7 @@ async function main() {
 
   file.games = [...games.values()].sort((x, y) => x[1].localeCompare(y[1]) || x[0].localeCompare(y[0]));
   file.tried = [...tried];
+  file.ranks = ranks;
   file.updated = now.toISOString();
   await mkdir(join(OUT, LEAGUE), { recursive: true });
   await writeFile(path, JSON.stringify(file));

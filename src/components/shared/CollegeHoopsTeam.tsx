@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { atsResult, hasScore, ouResult, type CbbGame, type CbbTeamRef } from "@/lib/cbb/cbb";
 import { addGameUnits, newUnits, type TeamLineRecord } from "@/lib/shared/team-record";
+import { withPollRanks } from "@/lib/shared/college-polls";
 
 /** Moneyline / spread / total records and units at the closing prices, from finished games. */
 export function collegeLineRecord(games: CbbGame[], teamId: string): TeamLineRecord {
@@ -233,4 +234,24 @@ export function HeaderRank({ rank }: { rank?: number | null }) {
       {rank}
     </span>
   );
+}
+
+/**
+ * This season's team schedule: the season's games (closing lines, ranks) plus every other game on ESPN's
+ * team schedule (the rest of the season, beyond the next week), oldest first. Added games not yet final
+ * get the live poll's ranks.
+ */
+export function withFullSchedule<G extends CbbGame>(
+  season: G[],
+  teamSchedule: G[] | undefined,
+  live: Record<string, number> | undefined,
+): G[] {
+  if (!teamSchedule?.length) return season;
+  const have = new Set(season.map((g) => g.id));
+  const extra = withPollRanks(
+    teamSchedule.filter((g) => !have.has(g.id)),
+    undefined,
+    live,
+  );
+  return [...season, ...extra].sort((a, b) => a.date.localeCompare(b.date));
 }
