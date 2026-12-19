@@ -158,7 +158,9 @@ const start = Date.UTC(YEAR, 10, 1);
 const end = Math.min(Date.now(), Date.UTC(YEAR + 1, 3, 12));
 for (let t = start; t <= end; t += 86_400_000) {
   const day = new Date(t).toISOString().slice(0, 10).replace(/-/g, "");
-  const sb = await get(`${SITE}/scoreboard?dates=${day}&groups=50&limit=1000`);
+  // a missed day loses every game on it: try harder than for one game's odds, and say so if it fails
+  const sb = await get(`${SITE}/scoreboard?dates=${day}&groups=50&limit=1000`, 6);
+  if (!sb) console.warn(`no scoreboard for ${day}`);
   const done = (sb?.events ?? []).filter((e) => e?.competitions?.[0]?.status?.type?.completed);
   for (let i = 0; i < done.length; i += 10) {
     await Promise.all(
