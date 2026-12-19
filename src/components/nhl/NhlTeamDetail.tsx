@@ -169,23 +169,9 @@ export function NhlTeamDetail({
   );
   const record = useMemo(() => nhlLineRecord(teamGames, team.id), [teamGames, team.id]);
   const split = useMemo(() => splits(teamGames, team.id), [teamGames, team.id]);
-  const divRank = row
-    ? standings.filter((r) => r.division === row.division).findIndex((r) => r.teamId === team.id) +
-      1
-    : 0;
 
   // short like the NFL's "AFC East", so the logo stays beside the name on a phone
   const eyebrow = [division?.conference, division?.name].filter(Boolean).join(" · ") || "NHL";
-  const sub = row
-    ? [
-        `${row.points} pts`,
-        row.division && divRank ? `${ordinal(divRank)} in ${row.division}` : "",
-        `Home ${split.home}`,
-        `Road ${split.road}`,
-      ]
-        .filter(Boolean)
-        .join(" · ")
-    : "";
 
   return (
     <>
@@ -198,9 +184,6 @@ export function NhlTeamDetail({
               {row ? `${row.wins}-${row.losses}-${row.otLosses}` : ""}
             </span>
           </div>
-          <p className="mt-1 font-mono text-[10px] uppercase tracking-wider text-faint">
-            {sub || (loading ? "Loading record…" : "")}
-          </p>
         </div>
       </div>
 

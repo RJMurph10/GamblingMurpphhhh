@@ -34,7 +34,6 @@ const ordinal = (n: number) => {
   const v = n % 100;
   return `${n}${s[(v - 20) % 10] ?? s[v] ?? s[0]}`;
 };
-const split = ([w, l]: [number, number]) => `${w}-${l}`;
 const gbText = (gb: number) => (gb % 1 ? gb.toFixed(1) : String(gb));
 
 function Metric({
@@ -181,24 +180,8 @@ export function MlbTeamDetail({
     [games, team.id, past],
   );
   const record = useMemo(() => mlbLineRecord(teamGames, team.id), [teamGames, team.id]);
-  const divRank = row
-    ? standings.filter((r) => r.division === row.division).findIndex((r) => r.teamId === team.id) +
-      1
-    : 0;
   // "AL · Central", short like the NFL's "AFC East"
   const eyebrow = row?.division ? row.division.replace(/^(AL|NL)\s+/, "$1 · ") : "MLB";
-  const sub = row
-    ? [
-        divRank ? `${ordinal(divRank)} in division` : "",
-        row.gb ? `${gbText(row.gb)} GB` : "Leader",
-        `L10 ${split(row.last10)}`,
-        row.streak,
-        `Home ${split(row.home)}`,
-        `Road ${split(row.road)}`,
-      ]
-        .filter(Boolean)
-        .join(" · ")
-    : "";
 
   return (
     <>
@@ -211,9 +194,6 @@ export function MlbTeamDetail({
               {row ? `${row.wins}-${row.losses}` : ""}
             </span>
           </div>
-          <p className="mt-1 font-mono text-[10px] uppercase tracking-wider text-faint">
-            {sub || (loading ? "Loading record…" : "")}
-          </p>
         </div>
       </div>
 
