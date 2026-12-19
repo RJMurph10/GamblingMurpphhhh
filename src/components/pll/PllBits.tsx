@@ -251,11 +251,10 @@ export function PllSourceNote({ season }: { season: number }) {
 export function PllLinesNote({ hasLines = false }: { hasLines?: boolean }) {
   return (
     <p className="font-mono text-[11px] text-faint">
-      Lines: consensus of the major US books from The Odds API, saved automatically whenever PLL
-      games are posted (spread and moneyline beside each club, then the total; ✓ = covered).
-      {hasLines
-        ? ""
-        : " None saved yet: it's the off-season, so no book has PLL games up. Lines start with the winter Championship Series."}
+      Lines: DraftKings, from Dan Arestia&apos;s season sheets (2024 on), else the major US books&apos;
+      consensus saved from the feeds while games are posted (spread and moneyline beside each club,
+      then the total; ✓ = covered).
+      {hasLines ? "" : " No lines saved for this season."}
     </p>
   );
 }
