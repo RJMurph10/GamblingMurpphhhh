@@ -413,7 +413,7 @@ async function loadSchedule(): Promise<WcbbSchedule> {
     // the season file's team details (conference, colors) win; ESPN's live data fills the rest
     for (const side of [g.home, g.away]) {
       const known = teams.get(side.team.id);
-      if (known) side.team = { ...side.team, confId: known.confId || side.team.confId, color: known.color, logo: known.logo || side.team.logo };
+      if (known) side.team = { ...side.team, confId: known.confId || side.team.confId, color: known.color !== "#8899aa" ? known.color : side.team.color, logo: known.logo || side.team.logo };
       else teams.set(side.team.id, side.team);
     }
     const stored = byId.get(g.id);

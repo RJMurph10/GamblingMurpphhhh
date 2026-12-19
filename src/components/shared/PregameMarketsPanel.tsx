@@ -59,7 +59,33 @@ function readableOnDark(hex: string): string {
     else if (max === g) h = (b - r) / d + 2;
     else h = (r - g) / d + 4;
   }
-  return `hsl(${Math.round((h * 60 + 360) % 360)} ${Math.round(Math.max(sat, 0.35) * 100)}% 55%)`;
+  return hslHex((h * 60 + 360) % 360, Math.max(sat, 0.35), 0.55);
+}
+
+/** #rrggbb for a hue (degrees), saturation and lightness (0-1). */
+function hslHex(h: number, s: number, l: number): string {
+  const c = (1 - Math.abs(2 * l - 1)) * s;
+  const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+  const m = l - c / 2;
+  const [r, g, b] =
+    h < 60
+      ? [c, x, 0]
+      : h < 120
+        ? [x, c, 0]
+        : h < 180
+          ? [0, c, x]
+          : h < 240
+            ? [0, x, c]
+            : h < 300
+              ? [x, 0, c]
+              : [c, 0, x];
+  return `#${[r, g, b]
+    .map((v) =>
+      Math.round((v + m) * 255)
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("")}`;
 }
 
 /** Whether two brand colors are too alike to tell apart as bars (RGB distance under ~60 of 441). */
@@ -92,6 +118,15 @@ export function PregameMarketsPanel({
   /** Where the posted line came from, e.g. "DraftKings via ESPN" (shown under the lines). */
   source?: string;
 }) {
+  // the donut in colors that read on the dark panel and never alike: dark brand colors are lifted, and
+  // two teams in near-identical colors (or with no saved color) get the away side in light grey
+  const donutHome = { ...home, color: readableOnDark(home.color) };
+  const donutAway = {
+    ...away,
+    color: closeColors(readableOnDark(home.color), readableOnDark(away.color))
+      ? "var(--ink)"
+      : readableOnDark(away.color),
+  };
   const [market, setMarket] = useState<Market>("moneyline");
   const homeLine = view?.homeFavoredBy != null ? -view.homeFavoredBy : null;
 
@@ -180,8 +215,8 @@ export function PregameMarketsPanel({
                 ? undefined
                 : { home: view.homeWin * 100, away: (1 - view.homeWin) * 100 }
             }
-            away={away}
-            home={home}
+            away={donutAway}
+            home={donutHome}
             empty="No moneyline or spread for this game yet"
           />
           <p className="mt-4 text-xs text-mute">

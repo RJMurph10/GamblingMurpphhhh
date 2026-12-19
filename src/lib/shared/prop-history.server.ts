@@ -134,8 +134,9 @@ export interface UpcomingPropGame {
   name: string;
   /** When these lines were captured. */
   at?: string;
-  away: { abbr: string; name: string };
-  home: { abbr: string; name: string };
+  /** logo: the team's logo URL where the abbreviation alone can't find one (college). */
+  away: { abbr: string; name: string; logo?: string };
+  home: { abbr: string; name: string; logo?: string };
   props: UpcomingPropRow[];
   /** Yes-only bets (anytime goalscorer, double-double, first basket…). */
   sp?: SpecialRow[];

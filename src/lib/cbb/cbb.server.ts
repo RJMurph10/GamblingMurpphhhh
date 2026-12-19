@@ -326,7 +326,8 @@ async function loadSchedule(): Promise<CbbSchedule> {
         side.team = {
           ...side.team,
           confId: known.confId || side.team.confId,
-          color: known.color,
+          // the season file leaves some colors blank (saved as the grey fallback): keep ESPN's then
+          color: known.color !== "#8899aa" ? known.color : side.team.color,
           logo: known.logo || side.team.logo,
         };
       else teams.set(side.team.id, side.team);
