@@ -277,11 +277,7 @@ function RecentRow({ game: g }: { game: MlbGame }) {
         className="overflow-hidden whitespace-nowrap px-4 py-2.5 font-mono text-mute"
       >
         {d.getMonth() + 1}/{d.getDate()}
-        {g.venue ? (
-          <span className="block truncate text-[10px] text-faint" title={g.venue}>
-            {g.venue}
-          </span>
-        ) : null}
+        <span className="block text-[10px] text-faint">{d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</span>
       </td>
       <td className="px-2 py-2.5 text-center">
         <Link
@@ -303,7 +299,8 @@ function RecentRow({ game: g }: { game: MlbGame }) {
             </span>
           </span>
         </Link>
-      </td>
+      {g.venue ? (<span className="mx-auto block max-w-full truncate text-[10px] font-normal text-faint" title={g.venue}>{g.venue}</span>) : null}
+</td>
       <td
         className={`whitespace-nowrap px-2 py-2.5 text-right font-mono tabular-nums ${spreadClass}`}
       >

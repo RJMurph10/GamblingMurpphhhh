@@ -120,15 +120,12 @@ function RecentRow({ game, row }: { game: WnbaGame; row?: WnbaModelRow }) {
         suppressHydrationWarning
       >
         {shortDate(game.date)}
-        {venue ? (
-          <span className="block truncate text-[10px] text-faint" title={venue}>
-            {venue}
-          </span>
-        ) : null}
+        <span className="block text-[10px] text-faint">{shortTime(game.date)}</span>
       </td>
       <td className="px-2 py-2.5 text-center">
         <Matchup game={game} compact />
-      </td>
+      {venue ? (<span className="mx-auto block max-w-full truncate text-[10px] font-normal text-faint" title={venue}>{venue}</span>) : null}
+</td>
       <td className={`whitespace-nowrap px-2 py-2.5 text-right font-mono tabular-nums ${cls.spread}`}>
         <div className="flex items-center justify-end">
           <Spread game={game} />
