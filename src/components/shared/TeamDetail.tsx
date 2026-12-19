@@ -19,7 +19,8 @@ import { isCollegeId, teamById, type Team } from "@/data/shared/teams";
 import { teamLineRecord } from "@/lib/shared/team-record";
 import { getConferenceTeamOverviewStats } from "@/lib/cfb/cfb.functions";
 import { playerRoute, teamKey, teamRoute, useLeague } from "@/lib/shared/league-links";
-import { useCfbSchedule } from "@/lib/cfb/use-cfb";
+import { useCfbSchedule, useCfbTop25 } from "@/lib/cfb/use-cfb";
+import { HeaderRank } from "@/components/shared/CollegeHoopsTeam";
 import {
   getLiveSchedule,
   getTeamDepthChart,
@@ -65,9 +66,19 @@ export function TeamDetail({ team }: { team: Team }) {
     staleTime: Infinity,
     enabled: past,
   });
-  const liveTeamGames = (past ? (pastGames ?? []) : (liveGames ?? [])).filter(
-    (g) => g.homeTeamId === team.id || g.awayTeamId === team.id,
-  );
+  // The live poll (checked every 10 minutes): the page's rank, and the ranks on games not yet final
+  // (finished games keep the rank at the time).
+  const top25 = useCfbTop25(college);
+  const pollRank = new Map(top25.ranks.map((r) => [r.team.id, r.rank]));
+  const havePoll = college && pollRank.size > 0;
+  const rank = college ? (havePoll ? pollRank.get(team.id) : team.rank) : undefined;
+  const liveTeamGames = (past ? (pastGames ?? []) : (liveGames ?? []))
+    .filter((g) => g.homeTeamId === team.id || g.awayTeamId === team.id)
+    .map((g) =>
+      havePoll && g.status !== "final"
+        ? { ...g, awayRank: pollRank.get(g.awayTeamId), homeRank: pollRank.get(g.homeTeamId) }
+        : g,
+    );
   const { data: overviewStats, isLoading: overviewLoading } = useQuery<TeamOverviewStats>({
     queryKey: ["team-overview-stats", team.id],
     queryFn: () => getTeamOverviewStats({ data: { teamId: team.id } }),
@@ -135,13 +146,14 @@ export function TeamDetail({ team }: { team: Team }) {
   return (
     <>
       <div className="mb-4 flex flex-wrap items-center gap-4">
+        <HeaderRank rank={rank} />
         <TeamMark team={team} size="lg" />
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-3">
             <PageTitle
               eyebrow={
                 college
-                  ? [team.rank ? `#${team.rank}` : "", team.conference || "FBS"].filter(Boolean).join(" · ")
+                  ? team.conference || "FBS"
                   : `${team.conference} ${team.division}`
               }
               title={`${team.city} ${team.name}`}

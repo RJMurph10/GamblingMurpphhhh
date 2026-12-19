@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { PageTitle, Panel, PanelHeader, StatCard } from "@/components/shared/booth";
 import { CbaseEmpty, CbaseLogo } from "@/components/cbase/CbaseBits";
+import { HeaderRank } from "@/components/shared/CollegeHoopsTeam";
 import { LineRecordStrip } from "@/components/shared/LineRecordStrip";
 import { SeasonSelect } from "@/components/shared/SeasonSelect";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -97,6 +98,7 @@ function CbaseTeamPage() {
   return (
     <>
       <div className="mb-4 flex items-center gap-4">
+        <HeaderRank rank={t.rank && t.rank <= 25 ? t.rank : undefined} />
         <CbaseLogo team={t} className="size-14 shrink-0 sm:size-16" />
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-3">
@@ -221,12 +223,20 @@ function CbaseSchedule({
         No games available.
       </p>
     );
-  const Logo = ({ k, label }: { k: string | null; label: string }) => (
-    <CbaseLogo
-      team={(k && data.teams[k]) || { name: label, conf: "", w: 0, l: 0, rs: 0, ra: 0 }}
-      className="size-4"
-    />
-  );
+  // the model's top-25 rank at the logo's top-left, like the dashboard
+  const Logo = ({ k, label }: { k: string | null; label: string }) => {
+    const t = (k && data.teams[k]) || { name: label, conf: "", w: 0, l: 0, rs: 0, ra: 0 };
+    const logo = <CbaseLogo team={t} className="size-4" />;
+    if (!t.rank || t.rank > 25) return logo;
+    return (
+      <span className="relative inline-flex" title={`#${t.rank} ${t.name}`}>
+        {logo}
+        <span className="absolute -left-1.5 -top-1.5 font-mono text-[9px] font-bold leading-none text-acc">
+          {t.rank}
+        </span>
+      </span>
+    );
+  };
   return (
     <div className="overflow-x-auto">
       {/* fits a phone: fixed columns, 320px at the narrowest (no sideways scrolling) */}
