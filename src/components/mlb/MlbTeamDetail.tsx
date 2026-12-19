@@ -430,13 +430,14 @@ function Schedule({
     );
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[480px] text-sm">
+      {/* fits a phone: fixed columns, 320px at the narrowest (no sideways scrolling) */}
+      <table className="w-full min-w-[320px] text-sm" style={{ tableLayout: "fixed" }}>
         <thead>
           <tr className="text-left font-mono text-[10px] uppercase tracking-wider text-faint">
-            <th className="px-4 py-2 font-normal">Date</th>
-            <th className="px-2 py-2 font-normal">Matchup</th>
-            <th className="px-2 py-2 text-right font-normal">Run line</th>
-            <th className="px-4 py-2 text-right font-normal">Total</th>
+            <th className="w-[23%] px-4 py-2 font-normal">Date</th>
+            <th className="w-[37%] px-2 py-2 text-center font-normal">Matchup</th>
+            <th className="w-[20%] whitespace-nowrap px-2 py-2 text-right font-normal">Run line</th>
+            <th className="w-[20%] px-4 py-2 text-right font-normal">Total</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-line/5">
@@ -471,7 +472,10 @@ function ScheduleRow({ game: g, team }: { game: MlbGame; team: MlbTeamRef }) {
   const showScore = final || live;
   return (
     <tr className="hover:bg-line/5">
-      <td suppressHydrationWarning className="whitespace-nowrap px-4 py-2.5 font-mono text-mute">
+      <td
+        suppressHydrationWarning
+        className="overflow-hidden whitespace-nowrap px-4 py-2.5 font-mono text-mute"
+      >
         {d.getMonth() + 1}/{d.getDate()}
         {live ? (
           <span className="block text-[10px] text-acc">{inningText(g)}</span>
@@ -480,7 +484,7 @@ function ScheduleRow({ game: g, team }: { game: MlbGame; team: MlbTeamRef }) {
             {d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
           </span>
         ) : g.note || g.venue ? (
-          <span className="block max-w-[12rem] truncate text-[10px] text-faint" title={g.venue}>
+          <span className="block truncate text-[10px] text-faint" title={g.venue}>
             {g.note || g.venue}
           </span>
         ) : null}

@@ -92,15 +92,26 @@ function PllDashRow({
     .join(" · ");
   return (
     <tr className="hover:bg-line/5">
-      <td className="whitespace-nowrap px-4 py-2.5 font-mono text-mute" suppressHydrationWarning>
+      <td
+        className="overflow-hidden whitespace-nowrap px-4 py-2.5 font-mono text-mute"
+        title={d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
+        suppressHydrationWarning
+      >
         {d.getMonth() + 1}/{d.getDate()}
+        {/* phones (no Time column): the live clock under the date */}
+        {game.status === "live" ? (
+          <span className="block text-[10px] text-acc sm:hidden">{game.detail || "Live"}</span>
+        ) : null}
         {game.status === "final" && where ? (
-          <span className="block max-w-[9rem] truncate text-[10px] text-faint" title={where}>
+          <span className="block truncate text-[10px] text-faint" title={where}>
             {where}
           </span>
         ) : null}
       </td>
-      <td suppressHydrationWarning className="whitespace-nowrap px-2 py-2.5 font-mono text-mute">
+      <td
+        suppressHydrationWarning
+        className="hidden whitespace-nowrap px-2 py-2.5 font-mono text-mute sm:table-cell"
+      >
         {d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
         {game.status === "live" ? (
           <span className="block text-[10px] text-acc">{game.detail || "Live"}</span>
@@ -141,14 +152,15 @@ export function PllDashGames({
     <Panel padded={false}>
       <PanelHeader title={title} aside={aside} />
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[560px] text-sm" style={{ tableLayout: "fixed" }}>
+        {/* fits a phone: the Time column shows from sm up (the time is on the date's hover) */}
+        <table className="w-full min-w-[320px] text-sm" style={{ tableLayout: "fixed" }}>
           <thead>
             <tr className="text-left font-mono text-[10px] uppercase tracking-wider text-faint">
-              <th className="w-[22%] px-4 py-2 font-normal">Date</th>
-              <th className="w-[20%] px-2 py-2 font-normal">Time</th>
-              <th className="w-[34%] px-2 py-2 text-center font-normal">Matchup</th>
-              <th className="w-[12%] px-2 py-2 text-right font-normal">Spread</th>
-              <th className="w-[12%] px-4 py-2 text-right font-normal">Total</th>
+              <th className="w-[23%] px-4 py-2 font-normal sm:w-[22%]">Date</th>
+              <th className="hidden px-2 py-2 font-normal sm:table-cell sm:w-[20%]">Time</th>
+              <th className="w-[37%] px-2 py-2 text-center font-normal sm:w-[34%]">Matchup</th>
+              <th className="w-[20%] px-2 py-2 text-right font-normal sm:w-[12%]">Spread</th>
+              <th className="w-[20%] px-4 py-2 text-right font-normal sm:w-[12%]">Total</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line/5">

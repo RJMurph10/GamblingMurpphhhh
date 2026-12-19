@@ -116,7 +116,7 @@ function CbaseTeamPage() {
           aside={<span className="label-mono">{results.length} games</span>}
         />
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[480px] text-sm">
+          <table className="w-full text-sm">
             <tbody className="divide-y divide-line/5">
               {results.map(([id, date, home, away, hr, ar]) => {
                 const isHome = home === teamId;
