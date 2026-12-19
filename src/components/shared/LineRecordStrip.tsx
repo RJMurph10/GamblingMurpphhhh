@@ -4,7 +4,26 @@ import type { TeamLineRecord, UnitTally } from "@/lib/shared/team-record";
 const fmtUnits = (u: number) => `${u > 0 ? "+" : u < 0 ? "−" : ""}${Math.abs(u).toFixed(1)}u`;
 const toneOf = (u: number) => (u > 0.05 ? "text-win" : u < -0.05 ? "text-loss" : "");
 
-/** Straight up / against the spread / over-under / average vs the spread tiles (NFL, college and NBA team pages). */
+/** "+2.3u · +17.3% ROI" for 1 unit a game at the closing prices, or null with no priced games. */
+function unitsLine(
+  t: UnitTally | undefined,
+  prefix = "",
+): { text: string; tone: string; units: boolean } | null {
+  const n = t ? t.w + t.l + t.p : 0;
+  if (!t || !n) return null;
+  const roi = (100 * t.u) / n;
+  return {
+    text: `${prefix}${fmtUnits(t.u)} · ${roi > 0 ? "+" : ""}${roi.toFixed(1)}% ROI`,
+    tone: toneOf(t.u),
+    units: true,
+  };
+}
+
+/**
+ * Straight up / against the spread / over-under / average vs the spread tiles (every sport's team page).
+ * Under each record: units betting 1u every game at the closing prices (moneyline under straight up,
+ * the spread under ATS, overs and unders under over/under) and the return on those bets.
+ */
 export function LineRecordStrip({
   record,
   spreadLabel = "Against the spread",
@@ -16,30 +35,40 @@ export function LineRecordStrip({
   /** "goals" for hockey. */
   unit?: string;
 }) {
-  const { su, ats, ou, avgVsSpread } = record;
+  const { su, ats, ou, avgVsSpread, units } = record;
   const atsN = ats.w + ats.l;
-  const ouN = ou.o + ou.u;
-  const tiles: { label: string; value: string; sub: string; tone?: string }[] = [
+  const ml = unitsLine(units?.ml);
+  const spread = unitsLine(units?.spread);
+  const over = unitsLine(units?.over, "Over ");
+  const under = unitsLine(units?.under, "Under ");
+  const tiles: {
+    label: string;
+    value: string;
+    tone?: string;
+    subs: { text: string; tone?: string; units?: boolean }[];
+  }[] = [
     {
       label: "Straight up",
       value: `${su.w}-${su.l}${su.t ? `-${su.t}` : ""}`,
-      sub: "wins – losses",
+      subs: [ml ?? { text: "moneyline: no prices saved" }],
     },
     {
       label: spreadLabel,
       value: `${ats.w}-${ats.l}${ats.p ? `-${ats.p}` : ""}`,
-      sub: atsN ? `${Math.round((100 * ats.w) / atsN)}% covered` : "no lines yet",
       tone: atsN ? (ats.w > ats.l ? "text-win" : ats.w < ats.l ? "text-loss" : "") : "",
+      subs: [spread ?? { text: atsN ? "no prices saved" : "no lines yet" }],
     },
     {
       label: "Over / under",
       value: `${ou.o}-${ou.u}${ou.p ? `-${ou.p}` : ""}`,
-      sub: ouN ? `${Math.round((100 * ou.o) / ouN)}% overs` : "no lines yet",
+      subs:
+        over && under
+          ? [over, under]
+          : [{ text: ou.o + ou.u ? "no prices saved" : "no lines yet" }],
     },
     {
       label: "Avg vs spread",
       value: avgVsSpread === null ? "—" : `${avgVsSpread > 0 ? "+" : ""}${avgVsSpread.toFixed(1)}`,
-      sub: `${unit} per game vs the line`,
       tone:
         avgVsSpread === null
           ? ""
@@ -48,57 +77,27 @@ export function LineRecordStrip({
             : avgVsSpread < 0
               ? "text-loss"
               : "",
+      subs: [{ text: `${unit} per game vs the line` }],
     },
   ];
-  // units betting 1u on each market every game, at each game's closing price
-  const u = record.units;
-  const unitTiles: { label: string; t: UnitTally; sub?: string }[] = u
-    ? [
-        { label: "Moneyline", t: u.ml },
-        { label: spreadLabel === "Against the spread" ? "Spread" : spreadLabel, t: u.spread },
-        { label: "Overs", t: u.over },
-        { label: "Unders", t: u.under },
-      ]
-    : [];
-  const anyUnits = unitTiles.some(({ t }) => t.w + t.l + t.p > 0);
   return (
-    <div className="space-y-3">
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {tiles.map((t) => (
-          <Panel key={t.label}>
-            <p className="label-mono">{t.label}</p>
-            <p className={`mt-1 text-2xl font-semibold tabular-nums ${t.tone ?? ""}`}>{t.value}</p>
-            <p className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-faint">
-              {t.sub}
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      {tiles.map((t) => (
+        <Panel key={t.label}>
+          <p className="label-mono">{t.label}</p>
+          <p className={`mt-1 text-2xl font-semibold tabular-nums ${t.tone ?? ""}`}>{t.value}</p>
+          {t.subs.map((s) => (
+            <p
+              key={s.text}
+              className={`mt-0.5 font-mono text-[10px] ${
+                s.units ? "whitespace-nowrap tracking-tight" : "uppercase tracking-wider"
+              } ${s.tone || "text-faint"}`}
+            >
+              {s.text}
             </p>
-          </Panel>
-        ))}
-      </div>
-      {anyUnits ? (
-        <div>
-          <p className="mb-2 font-mono text-[10px] uppercase tracking-wider text-faint">
-            1 unit every game, closing prices
-          </p>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {unitTiles.map(({ label, t }) => {
-              const n = t.w + t.l + t.p;
-              return (
-                <Panel key={label}>
-                  <p className="label-mono">{label}</p>
-                  <p className={`mt-1 text-2xl font-semibold tabular-nums ${n ? toneOf(t.u) : ""}`}>
-                    {n ? fmtUnits(t.u) : "—"}
-                  </p>
-                  <p className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-faint">
-                    {n
-                      ? `${t.w}-${t.l}${t.p ? `-${t.p}` : ""} · ${((100 * t.u) / n).toFixed(1)}% ROI`
-                      : "no prices saved"}
-                  </p>
-                </Panel>
-              );
-            })}
-          </div>
-        </div>
-      ) : null}
+          ))}
+        </Panel>
+      ))}
     </div>
   );
 }
