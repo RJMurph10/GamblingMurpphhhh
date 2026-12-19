@@ -10,7 +10,11 @@ export const Route = createFileRoute("/pll/games/")({
   component: PllGamesPage,
 });
 
-const ORDER: PllPhase[] = ["intl", "playoffs", "allstar", "regular", "champ"];
+/**
+ * The phases listed. International (national-team) games stay in the saved data and their game pages,
+ * but aren't listed: the site covers the PLL's clubs.
+ */
+const ORDER: PllPhase[] = ["playoffs", "allstar", "regular", "champ"];
 
 function PllGamesPage() {
   const [season, setSeason] = useState(currentPllSeason());

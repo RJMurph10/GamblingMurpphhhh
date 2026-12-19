@@ -185,12 +185,14 @@ function PllDashboard() {
             label="Home teams won"
             value={p.homeWinPct === null ? "—" : String(Math.round(p.homeWinPct * 100))}
             unit={p.homeWinPct === null ? undefined : "%"}
-            note={loading ?? `${s?.games.length ?? 0} games in all`}
+            note={
+              loading ?? `${s?.games.filter((g) => g.phase !== "intl").length ?? 0} games in all`
+            }
           />
         </div>
         <p className="mt-2 font-mono text-[10px] uppercase tracking-wider text-faint">
           {hasLines
-            ? `${ls.games} games graded against the closing consensus line`
+            ? `${ls.games} games graded against the saved line (DraftKings)`
             : "Lines start with the next posted PLL games"}{" "}
           ·{" "}
           <Link to="/pll/games" className="text-acc">
