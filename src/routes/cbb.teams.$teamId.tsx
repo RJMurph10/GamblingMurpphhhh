@@ -8,14 +8,21 @@ import { PageTitle, Panel, PanelHeader } from "@/components/shared/booth";
 import { LineRecordStrip } from "@/components/shared/LineRecordStrip";
 import { CbbEmpty, CbbLogo } from "@/components/cbb/CbbBits";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { buildCbbStandings, recordText, statusText, type CbbStandingRow } from "@/lib/cbb/cbb";
+import {
+  CBB_PAST_SEASONS,
+  buildCbbStandings,
+  recordText,
+  statusText,
+  type CbbStandingRow,
+} from "@/lib/cbb/cbb";
 import { buildRatings, ratingRows } from "@/lib/cbb/cbb-model";
 import {
   CollegeSchedule,
   HeaderRank,
   collegeLineRecord,
 } from "@/components/shared/CollegeHoopsTeam";
-import { useCbbRoster, useCbbSchedule } from "@/lib/cbb/use-cbb";
+import { useCbbPastTeamSeason, useCbbRoster, useCbbSchedule } from "@/lib/cbb/use-cbb";
+import { SeasonSelect } from "@/components/shared/SeasonSelect";
 
 export const Route = createFileRoute("/cbb/teams/$teamId")({
   head: () => ({ meta: [{ title: "Team — GamblingCBB" }] }),
@@ -40,7 +47,19 @@ function Metric({ label, value, sub }: { label: string; value: string; sub?: str
 
 function CbbTeamPage() {
   const { teamId } = Route.useParams();
-  const { games, teams, conferences, rankings, isLoading } = useCbbSchedule(60_000);
+  const {
+    games,
+    teams,
+    conferences,
+    rankings,
+    isLoading,
+    season: current,
+  } = useCbbSchedule(60_000);
+  // the season picker: this season from ESPN, past seasons from the saved closing lines
+  const [season, setSeason] = useState("");
+  const shown = season || current;
+  const past = Boolean(season) && season !== current;
+  const pastQ = useCbbPastTeamSeason(shown, teamId, past);
   const team = teams.get(teamId);
   const [tab, setTab] = useState("schedule");
   const standings = useMemo(() => buildCbbStandings(games, [...teams.values()]), [games, teams]);
@@ -53,10 +72,10 @@ function CbbTeamPage() {
 
   const mine = useMemo(
     () =>
-      games
+      (past ? pastQ.games : games)
         .filter((g) => g.home.team.id === teamId || g.away.team.id === teamId)
         .sort((a, b) => a.date.localeCompare(b.date)),
-    [games, teamId],
+    [past, pastQ.games, games, teamId],
   );
   const record = useMemo(() => collegeLineRecord(mine, teamId), [mine, teamId]);
 
@@ -92,17 +111,32 @@ function CbbTeamPage() {
   return (
     <>
       <div className="mb-4 flex items-center gap-4">
-        <HeaderRank rank={ap} />
+        <HeaderRank rank={past ? undefined : ap} />
         <CbbLogo team={team} className="size-14 shrink-0 sm:size-16" />
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-3">
             <PageTitle eyebrow={eyebrow} title={team.name} />
             <span className="font-mono text-sm font-semibold tabular-nums text-mute">
-              {row ? recordText(row.overall) : ""}
+              {!past && row
+                ? recordText(row.overall)
+                : record.su.w + record.su.l
+                  ? `${record.su.w}-${record.su.l}`
+                  : ""}
             </span>
           </div>
         </div>
       </div>
+
+      <SeasonSelect
+        value={shown}
+        onChange={(v) => {
+          setSeason(v === current ? "" : v);
+          setTab("schedule");
+        }}
+        options={[current, ...CBB_PAST_SEASONS.filter((y) => y !== current)]
+          .filter(Boolean)
+          .map((y) => ({ value: y, label: `${y} Season` }))}
+      />
 
       <LineRecordStrip record={record} />
 
@@ -111,23 +145,32 @@ function CbbTeamPage() {
           <TabsTrigger value="schedule" className={tabClass}>
             Schedule
           </TabsTrigger>
-          <TabsTrigger value="stats" className={tabClass}>
-            Stats
-          </TabsTrigger>
-          <TabsTrigger value="roster" className={tabClass}>
-            Roster
-          </TabsTrigger>
+          {/* stats and roster are this season's (ESPN); a past season shows its schedule only */}
+          {past ? null : (
+            <>
+              <TabsTrigger value="stats" className={tabClass}>
+                Stats
+              </TabsTrigger>
+              <TabsTrigger value="roster" className={tabClass}>
+                Roster
+              </TabsTrigger>
+            </>
+          )}
         </TabsList>
         <TabsContent value="schedule" className="mt-5">
           <Panel padded={false}>
             <PanelHeader
               title="Schedule"
-              aside={<span className="label-mono">This season · ESPN</span>}
+              aside={
+                <span className="label-mono">
+                  {past ? `${shown} · closing lines` : `${shown} · ESPN`}
+                </span>
+              }
             />
             <CollegeSchedule
               team={team}
               games={mine}
-              loading={isLoading}
+              loading={past ? pastQ.isLoading : isLoading}
               gamePath="/cbb/games/$gameId"
               Logo={CbbLogo}
               statusText={statusText}

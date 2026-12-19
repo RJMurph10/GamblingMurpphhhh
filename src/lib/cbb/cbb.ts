@@ -367,3 +367,9 @@ export interface CbbRosterPlayer {
   year?: string;
   hometown?: string;
 }
+
+/** Past seasons with saved closing lines (cbb-history branch), newest first. */
+export const CBB_PAST_SEASONS = Array.from({ length: 2026 - 2019 }, (_, i) => {
+  const y = 2025 - i;
+  return `${y}-${String(y + 1).slice(2)}`;
+});

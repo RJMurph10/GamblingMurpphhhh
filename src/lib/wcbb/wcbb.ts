@@ -350,3 +350,9 @@ export interface WcbbRosterPlayer {
   year?: string;
   hometown?: string;
 }
+
+/** Past seasons with saved closing lines (wcbb-history branch), newest first. */
+export const WCBB_PAST_SEASONS = Array.from({ length: 2026 - 2021 }, (_, i) => {
+  const y = 2025 - i;
+  return `${y}-${String(y + 1).slice(2)}`;
+});
