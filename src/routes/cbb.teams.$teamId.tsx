@@ -10,7 +10,11 @@ import { CbbEmpty, CbbLogo } from "@/components/cbb/CbbBits";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { buildCbbStandings, recordText, statusText, type CbbStandingRow } from "@/lib/cbb/cbb";
 import { buildRatings, ratingRows } from "@/lib/cbb/cbb-model";
-import { CollegeSchedule, collegeLineRecord } from "@/components/shared/CollegeHoopsTeam";
+import {
+  CollegeSchedule,
+  HeaderRank,
+  collegeLineRecord,
+} from "@/components/shared/CollegeHoopsTeam";
 import { useCbbRoster, useCbbSchedule } from "@/lib/cbb/use-cbb";
 
 export const Route = createFileRoute("/cbb/teams/$teamId")({
@@ -83,13 +87,12 @@ function CbbTeamPage() {
     );
   const confRank = confStand.findIndex((r) => r.teamId === teamId) + 1;
   // short like the NFL's "AFC East", so the logo stays beside the name on a phone
-  const eyebrow = [ap ? `#${ap}` : "", conf?.short ?? conf?.name ?? "Division I"]
-    .filter(Boolean)
-    .join(" · ");
+  const eyebrow = [conf?.short ?? conf?.name ?? "Division I"].filter(Boolean).join(" · ");
 
   return (
     <>
       <div className="mb-4 flex items-center gap-4">
+        <HeaderRank rank={ap} />
         <CbbLogo team={team} className="size-14 shrink-0 sm:size-16" />
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-3">

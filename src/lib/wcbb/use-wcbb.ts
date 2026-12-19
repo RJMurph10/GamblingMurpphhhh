@@ -23,7 +23,8 @@ export function useWcbbSchedule(refetchMs: number | false = 60_000) {
   });
   const data: WcbbSchedule = query.data ?? EMPTY;
   const rankings = useWcbbRankings();
-  // AP ranks on every game, not just the ESPN scoreboard days
+  // AP ranks on every game, not just the ESPN scoreboard days: the current poll for games not yet
+  // final (live, so a new poll shows at once), the rank at the time for finished games
   const games: WcbbGame[] = useMemo(() => {
     const r = rankings.data;
     if (!r || !Object.keys(r).length) return data.games;
@@ -32,8 +33,8 @@ export function useWcbbSchedule(refetchMs: number | false = 60_000) {
         ? g
         : {
             ...g,
-            away: { ...g.away, rank: g.away.rank ?? r[g.away.team.id] },
-            home: { ...g.home, rank: g.home.rank ?? r[g.home.team.id] },
+            away: { ...g.away, rank: r[g.away.team.id] },
+            home: { ...g.home, rank: r[g.home.team.id] },
           },
     );
   }, [data.games, rankings.data]);
@@ -49,7 +50,9 @@ export function useWcbbRankings() {
   return useQuery({
     queryKey: ["wcbb-rankings"],
     queryFn: () => getWcbbRankings(),
-    staleTime: 30 * 60_000,
+    staleTime: 5 * 60_000,
+    // the poll comes out weekly: check every 10 minutes so a new one shows without a reload
+    refetchInterval: 10 * 60_000,
   });
 }
 

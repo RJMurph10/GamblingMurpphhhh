@@ -485,7 +485,8 @@ export function fetchCbbSchedule(): Promise<CbbSchedule> {
 
 /** AP Top 25: team id → rank. */
 export function fetchCbbRankings(): Promise<Record<string, number>> {
-  return cached("rankings", HOUR, async () => {
+  // 10 minutes, so a new poll shows within minutes of ESPN posting it
+  return cached("rankings", 10 * 60_000, async () => {
     const json = await fetchJson(`${SITE}/rankings`);
     const ap =
       (json?.rankings ?? []).find((r: any) => /AP/i.test(String(r?.name ?? ""))) ??

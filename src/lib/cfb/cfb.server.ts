@@ -107,7 +107,7 @@ export interface CfbRanking {
 
 /** This week's polls (AP Top 25, and the CFP rankings once they're out). */
 export function fetchCfbRankings(): Promise<CfbRanking[]> {
-  return cached("cfb-rankings", 30 * MINUTE, async () => {
+  return cached("cfb-rankings", 10 * MINUTE, async () => {
     const data = await fetchJson(`${SITE}/rankings`);
     return (data?.rankings ?? []).map((r: any) => ({
       poll: String(r.shortName ?? r.name ?? ""),

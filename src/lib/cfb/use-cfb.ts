@@ -70,11 +70,14 @@ export function useCfbConferences(enabled = true) {
 }
 
 /** This week's AP Top 25 (or the CFP rankings once released), as site teams in order. */
-export function useCfbTop25() {
+export function useCfbTop25(enabled = true) {
   const query = useQuery({
     queryKey: ["cfb-rankings"],
+    enabled,
     queryFn: () => getCfbRankings(),
-    staleTime: 30 * 60_000,
+    staleTime: 5 * 60_000,
+    // checked every 10 minutes so a new poll (AP or CFP) shows without a reload
+    refetchInterval: 10 * 60_000,
     retry: 1,
   });
   const poll = useMemo(() => {

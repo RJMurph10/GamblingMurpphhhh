@@ -161,7 +161,7 @@ export function CollegeSchedule({
                     <span className="flex justify-end">
                       <span className="inline-flex items-center gap-1.5">
                         <span className="w-8 text-right">{showScore ? g.away.score : ""}</span>
-                        <Logo team={g.away.team} className="size-4" />
+                        <RankedLogo Logo={Logo} team={g.away.team} rank={g.away.rank} />
                       </span>
                     </span>
                     <span className="text-center font-sans font-normal text-mute">
@@ -169,7 +169,7 @@ export function CollegeSchedule({
                     </span>
                     <span className="flex justify-start">
                       <span className="inline-flex items-center gap-1.5">
-                        <Logo team={g.home.team} className="size-4" />
+                        <RankedLogo Logo={Logo} team={g.home.team} rank={g.home.rank} />
                         <span className="w-8 text-left">{showScore ? g.home.score : ""}</span>
                       </span>
                     </span>
@@ -198,5 +198,39 @@ export function CollegeSchedule({
         </tbody>
       </table>
     </div>
+  );
+}
+
+/** A logo with its poll rank in the accent color at its top-left, like the dashboards. */
+function RankedLogo({
+  Logo,
+  team,
+  rank,
+}: {
+  Logo: LogoComp;
+  team: Pick<CbbTeamRef, "id" | "abbr" | "logo" | "name">;
+  rank?: number | null;
+}) {
+  if (!rank) return <Logo team={team} className="size-4" />;
+  return (
+    <span className="relative inline-flex" title={`#${rank} ${team.name}`}>
+      <Logo team={team} className="size-4" />
+      <span className="absolute -left-1.5 -top-1.5 font-mono text-[9px] font-bold leading-none text-acc">
+        {rank}
+      </span>
+    </span>
+  );
+}
+
+/** The poll rank in the accent color, to the left of a team page's logo. */
+export function HeaderRank({ rank }: { rank?: number | null }) {
+  if (!rank) return null;
+  return (
+    <span
+      className="-mr-2 shrink-0 font-mono text-lg font-bold tabular-nums text-acc sm:text-xl"
+      title={`Ranked #${rank}`}
+    >
+      {rank}
+    </span>
   );
 }
