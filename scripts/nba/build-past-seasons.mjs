@@ -36,6 +36,9 @@ async function main() {
         r.close?.[1] ?? null,
         r.type,
         r.note ?? null,
+        // closing moneylines (home, away), for the team pages' units
+        r.close?.[2] ?? null,
+        r.close?.[3] ?? null,
       ])
       .sort((a, b) => a[1].localeCompare(b[1]));
     await writeFile(

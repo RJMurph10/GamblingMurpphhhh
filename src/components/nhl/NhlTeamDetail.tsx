@@ -9,7 +9,7 @@ import { PageTitle, Panel, PanelHeader } from "@/components/shared/booth";
 import { LineRecordStrip } from "@/components/shared/LineRecordStrip";
 import { NhlLogo } from "@/components/nhl/NhlBits";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import type { TeamLineRecord } from "@/lib/shared/team-record";
+import { addGameUnits, newUnits, type TeamLineRecord } from "@/lib/shared/team-record";
 import {
   divisionOf,
   hasScore,
@@ -83,6 +83,7 @@ export function nhlLineRecord(games: NhlGame[], teamId: string): TeamLineRecord 
     ats: { w: 0, l: 0, p: 0 },
     ou: { o: 0, u: 0, p: 0 },
     avgVsSpread: null,
+    units: newUnits(),
   };
   const vs: number[] = [];
   for (const g of games) {
@@ -96,6 +97,19 @@ export function nhlLineRecord(games: NhlGame[], teamId: string): TeamLineRecord 
     else if (margin < 0) r.su.l++;
     else r.su.t++;
     const line = teamLine(g, teamId);
+    const o = g.odds;
+    const plPrice = home ? o?.spreadOddsHome : o?.spreadOddsAway;
+    addGameUnits(r.units!, {
+      margin,
+      points: (g.home.score as number) + (g.away.score as number),
+      ml: home ? o?.mlHome : o?.mlAway,
+      // ±1.5 is never near −110: the puck line counts only with its real price
+      line: plPrice == null ? null : line,
+      linePrice: plPrice,
+      total: o?.total ?? null,
+      overPrice: o?.overOdds,
+      underPrice: o?.underOdds,
+    });
     if (line !== null) {
       const v = margin + line;
       vs.push(v);

@@ -17,6 +17,8 @@ type Row = [
   type: number,
   note: string | null,
   neutral: 0 | 1,
+  mlHome?: number | null,
+  mlAway?: number | null,
 ];
 
 const files = import.meta.glob<{ default: Row[] }>("./seasons/*.json");
@@ -43,7 +45,7 @@ function teamRef(abbr: string, teams: WnbaTeamRef[]): WnbaTeamRef {
 }
 
 export function pastWnbaGame(r: Row, teams: WnbaTeamRef[]): WnbaGame {
-  const [id, date, away, home, as, hs, spread, total, type, note, neutral] = r;
+  const [id, date, away, home, as, hs, spread, total, type, note, neutral, mlHome, mlAway] = r;
   const a = teamRef(away, teams);
   const h = teamRef(home, teams);
   return {
@@ -59,7 +61,7 @@ export function pastWnbaGame(r: Row, teams: WnbaTeamRef[]): WnbaGame {
     ...(note ? { note } : {}),
     away: { team: a, score: as, periods: [] },
     home: { team: h, score: hs, periods: [] },
-    odds: { spread, total, mlHome: null, mlAway: null },
+    odds: { spread, total, mlHome: mlHome ?? null, mlAway: mlAway ?? null },
   };
 }
 

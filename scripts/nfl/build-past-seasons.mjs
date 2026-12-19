@@ -7,7 +7,8 @@
  *
  * Writes src/data/nfl/seasons/<season>.json: rows of
  *   [ESPN game id, week, kickoff ISO, away team id, home team id, away score, home score, overtime 0/1,
- *    home spread (negative = home favored), total, game type (REG / WC / DIV / CON / SB), stadium]
+ *    home spread (negative = home favored), total, game type (REG / WC / DIV / CON / SB), stadium,
+ *    closing prices: [home ML, away ML, home spread price, away spread price, over, under] or null]
  */
 import { readFile, writeFile } from "node:fs/promises";
 
@@ -107,6 +108,15 @@ async function main() {
       num("total_line"),
       c[col.game_type],
       c[col.stadium] || "",
+      // closing prices, for the team pages' units (null when nflverse has none)
+      ((p) => (p.some((v) => v != null) ? p : null))([
+        num("home_moneyline"),
+        num("away_moneyline"),
+        num("home_spread_odds"),
+        num("away_spread_odds"),
+        num("over_odds"),
+        num("under_odds"),
+      ]),
     ];
     if (!bySeason.has(season)) bySeason.set(season, []);
     bySeason.get(season).push(row);

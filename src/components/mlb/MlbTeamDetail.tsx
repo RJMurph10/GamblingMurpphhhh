@@ -12,7 +12,7 @@ import { PageTitle, Panel, PanelHeader } from "@/components/shared/booth";
 import { LineRecordStrip } from "@/components/shared/LineRecordStrip";
 import { MlbLogo } from "@/components/mlb/MlbBits";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import type { TeamLineRecord } from "@/lib/shared/team-record";
+import { addGameUnits, newUnits, type TeamLineRecord } from "@/lib/shared/team-record";
 import {
   buildMlbStandings,
   hasScore,
@@ -22,6 +22,7 @@ import {
   type MlbGame,
   type MlbStandingRow,
   type MlbTeamRef,
+  runLinePrices,
 } from "@/lib/mlb/mlb";
 import { mlbRatings } from "@/lib/mlb/mlb-model";
 
@@ -86,6 +87,7 @@ export function mlbLineRecord(games: MlbGame[], teamId: string): TeamLineRecord 
     ats: { w: 0, l: 0, p: 0 },
     ou: { o: 0, u: 0, p: 0 },
     avgVsSpread: null,
+    units: newUnits(),
   };
   const vs: number[] = [];
   for (const g of games) {
@@ -96,6 +98,19 @@ export function mlbLineRecord(games: MlbGame[], teamId: string): TeamLineRecord 
     else if (margin < 0) r.su.l++;
     else r.su.t++;
     const line = teamLine(g, teamId);
+    const home = isHomeOf(g, teamId);
+    // ±1.5 is never near −110: the run line counts only with real, sensible prices
+    const rl = runLinePrices(g.odds);
+    addGameUnits(r.units!, {
+      margin,
+      points: (g.home.score as number) + (g.away.score as number),
+      ml: home ? g.odds?.mlHome : g.odds?.mlAway,
+      line: rl ? line : null,
+      linePrice: rl ? (home ? rl.home : rl.away) : null,
+      total: g.odds?.total ?? null,
+      overPrice: g.odds?.overOdds,
+      underPrice: g.odds?.underOdds,
+    });
     if (line !== null) {
       const v = margin + line;
       vs.push(v);
