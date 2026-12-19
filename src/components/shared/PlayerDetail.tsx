@@ -5,7 +5,7 @@ import { Panel, PanelHeader, StatCard, TeamLogo, TeamMark } from "@/components/s
 import { getPlayerGameLog, getPlayerProfile } from "@/lib/shared/espn.functions";
 import type { PlayerProfile } from "@/lib/shared/espn-teams-players.server";
 import type { PlayerGameLogEntry } from "@/lib/shared/league-players.server";
-import { teamById } from "@/data/shared/teams";
+import { collegeSchool, teamById } from "@/data/shared/teams";
 import { getCfbPlayerGameLog } from "@/lib/cfb/cfb.functions";
 import { gameRoute, teamRoute } from "@/lib/shared/league-links";
 import type { LeagueId } from "@/lib/shared/leagues";
@@ -266,7 +266,7 @@ export function PlayerDetail({ playerId, league }: { playerId: string; league: L
                   >
                     <TeamLogo team={team} />
                     <span>
-                      {team.league === "cfb" ? team.city || team.name : player.teamName || team.name}
+                      {team.league === "cfb" ? collegeSchool(team) : player.teamName || team.name}
                     </span>
                   </Link>
                 ) : (

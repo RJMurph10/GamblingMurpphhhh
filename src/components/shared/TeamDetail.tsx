@@ -16,7 +16,7 @@ import { NFL_CURRENT_SEASON, NFL_PAST_SEASONS, loadPastNflSeason } from "@/data/
 import { CFB_CURRENT_SEASON, CFB_PAST_SEASONS, loadPastCfbTeamSeason } from "@/data/cfb/past-seasons";
 import { LineRecordStrip } from "@/components/shared/LineRecordStrip";
 import { SeasonSelect } from "@/components/shared/SeasonSelect";
-import { isCollegeId, teamById, type Team } from "@/data/shared/teams";
+import { collegeSchool, isCollegeId, teamById, type Team } from "@/data/shared/teams";
 import { teamLineRecord } from "@/lib/shared/team-record";
 import { getCfbPastPlaces, getCfbPolls, getConferenceTeamOverviewStats } from "@/lib/cfb/cfb.functions";
 import { playerRoute, teamKey, teamRoute, useLeague } from "@/lib/shared/league-links";
@@ -191,7 +191,7 @@ export function TeamDetail({ team }: { team: Team }) {
                 )
               }
               // college: the school alone ("Notre Dame", not "Notre Dame Fighting Irish")
-              title={college ? team.city || team.name : `${team.city} ${team.name}`}
+              title={college ? collegeSchool(team) : `${team.city} ${team.name}`}
             />
             <span className="font-mono text-sm font-semibold tabular-nums text-mute">
               {record.w}-{record.l}{record.t ? `-${record.t}` : ""}
