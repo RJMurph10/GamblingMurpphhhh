@@ -247,7 +247,7 @@ export async function fetchPastTeamSeason(
 
 /** A past season's final AP poll ({ teamId: rank }, after the national championship); empty if not saved. */
 export function fetchFinalPoll(branch: string, label: string): Promise<Record<string, number>> {
-  return cached(`final-${branch}-${label}`, 6 * 3_600_000, () =>
+  return cached(`final-${branch}-${label}`, 3_600_000, () =>
     (getJson(`${HISTORY}/${branch}/${label}-final.json`) as Promise<Record<string, number>>).catch(
       () => ({}) as Record<string, number>,
     ),

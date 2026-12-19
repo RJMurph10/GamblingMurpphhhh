@@ -109,35 +109,57 @@ for (const type of [1, 2]) {
 }
 polls.sort((x, y) => x.start.localeCompare(y.start));
 
-// The final AP poll, taken after the national championship (the postseason's poll): each team's rank
-// when the season ended, for the team page's header on a past season.
+// The final poll after the national championship, for the team page's header on a past season. The AP
+// takes its last poll before the NCAA tournament, so the post-tournament final is the USA Today Coaches
+// Poll: ESPN's postseason week first, then ESPN's season rankings page; the AP's postseason poll if a
+// season has one; else the last regular-season AP poll.
+const pollLabel = (p) => `${p?.type ?? ""} ${p?.name ?? ""} ${p?.shortName ?? ""}`;
+const ranksOf = (poll) => {
+  const r = {};
+  for (const x of poll?.ranks ?? []) {
+    const id =
+      /\/teams\/(\d+)/.exec(String(x?.team?.$ref ?? ""))?.[1] ??
+      (x?.team?.id ? String(x.team.id) : "");
+    const n = Number(x?.current);
+    if (id && n >= 1 && n <= 25) r[id] = n;
+  }
+  return Object.keys(r).length ? r : null;
+};
 let finalPoll = null;
+let finalFrom = "";
 {
+  const post = [];
   const list = await get(`${CORE}/seasons/${YEAR + 1}/types/3/weeks?limit=40`);
   for (const w of [...(list?.items ?? [])].reverse()) {
     const week = w?.$ref ? await get(fix(w.$ref)) : w;
     const listRef =
       week?.rankings?.$ref ?? (w?.$ref ? fix(w.$ref).replace(/\?.*$/, "") + "/rankings" : "");
     const rl = listRef ? await get(fix(listRef)) : null;
-    for (const it of rl?.items ?? []) {
-      const poll = it?.$ref ? await get(fix(it.$ref)) : it;
-      if (!/\bap\b/i.test(`${poll?.type ?? ""} ${poll?.name ?? ""} ${poll?.shortName ?? ""}`))
-        continue;
-      const r = {};
-      for (const x of poll?.ranks ?? []) {
-        const id =
-          /\/teams\/(\d+)/.exec(String(x?.team?.$ref ?? ""))?.[1] ??
-          (x?.team?.id ? String(x.team.id) : "");
-        const n = Number(x?.current);
-        if (id && n >= 1 && n <= 25) r[id] = n;
-      }
-      if (Object.keys(r).length) finalPoll = r;
-      break;
-    }
-    if (finalPoll) break;
+    for (const it of rl?.items ?? []) post.push(it?.$ref ? await get(fix(it.$ref)) : it);
   }
-  // no postseason poll on ESPN: the last regular-season one
-  if (!finalPoll && polls.length) finalPoll = polls[polls.length - 1].r;
+  const coaches = post.find((p) => /coach|usa/i.test(pollLabel(p)));
+  if (coaches && ranksOf(coaches))
+    [finalPoll, finalFrom] = [ranksOf(coaches), "postseason Coaches Poll"];
+  if (!finalPoll) {
+    const page = await get(`${SITE}/rankings?season=${YEAR + 1}`);
+    const c = (page?.rankings ?? []).find(
+      (p) =>
+        /coach|usa/i.test(pollLabel(p)) &&
+        /final|post/i.test(`${p?.headline ?? ""} ${p?.occurrence?.displayValue ?? ""}`),
+    );
+    if (c && ranksOf(c))
+      [finalPoll, finalFrom] = [ranksOf(c), "final Coaches Poll (rankings page)"];
+  }
+  if (!finalPoll) {
+    const ap = post.find((p) => /\bap\b/i.test(pollLabel(p)));
+    if (ap && ranksOf(ap)) [finalPoll, finalFrom] = [ranksOf(ap), "postseason AP poll"];
+  }
+  if (!finalPoll && polls.length)
+    [finalPoll, finalFrom] = [polls[polls.length - 1].r, "last regular-season AP poll"];
+}
+if (finalPoll) {
+  const top = Object.entries(finalPoll).sort((a, b) => a[1] - b[1])[0];
+  console.log(`final poll: ${finalFrom}; #1 is team ${top?.[0]}`);
 }
 let filled = 0;
 for (const [id, date, hid, aid] of seen) {
