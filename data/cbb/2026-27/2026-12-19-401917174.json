@@ -7,18 +7,18 @@
   "id": "322",
   "abbr": "LAF",
   "name": "Lafayette Leopards",
-  "score": 7
+  "score": 45
  },
  "home": {
   "id": "213",
   "abbr": "PSU",
   "name": "Penn State Nittany Lions",
-  "score": 14
+  "score": 68
  },
  "neutral": false,
  "venue": "Rec Hall",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-19T02:38:14.856Z",
@@ -851,5 +851,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 45,
+  "home": 68
+ }
 }

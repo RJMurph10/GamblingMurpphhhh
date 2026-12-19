@@ -7,18 +7,18 @@
   "id": "2415",
   "abbr": "MORG",
   "name": "Morgan State Bears",
-  "score": 0
+  "score": 68
  },
  "home": {
   "id": "2344",
   "abbr": "LONG",
   "name": "Longwood Lancers",
-  "score": 0
+  "score": 90
  },
  "neutral": false,
  "venue": "Joan Perry Brock Center",
  "seasonType": 2,
- "state": "pre",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-19T02:38:14.856Z",
@@ -852,5 +852,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 68,
+  "home": 90
+ }
 }
