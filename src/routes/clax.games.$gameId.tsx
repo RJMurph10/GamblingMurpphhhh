@@ -1,10 +1,27 @@
+import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageTitle, Panel, PanelHeader } from "@/components/shared/booth";
 import { CbbLogo } from "@/components/cbb/CbbBits";
 import { ConferenceTourneyBanner } from "@/components/shared/ConferenceTourneyBanner";
 import { ClaxRankedLogo, ClaxSpread, claxResultClasses } from "@/components/clax/ClaxTables";
-import { claxPeriodLabel, claxStatusText, hasScore } from "@/lib/clax/clax";
-import { useClaxGame } from "@/lib/clax/use-clax";
+import {
+  claxPeriodLabel,
+  claxRecord,
+  claxSeasonOf,
+  claxStatusText,
+  hasScore,
+} from "@/lib/clax/clax";
+import { useClaxGame, useClaxSeason } from "@/lib/clax/use-clax";
+
+/** The NFL game page's tabs; Stats and Props wait for data the NCAA doesn't publish. */
+type GameTab = "gamecast" | "stats" | "markets" | "props" | "information";
+const TABS: [GameTab, string][] = [
+  ["gamecast", "Gamecast"],
+  ["stats", "Stats"],
+  ["markets", "Markets"],
+  ["props", "Props"],
+  ["information", "Information"],
+];
 
 export const Route = createFileRoute("/clax/games/$gameId")({
   head: () => ({ meta: [{ title: "Game — GamblingCLAX" }] }),
@@ -16,6 +33,9 @@ const american = (n: number | null | undefined) => (n == null ? "—" : n > 0 ? 
 function ClaxGamePage() {
   const { gameId } = Route.useParams();
   const { data: game, isLoading } = useClaxGame(gameId);
+  const [tab, setTab] = useState<GameTab>("gamecast");
+  // each club's record through this game, under its logo (as on the NFL page)
+  const season = useClaxSeason(game ? claxSeasonOf(new Date(game.date)) : claxSeasonOf());
   if (!game)
     return (
       <>
@@ -35,17 +55,25 @@ function ClaxGamePage() {
   const homeWon = shown && game.status === "final" && game.home.score! > game.away.score!;
   const cls = claxResultClasses(game);
   const periods = Math.max(game.away.periods.length, game.home.periods.length);
+  const through = season.data.games.filter((g) => g.date <= game.date);
+  const recordOf = (id: string) => {
+    const r = claxRecord(through, id);
+    return r.w + r.l ? `${r.w}-${r.l}` : "";
+  };
   const side = (s: typeof game.home) => (
     <Link
       to="/clax/teams/$teamId"
       params={{ teamId: s.team.id }}
       className="group flex shrink-0 flex-col items-center gap-1 text-center"
     >
-      {/* the logo alone, like college football */}
+      {/* the logo, its record under it (no name), like the NFL page */}
       <ClaxRankedLogo
         side={s}
         className="size-12 transition-transform group-hover:scale-105 sm:size-16"
       />
+      <span className="font-mono text-xs tabular-nums text-mute sm:text-sm">
+        {recordOf(s.team.id)}
+      </span>
     </Link>
   );
   return (
@@ -101,16 +129,73 @@ function ClaxGamePage() {
           <span className={`inline-flex items-center gap-1 ${cls.spread}`}>
             Spread: <ClaxSpread game={game} />
           </span>
+          <span aria-hidden>·</span>
           <span className={cls.total}>O/U: {game.odds?.total ?? "—"}</span>
-          <span>
-            ML: {game.away.team.abbr} {american(game.odds?.mlAway)} / {game.home.team.abbr}{" "}
-            {american(game.odds?.mlHome)}
-          </span>
         </div>
       </Panel>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <nav className="mb-6 grid grid-cols-5 border-b border-line/15" aria-label="Game details tabs">
+        {TABS.map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => setTab(key)}
+            aria-pressed={tab === key}
+            className={`min-w-0 border-b-2 px-0.5 py-3 font-disp text-[11px] sm:px-3 sm:text-sm font-semibold uppercase tracking-wider transition-colors ${tab === key ? "border-acc text-foreground" : "border-transparent text-mute hover:text-foreground"}`}
+          >
+            {label}
+          </button>
+        ))}
+      </nav>
+
+      {tab === "stats" || tab === "props" ? (
+        <Panel>
+          <p className="py-8 text-center font-mono text-[11px] uppercase tracking-wider text-faint">
+            {tab === "stats"
+              ? "Box scores for college lacrosse are coming"
+              : "Player props for college lacrosse are coming"}
+          </p>
+        </Panel>
+      ) : null}
+
+      {tab === "markets" ? (
         <Panel padded={false}>
+          <PanelHeader
+            title="Lines"
+            aside={<span className="label-mono">{game.odds?.provider ?? "no line saved"}</span>}
+          />
+          <dl className="divide-y divide-line/5 text-sm">
+            {(
+              [
+                [
+                  "Spread",
+                  <span key="s" className={`inline-flex items-center gap-1 ${cls.spread}`}>
+                    <ClaxSpread game={game} />
+                  </span>,
+                ],
+                [
+                  "Total",
+                  <span key="t" className={cls.total}>
+                    {game.odds?.total ?? "—"}
+                  </span>,
+                ],
+                [
+                  "Moneyline",
+                  `${game.away.team.abbr} ${american(game.odds?.mlAway)} / ${game.home.team.abbr} ${american(game.odds?.mlHome)}`,
+                ],
+              ] as [string, React.ReactNode][]
+            ).map(([k, v]) => (
+              <div key={k} className="flex items-center justify-between gap-4 px-4 py-2.5">
+                <dt className="label-mono">{k}</dt>
+                <dd className="text-right font-mono text-mute">{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </Panel>
+      ) : null}
+
+      <div className={tab === "gamecast" || tab === "information" ? "" : "hidden"}>
+        <Panel padded={false} className={tab === "gamecast" ? "" : "hidden"}>
           <PanelHeader title="Scoring" aside={<span className="label-mono">by quarter</span>} />
           {periods ? (
             <div className="overflow-x-auto">
@@ -148,11 +233,13 @@ function ClaxGamePage() {
             </div>
           ) : (
             <p className="px-4 py-6 text-center font-mono text-xs text-mute">
-              Scoring shows once the game starts.
+              {game.status === "scheduled"
+                ? "Scoring shows once the game starts."
+                : "The NCAA didn't save this game's quarter-by-quarter scoring."}
             </p>
           )}
         </Panel>
-        <Panel padded={false}>
+        <Panel padded={false} className={tab === "information" ? "" : "hidden"}>
           <PanelHeader title="Game information" />
           <dl className="divide-y divide-line/5 text-sm">
             {(
