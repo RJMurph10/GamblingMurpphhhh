@@ -15,7 +15,7 @@ const LOGO_IDS: [RegExp, string][] = [
   [/^pac-?12/, "9"],
   [/^(c-?usa|conference usa)/, "12"],
   [/^(mac|mid-american)/, "15"],
-  [/^(mwc|mountain west)/, "17"],
+  [/^(mwc?|mountain west)\b/, "17"],
   [/^(sun ?belt)/, "37"],
   [/^(aac|american)/, "151"],
 ];
@@ -42,15 +42,21 @@ function logoUrl(id: string | undefined, dark: boolean): string | undefined {
 export function ConferenceMark({
   name,
   full,
+  id: knownId,
   className = "h-5",
 }: {
+  /** ESPN's id for the conference, when known (college football teams carry it): matched first. */
+  id?: string;
   /** What's shown when there's no logo ("Big East"). */
   name: string;
   /** The full name, also tried for a match ("Southeastern Conference"). */
   full?: string;
   className?: string;
 }) {
-  const id = conferenceLogoId(name) ?? conferenceLogoId(full);
+  const id =
+    (knownId && LOGO_IDS.some(([, v]) => v === knownId) ? knownId : undefined) ??
+    conferenceLogoId(name) ??
+    conferenceLogoId(full);
   const [src, setSrc] = useState(() => logoUrl(id, true));
   // an independent (Notre Dame in football) has no conference to show
   if (isIndependent(name) && isIndependent(full ?? "")) return null;

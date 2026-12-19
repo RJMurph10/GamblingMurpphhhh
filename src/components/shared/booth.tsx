@@ -518,7 +518,7 @@ export function TeamCard({ team }: { team: Team }) {
               {team.city}
             </span>
             <span className="mt-1 block truncate font-mono text-[10px] uppercase tracking-wider text-faint">
-              {team.name} · {team.record.w}-{team.record.l}
+              {team.record.w}-{team.record.l}
             </span>
           </>
         ) : (
