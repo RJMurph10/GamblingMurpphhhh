@@ -395,17 +395,18 @@
    ]
   },
   "close": {
-   "at": "2026-12-19T18:30:25.404Z",
+   "at": "2026-12-19T19:19:28.236Z",
    "scoreboard": [
     {
      "provider": {
       "id": "100",
-      "name": "DraftKings",
-      "priority": 1
+      "name": "Draft Kings",
+      "priority": 1,
+      "displayName": "Draft Kings"
      },
-     "details": "TXST -19.5",
-     "overUnder": 145.5,
-     "spread": -19.5,
+     "details": "TXST -20.5",
+     "overUnder": 146.5,
+     "spread": -20.5,
      "awayTeamOdds": {
       "favorite": false,
       "underdog": true,
@@ -437,14 +438,14 @@
       "shortDisplayName": "ML",
       "home": {
        "close": {
-        "odds": "-4000",
+        "odds": "-4500",
         "link": {
          "language": "en-US",
          "rel": [
           "home",
           "desktop",
           "bets",
-          "draftkings"
+          "draft-kings"
          ],
          "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35218787%3Foutcomes%3D0ML87743412_1",
          "text": "Home Bet",
@@ -469,14 +470,14 @@
       },
       "away": {
        "close": {
-        "odds": "+1900",
+        "odds": "+2000",
         "link": {
          "language": "en-US",
          "rel": [
           "away",
           "desktop",
           "bets",
-          "draftkings"
+          "draft-kings"
          ],
          "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35218787%3Foutcomes%3D0ML87743412_3",
          "text": "Away Bet",
@@ -505,8 +506,8 @@
       "shortDisplayName": "Spread",
       "home": {
        "close": {
-        "line": "-19.5",
-        "odds": "-115",
+        "line": "-20.5",
+        "odds": "-111",
         "link": {
          "language": "en-US",
          "rel": [
@@ -514,7 +515,7 @@
           "desktop",
           "bets"
          ],
-         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35218787%3Foutcomes%3D0HC87743412N1950_1",
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35218787%3Foutcomes%3D0HC87743412N2050_1",
          "text": "Home Point Spread",
          "shortText": "Home Point Spread",
          "isExternal": true,
@@ -527,7 +528,7 @@
            "gameId": 401929203,
            "betSide": "none",
            "betType": "straight",
-           "betDetails": "Spread:TXST-19.5"
+           "betDetails": "Spread:TXST-20.5"
           }
          }
         }
@@ -539,8 +540,8 @@
       },
       "away": {
        "close": {
-        "line": "+19.5",
-        "odds": "-105",
+        "line": "+20.5",
+        "odds": "-109",
         "link": {
          "language": "en-US",
          "rel": [
@@ -548,7 +549,7 @@
           "desktop",
           "bets"
          ],
-         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35218787%3Foutcomes%3D0HC87743412P1950_3",
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35218787%3Foutcomes%3D0HC87743412P2050_3",
          "text": "Away Point Spread",
          "shortText": "Away Point Spread",
          "isExternal": true,
@@ -561,7 +562,7 @@
            "gameId": 401929203,
            "betSide": "none",
            "betType": "straight",
-           "betDetails": "Spread:TXSO+19.5"
+           "betDetails": "Spread:TXSO+20.5"
           }
          }
         }
@@ -577,8 +578,8 @@
       "shortDisplayName": "Total",
       "over": {
        "close": {
-        "line": "o145.5",
-        "odds": "-114",
+        "line": "o146.5",
+        "odds": "-105",
         "link": {
          "language": "en-US",
          "rel": [
@@ -586,7 +587,7 @@
           "desktop",
           "bets"
          ],
-         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35218787%3Foutcomes%3D0OU87743412O14550_1",
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35218787%3Foutcomes%3D0OU87743412O14650_1",
          "text": "Over Odds",
          "shortText": "Over Odds",
          "isExternal": true,
@@ -599,7 +600,7 @@
            "gameId": 401929203,
            "betSide": "over",
            "betType": "straight",
-           "betDetails": "Over:145.5"
+           "betDetails": "Over:146.5"
           }
          }
         }
@@ -611,8 +612,8 @@
       },
       "under": {
        "close": {
-        "line": "u145.5",
-        "odds": "-106",
+        "line": "u146.5",
+        "odds": "-116",
         "link": {
          "language": "en-US",
          "rel": [
@@ -620,7 +621,7 @@
           "desktop",
           "bets"
          ],
-         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35218787%3Foutcomes%3D0OU87743412U14550_3",
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35218787%3Foutcomes%3D0OU87743412U14650_3",
          "text": "Under Odds",
          "shortText": "Under Odds",
          "isExternal": true,
@@ -633,7 +634,7 @@
            "gameId": 401929203,
            "betSide": "under",
            "betType": "straight",
-           "betDetails": "Under:145.5"
+           "betDetails": "Under:146.5"
           }
          }
         }
@@ -685,19 +686,19 @@
     {
      "provider": {
       "id": "100",
-      "name": "DraftKings",
+      "name": "Draft Kings",
       "priority": 1
      },
-     "details": "TXST -19.5",
+     "details": "TXST -20.5",
      "overUnder": 145.5,
-     "spread": -19.5,
+     "spread": -20.5,
      "overOdds": -114,
      "underOdds": -106,
      "awayTeamOdds": {
       "favorite": false,
       "underdog": true,
       "moneyLine": 1900,
-      "spreadOdds": -105,
+      "spreadOdds": -109,
       "open": {
        "favorite": false,
        "pointSpread": {
@@ -723,16 +724,16 @@
       },
       "current": {
        "pointSpread": {
-        "alternateDisplayValue": "+19.5",
-        "american": "+19.5"
+        "alternateDisplayValue": "+20.5",
+        "american": "+20.5"
        },
        "spread": {
-        "value": 1.95,
-        "displayValue": "20/21",
-        "alternateDisplayValue": "-105",
-        "decimal": 1.95,
-        "fraction": "20/21",
-        "american": "-105"
+        "value": 1.91,
+        "displayValue": "100/109",
+        "alternateDisplayValue": "-109",
+        "decimal": 1.91,
+        "fraction": "100/109",
+        "american": "-109"
        },
        "moneyLine": {
         "value": 20,
@@ -751,7 +752,7 @@
       "favorite": true,
       "underdog": false,
       "moneyLine": -4000,
-      "spreadOdds": -115,
+      "spreadOdds": -111,
       "open": {
        "favorite": true,
        "pointSpread": {
@@ -777,16 +778,16 @@
       },
       "current": {
        "pointSpread": {
-        "alternateDisplayValue": "-19.5",
-        "american": "-19.5"
+        "alternateDisplayValue": "-20.5",
+        "american": "-20.5"
        },
        "spread": {
-        "value": 1.86,
-        "displayValue": "20/23",
-        "alternateDisplayValue": "-115",
-        "decimal": 1.86,
-        "fraction": "20/23",
-        "american": "-115"
+        "value": 1.9,
+        "displayValue": "100/111",
+        "alternateDisplayValue": "-111",
+        "decimal": 1.9,
+        "fraction": "100/111",
+        "american": "-111"
        },
        "moneyLine": {
         "value": 1.02,

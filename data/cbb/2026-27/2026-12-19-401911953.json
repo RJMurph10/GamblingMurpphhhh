@@ -395,12 +395,12 @@
    ]
   },
   "close": {
-   "at": "2026-12-19T18:30:25.404Z",
+   "at": "2026-12-19T19:19:28.236Z",
    "scoreboard": [
     {
      "provider": {
       "id": "100",
-      "name": "DraftKings",
+      "name": "Draft Kings",
       "priority": 1
      },
      "details": "ARST -13.5",
@@ -437,14 +437,14 @@
       "shortDisplayName": "ML",
       "home": {
        "close": {
-        "odds": "-950",
+        "odds": "-980",
         "link": {
          "language": "en-US",
          "rel": [
           "home",
           "desktop",
           "bets",
-          "draftkings"
+          "draft-kings"
          ],
          "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35218791%3Foutcomes%3D0ML87743416_1",
          "text": "Home Bet",
@@ -469,14 +469,14 @@
       },
       "away": {
        "close": {
-        "odds": "+670",
+        "odds": "+690",
         "link": {
          "language": "en-US",
          "rel": [
           "away",
           "desktop",
           "bets",
-          "draftkings"
+          "draft-kings"
          ],
          "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35218791%3Foutcomes%3D0ML87743416_3",
          "text": "Away Bet",
@@ -578,7 +578,7 @@
       "over": {
        "close": {
         "line": "o176.5",
-        "odds": "-115",
+        "odds": "-110",
         "link": {
          "language": "en-US",
          "rel": [
@@ -612,7 +612,7 @@
       "under": {
        "close": {
         "line": "u176.5",
-        "odds": "-105",
+        "odds": "-110",
         "link": {
          "language": "en-US",
          "rel": [
@@ -685,18 +685,18 @@
     {
      "provider": {
       "id": "100",
-      "name": "DraftKings",
+      "name": "Draft Kings",
       "priority": 1
      },
      "details": "ARST -13.5",
      "overUnder": 176.5,
      "spread": -13.5,
-     "overOdds": -115,
-     "underOdds": -105,
+     "overOdds": -110,
+     "underOdds": -110,
      "awayTeamOdds": {
       "favorite": false,
       "underdog": true,
-      "moneyLine": 670,
+      "moneyLine": 690,
       "spreadOdds": -107,
       "open": {
        "favorite": false,
@@ -735,12 +735,12 @@
         "american": "-107"
        },
        "moneyLine": {
-        "value": 7.7,
-        "displayValue": "67/10",
-        "alternateDisplayValue": "+670",
-        "decimal": 7.7,
-        "fraction": "67/10",
-        "american": "+670"
+        "value": 7.9,
+        "displayValue": "69/10",
+        "alternateDisplayValue": "+690",
+        "decimal": 7.9,
+        "fraction": "69/10",
+        "american": "+690"
        }
       },
       "team": {
@@ -750,7 +750,7 @@
      "homeTeamOdds": {
       "favorite": true,
       "underdog": false,
-      "moneyLine": -950,
+      "moneyLine": -980,
       "spreadOdds": -113,
       "open": {
        "favorite": true,
@@ -790,11 +790,11 @@
        },
        "moneyLine": {
         "value": 1.1,
-        "displayValue": "2/19",
-        "alternateDisplayValue": "-950",
+        "displayValue": "5/49",
+        "alternateDisplayValue": "-980",
         "decimal": 1.1,
-        "fraction": "2/19",
-        "american": "-950"
+        "fraction": "5/49",
+        "american": "-980"
        }
       },
       "team": {
@@ -827,20 +827,20 @@
      },
      "current": {
       "over": {
-       "value": 1.86,
-       "displayValue": "20/23",
-       "alternateDisplayValue": "-115",
-       "decimal": 1.86,
-       "fraction": "20/23",
-       "american": "-115"
+       "value": 1.9,
+       "displayValue": "10/11",
+       "alternateDisplayValue": "-110",
+       "decimal": 1.9,
+       "fraction": "10/11",
+       "american": "-110"
       },
       "under": {
-       "value": 1.95,
-       "displayValue": "20/21",
-       "alternateDisplayValue": "-105",
-       "decimal": 1.95,
-       "fraction": "20/21",
-       "american": "-105"
+       "value": 1.9,
+       "displayValue": "10/11",
+       "alternateDisplayValue": "-110",
+       "decimal": 1.9,
+       "fraction": "10/11",
+       "american": "-110"
       },
       "total": {
        "alternateDisplayValue": "176.5",
