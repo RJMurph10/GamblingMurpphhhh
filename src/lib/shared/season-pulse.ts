@@ -5,7 +5,7 @@
  * spread / total ESPN lists for each game; games without a line are left out of line-based stats.
  */
 
-import { spreadFavorite } from "./spread-favorite";
+import { parseSpread, spreadFavorite } from "./spread-favorite";
 import { gameScore, type Game } from "@/data/shared/games";
 import { teamById } from "@/data/shared/teams";
 
@@ -52,10 +52,10 @@ export function homeLine(game: Game): number | null {
   const raw = String(game.spread ?? "").trim();
   if (!raw || raw === "—") return null;
   if (/^(even|pk|pick)/i.test(raw)) return 0;
-  const m = raw.match(/^([A-Za-z]+)\s*([+-]?\d+(?:\.\d+)?)/);
+  const m = parseSpread(raw);
   if (!m) return null;
-  const pts = Math.abs(Number(m[2]));
-  const abbr = m[1].toUpperCase();
+  const pts = Math.abs(Number(m[1]));
+  const abbr = m[0].toUpperCase();
   const home = teamById(game.homeTeamId);
   const away = teamById(game.awayTeamId);
   const fav = spreadFavorite(abbr, away, home);

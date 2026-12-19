@@ -23,10 +23,20 @@ const LOGO_IDS: [RegExp, string][] = [
 /** Logos kept in public/logos/conferences (ESPN's dark-background ones are missing or don't show). */
 const OWN = new Set(["12", "17", "37"]);
 
+/** No conference: an independent ("IND", "FBS Independents", "DI Independent") or none at all. */
+export const isIndependent = (conf: string | undefined) =>
+  !conf || /^((fbs|fcs|d-?i|division i)\s+)?(ind\.?|independents?)$/i.test(conf.trim());
+
 export function conferenceLogoId(name: string | undefined): string | undefined {
   const n = (name ?? "").trim().toLowerCase();
   if (!n) return undefined;
   return LOGO_IDS.find(([re]) => re.test(n))?.[1];
+}
+
+function logoUrl(id: string | undefined, dark: boolean): string | undefined {
+  if (!id) return undefined;
+  if (dark && OWN.has(id)) return `/logos/conferences/${id}.png`;
+  return `https://a.espncdn.com/i/teamlogos/ncaa_conf/${dark ? "500-dark" : "500"}/${id}.png`;
 }
 
 export function ConferenceMark({
@@ -41,13 +51,11 @@ export function ConferenceMark({
   className?: string;
 }) {
   const id = conferenceLogoId(name) ?? conferenceLogoId(full);
-  const dark = id
-    ? OWN.has(id)
-      ? `/logos/conferences/${id}.png`
-      : `https://a.espncdn.com/i/teamlogos/ncaa_conf/500-dark/${id}.png`
-    : undefined;
-  const light = id ? `https://a.espncdn.com/i/teamlogos/ncaa_conf/500/${id}.png` : undefined;
-  const [src, setSrc] = useState(dark);
+  const [src, setSrc] = useState(() => logoUrl(id, true));
+  // an independent (Notre Dame in football) has no conference to show
+  if (isIndependent(name) && isIndependent(full ?? "")) return null;
+  const dark = logoUrl(id, true);
+  const light = logoUrl(id, false);
   if (!src) return <>{name}</>;
   return (
     <img

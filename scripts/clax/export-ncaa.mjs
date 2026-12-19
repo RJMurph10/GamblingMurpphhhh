@@ -3,15 +3,21 @@
  * Men's college lacrosse (NCAA Division I) results and schedule for a season from the NCAA's scoreboard
  * feed (data.ncaa.com, the feed behind ncaa.com; the newer GraphQL feed for days the old one lacks),
  * saved as one file the site reads: <out>/clax/ncaa-<year>.json
- *   { season, updated, teams: { seo: [short, full, conference] },
- *     games: [[id, start (UTC ISO; just the day when the NCAA has no time), state, homeSeo, homeScore, homeRank, awaySeo, awayScore, awayRank, final, url]] }
+ *   { season, updated, teams: { seo: [short, full, conference] }, espn: { seo: ESPN school id },
+ *     games: [[id, start (UTC ISO; just the day when the NCAA has no time), state, homeSeo, homeScore, homeRank, awaySeo, awayScore, awayRank, final, url,
+ *              venue, "City, ST", neutral (1 or 0)]] }
+ * Where each game was played comes from ESPN's college lacrosse scoreboard (the same source as college
+ * football's places), matched by the schools' ESPN ids (src/data/clax/espn-teams.json, plus ids learned
+ * from games where the other school is known); the NCAA's game page fills any it misses.
  * state: "final" | "live" | "pre"; scores null before the game; ranks "" when unranked; final is the
  * NCAA's final note ("Final/OT"). Runs in .github/workflows/clax-ncaa.yml.
  *
  *   node scripts/clax/export-ncaa.mjs 2026 out   → out/clax/ncaa-2026.json
  */
 import { mkdir, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { readFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const YEAR = Number(process.argv[2]);
 const OUT = process.argv[3] ?? "out";
@@ -78,6 +84,8 @@ function iso(text, day) {
   let h = Number(m[1]) % 12;
   if (m[3]?.toUpperCase() === "P") h += 12;
   else if (!m[3]) h = Number(m[1]);
+  // a placeholder ("12:00 AM"): no college lacrosse is played before 9 AM Eastern
+  if (h < 9) return day;
   const utc = Date.UTC(
     Number(day.slice(0, 4)),
     Number(day.slice(5, 7)) - 1,
@@ -187,14 +195,118 @@ await Promise.all(
   }),
 );
 
+// ── where each game was played ──
+const ESPN = JSON.parse(
+  await readFile(
+    join(dirname(fileURLToPath(import.meta.url)), "../../src/data/clax/espn-teams.json"),
+    "utf8",
+  ).catch(() => "{}"),
+);
+const espnOf = Object.fromEntries(Object.entries(ESPN).map(([seo, [id]]) => [seo, String(id)]));
+const learned = {};
+const idOf = (seo) => espnOf[seo] ?? learned[seo];
+const placeOf = (v) => {
+  const a = v?.address ?? {};
+  const where = [a.city, a.state].filter(Boolean).join(", ");
+  return [String(v?.fullName ?? ""), where];
+};
+const byDay = new Map();
+for (const g of games.values()) {
+  const d = g[1].slice(0, 10);
+  if (!byDay.has(d)) byDay.set(d, []);
+  byDay.get(d).push(g);
+}
+let espnDays = 0;
+let placed = 0;
+const dayList = [...byDay.keys()];
+let nd = 0;
+await Promise.all(
+  Array.from({ length: 4 }, async () => {
+    while (nd < dayList.length) {
+      const d = dayList[nd++];
+      // ESPN's day can run past midnight Eastern: read the day and the one after
+      const next = new Date(Date.parse(`${d}T12:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+      const events = [];
+      for (const day of [d, next]) {
+        const j = await get(
+          `https://site.api.espn.com/apis/site/v2/sports/lacrosse/mens-college-lacrosse/scoreboard?dates=${day.replace(/-/g, "")}&limit=500`,
+        );
+        if (j?.events?.length) {
+          espnDays += 1;
+          events.push(...j.events);
+        }
+      }
+      for (const g of byDay.get(d)) {
+        const [, , , hSeo, , , aSeo] = g;
+        for (const ev of events) {
+          const c = ev.competitions?.[0];
+          const h = c?.competitors?.find((x) => x.homeAway === "home");
+          const a = c?.competitors?.find((x) => x.homeAway === "away");
+          if (!h || !a) continue;
+          const hId = String(h.team?.id ?? h.id ?? "");
+          const aId = String(a.team?.id ?? a.id ?? "");
+          const ids = [hId, aId];
+          const hk = idOf(hSeo);
+          const ak = idOf(aSeo);
+          // both known and both match (either way round: a neutral site's "home" can differ), or one
+          // known and on its side, which teaches the other school's id
+          const both = hk && ak && ids.includes(hk) && ids.includes(ak);
+          const oneH = hk && !ak && ids.includes(hk);
+          const oneA = ak && !hk && ids.includes(ak);
+          if (!both && !oneH && !oneA) continue;
+          if (oneH) learned[aSeo] = hk === hId ? aId : hId;
+          if (oneA) learned[hSeo] = ak === aId ? hId : aId;
+          const [venue, where] = placeOf(c.venue);
+          if (venue || where) {
+            g[11] = venue;
+            g[12] = where;
+            g[13] = c.neutralSite ? 1 : 0;
+            placed += 1;
+          }
+          break;
+        }
+      }
+    }
+  }),
+);
+// the NCAA's own game page for any game ESPN didn't place
+let fromNcaa = 0;
+const unplaced = [...games.values()].filter((g) => !g[12] && g[2] === "final");
+let nu = 0;
+await Promise.all(
+  Array.from({ length: 4 }, async () => {
+    while (nu < unplaced.length) {
+      const g = unplaced[nu++];
+      const j = await get(`https://data.ncaa.com/casablanca/game/${g[0]}/gameInfo.json`, 2);
+      const v = j?.venue ?? j?.contests?.[0]?.venue ?? null;
+      const name = String(v?.name ?? v?.venueName ?? "");
+      const where = [v?.city, v?.state].filter(Boolean).join(", ");
+      if (name || where) {
+        g[11] = name;
+        g[12] = where;
+        g[13] = v?.neutral || j?.neutralSite ? 1 : 0;
+        fromNcaa += 1;
+      }
+    }
+  }),
+);
+for (const g of games.values())
+  if (g.length > 11) for (let i = 11; i < 14; i++) g[i] ??= i === 13 ? 0 : "";
+
 const list = [...games.values()].sort(
   (x, y) => x[1].localeCompare(y[1]) || x[0].localeCompare(y[0]),
 );
 await mkdir(join(OUT, "clax"), { recursive: true });
 await writeFile(
   join(OUT, "clax", `ncaa-${YEAR}.json`),
-  JSON.stringify({ season: YEAR, updated: new Date().toISOString(), teams, games: list }),
+  JSON.stringify({
+    season: YEAR,
+    updated: new Date().toISOString(),
+    teams,
+    espn: learned,
+    games: list,
+  }),
 );
 console.log(
-  `men's lacrosse ${YEAR}: ${list.length} games (${list.filter((g) => g[2] === "final").length} final, ${fromGql} from GraphQL), ${Object.keys(teams).length} teams, ${missed} days unread`,
+  `men's lacrosse ${YEAR}: ${list.length} games (${list.filter((g) => g[2] === "final").length} final, ${fromGql} from GraphQL), ${Object.keys(teams).length} teams, ${missed} days unread; places: ${placed} from ESPN (${espnDays} ESPN days), ${fromNcaa} from the NCAA; ${Object.keys(learned).length} ESPN ids learned`,
 );

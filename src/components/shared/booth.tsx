@@ -1,4 +1,4 @@
-import { spreadFavorite } from "@/lib/shared/spread-favorite";
+import { parseSpread, spreadFavorite } from "@/lib/shared/spread-favorite";
 import { useState, type ReactNode, type SyntheticEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import type { Team } from "@/data/shared/teams";
@@ -549,10 +549,10 @@ export function SpreadBadge({
   if (!spread || spread === "—") return <span>—</span>;
   if (spread === "PK" || spread === "EVEN") return <span>{spread}</span>;
 
-  const match = spread.match(/^([A-Za-z]+)\s*([+-]?\d+(?:\.\d+)?)/);
+  const match = parseSpread(spread);
   if (!match) return <span>{spread}</span>;
 
-  const [, favAbbr, ptsStr] = match;
+  const [favAbbr, ptsStr] = match;
   const favTeam = spreadFavorite(favAbbr, away, home);
 
   if (!favTeam) return <span>{spread}</span>;
@@ -1104,10 +1104,10 @@ export function marketResultClass(
   if (game.status !== "final" && !isLive) return { spread: neutral, total: neutral };
 
   let spread = neutral;
-  const m = game.spread?.match(/^([A-Za-z]+)\s*([+-]?\d+(?:\.\d+)?)/);
+  const m = parseSpread(game.spread);
   if (m) {
-    const pts = Math.abs(Number(m[2]));
-    const fav = spreadFavorite(m[1], away, home);
+    const pts = Math.abs(Number(m[1]));
+    const fav = spreadFavorite(m[0], away, home);
     const awayFav = fav === away;
     const homeFav = fav === home;
     const score = gameScore(game);

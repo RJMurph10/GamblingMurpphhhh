@@ -16,6 +16,7 @@ import {
   statusText,
   type WcbbStandingRow,
 } from "@/lib/wcbb/wcbb";
+import { schoolName } from "@/lib/cbb/cbb";
 import { buildRatings, ratingRows } from "@/lib/wcbb/wcbb-model";
 import {
   CollegeSchedule,
@@ -93,7 +94,7 @@ function WcbbTeamPage() {
   if (!team) {
     return (
       <>
-        <PageTitle eyebrow="Wowomen's college basketball" title="Team" />
+        <PageTitle eyebrow="Women's college basketball" title="Team" />
         <WcbbEmpty>
           {isLoading ? "Loading team…" : "That team wasn't found."}{" "}
           <Link to="/wcbb/teams" className="text-acc">
@@ -128,7 +129,7 @@ function WcbbTeamPage() {
         <WcbbLogo team={team} className="size-14 shrink-0 sm:size-16" />
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-3">
-            <PageTitle eyebrow={eyebrow} title={team.name} />
+            <PageTitle eyebrow={eyebrow} title={schoolName(team)} />
             <span className="font-mono text-sm font-semibold tabular-nums text-mute">
               {!past && row
                 ? recordText(row.overall)

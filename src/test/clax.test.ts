@@ -63,7 +63,7 @@ describe("college lacrosse", () => {
 });
 
 describe("NCAA season file rows", () => {
-  it("turns a saved row into a game with the NCAA's teams, ranks and logos", async () => {
+  it("turns a saved row into a game with the NCAA's teams and ranks and ESPN's logos", async () => {
     const { gameFromRow } = await import("@/lib/clax/clax.server");
     const g = gameFromRow(
       [
@@ -88,7 +88,33 @@ describe("NCAA season file rows", () => {
     expect(g.home.team.id).toBe("duke");
     expect(g.home.rank).toBe(6);
     expect(g.away.rank).toBeUndefined();
-    expect(g.home.team.logo).toContain("/bgd/duke.svg");
+    // ESPN's logo, the same as college football and basketball
+    expect(g.home.team.logo).toBe("https://a.espncdn.com/i/teamlogos/ncaa/500/150.png");
     expect(g.period).toBe(5);
+  });
+});
+
+describe("placeholder faceoff times", () => {
+  it("treats an early-morning Eastern time as no time", async () => {
+    const { gameFromRow } = await import("@/lib/clax/clax.server");
+    const row = (start: string) =>
+      [String(start), start, "final", "duke", 15, "", "syracuse", 9, "", "FINAL", ""] as [
+        string,
+        string,
+        string,
+        string,
+        number,
+        string,
+        string,
+        number,
+        string,
+        string,
+        string,
+      ];
+    const placeholder = gameFromRow(row("2026-02-14T06:00Z"), {});
+    expect(placeholder.noTime).toBe(true);
+    expect(placeholder.date).toBe("2026-02-14T17:00:00Z");
+    expect(gameFromRow(row("2026-02-14T18:00Z"), {}).noTime).toBeUndefined();
+    expect(gameFromRow(row("2026-02-14"), {}).noTime).toBe(true);
   });
 });

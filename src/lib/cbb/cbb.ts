@@ -375,3 +375,10 @@ export const CBB_PAST_SEASONS = Array.from({ length: 2026 - 2019 }, (_, i) => {
   const y = 2025 - i;
   return `${y}-${String(y + 1).slice(2)}`;
 });
+
+/** The school alone ("Michigan State", not "Michigan State Spartans"): the full name less the mascot. */
+export function schoolName(t: Pick<CbbTeamRef, "name" | "short" | "nickname">): string {
+  const nick = (t.nickname ?? "").trim();
+  if (nick && t.name.endsWith(` ${nick}`)) return t.name.slice(0, -nick.length - 1);
+  return t.short || t.name;
+}
