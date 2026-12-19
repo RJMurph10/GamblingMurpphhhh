@@ -1,7 +1,15 @@
 /** Men's college basketball data hooks for the /cbb pages. */
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { getCbbGameDetail, getCbbRankings, getCbbRoster, getCbbSchedule } from "./cbb.functions";
+import { withPollRanks } from "@/lib/shared/college-polls";
+import {
+  getCbbGameDetail,
+  getCbbPastTeamSeason,
+  getCbbPolls,
+  getCbbRankings,
+  getCbbRoster,
+  getCbbSchedule,
+} from "./cbb.functions";
 import type { CbbConference, CbbGame, CbbSchedule, CbbTeamRef } from "./cbb";
 import { runCbbModel, type CbbModelRow } from "./cbb-model";
 import { parseEvent } from "./cbb-parse";
@@ -24,21 +32,13 @@ export function useCbbSchedule(refetchMs: number | false = 60_000) {
   });
   const data: CbbSchedule = query.data ?? EMPTY;
   const rankings = useCbbRankings();
-  // AP ranks on every game, not just the ESPN scoreboard days: the current poll for games not yet
-  // final (live, so a new poll shows at once), the rank at the time for finished games
-  const games: CbbGame[] = useMemo(() => {
-    const r = rankings.data;
-    if (!r || !Object.keys(r).length) return data.games;
-    return data.games.map((g) =>
-      g.status === "final"
-        ? g
-        : {
-            ...g,
-            away: { ...g.away, rank: r[g.away.team.id] },
-            home: { ...g.home, rank: r[g.home.team.id] },
-          },
-    );
-  }, [data.games, rankings.data]);
+  const polls = useCbbPolls(data.season);
+  // AP ranks on every game: the poll of the week a finished game was played, and the live poll for
+  // games not yet final (so a new poll shows at once and a team that drops out loses its number)
+  const games: CbbGame[] = useMemo(
+    () => withPollRanks(data.games, polls.data, rankings.data),
+    [data.games, polls.data, rankings.data],
+  );
   const teams = useMemo(
     () => new Map<string, CbbTeamRef>(data.teams.map((t) => [t.id, t])),
     [data.teams],
@@ -137,4 +137,34 @@ export function useCbbBrowserGames(enabled: boolean) {
       return [...byId.values()].sort((a, b) => a.date.localeCompare(b.date));
     },
   });
+}
+
+/** Every AP poll of a season ("2026-27"), for the rank each team had when a game was played. */
+export function useCbbPolls(label: string, past = false) {
+  return useQuery({
+    queryKey: ["cbb-polls", label],
+    queryFn: () => getCbbPolls({ data: { label, past } }),
+    enabled: /^\d{4}-\d{2}$/.test(label),
+    staleTime: past ? Infinity : 60 * 60_000,
+    // this season: a new week's poll joins within the hour (the newest also comes from the live poll)
+    refetchInterval: past ? false : 60 * 60_000,
+    retry: 1,
+  });
+}
+
+/** One team's games in a past season, with that season's weekly AP ranks on them. */
+export function useCbbPastTeamSeason(label: string, teamId: string, enabled: boolean) {
+  const games = useQuery({
+    queryKey: ["cbb-past-team", label, teamId],
+    queryFn: () => getCbbPastTeamSeason({ data: { label, teamId } }),
+    enabled,
+    staleTime: Infinity,
+    retry: 1,
+  });
+  const polls = useCbbPolls(enabled ? label : "", true);
+  const ranked = useMemo(
+    () => withPollRanks(games.data ?? [], polls.data, undefined),
+    [games.data, polls.data],
+  );
+  return { games: ranked, isLoading: games.isLoading };
 }

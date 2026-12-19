@@ -1,7 +1,8 @@
 /** Women's college basketball data hooks for the /wcbb pages. */
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { getWcbbGameDetail, getWcbbRankings, getWcbbRoster, getWcbbSchedule } from "./wcbb.functions";
+import { withPollRanks } from "@/lib/shared/college-polls";
+import { getWcbbGameDetail, getWcbbPastTeamSeason, getWcbbPolls, getWcbbRankings, getWcbbRoster, getWcbbSchedule } from "./wcbb.functions";
 import type { WcbbConference, WcbbGame, WcbbSchedule, WcbbTeamRef } from "./wcbb";
 import { runWcbbModel, type WcbbModelRow } from "./wcbb-model";
 
@@ -23,21 +24,13 @@ export function useWcbbSchedule(refetchMs: number | false = 60_000) {
   });
   const data: WcbbSchedule = query.data ?? EMPTY;
   const rankings = useWcbbRankings();
-  // AP ranks on every game, not just the ESPN scoreboard days: the current poll for games not yet
-  // final (live, so a new poll shows at once), the rank at the time for finished games
-  const games: WcbbGame[] = useMemo(() => {
-    const r = rankings.data;
-    if (!r || !Object.keys(r).length) return data.games;
-    return data.games.map((g) =>
-      g.status === "final"
-        ? g
-        : {
-            ...g,
-            away: { ...g.away, rank: r[g.away.team.id] },
-            home: { ...g.home, rank: r[g.home.team.id] },
-          },
-    );
-  }, [data.games, rankings.data]);
+  const polls = useWcbbPolls(data.season);
+  // AP ranks on every game: the poll of the week a finished game was played, and the live poll for
+  // games not yet final (so a new poll shows at once and a team that drops out loses its number)
+  const games: WcbbGame[] = useMemo(
+    () => withPollRanks(data.games, polls.data, rankings.data),
+    [data.games, polls.data, rankings.data],
+  );
   const teams = useMemo(() => new Map<string, WcbbTeamRef>(data.teams.map((t) => [t.id, t])), [data.teams]);
   const conferences = useMemo(
     () => new Map<string, WcbbConference>(data.conferences.map((c) => [c.id, c])),
@@ -79,4 +72,34 @@ export function useWcbbRoster(teamId: string) {
     staleTime: 60 * 60_000,
     retry: 1,
   });
+}
+
+/** Every AP poll of a season ("2026-27"), for the rank each team had when a game was played. */
+export function useWcbbPolls(label: string, past = false) {
+  return useQuery({
+    queryKey: ["wcbb-polls", label],
+    queryFn: () => getWcbbPolls({ data: { label, past } }),
+    enabled: /^\d{4}-\d{2}$/.test(label),
+    staleTime: past ? Infinity : 60 * 60_000,
+    // this season: a new week's poll joins within the hour (the newest also comes from the live poll)
+    refetchInterval: past ? false : 60 * 60_000,
+    retry: 1,
+  });
+}
+
+/** One team's games in a past season, with that season's weekly AP ranks on them. */
+export function useWcbbPastTeamSeason(label: string, teamId: string, enabled: boolean) {
+  const games = useQuery({
+    queryKey: ["wcbb-past-team", label, teamId],
+    queryFn: () => getWcbbPastTeamSeason({ data: { label, teamId } }),
+    enabled,
+    staleTime: Infinity,
+    retry: 1,
+  });
+  const polls = useWcbbPolls(enabled ? label : "", true);
+  const ranked = useMemo(
+    () => withPollRanks(((games.data ?? []) as unknown as WcbbGame[]), polls.data, undefined),
+    [games.data, polls.data],
+  );
+  return { games: ranked, isLoading: games.isLoading };
 }

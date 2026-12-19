@@ -1,6 +1,8 @@
 import { etDays, gameFirst, scheduleFirst } from "@/lib/shared/snapshots.server";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { fetchApPolls, fetchPastTeamSeason } from "@/lib/shared/college-hoops-history.server";
+import { espnSeasonOf, type ApPoll } from "@/lib/shared/college-polls";
 import {
   fetchCbbGameDetail,
   fetchCbbRankings,
@@ -33,3 +35,24 @@ export const getCbbGameDetail = createServerFn({ method: "GET" })
 export const getCbbRoster = createServerFn({ method: "GET" })
   .inputValidator((data) => z.object({ teamId: z.string() }).parse(data))
   .handler(async ({ data }) => fetchCbbRoster(data.teamId));
+
+const CBB_CORE =
+  "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball";
+
+/** Every AP poll of a season ("2026-27"), oldest first, for the ranks on finished games. */
+export const getCbbPolls = createServerFn({ method: "GET" })
+  .inputValidator((data) =>
+    z.object({ label: z.string().regex(/^\d{4}-\d{2}$/), past: z.boolean() }).parse(data),
+  )
+  .handler(async ({ data }) =>
+    fetchApPolls(CBB_CORE, espnSeasonOf(data.label), data.past).catch(() => [] as ApPoll[]),
+  );
+
+/** One team's games in a past season (closing lines), from the cbb-history branch. */
+export const getCbbPastTeamSeason = createServerFn({ method: "GET" })
+  .inputValidator((data) =>
+    z
+      .object({ label: z.string().regex(/^\d{4}-\d{2}$/), teamId: z.string().regex(/^\d+$/) })
+      .parse(data),
+  )
+  .handler(async ({ data }) => fetchPastTeamSeason("cbb-history", data.label, data.teamId));
