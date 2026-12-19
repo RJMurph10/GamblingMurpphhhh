@@ -7,18 +7,18 @@
   "id": "2565",
   "abbr": "SIUE",
   "name": "SIU Edwardsville Cougars",
-  "score": 19
+  "score": 70
  },
  "home": {
   "id": "2674",
   "abbr": "VAL",
   "name": "Valparaiso Beacons",
-  "score": 23
+  "score": 74
  },
  "neutral": false,
  "venue": "Athletics-Recreation Center",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-17T22:51:26.194Z",
@@ -851,5 +851,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 70,
+  "home": 74
+ }
 }

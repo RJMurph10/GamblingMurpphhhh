@@ -7,18 +7,18 @@
   "id": "2400",
   "abbr": "MVSU",
   "name": "Mississippi Valley State Delta Devils",
-  "score": 2
+  "score": 60
  },
  "home": {
   "id": "2655",
   "abbr": "TULN",
   "name": "Tulane Green Wave",
-  "score": 5
+  "score": 69
  },
  "neutral": false,
  "venue": "Avron B. Fogelman Arena in the Devlin Fieldhouse",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-18T02:42:06.696Z",
@@ -395,5 +395,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 60,
+  "home": 69
+ }
 }

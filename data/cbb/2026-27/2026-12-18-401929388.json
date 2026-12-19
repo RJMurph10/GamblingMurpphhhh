@@ -7,18 +7,18 @@
   "id": "2571",
   "abbr": "SDST",
   "name": "South Dakota State Jackrabbits",
-  "score": 32
+  "score": 69
  },
  "home": {
   "id": "2198",
   "abbr": "EKU",
   "name": "Eastern Kentucky Colonels",
-  "score": 28
+  "score": 62
  },
  "neutral": false,
  "venue": "Baptist Health Arena",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-17T22:51:26.194Z",
@@ -851,5 +851,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 69,
+  "home": 62
+ }
 }

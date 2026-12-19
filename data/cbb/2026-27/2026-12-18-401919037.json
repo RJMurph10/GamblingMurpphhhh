@@ -7,18 +7,18 @@
   "id": "2569",
   "abbr": "SCST",
   "name": "South Carolina State Bulldogs",
-  "score": 4
+  "score": 65
  },
  "home": {
   "id": "2724",
   "abbr": "WICH",
   "name": "Wichita State Shockers",
-  "score": 5
+  "score": 91
  },
  "neutral": false,
  "venue": "Charles Koch Arena",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-18T02:42:06.696Z",
@@ -395,5 +395,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 65,
+  "home": 91
+ }
 }

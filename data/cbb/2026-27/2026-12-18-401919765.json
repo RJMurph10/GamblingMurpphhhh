@@ -7,18 +7,18 @@
   "id": "161",
   "abbr": "FDU",
   "name": "Fairleigh Dickinson Knights",
-  "score": 30
+  "score": 68
  },
  "home": {
   "id": "2352",
   "abbr": "L-MD",
   "name": "Loyola Maryland Greyhounds",
-  "score": 24
+  "score": 60
  },
  "neutral": false,
  "venue": "Reitz Arena",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-18T02:46:20.238Z",
@@ -810,5 +810,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 68,
+  "home": 60
+ }
 }

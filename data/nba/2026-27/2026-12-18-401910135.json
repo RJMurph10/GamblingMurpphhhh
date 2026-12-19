@@ -7,18 +7,18 @@
   "id": "18",
   "abbr": "NY",
   "name": "New York Knicks",
-  "score": 26
+  "score": 105
  },
  "home": {
   "id": "27",
   "abbr": "WSH",
   "name": "Washington Wizards",
-  "score": 28
+  "score": 108
  },
  "neutral": false,
  "venue": "Capital One Arena",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-17T19:59:45.326Z",
@@ -4342,5 +4342,9 @@
    "Mohamed Diawara",
    "NY"
   ]
+ },
+ "final": {
+  "away": 105,
+  "home": 108
  }
 }
