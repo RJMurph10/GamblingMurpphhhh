@@ -81,7 +81,7 @@ export function CollegeSchedule({
   team: CbbTeamRef;
   games: CbbGame[];
   loading: boolean;
-  gamePath: "/cbb/games/$gameId" | "/wcbb/games/$gameId";
+  gamePath: "/cbb/games/$gameId" | "/wcbb/games/$gameId" | "/clax/games/$gameId";
   Logo: LogoComp;
   /** The league's live status ("2nd 4:12" / "Q3 4:12"). */
   statusText: (g: CbbGame) => string;

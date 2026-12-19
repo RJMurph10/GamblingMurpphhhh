@@ -1,0 +1,150 @@
+/**
+ * Browser-safe men's college lacrosse (NCAA Division I) shapes and helpers. Games come from ESPN's
+ * college lacrosse scoreboard in the same shape as college basketball's (CbbGame), so the college
+ * schedule, record boxes and rank helpers work unchanged; periods here are quarters.
+ */
+import type { CbbGame, CbbTeamRef } from "@/lib/cbb/cbb";
+
+export type ClaxGame = CbbGame;
+export type ClaxTeamRef = CbbTeamRef;
+
+export interface ClaxSeason {
+  /** The season's year (the spring it's played in): 2027 for February–May 2027. */
+  season: number;
+  games: ClaxGame[];
+  teams: ClaxTeamRef[];
+  /** When the owner's saved lines were last updated (null when none are saved yet). */
+  linesUpdated: string | null;
+}
+
+/**
+ * The owner's saved lines for a season (props-site clax/lines-<year>.json), by ESPN game id:
+ * [homeSpread, total, homeMoneyline, awayMoneyline] (home spread negative = home favored; null = none).
+ */
+export interface ClaxLinesFile {
+  updated?: string;
+  book?: string;
+  games: Record<string, (number | null)[]>;
+}
+
+/** The first season with full-season betting lines (books posted only scattered games before). */
+export const CLAX_FIRST_LINES_SEASON = 2023;
+/** The first season ESPN's scoreboard is read for. */
+export const CLAX_FIRST_SEASON = 2019;
+
+/** The season shown: the spring's season from August on is next year's (it starts in February). */
+export function claxSeasonOf(now = new Date()): number {
+  return now.getUTCMonth() + 1 >= 8 ? now.getUTCFullYear() + 1 : now.getUTCFullYear();
+}
+
+/** Every season from the first, newest first. */
+export const claxSeasons = (now = new Date()) =>
+  Array.from(
+    { length: claxSeasonOf(now) - CLAX_FIRST_SEASON + 1 },
+    (_, i) => claxSeasonOf(now) - i,
+  );
+
+export const hasScore = (g: ClaxGame) => g.away.score !== null && g.home.score !== null;
+
+/** "Q3 8:12", "Halftime", "OT", "Final/OT", or the start time. */
+export function claxStatusText(g: ClaxGame): string {
+  if (g.status === "final")
+    return g.period > 4 ? `Final/${g.period === 5 ? "OT" : `${g.period - 4}OT`}` : "Final";
+  if (g.status === "postponed") return "Postponed";
+  if (g.status === "live") {
+    if (/half/i.test(g.statusDetail)) return "Halftime";
+    const q = g.period > 4 ? (g.period === 5 ? "OT" : `${g.period - 4}OT`) : `Q${g.period || 1}`;
+    return g.clock ? `${q} ${g.clock}` : q;
+  }
+  return new Date(g.date).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+}
+
+/** Quarter labels for a line score: Q1-Q4, then OT, 2OT… */
+export const claxPeriodLabel = (i: number) => (i < 4 ? `Q${i + 1}` : i === 4 ? "OT" : `${i - 3}OT`);
+
+/** Teams by id from a season's games (ESPN's scoreboard carries name, logo, color and conference). */
+export function teamsOf(games: ClaxGame[]): ClaxTeamRef[] {
+  const m = new Map<string, ClaxTeamRef>();
+  for (const g of games)
+    for (const t of [g.home.team, g.away.team]) if (!m.has(t.id)) m.set(t.id, t);
+  return [...m.values()].sort((a, b) => a.short.localeCompare(b.short));
+}
+
+/** Win-loss from finished games. */
+export function claxRecord(games: ClaxGame[], teamId: string) {
+  let w = 0;
+  let l = 0;
+  for (const g of games) {
+    if (g.status !== "final" || !hasScore(g)) continue;
+    const home = g.home.team.id === teamId;
+    if (!home && g.away.team.id !== teamId) continue;
+    const m = home ? g.home.score! - g.away.score! : g.away.score! - g.home.score!;
+    if (m > 0) w++;
+    else if (m < 0) l++;
+  }
+  return { w, l };
+}
+
+/** Puts the owner's saved lines on the games ESPN shows no line for. */
+export function withSavedLines(
+  games: ClaxGame[],
+  file: ClaxLinesFile | null | undefined,
+): ClaxGame[] {
+  if (!file?.games) return games;
+  return games.map((g) => {
+    const l = file.games[g.id];
+    if (!l || (g.odds?.spread != null && g.odds?.total != null)) return g;
+    return {
+      ...g,
+      odds: {
+        spread: g.odds?.spread ?? l[0] ?? null,
+        total: g.odds?.total ?? l[1] ?? null,
+        mlHome: g.odds?.mlHome ?? l[2] ?? null,
+        mlAway: g.odds?.mlAway ?? l[3] ?? null,
+        provider: g.odds?.provider ?? file.book ?? "saved",
+      },
+    };
+  });
+}
+
+/** Season pulse: finished games, the moneyline favorite's win rate, favorites against the spread, overs. */
+export function claxPulse(games: ClaxGame[]) {
+  let finals = 0;
+  let goals = 0;
+  let favGames = 0;
+  let favWins = 0;
+  let ats = 0;
+  let favCovers = 0;
+  let ou = 0;
+  let overs = 0;
+  for (const g of games) {
+    if (g.status !== "final" || !hasScore(g)) continue;
+    finals++;
+    const h = g.home.score as number;
+    const a = g.away.score as number;
+    goals += h + a;
+    const o = g.odds;
+    if (o?.mlHome != null && o?.mlAway != null && o.mlHome !== o.mlAway && h !== a) {
+      favGames++;
+      if (o.mlHome < o.mlAway === h > a) favWins++;
+    }
+    if (o?.spread != null && o.spread !== 0) {
+      const v = (o.spread < 0 ? h - a : a - h) - Math.abs(o.spread);
+      if (v !== 0) {
+        ats++;
+        if (v > 0) favCovers++;
+      }
+    }
+    if (o?.total != null && o.total > 0 && h + a !== o.total) {
+      ou++;
+      if (h + a > o.total) overs++;
+    }
+  }
+  return {
+    finals,
+    goalsPerGame: finals ? goals / finals : null,
+    favWin: favGames ? { n: favGames, w: favWins } : null,
+    favAts: ats ? { n: ats, w: favCovers } : null,
+    overs: ou ? { n: ou, w: overs } : null,
+  };
+}
