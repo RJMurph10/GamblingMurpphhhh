@@ -3,6 +3,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { PageTitle, Panel, PanelHeader, StatCard } from "@/components/shared/booth";
 import { CbaseEmpty, CbaseLogo } from "@/components/cbase/CbaseBits";
 import { HeaderRank } from "@/components/shared/CollegeHoopsTeam";
+import { ConferenceMark } from "@/components/shared/ConferenceMark";
 import { LineRecordStrip } from "@/components/shared/LineRecordStrip";
 import { SeasonSelect } from "@/components/shared/SeasonSelect";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -102,7 +103,10 @@ function CbaseTeamPage() {
         <CbaseLogo team={t} className="size-14 shrink-0 sm:size-16" />
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-3">
-            <PageTitle eyebrow={t.conf.toUpperCase()} title={t.name} />
+            <PageTitle
+              eyebrow={<ConferenceMark key={t.conf} name={t.conf.toUpperCase()} full={t.conf} />}
+              title={t.name}
+            />
             <span className="font-mono text-sm font-semibold tabular-nums text-mute">
               {t.w}-{t.l}
             </span>

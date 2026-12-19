@@ -21,6 +21,7 @@ import { getConferenceTeamOverviewStats } from "@/lib/cfb/cfb.functions";
 import { playerRoute, teamKey, teamRoute, useLeague } from "@/lib/shared/league-links";
 import { useCfbSchedule, useCfbTop25 } from "@/lib/cfb/use-cfb";
 import { HeaderRank } from "@/components/shared/CollegeHoopsTeam";
+import { ConferenceMark } from "@/components/shared/ConferenceMark";
 import {
   getLiveSchedule,
   getTeamDepthChart,
@@ -155,9 +156,12 @@ export function TeamDetail({ team }: { team: Team }) {
           <div className="flex flex-wrap items-center gap-3">
             <PageTitle
               eyebrow={
-                college
-                  ? team.conference || "FBS"
-                  : `${team.conference} ${team.division}`
+                college ? (
+                  // the conference's logo (Big Ten, SEC, ACC...) where ESPN has one, else its name
+                  <ConferenceMark key={team.conference || "FBS"} name={team.conference || "FBS"} />
+                ) : (
+                  `${team.conference} ${team.division}`
+                )
               }
               title={`${team.city} ${team.name}`}
             />
