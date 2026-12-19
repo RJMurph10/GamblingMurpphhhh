@@ -393,9 +393,12 @@ export function PageTitle({
   title,
   aside,
   leading,
+  under,
 }: {
   eyebrow?: ReactNode;
   title: string;
+  /** A row under the title (a college team's conference logo and record). */
+  under?: ReactNode;
   aside?: ReactNode;
   /** Shown left of the eyebrow and title (a team logo). */
   leading?: ReactNode;
@@ -415,6 +418,7 @@ export function PageTitle({
             {title}
           </h1>
         ) : null}
+        {under ? <div className="mt-2 flex items-center gap-2.5">{under}</div> : null}
         </div>
       </div>
       {aside}

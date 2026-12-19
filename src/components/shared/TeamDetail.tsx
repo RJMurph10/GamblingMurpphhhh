@@ -174,28 +174,30 @@ export function TeamDetail({ team }: { team: Team }) {
         </span>
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-3">
-            <PageTitle
-              eyebrow={
-                college ? (
-                  // the conference's logo (Big Ten, SEC, ACC...) where ESPN has one, else its name;
-                  // nothing for an independent (Notre Dame)
-                  isIndependent(team.conference) ? undefined : (
-                    <ConferenceMark
-                      key={team.conference}
-                      name={team.conference}
-                      id={team.conferenceId}
-                    />
-                  )
-                ) : (
-                  `${team.conference} ${team.division}`
-                )
-              }
-              // college: the school alone ("Notre Dame", not "Notre Dame Fighting Irish")
-              title={college ? collegeSchool(team) : `${team.city} ${team.name}`}
-            />
-            <span className="font-mono text-sm font-semibold tabular-nums text-mute">
-              {record.w}-{record.l}{record.t ? `-${record.t}` : ""}
-            </span>
+            {college ? (
+              // college: the school, then its conference logo with the record beside it
+              // (nothing for an independent like Notre Dame)
+              <PageTitle
+                title={collegeSchool(team)}
+                under={
+                  <>
+                    {isIndependent(team.conference) ? null : (
+                      <ConferenceMark key={team.conference} name={team.conference} id={team.conferenceId} />
+                    )}
+                    <span className="font-mono text-sm font-semibold tabular-nums text-mute">
+                      {record.w}-{record.l}{record.t ? `-${record.t}` : ""}
+                    </span>
+                  </>
+                }
+              />
+            ) : (
+              <>
+                <PageTitle eyebrow={`${team.conference} ${team.division}`} title={`${team.city} ${team.name}`} />
+                <span className="font-mono text-sm font-semibold tabular-nums text-mute">
+                  {record.w}-{record.l}{record.t ? `-${record.t}` : ""}
+                </span>
+              </>
+            )}
           </div>
           {showTeamMetrics ? (
             <div className="mt-1 flex items-center gap-2 font-mono text-[10px] uppercase tracking-wider text-faint">

@@ -103,13 +103,18 @@ function CbaseTeamPage() {
         <CbaseLogo team={t} className="size-14 shrink-0 sm:size-16" />
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-3">
+            {/* the school, then its conference logo with the record beside it */}
             <PageTitle
-              eyebrow={<ConferenceMark key={t.conf} name={t.conf.toUpperCase()} full={t.conf} />}
               title={t.name}
+              under={
+                <>
+                  <ConferenceMark key={t.conf} name={t.conf.toUpperCase()} full={t.conf} />
+                  <span className="font-mono text-sm font-semibold tabular-nums text-mute">
+                    {t.w}-{t.l}
+                  </span>
+                </>
+              }
             />
-            <span className="font-mono text-sm font-semibold tabular-nums text-mute">
-              {t.w}-{t.l}
-            </span>
           </div>
         </div>
       </div>
