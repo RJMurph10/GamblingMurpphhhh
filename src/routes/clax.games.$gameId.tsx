@@ -122,12 +122,17 @@ function ClaxGamePage() {
             {side(game.home)}
           </div>
         </div>
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 border-t border-line/10 pt-3 font-mono text-xs text-mute">
-          <span className={`inline-flex items-center gap-1 ${cls.spread}`}>
-            Spread: <ClaxSpread game={game} />
+        {/* as on the NFL page: the labels plain, only the numbers colored by the result */}
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-t border-line/10 pt-3 font-mono text-[11px] text-mute">
+          <span>Spread:</span>
+          <span className={`inline-flex items-center ${cls.spread}`}>
+            <ClaxSpread game={game} />
           </span>
-          <span aria-hidden>·</span>
-          <span className={cls.total}>O/U: {game.odds?.total ?? "—"}</span>
+          <span className="text-mute">·</span>
+          <span>O/U:</span>
+          <span className={`font-semibold tabular-nums ${cls.total}`}>
+            {game.odds?.total ?? "—"}
+          </span>
         </div>
       </Panel>
 
