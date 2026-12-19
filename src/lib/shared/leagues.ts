@@ -4,7 +4,18 @@
  */
 
 export type LeagueId =
-  "nfl" | "cfb" | "nba" | "nhl" | "mlb" | "cbb" | "wnba" | "wcbb" | "cbase" | "pll" | "nll";
+  | "nfl"
+  | "cfb"
+  | "nba"
+  | "nhl"
+  | "mlb"
+  | "cbb"
+  | "wnba"
+  | "wcbb"
+  | "cbase"
+  | "clax"
+  | "pll"
+  | "nll";
 
 export interface League {
   id: LeagueId;
@@ -70,6 +81,14 @@ export const LEAGUES: League[] = [
     prefix: "/cbase",
     live: true,
     sections: ["teams", "games", "model"],
+  },
+  {
+    id: "clax",
+    short: "CLAX",
+    name: "College lacrosse (men's D-I)",
+    prefix: "/clax",
+    live: true,
+    sections: ["teams", "games"],
   },
   {
     id: "pll",

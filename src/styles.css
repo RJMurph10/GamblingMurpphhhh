@@ -86,6 +86,7 @@
   --acc-wnba: oklch(0.782 0.129 212);
   --acc-wcbb: oklch(0.782 0.129 212);
   --acc-cbase: oklch(0.782 0.129 212);
+  --acc-clax: oklch(0.782 0.129 212);
   --acc-pll: oklch(0.782 0.129 212);
   --acc-nll: oklch(0.782 0.129 212);
 
@@ -206,6 +207,10 @@
 
 [data-league="cbase"] {
   --acc: var(--acc-cbase);
+}
+
+[data-league="clax"] {
+  --acc: var(--acc-clax);
 }
 
 [data-league="pll"] {

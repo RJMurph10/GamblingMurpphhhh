@@ -98,6 +98,12 @@ const cbaseNav = [
   { to: "/cbase/model", label: "Model" },
 ] as const;
 
+const claxNav = [
+  { to: "/clax", label: "Dashboard" },
+  { to: "/clax/teams", label: "Teams" },
+  { to: "/clax/games", label: "Games" },
+] as const;
+
 const cfbNav = [
   { to: "/cfb", label: "Dashboard" },
   { to: "/cfb/teams", label: "Teams" },
@@ -118,6 +124,7 @@ const LEAGUE_DOT: Record<string, string> = {
   wnba: "var(--acc-wnba)",
   wcbb: "var(--acc-wcbb)",
   cbase: "var(--acc-cbase)",
+  clax: "var(--acc-clax)",
   pll: "var(--acc-pll)",
   nll: "var(--acc-nll)",
 };
@@ -234,7 +241,9 @@ function SiteHeader() {
                   ? wcbbNav
                   : league.id === "cbase"
                     ? cbaseNav
-                    : league.id === "pll"
+                    : league.id === "clax"
+                      ? claxNav
+                      : league.id === "pll"
                       ? pllNav
                       : league.id === "nll"
                         ? nllNav
@@ -259,6 +268,7 @@ function SiteHeader() {
                   "/wnba",
                   "/wcbb",
                   "/cbase",
+                  "/clax",
                   "/pll",
                   "/nll",
                 ].includes(item.to),
@@ -290,6 +300,7 @@ function SiteFooter() {
         league.id === "wnba" ||
         league.id === "wcbb" ||
         league.id === "cbase" ||
+        league.id === "clax" ||
         league.id === "pll" ||
         league.id === "nll"
           ? ""

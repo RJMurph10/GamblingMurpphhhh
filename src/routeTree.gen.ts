@@ -22,6 +22,7 @@ import { Route as CbbModelRouteImport } from './routes/cbb.model'
 import { Route as CfbIndexRouteImport } from './routes/cfb.index'
 import { Route as CfbModelRouteImport } from './routes/cfb.model'
 import { Route as CfbPropsRouteImport } from './routes/cfb.props'
+import { Route as ClaxIndexRouteImport } from './routes/clax.index'
 import { Route as GamesIndexRouteImport } from './routes/games.index'
 import { Route as GamesGameIdRouteImport } from './routes/games.$gameId'
 import { Route as MlbIndexRouteImport } from './routes/mlb.index'
@@ -61,6 +62,10 @@ import { Route as CfbPlayersIndexRouteImport } from './routes/cfb.players.index'
 import { Route as CfbPlayersPlayerIdRouteImport } from './routes/cfb.players.$playerId'
 import { Route as CfbTeamsIndexRouteImport } from './routes/cfb.teams.index'
 import { Route as CfbTeamsTeamIdRouteImport } from './routes/cfb.teams.$teamId'
+import { Route as ClaxGamesIndexRouteImport } from './routes/clax.games.index'
+import { Route as ClaxGamesGameIdRouteImport } from './routes/clax.games.$gameId'
+import { Route as ClaxTeamsIndexRouteImport } from './routes/clax.teams.index'
+import { Route as ClaxTeamsTeamIdRouteImport } from './routes/clax.teams.$teamId'
 import { Route as MlbGamesIndexRouteImport } from './routes/mlb.games.index'
 import { Route as MlbGamesGameIdRouteImport } from './routes/mlb.games.$gameId'
 import { Route as MlbTeamsIndexRouteImport } from './routes/mlb.teams.index'
@@ -161,6 +166,11 @@ const CfbModelRoute = CfbModelRouteImport.update({
 const CfbPropsRoute = CfbPropsRouteImport.update({
   id: '/cfb/props',
   path: '/cfb/props',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClaxIndexRoute = ClaxIndexRouteImport.update({
+  id: '/clax/',
+  path: '/clax/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GamesIndexRoute = GamesIndexRouteImport.update({
@@ -356,6 +366,26 @@ const CfbTeamsIndexRoute = CfbTeamsIndexRouteImport.update({
 const CfbTeamsTeamIdRoute = CfbTeamsTeamIdRouteImport.update({
   id: '/cfb/teams/$teamId',
   path: '/cfb/teams/$teamId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClaxGamesIndexRoute = ClaxGamesIndexRouteImport.update({
+  id: '/clax/games/',
+  path: '/clax/games/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClaxGamesGameIdRoute = ClaxGamesGameIdRouteImport.update({
+  id: '/clax/games/$gameId',
+  path: '/clax/games/$gameId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClaxTeamsIndexRoute = ClaxTeamsIndexRouteImport.update({
+  id: '/clax/teams/',
+  path: '/clax/teams/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClaxTeamsTeamIdRoute = ClaxTeamsTeamIdRouteImport.update({
+  id: '/clax/teams/$teamId',
+  path: '/clax/teams/$teamId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MlbGamesIndexRoute = MlbGamesIndexRouteImport.update({
@@ -568,6 +598,7 @@ export interface FileRoutesByFullPath {
   '/cbase/': typeof CbaseIndexRoute
   '/cbb/': typeof CbbIndexRoute
   '/cfb/': typeof CfbIndexRoute
+  '/clax/': typeof ClaxIndexRoute
   '/games/': typeof GamesIndexRoute
   '/mlb/': typeof MlbIndexRoute
   '/nba/': typeof NbaIndexRoute
@@ -585,6 +616,8 @@ export interface FileRoutesByFullPath {
   '/cfb/games/$gameId': typeof CfbGamesGameIdRoute
   '/cfb/players/$playerId': typeof CfbPlayersPlayerIdRoute
   '/cfb/teams/$teamId': typeof CfbTeamsTeamIdRoute
+  '/clax/games/$gameId': typeof ClaxGamesGameIdRoute
+  '/clax/teams/$teamId': typeof ClaxTeamsTeamIdRoute
   '/mlb/games/$gameId': typeof MlbGamesGameIdRoute
   '/mlb/teams/$teamId': typeof MlbTeamsTeamIdRoute
   '/nba/games/$gameId': typeof NbaGamesGameIdRoute
@@ -610,6 +643,8 @@ export interface FileRoutesByFullPath {
   '/cfb/games/': typeof CfbGamesIndexRoute
   '/cfb/players/': typeof CfbPlayersIndexRoute
   '/cfb/teams/': typeof CfbTeamsIndexRoute
+  '/clax/games/': typeof ClaxGamesIndexRoute
+  '/clax/teams/': typeof ClaxTeamsIndexRoute
   '/mlb/games/': typeof MlbGamesIndexRoute
   '/mlb/teams/': typeof MlbTeamsIndexRoute
   '/nba/games/': typeof NbaGamesIndexRoute
@@ -658,6 +693,7 @@ export interface FileRoutesByTo {
   '/cbase': typeof CbaseIndexRoute
   '/cbb': typeof CbbIndexRoute
   '/cfb': typeof CfbIndexRoute
+  '/clax': typeof ClaxIndexRoute
   '/games': typeof GamesIndexRoute
   '/mlb': typeof MlbIndexRoute
   '/nba': typeof NbaIndexRoute
@@ -675,6 +711,8 @@ export interface FileRoutesByTo {
   '/cfb/games/$gameId': typeof CfbGamesGameIdRoute
   '/cfb/players/$playerId': typeof CfbPlayersPlayerIdRoute
   '/cfb/teams/$teamId': typeof CfbTeamsTeamIdRoute
+  '/clax/games/$gameId': typeof ClaxGamesGameIdRoute
+  '/clax/teams/$teamId': typeof ClaxTeamsTeamIdRoute
   '/mlb/games/$gameId': typeof MlbGamesGameIdRoute
   '/mlb/teams/$teamId': typeof MlbTeamsTeamIdRoute
   '/nba/games/$gameId': typeof NbaGamesGameIdRoute
@@ -700,6 +738,8 @@ export interface FileRoutesByTo {
   '/cfb/games': typeof CfbGamesIndexRoute
   '/cfb/players': typeof CfbPlayersIndexRoute
   '/cfb/teams': typeof CfbTeamsIndexRoute
+  '/clax/games': typeof ClaxGamesIndexRoute
+  '/clax/teams': typeof ClaxTeamsIndexRoute
   '/mlb/games': typeof MlbGamesIndexRoute
   '/mlb/teams': typeof MlbTeamsIndexRoute
   '/nba/games': typeof NbaGamesIndexRoute
@@ -749,6 +789,7 @@ export interface FileRoutesById {
   '/cbase/': typeof CbaseIndexRoute
   '/cbb/': typeof CbbIndexRoute
   '/cfb/': typeof CfbIndexRoute
+  '/clax/': typeof ClaxIndexRoute
   '/games/': typeof GamesIndexRoute
   '/mlb/': typeof MlbIndexRoute
   '/nba/': typeof NbaIndexRoute
@@ -766,6 +807,8 @@ export interface FileRoutesById {
   '/cfb/games/$gameId': typeof CfbGamesGameIdRoute
   '/cfb/players/$playerId': typeof CfbPlayersPlayerIdRoute
   '/cfb/teams/$teamId': typeof CfbTeamsTeamIdRoute
+  '/clax/games/$gameId': typeof ClaxGamesGameIdRoute
+  '/clax/teams/$teamId': typeof ClaxTeamsTeamIdRoute
   '/mlb/games/$gameId': typeof MlbGamesGameIdRoute
   '/mlb/teams/$teamId': typeof MlbTeamsTeamIdRoute
   '/nba/games/$gameId': typeof NbaGamesGameIdRoute
@@ -791,6 +834,8 @@ export interface FileRoutesById {
   '/cfb/games/': typeof CfbGamesIndexRoute
   '/cfb/players/': typeof CfbPlayersIndexRoute
   '/cfb/teams/': typeof CfbTeamsIndexRoute
+  '/clax/games/': typeof ClaxGamesIndexRoute
+  '/clax/teams/': typeof ClaxTeamsIndexRoute
   '/mlb/games/': typeof MlbGamesIndexRoute
   '/mlb/teams/': typeof MlbTeamsIndexRoute
   '/nba/games/': typeof NbaGamesIndexRoute
@@ -841,6 +886,7 @@ export interface FileRouteTypes {
     | '/cbase/'
     | '/cbb/'
     | '/cfb/'
+    | '/clax/'
     | '/games/'
     | '/mlb/'
     | '/nba/'
@@ -858,6 +904,8 @@ export interface FileRouteTypes {
     | '/cfb/games/$gameId'
     | '/cfb/players/$playerId'
     | '/cfb/teams/$teamId'
+    | '/clax/games/$gameId'
+    | '/clax/teams/$teamId'
     | '/mlb/games/$gameId'
     | '/mlb/teams/$teamId'
     | '/nba/games/$gameId'
@@ -883,6 +931,8 @@ export interface FileRouteTypes {
     | '/cfb/games/'
     | '/cfb/players/'
     | '/cfb/teams/'
+    | '/clax/games/'
+    | '/clax/teams/'
     | '/mlb/games/'
     | '/mlb/teams/'
     | '/nba/games/'
@@ -931,6 +981,7 @@ export interface FileRouteTypes {
     | '/cbase'
     | '/cbb'
     | '/cfb'
+    | '/clax'
     | '/games'
     | '/mlb'
     | '/nba'
@@ -948,6 +999,8 @@ export interface FileRouteTypes {
     | '/cfb/games/$gameId'
     | '/cfb/players/$playerId'
     | '/cfb/teams/$teamId'
+    | '/clax/games/$gameId'
+    | '/clax/teams/$teamId'
     | '/mlb/games/$gameId'
     | '/mlb/teams/$teamId'
     | '/nba/games/$gameId'
@@ -973,6 +1026,8 @@ export interface FileRouteTypes {
     | '/cfb/games'
     | '/cfb/players'
     | '/cfb/teams'
+    | '/clax/games'
+    | '/clax/teams'
     | '/mlb/games'
     | '/mlb/teams'
     | '/nba/games'
@@ -1021,6 +1076,7 @@ export interface FileRouteTypes {
     | '/cbase/'
     | '/cbb/'
     | '/cfb/'
+    | '/clax/'
     | '/games/'
     | '/mlb/'
     | '/nba/'
@@ -1038,6 +1094,8 @@ export interface FileRouteTypes {
     | '/cfb/games/$gameId'
     | '/cfb/players/$playerId'
     | '/cfb/teams/$teamId'
+    | '/clax/games/$gameId'
+    | '/clax/teams/$teamId'
     | '/mlb/games/$gameId'
     | '/mlb/teams/$teamId'
     | '/nba/games/$gameId'
@@ -1063,6 +1121,8 @@ export interface FileRouteTypes {
     | '/cfb/games/'
     | '/cfb/players/'
     | '/cfb/teams/'
+    | '/clax/games/'
+    | '/clax/teams/'
     | '/mlb/games/'
     | '/mlb/teams/'
     | '/nba/games/'
@@ -1112,6 +1172,7 @@ export interface RootRouteChildren {
   CbaseIndexRoute: typeof CbaseIndexRoute
   CbbIndexRoute: typeof CbbIndexRoute
   CfbIndexRoute: typeof CfbIndexRoute
+  ClaxIndexRoute: typeof ClaxIndexRoute
   GamesIndexRoute: typeof GamesIndexRoute
   MlbIndexRoute: typeof MlbIndexRoute
   NbaIndexRoute: typeof NbaIndexRoute
@@ -1129,6 +1190,8 @@ export interface RootRouteChildren {
   CfbGamesGameIdRoute: typeof CfbGamesGameIdRoute
   CfbPlayersPlayerIdRoute: typeof CfbPlayersPlayerIdRoute
   CfbTeamsTeamIdRoute: typeof CfbTeamsTeamIdRoute
+  ClaxGamesGameIdRoute: typeof ClaxGamesGameIdRoute
+  ClaxTeamsTeamIdRoute: typeof ClaxTeamsTeamIdRoute
   MlbGamesGameIdRoute: typeof MlbGamesGameIdRoute
   MlbTeamsTeamIdRoute: typeof MlbTeamsTeamIdRoute
   NbaGamesGameIdRoute: typeof NbaGamesGameIdRoute
@@ -1154,6 +1217,8 @@ export interface RootRouteChildren {
   CfbGamesIndexRoute: typeof CfbGamesIndexRoute
   CfbPlayersIndexRoute: typeof CfbPlayersIndexRoute
   CfbTeamsIndexRoute: typeof CfbTeamsIndexRoute
+  ClaxGamesIndexRoute: typeof ClaxGamesIndexRoute
+  ClaxTeamsIndexRoute: typeof ClaxTeamsIndexRoute
   MlbGamesIndexRoute: typeof MlbGamesIndexRoute
   MlbTeamsIndexRoute: typeof MlbTeamsIndexRoute
   NbaGamesIndexRoute: typeof NbaGamesIndexRoute
@@ -1265,6 +1330,13 @@ declare module '@tanstack/react-router' {
       path: '/cfb/props'
       fullPath: '/cfb/props'
       preLoaderRoute: typeof CfbPropsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/clax/': {
+      id: '/clax/'
+      path: '/clax'
+      fullPath: '/clax/'
+      preLoaderRoute: typeof ClaxIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/games/': {
@@ -1538,6 +1610,34 @@ declare module '@tanstack/react-router' {
       path: '/cfb/teams/$teamId'
       fullPath: '/cfb/teams/$teamId'
       preLoaderRoute: typeof CfbTeamsTeamIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/clax/games/': {
+      id: '/clax/games/'
+      path: '/clax/games'
+      fullPath: '/clax/games/'
+      preLoaderRoute: typeof ClaxGamesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/clax/games/$gameId': {
+      id: '/clax/games/$gameId'
+      path: '/clax/games/$gameId'
+      fullPath: '/clax/games/$gameId'
+      preLoaderRoute: typeof ClaxGamesGameIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/clax/teams/': {
+      id: '/clax/teams/'
+      path: '/clax/teams'
+      fullPath: '/clax/teams/'
+      preLoaderRoute: typeof ClaxTeamsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/clax/teams/$teamId': {
+      id: '/clax/teams/$teamId'
+      path: '/clax/teams/$teamId'
+      fullPath: '/clax/teams/$teamId'
+      preLoaderRoute: typeof ClaxTeamsTeamIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mlb/games/': {
@@ -1824,6 +1924,7 @@ const rootRouteChildren: RootRouteChildren = {
   CbaseIndexRoute: CbaseIndexRoute,
   CbbIndexRoute: CbbIndexRoute,
   CfbIndexRoute: CfbIndexRoute,
+  ClaxIndexRoute: ClaxIndexRoute,
   GamesIndexRoute: GamesIndexRoute,
   MlbIndexRoute: MlbIndexRoute,
   NbaIndexRoute: NbaIndexRoute,
@@ -1841,6 +1942,8 @@ const rootRouteChildren: RootRouteChildren = {
   CfbGamesGameIdRoute: CfbGamesGameIdRoute,
   CfbPlayersPlayerIdRoute: CfbPlayersPlayerIdRoute,
   CfbTeamsTeamIdRoute: CfbTeamsTeamIdRoute,
+  ClaxGamesGameIdRoute: ClaxGamesGameIdRoute,
+  ClaxTeamsTeamIdRoute: ClaxTeamsTeamIdRoute,
   MlbGamesGameIdRoute: MlbGamesGameIdRoute,
   MlbTeamsTeamIdRoute: MlbTeamsTeamIdRoute,
   NbaGamesGameIdRoute: NbaGamesGameIdRoute,
@@ -1866,6 +1969,8 @@ const rootRouteChildren: RootRouteChildren = {
   CfbGamesIndexRoute: CfbGamesIndexRoute,
   CfbPlayersIndexRoute: CfbPlayersIndexRoute,
   CfbTeamsIndexRoute: CfbTeamsIndexRoute,
+  ClaxGamesIndexRoute: ClaxGamesIndexRoute,
+  ClaxTeamsIndexRoute: ClaxTeamsIndexRoute,
   MlbGamesIndexRoute: MlbGamesIndexRoute,
   MlbTeamsIndexRoute: MlbTeamsIndexRoute,
   NbaGamesIndexRoute: NbaGamesIndexRoute,

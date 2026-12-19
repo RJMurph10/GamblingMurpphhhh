@@ -1,0 +1,62 @@
+import { describe, expect, it } from "vitest";
+import {
+  claxPulse,
+  claxSeasonOf,
+  claxStatusText,
+  withSavedLines,
+  type ClaxGame,
+} from "@/lib/clax/clax";
+
+const t = (id: string) => ({
+  id,
+  abbr: id,
+  name: id,
+  short: id,
+  nickname: "",
+  color: "#000000",
+  logo: "",
+  confId: "",
+});
+const game = (over: Partial<ClaxGame>): ClaxGame => ({
+  id: "1",
+  date: "2026-02-14T17:00Z",
+  status: "final",
+  statusDetail: "Final",
+  period: 4,
+  clock: "",
+  part: "reg",
+  neutral: false,
+  conference: false,
+  home: { team: t("150"), score: 14, periods: [] },
+  away: { team: t("118"), score: 11, periods: [] },
+  ...over,
+});
+
+describe("college lacrosse", () => {
+  it("names the season by its spring", () => {
+    expect(claxSeasonOf(new Date("2026-12-19T00:00Z"))).toBe(2027);
+    expect(claxSeasonOf(new Date("2026-04-01T00:00Z"))).toBe(2026);
+  });
+  it("shows quarters and overtimes", () => {
+    expect(claxStatusText(game({ status: "live", period: 3, clock: "8:12" }))).toBe("Q3 8:12");
+    expect(claxStatusText(game({ period: 5 }))).toBe("Final/OT");
+  });
+  it("fills the owner's saved line only where ESPN has none", () => {
+    const [g] = withSavedLines([game({})], {
+      book: "DraftKings",
+      games: { "1": [-2.5, 23.5, -150, 125] },
+    });
+    expect(g.odds?.spread).toBe(-2.5);
+    expect(g.odds?.mlAway).toBe(125);
+    const espn = game({ odds: { spread: -1.5, total: 22.5, mlHome: -130, mlAway: 110 } });
+    expect(
+      withSavedLines([espn], { games: { "1": [-2.5, 23.5, -150, 125] } })[0].odds?.spread,
+    ).toBe(-1.5);
+  });
+  it("tallies favorites and totals", () => {
+    const p = claxPulse([game({ odds: { spread: -2.5, total: 23.5, mlHome: -150, mlAway: 125 } })]);
+    expect(p.favWin).toEqual({ n: 1, w: 1 });
+    expect(p.favAts).toEqual({ n: 1, w: 1 });
+    expect(p.overs).toEqual({ n: 1, w: 1 });
+  });
+});
