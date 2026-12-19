@@ -72,16 +72,18 @@ function ClaxTeamPage() {
         <CbbLogo team={team} className="size-14 shrink-0 sm:size-16" />
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-3">
+            {/* the school, then its conference logo (ACC, Big Ten…) with the record beside it */}
             <PageTitle
-              eyebrow={
-                // the conference's logo (ACC, Big Ten…) where there is one, else its name
-                <ConferenceMark key={team.confId || "D-I"} name={team.confId || "Division I"} />
-              }
               title={team.name}
+              under={
+                <>
+                  <ConferenceMark key={team.confId || "D-I"} name={team.confId || ""} />
+                  <span className="font-mono text-sm font-semibold tabular-nums text-mute">
+                    {wl.w + wl.l ? `${wl.w}-${wl.l}` : ""}
+                  </span>
+                </>
+              }
             />
-            <span className="font-mono text-sm font-semibold tabular-nums text-mute">
-              {wl.w + wl.l ? `${wl.w}-${wl.l}` : ""}
-            </span>
           </div>
         </div>
       </div>

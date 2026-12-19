@@ -74,7 +74,7 @@ interface NcaaSeasonFile {
 }
 
 /** ESPN's id and color for a school, by the NCAA's name for it (seo). */
-const ESPN_BY_SEO = ESPN_TEAMS as unknown as Record<string, [string, string]>;
+const ESPN_BY_SEO = ESPN_TEAMS as unknown as Record<string, [string, string, string?]>;
 let learned: Record<string, string> = {};
 
 const espnId = (seo: string) => ESPN_BY_SEO[seo]?.[0] || learned[seo];
@@ -84,7 +84,9 @@ function espnColor(seo: string) {
 }
 
 function teamRef(seo: string, info?: [string, string, string]): ClaxTeamRef {
-  const short = info?.[0] || seo.replace(/-/g, " ");
+  // the school as every other college page names it ("Penn State", not "Pennsylvania State University")
+  const school = ESPN_BY_SEO[seo]?.[2];
+  const short = school || info?.[0] || seo.replace(/-/g, " ");
   return {
     id: seo,
     abbr:
@@ -99,7 +101,7 @@ function teamRef(seo: string, info?: [string, string, string]): ClaxTeamRef {
             .toUpperCase()
             .slice(0, 4)
         : short.slice(0, 4).toUpperCase(),
-    name: info?.[1] || short,
+    name: school || info?.[1] || short,
     short,
     nickname: "",
     color: espnColor(seo),
