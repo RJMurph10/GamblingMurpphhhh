@@ -173,25 +173,7 @@ export function WnbaTeamDetail({
   const record = useMemo(() => wnbaLineRecord(teamGames, team.id), [teamGames, team.id]);
   const row = standings.get(team.id);
   const conf = conferences.get(team.confId);
-  const confRows = [...standings.values()]
-    .filter((r) => r.team.confId === team.confId && r.overall.wins + r.overall.losses > 0)
-    .sort(
-      (a, b) =>
-        b.overall.wins - b.overall.losses - (a.overall.wins - a.overall.losses) ||
-        b.overall.wins - a.overall.wins,
-    );
-  const confRank = confRows.findIndex((r) => r.teamId === team.id) + 1;
   const eyebrow = conf?.name ?? "WNBA";
-  const sub = row
-    ? [
-        confRank ? `${ordinal(confRank)} in the ${conf?.short ?? "conference"}` : "",
-        `Home ${recordText(row.home)}`,
-        `Road ${recordText(row.road)}`,
-        row.streak,
-      ]
-        .filter(Boolean)
-        .join(" · ")
-    : "";
 
   return (
     <>
@@ -204,9 +186,6 @@ export function WnbaTeamDetail({
               {row ? recordText(row.overall) : ""}
             </span>
           </div>
-          <p className="mt-1 font-mono text-[10px] uppercase tracking-wider text-faint">
-            {sub || (busy ? "Loading record…" : "")}
-          </p>
         </div>
       </div>
 

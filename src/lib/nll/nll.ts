@@ -5,6 +5,8 @@
  * nll-lines.md), saved to props-site nll/lines-<season>.json.
  */
 
+import { addGameUnits, newUnits, type TeamLineRecord } from "@/lib/shared/team-record";
+
 export interface NllTeam {
   id: string;
   abbr: string;
@@ -380,6 +382,61 @@ export function teamLineRecord(
     }
   }
   return { ats, ou };
+}
+
+/**
+ * The team page's Moneyline / Spread / Total boxes: records from finished games and units betting 1u
+ * each way at the saved line's prices (DraftKings'; −110 when a price isn't saved).
+ */
+export function nllLineRecord(
+  season: NllSeason,
+  file: NllLinesFile | null | undefined,
+  teamId: string,
+): TeamLineRecord {
+  const r: TeamLineRecord = {
+    su: { w: 0, l: 0, t: 0 },
+    ats: { w: 0, l: 0, p: 0 },
+    ou: { o: 0, u: 0, p: 0 },
+    avgVsSpread: null,
+    units: newUnits(),
+  };
+  for (const g of season.games) {
+    const home = g.home.teamId === teamId;
+    if (!home && g.away.teamId !== teamId) continue;
+    if (g.status !== "final" || g.home.score == null || g.away.score == null) continue;
+    const margin = home ? g.home.score - g.away.score : g.away.score - g.home.score;
+    if (margin > 0) r.su.w++;
+    else if (margin < 0) r.su.l++;
+    else r.su.t++;
+    const line = primaryLine(snapshotsFor(g, season, file));
+    if (!line) continue;
+    const mine = line.spread == null ? null : home ? line.spread : -line.spread;
+    addGameUnits(r.units!, {
+      margin,
+      points: g.home.score + g.away.score,
+      ml: home ? line.mlHome : line.mlAway,
+      oppMl: home ? line.mlAway : line.mlHome,
+      line: mine,
+      linePrice: home ? line.prices?.spreadHome : line.prices?.spreadAway,
+      oppLinePrice: home ? line.prices?.spreadAway : line.prices?.spreadHome,
+      total: line.total,
+      overPrice: line.prices?.over,
+      underPrice: line.prices?.under,
+    });
+    if (mine != null) {
+      const v = margin + mine;
+      if (v > 0) r.ats.w++;
+      else if (v < 0) r.ats.l++;
+      else r.ats.p++;
+    }
+    if (line.total != null && line.total > 0) {
+      const pts = g.home.score + g.away.score;
+      if (pts > line.total) r.ou.o++;
+      else if (pts < line.total) r.ou.u++;
+      else r.ou.p++;
+    }
+  }
+  return r;
 }
 
 /** League pulse from regular-season finals. */
