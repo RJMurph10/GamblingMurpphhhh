@@ -99,13 +99,16 @@ export function nhlLineRecord(games: NhlGame[], teamId: string): TeamLineRecord 
     const line = teamLine(g, teamId);
     const o = g.odds;
     const plPrice = home ? o?.spreadOddsHome : o?.spreadOddsAway;
+    const oppPl = home ? o?.spreadOddsAway : o?.spreadOddsHome;
     addGameUnits(r.units!, {
       margin,
       points: (g.home.score as number) + (g.away.score as number),
       ml: home ? o?.mlHome : o?.mlAway,
-      // ±1.5 is never near −110: the puck line counts only with its real price
-      line: plPrice == null ? null : line,
+      oppMl: home ? o?.mlAway : o?.mlHome,
+      // ±1.5 is never near −110: the puck line counts only with its real prices
+      line: plPrice == null || oppPl == null ? null : line,
       linePrice: plPrice,
+      oppLinePrice: oppPl,
       total: o?.total ?? null,
       overPrice: o?.overOdds,
       underPrice: o?.underOdds,

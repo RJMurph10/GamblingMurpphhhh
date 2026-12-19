@@ -21,12 +21,12 @@ function unitsLine(
 
 /**
  * Straight up / against the spread / over-under / average vs the spread tiles (every sport's team page).
- * Under each record: units betting 1u every game at the closing prices (moneyline under straight up,
- * the spread under ATS, overs and unders under over/under) and the return on those bets.
+ * Under each record: units betting 1u every game at the closing prices, both ways (for and against the
+ * team on the moneyline and spread, over and under on the total), and the return on those bets.
  */
 export function LineRecordStrip({
   record,
-  spreadLabel = "Against the spread",
+  spreadLabel = "Spread",
   unit = "points",
 }: {
   record: TeamLineRecord;
@@ -37,8 +37,11 @@ export function LineRecordStrip({
 }) {
   const { su, ats, ou, avgVsSpread, units } = record;
   const atsN = ats.w + ats.l;
-  const ml = unitsLine(units?.ml);
-  const spread = unitsLine(units?.spread);
+  // both sides: betting the team ("For") and betting against it ("Against") every game
+  const ml = unitsLine(units?.ml, "For ");
+  const mlAgainst = unitsLine(units?.mlAgainst, "Against ");
+  const spread = unitsLine(units?.spread, "For ");
+  const spreadAgainst = unitsLine(units?.spreadAgainst, "Against ");
   const over = unitsLine(units?.over, "Over ");
   const under = unitsLine(units?.under, "Under ");
   const tiles: {
@@ -48,18 +51,20 @@ export function LineRecordStrip({
     subs: { text: string; tone?: string; units?: boolean }[];
   }[] = [
     {
-      label: "Straight up",
+      label: "Moneyline",
       value: `${su.w}-${su.l}${su.t ? `-${su.t}` : ""}`,
-      subs: [ml ?? { text: "moneyline: no prices saved" }],
+      subs: ml && mlAgainst ? [ml, mlAgainst] : [{ text: "no prices saved" }],
     },
     {
       label: spreadLabel,
       value: `${ats.w}-${ats.l}${ats.p ? `-${ats.p}` : ""}`,
-      tone: atsN ? (ats.w > ats.l ? "text-win" : ats.w < ats.l ? "text-loss" : "") : "",
-      subs: [spread ?? { text: atsN ? "no prices saved" : "no lines yet" }],
+      subs:
+        spread && spreadAgainst
+          ? [spread, spreadAgainst]
+          : [{ text: atsN ? "no prices saved" : "no lines yet" }],
     },
     {
-      label: "Over / under",
+      label: "Total",
       value: `${ou.o}-${ou.u}${ou.p ? `-${ou.p}` : ""}`,
       subs:
         over && under
