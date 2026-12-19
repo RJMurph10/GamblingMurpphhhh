@@ -274,15 +274,12 @@ function RecentRow({ game }: { game: NhlGame }) {
         title={localTip(game.date)}
       >
         {shortDate(game.date)}
-        {game.venue ? (
-          <span className="block truncate text-[10px] text-faint" title={game.venue}>
-            {game.venue}
-          </span>
-        ) : null}
+        <span className="block text-[10px] text-faint">{localTip(game.date)}</span>
       </td>
       <td className="px-2 py-2.5 text-center">
         <NhlMatchup game={game} />
-      </td>
+      {game.venue ? (<span className="mx-auto block max-w-full truncate text-[10px] font-normal text-faint" title={game.venue}>{game.venue}</span>) : null}
+</td>
       <MarketCells game={game} />
     </tr>
   );

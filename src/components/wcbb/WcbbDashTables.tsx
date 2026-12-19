@@ -125,12 +125,13 @@ function GameRow({ game }: { game: WcbbGame; row?: unknown }) {
         title={shortTime(game.date)}
       >
         {shortDate(game.date)}
-        <span className="block truncate text-[10px] text-faint" title={where(game)}>
-          {where(game)}
-        </span>
+        <span className="block text-[10px] text-faint">{shortTime(game.date)}</span>
       </td>
       <td className="px-2 py-2.5 text-center">
         <Matchup game={game} />
+        <span className="mx-auto block max-w-full truncate text-[10px] font-normal text-faint" title={where(game)}>
+          {where(game)}
+        </span>
       </td>
       <td className={`whitespace-nowrap px-2 py-2.5 text-right font-mono tabular-nums ${cls.spread}`}>
         <div className="flex items-center justify-end">

@@ -308,12 +308,21 @@ function CompactTable({ rows, teams, empty }: { rows: CbaseRow[]; teams: Teams; 
                     })}
                   >
                     {new Date(r.start).toLocaleDateString([], { month: "numeric", day: "numeric" })}
-                    <span className="block truncate text-[10px] text-faint" title={town}>
-                      {town}
+                    <span className="block text-[10px] text-faint">
+                      {new Date(r.start).toLocaleTimeString([], {
+                        hour: "numeric",
+                        minute: "2-digit",
+                      })}
                     </span>
                   </td>
                   <td className="px-2 py-2.5 text-center">
                     <Matchup row={r} teams={teams} />
+                    <span
+                      className="mx-auto block max-w-full truncate text-[10px] font-normal text-faint"
+                      title={town}
+                    >
+                      {town}
+                    </span>
                   </td>
                   <td
                     className={`whitespace-nowrap px-2 py-2.5 text-right font-mono tabular-nums ${rlCls}`}

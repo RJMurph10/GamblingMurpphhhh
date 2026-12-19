@@ -214,6 +214,7 @@ function PllDashboard() {
           {upcoming.length ? <PllUpcomingGames games={upcoming} season={s} lines={lines} /> : null}
           <PllDashGames
             title="Recent games"
+            stacked
             games={recent}
             season={s}
             lines={lines}

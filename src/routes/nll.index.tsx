@@ -198,6 +198,7 @@ function NllDashboard() {
           {upcoming.length ? <NllUpcomingGames games={upcoming} season={s} lines={lines} /> : null}
           <NllDashGames
             title="Recent games"
+            stacked
             games={recent}
             season={s}
             lines={lines}

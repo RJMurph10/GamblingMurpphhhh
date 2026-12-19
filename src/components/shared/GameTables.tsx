@@ -232,7 +232,7 @@ export function RecentGamesPanel({
           </thead>
           <tbody className="divide-y divide-line/5">
             {recent.length > 0 ? (
-              recent.map((g) => <GameRow key={g.id} game={g} showTime={false} />)
+              recent.map((g) => <GameRow key={g.id} game={g} stacked />)
             ) : (
               <tr>
                 <td colSpan={4} className="px-4 py-6 text-center font-mono text-xs text-mute">
