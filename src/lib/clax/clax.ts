@@ -38,9 +38,13 @@ export const CLAX_FIRST_LINES_SEASON = 2023;
 /** The first season saved from the NCAA's feed. */
 export const CLAX_FIRST_SEASON = 2019;
 
-/** The season shown: the spring's season from August on is next year's (it starts in February). */
+/**
+ * The season shown: once the championship is played (Memorial Day weekend, so from June), next year's
+ * season is the current one, an empty schedule until it's posted. The dashboard keeps showing the
+ * finished season's games until the new one's first game.
+ */
 export function claxSeasonOf(now = new Date()): number {
-  return now.getUTCMonth() + 1 >= 8 ? now.getUTCFullYear() + 1 : now.getUTCFullYear();
+  return now.getUTCMonth() + 1 >= 6 ? now.getUTCFullYear() + 1 : now.getUTCFullYear();
 }
 
 /** Every season from the first, newest first. */
@@ -62,6 +66,7 @@ export function claxStatusText(g: ClaxGame): string {
     const q = g.period > 4 ? (g.period === 5 ? "OT" : `${g.period - 4}OT`) : `Q${g.period || 1}`;
     return g.clock ? `${q} ${g.clock}` : q;
   }
+  if (g.noTime) return "TBA";
   return new Date(g.date).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 }
 
@@ -153,4 +158,19 @@ export function claxPulse(games: ClaxGame[]) {
     favAts: ats ? { n: ats, w: favCovers } : null,
     overs: ou ? { n: ou, w: overs } : null,
   };
+}
+
+/** A conference as people say it: the NCAA's slug "big-ten" → "Big Ten", "acc" → "ACC". */
+export function claxConfName(c: string | undefined): string {
+  const t = String(c ?? "").trim();
+  if (!t || /[A-Z]/.test(t)) return t;
+  return t
+    .split(/[-\s]+/)
+    .filter(Boolean)
+    .map((w) =>
+      /^(acc|sec|caa|asun|nec|maac|wcc|mac|aac|mvc|swac|meac|ovc|a10)$/.test(w)
+        ? w.toUpperCase()
+        : w[0].toUpperCase() + w.slice(1),
+    )
+    .join(" ");
 }

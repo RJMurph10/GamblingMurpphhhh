@@ -56,6 +56,8 @@ export interface CbbGame {
   id: string;
   /** ISO tip-off time. */
   date: string;
+  /** The start time isn't known (only the day): show the date alone. */
+  noTime?: boolean;
   status: CbbStatus;
   statusDetail: string;
   period: number;

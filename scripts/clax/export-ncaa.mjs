@@ -4,7 +4,7 @@
  * feed (data.ncaa.com, the feed behind ncaa.com; the newer GraphQL feed for days the old one lacks),
  * saved as one file the site reads: <out>/clax/ncaa-<year>.json
  *   { season, updated, teams: { seo: [short, full, conference] },
- *     games: [[id, startISO, state, homeSeo, homeScore, homeRank, awaySeo, awayScore, awayRank, final, url]] }
+ *     games: [[id, start (UTC ISO; just the day when the NCAA has no time), state, homeSeo, homeScore, homeRank, awaySeo, awayScore, awayRank, final, url]] }
  * state: "final" | "live" | "pre"; scores null before the game; ranks "" when unranked; final is the
  * NCAA's final note ("Final/OT"). Runs in .github/workflows/clax-ncaa.yml.
  *
@@ -56,8 +56,48 @@ const stateOf = (s) => {
       ? "live"
       : "pre";
 };
-const iso = (epoch, day) =>
-  epoch ? new Date(Number(epoch) * 1000).toISOString().replace(":00.000Z", "Z") : `${day}T17:00Z`;
+/** UTC offset of New York on a day (-4 in daylight time, else -5). */
+function etOffset(day) {
+  const d = new Date(`${day}T17:00:00Z`);
+  const ny = Number(
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/New_York",
+      hour: "numeric",
+      hour12: false,
+    }).format(d),
+  );
+  return ny - 17;
+}
+/**
+ * The faceoff as UTC ISO from the NCAA's start-time text ("7:00PM ET", "12:00 PM", "19:00"); just the
+ * day ("2026-02-14") when there's no time (TBA). The feed's epoch is only the day at midnight Eastern.
+ */
+function iso(text, day) {
+  const m = /(\d{1,2}):(\d{2})\s*([AP])?\.?M?/i.exec(String(text ?? ""));
+  if (!m) return day;
+  let h = Number(m[1]) % 12;
+  if (m[3]?.toUpperCase() === "P") h += 12;
+  else if (!m[3]) h = Number(m[1]);
+  const utc = Date.UTC(
+    Number(day.slice(0, 4)),
+    Number(day.slice(5, 7)) - 1,
+    Number(day.slice(8, 10)),
+    h - etOffset(day),
+    Number(m[2]),
+  );
+  return new Date(utc).toISOString().replace(":00.000Z", "Z");
+}
+/** "big-ten" → "Big Ten", "acc" → "ACC", "atlantic-10" → "Atlantic 10" (the NCAA gives slugs). */
+const confName = (c) =>
+  String(c ?? "")
+    .split("-")
+    .filter(Boolean)
+    .map((w) =>
+      /^(acc|sec|caa|asun|nec|maac|wcc|mac|aac|mvc|swac|meac|ovc|a10)$/.test(w)
+        ? w.toUpperCase()
+        : w[0].toUpperCase() + w.slice(1),
+    )
+    .join(" ");
 const num = (v) => (v === "" || v == null || !Number.isFinite(Number(v)) ? null : Number(v));
 
 const teams = {};
@@ -87,11 +127,21 @@ await Promise.all(
           if (!g?.gameID || !g.home?.names?.seo || !g.away?.names?.seo) continue;
           const h = g.home;
           const a = g.away;
-          addTeam(h.names.seo, h.names.short, h.names.full, h.conferences?.[0]?.conferenceName);
-          addTeam(a.names.seo, a.names.short, a.names.full, a.conferences?.[0]?.conferenceName);
+          addTeam(
+            h.names.seo,
+            h.names.short,
+            h.names.full,
+            h.conferences?.[0]?.conferenceName || confName(h.conferences?.[0]?.conferenceSeo),
+          );
+          addTeam(
+            a.names.seo,
+            a.names.short,
+            a.names.full,
+            a.conferences?.[0]?.conferenceName || confName(a.conferences?.[0]?.conferenceSeo),
+          );
           games.set(String(g.gameID), [
             String(g.gameID),
-            iso(g.startTimeEpoch, d),
+            iso(g.startTime, d),
             stateOf(g.gameState),
             h.names.seo,
             num(h.score),
@@ -117,11 +167,11 @@ await Promise.all(
         const a = c.teams?.find((t) => !t.isHome);
         if (!id || !h?.seoname || !a?.seoname) continue;
         fromGql += 1;
-        addTeam(h.seoname, h.nameShort, h.nameShort, h.conferenceSeo);
-        addTeam(a.seoname, a.nameShort, a.nameShort, a.conferenceSeo);
+        addTeam(h.seoname, h.nameShort, h.nameShort, confName(h.conferenceSeo));
+        addTeam(a.seoname, a.nameShort, a.nameShort, confName(a.conferenceSeo));
         games.set(id, [
           id,
-          iso(c.startTimeEpoch, d),
+          iso(c.startTime ?? c.startTimeDisplay, d),
           stateOf(c.gameState),
           h.seoname,
           num(h.score),

@@ -77,6 +77,7 @@ export function CollegeSchedule({
   gamePath,
   Logo,
   statusText,
+  emptyText,
 }: {
   team: CbbTeamRef;
   games: CbbGame[];
@@ -85,11 +86,13 @@ export function CollegeSchedule({
   Logo: LogoComp;
   /** The league's live status ("2nd 4:12" / "Q3 4:12"). */
   statusText: (g: CbbGame) => string;
+  /** What an empty schedule says (a season whose schedule isn't out yet). */
+  emptyText?: string;
 }) {
   if (!games.length)
     return (
       <p className="px-4 py-6 font-mono text-[11px] uppercase tracking-wider text-faint">
-        {loading ? "Loading schedule…" : "No games available."}
+        {loading ? "Loading schedule…" : (emptyText ?? "No games available.")}
       </p>
     );
   return (
@@ -141,7 +144,7 @@ export function CollegeSchedule({
                   {d.getMonth() + 1}/{d.getDate()}
                   {live ? (
                     <span className="block text-[10px] text-acc">{statusText(g)}</span>
-                  ) : (
+                  ) : g.noTime ? null : (
                     // the tip-off time under the date; where it's played goes under the matchup
                     <span className="block text-[10px] text-faint">
                       {d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}

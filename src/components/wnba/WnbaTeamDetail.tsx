@@ -144,15 +144,20 @@ export function WnbaTeamDetail({
     [liveGames],
   );
   const [season, setSeason] = useState<string | null>(null);
-  const past = season !== null && season !== currentSeason;
+  // once this season's last game is played, next season appears first (empty until its schedule is out)
+  const over = liveGames.length > 0 && liveGames.every((g) => g.status === "final" || g.status === "postponed");
+  const nextSeason = over ? String(Number(currentSeason) + 1) : null;
+  const shown = season ?? nextSeason ?? currentSeason;
+  const upcoming = nextSeason !== null && shown === nextSeason;
+  const past = !upcoming && shown !== currentSeason;
   const pastQ = useQuery({
     queryKey: ["wnba-past-season", season, teams.length > 0],
     queryFn: () => loadPastWnbaSeason(season!, teams),
     staleTime: Infinity,
     enabled: past,
   });
-  const games = past ? (pastQ.data ?? []) : liveGames;
-  const busy = past ? pastQ.isLoading : loading;
+  const games = upcoming ? [] : past ? (pastQ.data ?? []) : liveGames;
+  const busy = upcoming ? false : past ? pastQ.isLoading : loading;
   const team = liveTeam;
 
   const standings = useMemo(
@@ -190,12 +195,16 @@ export function WnbaTeamDetail({
       </div>
 
       <SeasonSelect
-        value={season ?? currentSeason}
+        value={shown}
         onChange={(v) => {
           setSeason(v);
           setTab("schedule");
         }}
-        options={[currentSeason, ...WNBA_PAST_SEASONS.filter((y) => y !== currentSeason)].map(
+        options={[
+          ...(nextSeason ? [nextSeason] : []),
+          currentSeason,
+          ...WNBA_PAST_SEASONS.filter((y) => y !== currentSeason),
+        ].map(
           (y) => ({ value: y, label: `${y} Season` }),
         )}
       />
@@ -220,7 +229,11 @@ export function WnbaTeamDetail({
               title="Schedule"
               aside={
                 <span className="label-mono">
-                  {past ? `${season} · closing lines` : `${currentSeason} · ESPN`}
+                  {upcoming
+                    ? `${shown} · schedule not out yet`
+                    : past
+                      ? `${shown} · closing lines`
+                      : `${currentSeason} · ESPN`}
                 </span>
               }
             />

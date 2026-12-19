@@ -6,6 +6,7 @@
  * Missing data stays missing.
  */
 import {
+  claxConfName,
   claxSeasonOf,
   ncaaLogo,
   teamsOf,
@@ -85,7 +86,7 @@ function teamRef(seo: string, info?: [string, string, string]): ClaxTeamRef {
     nickname: "",
     color: "#8899aa",
     logo: ncaaLogo(seo),
-    confId: info?.[2] ?? "",
+    confId: claxConfName(info?.[2]),
   };
 }
 
@@ -101,9 +102,12 @@ export function gameFromRow(
   const [id, start, state, hSeo, hScore, hRank, aSeo, aScore, aRank, final] = row;
   const status = state === "final" ? "final" : state === "live" ? "live" : "scheduled";
   const ot = /OT/i.exec(final)?.[0];
+  // only the day saved (no faceoff time from the NCAA): noon Eastern keeps it on that day everywhere
+  const dayOnly = start.length === 10;
   return {
     id,
-    date: start,
+    date: dayOnly ? `${start}T17:00:00Z` : start,
+    ...(dayOnly ? { noTime: true } : {}),
     status,
     statusDetail: final || (status === "final" ? "Final" : ""),
     period: ot ? 5 : status === "final" ? 4 : 0,

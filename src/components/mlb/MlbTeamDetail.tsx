@@ -147,7 +147,12 @@ export function MlbTeamDetail({
   );
   const [season, setSeason] = useState<string | null>(null);
   const liveGames = games; // this season's games: their team names and logos dress past seasons
-  const past = season !== null && season !== currentSeason;
+  // once this season's last game is played, next season appears first (empty until its schedule is out)
+  const over = liveGames.length > 0 && liveGames.every((g) => g.status === "final" || g.status === "postponed");
+  const nextSeason = over ? String(Number(currentSeason) + 1) : null;
+  const shown = season ?? nextSeason ?? currentSeason;
+  const upcoming = nextSeason !== null && shown === nextSeason;
+  const past = !upcoming && shown !== currentSeason;
   const pastQ = useQuery({
     queryKey: ["mlb-past-season", season, games.length > 0],
     queryFn: () => loadPastMlbSeason(season!, liveGames),
@@ -159,6 +164,11 @@ export function MlbTeamDetail({
     () => (past ? buildMlbStandings(pastQ.data ?? []) : []),
     [past, pastQ.data],
   );
+  if (upcoming) {
+    games = [];
+    standings = [];
+    loading = false;
+  }
   if (past) {
     games = seasonGames;
     standings = pastStandings;
@@ -198,12 +208,16 @@ export function MlbTeamDetail({
       </div>
 
       <SeasonSelect
-        value={season ?? currentSeason}
+        value={shown}
         onChange={(v) => {
           setSeason(v);
           setTab("schedule");
         }}
-        options={[currentSeason, ...MLB_PAST_SEASONS.filter((y) => y !== currentSeason)].map(
+        options={[
+          ...(nextSeason ? [nextSeason] : []),
+          currentSeason,
+          ...MLB_PAST_SEASONS.filter((y) => y !== currentSeason),
+        ].map(
           (y) => ({ value: y, label: `${y} Season` }),
         )}
       />
@@ -225,9 +239,11 @@ export function MlbTeamDetail({
               title="Schedule"
               aside={
                 <span className="label-mono">
-                  {past
-                    ? `${season} · closing lines${MLB_LINES_NOTE[season!] ? ` (${MLB_LINES_NOTE[season!]})` : ""}`
-                    : `${currentSeason} · ESPN`}
+                  {upcoming
+                    ? `${shown} · schedule not out yet`
+                    : past
+                      ? `${shown} · closing lines${MLB_LINES_NOTE[shown] ? ` (${MLB_LINES_NOTE[shown]})` : ""}`
+                      : `${currentSeason} · ESPN`}
                 </span>
               }
             />

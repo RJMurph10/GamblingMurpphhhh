@@ -108,7 +108,7 @@ function ResultRow({ game }: { game: ClaxGame }) {
         {shortDate(game.date)}
         {game.status === "live" ? (
           <span className="block text-[10px] text-acc">{claxStatusText(game)}</span>
-        ) : (
+        ) : game.noTime ? null : (
           <span className="block text-[10px] text-faint">
             {new Date(game.date).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
           </span>

@@ -22,10 +22,16 @@ export const Route = createFileRoute("/clax/")({
 const pct = (r: { n: number; w: number } | null) => (r ? `${Math.round((100 * r.w) / r.n)}` : "—");
 
 function ClaxDashboard() {
-  const season = claxSeasonOf();
-  const { data, isLoading } = useClaxSeason(season);
-  const games = data.games;
-  const live = useMemo(() => games.filter((g) => g.status === "live"), [games]);
+  const current = claxSeasonOf();
+  const now = useClaxSeason(current);
+  const last = useClaxSeason(current - 1);
+  // before this season's first game, the dashboard shows last season's (final) pulse and games, like the
+  // other sports in their off-season; upcoming games still come from this season
+  const started = now.data.games.some((g) => g.status === "final" || g.status === "live");
+  const shown = started || now.isLoading ? now.data : last.data;
+  const isLoading = now.isLoading || (!started && last.isLoading);
+  const games = shown.games;
+  const live = useMemo(() => now.data.games.filter((g) => g.status === "live"), [now.data.games]);
   const recent = useMemo(
     () =>
       games
@@ -35,70 +41,67 @@ function ClaxDashboard() {
     [games],
   );
   const pulse = useMemo(() => claxPulse(games), [games]);
-  const first = games.find((g) => g.status === "scheduled");
-  const preseason = !pulse.finals;
+  const first = now.data.games.find((g) => g.status === "scheduled");
+  const over = !started && shown.season !== current;
   return (
     <>
-      <PageTitle eyebrow={`Home dashboard · ${season} D-I season`} title="Season pulse" />
-      {preseason ? (
-        <Panel className="mb-6">
-          <p className="font-mono text-xs text-mute">
-            {isLoading
-              ? "Loading the season…"
-              : first
-                ? `The ${season} season opens ${new Date(first.date).toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" })}. Games and lines show here as they're posted.`
-                : `The ${season} season starts in February; the schedule shows here once the NCAA posts it.`}
-          </p>
-        </Panel>
-      ) : (
-        <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <StatCard
-            label="Games played"
-            value={String(pulse.finals)}
-            note="Division I, this season"
-          />
-          <StatCard
-            label="Goals per game"
-            value={pulse.goalsPerGame == null ? "—" : pulse.goalsPerGame.toFixed(1)}
-            note="both teams"
-          />
-          <StatCard
-            label="Moneyline favorites"
-            value={pct(pulse.favWin)}
-            unit="%"
-            note={
-              pulse.favWin
-                ? `${pulse.favWin.w}-${pulse.favWin.n - pulse.favWin.w} straight up`
-                : "no lines yet"
-            }
-          />
-          <StatCard
-            label="Favorites ATS · overs"
-            value={pct(pulse.favAts)}
-            unit="%"
-            note={
-              pulse.favAts
-                ? `${pulse.favAts.w}-${pulse.favAts.n - pulse.favAts.w} ATS · overs ${pct(pulse.overs)}%`
-                : "no lines yet"
-            }
-          />
-        </div>
-      )}
+      <PageTitle
+        eyebrow={`Home dashboard · ${shown.season} D-I season${over ? " (final)" : ""}`}
+        title="Season pulse"
+      />
+      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatCard
+          label="Games played"
+          value={pulse.finals ? String(pulse.finals) : "—"}
+          note={`Division I, ${shown.season}`}
+        />
+        <StatCard
+          label="Goals per game"
+          value={pulse.goalsPerGame == null ? "—" : pulse.goalsPerGame.toFixed(1)}
+          note="both teams"
+        />
+        <StatCard
+          label="Moneyline favorites"
+          value={pct(pulse.favWin)}
+          unit={pulse.favWin ? "%" : undefined}
+          note={
+            pulse.favWin
+              ? `${pulse.favWin.w}-${pulse.favWin.n - pulse.favWin.w} straight up`
+              : "no lines saved"
+          }
+        />
+        <StatCard
+          label="Favorites ATS · overs"
+          value={pct(pulse.favAts)}
+          unit={pulse.favAts ? "%" : undefined}
+          note={
+            pulse.favAts
+              ? `${pulse.favAts.w}-${pulse.favAts.n - pulse.favAts.w} ATS · overs ${pct(pulse.overs)}%`
+              : "no lines saved"
+          }
+        />
+      </div>
       <div className="space-y-6">
         {live.length ? <ClaxResults title="Live games" games={live} emptyText="" /> : null}
         <ClaxUpcoming
-          games={games}
-          emptyText={isLoading ? "Loading…" : "No games in the next week."}
+          games={now.data.games}
+          emptyText={
+            now.isLoading
+              ? "Loading…"
+              : first
+                ? "No games in the next week."
+                : `The ${current} season starts in February.`
+          }
         />
         <ClaxResults
-          title="Recent games"
+          title={over ? `Recent games · ${shown.season} season` : "Recent games"}
           games={recent}
-          emptyText={isLoading ? "Loading…" : "No finished games yet this season."}
+          emptyText={isLoading ? "Loading…" : "No finished games yet."}
         />
         <p className="font-mono text-[10px] leading-relaxed text-faint">
-          Schedules, scores and ranks from the NCAA's scoreboard; lines are the saved lines
-          {data.linesUpdated
-            ? ` (updated ${new Date(data.linesUpdated).toLocaleDateString()})`
+          Schedules and scores from the NCAA&apos;s scoreboard; lines are the saved lines
+          {shown.linesUpdated
+            ? ` (updated ${new Date(shown.linesUpdated).toLocaleDateString()})`
             : ""}
           ; books posted full-season college lacrosse lines from {CLAX_FIRST_LINES_SEASON} on.
         </p>
