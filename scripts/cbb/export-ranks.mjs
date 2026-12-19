@@ -61,8 +61,11 @@ for (let t = start; t <= end; t += 86_400_000) {
     if (!comp?.status?.type?.completed) continue;
     const h = comp.competitors?.find((c) => c.homeAway === "home");
     const a = comp.competitors?.find((c) => c.homeAway === "away");
-    const hr = rankOf(h);
-    const ar = rankOf(a);
+    // NCAA / NIT games: ESPN's scoreboard shows tournament seeds there, not AP ranks; the last
+    // regular-season poll fills them below
+    const post = Number(e?.season?.type) === 3;
+    const hr = post ? 0 : rankOf(h);
+    const ar = post ? 0 : rankOf(a);
     seen.push([String(e.id), String(e.date), String(h?.team?.id ?? ""), String(a?.team?.id ?? "")]);
     if (hr || ar) ranks[String(e.id)] = [hr, ar];
     const addr = comp.venue?.address;

@@ -181,8 +181,10 @@ async function main() {
       const a = side("away");
       if (!h?.team?.id || !a?.team?.id) continue;
       // the teams' ranks when the game was played (ESPN keeps them on past scoreboards)
-      const hr = rankOf(h);
-      const ar = rankOf(a);
+      // NCAA / NIT games show tournament seeds there, not AP ranks: leave those to the site's polls
+      const post = Number(e?.season?.type) === 3;
+      const hr = post ? 0 : rankOf(h);
+      const ar = post ? 0 : rankOf(a);
       if (hr || ar) ranks[String(e.id)] = [hr, ar];
       else delete ranks[String(e.id)];
       for (const c of [h, a]) {
