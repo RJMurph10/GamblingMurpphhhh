@@ -138,13 +138,19 @@ async function gunzipJsonLines(res: Response): Promise<HistoryRow[]> {
 
 /** A past season's games and teams from a history branch (cached: they never change). */
 function loadHistorySeason(branch: string, label: string) {
-  return cached(`history-${branch}-${label}`, 7 * 24 * 3_600_000, async () => {
-    const [gamesRes, teams] = await Promise.all([
+  return cached(`history-${branch}-${label}`, 6 * 3_600_000, async () => {
+    const [gamesRes, teams, ranks] = await Promise.all([
       fetch(`${HISTORY}/${branch}/${label}.jsonl.gz`, { signal: AbortSignal.timeout(30_000) }),
       getJson(`${HISTORY}/${branch}/${label}-teams.json`) as Promise<HistoryTeam[]>,
+      // each game's ranks at the time (scripts/cbb/export-ranks.mjs); none saved yet → no ranks
+      (
+        getJson(`${HISTORY}/${branch}/${label}-ranks.json`) as Promise<
+          Record<string, [number, number]>
+        >
+      ).catch(() => ({}) as Record<string, [number, number]>),
     ]);
     if (!gamesRes.ok) throw new Error(`${gamesRes.status} ${branch}/${label}`);
-    return { rows: await gunzipJsonLines(gamesRes), teams };
+    return { rows: await gunzipJsonLines(gamesRes), teams, ranks };
   });
 }
 
@@ -199,7 +205,7 @@ export async function fetchPastTeamSeason(
   label: string,
   teamId: string,
 ): Promise<CbbGame[]> {
-  const { rows, teams } = await loadHistorySeason(branch, label);
+  const { rows, teams, ranks } = await loadHistorySeason(branch, label);
   const refs = new Map<string, CbbTeamRef>(
     teams.map((t) => [
       t.id,
@@ -218,6 +224,14 @@ export async function fetchPastTeamSeason(
   );
   return rows
     .filter((r) => r.h[0] === teamId || r.a[0] === teamId)
-    .map((r) => historyGame(r, refs))
+    .map((r) => {
+      const g = historyGame(r, refs);
+      const [hr, ar] = ranks[r.id] ?? [0, 0];
+      return {
+        ...g,
+        home: hr ? { ...g.home, rank: hr } : g.home,
+        away: ar ? { ...g.away, rank: ar } : g.away,
+      };
+    })
     .sort((a, b) => a.date.localeCompare(b.date));
 }
