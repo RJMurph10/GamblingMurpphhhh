@@ -37,12 +37,16 @@ function spreadText(homeSpread: number | null, homeId: string, awayId: string): 
   return `${fav?.abbr ?? "?"} -${Math.abs(homeSpread)}`;
 }
 
-export function pastCfbGame(r: Row, polls?: ApPoll[]): Game {
+/** Where each game was played: { gameId: [location, venue, note] } (cfb-history branch). */
+export type CfbPlaces = Record<string, [string, string, string]>;
+
+export function pastCfbGame(r: Row, polls?: ApPoll[], places?: CfbPlaces): Game {
   const [id, week, iso, awayRaw, homeRaw, as, hs, neutral, homeSpread, total, ml] = r;
   const away = `cfb-${awayRaw}`;
   const home = `cfb-${homeRaw}`;
   const d = new Date(iso);
   const poll = pollAt(polls, iso);
+  const [location, venue, note] = places?.[id] ?? ["", "", ""];
   return {
     id: `espn-${id}`,
     week,
@@ -60,8 +64,9 @@ export function pastCfbGame(r: Row, polls?: ApPoll[]): Game {
       timeZone: "America/New_York",
     }),
     status: "final",
-    venue: neutral ? "Neutral site" : "",
-    location: "",
+    venue: venue || (neutral ? "Neutral site" : ""),
+    location,
+    ...(note ? { note } : {}),
     awayTeamId: away,
     homeTeamId: home,
     awayRank: poll?.ranks[awayRaw],
@@ -81,10 +86,13 @@ export async function loadPastCfbTeamSeason(
   season: number,
   teamId: string,
   polls?: ApPoll[],
+  places?: CfbPlaces,
 ): Promise<Game[]> {
   const load = files[`./seasons/${season}.json`];
   if (!load) return [];
   const raw = teamId.replace(/^cfb-/, "");
   const mod = await load();
-  return mod.default.filter((r) => r[3] === raw || r[4] === raw).map((r) => pastCfbGame(r, polls));
+  return mod.default
+    .filter((r) => r[3] === raw || r[4] === raw)
+    .map((r) => pastCfbGame(r, polls, places));
 }

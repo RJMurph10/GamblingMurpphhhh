@@ -18,7 +18,7 @@ import { LineRecordStrip } from "@/components/shared/LineRecordStrip";
 import { SeasonSelect } from "@/components/shared/SeasonSelect";
 import { isCollegeId, teamById, type Team } from "@/data/shared/teams";
 import { teamLineRecord } from "@/lib/shared/team-record";
-import { getCfbPolls, getConferenceTeamOverviewStats } from "@/lib/cfb/cfb.functions";
+import { getCfbPastPlaces, getCfbPolls, getConferenceTeamOverviewStats } from "@/lib/cfb/cfb.functions";
 import { playerRoute, teamKey, teamRoute, useLeague } from "@/lib/shared/league-links";
 import { useCfbSchedule, useCfbTop25 } from "@/lib/cfb/use-cfb";
 import { HeaderRank } from "@/components/shared/CollegeHoopsTeam";
@@ -72,13 +72,21 @@ export function TeamDetail({ team }: { team: Team }) {
     enabled: past && college,
     retry: 1,
   });
-  const { data: pastGames, isLoading: pastGamesLoading } = useQuery({
-    queryKey: college ? ["cfb-past-season", season, team.id, pastPolls?.length ?? 0] : ["nfl-past-season", season],
-    queryFn: () => (college ? loadPastCfbTeamSeason(season, team.id, pastPolls) : loadPastNflSeason(season)),
+  // and where each of its games was played (saved by the CFB places job; empty until it's run)
+  const { data: pastPlaces, isLoading: placesLoading } = useQuery({
+    queryKey: ["cfb-places", season],
+    queryFn: () => getCfbPastPlaces({ data: { season } }),
     staleTime: Infinity,
-    enabled: past && (!college || !pollsLoading),
+    enabled: past && college,
+    retry: 1,
   });
-  const pastLoading = pastGamesLoading || (college && pollsLoading);
+  const { data: pastGames, isLoading: pastGamesLoading } = useQuery({
+    queryKey: college ? ["cfb-past-season", season, team.id, pastPolls?.length ?? 0, Object.keys(pastPlaces ?? {}).length] : ["nfl-past-season", season],
+    queryFn: () => (college ? loadPastCfbTeamSeason(season, team.id, pastPolls, pastPlaces) : loadPastNflSeason(season)),
+    staleTime: Infinity,
+    enabled: past && (!college || (!pollsLoading && !placesLoading)),
+  });
+  const pastLoading = pastGamesLoading || (college && (pollsLoading || placesLoading));
   // The live poll (checked every 10 minutes): the page's rank, and the ranks on games not yet final
   // (finished games keep the rank at the time).
   const top25 = useCfbTop25(college);

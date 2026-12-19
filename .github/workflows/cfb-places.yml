@@ -1,0 +1,51 @@
+# Where every FBS game of the past college football seasons was played (scripts/cfb/export-places.mjs),
+# from ESPN's weekly scoreboards only. Writes <year>-places.json to the cfb-history branch for the team
+# pages' past seasons. Run by hand (Actions → Run workflow).
+name: CFB places
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cfb-places
+  cancel-in-progress: false
+
+jobs:
+  places:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: app
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          for y in 2013 2014 2015 2016 2017 2018 2019 2020 2021 2022 2023 2024 2025; do
+            node app/scripts/cfb/export-places.mjs $y out
+          done
+      - name: Publish
+        run: |
+          set -e
+          url="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          for attempt in 1 2 3 4 5 6; do
+            rm -rf dst
+            if git clone -q --depth 1 --branch cfb-history "$url" dst 2>/dev/null; then :; else
+              mkdir dst && cd dst && git init -q && git checkout -q -b cfb-history && git remote add origin "$url" && cd ..
+            fi
+            cp out/* dst/
+            cd dst
+            git config user.name "line-history-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git diff --cached --quiet && exit 0
+            git commit -q -m "CFB places"
+            if git push -q origin cfb-history; then exit 0; fi
+            cd ..
+            sleep $((attempt * 20))
+          done
+          exit 1

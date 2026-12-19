@@ -2,6 +2,7 @@
  * One men's college basketball game, laid out like the NBA game page: header (the live court card
  * during games), then Gamecast / Stats / Markets / Props / Information tabs.
  */
+import { ConferenceTourneyBanner } from "@/components/shared/ConferenceTourneyBanner";
 import { EspnGameLines } from "@/components/shared/GameLinesPanel";
 import { MarketsViewTabs } from "@/components/shared/MarketsViewTabs";
 import { BookLogo } from "@/components/shared/BookLogo";
@@ -440,6 +441,7 @@ function Header({ game, plays, box }: { game: NbaGame; plays: NbaPlay[]; box: Cb
     return (
       <>
         <Panel className="mb-6">
+          <ConferenceTourneyBanner note={game.note} />
           <div className="mx-auto flex max-w-2xl items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-2 sm:gap-4">
               <Link to="/cbb/teams/$teamId" params={{ teamId: game.away.team.id }} className="group flex shrink-0 flex-col items-center gap-1 text-center">
@@ -469,6 +471,7 @@ function Header({ game, plays, box }: { game: NbaGame; plays: NbaPlay[]; box: Cb
   if (game.status === "live") {
     return (
       <>
+        <ConferenceTourneyBanner note={game.note} />
         {/* the NBA page's live court (the five on the floor, this half's shots, the latest action, an
             estimated shot clock) with college markings, rules and timeouts left */}
         <NbaLiveScoreboard
@@ -509,6 +512,7 @@ function Header({ game, plays, box }: { game: NbaGame; plays: NbaPlay[]; box: Cb
   return (
     <>
       <Panel className="mb-6">
+          <ConferenceTourneyBanner note={game.note} />
         <div className="mx-auto grid max-w-2xl grid-cols-[1fr_auto_1fr] items-center gap-2">
           <div className="flex justify-start pl-1 sm:pl-6">{team(game.away)}</div>
           <div className="flex min-w-0 flex-col items-center text-center" suppressHydrationWarning>

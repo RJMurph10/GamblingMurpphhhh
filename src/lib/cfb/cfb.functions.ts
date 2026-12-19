@@ -84,3 +84,30 @@ export const getCfbPolls = createServerFn({ method: "GET" })
       () => [] as ApPoll[],
     ),
   );
+
+const CFB_PLACES = "https://raw.githubusercontent.com/RJMurph10/gamblingnfl/cfb-history";
+const placesCache = new Map<
+  number,
+  { at: number; value: Record<string, [string, string, string]> }
+>();
+
+/**
+ * Where each game of a past season was played ({ gameId: [location, venue, note] }, saved by
+ * .github/workflows/cfb-places.yml); empty until that's run.
+ */
+export const getCfbPastPlaces = createServerFn({ method: "GET" })
+  .inputValidator((data) => z.object({ season: z.number().int().min(2000).max(2100) }).parse(data))
+  .handler(async ({ data }) => {
+    const hit = placesCache.get(data.season);
+    if (hit && Date.now() - hit.at < 6 * 3_600_000) return hit.value;
+    try {
+      const res = await fetch(`${CFB_PLACES}/${data.season}-places.json`, {
+        signal: AbortSignal.timeout(15_000),
+      });
+      const value = res.ok ? ((await res.json()) as Record<string, [string, string, string]>) : {};
+      placesCache.set(data.season, { at: Date.now(), value });
+      return value;
+    } catch {
+      return {} as Record<string, [string, string, string]>;
+    }
+  });
