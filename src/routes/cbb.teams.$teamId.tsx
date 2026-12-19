@@ -5,7 +5,7 @@
 import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageTitle, Panel, PanelHeader } from "@/components/shared/booth";
-import { LineRecordStrip } from "@/components/shared/LineRecordStrip";
+import { LineRecordStrip, RankLabel, sideRanking } from "@/components/shared/LineRecordStrip";
 import { ConferenceMark } from "@/components/shared/ConferenceMark";
 import { CbbEmpty, CbbLogo } from "@/components/cbb/CbbBits";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -90,6 +90,26 @@ function CbbTeamPage() {
     [past, pastQ.games, games, fullQ.data, rankings, teamId],
   );
   const record = useMemo(() => collegeLineRecord(mine, teamId), [mine, teamId]);
+  // tapping a record box ranks every Division I team this season by units on it (this season only:
+  // a past season is saved team by team)
+  const ranking = useMemo(
+    () =>
+      past
+        ? undefined
+        : {
+            currentId: teamId,
+            rows: () =>
+              sideRanking(
+                games,
+                (gs, t) => collegeLineRecord(gs, t.id),
+                (t) => (
+                  <RankLabel logo={<CbbLogo team={t} className="size-5" />} name={schoolName(t)} />
+                ),
+                (t) => Boolean(t.confId && conferences.has(t.confId)),
+              ),
+          },
+    [past, games, teamId, conferences],
+  );
 
   if (!team) {
     return (
@@ -160,7 +180,7 @@ function CbbTeamPage() {
           .map((y) => ({ value: y, label: `${y} Season` }))}
       />
 
-      <LineRecordStrip record={record} />
+      <LineRecordStrip record={record} ranking={ranking} />
 
       <Tabs value={tab} onValueChange={setTab} className="mt-6">
         <TabsList className="w-full justify-start overflow-x-auto rounded-none border-b border-line/10 bg-transparent p-0">

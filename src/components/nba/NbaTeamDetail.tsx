@@ -6,7 +6,7 @@ import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { PageTitle, Panel, PanelHeader } from "@/components/shared/booth";
-import { LineRecordStrip } from "@/components/shared/LineRecordStrip";
+import { LineRecordStrip, RankLabel, sideRanking } from "@/components/shared/LineRecordStrip";
 import { SeasonSelect } from "@/components/shared/SeasonSelect";
 import { NBA_CURRENT_SEASON, NBA_PAST_SEASONS, loadPastNbaSeason } from "@/data/nba/past-seasons";
 import { addGameUnits, newUnits, type TeamLineRecord } from "@/lib/shared/team-record";
@@ -88,6 +88,20 @@ export function NbaTeamDetail({ team }: { team: NbaTeamRef }) {
 
   // Straight up, against the spread and totals, from finished regular-season games (like the NFL tiles).
   const record = useMemo(() => nbaLineRecord(teamGames, team), [teamGames, team]);
+  // tapping a record box ranks every team this season by units on it
+  const ranking = useMemo(() => {
+    const all = (past ? (pastQ.data ?? []) : games).filter((g) => g.part !== "pre");
+    const me = all.find((g) => g.home.team.abbr === team.abbr)?.home.team.id ?? team.id;
+    return {
+      currentId: me,
+      rows: () =>
+        sideRanking(
+          all,
+          (gs, t) => nbaLineRecord(gs, t),
+          (t) => <RankLabel logo={<NbaLogo team={t} className="size-5" />} name={t.name} />,
+        ),
+    };
+  }, [past, pastQ.data, games, team.abbr, team.id]);
 
   // short like the NFL's "AFC East", so the logo stays beside the name on a phone
   const eyebrow = [division?.conference, division?.name].filter(Boolean).join(" · ") || "NBA";
@@ -114,7 +128,7 @@ export function NbaTeamDetail({ team }: { team: NbaTeamRef }) {
         options={[NBA_CURRENT_SEASON, ...NBA_PAST_SEASONS].map((y) => ({ value: y, label: `${y} Season` }))}
       />
 
-      <LineRecordStrip record={record} />
+      <LineRecordStrip record={record} ranking={ranking} />
 
       <Tabs value={tab} onValueChange={setTab} className="mt-6">
         <TabsList className="w-full justify-start overflow-x-auto rounded-none border-b border-line/10 bg-transparent p-0">

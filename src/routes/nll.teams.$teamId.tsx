@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useQueries } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { PageTitle, Panel, StatCard } from "@/components/shared/booth";
-import { LineRecordStrip } from "@/components/shared/LineRecordStrip";
+import { LineRecordStrip, RankLabel } from "@/components/shared/LineRecordStrip";
 import { SeasonSelect } from "@/components/shared/SeasonSelect";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { NllLogo, NllSourceNote } from "@/components/nll/NllBits";
@@ -76,6 +76,19 @@ function NllTeamPage() {
           },
     [data, linesQ.data, teamId],
   );
+  // tapping a record box ranks every team this season by units on it
+  const ranking = useMemo(
+    () => ({
+      currentId: teamId,
+      rows: () =>
+        (data?.teams ?? []).map((t) => ({
+          id: t.id,
+          label: <RankLabel logo={<NllLogo team={t} className="size-5" />} name={t.name} />,
+          record: nllLineRecord(data!, linesQ.data, t.id),
+        })),
+    }),
+    [data, linesQ.data, teamId],
+  );
   const [tab, setTab] = useState("schedule");
   const seasons = played.length ? played : [season];
   return (
@@ -109,7 +122,7 @@ function NllTeamPage() {
               .reverse()
               .map((s) => ({ value: String(s), label: `${nllSeasonLabel(s)} Season` }))}
           />
-          <LineRecordStrip record={record} />
+          <LineRecordStrip record={record} ranking={ranking} />
           <Tabs value={tab} onValueChange={setTab} className="mt-6">
             <TabsList className="w-full justify-start overflow-x-auto rounded-none border-b border-line/10 bg-transparent p-0">
               <TabsTrigger value="schedule" className={tabClass}>

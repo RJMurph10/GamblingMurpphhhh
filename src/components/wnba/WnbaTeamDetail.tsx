@@ -8,7 +8,7 @@ import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { PageTitle, Panel, PanelHeader } from "@/components/shared/booth";
-import { LineRecordStrip } from "@/components/shared/LineRecordStrip";
+import { LineRecordStrip, RankLabel, sideRanking } from "@/components/shared/LineRecordStrip";
 import { SeasonSelect } from "@/components/shared/SeasonSelect";
 import { WnbaLogo } from "@/components/wnba/WnbaBits";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -176,6 +176,19 @@ export function WnbaTeamDetail({
     [games, team.id],
   );
   const record = useMemo(() => wnbaLineRecord(teamGames, team.id), [teamGames, team.id]);
+  // tapping a record box ranks every team this season by units on it
+  const ranking = useMemo(
+    () => ({
+      currentId: team.id,
+      rows: () =>
+        sideRanking(
+          games,
+          (gs, t) => wnbaLineRecord(gs, t.id),
+          (t) => <RankLabel logo={<WnbaLogo team={t} className="size-5" />} name={t.name} />,
+        ),
+    }),
+    [games, team.id],
+  );
   const row = standings.get(team.id);
   const conf = conferences.get(team.confId);
   const eyebrow = conf?.name ?? "WNBA";
@@ -209,7 +222,7 @@ export function WnbaTeamDetail({
         )}
       />
 
-      <LineRecordStrip record={record} />
+      <LineRecordStrip record={record} ranking={ranking} />
 
       <Tabs value={tab} onValueChange={setTab} className="mt-6">
         <TabsList className="w-full justify-start overflow-x-auto rounded-none border-b border-line/10 bg-transparent p-0">

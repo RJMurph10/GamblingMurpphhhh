@@ -6,7 +6,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { PageTitle, Panel, PanelHeader } from "@/components/shared/booth";
-import { LineRecordStrip } from "@/components/shared/LineRecordStrip";
+import { LineRecordStrip, RankLabel, sideRanking } from "@/components/shared/LineRecordStrip";
 import { NhlLogo } from "@/components/nhl/NhlBits";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { addGameUnits, newUnits, type TeamLineRecord } from "@/lib/shared/team-record";
@@ -168,6 +168,19 @@ export function NhlTeamDetail({
     [games, team.id],
   );
   const record = useMemo(() => nhlLineRecord(teamGames, team.id), [teamGames, team.id]);
+  // tapping a record box ranks every team this season by units on it
+  const ranking = useMemo(
+    () => ({
+      currentId: team.id,
+      rows: () =>
+        sideRanking(
+          games.filter((g) => g.part !== "pre"),
+          (gs, t) => nhlLineRecord(gs, t.id),
+          (t) => <RankLabel logo={<NhlLogo team={t} className="size-5" />} name={t.name} />,
+        ),
+    }),
+    [games, team.id],
+  );
   const split = useMemo(() => splits(teamGames, team.id), [teamGames, team.id]);
 
   // short like the NFL's "AFC East", so the logo stays beside the name on a phone
@@ -187,7 +200,7 @@ export function NhlTeamDetail({
         </div>
       </div>
 
-      <LineRecordStrip record={record} spreadLabel="Puck line" unit="goals" />
+      <LineRecordStrip record={record} spreadLabel="Puck line" unit="goals" ranking={ranking} />
 
       <Tabs value={tab} onValueChange={setTab} className="mt-6">
         <TabsList className="w-full justify-start overflow-x-auto rounded-none border-b border-line/10 bg-transparent p-0">
