@@ -26,28 +26,35 @@ function PllTeamPage() {
   const { teamId } = Route.useParams();
   const seasons = useMemo(() => pllTeamSeasons(teamId), [teamId]);
   // open on the club's latest season (Chrome's is 2023)
-  const [season, setSeason] = useState(() =>
-    seasons.includes(currentPllSeason())
-      ? currentPllSeason()
-      : (seasons.at(-1) ?? currentPllSeason()),
-  );
-  const q = usePllSeason(season);
+  const latest = seasons.includes(currentPllSeason())
+    ? currentPllSeason()
+    : (seasons.at(-1) ?? currentPllSeason());
+  // once the season's last game (the championship) is played, next season appears first: the same club,
+  // an empty schedule until it's out
+  const cur = usePllSeason(currentPllSeason());
+  const curGames = cur.data?.games ?? [];
+  const over = curGames.length > 0 && curGames.every((g) => g.status === "final");
+  const nextSeason = over && latest === currentPllSeason() ? currentPllSeason() + 1 : null;
+  const [picked, setSeason] = useState<number | null>(null);
+  const season = picked ?? nextSeason ?? latest;
+  const upcoming = season === nextSeason;
+  const q = usePllSeason(upcoming ? currentPllSeason() : season);
   const linesQ = usePllLines();
   const team = teamOf(q.data, teamId);
   const row = useMemo(
-    () => (q.data ? standings(q.data).find((r) => r.team.id === teamId) : undefined),
-    [q.data, teamId],
+    () => (q.data && !upcoming ? standings(q.data).find((r) => r.team.id === teamId) : undefined),
+    [q.data, teamId, upcoming],
   );
   const rank = useMemo(
-    () => (q.data ? standings(q.data).findIndex((r) => r.team.id === teamId) + 1 : 0),
-    [q.data, teamId],
+    () => (q.data && !upcoming ? standings(q.data).findIndex((r) => r.team.id === teamId) + 1 : 0),
+    [q.data, teamId, upcoming],
   );
   const games = useMemo(
     () =>
-      [...(q.data?.games ?? [])]
+      [...(upcoming ? [] : (q.data?.games ?? []))]
         // in date order, like a schedule
         .filter((g) => g.home.teamId === teamId || g.away.teamId === teamId),
-    [q.data, teamId],
+    [q.data, teamId, upcoming],
   );
   const n = row ? row.w + row.l : 0;
   const record = useMemo(
@@ -75,7 +82,10 @@ function PllTeamPage() {
           setSeason(Number(v));
           setTab("schedule");
         }}
-        options={[...seasons].reverse().map((s) => ({ value: String(s), label: `${s} Season` }))}
+        options={[...(nextSeason ? [nextSeason] : []), ...[...seasons].reverse()].map((s) => ({
+          value: String(s),
+          label: `${s} Season`,
+        }))}
       />
       <LineRecordStrip record={record} />
       <Tabs value={tab} onValueChange={setTab} className="mt-6">
@@ -97,7 +107,13 @@ function PllTeamPage() {
             games={games}
             season={q.data}
             lines={linesQ.data}
-            emptyText={q.isLoading ? "Loading…" : "No games this season."}
+            emptyText={
+              q.isLoading
+                ? "Loading…"
+                : upcoming
+                  ? `No ${season} games scheduled yet.`
+                  : "No games this season."
+            }
             aside={<span className="label-mono">{games.length} games</span>}
           />
         </TabsContent>

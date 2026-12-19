@@ -36,6 +36,7 @@ describe("college lacrosse", () => {
   it("names the season by its spring", () => {
     expect(claxSeasonOf(new Date("2026-12-19T00:00Z"))).toBe(2027);
     expect(claxSeasonOf(new Date("2026-04-01T00:00Z"))).toBe(2026);
+    expect(claxSeasonOf(new Date("2026-06-10T00:00Z"))).toBe(2027);
   });
   it("shows quarters and overtimes", () => {
     expect(claxStatusText(game({ status: "live", period: 3, clock: "8:12" }))).toBe("Q3 8:12");

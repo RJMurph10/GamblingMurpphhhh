@@ -2,9 +2,10 @@
  * A men's college lacrosse team's page, laid out like the other sports': logo and name with the record,
  * the season dropdown, the Moneyline / Spread / Total boxes, then the schedule.
  */
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageTitle, Panel, PanelHeader } from "@/components/shared/booth";
+import { ConferenceMark } from "@/components/shared/ConferenceMark";
 import { LineRecordStrip } from "@/components/shared/LineRecordStrip";
 import { SeasonSelect } from "@/components/shared/SeasonSelect";
 import { CbbLogo } from "@/components/cbb/CbbBits";
@@ -24,20 +25,11 @@ export const Route = createFileRoute("/clax/teams/$teamId")({
 function ClaxTeamPage() {
   const { teamId } = Route.useParams();
   const current = claxSeasonOf();
+  // this season by default, even before its schedule is out (an empty schedule until then)
   const [season, setSeason] = useState(current);
   const { data, isLoading } = useClaxSeason(season);
-  // before this season's schedule is out, open on last season
-  const [opened, setOpened] = useState(false);
-  useEffect(() => {
-    if (opened || isLoading) return;
-    setOpened(true);
-    if (
-      season === current &&
-      !data.games.some((g) => g.home.team.id === teamId || g.away.team.id === teamId)
-    )
-      setSeason(current - 1);
-  }, [opened, isLoading, season, current, data.games, teamId]);
-
+  // the team's name, logo and conference from the latest season it played, when this one has no games
+  const last = useClaxSeason(current - 1);
   const mine = useMemo(
     () =>
       data.games
@@ -45,13 +37,11 @@ function ClaxTeamPage() {
         .sort((a, b) => a.date.localeCompare(b.date)),
     [data.games, teamId],
   );
-  const team =
-    data.teams.find((t) => t.id === teamId) ??
-    (mine[0]
-      ? mine[0].home.team.id === teamId
-        ? mine[0].home.team
-        : mine[0].away.team
-      : undefined);
+  const fromGames = (games: typeof data.games) => {
+    const g = games.find((x) => x.home.team.id === teamId || x.away.team.id === teamId);
+    return g ? (g.home.team.id === teamId ? g.home.team : g.away.team) : undefined;
+  };
+  const team = fromGames(mine) ?? fromGames(last.data.games);
   const record = useMemo(() => collegeLineRecord(mine, teamId), [mine, teamId]);
   const wl = claxRecord(mine, teamId);
   // the latest rank on the team's games (the poll rank the NCAA showed at game time)
@@ -66,7 +56,7 @@ function ClaxTeamPage() {
         <PageTitle eyebrow="Men's college lacrosse" title="Team" />
         <Panel>
           <p className="py-6 text-center font-mono text-xs text-mute">
-            {isLoading ? "Loading team…" : "No games for this team in this season."}{" "}
+            {isLoading || last.isLoading ? "Loading team…" : "That team has no saved games."}{" "}
             <Link to="/clax/teams" className="text-acc">
               All teams →
             </Link>
@@ -82,7 +72,13 @@ function ClaxTeamPage() {
         <CbbLogo team={team} className="size-14 shrink-0 sm:size-16" />
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-3">
-            <PageTitle eyebrow="Men's college lacrosse" title={team.name} />
+            <PageTitle
+              eyebrow={
+                // the conference's logo (ACC, Big Ten…) where there is one, else its name
+                <ConferenceMark key={team.confId || "D-I"} name={team.confId || "Division I"} />
+              }
+              title={team.name}
+            />
             <span className="font-mono text-sm font-semibold tabular-nums text-mute">
               {wl.w + wl.l ? `${wl.w}-${wl.l}` : ""}
             </span>
@@ -108,6 +104,7 @@ function ClaxTeamPage() {
             team={team}
             games={mine}
             loading={isLoading}
+            emptyText={season === current ? `No ${season} games scheduled yet.` : undefined}
             gamePath="/clax/games/$gameId"
             Logo={CbbLogo}
             statusText={claxStatusText}
