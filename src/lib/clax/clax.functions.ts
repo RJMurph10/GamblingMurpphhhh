@@ -3,7 +3,7 @@ import { z } from "zod";
 import { CLAX_FIRST_SEASON, claxSeasonOf, type ClaxSeason } from "./clax";
 import { fetchClaxGame, fetchClaxSeason } from "./clax.server";
 
-/** A season's games (ESPN) with the owner's saved lines. */
+/** A season's games (the NCAA's) with the owner's saved lines. */
 export const getClaxSeason = createServerFn({ method: "GET" })
   .inputValidator((data) =>
     z
@@ -25,7 +25,7 @@ export const getClaxSeason = createServerFn({ method: "GET" })
     })),
   );
 
-/** One game (ESPN's summary) with the saved line. */
+/** One game (from the saved seasons) with the saved line. */
 export const getClaxGame = createServerFn({ method: "GET" })
-  .inputValidator((data) => z.object({ gameId: z.string().regex(/^\d+$/) }).parse(data))
+  .inputValidator((data) => z.object({ gameId: z.string().regex(/^[\w-]+$/) }).parse(data))
   .handler(async ({ data }) => fetchClaxGame(data.gameId).catch(() => null));

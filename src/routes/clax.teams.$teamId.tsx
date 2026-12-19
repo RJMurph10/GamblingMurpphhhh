@@ -54,7 +54,7 @@ function ClaxTeamPage() {
       : undefined);
   const record = useMemo(() => collegeLineRecord(mine, teamId), [mine, teamId]);
   const wl = claxRecord(mine, teamId);
-  // the latest rank on the team's games (ESPN's poll rank at game time)
+  // the latest rank on the team's games (the poll rank the NCAA showed at game time)
   const rank = [...mine]
     .reverse()
     .map((g) => (g.home.team.id === teamId ? g.home.rank : g.away.rank))
@@ -102,7 +102,7 @@ function ClaxTeamPage() {
         <Panel padded={false}>
           <PanelHeader
             title="Schedule"
-            aside={<span className="label-mono">{season} · ESPN</span>}
+            aside={<span className="label-mono">{season} · NCAA</span>}
           />
           <CollegeSchedule
             team={team}

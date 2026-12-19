@@ -1,0 +1,61 @@
+# Men's college lacrosse (NCAA D-I) results and schedule from the NCAA's scoreboard feed
+# (scripts/clax/export-ncaa.mjs) → props-site clax/ncaa-<year>.json, the season files the site reads.
+# Every 3 hours from January through June for this season (the site reads today's games live); run by hand
+# with "years" to fill past seasons.
+name: College lacrosse season
+
+on:
+  schedule:
+    - cron: "17 */3 * 1-6 *"
+  workflow_dispatch:
+    inputs:
+      years:
+        description: 'Seasons to export, e.g. "2019 2020 2021 2022 2023 2024 2025 2026" (blank = this season)'
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: clax-ncaa
+  cancel-in-progress: false
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: app
+          sparse-checkout: |
+            scripts/clax
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Export
+        run: |
+          years="${{ inputs.years }}"
+          [ -z "$years" ] && years=$(date -u +%Y)
+          for y in $years; do node app/scripts/clax/export-ncaa.mjs "$y" out; done
+      - name: Publish
+        run: |
+          set -e
+          url="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          for attempt in 1 2 3 4 5 6; do
+            rm -rf site
+            git clone -q --depth 1 --branch props-site "$url" site
+            mkdir -p site/clax
+            cp out/clax/* site/clax/
+            cd site
+            git config user.name "line-history-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A clax
+            git diff --cached --quiet && exit 0
+            git commit -q -m "College lacrosse season files"
+            if git push -q origin props-site; then exit 0; fi
+            cd ..
+            sleep $((attempt * 20))
+          done
+          exit 1

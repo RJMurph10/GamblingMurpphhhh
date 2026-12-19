@@ -60,3 +60,34 @@ describe("college lacrosse", () => {
     expect(p.overs).toEqual({ n: 1, w: 1 });
   });
 });
+
+describe("NCAA season file rows", () => {
+  it("turns a saved row into a game with the NCAA's teams, ranks and logos", async () => {
+    const { gameFromRow } = await import("@/lib/clax/clax.server");
+    const g = gameFromRow(
+      [
+        "6305432",
+        "2026-04-25T16:00Z",
+        "final",
+        "duke",
+        15,
+        "6",
+        "syracuse",
+        9,
+        "",
+        "Final/OT",
+        "/game/6305432",
+      ],
+      {
+        duke: ["Duke", "Duke Blue Devils", "ACC"],
+        syracuse: ["Syracuse", "Syracuse Orange", "ACC"],
+      },
+    );
+    expect(g.status).toBe("final");
+    expect(g.home.team.id).toBe("duke");
+    expect(g.home.rank).toBe(6);
+    expect(g.away.rank).toBeUndefined();
+    expect(g.home.team.logo).toContain("/bgd/duke.svg");
+    expect(g.period).toBe(5);
+  });
+});
