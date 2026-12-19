@@ -13,11 +13,12 @@ import {
 import { gamesByTeam } from "@/data/shared/games";
 import { playersByTeam } from "@/data/nfl/players";
 import { NFL_CURRENT_SEASON, NFL_PAST_SEASONS, loadPastNflSeason } from "@/data/nfl/past-seasons";
+import { CFB_CURRENT_SEASON, CFB_PAST_SEASONS, loadPastCfbTeamSeason } from "@/data/cfb/past-seasons";
 import { LineRecordStrip } from "@/components/shared/LineRecordStrip";
 import { SeasonSelect } from "@/components/shared/SeasonSelect";
 import { isCollegeId, teamById, type Team } from "@/data/shared/teams";
 import { teamLineRecord } from "@/lib/shared/team-record";
-import { getConferenceTeamOverviewStats } from "@/lib/cfb/cfb.functions";
+import { getCfbPolls, getConferenceTeamOverviewStats } from "@/lib/cfb/cfb.functions";
 import { playerRoute, teamKey, teamRoute, useLeague } from "@/lib/shared/league-links";
 import { useCfbSchedule, useCfbTop25 } from "@/lib/cfb/use-cfb";
 import { HeaderRank } from "@/components/shared/CollegeHoopsTeam";
@@ -46,8 +47,10 @@ export function TeamDetail({ team }: { team: Team }) {
   const key = teamKey(team);
   const [tab, setActiveTab] = useState("schedule");
   // NFL team pages: the season picker under the logo (past seasons: schedule, scores, closing lines)
-  const [season, setSeason] = useState(NFL_CURRENT_SEASON);
-  const past = !college && season !== NFL_CURRENT_SEASON;
+  // NFL and college football: the season picker (past seasons: schedule, scores, closing lines)
+  const currentSeason = college ? CFB_CURRENT_SEASON : NFL_CURRENT_SEASON;
+  const [season, setSeason] = useState(currentSeason);
+  const past = season !== currentSeason;
   const activeTab = past ? "schedule" : tab;
   const [selectedRanking, setSelectedRanking] = useState<{ label: string; key: string; higherIsBetter: boolean; compositeMetrics?: [string, boolean][] } | null>(null);
   const fallbackRoster = playersByTeam(team.id);
@@ -61,22 +64,31 @@ export function TeamDetail({ team }: { team: Team }) {
   });
   const { games: collegeGames } = useCfbSchedule(5 * 60 * 1000, college);
   const liveGames = college ? collegeGames : nflGames;
-  const { data: pastGames, isLoading: pastLoading } = useQuery({
-    queryKey: ["nfl-past-season", season],
-    queryFn: () => loadPastNflSeason(season),
+  // a past college season's weekly polls (the CFP's once out, else the AP's): each game's rank that week
+  const { data: pastPolls, isLoading: pollsLoading } = useQuery({
+    queryKey: ["cfb-polls", season],
+    queryFn: () => getCfbPolls({ data: { season } }),
     staleTime: Infinity,
-    enabled: past,
+    enabled: past && college,
+    retry: 1,
   });
+  const { data: pastGames, isLoading: pastGamesLoading } = useQuery({
+    queryKey: college ? ["cfb-past-season", season, team.id, pastPolls?.length ?? 0] : ["nfl-past-season", season],
+    queryFn: () => (college ? loadPastCfbTeamSeason(season, team.id, pastPolls) : loadPastNflSeason(season)),
+    staleTime: Infinity,
+    enabled: past && (!college || !pollsLoading),
+  });
+  const pastLoading = pastGamesLoading || (college && pollsLoading);
   // The live poll (checked every 10 minutes): the page's rank, and the ranks on games not yet final
   // (finished games keep the rank at the time).
   const top25 = useCfbTop25(college);
   const pollRank = new Map(top25.ranks.map((r) => [r.team.id, r.rank]));
   const havePoll = college && pollRank.size > 0;
-  const rank = college ? (havePoll ? pollRank.get(team.id) : team.rank) : undefined;
+  const rank = college && !past ? (havePoll ? pollRank.get(team.id) : team.rank) : undefined;
   const liveTeamGames = (past ? (pastGames ?? []) : (liveGames ?? []))
     .filter((g) => g.homeTeamId === team.id || g.awayTeamId === team.id)
     .map((g) =>
-      havePoll && g.status !== "final"
+      havePoll && !past && g.status !== "final"
         ? { ...g, awayRank: pollRank.get(g.awayTeamId), homeRank: pollRank.get(g.homeTeamId) }
         : g,
     );
@@ -178,7 +190,11 @@ export function TeamDetail({ team }: { team: Team }) {
         </div>
       </div>
 
-      {college ? null : <SeasonPicker season={season} onChange={setSeason} />}
+      <SeasonPicker
+        season={season}
+        seasons={college ? [CFB_CURRENT_SEASON, ...CFB_PAST_SEASONS] : [NFL_CURRENT_SEASON, ...NFL_PAST_SEASONS]}
+        onChange={setSeason}
+      />
 
       <LineRecordStrip record={teamLineRecord(schedule, team.id)} />
 
@@ -272,7 +288,7 @@ export function TeamDetail({ team }: { team: Team }) {
               title="Schedule"
               aside={
                 <span className="label-mono">
-                  {past ? `${season} · closing lines` : `${NFL_CURRENT_SEASON} · ESPN`}
+                  {past ? `${season} · closing lines` : `${currentSeason} · ESPN`}
                 </span>
               }
             />
@@ -332,13 +348,13 @@ export function TeamDetail({ team }: { team: Team }) {
 }
 
 
-/** NFL team pages: the season shown (this season from ESPN, past seasons with their closing lines). */
-function SeasonPicker({ season, onChange }: { season: number; onChange: (season: number) => void }) {
+/** NFL and college football team pages: the season shown (this season from ESPN, past seasons with their closing lines). */
+function SeasonPicker({ season, seasons, onChange }: { season: number; seasons: number[]; onChange: (season: number) => void }) {
   return (
     <SeasonSelect
       value={String(season)}
       onChange={(v) => onChange(Number(v))}
-      options={[NFL_CURRENT_SEASON, ...NFL_PAST_SEASONS].map((y) => ({ value: String(y), label: `${y} Season` }))}
+      options={seasons.map((y) => ({ value: String(y), label: `${y} Season` }))}
     />
   );
 }
