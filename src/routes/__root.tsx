@@ -249,7 +249,7 @@ function SiteHeader() {
                         ? nllNav
                         : nflNav;
   return (
-    <header className="glass sticky top-0 z-40 rounded-none border-x-0 border-t-0">
+    <header className="glass sticky top-0 z-40 rounded-none border-x-0 border-t-0 bg-background/90! backdrop-blur-md">
       <div className="mx-auto flex max-w-[1400px] items-center gap-4 px-4 py-3 sm:px-5">
         <LeagueMenu league={league} pathname={pathname} />
         <nav className="-mx-1 flex min-w-0 flex-1 items-center gap-1 overflow-x-auto px-1">

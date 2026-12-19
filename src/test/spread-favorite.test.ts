@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { spreadFavorite } from "@/lib/shared/spread-favorite";
+import { parseSpread, spreadFavorite } from "@/lib/shared/spread-favorite";
 import type { Team } from "@/data/shared/teams";
 
 const team = (id: string, abbr: string, city: string): Team =>
@@ -29,5 +29,12 @@ describe("spread favorite", () => {
     const a = team("1", "MIA", "Miami");
     const b = team("2", "MIAOH", "Miami OH");
     expect(spreadFavorite("MI", a, b)).toBeUndefined();
+  });
+  it("reads codes with punctuation (TA&M for Texas A&M's TAMU)", () => {
+    const uk = team("cfb-96", "UK", "Kentucky");
+    const tamu = team("cfb-245", "TAMU", "Texas A&M");
+    const parsed = parseSpread("TA&M -16.5");
+    expect(parsed).toEqual(["TA&M", "-16.5"]);
+    expect(spreadFavorite(parsed![0], uk, tamu)).toBe(tamu);
   });
 });

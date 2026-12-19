@@ -22,7 +22,7 @@ import { getCfbPastPlaces, getCfbPolls, getConferenceTeamOverviewStats } from "@
 import { playerRoute, teamKey, teamRoute, useLeague } from "@/lib/shared/league-links";
 import { useCfbSchedule, useCfbTop25 } from "@/lib/cfb/use-cfb";
 import { HeaderRank } from "@/components/shared/CollegeHoopsTeam";
-import { ConferenceMark } from "@/components/shared/ConferenceMark";
+import { ConferenceMark, isIndependent } from "@/components/shared/ConferenceMark";
 import {
   getLiveSchedule,
   getTeamDepthChart,
@@ -177,13 +177,17 @@ export function TeamDetail({ team }: { team: Team }) {
             <PageTitle
               eyebrow={
                 college ? (
-                  // the conference's logo (Big Ten, SEC, ACC...) where ESPN has one, else its name
-                  <ConferenceMark key={team.conference || "FBS"} name={team.conference || "FBS"} />
+                  // the conference's logo (Big Ten, SEC, ACC...) where ESPN has one, else its name;
+                  // nothing for an independent (Notre Dame)
+                  isIndependent(team.conference) ? undefined : (
+                    <ConferenceMark key={team.conference} name={team.conference} />
+                  )
                 ) : (
                   `${team.conference} ${team.division}`
                 )
               }
-              title={`${team.city} ${team.name}`}
+              // college: the school alone ("Notre Dame", not "Notre Dame Fighting Irish")
+              title={college ? team.city || team.name : `${team.city} ${team.name}`}
             />
             <span className="font-mono text-sm font-semibold tabular-nums text-mute">
               {record.w}-{record.l}{record.t ? `-${record.t}` : ""}

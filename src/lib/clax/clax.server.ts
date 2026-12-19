@@ -16,6 +16,8 @@ import {
   type ClaxSeason,
   type ClaxTeamRef,
 } from "./clax";
+import { collegeLogo } from "@/lib/shared/college-logos";
+import ESPN_TEAMS from "@/data/clax/espn-teams.json";
 
 const FILES = "https://raw.githubusercontent.com/RJMurph10/gamblingnfl/props-site/clax";
 
@@ -50,6 +52,8 @@ interface NcaaSeasonFile {
   season: number;
   updated?: string;
   teams: Record<string, [string, string, string]>;
+  /** ESPN's school ids the export matched from ESPN's scoreboard (schools not in src/data/clax). */
+  espn?: Record<string, string>;
   games: [
     string,
     string,
@@ -62,7 +66,21 @@ interface NcaaSeasonFile {
     string,
     string,
     string,
+    /** Where it was played: the venue and "City, ST" (from ESPN's scoreboard), and a neutral-site flag. */
+    string?,
+    string?,
+    number?,
   ][];
+}
+
+/** ESPN's id and color for a school, by the NCAA's name for it (seo). */
+const ESPN_BY_SEO = ESPN_TEAMS as unknown as Record<string, [string, string]>;
+let learned: Record<string, string> = {};
+
+const espnId = (seo: string) => ESPN_BY_SEO[seo]?.[0] || learned[seo];
+function espnColor(seo: string) {
+  const c = ESPN_BY_SEO[seo]?.[1];
+  return c && !/^0{6}$/.test(c) ? `#${c}` : "#8899aa";
 }
 
 function teamRef(seo: string, info?: [string, string, string]): ClaxTeamRef {
@@ -84,8 +102,11 @@ function teamRef(seo: string, info?: [string, string, string]): ClaxTeamRef {
     name: info?.[1] || short,
     short,
     nickname: "",
-    color: "#8899aa",
-    logo: ncaaLogo(seo),
+    color: espnColor(seo),
+    // ESPN's logo (the same ones as college football and basketball) where we know the school's id
+    logo: espnId(seo)
+      ? collegeLogo(`https://a.espncdn.com/i/teamlogos/ncaa/500/${espnId(seo)}.png`)
+      : ncaaLogo(seo),
     confId: claxConfName(info?.[2]),
   };
 }
@@ -99,14 +120,31 @@ export function gameFromRow(
   row: NcaaSeasonFile["games"][number],
   teams: NcaaSeasonFile["teams"],
 ): ClaxGame {
-  const [id, start, state, hSeo, hScore, hRank, aSeo, aScore, aRank, final] = row;
+  const [
+    id,
+    start,
+    state,
+    hSeo,
+    hScore,
+    hRank,
+    aSeo,
+    aScore,
+    aRank,
+    final,
+    ,
+    venue,
+    place,
+    neutral,
+  ] = row;
   const status = state === "final" ? "final" : state === "live" ? "live" : "scheduled";
   const ot = /OT/i.exec(final)?.[0];
   // only the day saved (no faceoff time from the NCAA): noon Eastern keeps it on that day everywhere
-  const dayOnly = start.length === 10;
+  // a placeholder time (midnight to 9 AM Eastern: no college lacrosse is played then) counts as none
+  const etHour = start.length > 10 ? (new Date(start).getUTCHours() + 19) % 24 : 0;
+  const dayOnly = start.length === 10 || etHour < 9;
   return {
     id,
-    date: dayOnly ? `${start}T17:00:00Z` : start,
+    date: dayOnly ? `${start.slice(0, 10)}T17:00:00Z` : start,
     ...(dayOnly ? { noTime: true } : {}),
     status,
     statusDetail: final || (status === "final" ? "Final" : ""),
@@ -114,8 +152,14 @@ export function gameFromRow(
     clock: "",
     part:
       new Date(start).getUTCMonth() >= 4 && /tournament|championship/i.test(final) ? "post" : "reg",
-    neutral: false,
-    conference: false,
+    neutral: neutral === 1,
+    // both schools in the same conference (an independent's games never are)
+    conference:
+      Boolean(teams[hSeo]?.[2]) &&
+      teams[hSeo]?.[2] === teams[aSeo]?.[2] &&
+      !/independent/i.test(teams[hSeo]?.[2] ?? ""),
+    ...(venue ? { venue } : {}),
+    ...(place ? { location: place } : {}),
     away: {
       team: teamRef(aSeo, teams[aSeo]),
       score: aScore,
@@ -152,6 +196,32 @@ function savedLines(year: number): Promise<ClaxLinesFile | null> {
   });
 }
 
+/** The faceoff from the NCAA's start-time text ("7:00PM ET"); noon Eastern and noTime when there's none. */
+export function faceoff(text: unknown, day: string): { date: string; noTime?: true } {
+  const m = /(\d{1,2}):(\d{2})\s*([AP])?\.?M?/i.exec(String(text ?? ""));
+  let h = m ? Number(m[1]) % 12 : -1;
+  if (m?.[3]?.toUpperCase() === "P") h += 12;
+  else if (m && !m[3]) h = Number(m[1]);
+  // a placeholder ("12:00 AM"): no college lacrosse is played before 9 AM Eastern
+  if (!m || h < 9) return { date: `${day}T17:00:00Z`, noTime: true };
+  const noon = new Date(`${day}T17:00:00Z`);
+  const ny = Number(
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/New_York",
+      hour: "numeric",
+      hour12: false,
+    }).format(noon),
+  );
+  const utc = Date.UTC(
+    noon.getUTCFullYear(),
+    noon.getUTCMonth(),
+    noon.getUTCDate(),
+    h - (ny - 17),
+    Number(m[2]),
+  );
+  return { date: new Date(utc).toISOString() };
+}
+
 /** One day straight from the NCAA's scoreboard (live scores), cached a minute. */
 function liveDay(day: string): Promise<ClaxGame[]> {
   return cached(`clax-day-${day}`, 60_000, async () => {
@@ -183,9 +253,7 @@ function liveDay(day: string): Promise<ClaxGame[]> {
       const q = /(\d)/.exec(String(g.currentPeriod ?? ""))?.[1];
       out.push({
         id: String(g.gameID),
-        date: g.startTimeEpoch
-          ? new Date(Number(g.startTimeEpoch) * 1000).toISOString()
-          : `${day}T17:00:00Z`,
+        ...faceoff(g.startTime, day),
         status,
         statusDetail: String(g.finalMessage || g.currentPeriod || ""),
         period: /OT/i.test(String(g.currentPeriod ?? g.finalMessage ?? ""))
@@ -210,6 +278,7 @@ function liveDay(day: string): Promise<ClaxGame[]> {
 export async function fetchClaxSeason(year = claxSeasonOf()): Promise<ClaxSeason> {
   const [file, lines] = await Promise.all([seasonFile(year), savedLines(year)]);
   const byId = new Map<string, ClaxGame>();
+  learned = { ...learned, ...(file?.espn ?? {}) };
   for (const row of file?.games ?? []) byId.set(row[0], gameFromRow(row, file!.teams));
   // this season: today's (and the next week's) games from the NCAA directly, so live scores move
   if (year === claxSeasonOf()) {
@@ -218,7 +287,18 @@ export async function fetchClaxSeason(year = claxSeasonOf()): Promise<ClaxSeason
     ).filter((d) => d.startsWith(String(year)));
     for (const g of (await Promise.all(days.map(liveDay))).flat()) {
       const saved = byId.get(g.id);
-      byId.set(g.id, saved ? { ...saved, ...g, odds: saved.odds } : g);
+      // the saved game keeps its place (and its time when the live feed has none)
+      byId.set(
+        g.id,
+        saved
+          ? {
+              ...saved,
+              ...g,
+              ...(g.noTime && !saved.noTime ? { date: saved.date, noTime: undefined } : {}),
+              odds: saved.odds,
+            }
+          : g,
+      );
     }
   }
   const games = withSavedLines(

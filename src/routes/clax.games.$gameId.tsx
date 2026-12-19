@@ -35,20 +35,17 @@ function ClaxGamePage() {
   const homeWon = shown && game.status === "final" && game.home.score! > game.away.score!;
   const cls = claxResultClasses(game);
   const periods = Math.max(game.away.periods.length, game.home.periods.length);
-  const side = (s: typeof game.home, won: boolean) => (
+  const side = (s: typeof game.home) => (
     <Link
       to="/clax/teams/$teamId"
       params={{ teamId: s.team.id }}
       className="group flex shrink-0 flex-col items-center gap-1 text-center"
     >
+      {/* the logo alone, like college football */}
       <ClaxRankedLogo
         side={s}
         className="size-12 transition-transform group-hover:scale-105 sm:size-16"
       />
-      <span className={`font-mono text-[10px] sm:text-xs ${won ? "text-acc" : "text-mute"}`}>
-        {s.team.short}
-        {s.record ? ` · ${s.record}` : ""}
-      </span>
     </Link>
   );
   return (
@@ -57,7 +54,7 @@ function ClaxGamePage() {
         <ConferenceTourneyBanner note={game.note} />
         <div className="mx-auto flex max-w-2xl items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2 sm:gap-4">
-            {side(game.away, awayWon)}
+            {side(game.away)}
             <span
               className={`font-mono text-3xl font-bold tabular-nums sm:text-5xl ${awayWon ? "text-acc" : ""}`}
             >
@@ -81,6 +78,15 @@ function ClaxGamePage() {
               })}
               {game.status === "scheduled" ? ` · ${claxStatusText(game)}` : ""}
             </span>
+            {/* where it's played, as on college football's game page (the venue on hover) */}
+            {game.location || game.venue ? (
+              <span
+                className="mt-0.5 max-w-[11rem] truncate text-center font-mono text-[10px] text-faint"
+                title={[game.venue, game.location].filter(Boolean).join(", ")}
+              >
+                {game.location || game.venue}
+              </span>
+            ) : null}
           </div>
           <div className="flex min-w-0 items-center gap-2 sm:gap-4">
             <span
@@ -88,7 +94,7 @@ function ClaxGamePage() {
             >
               {shown ? game.home.score : ""}
             </span>
-            {side(game.home, homeWon)}
+            {side(game.home)}
           </div>
         </div>
         <div className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 border-t border-line/10 pt-3 font-mono text-xs text-mute">

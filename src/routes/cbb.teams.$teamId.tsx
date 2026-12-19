@@ -11,6 +11,7 @@ import { CbbEmpty, CbbLogo } from "@/components/cbb/CbbBits";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   CBB_PAST_SEASONS,
+  schoolName,
   buildCbbStandings,
   recordText,
   statusText,
@@ -128,7 +129,7 @@ function CbbTeamPage() {
         <CbbLogo team={team} className="size-14 shrink-0 sm:size-16" />
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-3">
-            <PageTitle eyebrow={eyebrow} title={team.name} />
+            <PageTitle eyebrow={eyebrow} title={schoolName(team)} />
             <span className="font-mono text-sm font-semibold tabular-nums text-mute">
               {!past && row
                 ? recordText(row.overall)

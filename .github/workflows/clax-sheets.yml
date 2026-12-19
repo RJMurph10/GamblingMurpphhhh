@@ -1,0 +1,54 @@
+# The owner's college lacrosse line sheets (public Google Sheets, e.g. Dan Arestia's season sheets with
+# every game's lines and results), saved as they are to props-site clax/sheets/<year>.xlsx so the site's
+# lacrosse lines can be built from them. Run by hand with the season and the sheet's id (from its link).
+name: College lacrosse sheets
+
+on:
+  workflow_dispatch:
+    inputs:
+      sheets:
+        description: 'Season and sheet id pairs, e.g. "2026:1Lugy... 2025:13iI2..."'
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: clax-sheets
+  cancel-in-progress: false
+
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Download
+        run: |
+          set -e
+          mkdir -p out
+          for pair in ${{ inputs.sheets }}; do
+            year="${pair%%:*}"; id="${pair#*:}"
+            curl -fsSL --retry 3 -o "out/$year.xlsx" \
+              "https://docs.google.com/spreadsheets/d/$id/export?format=xlsx"
+            ls -l "out/$year.xlsx"
+          done
+      - name: Publish
+        run: |
+          set -e
+          url="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          for attempt in 1 2 3 4 5 6; do
+            rm -rf site
+            git clone -q --depth 1 --branch props-site "$url" site
+            mkdir -p site/clax/sheets
+            cp out/*.xlsx site/clax/sheets/
+            cd site
+            git config user.name "line-history-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A clax/sheets
+            git diff --cached --quiet && exit 0
+            git commit -q -m "College lacrosse line sheets"
+            if git push -q origin props-site; then exit 0; fi
+            cd ..
+            sleep $((attempt * 20))
+          done
+          exit 1

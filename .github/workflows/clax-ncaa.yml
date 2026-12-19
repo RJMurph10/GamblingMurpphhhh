@@ -31,6 +31,7 @@ jobs:
           path: app
           sparse-checkout: |
             scripts/clax
+            src/data/clax
       - uses: actions/setup-node@v4
         with:
           node-version: 22

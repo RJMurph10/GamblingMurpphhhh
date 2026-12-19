@@ -5,7 +5,7 @@
  * (Split out of the old lib/espn.server.ts; the code is unchanged.)
  */
 
-import { spreadFavorite } from "./spread-favorite";
+import { parseSpread, spreadFavorite } from "./spread-favorite";
 import { nflverseGameYac } from "@/lib/nfl/nflverse-yac.server";
 import { readFinal, writeFinal } from "@/lib/shared/final-cache.server";
 import type { BoxScoreLine, Drive, DriveResult, Game, TeamGameStats } from "@/data/shared/games";
@@ -475,11 +475,11 @@ function normalInverse(p: number): number {
 function homeSpreadFromLine(spread: string, game: Game): number | undefined {
   if (!spread || spread === "—") return undefined;
   if (/^(pk|pick|even|ev)\b/i.test(spread.trim())) return 0;
-  const match = spread.match(/^([A-Za-z]+)\s*([+-]?\d+(?:\.\d+)?)/);
+  const match = parseSpread(spread);
   if (!match) return undefined;
   const alias: Record<string, string> = { LA: "LAR", WAS: "WSH", JAC: "JAX" };
-  const abbr = alias[match[1].toUpperCase()] ?? match[1].toUpperCase();
-  const line = Number(match[2]);
+  const abbr = alias[match[0].toUpperCase()] ?? match[0].toUpperCase();
+  const line = Number(match[1]);
   if (!Number.isFinite(line)) return undefined;
   // Match the game's own teams first (college abbreviations clash with NFL ones).
   const favoriteId =
