@@ -263,6 +263,8 @@ interface EspnTeamRef {
   /** Full name, e.g. "Boston Celtics". */
   name: string;
   nickname?: string;
+  /** The school, for college teams ("Iowa"). */
+  short?: string;
   logo: string;
 }
 
@@ -274,10 +276,15 @@ interface EspnLinesGame {
   away: { team: EspnTeamRef; score: number | null; periods?: number[] };
 }
 
-const linesTeamOf = (t: EspnTeamRef): LinesTeam => ({
+/** College: the school ("Iowa State"), never the mascot; pros: the nickname ("Celtics"). */
+const schoolOf = (t: EspnTeamRef) =>
+  t.nickname && t.name.endsWith(` ${t.nickname}`)
+    ? t.name.slice(0, -t.nickname.length - 1)
+    : t.short || t.name;
+const linesTeamOf = (t: EspnTeamRef, college: boolean): LinesTeam => ({
   id: t.id,
   abbr: t.abbr,
-  name: t.nickname || t.name,
+  name: college ? schoolOf(t) : t.nickname || t.name,
   full: t.name,
   logo: (className) => <UrlLogo src={t.logo} abbr={t.abbr} className={className} />,
 });
@@ -317,8 +324,8 @@ export function EspnGameLines({ league, game }: { league: LineLeague; game: Espn
   return (
     <GameLinesPanel
       league={league}
-      home={linesTeamOf(game.home.team)}
-      away={linesTeamOf(game.away.team)}
+      home={linesTeamOf(game.home.team, league === "cbb" || league === "wcbb")}
+      away={linesTeamOf(game.away.team, league === "cbb" || league === "wcbb")}
       when={game.date}
       status={status}
       homeScore={game.home.score}

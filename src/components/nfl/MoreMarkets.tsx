@@ -157,7 +157,8 @@ export function AllLines({
   const board = (t: Team): BoardTeam => ({
     id: t.id,
     abbr: t.abbr,
-    name: t.name,
+    // college: the school ("Iowa"), not the mascot ("Hawkeyes"); NFL: the nickname
+    name: t.league === "cfb" ? t.city || t.name : t.name,
     logo: (className) => <TeamLogo team={t} className={className} />,
   });
   const ctx: BoardCtx = { home: board(home), away: board(away), hq, aq, done, open, flags };

@@ -17,6 +17,8 @@ export interface Team {
   name: string;
   /** NFL: "AFC" / "NFC". College: the conference's short name, e.g. "SEC". */
   conference: Conference | string;
+  /** College: ESPN's id for the conference (the id its conference logos use). */
+  conferenceId?: string;
   /** NFL division; empty for college teams. */
   division: DivisionName | string;
   /** Primary brand color, used as a data-driven accent on team marks. */

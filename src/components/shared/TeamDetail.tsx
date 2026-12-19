@@ -180,7 +180,11 @@ export function TeamDetail({ team }: { team: Team }) {
                   // the conference's logo (Big Ten, SEC, ACC...) where ESPN has one, else its name;
                   // nothing for an independent (Notre Dame)
                   isIndependent(team.conference) ? undefined : (
-                    <ConferenceMark key={team.conference} name={team.conference} />
+                    <ConferenceMark
+                      key={team.conference}
+                      name={team.conference}
+                      id={team.conferenceId}
+                    />
                   )
                 ) : (
                   `${team.conference} ${team.division}`

@@ -334,6 +334,7 @@ export function conferenceTeams(conferences: CfbConference[]): Team[] {
       city: t.location,
       name: t.name,
       conference: c.abbr || c.name,
+      conferenceId: c.id,
       division: "",
       color: t.color ? `#${t.color.replace(/^#/, "")}` : "#8899aa",
       record: parseRecord(t.record) ?? { w: 0, l: 0, t: 0 },

@@ -265,7 +265,9 @@ export function PlayerDetail({ playerId, league }: { playerId: string; league: L
                     className="flex items-center gap-2 font-medium text-fg hover:text-acc"
                   >
                     <TeamLogo team={team} />
-                    <span>{player.teamName || team.name}</span>
+                    <span>
+                      {team.league === "cfb" ? team.city || team.name : player.teamName || team.name}
+                    </span>
                   </Link>
                 ) : (
                   <span>{player.teamName || "—"}</span>
