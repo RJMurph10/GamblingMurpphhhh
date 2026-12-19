@@ -5,7 +5,7 @@
  * saved as one file the site reads: <out>/clax/ncaa-<year>.json
  *   { season, updated, teams: { seo: [short, full, conference] }, espn: { seo: ESPN school id },
  *     games: [[id, start (UTC ISO; just the day when the NCAA has no time), state, homeSeo, homeScore, homeRank, awaySeo, awayScore, awayRank, final, url,
- *              venue, "City, ST", neutral (1 or 0)]] }
+ *              venue, "City, ST", neutral (1 or 0), awayQuarters[], homeQuarters[]]] }
  * Where each game was played comes from ESPN's college lacrosse scoreboard (the same source as college
  * football's places), matched by the schools' ESPN ids (src/data/clax/espn-teams.json, plus ids learned
  * from games where the other school is known); the NCAA's game page fills any it misses.
@@ -217,6 +217,7 @@ for (const g of games.values()) {
   byDay.get(d).push(g);
 }
 let espnDays = 0;
+let scored = 0;
 // ESPN's lacrosse scoreboard leaves the venue out: its game summary has it
 const espnEvent = new Map();
 let placed = 0;
@@ -258,6 +259,16 @@ await Promise.all(
           if (!both && !oneH && !oneA) continue;
           if (oneH) learned[aSeo] = hk === hId ? aId : hId;
           if (oneA) learned[hSeo] = ak === aId ? hId : aId;
+          // quarter-by-quarter scoring (ESPN's linescores), in the NCAA's home/away order
+          const espnHomeIsHome = hk ? hk === hId : ak === aId;
+          const lines = (x) =>
+            (x?.linescores ?? []).map((q) => Number(q.value ?? q.displayValue ?? 0));
+          const [ncaaHome, ncaaAway] = espnHomeIsHome ? [h, a] : [a, h];
+          if (lines(ncaaHome).length && lines(ncaaAway).length) {
+            g[14] = lines(ncaaAway);
+            g[15] = lines(ncaaHome);
+            scored += 1;
+          }
           const [venue, where] = placeOf(c.venue);
           if (venue || where) {
             g[11] = venue;
@@ -332,5 +343,5 @@ await writeFile(
   }),
 );
 console.log(
-  `men's lacrosse ${YEAR}: ${list.length} games (${list.filter((g) => g[2] === "final").length} final, ${fromGql} from GraphQL), ${Object.keys(teams).length} teams, ${missed} days unread; places: ${placed} from ESPN's scoreboard, ${fromSummary} from its game pages (${espnEvent.size} matched, ${espnDays} ESPN days), ${fromNcaa} from the NCAA; ${Object.keys(learned).length} ESPN ids learned`,
+  `men's lacrosse ${YEAR}: ${list.length} games (${list.filter((g) => g[2] === "final").length} final, ${fromGql} from GraphQL), ${Object.keys(teams).length} teams, ${missed} days unread; quarter scores: ${scored}; places: ${placed} from ESPN's scoreboard, ${fromSummary} from its game pages (${espnEvent.size} matched, ${espnDays} ESPN days), ${fromNcaa} from the NCAA; ${Object.keys(learned).length} ESPN ids learned`,
 );
