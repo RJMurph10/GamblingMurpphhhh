@@ -6,6 +6,7 @@ NCAA's games (props-site clax/ncaa-<year>.json) and written as the site's lines 
 
   clax/lines-<year>.json  { updated, book, source, games: { ncaaGameId: [homeSpread, total, mlHome, mlAway] },
                             prices: { id: [homeSpreadPrice, awaySpreadPrice, overPrice, underPrice] },
+                            places: { id: "City, ST" (a game away from the home school's town, from the tab's note) },
                             notes: [...] }
 
 Each team's tab gives the game from that team's side ("-13.5 (-115)" is its spread and price, its
@@ -67,6 +68,20 @@ def score(v):
     return (int(m.group(1)), int(m.group(2))) if m else None
 
 
+TOWNS = json.load(
+    open(__import__("os").path.join(__import__("os").path.dirname(__file__), "../../src/data/clax/home-towns.json"))
+)
+
+
+def place_of(note, idx):
+    """A tab's place note: "Farmingdale, NY", "In Chicago, IL", or "at Bellarmine" (that school's town)."""
+    n = re.sub(r"^(in|at)\s+", "", str(note or "").strip(), flags=re.I)
+    if re.fullmatch(r"[A-Z][A-Za-z .'-]+, [A-Z]{2}", n):
+        return n
+    seo = idx.get(norm(n))
+    return TOWNS.get(seo) if seo else None
+
+
 def run(sheets, ncaa_dir, out_dir, year):
     ncaa = json.load(open(f"{ncaa_dir}/ncaa-{year}.json"))
     idx = {}
@@ -81,6 +96,7 @@ def run(sheets, ncaa_dir, out_dir, year):
 
     wb = openpyxl.load_workbook(f"{sheets}/{year}.xlsx", read_only=True, data_only=True)
     seen = {}  # game id → {"home": row, "away": row}
+    places = {}
     notes = []
     skipped = 0
     for tab in wb.sheetnames:
@@ -123,6 +139,9 @@ def run(sheets, ncaa_dir, out_dir, year):
             ou, over_price = num(r[6])
             _, under_price = num(r[7])
             sc = score(r[3])
+            where = place_of(r[8], idx) if len(r) > 8 else None
+            if where and where != TOWNS.get(g[3]):
+                places[g[0]] = where
             seen.setdefault(g[0], {})[side] = dict(
                 sp=sp, sp_price=sp_price, ml=ml, ou=ou, over=over_price, under=under_price, score=sc, tab=tab
             )
@@ -166,12 +185,13 @@ def run(sheets, ncaa_dir, out_dir, year):
         "source": f"Dan Arestia's {year} college lacrosse sheet (DraftKings lines, each team's tab), from the owner",
         "games": games,
         "prices": prices,
+        "places": places,
         "notes": notes,
     }
     with open(f"{out_dir}/lines-{year}.json", "w") as f:
         json.dump(out, f, separators=(",", ":"))
     finals = sum(1 for g in ncaa["games"] if g[2] == "final")
-    print(f"{year}: {len(games)} games with lines of {finals} final; {len(notes)} notes; {skipped} rows vs non-D-I or unknown schools")
+    print(f"{year}: {len(games)} games with lines of {finals} final; {len(places)} away-from-home places; {len(notes)} notes; {skipped} rows vs non-D-I or unknown schools")
 
 
 if __name__ == "__main__":

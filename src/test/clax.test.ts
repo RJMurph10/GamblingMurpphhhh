@@ -118,3 +118,34 @@ describe("placeholder faceoff times", () => {
     expect(gameFromRow(row("2026-02-14"), {}).noTime).toBe(true);
   });
 });
+
+describe("lacrosse game places", () => {
+  it("uses the sheets' place, else the home town, and leaves the NCAA's last rounds blank", async () => {
+    const { gameFromRow, withPlaces } = await import("@/lib/clax/clax.server");
+    const row = (id: string, day: string, home: string, away: string) =>
+      [id, `${day}T18:00Z`, "final", home, 10, "", away, 8, "", "FINAL", ""] as [
+        string,
+        string,
+        string,
+        string,
+        number,
+        string,
+        string,
+        number,
+        string,
+        string,
+        string,
+      ];
+    const games = [
+      gameFromRow(row("1", "2026-03-01", "duke", "syracuse"), {}),
+      gameFromRow(row("2", "2026-03-14", "providence", "duke"), {}),
+      gameFromRow(row("3", "2026-05-23", "princeton", "duke"), {}),
+      gameFromRow(row("4", "2026-05-25", "princeton", "notre-dame"), {}),
+    ];
+    const out = withPlaces(games, { "2": "Farmingdale, NY" });
+    expect(out[0].location).toBe("Durham, NC");
+    expect(out[1].location).toBe("Farmingdale, NY");
+    expect(out[2].location).toBeUndefined();
+    expect(out[3].location).toBeUndefined();
+  });
+});

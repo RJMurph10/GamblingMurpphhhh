@@ -31,6 +31,8 @@ export interface ClaxLinesFile {
   updated?: string;
   book?: string;
   games: Record<string, (number | null)[]>;
+  /** Where a game away from the home school's town was played ("Farmingdale, NY"), from the sheets. */
+  places?: Record<string, string>;
 }
 
 /** The first season with full-season betting lines (books posted only scattered games before). */
