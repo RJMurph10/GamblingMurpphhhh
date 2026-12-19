@@ -237,7 +237,53 @@ export function NhlRecentGames({ games, emptyText }: { games: NhlGame[]; emptyTe
           </Link>
         }
       />
-      <NhlGameTable games={games} emptyText={emptyText} />
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[320px] text-sm" style={{ tableLayout: "fixed" }}>
+          <thead>
+            <tr className="text-left font-mono text-[10px] uppercase tracking-wider text-faint">
+              <th className="w-[21%] px-4 py-2 font-normal">Date</th>
+              <th className="w-[37%] px-2 py-2 text-center font-normal">Matchup</th>
+              <th className="w-[22%] whitespace-nowrap px-2 py-2 text-right font-normal">Puck line</th>
+              <th className="w-[20%] px-4 py-2 text-right font-normal">Total</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-line/5">
+            {games.length ? (
+              games.map((g) => <RecentRow key={g.id} game={g} />)
+            ) : (
+              <tr>
+                <td colSpan={4} className="px-4 py-6 text-center font-mono text-xs text-mute">
+                  {emptyText}
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
     </Panel>
+  );
+}
+
+/** A finished game in the NFL's layout: date (arena under it, puck drop on hover), matchup, puck line, total. */
+function RecentRow({ game }: { game: NhlGame }) {
+  return (
+    <tr className="hover:bg-line/5">
+      <td
+        suppressHydrationWarning
+        className="overflow-hidden whitespace-nowrap px-4 py-2.5 font-mono text-mute"
+        title={localTip(game.date)}
+      >
+        {shortDate(game.date)}
+        {game.venue ? (
+          <span className="block truncate text-[10px] text-faint" title={game.venue}>
+            {game.venue}
+          </span>
+        ) : null}
+      </td>
+      <td className="px-2 py-2.5 text-center">
+        <NhlMatchup game={game} />
+      </td>
+      <MarketCells game={game} />
+    </tr>
   );
 }

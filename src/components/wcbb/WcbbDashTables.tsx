@@ -114,21 +114,23 @@ const shortTime = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: 
 const where = (g: WcbbGame) => g.location || (g.neutral ? "Neutral site" : g.venue) || g.home.team.short;
 
 
-function GameRow({ game, row }: { game: WcbbGame; row?: WcbbModelRow }) {
+/** A finished game in the NFL's layout: date (where under it, tip-off time on hover), matchup, spread, total. */
+function GameRow({ game }: { game: WcbbGame; row?: unknown }) {
   const cls = resultClasses(game);
   return (
     <tr className="hover:bg-line/5">
-      <td className="whitespace-nowrap px-4 py-2.5 font-mono text-mute" suppressHydrationWarning>
+      <td
+        suppressHydrationWarning
+        className="overflow-hidden whitespace-nowrap px-4 py-2.5 font-mono text-mute"
+        title={shortTime(game.date)}
+      >
         {shortDate(game.date)}
-      </td>
-      <td className="whitespace-nowrap px-2 py-2.5 font-mono text-mute" suppressHydrationWarning>
-        {shortTime(game.date)}
+        <span className="block truncate text-[10px] text-faint" title={where(game)}>
+          {where(game)}
+        </span>
       </td>
       <td className="px-2 py-2.5 text-center">
         <Matchup game={game} />
-      </td>
-      <td className="truncate whitespace-nowrap px-2 py-2.5 font-mono text-mute">
-        {game.status === "live" ? statusText(game) : where(game)}
       </td>
       <td className={`whitespace-nowrap px-2 py-2.5 text-right font-mono tabular-nums ${cls.spread}`}>
         <div className="flex items-center justify-end">
@@ -146,12 +148,10 @@ function Head() {
   return (
     <thead>
       <tr className="text-left font-mono text-[10px] uppercase tracking-wider text-faint">
-        <th className="w-[13%] px-4 py-2 font-normal">Date</th>
-        <th className="w-[15%] px-2 py-2 font-normal">Time</th>
-        <th className="w-[30%] px-2 py-2 text-center font-normal">Matchup</th>
-        <th className="w-[22%] px-2 py-2 font-normal">Venue</th>
-        <th className="w-[10%] px-2 py-2 text-right font-normal">Spread</th>
-        <th className="w-[10%] px-4 py-2 text-right font-normal">Total</th>
+        <th className="w-[21%] px-4 py-2 font-normal">Date</th>
+        <th className="w-[37%] px-2 py-2 text-center font-normal">Matchup</th>
+        <th className="w-[22%] px-2 py-2 text-right font-normal">Spread</th>
+        <th className="w-[20%] px-4 py-2 text-right font-normal">Total</th>
       </tr>
     </thead>
   );
@@ -242,14 +242,14 @@ export function WcbbRecentGames({ games, emptyText, model }: { games: WcbbGame[]
         }
       />
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[620px] text-sm" style={{ tableLayout: "fixed" }}>
+        <table className="w-full min-w-[320px] text-sm" style={{ tableLayout: "fixed" }}>
           <Head />
           <tbody className="divide-y divide-line/5">
             {games.length ? (
               games.map((g) => <GameRow key={g.id} game={g} row={model?.get(g.id)} />)
             ) : (
               <tr>
-                <td colSpan={6} className="px-4 py-6 text-center font-mono text-xs text-mute">
+                <td colSpan={4} className="px-4 py-6 text-center font-mono text-xs text-mute">
                   {emptyText}
                 </td>
               </tr>
