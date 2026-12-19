@@ -33,6 +33,9 @@ export interface ClaxLinesFile {
   games: Record<string, (number | null)[]>;
   /** Where a game away from the home school's town was played ("Farmingdale, NY"), from the sheets. */
   places?: Record<string, string>;
+  /** Faceoff times ("19:00" Eastern) and TV from the sheets' schedule tab (2026 on). */
+  times?: Record<string, string>;
+  tv?: Record<string, string>;
 }
 
 /** The first season with full-season betting lines (books posted only scattered games before). */

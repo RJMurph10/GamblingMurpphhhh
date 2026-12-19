@@ -120,7 +120,7 @@ describe("placeholder faceoff times", () => {
 });
 
 describe("lacrosse game places", () => {
-  it("uses the sheets' place, else the home town, and leaves the NCAA's last rounds blank", async () => {
+  it("uses the sheets' place, else the home town, and the NCAA's own sites for its last rounds", async () => {
     const { gameFromRow, withPlaces } = await import("@/lib/clax/clax.server");
     const row = (id: string, day: string, home: string, away: string) =>
       [id, `${day}T18:00Z`, "final", home, 10, "", away, 8, "", "FINAL", ""] as [
@@ -145,7 +145,8 @@ describe("lacrosse game places", () => {
     const out = withPlaces(games, { "2": "Farmingdale, NY" });
     expect(out[0].location).toBe("Durham, NC");
     expect(out[1].location).toBe("Farmingdale, NY");
-    expect(out[2].location).toBeUndefined();
-    expect(out[3].location).toBeUndefined();
+    // the 2026 semifinals and final at Scott Stadium
+    expect(out[2].location).toBe("Charlottesville, VA");
+    expect(out[3].venue).toBe("Scott Stadium");
   });
 });

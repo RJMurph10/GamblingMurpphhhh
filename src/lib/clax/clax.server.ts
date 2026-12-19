@@ -281,10 +281,70 @@ function liveDay(day: string): Promise<ClaxGame[]> {
 const TOWNS = HOME_TOWNS as Record<string, string>;
 
 /**
+ * The NCAA tournament's neutral sites by day: the quarterfinals (two sites, one a day) and championship
+ * weekend. From the NCAA's announced sites and the tournament reports (Wikipedia, NCAA.com, the ACC,
+ * Hofstra, USA Lacrosse); the sheets' own notes come first where they have one.
+ */
+const NCAA_SITES: Record<string, [venue: string, place: string]> = {
+  "2019-05-18": ["James M. Shuart Stadium", "Hempstead, NY"],
+  "2019-05-19": ["Rentschler Field", "East Hartford, CT"],
+  "2019-05-25": ["Lincoln Financial Field", "Philadelphia, PA"],
+  "2019-05-27": ["Lincoln Financial Field", "Philadelphia, PA"],
+  "2021-05-22": ["James M. Shuart Stadium", "Hempstead, NY"],
+  "2021-05-23": ["Notre Dame Stadium", "Notre Dame, IN"],
+  "2021-05-29": ["Rentschler Field", "East Hartford, CT"],
+  "2021-05-31": ["Rentschler Field", "East Hartford, CT"],
+  "2022-05-21": ["James M. Shuart Stadium", "Hempstead, NY"],
+  "2022-05-22": ["Ohio Stadium", "Columbus, OH"],
+  "2022-05-28": ["Rentschler Field", "East Hartford, CT"],
+  "2022-05-30": ["Rentschler Field", "East Hartford, CT"],
+  "2023-05-20": ["Tom & Mary Casey Stadium", "Albany, NY"],
+  "2023-05-21": ["Navy-Marine Corps Memorial Stadium", "Annapolis, MD"],
+  "2023-05-27": ["Lincoln Financial Field", "Philadelphia, PA"],
+  "2023-05-29": ["Lincoln Financial Field", "Philadelphia, PA"],
+  "2024-05-18": ["James M. Shuart Stadium", "Hempstead, NY"],
+  "2024-05-19": ["Johnny Unitas Stadium", "Towson, MD"],
+  "2024-05-25": ["Lincoln Financial Field", "Philadelphia, PA"],
+  "2024-05-27": ["Lincoln Financial Field", "Philadelphia, PA"],
+  "2025-05-18": ["Navy-Marine Corps Memorial Stadium", "Annapolis, MD"],
+  "2025-05-24": ["Gillette Stadium", "Foxborough, MA"],
+  "2025-05-26": ["Gillette Stadium", "Foxborough, MA"],
+  "2026-05-16": ["James M. Shuart Stadium", "Hempstead, NY"],
+  "2026-05-17": ["Delaware Stadium", "Newark, DE"],
+  "2026-05-23": ["Scott Stadium", "Charlottesville, VA"],
+  "2026-05-25": ["Scott Stadium", "Charlottesville, VA"],
+};
+
+/** The sheets' faceoff times ("19:00" Eastern) and TV for games the NCAA saved without a time. */
+export function withSheetTimes(
+  games: ClaxGame[],
+  times: Record<string, string> | undefined,
+  tv: Record<string, string> | undefined,
+) {
+  return games.map((g) => {
+    let out = g;
+    const t = times?.[g.id];
+    if (t && g.noTime) {
+      const f = faceoff(t, g.date.slice(0, 10));
+      if (!f.noTime) out = { ...out, date: f.date, noTime: undefined };
+    }
+    const channel = tv?.[g.id];
+    if (channel && !out.broadcast) out = { ...out, broadcast: channel };
+    return out;
+  });
+}
+
+/**
  * Where each game was played: the saved place (ESPN's, when it has one), else the sheets' note for a game
  * away from home ("Farmingdale, NY"), else the home school's town. The NCAA quarterfinals on are at
  * neutral sites the feeds don't name, so those stay blank rather than show the "home" school's town.
  */
+/** A tournament game's site by its Eastern day (a late game can be after midnight UTC). */
+function ncaaSite(g: ClaxGame) {
+  const day = new Date(Date.parse(g.date) - 5 * 3_600_000).toISOString().slice(0, 10);
+  return NCAA_SITES[day] ?? NCAA_SITES[g.date.slice(0, 10)];
+}
+
 export function withPlaces(games: ClaxGame[], places: Record<string, string> | undefined) {
   // the championship is the season's last game, once it's played (late May)
   const finals = games.filter((g) => g.status === "final");
@@ -297,6 +357,9 @@ export function withPlaces(games: ClaxGame[], places: Record<string, string> | u
     if (g.location) return g;
     const sheet = places?.[g.id];
     if (sheet) return { ...g, location: sheet, neutral: true };
+    // the NCAA's quarterfinal and championship-weekend sites
+    const site = neutralFrom && g.date.slice(0, 10) >= neutralFrom ? ncaaSite(g) : undefined;
+    if (site) return { ...g, venue: site[0], location: site[1], neutral: true };
     if (neutralFrom && g.date.slice(0, 10) >= neutralFrom) return g;
     const town = TOWNS[g.home.team.id];
     return town ? { ...g, location: town } : g;
@@ -329,12 +392,16 @@ export async function fetchClaxSeason(year = claxSeasonOf()): Promise<ClaxSeason
       );
     }
   }
-  const games = withPlaces(
-    withSavedLines(
-      [...byId.values()].sort((a, b) => a.date.localeCompare(b.date)),
-      lines,
+  const games = withSheetTimes(
+    withPlaces(
+      withSavedLines(
+        [...byId.values()].sort((a, b) => a.date.localeCompare(b.date)),
+        lines,
+      ),
+      lines?.places,
     ),
-    lines?.places,
+    lines?.times,
+    lines?.tv,
   );
   return {
     season: year,
