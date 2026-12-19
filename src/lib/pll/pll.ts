@@ -4,6 +4,17 @@
  * added from the paid odds feed later (project doc lacrosse-data.md).
  */
 
+/**
+ * The PLL's two conferences, from 2024 (when the league split; Front Office Sports): the East (Atlas,
+ * Cannons, Waterdogs, Whipsnakes) and the West (Archers, Chaos, Outlaws, Redwoods), by club name.
+ */
+export function pllConference(short: string | undefined, season: number): "East" | "West" | undefined {
+  if (!short || season < 2024) return undefined;
+  if (/atlas|cannons|waterdogs|whipsnakes/i.test(short)) return "East";
+  if (/archers|chaos|outlaws|redwoods/i.test(short)) return "West";
+  return undefined;
+}
+
 export interface PllTeam {
   id: string;
   abbr: string;

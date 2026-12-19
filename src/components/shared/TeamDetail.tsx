@@ -1,7 +1,7 @@
 /** Team page body, shared by the NFL and college team routes. */
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import {
   GameRow,
   PageTitle,
@@ -14,7 +14,7 @@ import { gamesByTeam } from "@/data/shared/games";
 import { playersByTeam } from "@/data/nfl/players";
 import { NFL_CURRENT_SEASON, NFL_PAST_SEASONS, loadPastNflSeason } from "@/data/nfl/past-seasons";
 import { CFB_CURRENT_SEASON, CFB_PAST_SEASONS, loadPastCfbTeamSeason } from "@/data/cfb/past-seasons";
-import { LineRecordStrip } from "@/components/shared/LineRecordStrip";
+import { LineRecordStrip, RankLabel, type LineRanking } from "@/components/shared/LineRecordStrip";
 import { SeasonSelect } from "@/components/shared/SeasonSelect";
 import { collegeSchool, isCollegeId, teamById, type Team } from "@/data/shared/teams";
 import { teamLineRecord } from "@/lib/shared/team-record";
@@ -120,6 +120,36 @@ export function TeamDetail({ team }: { team: Team }) {
     enabled: showTeamMetrics,
     retry: 1,
   });
+  // tapping a record box ranks every team this season by units on it (a past college season is saved
+  // team by team, so it has none)
+  const ranking: LineRanking | undefined = useMemo(() => {
+    const rankGames = past ? (college ? null : (pastGames ?? [])) : (liveGames ?? []);
+    if (!rankGames?.length) return undefined;
+    return {
+      currentId: team.id,
+      rows: () => {
+        const ids = new Set<string>();
+        for (const g of rankGames) {
+          ids.add(g.homeTeamId);
+          ids.add(g.awayTeamId);
+        }
+        return [...ids]
+          .map((id) => teamById(id))
+          // college: FBS teams (the ones in a conference list), not their FCS opponents
+          .filter((t): t is Team => Boolean(t) && (!college || Boolean(t!.conference)))
+          .map((t) => ({
+            id: t.id,
+            label: (
+              <RankLabel
+                logo={<TeamLogo team={t} className="size-5" />}
+                name={college ? collegeSchool(t) : `${t.city} ${t.name}`}
+              />
+            ),
+            record: teamLineRecord(rankGames, t.id),
+          }));
+      },
+    };
+  }, [past, college, pastGames, liveGames, team.id]);
   const schedule = (liveTeamGames.length || college || past ? liveTeamGames : gamesByTeam(team.id))
     .slice()
     .sort((a, b) => a.week - b.week);
@@ -214,7 +244,7 @@ export function TeamDetail({ team }: { team: Team }) {
         onChange={setSeason}
       />
 
-      <LineRecordStrip record={teamLineRecord(schedule, team.id)} />
+      <LineRecordStrip record={teamLineRecord(schedule, team.id)} ranking={ranking} />
 
       {showTeamMetrics ? (
       <div className="mt-5 space-y-5">

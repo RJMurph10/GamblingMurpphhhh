@@ -6,7 +6,7 @@ import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageTitle, Panel, PanelHeader } from "@/components/shared/booth";
 import { ConferenceMark } from "@/components/shared/ConferenceMark";
-import { LineRecordStrip } from "@/components/shared/LineRecordStrip";
+import { LineRecordStrip, RankLabel, sideRanking } from "@/components/shared/LineRecordStrip";
 import { SeasonSelect } from "@/components/shared/SeasonSelect";
 import { CbbLogo } from "@/components/cbb/CbbBits";
 import {
@@ -43,6 +43,21 @@ function ClaxTeamPage() {
   };
   const team = fromGames(mine) ?? fromGames(last.data.games);
   const record = useMemo(() => collegeLineRecord(mine, teamId), [mine, teamId]);
+  // tapping a record box ranks every team this season by units on it
+  const ranking = useMemo(
+    () => ({
+      currentId: teamId,
+      rows: () =>
+        sideRanking(
+          data.games,
+          (gs, t) => collegeLineRecord(gs, t.id),
+          (t) => <RankLabel logo={<CbbLogo team={t} className="size-5" />} name={t.name} />,
+          // Division I schools (a non-D-I opponent plays one or two games)
+          (_t, n) => n >= 6,
+        ),
+    }),
+    [data.games, teamId],
+  );
   const wl = claxRecord(mine, teamId);
   // the latest rank on the team's games (the poll rank the NCAA showed at game time)
   const rank = [...mine]
@@ -94,7 +109,7 @@ function ClaxTeamPage() {
         options={claxSeasons().map((y) => ({ value: String(y), label: `${y} Season` }))}
       />
 
-      <LineRecordStrip record={record} />
+      <LineRecordStrip record={record} ranking={ranking} />
 
       <div className="mt-6">
         <Panel padded={false}>

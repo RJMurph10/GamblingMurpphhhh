@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { PageTitle, StatCard } from "@/components/shared/booth";
-import { LineRecordStrip } from "@/components/shared/LineRecordStrip";
+import { LineRecordStrip, RankLabel } from "@/components/shared/LineRecordStrip";
 import { SeasonSelect } from "@/components/shared/SeasonSelect";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PllLogo } from "@/components/pll/PllBits";
@@ -11,7 +11,7 @@ import { PllLeaders, PllRosterPanel } from "@/components/pll/PllPlayers";
 import { PllTeamPlayerStats } from "@/components/pll/PllPlayerLink";
 import { pllCoaches } from "@/lib/pll/players";
 import { pllLineRecord } from "@/lib/pll/lines";
-import { standings, teamOf } from "@/lib/pll/pll";
+import { isPllClubId, pllConference, standings, teamOf } from "@/lib/pll/pll";
 import { currentPllSeason, pllTeamSeasons, usePllLines, usePllSeason } from "@/lib/pll/use-pll";
 
 export const Route = createFileRoute("/pll/teams/$teamId")({
@@ -61,6 +61,26 @@ function PllTeamPage() {
     () => pllLineRecord(games, q.data, linesQ.data, teamId),
     [games, q.data, linesQ.data, teamId],
   );
+  // tapping a record box ranks every club this season by units on it
+  const ranking = useMemo(
+    () => ({
+      currentId: teamId,
+      rows: () =>
+        (upcoming ? [] : (q.data?.teams ?? []))
+          .filter((t) => isPllClubId(t.id))
+          .map((t) => ({
+            id: t.id,
+            label: <RankLabel logo={<PllLogo team={t} className="size-5" />} name={t.name} />,
+            record: pllLineRecord(
+              (q.data?.games ?? []).filter((g) => g.home.teamId === t.id || g.away.teamId === t.id),
+              q.data,
+              linesQ.data,
+              t.id,
+            ),
+          })),
+    }),
+    [q.data, linesQ.data, teamId, upcoming],
+  );
   const [tab, setTab] = useState("schedule");
   const coaches = pllCoaches(teamId, season);
   return (
@@ -68,12 +88,22 @@ function PllTeamPage() {
       <div className="mb-4 flex items-center gap-4">
         {team ? <PllLogo team={team} className="size-14 shrink-0 sm:size-16" /> : null}
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-3">
-            <PageTitle eyebrow="PLL" title={team?.name ?? (q.isLoading ? "Loading…" : "Team")} />
-            <span className="font-mono text-sm font-semibold tabular-nums text-mute">
-              {row ? `${row.w}-${row.l}` : ""}
-            </span>
-          </div>
+          {/* the club, then its conference (2024 on) with the record beside it */}
+          <PageTitle
+            title={team?.name ?? (q.isLoading ? "Loading…" : "Team")}
+            under={
+              <>
+                {pllConference(team?.short, season) ? (
+                  <span className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-faint">
+                    {pllConference(team?.short, season)}
+                  </span>
+                ) : null}
+                <span className="font-mono text-sm font-semibold tabular-nums text-mute">
+                  {row ? `${row.w}-${row.l}` : ""}
+                </span>
+              </>
+            }
+          />
         </div>
       </div>
       <SeasonSelect
@@ -87,7 +117,7 @@ function PllTeamPage() {
           label: `${s} Season`,
         }))}
       />
-      <LineRecordStrip record={record} />
+      <LineRecordStrip record={record} ranking={ranking} />
       <Tabs value={tab} onValueChange={setTab} className="mt-6">
         <TabsList className="w-full justify-start overflow-x-auto rounded-none border-b border-line/10 bg-transparent p-0">
           <TabsTrigger value="schedule" className={tabClass}>

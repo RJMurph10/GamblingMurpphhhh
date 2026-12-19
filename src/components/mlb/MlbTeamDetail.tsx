@@ -9,7 +9,7 @@ import { Link } from "@tanstack/react-router";
 import { SeasonSelect } from "@/components/shared/SeasonSelect";
 import { MLB_LINES_NOTE, MLB_PAST_SEASONS, loadPastMlbSeason } from "@/data/mlb/past-seasons";
 import { PageTitle, Panel, PanelHeader } from "@/components/shared/booth";
-import { LineRecordStrip } from "@/components/shared/LineRecordStrip";
+import { LineRecordStrip, RankLabel, sideRanking } from "@/components/shared/LineRecordStrip";
 import { MlbLogo } from "@/components/mlb/MlbBits";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { addGameUnits, newUnits, type TeamLineRecord } from "@/lib/shared/team-record";
@@ -190,6 +190,19 @@ export function MlbTeamDetail({
     [games, team.id, past],
   );
   const record = useMemo(() => mlbLineRecord(teamGames, team.id), [teamGames, team.id]);
+  // tapping a record box ranks every team this season by units on it
+  const ranking = useMemo(
+    () => ({
+      currentId: team.id,
+      rows: () =>
+        sideRanking(
+          games,
+          (gs, t) => mlbLineRecord(gs, t.id),
+          (t) => <RankLabel logo={<MlbLogo team={t} className="size-5" />} name={t.name} />,
+        ),
+    }),
+    [games, team.id],
+  );
   // "AL · Central", short like the NFL's "AFC East"
   const eyebrow = row?.division ? row.division.replace(/^(AL|NL)\s+/, "$1 · ") : "MLB";
 
@@ -222,7 +235,7 @@ export function MlbTeamDetail({
         )}
       />
 
-      <LineRecordStrip record={record} spreadLabel="Run line" unit="runs" />
+      <LineRecordStrip record={record} spreadLabel="Run line" unit="runs" ranking={ranking} />
 
       <Tabs value={tab} onValueChange={setTab} className="mt-6">
         <TabsList className="w-full justify-start overflow-x-auto rounded-none border-b border-line/10 bg-transparent p-0">
