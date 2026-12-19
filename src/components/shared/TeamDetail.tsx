@@ -145,9 +145,12 @@ export function TeamDetail({ team }: { team: Team }) {
   }
   return (
     <>
-      <div className="mb-4 flex flex-wrap items-center gap-4">
+      {/* one row like the NBA page: the logo stays beside the name on a phone (a long name wraps instead) */}
+      <div className="mb-4 flex items-center gap-4">
         <HeaderRank rank={rank} />
-        <TeamMark team={team} size="lg" />
+        <span className="shrink-0">
+          <TeamMark team={team} size="lg" />
+        </span>
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-3">
             <PageTitle
