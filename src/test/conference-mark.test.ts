@@ -17,8 +17,8 @@ describe("conference marks", () => {
 
 describe("lacrosse and basketball conferences", () => {
   it("finds FCS football ids and our own copies, and keeps America East apart from the American", () => {
-    expect(conferenceLogoId("Ivy League")).toBe("22");
-    expect(conferenceLogoId("Patriot")).toBe("27");
+    expect(conferenceLogoId("Ivy League")).toBe("ivy");
+    expect(conferenceLogoId("Patriot")).toBe("patriot");
     expect(conferenceLogoId("CAA")).toBe("48");
     expect(conferenceLogoId("NEC")).toBe("25");
     expect(conferenceLogoId("America East")).toBe("america-east");

@@ -19,9 +19,9 @@ const LOGO_IDS: [RegExp, string][] = [
   [/^(sun ?belt)/, "37"],
   [/^(aac|american)\b(?! east)/, "151"],
   // FCS football conferences that also play lacrosse and basketball (ESPN's FCS group ids)
-  [/^(ivy|ivy league)\b/, "22"],
+  [/^(ivy|ivy league|the ivy league)\b/, "ivy"],
   [/^(nec|northeast)\b/, "25"],
-  [/^(patriot)\b/, "27"],
+  [/^(patriot)\b/, "patriot"],
   [/^(caa|coastal athletic|colonial athletic)\b/, "48"],
   [/^(big sky)\b/, "20"],
   [/^(mvfc|missouri valley football)\b/, "21"],
@@ -40,7 +40,15 @@ const LOGO_IDS: [RegExp, string][] = [
 ];
 
 /** Our own logo copies with no ESPN version: tried as /logos/conferences/<name>.png, else the name. */
-const OWN_ONLY = new Set(["big-east", "america-east", "atlantic-10", "maac", "asun"]);
+const OWN_ONLY = new Set([
+  "big-east",
+  "ivy",
+  "patriot",
+  "america-east",
+  "atlantic-10",
+  "maac",
+  "asun",
+]);
 
 /** Logos kept in public/logos/conferences (ESPN's dark-background ones are missing or don't show). */
 const OWN = new Set(["12", "17", "37"]);
