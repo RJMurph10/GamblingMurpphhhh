@@ -99,6 +99,28 @@ def run(sheets, ncaa_dir, out_dir, year):
     places = {}
     notes = []
     skipped = 0
+    # the schedule tab (2026 on): every game's start time (Eastern) and TV
+    times, tv = {}, {}
+    if "COMPOSITE" in wb.sheetnames:
+        for r in list(wb["COMPOSITE"].iter_rows(values_only=True))[1:]:
+            if len(r) < 5 or not isinstance(r[0], (datetime, date)) or not r[1] or not r[2]:
+                continue
+            road, home = idx.get(norm(r[1])), idx.get(norm(r[2]))
+            if not road or not home:
+                continue
+            day = date(year, r[0].month, r[0].day)
+            cands = [
+                g
+                for g in by_pair.get(frozenset((road, home)), [])
+                if abs((date.fromisoformat(g[1][:10]) - day).days) <= 1
+            ]
+            if len(cands) != 1:
+                continue
+            t = r[3]
+            if hasattr(t, "hour"):
+                times[cands[0][0]] = f"{t.hour:02d}:{t.minute:02d}"
+            if r[4]:
+                tv[cands[0][0]] = str(r[4]).strip()
     for tab in wb.sheetnames:
         if tab.upper() == "COMPOSITE":
             continue
@@ -186,12 +208,14 @@ def run(sheets, ncaa_dir, out_dir, year):
         "games": games,
         "prices": prices,
         "places": places,
+        "times": times,
+        "tv": tv,
         "notes": notes,
     }
     with open(f"{out_dir}/lines-{year}.json", "w") as f:
         json.dump(out, f, separators=(",", ":"))
     finals = sum(1 for g in ncaa["games"] if g[2] == "final")
-    print(f"{year}: {len(games)} games with lines of {finals} final; {len(places)} away-from-home places; {len(notes)} notes; {skipped} rows vs non-D-I or unknown schools")
+    print(f"{year}: {len(games)} games with lines of {finals} final; {len(places)} away-from-home places; {len(times)} start times, {len(tv)} TV; {len(notes)} notes; {skipped} rows vs non-D-I or unknown schools")
 
 
 if __name__ == "__main__":
