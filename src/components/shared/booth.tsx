@@ -1,3 +1,4 @@
+import { spreadFavorite } from "@/lib/shared/spread-favorite";
 import { useState, type ReactNode, type SyntheticEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import type { Team } from "@/data/shared/teams";
@@ -552,12 +553,7 @@ export function SpreadBadge({
   if (!match) return <span>{spread}</span>;
 
   const [, favAbbr, ptsStr] = match;
-  const favTeam =
-    away && favAbbr.toUpperCase() === away.abbr.toUpperCase()
-      ? away
-      : home && favAbbr.toUpperCase() === home.abbr.toUpperCase()
-        ? home
-        : undefined;
+  const favTeam = spreadFavorite(favAbbr, away, home);
 
   if (!favTeam) return <span>{spread}</span>;
 
@@ -1111,8 +1107,9 @@ export function marketResultClass(
   const m = game.spread?.match(/^([A-Za-z]+)\s*([+-]?\d+(?:\.\d+)?)/);
   if (m) {
     const pts = Math.abs(Number(m[2]));
-    const awayFav = m[1].toUpperCase() === away.abbr.toUpperCase();
-    const homeFav = m[1].toUpperCase() === home.abbr.toUpperCase();
+    const fav = spreadFavorite(m[1], away, home);
+    const awayFav = fav === away;
+    const homeFav = fav === home;
     const score = gameScore(game);
     if (awayFav || homeFav) {
       const team = perspectiveTeam ?? (awayFav ? away : home);

@@ -5,6 +5,7 @@
  * (Split out of the old lib/espn.server.ts; the code is unchanged.)
  */
 
+import { spreadFavorite } from "./spread-favorite";
 import { nflverseGameYac } from "@/lib/nfl/nflverse-yac.server";
 import { readFinal, writeFinal } from "@/lib/shared/final-cache.server";
 import type { BoxScoreLine, Drive, DriveResult, Game, TeamGameStats } from "@/data/shared/games";
@@ -482,7 +483,7 @@ function homeSpreadFromLine(spread: string, game: Game): number | undefined {
   if (!Number.isFinite(line)) return undefined;
   // Match the game's own teams first (college abbreviations clash with NFL ones).
   const favoriteId =
-    [game.homeTeamId, game.awayTeamId].find((id) => teamById(id)?.abbr.toUpperCase() === abbr) ??
+    spreadFavorite(abbr, teamById(game.awayTeamId), teamById(game.homeTeamId))?.id ??
     teamByAbbr(abbr)?.id;
   if (favoriteId === game.homeTeamId) return -Math.abs(line);
   if (favoriteId === game.awayTeamId) return Math.abs(line);
