@@ -18,6 +18,7 @@ import {
 } from "./clax";
 import { collegeLogo } from "@/lib/shared/college-logos";
 import ESPN_TEAMS from "@/data/clax/espn-teams.json";
+import HOME_TOWNS from "@/data/clax/home-towns.json";
 
 const FILES = "https://raw.githubusercontent.com/RJMurph10/gamblingnfl/props-site/clax";
 
@@ -277,6 +278,31 @@ function liveDay(day: string): Promise<ClaxGame[]> {
   });
 }
 
+const TOWNS = HOME_TOWNS as Record<string, string>;
+
+/**
+ * Where each game was played: the saved place (ESPN's, when it has one), else the sheets' note for a game
+ * away from home ("Farmingdale, NY"), else the home school's town. The NCAA quarterfinals on are at
+ * neutral sites the feeds don't name, so those stay blank rather than show the "home" school's town.
+ */
+export function withPlaces(games: ClaxGame[], places: Record<string, string> | undefined) {
+  // the championship is the season's last game, once it's played (late May)
+  const finals = games.filter((g) => g.status === "final");
+  const lastDay = finals.length ? finals[finals.length - 1].date.slice(0, 10) : "";
+  const last = lastDay.slice(5, 7) === "05" ? lastDay : "";
+  const neutralFrom = last
+    ? new Date(Date.parse(`${last}T12:00:00Z`) - 10 * 86_400_000).toISOString().slice(0, 10)
+    : "";
+  return games.map((g) => {
+    if (g.location) return g;
+    const sheet = places?.[g.id];
+    if (sheet) return { ...g, location: sheet, neutral: true };
+    if (neutralFrom && g.date.slice(0, 10) >= neutralFrom) return g;
+    const town = TOWNS[g.home.team.id];
+    return town ? { ...g, location: town } : g;
+  });
+}
+
 export async function fetchClaxSeason(year = claxSeasonOf()): Promise<ClaxSeason> {
   const [file, lines] = await Promise.all([seasonFile(year), savedLines(year)]);
   const byId = new Map<string, ClaxGame>();
@@ -303,9 +329,12 @@ export async function fetchClaxSeason(year = claxSeasonOf()): Promise<ClaxSeason
       );
     }
   }
-  const games = withSavedLines(
-    [...byId.values()].sort((a, b) => a.date.localeCompare(b.date)),
-    lines,
+  const games = withPlaces(
+    withSavedLines(
+      [...byId.values()].sort((a, b) => a.date.localeCompare(b.date)),
+      lines,
+    ),
+    lines?.places,
   );
   return {
     season: year,
