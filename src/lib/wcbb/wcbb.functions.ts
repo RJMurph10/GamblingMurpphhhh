@@ -1,7 +1,11 @@
 import { etDays, gameFirst, scheduleFirst } from "@/lib/shared/snapshots.server";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { fetchApPolls, fetchPastTeamSeason } from "@/lib/shared/college-hoops-history.server";
+import {
+  fetchApPolls,
+  fetchFinalPoll,
+  fetchPastTeamSeason,
+} from "@/lib/shared/college-hoops-history.server";
 import { espnSeasonOf, type ApPoll } from "@/lib/shared/college-polls";
 import {
   fetchWcbbGameDetail,
@@ -62,3 +66,14 @@ export const getWcbbPastTeamSeason = createServerFn({ method: "GET" })
 export const getWcbbTeamSchedule = createServerFn({ method: "GET" })
   .inputValidator((data) => z.object({ teamId: z.string().regex(/^\d+$/) }).parse(data))
   .handler(async ({ data }) => fetchWcbbTeamSchedule(data.teamId).catch(() => []));
+
+/** A team's rank in a past season's final AP poll (after the national championship); null if unranked. */
+export const getWcbbFinalRank = createServerFn({ method: "GET" })
+  .inputValidator((data) =>
+    z
+      .object({ label: z.string().regex(/^\d{4}-\d{2}$/), teamId: z.string().regex(/^\d+$/) })
+      .parse(data),
+  )
+  .handler(
+    async ({ data }) => (await fetchFinalPoll("wcbb-history", data.label))[data.teamId] ?? null,
+  );
