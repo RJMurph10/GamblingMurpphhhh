@@ -151,3 +151,15 @@ export const divisions: { conference: Conference; division: DivisionName }[] = [
   { conference: "NFC", division: "South" },
   { conference: "NFC", division: "West" },
 ];
+
+/**
+ * A college team's school alone ("Iowa", "Tennessee"), never the mascot: ESPN's location when it has
+ * one, with a mascot at its end taken off, else the full name less the mascot.
+ */
+export function collegeSchool(t: Pick<Team, "city" | "name">): string {
+  const city = (t.city ?? "").trim();
+  const name = (t.name ?? "").trim();
+  if (city && name && city !== name && city.endsWith(` ${name}`))
+    return city.slice(0, -name.length - 1);
+  return city || name;
+}

@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { FlagBadge, LinesBoard, OddsCell } from "@/components/shared/LinesBoard";
 import { keyOf, offersOf, type BoardCtx, type BoardTeam } from "@/lib/shared/lines-board";
 import { Panel, PanelHeader, TeamLogo } from "@/components/shared/booth";
-import type { Team } from "@/data/shared/teams";
+import { collegeSchool, type Team } from "@/data/shared/teams";
 import {
   bestOffers,
   fmtLine,
@@ -158,7 +158,7 @@ export function AllLines({
     id: t.id,
     abbr: t.abbr,
     // college: the school ("Iowa"), not the mascot ("Hawkeyes"); NFL: the nickname
-    name: t.league === "cfb" ? t.city || t.name : t.name,
+    name: t.league === "cfb" ? collegeSchool(t) : t.name,
     logo: (className) => <TeamLogo team={t} className={className} />,
   });
   const ctx: BoardCtx = { home: board(home), away: board(away), hq, aq, done, open, flags };
