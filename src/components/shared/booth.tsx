@@ -1337,12 +1337,15 @@ export function GameRow({
   game,
   showMarket = true,
   showTime = true,
+  timeOnWide = false,
   perspectiveTeamId,
 }: {
   game: Game;
   showMarket?: boolean;
   /** false hides the Time column; the kickoff time stays in the data and in the date's tooltip. */
   showTime?: boolean;
+  /** The Time column only on wider screens (sm+); on a phone the date cell carries what it would. */
+  timeOnWide?: boolean;
   perspectiveTeamId?: string;
 }) {
   const away = teamById(game.awayTeamId);
@@ -1366,7 +1369,7 @@ export function GameRow({
     <tr className="hover:bg-line/5">
       <td
         suppressHydrationWarning
-        title={showTime ? undefined : kickoffTime}
+        title={showTime && !timeOnWide ? undefined : kickoffTime}
         className="overflow-hidden whitespace-nowrap px-4 py-2.5 font-mono text-mute"
       >
         {formatNumericDate(game.date)}
@@ -1377,9 +1380,22 @@ export function GameRow({
         {!showTime && game.status === "live" ? (
           <span className="block text-[10px] text-acc">{runningClock || "Live"}</span>
         ) : null}
+        {/* Time column hidden on phones: its location / clock go under the date there */}
+        {showTime && timeOnWide && game.status !== "final" ? (
+          <span className="sm:hidden">
+            {game.status === "scheduled" ? (
+              <RowLocation game={game} />
+            ) : game.status === "live" ? (
+              <span className="block text-[10px] text-acc">{runningClock || "Live"}</span>
+            ) : null}
+          </span>
+        ) : null}
       </td>
       {showTime ? (
-        <td suppressHydrationWarning className="whitespace-nowrap px-2 py-2.5 font-mono text-mute">
+        <td
+          suppressHydrationWarning
+          className={`whitespace-nowrap px-2 py-2.5 font-mono text-mute ${timeOnWide ? "hidden sm:table-cell" : ""}`}
+        >
           {kickoffTime}
           {/* upcoming: where it'll be played, under the time; live: the running clock */}
           {game.status === "scheduled" ? <RowLocation game={game} /> : null}

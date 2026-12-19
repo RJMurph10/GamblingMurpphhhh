@@ -263,15 +263,17 @@ export function TeamDetail({ team }: { team: Team }) {
               <p className="px-4 py-6 font-mono text-[11px] uppercase tracking-wider text-faint">No games available.</p>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[480px] text-sm">
+                {/* fits a phone: fixed columns, 320px at the narrowest (no sideways scrolling) */}
+                <table className="w-full min-w-[320px] text-sm" style={{ tableLayout: "fixed" }}>
                   <thead>
                     <tr className="text-left font-mono text-[10px] uppercase tracking-wider text-faint">
-                      <th className="px-4 py-2 font-normal">Date</th>
-                      {/* NFL team pages hide the Time column (owner's call); the time stays in the data */}
-                      {college ? <th className="px-2 py-2 font-normal">Time</th> : null}
-                      <th className="px-2 py-2 font-normal">Matchup</th>
-                      <th className="px-2 py-2 text-right font-normal">Spread</th>
-                      <th className="px-4 py-2 text-right font-normal">Total</th>
+                      <th className="w-[23%] px-4 py-2 font-normal">Date</th>
+                      {/* NFL team pages hide the Time column (owner's call); college shows it on wider
+                          screens only (the time stays on hover over the date) */}
+                      {college ? <th className="hidden w-[15%] px-2 py-2 font-normal sm:table-cell">Time</th> : null}
+                      <th className="w-[37%] px-2 py-2 text-center font-normal">Matchup</th>
+                      <th className="w-[20%] px-2 py-2 text-right font-normal">Spread</th>
+                      <th className="w-[20%] px-4 py-2 text-right font-normal">Total</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-line/5">
@@ -281,6 +283,7 @@ export function TeamDetail({ team }: { team: Team }) {
                         game={g}
                         showMarket={true}
                         showTime={college}
+                        timeOnWide
                         perspectiveTeamId={team.id}
                       />
                     ))}
