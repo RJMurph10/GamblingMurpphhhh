@@ -7,6 +7,7 @@ import {
   getCbbPastTeamSeason,
   getCbbPolls,
   getCbbRankings,
+  getCbbTeamSchedule,
   getCbbRoster,
   getCbbSchedule,
 } from "./cbb.functions";
@@ -167,4 +168,15 @@ export function useCbbPastTeamSeason(label: string, teamId: string, enabled: boo
     [games.data, polls.data],
   );
   return { games: ranked, isLoading: games.isLoading };
+}
+
+/** A team's whole season from ESPN (every game to come, not just the next week's). */
+export function useCbbTeamSchedule(teamId: string, enabled = true) {
+  return useQuery({
+    queryKey: ["cbb-team-schedule", teamId],
+    queryFn: () => getCbbTeamSchedule({ data: { teamId } }),
+    enabled: enabled && /^\d+$/.test(teamId),
+    staleTime: 10 * 60_000,
+    retry: 1,
+  });
 }

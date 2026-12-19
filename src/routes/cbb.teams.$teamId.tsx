@@ -21,8 +21,14 @@ import {
   CollegeSchedule,
   HeaderRank,
   collegeLineRecord,
+  withFullSchedule,
 } from "@/components/shared/CollegeHoopsTeam";
-import { useCbbPastTeamSeason, useCbbRoster, useCbbSchedule } from "@/lib/cbb/use-cbb";
+import {
+  useCbbPastTeamSeason,
+  useCbbRoster,
+  useCbbSchedule,
+  useCbbTeamSchedule,
+} from "@/lib/cbb/use-cbb";
 import { SeasonSelect } from "@/components/shared/SeasonSelect";
 
 export const Route = createFileRoute("/cbb/teams/$teamId")({
@@ -61,6 +67,10 @@ function CbbTeamPage() {
   const shown = season || current;
   const past = Boolean(season) && season !== current;
   const pastQ = useCbbPastTeamSeason(shown, teamId, past);
+  // this season: every game on the team's ESPN schedule (the season's games only reach next week)
+  const fullQ = useCbbTeamSchedule(teamId, !past);
+  const mineOnly = (g: { home: { team: { id: string } }; away: { team: { id: string } } }) =>
+    g.home.team.id === teamId || g.away.team.id === teamId;
   const team = teams.get(teamId);
   const [tab, setTab] = useState("schedule");
   const standings = useMemo(() => buildCbbStandings(games, [...teams.values()]), [games, teams]);
@@ -73,10 +83,10 @@ function CbbTeamPage() {
 
   const mine = useMemo(
     () =>
-      (past ? pastQ.games : games)
+      (past ? pastQ.games : withFullSchedule(games.filter(mineOnly), fullQ.data, rankings))
         .filter((g) => g.home.team.id === teamId || g.away.team.id === teamId)
         .sort((a, b) => a.date.localeCompare(b.date)),
-    [past, pastQ.games, games, teamId],
+    [past, pastQ.games, games, fullQ.data, rankings, teamId],
   );
   const record = useMemo(() => collegeLineRecord(mine, teamId), [mine, teamId]);
 

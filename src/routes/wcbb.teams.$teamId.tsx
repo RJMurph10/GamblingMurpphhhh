@@ -21,8 +21,14 @@ import {
   CollegeSchedule,
   HeaderRank,
   collegeLineRecord,
+  withFullSchedule,
 } from "@/components/shared/CollegeHoopsTeam";
-import { useWcbbPastTeamSeason, useWcbbRoster, useWcbbSchedule } from "@/lib/wcbb/use-wcbb";
+import {
+  useWcbbPastTeamSeason,
+  useWcbbRoster,
+  useWcbbSchedule,
+  useWcbbTeamSchedule,
+} from "@/lib/wcbb/use-wcbb";
 import { SeasonSelect } from "@/components/shared/SeasonSelect";
 
 export const Route = createFileRoute("/wcbb/teams/$teamId")({
@@ -61,6 +67,10 @@ function WcbbTeamPage() {
   const shown = season || current;
   const past = Boolean(season) && season !== current;
   const pastQ = useWcbbPastTeamSeason(shown, teamId, past);
+  // this season: every game on the team's ESPN schedule (the season's games only reach next week)
+  const fullQ = useWcbbTeamSchedule(teamId, !past);
+  const mineOnly = (g: { home: { team: { id: string } }; away: { team: { id: string } } }) =>
+    g.home.team.id === teamId || g.away.team.id === teamId;
   const team = teams.get(teamId);
   const [tab, setTab] = useState("schedule");
   const standings = useMemo(() => buildWcbbStandings(games, [...teams.values()]), [games, teams]);
@@ -73,10 +83,10 @@ function WcbbTeamPage() {
 
   const mine = useMemo(
     () =>
-      (past ? pastQ.games : games)
+      (past ? pastQ.games : withFullSchedule(games.filter(mineOnly), fullQ.data, rankings))
         .filter((g) => g.home.team.id === teamId || g.away.team.id === teamId)
         .sort((a, b) => a.date.localeCompare(b.date)),
-    [past, pastQ.games, games, teamId],
+    [past, pastQ.games, games, fullQ.data, rankings, teamId],
   );
   const record = useMemo(() => collegeLineRecord(mine, teamId), [mine, teamId]);
 

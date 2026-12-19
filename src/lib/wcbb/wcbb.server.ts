@@ -171,6 +171,8 @@ interface SeasonFile {
   games?: [string, string, string, number, string, number, number, number, number, (number | null)[] | null, string?, string?, (number | null)?, ((number | null)[] | null)?][];
   /** Opening [homeSpread, total] of live and upcoming games. */
   opens?: Record<string, (number | null)[]>;
+  /** AP ranks at game time from ESPN's scoreboard: [home, away], 0 = unranked. */
+  ranks?: Record<string, [number, number]>;
   /** Pregame lines of live and upcoming games, by game id (same layout as a game's line). */
   lines?: Record<string, (number | null)[]>;
 }
@@ -407,6 +409,16 @@ async function loadSchedule(): Promise<WcbbSchedule> {
 
   const byId = new Map<string, WcbbGame>();
   for (const row of file?.games ?? []) byId.set(row[0], gameFromRow(row, teams));
+  // each finished game's ranks when it was played (saved from ESPN's scoreboard)
+  for (const [id, [hr, ar]] of Object.entries(file?.ranks ?? {})) {
+    const g = byId.get(id);
+    if (!g) continue;
+    byId.set(id, {
+      ...g,
+      home: hr ? { ...g.home, rank: hr } : g.home,
+      away: ar ? { ...g.away, rank: ar } : g.away,
+    });
+  }
   const liveGames = live.flat();
   if (!file && !liveGames.length) throw new Error("ESPN college basketball schedule unavailable");
   for (const g of liveGames) {
@@ -718,5 +730,26 @@ export function fetchWcbbRoster(teamId: string): Promise<WcbbRosterPlayer[]> {
         ...(a.experience?.displayValue ? { year: String(a.experience.displayValue) } : {}),
         ...(a.birthPlace?.city ? { hometown: [a.birthPlace.city, a.birthPlace.state].filter(Boolean).join(", ") } : {}),
       }));
+  });
+}
+
+/**
+ * A team's whole season from ESPN (every game, played and to come, lines or not), cached 15 minutes. The
+ * team page merges it with the season's games, which carry the closing lines.
+ */
+export function fetchWcbbTeamSchedule(teamId: string): Promise<WcbbGame[]> {
+  return cached(`team-schedule-${teamId}`, 15 * MINUTE, async () => {
+    const types = await Promise.all(
+      [2, 3].map((t) =>
+        fetchJson(`${SITE}/teams/${teamId}/schedule?seasontype=${t}`).catch(() => null),
+      ),
+    );
+    const out = new Map<string, WcbbGame>();
+    for (const json of types)
+      for (const e of json?.events ?? []) {
+        const g = parseEvent(e);
+        if (g) out.set(g.id, g);
+      }
+    return [...out.values()].sort((a, b) => a.date.localeCompare(b.date));
   });
 }
