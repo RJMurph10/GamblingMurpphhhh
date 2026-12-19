@@ -6,6 +6,7 @@ import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageTitle, Panel, PanelHeader } from "@/components/shared/booth";
 import { LineRecordStrip } from "@/components/shared/LineRecordStrip";
+import { ConferenceMark } from "@/components/shared/ConferenceMark";
 import { WcbbEmpty, WcbbLogo } from "@/components/wcbb/WcbbBits";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
@@ -106,7 +107,9 @@ function WcbbTeamPage() {
     );
   const confRank = confStand.findIndex((r) => r.teamId === teamId) + 1;
   // short like the NFL's "AFC East", so the logo stays beside the name on a phone
-  const eyebrow = [conf?.short ?? conf?.name ?? "Division I"].filter(Boolean).join(" · ");
+  // the conference's logo (SEC, Big Ten, ACC...) where ESPN has one, else its name
+  const confName = conf?.short ?? conf?.name ?? "Division I";
+  const eyebrow = <ConferenceMark key={confName} name={confName} full={conf?.name} />;
 
   return (
     <>
