@@ -91,13 +91,6 @@ export function NbaTeamDetail({ team }: { team: NbaTeamRef }) {
 
   // short like the NFL's "AFC East", so the logo stays beside the name on a phone
   const eyebrow = [division?.conference, division?.name].filter(Boolean).join(" · ") || "NBA";
-  const sub = [
-    row?.seed ? `#${row.seed} seed` : "",
-    row?.streak && `Streak ${row.streak}`,
-    row?.lastTen && `L10 ${row.lastTen}`,
-    row?.home && `Home ${row.home}`,
-    row?.road && `Road ${row.road}`,
-  ].filter(Boolean).join(" · ");
   return (
     <>
       <div className="mb-4 flex items-center gap-4">
@@ -109,11 +102,6 @@ export function NbaTeamDetail({ team }: { team: NbaTeamRef }) {
               {!past && row ? `${row.wins}-${row.losses}` : record.su.w + record.su.l ? `${record.su.w}-${record.su.l}` : ""}
             </span>
           </div>
-          {past ? null : (
-            <p className="mt-1 font-mono text-[10px] uppercase tracking-wider text-faint">
-              {sub || (standings.isLoading ? "Loading record…" : "")}
-            </p>
-          )}
         </div>
       </div>
 
