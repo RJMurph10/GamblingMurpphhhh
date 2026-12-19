@@ -596,6 +596,8 @@ export function GamePropLines({
   lineLabel?: string;
 }) {
   const graded = results !== undefined;
+  const logoOf = (abbr: string) =>
+    abbr === game.away.abbr ? game.away.logo : abbr === game.home.abbr ? game.home.logo : undefined;
   /** Results against the closing board (not a history-only game shown at its opening line). */
   const closing = graded && lineLabel === undefined;
   /** Games shown from the prop history alone have no opening line: drop Opened and Move then. */
@@ -714,8 +716,17 @@ export function GamePropLines({
                 : "bg-panel2/40 text-mute ring-line/10 hover:text-acc"
             }`}
           >
-            {t === "All" || league === "cbb" ? null : <PropTeam league={league} abbr={t} />}
-            {t}
+            {t === "All" ? (
+              t
+            ) : league === "cbb" && logoOf(t) ? (
+              // college: the school's logo alone (its abbreviation is on hover)
+              <PropTeam league={league} abbr={t} logo={logoOf(t)} />
+            ) : (
+              <>
+                {league === "cbb" ? null : <PropTeam league={league} abbr={t} />}
+                {t}
+              </>
+            )}
           </button>
         ))}
       </div>
@@ -770,7 +781,7 @@ export function GamePropLines({
                   <tr className={`hover:bg-line/5 ${isOpen ? "bg-line/5" : ""}`}>
                     <td className="px-4 py-2">
                       <span className="inline-flex items-center gap-1.5">
-                        {r[0]} <PropTeam league={league} abbr={r[1]} />
+                        {r[0]} <PropTeam league={league} abbr={r[1]} logo={logoOf(r[1])} />
                         {ladder ? (
                           <button
                             type="button"
@@ -1166,15 +1177,16 @@ function PropLadder({
 }
 
 /** The player's team as a small logo (ESPN's CDN), falling back to the abbreviation. */
-function PropTeam({ league, abbr }: { league: PropLeague; abbr: string }) {
+function PropTeam({ league, abbr, logo }: { league: PropLeague; abbr: string; logo?: string }) {
   const [failed, setFailed] = useState(false);
   const nfl = league === "nfl" ? teamByAbbr(abbr) : undefined;
   if (nfl) return <TeamLogo team={nfl} className="size-4" />;
-  if (failed || !abbr || league === "cbb")
+  // college abbreviations don't find a logo by themselves: the game passes the school's logo
+  if (failed || !abbr || (league === "cbb" && !logo))
     return <span className="font-mono text-[10px] text-faint">{abbr}</span>;
   return (
     <img
-      src={`https://a.espncdn.com/i/teamlogos/${league}/500/${abbr.toLowerCase()}.png`}
+      src={logo ?? `https://a.espncdn.com/i/teamlogos/${league}/500/${abbr.toLowerCase()}.png`}
       alt={abbr}
       title={abbr}
       className="inline-block size-4 shrink-0 object-contain"
