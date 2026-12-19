@@ -239,11 +239,14 @@ export function CbaseRecentGames({
   rows,
   teams,
   empty,
+  compact = false,
 }: {
   title: string;
   rows: CbaseRow[];
   teams: Teams;
   empty: string;
+  /** The NFL dashboard's recent games: date, matchup, run line, total (no moneyline or watch column). */
+  compact?: boolean;
 }) {
   return (
     <Panel padded={false}>
@@ -255,7 +258,96 @@ export function CbaseRecentGames({
           </Link>
         }
       />
-      <Table rows={rows} teams={teams} empty={empty} />
+      {compact ? (
+        <CompactTable rows={rows} teams={teams} empty={empty} />
+      ) : (
+        <Table rows={rows} teams={teams} empty={empty} />
+      )}
     </Panel>
+  );
+}
+
+/** Finished games in the NFL dashboard's layout: date (home park town under it), matchup, run line, total. */
+function CompactTable({ rows, teams, empty }: { rows: CbaseRow[]; teams: Teams; empty: string }) {
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-[320px] text-sm" style={{ tableLayout: "fixed" }}>
+        <thead>
+          <tr className="text-left font-mono text-[10px] uppercase tracking-wider text-faint">
+            <th className="w-[21%] px-4 py-2 font-normal">Date</th>
+            <th className="w-[37%] px-2 py-2 text-center font-normal">Matchup</th>
+            <th className="w-[22%] whitespace-nowrap px-2 py-2 text-right font-normal">Run line</th>
+            <th className="w-[20%] px-4 py-2 text-right font-normal">Total</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-line/5">
+          {rows.length ? (
+            rows.map((r) => {
+              const line = r.close ?? r.open;
+              const final = r.hr != null && r.ar != null;
+              const margin = final ? r.hr! - r.ar! : 0;
+              let rlCls = "text-mute";
+              if (final && line?.rl != null) {
+                const v = (line.rl < 0 ? margin : -margin) - Math.abs(line.rl);
+                rlCls = v > 0 ? WIN : v < 0 ? LOSS : PUSH;
+              }
+              let totCls = "text-mute";
+              if (final && line?.tot != null) {
+                const runs = r.hr! + r.ar!;
+                totCls = runs > line.tot ? WIN : runs < line.tot ? LOSS : PUSH;
+              }
+              const town = (r.home && teams[r.home]?.town) || r.homeName;
+              return (
+                <tr key={r.id} className="hover:bg-line/5">
+                  <td
+                    suppressHydrationWarning
+                    className="overflow-hidden whitespace-nowrap px-4 py-2.5 font-mono text-mute"
+                    title={new Date(r.start).toLocaleTimeString([], {
+                      hour: "numeric",
+                      minute: "2-digit",
+                    })}
+                  >
+                    {new Date(r.start).toLocaleDateString([], { month: "numeric", day: "numeric" })}
+                    <span className="block truncate text-[10px] text-faint" title={town}>
+                      {town}
+                    </span>
+                  </td>
+                  <td className="px-2 py-2.5 text-center">
+                    <Matchup row={r} teams={teams} />
+                  </td>
+                  <td
+                    className={`whitespace-nowrap px-2 py-2.5 text-right font-mono tabular-nums ${rlCls}`}
+                  >
+                    <div className="flex items-center justify-end">{runLineShort(r, teams)}</div>
+                  </td>
+                  <td
+                    className={`whitespace-nowrap px-4 py-2.5 text-right font-mono tabular-nums ${totCls}`}
+                  >
+                    {line?.tot ?? "—"}
+                  </td>
+                </tr>
+              );
+            })
+          ) : (
+            <tr>
+              <td colSpan={4} className="px-4 py-6 text-center font-mono text-xs text-mute">
+                {empty}
+              </td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/** The side giving runs without the price, to fit a phone: [logo] -1.5. */
+function runLineShort(row: CbaseRow, teams: Teams): ReactNode {
+  const line = row.close ?? row.open;
+  if (line?.rl == null) return "—";
+  return (
+    <span className="inline-flex items-center gap-1">
+      <FavLogo row={row} teams={teams} home={line.rl < 0} />-{Math.abs(line.rl)}
+    </span>
   );
 }

@@ -113,30 +113,30 @@ const shortDate = (iso: string) => new Date(iso).toLocaleDateString([], { month:
 const shortTime = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 const where = (g: CbbGame) => g.location || (g.neutral ? "Neutral site" : g.venue) || g.home.team.short;
 
-function GameRow({ game, row }: { game: CbbGame; row?: CbbModelRow }) {
+/** A finished game in the NFL's layout: date (where under it, tip-off time on hover), matchup, spread, total. */
+function GameRow({ game }: { game: CbbGame; row?: unknown }) {
   const cls = resultClasses(game);
   return (
     <tr className="hover:bg-line/5">
-      <td className="hidden whitespace-nowrap px-4 py-2.5 font-mono text-mute sm:table-cell" suppressHydrationWarning>
+      <td
+        suppressHydrationWarning
+        className="overflow-hidden whitespace-nowrap px-4 py-2.5 font-mono text-mute"
+        title={shortTime(game.date)}
+      >
         {shortDate(game.date)}
+        <span className="block truncate text-[10px] text-faint" title={where(game)}>
+          {where(game)}
+        </span>
       </td>
-      <td className="whitespace-nowrap px-3 py-2.5 font-mono text-xs text-mute sm:px-2 sm:text-sm" suppressHydrationWarning>
-        {/* phones: the date under the time on the recent list */}
-        {shortTime(game.date)}
-        <span className="block text-[10px] text-faint sm:hidden">{shortDate(game.date)}</span>
-      </td>
-      <td className="px-1 py-2.5 text-center sm:px-2">
+      <td className="px-2 py-2.5 text-center">
         <Matchup game={game} />
       </td>
-      <td className="hidden truncate whitespace-nowrap px-2 py-2.5 font-mono text-mute sm:table-cell">
-        {game.status === "live" ? statusText(game) : where(game)}
-      </td>
-      <td className={`whitespace-nowrap px-1 py-2.5 text-right font-mono text-xs tabular-nums sm:px-2 sm:text-sm ${cls.spread}`}>
+      <td className={`whitespace-nowrap px-2 py-2.5 text-right font-mono tabular-nums ${cls.spread}`}>
         <div className="flex items-center justify-end">
           <Spread game={game} />
         </div>
       </td>
-      <td className={`whitespace-nowrap px-3 py-2.5 text-right font-mono text-xs tabular-nums sm:px-4 sm:text-sm ${cls.total}`}>
+      <td className={`whitespace-nowrap px-4 py-2.5 text-right font-mono tabular-nums ${cls.total}`}>
         {game.odds?.total ?? "—"}
       </td>
     </tr>
@@ -147,13 +147,10 @@ function Head() {
   return (
     <thead>
       <tr className="text-left font-mono text-[10px] uppercase tracking-wider text-faint">
-        {/* phones: time, matchup, spread, total (the day tab or "Recent" gives the date) */}
-        <th className="hidden w-[13%] px-4 py-2 font-normal sm:table-cell">Date</th>
-        <th className="w-[19%] px-3 py-2 font-normal sm:w-[15%] sm:px-2">Time</th>
-        <th className="w-[45%] px-1 py-2 text-center font-normal sm:w-[30%] sm:px-2">Matchup</th>
-        <th className="hidden w-[22%] px-2 py-2 font-normal sm:table-cell">Venue</th>
-        <th className="w-[18%] px-1 py-2 text-right font-normal sm:w-[10%] sm:px-2">Spread</th>
-        <th className="w-[18%] px-3 py-2 text-right font-normal sm:w-[10%] sm:px-4">Total</th>
+        <th className="w-[21%] px-4 py-2 font-normal">Date</th>
+        <th className="w-[37%] px-2 py-2 text-center font-normal">Matchup</th>
+        <th className="w-[22%] px-2 py-2 text-right font-normal">Spread</th>
+        <th className="w-[20%] px-4 py-2 text-right font-normal">Total</th>
       </tr>
     </thead>
   );
@@ -244,14 +241,14 @@ export function CbbRecentGames({ games, emptyText, model }: { games: CbbGame[]; 
         }
       />
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[620px] text-sm" style={{ tableLayout: "fixed" }}>
+        <table className="w-full min-w-[320px] text-sm" style={{ tableLayout: "fixed" }}>
           <Head />
           <tbody className="divide-y divide-line/5">
             {games.length ? (
               games.map((g) => <GameRow key={g.id} game={g} row={model?.get(g.id)} />)
             ) : (
               <tr>
-                <td colSpan={6} className="px-4 py-6 text-center font-mono text-xs text-mute">
+                <td colSpan={4} className="px-4 py-6 text-center font-mono text-xs text-mute">
                   {emptyText}
                 </td>
               </tr>

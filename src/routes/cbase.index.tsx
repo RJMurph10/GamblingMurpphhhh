@@ -183,6 +183,7 @@ function CbaseDashboard() {
           ) : null}
           <CbaseRecentGames
             title="Recent games"
+            compact
             rows={recent}
             teams={teams}
             empty="No finished games with lines yet."
