@@ -124,7 +124,7 @@ function CbbTeamPage() {
   return (
     <>
       <div className="mb-4 flex items-center gap-4">
-        <HeaderRank rank={past ? undefined : ap} />
+        <HeaderRank rank={past ? pastQ.finalRank : ap} />
         <CbbLogo team={team} className="size-14 shrink-0 sm:size-16" />
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-3">

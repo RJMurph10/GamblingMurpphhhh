@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { withPollRanks } from "@/lib/shared/college-polls";
 import {
   getCbbGameDetail,
+  getCbbFinalRank,
   getCbbPastTeamSeason,
   getCbbPolls,
   getCbbRankings,
@@ -167,7 +168,15 @@ export function useCbbPastTeamSeason(label: string, teamId: string, enabled: boo
     () => withPollRanks(games.data ?? [], polls.data, undefined),
     [games.data, polls.data],
   );
-  return { games: ranked, isLoading: games.isLoading };
+  // the team's rank in that season's final poll (after the national championship), for the header
+  const finalRank = useQuery({
+    queryKey: ["cbb-final-rank", label, teamId],
+    queryFn: () => getCbbFinalRank({ data: { label, teamId } }),
+    enabled,
+    staleTime: Infinity,
+    retry: 1,
+  });
+  return { games: ranked, isLoading: games.isLoading, finalRank: finalRank.data ?? undefined };
 }
 
 /** A team's whole season from ESPN (every game to come, not just the next week's). */

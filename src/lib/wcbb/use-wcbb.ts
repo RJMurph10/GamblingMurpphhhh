@@ -2,7 +2,7 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { withPollRanks } from "@/lib/shared/college-polls";
-import { getWcbbGameDetail, getWcbbPastTeamSeason, getWcbbPolls, getWcbbRankings, getWcbbTeamSchedule, getWcbbRoster, getWcbbSchedule } from "./wcbb.functions";
+import { getWcbbGameDetail, getWcbbFinalRank, getWcbbPastTeamSeason, getWcbbPolls, getWcbbRankings, getWcbbTeamSchedule, getWcbbRoster, getWcbbSchedule } from "./wcbb.functions";
 import type { WcbbConference, WcbbGame, WcbbSchedule, WcbbTeamRef } from "./wcbb";
 import { runWcbbModel, type WcbbModelRow } from "./wcbb-model";
 
@@ -101,7 +101,15 @@ export function useWcbbPastTeamSeason(label: string, teamId: string, enabled: bo
     () => withPollRanks(((games.data ?? []) as unknown as WcbbGame[]), polls.data, undefined),
     [games.data, polls.data],
   );
-  return { games: ranked, isLoading: games.isLoading };
+  // the team's rank in that season's final poll (after the national championship), for the header
+  const finalRank = useQuery({
+    queryKey: ["wcbb-final-rank", label, teamId],
+    queryFn: () => getWcbbFinalRank({ data: { label, teamId } }),
+    enabled,
+    staleTime: Infinity,
+    retry: 1,
+  });
+  return { games: ranked, isLoading: games.isLoading, finalRank: finalRank.data ?? undefined };
 }
 
 /** A team's whole season from ESPN (every game to come, not just the next week's). */

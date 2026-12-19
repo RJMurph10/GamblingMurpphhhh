@@ -6,6 +6,8 @@
  *                        (0 = unranked; games with neither team ranked are left out)
  *   <label>-places.json  { gameId: [location, venue] }     where it was played ("Kansas City, MO",
  *                        "T-Mobile Center")
+ *   <label>-final.json   { teamId: rank }                   the final AP poll (after the national
+ *                        championship)
  * Runs in .github/workflows/college-hoops-ranks.yml.
  *
  *   node scripts/cbb/export-ranks.mjs 2025 out [--league wcbb]   → out/2025-26-ranks.json, -places.json
@@ -106,6 +108,37 @@ for (const type of [1, 2]) {
   }
 }
 polls.sort((x, y) => x.start.localeCompare(y.start));
+
+// The final AP poll, taken after the national championship (the postseason's poll): each team's rank
+// when the season ended, for the team page's header on a past season.
+let finalPoll = null;
+{
+  const list = await get(`${CORE}/seasons/${YEAR + 1}/types/3/weeks?limit=40`);
+  for (const w of [...(list?.items ?? [])].reverse()) {
+    const week = w?.$ref ? await get(fix(w.$ref)) : w;
+    const listRef =
+      week?.rankings?.$ref ?? (w?.$ref ? fix(w.$ref).replace(/\?.*$/, "") + "/rankings" : "");
+    const rl = listRef ? await get(fix(listRef)) : null;
+    for (const it of rl?.items ?? []) {
+      const poll = it?.$ref ? await get(fix(it.$ref)) : it;
+      if (!/\bap\b/i.test(`${poll?.type ?? ""} ${poll?.name ?? ""} ${poll?.shortName ?? ""}`))
+        continue;
+      const r = {};
+      for (const x of poll?.ranks ?? []) {
+        const id =
+          /\/teams\/(\d+)/.exec(String(x?.team?.$ref ?? ""))?.[1] ??
+          (x?.team?.id ? String(x.team.id) : "");
+        const n = Number(x?.current);
+        if (id && n >= 1 && n <= 25) r[id] = n;
+      }
+      if (Object.keys(r).length) finalPoll = r;
+      break;
+    }
+    if (finalPoll) break;
+  }
+  // no postseason poll on ESPN: the last regular-season one
+  if (!finalPoll && polls.length) finalPoll = polls[polls.length - 1].r;
+}
 let filled = 0;
 for (const [id, date, hid, aid] of seen) {
   let p;
@@ -126,6 +159,7 @@ console.log(`${polls.length} weekly AP polls; ${filled} games' ranks filled from
 await mkdir(OUT, { recursive: true });
 await writeFile(join(OUT, `${LABEL}-ranks.json`), JSON.stringify(ranks));
 await writeFile(join(OUT, `${LABEL}-places.json`), JSON.stringify(places));
+if (finalPoll) await writeFile(join(OUT, `${LABEL}-final.json`), JSON.stringify(finalPoll));
 console.log(
   `${LEAGUE} ${LABEL}: ${Object.keys(ranks).length} games with a ranked team, ${Object.keys(places).length} with a place (${days} days)`,
 );
