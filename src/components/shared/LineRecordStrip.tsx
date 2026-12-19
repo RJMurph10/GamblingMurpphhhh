@@ -184,7 +184,8 @@ function LineRankingList({
       ? `${r.su.w}-${r.su.l}${r.su.t ? `-${r.su.t}` : ""}`
       : market === "spread"
         ? `${r.ats.w}-${r.ats.l}${r.ats.p ? `-${r.ats.p}` : ""}`
-        : `${r.ou.o}-${r.ou.u}${r.ou.p ? `-${r.ou.p}` : ""}`;
+        : // the side ranked first: overs-unders for the over, unders-overs for the under
+          `${side === "under" ? `${r.ou.u}-${r.ou.o}` : `${r.ou.o}-${r.ou.u}`}${r.ou.p ? `-${r.ou.p}` : ""}`;
   return (
     <Panel padded={false} className="mt-3">
       <div className="flex items-center justify-between gap-3 border-b border-line/10 px-4 py-3">
