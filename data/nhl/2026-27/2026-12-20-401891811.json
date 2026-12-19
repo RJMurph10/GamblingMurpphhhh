@@ -1,0 +1,927 @@
+{
+ "id": "401891811",
+ "league": "nhl",
+ "date": "2026-12-20T13:00Z",
+ "name": "CHI @ OTT",
+ "away": {
+  "id": "4",
+  "abbr": "CHI",
+  "name": "Chicago Blackhawks",
+  "score": 0
+ },
+ "home": {
+  "id": "14",
+  "abbr": "OTT",
+  "name": "Ottawa Senators",
+  "score": 0
+ },
+ "neutral": true,
+ "venue": "PSD Bank Dome",
+ "seasonType": 2,
+ "state": "pre",
+ "lines": {
+  "open": {
+   "at": "2026-12-19T18:30:25.404Z",
+   "scoreboard": [
+    {
+     "provider": {
+      "id": "100",
+      "name": "DraftKings",
+      "priority": 1,
+      "displayName": "DraftKings"
+     },
+     "details": "OTT -250",
+     "overUnder": 5.5,
+     "spread": -1.5,
+     "awayTeamOdds": {
+      "favorite": false,
+      "underdog": true,
+      "team": {
+       "id": "4",
+       "uid": "s:70~l:90~t:4",
+       "abbreviation": "CHI",
+       "name": "Blackhawks",
+       "displayName": "Chicago Blackhawks",
+       "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/chi.png"
+      },
+      "favoriteAtOpen": false
+     },
+     "homeTeamOdds": {
+      "favorite": true,
+      "underdog": false,
+      "team": {
+       "id": "14",
+       "uid": "s:70~l:90~t:14",
+       "abbreviation": "OTT",
+       "name": "Senators",
+       "displayName": "Ottawa Senators",
+       "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/ott.png"
+      },
+      "favoriteAtOpen": true
+     },
+     "moneyline": {
+      "displayName": "Moneyline",
+      "shortDisplayName": "ML",
+      "home": {
+       "close": {
+        "odds": "-250",
+        "link": {
+         "language": "en-US",
+         "rel": [
+          "home",
+          "desktop",
+          "bets",
+          "draftkings"
+         ],
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35215200%3Foutcomes%3D0ML87735981_3",
+         "text": "Home Bet",
+         "shortText": "Home Bet",
+         "isExternal": true,
+         "isPremium": false,
+         "tracking": {
+          "campaign": "betting-integrations",
+          "tags": {
+           "league": "nhl",
+           "sport": "hockey",
+           "gameId": 401891811,
+           "betSide": "home",
+           "betType": "straight"
+          }
+         }
+        }
+       },
+       "open": {
+        "odds": "-250"
+       }
+      },
+      "away": {
+       "close": {
+        "odds": "+205",
+        "link": {
+         "language": "en-US",
+         "rel": [
+          "away",
+          "desktop",
+          "bets",
+          "draftkings"
+         ],
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35215200%3Foutcomes%3D0ML87735981_1",
+         "text": "Away Bet",
+         "shortText": "Away Bet",
+         "isExternal": true,
+         "isPremium": false,
+         "tracking": {
+          "campaign": "betting-integrations",
+          "tags": {
+           "league": "nhl",
+           "sport": "hockey",
+           "gameId": 401891811,
+           "betSide": "away",
+           "betType": "straight"
+          }
+         }
+        }
+       },
+       "open": {
+        "odds": "+205"
+       }
+      }
+     },
+     "pointSpread": {
+      "displayName": "Spread",
+      "shortDisplayName": "Spread",
+      "home": {
+       "close": {
+        "line": "-1.5",
+        "odds": "+100",
+        "link": {
+         "language": "en-US",
+         "rel": [
+          "homeSpread",
+          "desktop",
+          "bets"
+         ],
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35215200%3Foutcomes%3D0HC87735981N150_3",
+         "text": "Home Point Spread",
+         "shortText": "Home Point Spread",
+         "isExternal": true,
+         "isPremium": false,
+         "tracking": {
+          "campaign": "betting-integrations",
+          "tags": {
+           "league": "nhl",
+           "sport": "hockey",
+           "gameId": 401891811,
+           "betSide": "none",
+           "betType": "straight",
+           "betDetails": "Spread:OTT-1.5"
+          }
+         }
+        }
+       },
+       "open": {
+        "line": "-1.5",
+        "odds": "+100"
+       }
+      },
+      "away": {
+       "close": {
+        "line": "+1.5",
+        "odds": "-120",
+        "link": {
+         "language": "en-US",
+         "rel": [
+          "awaySpread",
+          "desktop",
+          "bets"
+         ],
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35215200%3Foutcomes%3D0HC87735981P150_1",
+         "text": "Away Point Spread",
+         "shortText": "Away Point Spread",
+         "isExternal": true,
+         "isPremium": false,
+         "tracking": {
+          "campaign": "betting-integrations",
+          "tags": {
+           "league": "nhl",
+           "sport": "hockey",
+           "gameId": 401891811,
+           "betSide": "none",
+           "betType": "straight",
+           "betDetails": "Spread:CHI+1.5"
+          }
+         }
+        }
+       },
+       "open": {
+        "line": "+1.5",
+        "odds": "-120"
+       }
+      }
+     },
+     "total": {
+      "displayName": "Total",
+      "shortDisplayName": "Total",
+      "over": {
+       "close": {
+        "line": "o5.5",
+        "odds": "-130",
+        "link": {
+         "language": "en-US",
+         "rel": [
+          "over",
+          "desktop",
+          "bets"
+         ],
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35215200%3Foutcomes%3D0OU87735981O550_1",
+         "text": "Over Odds",
+         "shortText": "Over Odds",
+         "isExternal": true,
+         "isPremium": false,
+         "tracking": {
+          "campaign": "betting-integrations",
+          "tags": {
+           "league": "nhl",
+           "sport": "hockey",
+           "gameId": 401891811,
+           "betSide": "over",
+           "betType": "straight",
+           "betDetails": "Over:5.5"
+          }
+         }
+        }
+       },
+       "open": {
+        "line": "o5.5",
+        "odds": "-130"
+       }
+      },
+      "under": {
+       "close": {
+        "line": "u5.5",
+        "odds": "+110",
+        "link": {
+         "language": "en-US",
+         "rel": [
+          "under",
+          "desktop",
+          "bets"
+         ],
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35215200%3Foutcomes%3D0OU87735981U550_3",
+         "text": "Under Odds",
+         "shortText": "Under Odds",
+         "isExternal": true,
+         "isPremium": false,
+         "tracking": {
+          "campaign": "betting-integrations",
+          "tags": {
+           "league": "nhl",
+           "sport": "hockey",
+           "gameId": 401891811,
+           "betSide": "under",
+           "betType": "straight",
+           "betDetails": "Under:5.5"
+          }
+         }
+        }
+       },
+       "open": {
+        "line": "u5.5",
+        "odds": "+110"
+       }
+      }
+     },
+     "link": {
+      "language": "en-US",
+      "rel": [
+       "game",
+       "desktop",
+       "bets"
+      ],
+      "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35215200",
+      "text": "See More Odds",
+      "shortText": "Game",
+      "isExternal": true,
+      "isPremium": false,
+      "tracking": {
+       "campaign": "betting-integrations",
+       "tags": {
+        "league": "nhl",
+        "sport": "hockey",
+        "gameId": 401891811,
+        "betSide": "none",
+        "betType": "straight"
+       }
+      }
+     },
+     "header": {
+      "logo": {
+       "dark": "https://a.espncdn.com/i/espnbet/dark/espn-bet-square-off.svg",
+       "light": "https://a.espncdn.com/i/espnbet/espn-bet-square-off.svg",
+       "exclusivesLogoDark": "https://a.espncdn.com/i/espnbet/espn-bet-square-mint.svg",
+       "exclusivesLogoLight": "https://a.espncdn.com/i/espnbet/espn-bet-square-mint.svg"
+      },
+      "text": "Game Odds"
+     },
+     "showTeamLogos": true,
+     "footer": {
+      "disclaimer": "GAMBLING PROBLEM? CALL 1-800-GAMBLER or 1-800-MY-RESET, (800) 327-5050 or visit gamblinghelplinema.org (MA). Call 877-8-HOPENY/text HOPENY (467369) (NY). Call 888-789-7777/visit ccpg.org (CT), or visit www.mdgamblinghelp.org (MD), 1-800-981-0023 (PR). 21+ and present in most states. (18+ DC/KY/NH/PR/WY). Void in ONT. Eligibility restrictions apply. Terms: draftkings.com/sportsbook. On behalf of Boot Hill Casino (KS). Pass-thru of per wager tax may apply in IL."
+     }
+    }
+   ],
+   "books": [
+    {
+     "provider": {
+      "id": "100",
+      "name": "DraftKings",
+      "priority": 1
+     },
+     "details": "OTT -250",
+     "overUnder": 5.5,
+     "spread": -1.5,
+     "overOdds": -130,
+     "underOdds": 110,
+     "awayTeamOdds": {
+      "favorite": false,
+      "underdog": true,
+      "moneyLine": 205,
+      "spreadOdds": -120,
+      "open": {
+       "favorite": false,
+       "pointSpread": {
+        "alternateDisplayValue": "+1.5",
+        "american": "+1.5"
+       },
+       "spread": {
+        "value": 1.83,
+        "displayValue": "5/6",
+        "alternateDisplayValue": "-120",
+        "decimal": 1.83,
+        "fraction": "5/6",
+        "american": "-120"
+       },
+       "moneyLine": {
+        "value": 3.05,
+        "displayValue": "41/20",
+        "alternateDisplayValue": "+205",
+        "decimal": 3.05,
+        "fraction": "41/20",
+        "american": "+205"
+       }
+      },
+      "current": {
+       "pointSpread": {
+        "alternateDisplayValue": "+1.5",
+        "american": "+1.5"
+       },
+       "spread": {
+        "value": 1.83,
+        "displayValue": "5/6",
+        "alternateDisplayValue": "-120",
+        "decimal": 1.83,
+        "fraction": "5/6",
+        "american": "-120"
+       },
+       "moneyLine": {
+        "value": 3.05,
+        "displayValue": "41/20",
+        "alternateDisplayValue": "+205",
+        "decimal": 3.05,
+        "fraction": "41/20",
+        "american": "+205"
+       }
+      },
+      "team": {
+       "id": "4"
+      }
+     },
+     "homeTeamOdds": {
+      "favorite": true,
+      "underdog": false,
+      "moneyLine": -250,
+      "spreadOdds": 100,
+      "open": {
+       "favorite": true,
+       "pointSpread": {
+        "alternateDisplayValue": "-1.5",
+        "american": "-1.5"
+       },
+       "spread": {
+        "value": 2,
+        "displayValue": "1/1",
+        "alternateDisplayValue": "+100",
+        "decimal": 2,
+        "fraction": "1/1",
+        "american": "+100"
+       },
+       "moneyLine": {
+        "value": 1.4,
+        "displayValue": "2/5",
+        "alternateDisplayValue": "-250",
+        "decimal": 1.4,
+        "fraction": "2/5",
+        "american": "-250"
+       }
+      },
+      "current": {
+       "pointSpread": {
+        "alternateDisplayValue": "-1.5",
+        "american": "-1.5"
+       },
+       "spread": {
+        "value": 2,
+        "displayValue": "1/1",
+        "alternateDisplayValue": "+100",
+        "decimal": 2,
+        "fraction": "1/1",
+        "american": "+100"
+       },
+       "moneyLine": {
+        "value": 1.4,
+        "displayValue": "2/5",
+        "alternateDisplayValue": "-250",
+        "decimal": 1.4,
+        "fraction": "2/5",
+        "american": "-250"
+       }
+      },
+      "team": {
+       "id": "14"
+      }
+     },
+     "moneylineWinner": false,
+     "spreadWinner": false,
+     "open": {
+      "over": {
+       "value": 1.76,
+       "displayValue": "10/13",
+       "alternateDisplayValue": "-130",
+       "decimal": 1.76,
+       "fraction": "10/13",
+       "american": "-130"
+      },
+      "under": {
+       "value": 2.1,
+       "displayValue": "11/10",
+       "alternateDisplayValue": "+110",
+       "decimal": 2.1,
+       "fraction": "11/10",
+       "american": "+110"
+      },
+      "total": {
+       "alternateDisplayValue": "5.5",
+       "american": "5.5"
+      }
+     },
+     "current": {
+      "over": {
+       "value": 1.76,
+       "displayValue": "10/13",
+       "alternateDisplayValue": "-130",
+       "decimal": 1.76,
+       "fraction": "10/13",
+       "american": "-130"
+      },
+      "under": {
+       "value": 2.1,
+       "displayValue": "11/10",
+       "alternateDisplayValue": "+110",
+       "decimal": 2.1,
+       "fraction": "11/10",
+       "american": "+110"
+      },
+      "total": {
+       "alternateDisplayValue": "5.5",
+       "american": "5.5"
+      }
+     }
+    }
+   ]
+  }
+ },
+ "props": {
+  "open": {
+   "at": "2026-12-19T18:30:25.404Z",
+   "provider": 100,
+   "count": 70,
+   "rows": [
+  {"a":"3775","t":"To Score 2+ Goals","ti":"39","cur":[null,3500,null]},
+  {"a":"2563027","t":"To Score 2+ Goals","ti":"39","cur":[null,8000,null]},
+  {"a":"2592095","t":"To Score 2+ Goals","ti":"39","cur":[null,5000,null]},
+  {"a":"3042044","t":"To Score 2+ Goals","ti":"39","cur":[null,4500,null]},
+  {"a":"3042056","t":"To Score 2+ Goals","ti":"39","cur":[null,1600,null]},
+  {"a":"3115033","t":"To Score 2+ Goals","ti":"39","cur":[null,4500,null]},
+  {"a":"3149619","t":"To Score 2+ Goals","ti":"39","cur":[null,7000,null]},
+  {"a":"3149829","t":"To Score 2+ Goals","ti":"39","cur":[null,2500,null]},
+  {"a":"4271734","t":"To Score 2+ Goals","ti":"39","cur":[null,1300,null]},
+  {"a":"4565228","t":"To Score 2+ Goals","ti":"39","cur":[null,1800,null]},
+  {"a":"4565245","t":"To Score 2+ Goals","ti":"39","cur":[null,6500,null]},
+  {"a":"4565255","t":"To Score 2+ Goals","ti":"39","cur":[null,1300,null]},
+  {"a":"4587837","t":"To Score 2+ Goals","ti":"39","cur":[null,7500,null]},
+  {"a":"4697384","t":"To Score 2+ Goals","ti":"39","cur":[null,600,null]},
+  {"a":"4697386","t":"To Score 2+ Goals","ti":"39","cur":[null,8000,null]},
+  {"a":"4697411","t":"To Score 2+ Goals","ti":"39","cur":[null,4000,null]},
+  {"a":"5080157","t":"To Score 2+ Goals","ti":"39","cur":[null,1700,null]},
+  {"a":"5080227","t":"To Score 2+ Goals","ti":"39","cur":[null,7500,null]},
+  {"a":"5136706","t":"To Score 2+ Goals","ti":"39","cur":[null,5000,null]},
+  {"a":"5149231","t":"To Score 2+ Goals","ti":"39","cur":[null,2200,null]},
+  {"a":"5291935","t":"To Score 2+ Goals","ti":"39","cur":[null,3000,null]},
+  {"a":"3042056","t":"To Score 3+ Goals","ti":"40","cur":[null,9000,null]},
+  {"a":"4271734","t":"To Score 3+ Goals","ti":"40","cur":[null,7500,null]},
+  {"a":"4565255","t":"To Score 3+ Goals","ti":"40","cur":[null,7500,null]},
+  {"a":"4697384","t":"To Score 3+ Goals","ti":"40","cur":[null,3000,null]},
+  {"a":"5080157","t":"To Score 3+ Goals","ti":"40","cur":[null,10000,null]},
+  {"a":null,"tm":"4","t":"1st Period Moneyline","ti":"139","cur":[null,260,null]},
+  {"a":null,"tm":"14","t":"1st Period Moneyline","ti":"139","cur":[null,135,null]},
+  {"a":null,"t":"1st Period Moneyline","ti":"139","cur":[null,170,null]},
+  {"a":null,"tm":"4","t":"1st Period Spread","ti":"140","op":[0.5,null,null],"cur":[0.5,null,null],"px":[-166,-166]},
+  {"a":null,"tm":"14","t":"1st Period Spread","ti":"140","op":[-0.5,null,null],"cur":[-0.5,null,null],"px":[130,130]},
+  {"a":null,"t":"1st Period Total Goals","ti":"141","op":[1.5,null,null],"cur":[1.5,null,null],"px":[-115,-115]},
+  {"a":null,"t":"1st Period Total Goals","ti":"141","op":[1.5,null,null],"cur":[1.5,null,null],"px":[-115,-115]},
+  {"a":null,"t":"Will There Be Overtime?","ti":"153","cur":[null,275,null]},
+  {"a":"3775","t":"First Team Goalscorer","ti":"279","cur":[null,1200,null]},
+  {"a":"4991","t":"First Team Goalscorer","ti":"279","cur":[null,7000,null]},
+  {"a":"2335062","t":"First Team Goalscorer","ti":"279","cur":[null,3500,null]},
+  {"a":"2563027","t":"First Team Goalscorer","ti":"279","cur":[null,2200,null]},
+  {"a":"2592095","t":"First Team Goalscorer","ti":"279","cur":[null,1000,null]},
+  {"a":"3042044","t":"First Team Goalscorer","ti":"279","cur":[null,1400,null]},
+  {"a":"3042056","t":"First Team Goalscorer","ti":"279","cur":[null,550,null]},
+  {"a":"3115033","t":"First Team Goalscorer","ti":"279","cur":[null,1100,null]},
+  {"a":"3149619","t":"First Team Goalscorer","ti":"279","cur":[null,1400,null]},
+  {"a":"3149829","t":"First Team Goalscorer","ti":"279","cur":[null,950,null]},
+  {"a":"3900219","t":"First Team Goalscorer","ti":"279","cur":[null,2800,null]},
+  {"a":"3900260","t":"First Team Goalscorer","ti":"279","cur":[null,2800,null]},
+  {"a":"4197130","t":"First Team Goalscorer","ti":"279","cur":[null,2200,null]},
+  {"a":"4271734","t":"First Team Goalscorer","ti":"279","cur":[null,650,null]},
+  {"a":"4565228","t":"First Team Goalscorer","ti":"279","cur":[null,750,null]},
+  {"a":"4565245","t":"First Team Goalscorer","ti":"279","cur":[null,1800,null]},
+  {"a":"4565255","t":"First Team Goalscorer","ti":"279","cur":[null,650,null]},
+  {"a":"4565266","t":"First Team Goalscorer","ti":"279","cur":[null,5500,null]},
+  {"a":"4587837","t":"First Team Goalscorer","ti":"279","cur":[null,1900,null]},
+  {"a":"4588190","t":"First Team Goalscorer","ti":"279","cur":[null,5000,null]},
+  {"a":"4697384","t":"First Team Goalscorer","ti":"279","cur":[null,425,null]},
+  {"a":"4697386","t":"First Team Goalscorer","ti":"279","cur":[null,2200,null]},
+  {"a":"4697411","t":"First Team Goalscorer","ti":"279","cur":[null,1200,null]},
+  {"a":"4697448","t":"First Team Goalscorer","ti":"279","cur":[null,5500,null]},
+  {"a":"4697717","t":"First Team Goalscorer","ti":"279","cur":[null,2500,null]},
+  {"a":"4712021","t":"First Team Goalscorer","ti":"279","cur":[null,6000,null]},
+  {"a":"4894726","t":"First Team Goalscorer","ti":"279","cur":[null,5500,null]},
+  {"a":"5080157","t":"First Team Goalscorer","ti":"279","cur":[null,550,null]},
+  {"a":"5080173","t":"First Team Goalscorer","ti":"279","cur":[null,1900,null]},
+  {"a":"5080227","t":"First Team Goalscorer","ti":"279","cur":[null,1500,null]},
+  {"a":"5136706","t":"First Team Goalscorer","ti":"279","cur":[null,1500,null]},
+  {"a":"5149194","t":"First Team Goalscorer","ti":"279","cur":[null,1900,null]},
+  {"a":"5149231","t":"First Team Goalscorer","ti":"279","cur":[null,600,null]},
+  {"a":"5174232","t":"First Team Goalscorer","ti":"279","cur":[null,7000,null]},
+  {"a":"5206648","t":"First Team Goalscorer","ti":"279","cur":[null,4000,null]},
+  {"a":"5291935","t":"First Team Goalscorer","ti":"279","cur":[null,850,null]}
+ ],
+   "sample": [
+    {
+     "competition": {
+      "id": "401891811"
+     },
+     "athlete": {
+      "id": "3775"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "39",
+      "name": "To Score 2+ Goals"
+     },
+     "odds": {
+      "american": {
+       "value": "+3500",
+       "open": "+4000"
+      },
+      "decimal": {
+       "value": "36.00",
+       "open": "41.00"
+      },
+      "fraction": {
+       "value": "35/1",
+       "open": "40/1"
+      },
+      "total": {}
+     },
+     "lastUpdated": "2026-12-19T21:00Z",
+     "current": {},
+     "open": {}
+    },
+    {
+     "competition": {
+      "id": "401891811"
+     },
+     "athlete": {
+      "id": "2563027"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "39",
+      "name": "To Score 2+ Goals"
+     },
+     "odds": {
+      "american": {
+       "value": "+8000",
+       "open": "+9000"
+      },
+      "decimal": {
+       "value": "81.00",
+       "open": "91.00"
+      },
+      "fraction": {
+       "value": "80/1",
+       "open": "90/1"
+      },
+      "total": {}
+     },
+     "lastUpdated": "2026-12-19T21:00Z",
+     "current": {},
+     "open": {}
+    }
+   ]
+  },
+  "latest": {
+   "at": "2026-12-19T18:30:25.404Z",
+   "count": 70,
+   "rows": [
+  {"a":"3775","t":"To Score 2+ Goals","ti":"39","cur":[null,3500,null]},
+  {"a":"2563027","t":"To Score 2+ Goals","ti":"39","cur":[null,8000,null]},
+  {"a":"2592095","t":"To Score 2+ Goals","ti":"39","cur":[null,5000,null]},
+  {"a":"3042044","t":"To Score 2+ Goals","ti":"39","cur":[null,4500,null]},
+  {"a":"3042056","t":"To Score 2+ Goals","ti":"39","cur":[null,1600,null]},
+  {"a":"3115033","t":"To Score 2+ Goals","ti":"39","cur":[null,4500,null]},
+  {"a":"3149619","t":"To Score 2+ Goals","ti":"39","cur":[null,7000,null]},
+  {"a":"3149829","t":"To Score 2+ Goals","ti":"39","cur":[null,2500,null]},
+  {"a":"4271734","t":"To Score 2+ Goals","ti":"39","cur":[null,1300,null]},
+  {"a":"4565228","t":"To Score 2+ Goals","ti":"39","cur":[null,1800,null]},
+  {"a":"4565245","t":"To Score 2+ Goals","ti":"39","cur":[null,6500,null]},
+  {"a":"4565255","t":"To Score 2+ Goals","ti":"39","cur":[null,1300,null]},
+  {"a":"4587837","t":"To Score 2+ Goals","ti":"39","cur":[null,7500,null]},
+  {"a":"4697384","t":"To Score 2+ Goals","ti":"39","cur":[null,600,null]},
+  {"a":"4697386","t":"To Score 2+ Goals","ti":"39","cur":[null,8000,null]},
+  {"a":"4697411","t":"To Score 2+ Goals","ti":"39","cur":[null,4000,null]},
+  {"a":"5080157","t":"To Score 2+ Goals","ti":"39","cur":[null,1700,null]},
+  {"a":"5080227","t":"To Score 2+ Goals","ti":"39","cur":[null,7500,null]},
+  {"a":"5136706","t":"To Score 2+ Goals","ti":"39","cur":[null,5000,null]},
+  {"a":"5149231","t":"To Score 2+ Goals","ti":"39","cur":[null,2200,null]},
+  {"a":"5291935","t":"To Score 2+ Goals","ti":"39","cur":[null,3000,null]},
+  {"a":"3042056","t":"To Score 3+ Goals","ti":"40","cur":[null,9000,null]},
+  {"a":"4271734","t":"To Score 3+ Goals","ti":"40","cur":[null,7500,null]},
+  {"a":"4565255","t":"To Score 3+ Goals","ti":"40","cur":[null,7500,null]},
+  {"a":"4697384","t":"To Score 3+ Goals","ti":"40","cur":[null,3000,null]},
+  {"a":"5080157","t":"To Score 3+ Goals","ti":"40","cur":[null,10000,null]},
+  {"a":null,"tm":"4","t":"1st Period Moneyline","ti":"139","cur":[null,260,null]},
+  {"a":null,"tm":"14","t":"1st Period Moneyline","ti":"139","cur":[null,135,null]},
+  {"a":null,"t":"1st Period Moneyline","ti":"139","cur":[null,170,null]},
+  {"a":null,"tm":"4","t":"1st Period Spread","ti":"140","op":[0.5,null,null],"cur":[0.5,null,null],"px":[-166,-166]},
+  {"a":null,"tm":"14","t":"1st Period Spread","ti":"140","op":[-0.5,null,null],"cur":[-0.5,null,null],"px":[130,130]},
+  {"a":null,"t":"1st Period Total Goals","ti":"141","op":[1.5,null,null],"cur":[1.5,null,null],"px":[-115,-115]},
+  {"a":null,"t":"1st Period Total Goals","ti":"141","op":[1.5,null,null],"cur":[1.5,null,null],"px":[-115,-115]},
+  {"a":null,"t":"Will There Be Overtime?","ti":"153","cur":[null,275,null]},
+  {"a":"3775","t":"First Team Goalscorer","ti":"279","cur":[null,1200,null]},
+  {"a":"4991","t":"First Team Goalscorer","ti":"279","cur":[null,7000,null]},
+  {"a":"2335062","t":"First Team Goalscorer","ti":"279","cur":[null,3500,null]},
+  {"a":"2563027","t":"First Team Goalscorer","ti":"279","cur":[null,2200,null]},
+  {"a":"2592095","t":"First Team Goalscorer","ti":"279","cur":[null,1000,null]},
+  {"a":"3042044","t":"First Team Goalscorer","ti":"279","cur":[null,1400,null]},
+  {"a":"3042056","t":"First Team Goalscorer","ti":"279","cur":[null,550,null]},
+  {"a":"3115033","t":"First Team Goalscorer","ti":"279","cur":[null,1100,null]},
+  {"a":"3149619","t":"First Team Goalscorer","ti":"279","cur":[null,1400,null]},
+  {"a":"3149829","t":"First Team Goalscorer","ti":"279","cur":[null,950,null]},
+  {"a":"3900219","t":"First Team Goalscorer","ti":"279","cur":[null,2800,null]},
+  {"a":"3900260","t":"First Team Goalscorer","ti":"279","cur":[null,2800,null]},
+  {"a":"4197130","t":"First Team Goalscorer","ti":"279","cur":[null,2200,null]},
+  {"a":"4271734","t":"First Team Goalscorer","ti":"279","cur":[null,650,null]},
+  {"a":"4565228","t":"First Team Goalscorer","ti":"279","cur":[null,750,null]},
+  {"a":"4565245","t":"First Team Goalscorer","ti":"279","cur":[null,1800,null]},
+  {"a":"4565255","t":"First Team Goalscorer","ti":"279","cur":[null,650,null]},
+  {"a":"4565266","t":"First Team Goalscorer","ti":"279","cur":[null,5500,null]},
+  {"a":"4587837","t":"First Team Goalscorer","ti":"279","cur":[null,1900,null]},
+  {"a":"4588190","t":"First Team Goalscorer","ti":"279","cur":[null,5000,null]},
+  {"a":"4697384","t":"First Team Goalscorer","ti":"279","cur":[null,425,null]},
+  {"a":"4697386","t":"First Team Goalscorer","ti":"279","cur":[null,2200,null]},
+  {"a":"4697411","t":"First Team Goalscorer","ti":"279","cur":[null,1200,null]},
+  {"a":"4697448","t":"First Team Goalscorer","ti":"279","cur":[null,5500,null]},
+  {"a":"4697717","t":"First Team Goalscorer","ti":"279","cur":[null,2500,null]},
+  {"a":"4712021","t":"First Team Goalscorer","ti":"279","cur":[null,6000,null]},
+  {"a":"4894726","t":"First Team Goalscorer","ti":"279","cur":[null,5500,null]},
+  {"a":"5080157","t":"First Team Goalscorer","ti":"279","cur":[null,550,null]},
+  {"a":"5080173","t":"First Team Goalscorer","ti":"279","cur":[null,1900,null]},
+  {"a":"5080227","t":"First Team Goalscorer","ti":"279","cur":[null,1500,null]},
+  {"a":"5136706","t":"First Team Goalscorer","ti":"279","cur":[null,1500,null]},
+  {"a":"5149194","t":"First Team Goalscorer","ti":"279","cur":[null,1900,null]},
+  {"a":"5149231","t":"First Team Goalscorer","ti":"279","cur":[null,600,null]},
+  {"a":"5174232","t":"First Team Goalscorer","ti":"279","cur":[null,7000,null]},
+  {"a":"5206648","t":"First Team Goalscorer","ti":"279","cur":[null,4000,null]},
+  {"a":"5291935","t":"First Team Goalscorer","ti":"279","cur":[null,850,null]}
+ ]
+  }
+ },
+ "names": {
+  "3735": [
+   "Patrick Kane",
+   "CHI"
+  ],
+  "3775": [
+   "Claude Giroux",
+   "OTT"
+  ],
+  "4991": [
+   "Ian Cole",
+   "CHI"
+  ],
+  "2335062": [
+   "Luke Glendening",
+   "CHI"
+  ],
+  "2563027": [
+   "Nick Cousins",
+   "OTT"
+  ],
+  "2592095": [
+   "Teuvo Teravainen",
+   "CHI"
+  ],
+  "3042044": [
+   "Andre Burakovsky",
+   "OTT"
+  ],
+  "3042056": [
+   "Tyler Bertuzzi",
+   "CHI"
+  ],
+  "3042069": [
+   "Spencer Martin",
+   "CHI"
+  ],
+  "3069285": [
+   "Linus Ullmark",
+   "OTT"
+  ],
+  "3115033": [
+   "Ryan Donato",
+   "CHI"
+  ],
+  "3149619": [
+   "Andrew Mangiapane",
+   "CHI"
+  ],
+  "3149697": [
+   "Sammy Blais",
+   "OTT"
+  ],
+  "3149829": [
+   "Michael Amadio",
+   "OTT"
+  ],
+  "3150479": [
+   "Hayden Hodgson",
+   "OTT"
+  ],
+  "3151036": [
+   "Warren Foegele",
+   "OTT"
+  ],
+  "3900219": [
+   "Thomas Chabot",
+   "OTT"
+  ],
+  "3900260": [
+   "Jordan Greenway",
+   "CHI"
+  ],
+  "4197130": [
+   "Cole Smith",
+   "CHI"
+  ],
+  "4271734": [
+   "Drake Batherson",
+   "OTT"
+  ],
+  "4565225": [
+   "Bowen Byram",
+   "CHI"
+  ],
+  "4565228": [
+   "Dylan Cozens",
+   "OTT"
+  ],
+  "4565234": [
+   "Spencer Knight",
+   "CHI"
+  ],
+  "4565245": [
+   "Philip Tomasino",
+   "OTT"
+  ],
+  "4565255": [
+   "Shane Pinto",
+   "OTT"
+  ],
+  "4565266": [
+   "Alex Vlasic",
+   "CHI"
+  ],
+  "4587815": [
+   "Samuel Ersson",
+   "OTT"
+  ],
+  "4587837": [
+   "Fabian Zetterlund",
+   "OTT"
+  ],
+  "4588190": [
+   "Jordan Spence",
+   "OTT"
+  ],
+  "4697384": [
+   "Tim Stutzle",
+   "OTT"
+  ],
+  "4697386": [
+   "Jake Sanderson",
+   "OTT"
+  ],
+  "4697411": [
+   "Ridly Greig",
+   "OTT"
+  ],
+  "4697448": [
+   "Tyler Kleven",
+   "OTT"
+  ],
+  "4697450": [
+   "Drew Commesso",
+   "CHI"
+  ],
+  "4697717": [
+   "Wyatt Kaiser",
+   "CHI"
+  ],
+  "4712021": [
+   "Artem Zub",
+   "OTT"
+  ],
+  "4874721": [
+   "William Eklund",
+   "OTT"
+  ],
+  "4894726": [
+   "Ethan Del Mastro",
+   "CHI"
+  ],
+  "5080148": [
+   "Kevin Korchinski",
+   "CHI"
+  ],
+  "5080157": [
+   "Frank Nazar",
+   "CHI"
+  ],
+  "5080173": [
+   "Sam Rinzel",
+   "CHI"
+  ],
+  "5080227": [
+   "Ryan Greene",
+   "CHI"
+  ],
+  "5090524": [
+   "Dillon Boucher",
+   "CHI"
+  ],
+  "5102979": [
+   "Jorian Donovan",
+   "OTT"
+  ],
+  "5136706": [
+   "Stephen Halliday",
+   "OTT"
+  ],
+  "5149125": [
+   "Connor Bedard",
+   "CHI"
+  ],
+  "5149194": [
+   "Oliver Moore",
+   "CHI"
+  ],
+  "5149231": [
+   "Roman Kantserov",
+   "CHI"
+  ],
+  "5173765": [
+   "Nick Lardis",
+   "CHI"
+  ],
+  "5174232": [
+   "Nikolas Matinpalo",
+   "OTT"
+  ],
+  "5206648": [
+   "Artyom Levshunov",
+   "CHI"
+  ],
+  "5216868": [
+   "Carter Yakemchuk",
+   "OTT"
+  ],
+  "5291935": [
+   "Anton Frondell",
+   "CHI"
+  ],
+  "5302564": [
+   "Jackson Parsons",
+   "OTT"
+  ],
+  "5361678": [
+   "Jaxon Cover",
+   "OTT"
+  ]
+ }
+}
