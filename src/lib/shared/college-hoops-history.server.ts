@@ -139,7 +139,7 @@ async function gunzipJsonLines(res: Response): Promise<HistoryRow[]> {
 /** A past season's games and teams from a history branch (cached: they never change). */
 function loadHistorySeason(branch: string, label: string) {
   return cached(`history-${branch}-${label}`, 6 * 3_600_000, async () => {
-    const [gamesRes, teams, ranks] = await Promise.all([
+    const [gamesRes, teams, ranks, places] = await Promise.all([
       fetch(`${HISTORY}/${branch}/${label}.jsonl.gz`, { signal: AbortSignal.timeout(30_000) }),
       getJson(`${HISTORY}/${branch}/${label}-teams.json`) as Promise<HistoryTeam[]>,
       // each game's ranks at the time (scripts/cbb/export-ranks.mjs); none saved yet → no ranks
@@ -148,9 +148,15 @@ function loadHistorySeason(branch: string, label: string) {
           Record<string, [number, number]>
         >
       ).catch(() => ({}) as Record<string, [number, number]>),
+      // where each game was played (the same job); none saved yet → no places
+      (
+        getJson(`${HISTORY}/${branch}/${label}-places.json`) as Promise<
+          Record<string, [string, string]>
+        >
+      ).catch(() => ({}) as Record<string, [string, string]>),
     ]);
     if (!gamesRes.ok) throw new Error(`${gamesRes.status} ${branch}/${label}`);
-    return { rows: await gunzipJsonLines(gamesRes), teams, ranks };
+    return { rows: await gunzipJsonLines(gamesRes), teams, ranks, places };
   });
 }
 
@@ -205,7 +211,7 @@ export async function fetchPastTeamSeason(
   label: string,
   teamId: string,
 ): Promise<CbbGame[]> {
-  const { rows, teams, ranks } = await loadHistorySeason(branch, label);
+  const { rows, teams, ranks, places } = await loadHistorySeason(branch, label);
   const refs = new Map<string, CbbTeamRef>(
     teams.map((t) => [
       t.id,
@@ -227,8 +233,11 @@ export async function fetchPastTeamSeason(
     .map((r) => {
       const g = historyGame(r, refs);
       const [hr, ar] = ranks[r.id] ?? [0, 0];
+      const [location, venue] = places[r.id] ?? ["", ""];
       return {
         ...g,
+        ...(location ? { location } : {}),
+        ...(venue ? { venue } : {}),
         home: hr ? { ...g.home, rank: hr } : g.home,
         away: ar ? { ...g.away, rank: ar } : g.away,
       };

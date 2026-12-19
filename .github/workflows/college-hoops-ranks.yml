@@ -1,7 +1,8 @@
-# Past college basketball seasons' AP ranks at game time (men's and women's), from ESPN's daily
-# scoreboards only (scripts/cbb/export-ranks.mjs). Writes <label>-ranks.json to the cbb-history /
-# wcbb-history branches next to each season file. Run by hand (Actions → Run workflow).
-name: College basketball ranks
+# Past college basketball seasons from ESPN's daily scoreboards only (scripts/cbb/export-ranks.mjs): the
+# AP ranks at game time and where each game was played, men's and women's. Writes <label>-ranks.json and
+# <label>-places.json to the cbb-history / wcbb-history branches next to each season file.
+# Run by hand (Actions → Run workflow).
+name: College basketball ranks and places
 
 on:
   workflow_dispatch: {}

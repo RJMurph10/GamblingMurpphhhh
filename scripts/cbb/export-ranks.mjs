@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 /**
- * The AP ranks both teams had in every game of a past college basketball season, from ESPN's daily
- * scoreboards (each game keeps the rank shown when it was played). Writes <label>-ranks.json next to the
- * season file on the cbb-history / wcbb-history branch: { gameId: [homeRank, awayRank] } (0 = unranked;
- * games with neither team ranked are left out). Scoreboards only: one request a day.
+ * From ESPN's daily scoreboards for a past college basketball season (one request a day), two files
+ * next to the season file on the cbb-history / wcbb-history branch:
+ *   <label>-ranks.json   { gameId: [homeRank, awayRank] }  the AP ranks shown when each game was played
+ *                        (0 = unranked; games with neither team ranked are left out)
+ *   <label>-places.json  { gameId: [location, venue] }     where it was played ("Kansas City, MO",
+ *                        "T-Mobile Center")
  * Runs in .github/workflows/college-hoops-ranks.yml.
  *
- *   node scripts/cbb/export-ranks.mjs 2025 out [--league wcbb]   → out/2025-26-ranks.json
+ *   node scripts/cbb/export-ranks.mjs 2025 out [--league wcbb]   → out/2025-26-ranks.json, -places.json
  */
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -17,7 +19,8 @@ const OUT = args[1] ?? "out";
 const li = args.indexOf("--league");
 const LEAGUE = li >= 0 ? args[li + 1] : "cbb";
 const ESPN_LEAGUE = { cbb: "mens-college-basketball", wcbb: "womens-college-basketball" }[LEAGUE];
-if (!ESPN_LEAGUE || !Number.isFinite(YEAR)) throw new Error("usage: export-ranks.mjs <year> <out> [--league wcbb]");
+if (!ESPN_LEAGUE || !Number.isFinite(YEAR))
+  throw new Error("usage: export-ranks.mjs <year> <out> [--league wcbb]");
 const SITE = `https://site.api.espn.com/apis/site/v2/sports/basketball/${ESPN_LEAGUE}`;
 const LABEL = `${YEAR}-${String(YEAR + 1).slice(2)}`;
 const H = { "User-Agent": "GamblingNFL/1.0", Accept: "application/json" };
@@ -42,6 +45,7 @@ const rankOf = (c) => {
 };
 
 const ranks = {};
+const places = {};
 const start = Date.UTC(YEAR, 10, 1);
 const end = Math.min(Date.now(), Date.UTC(YEAR + 1, 3, 12));
 let days = 0;
@@ -57,8 +61,15 @@ for (let t = start; t <= end; t += 86_400_000) {
     const hr = rankOf(h);
     const ar = rankOf(a);
     if (hr || ar) ranks[String(e.id)] = [hr, ar];
+    const addr = comp.venue?.address;
+    const location = [addr?.city, addr?.state ?? addr?.country].filter(Boolean).join(", ");
+    const venue = String(comp.venue?.fullName ?? "");
+    if (location || venue) places[String(e.id)] = [location, venue];
   }
 }
 await mkdir(OUT, { recursive: true });
 await writeFile(join(OUT, `${LABEL}-ranks.json`), JSON.stringify(ranks));
-console.log(`${LEAGUE} ${LABEL}: ${Object.keys(ranks).length} games with a ranked team (${days} days)`);
+await writeFile(join(OUT, `${LABEL}-places.json`), JSON.stringify(places));
+console.log(
+  `${LEAGUE} ${LABEL}: ${Object.keys(ranks).length} games with a ranked team, ${Object.keys(places).length} with a place (${days} days)`,
+);
