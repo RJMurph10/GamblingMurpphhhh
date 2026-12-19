@@ -1,6 +1,7 @@
 /**
  * Game page body, shared by the NFL and college game routes.
  */
+import { spreadFavorite } from "@/lib/shared/spread-favorite";
 import { PregameModelPanel } from "@/components/nfl/PregameModelPanel";
 import { PostedLinePregamePanel } from "@/components/shared/PostedLinePregamePanel";
 import { PREGAME_NOTES, footballLines, footballSide } from "@/lib/shared/pregame-notes";
@@ -423,13 +424,7 @@ function RunningBackStatsTable({ lines }: { lines: BoxScoreLine[] }) {
 function MarketSpreadLabel({ spread, away, home }: { spread: string; away: Team; home: Team }) {
   const match = spread.match(/^([A-Za-z]+)\s*([+-]?\d+(?:\.\d+)?)/);
   if (!match) return <span>{spread || "—"}</span>;
-  const abbreviation = match[1].toUpperCase();
-  const team =
-    abbreviation === away.abbr.toUpperCase()
-      ? away
-      : abbreviation === home.abbr.toUpperCase()
-        ? home
-        : undefined;
+  const team = spreadFavorite(match[1], away, home);
   if (!team) return <span>{spread}</span>;
   const points = Number(match[2]);
   const formatted = points === 0 ? "PK" : `${points > 0 ? "+" : ""}${points}`;
