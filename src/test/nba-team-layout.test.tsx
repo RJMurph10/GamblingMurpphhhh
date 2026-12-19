@@ -58,8 +58,10 @@ describe("NBA team page, NFL layout", () => {
   it("shows the name, the NFL record tiles and the tabs", () => {
     renderPage();
     expect(screen.getByText("Chicago Bulls")).toBeTruthy();
-    expect(screen.getByText("Straight up")).toBeTruthy();
-    expect(screen.getByText("Against the spread")).toBeTruthy();
+    expect(screen.getByText("Moneyline")).toBeTruthy();
+    expect(screen.getAllByText("Spread").some((e) => e.className.includes("label-mono"))).toBe(
+      true,
+    );
     expect(screen.getByRole("tab", { name: "Stats" })).toBeTruthy();
     // the team's own spread, colored by the cover (NFL schedule colors)
     expect(screen.getByText("-4.5").closest("td")!.className).toContain("text-green-500");

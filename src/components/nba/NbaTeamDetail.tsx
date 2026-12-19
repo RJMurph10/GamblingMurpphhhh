@@ -176,6 +176,7 @@ export function nbaLineRecord(games: NbaGame[], team: Pick<NbaTeamRef, "id" | "a
       margin,
       points: (g.home.score as number) + (g.away.score as number),
       ml: home ? g.odds?.mlHome : g.odds?.mlAway,
+      oppMl: home ? g.odds?.mlAway : g.odds?.mlHome,
       line: spread === null || spread === undefined ? null : home ? spread : -spread,
       total: g.odds?.total ?? null,
     });

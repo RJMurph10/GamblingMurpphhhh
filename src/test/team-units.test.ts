@@ -52,3 +52,24 @@ describe("team units: 1u every game at the closing price", () => {
     expect(r.units?.over).toMatchObject({ w: 1, l: 0 });
   });
 });
+
+describe("betting against the team", () => {
+  it("grades the opponent at the opponent's price", () => {
+    const u = newUnits();
+    // team won as a −200 favorite: the opponent (+170) lost; team −5.5 at −110 won by 3: opponent +5.5 covered at −110
+    addGameUnits(u, {
+      margin: 3,
+      points: 40,
+      ml: -200,
+      oppMl: 170,
+      line: -5.5,
+      linePrice: -110,
+      oppLinePrice: -110,
+      total: 44,
+    });
+    expect(u.ml.u).toBeCloseTo(0.5, 5);
+    expect(u.mlAgainst).toMatchObject({ w: 0, l: 1, u: -1 });
+    expect(u.spread).toMatchObject({ w: 0, l: 1 });
+    expect(u.spreadAgainst.u).toBeCloseTo(100 / 110, 5);
+  });
+});

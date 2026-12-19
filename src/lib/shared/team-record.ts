@@ -17,7 +17,11 @@ export interface UnitTally {
 /** Backing the team on each market every game, and the over / under in its games. */
 export interface TeamUnits {
   ml: UnitTally;
+  /** Betting the opponent on the moneyline every game, at the opponent's price. */
+  mlAgainst: UnitTally;
   spread: UnitTally;
+  /** Betting the opponent against the spread every game. */
+  spreadAgainst: UnitTally;
   over: UnitTally;
   under: UnitTally;
 }
@@ -25,7 +29,9 @@ export interface TeamUnits {
 export const newTally = (): UnitTally => ({ w: 0, l: 0, p: 0, u: 0 });
 export const newUnits = (): TeamUnits => ({
   ml: newTally(),
+  mlAgainst: newTally(),
   spread: newTally(),
+  spreadAgainst: newTally(),
   over: newTally(),
   under: newTally(),
 });
@@ -59,15 +65,24 @@ export function addGameUnits(
     margin: number;
     points: number;
     ml: number | null | undefined;
+    /** The opponent's moneyline (for betting against the team). */
+    oppMl?: number | null;
     line: number | null;
     linePrice?: number | null;
+    oppLinePrice?: number | null;
     total: number | null;
     overPrice?: number | null;
     underPrice?: number | null;
   },
 ) {
-  if (g.ml != null && Number.isFinite(g.ml) && g.ml !== 0) addBet(units.ml, g.margin, g.ml);
-  if (g.line != null) addBet(units.spread, g.margin + g.line, g.linePrice);
+  const priced = (p: number | null | undefined): p is number =>
+    p != null && Number.isFinite(p) && p !== 0;
+  if (priced(g.ml)) addBet(units.ml, g.margin, g.ml);
+  if (priced(g.oppMl)) addBet(units.mlAgainst, -g.margin, g.oppMl);
+  if (g.line != null) {
+    addBet(units.spread, g.margin + g.line, g.linePrice);
+    addBet(units.spreadAgainst, -(g.margin + g.line), g.oppLinePrice);
+  }
   if (g.total != null && g.total > 0) {
     addBet(units.over, g.points - g.total, g.overPrice);
     addBet(units.under, g.total - g.points, g.underPrice);
@@ -107,8 +122,10 @@ export function teamLineRecord(games: Game[], teamId: string): TeamLineRecord {
       margin,
       points: s.home + s.away,
       ml: home ? o?.homeMoneyline : o?.awayMoneyline,
+      oppMl: home ? o?.awayMoneyline : o?.homeMoneyline,
       line: hl === null ? null : home ? hl : -hl,
       linePrice: home ? o?.homeSpreadOdds : o?.awaySpreadOdds,
+      oppLinePrice: home ? o?.awaySpreadOdds : o?.homeSpreadOdds,
       total: g.total > 0 ? g.total : null,
       overPrice: o?.overOdds,
       underPrice: o?.underOdds,
