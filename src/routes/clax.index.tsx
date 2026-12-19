@@ -47,7 +47,7 @@ function ClaxDashboard() {
               ? "Loading the season…"
               : first
                 ? `The ${season} season opens ${new Date(first.date).toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" })}. Games and lines show here as they're posted.`
-                : `The ${season} season starts in February; ESPN hasn't posted the schedule yet.`}
+                : `The ${season} season starts in February; the schedule shows here once the NCAA posts it.`}
           </p>
         </Panel>
       ) : (
@@ -96,8 +96,7 @@ function ClaxDashboard() {
           emptyText={isLoading ? "Loading…" : "No finished games yet this season."}
         />
         <p className="font-mono text-[10px] leading-relaxed text-faint">
-          Schedules, scores and ranks from ESPN. Lines from ESPN where it posts them, else the saved
-          lines
+          Schedules, scores and ranks from the NCAA's scoreboard; lines are the saved lines
           {data.linesUpdated
             ? ` (updated ${new Date(data.linesUpdated).toLocaleDateString()})`
             : ""}

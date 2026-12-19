@@ -56,7 +56,7 @@ function ClaxTeams() {
       ) : (
         <Panel>
           <p className="py-6 text-center font-mono text-xs text-mute">
-            {loading ? "Loading teams…" : "ESPN has no college lacrosse teams for this season yet."}
+            {loading ? "Loading teams…" : "No college lacrosse results saved for this season yet."}
           </p>
         </Panel>
       )}

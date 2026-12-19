@@ -22,7 +22,7 @@ function ClaxGamePage() {
         <PageTitle eyebrow="Men's college lacrosse" title="Game" />
         <Panel>
           <p className="py-6 text-center font-mono text-xs text-mute">
-            {isLoading ? "Loading the game…" : "ESPN has no game with that id."}{" "}
+            {isLoading ? "Loading the game…" : "No game with that id in the saved seasons."}{" "}
             <Link to="/clax/games" className="text-acc">
               All games →
             </Link>

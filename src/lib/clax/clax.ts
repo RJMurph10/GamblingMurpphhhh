@@ -1,7 +1,7 @@
 /**
- * Browser-safe men's college lacrosse (NCAA Division I) shapes and helpers. Games come from ESPN's
- * college lacrosse scoreboard in the same shape as college basketball's (CbbGame), so the college
- * schedule, record boxes and rank helpers work unchanged; periods here are quarters.
+ * Browser-safe men's college lacrosse (NCAA Division I) shapes and helpers. Games come from the NCAA's
+ * scoreboard feed (team ids are the NCAA's school names, "duke"), in college basketball's game shape
+ * (CbbGame), so the college schedule, record boxes and rank helpers work unchanged; periods are quarters.
  */
 import type { CbbGame, CbbTeamRef } from "@/lib/cbb/cbb";
 
@@ -15,10 +15,16 @@ export interface ClaxSeason {
   teams: ClaxTeamRef[];
   /** When the owner's saved lines were last updated (null when none are saved yet). */
   linesUpdated: string | null;
+  /** When the NCAA season file was last saved (null when it hasn't been yet). */
+  resultsUpdated?: string | null;
 }
 
+/** A school's logo on ncaa.com (its dark-background version), by the NCAA's school name (seo). */
+export const ncaaLogo = (seo: string) =>
+  `https://www.ncaa.com/sites/default/files/images/logos/schools/bgd/${seo}.svg`;
+
 /**
- * The owner's saved lines for a season (props-site clax/lines-<year>.json), by ESPN game id:
+ * The owner's saved lines for a season (props-site clax/lines-<year>.json), by NCAA game id:
  * [homeSpread, total, homeMoneyline, awayMoneyline] (home spread negative = home favored; null = none).
  */
 export interface ClaxLinesFile {
@@ -29,7 +35,7 @@ export interface ClaxLinesFile {
 
 /** The first season with full-season betting lines (books posted only scattered games before). */
 export const CLAX_FIRST_LINES_SEASON = 2023;
-/** The first season ESPN's scoreboard is read for. */
+/** The first season saved from the NCAA's feed. */
 export const CLAX_FIRST_SEASON = 2019;
 
 /** The season shown: the spring's season from August on is next year's (it starts in February). */
@@ -62,7 +68,7 @@ export function claxStatusText(g: ClaxGame): string {
 /** Quarter labels for a line score: Q1-Q4, then OT, 2OT… */
 export const claxPeriodLabel = (i: number) => (i < 4 ? `Q${i + 1}` : i === 4 ? "OT" : `${i - 3}OT`);
 
-/** Teams by id from a season's games (ESPN's scoreboard carries name, logo, color and conference). */
+/** Teams by id from a season's games (the NCAA's feed carries name and conference). */
 export function teamsOf(games: ClaxGame[]): ClaxTeamRef[] {
   const m = new Map<string, ClaxTeamRef>();
   for (const g of games)
@@ -85,7 +91,7 @@ export function claxRecord(games: ClaxGame[], teamId: string) {
   return { w, l };
 }
 
-/** Puts the owner's saved lines on the games ESPN shows no line for. */
+/** Puts the owner's saved lines on the games (where a game has no line yet). */
 export function withSavedLines(
   games: ClaxGame[],
   file: ClaxLinesFile | null | undefined,

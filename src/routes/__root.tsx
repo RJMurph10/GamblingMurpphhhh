@@ -292,7 +292,11 @@ function SiteFooter() {
     <footer className="mt-10 border-t border-line/10 px-4 py-5 sm:px-5">
       <p className="mx-auto max-w-[1400px] font-mono text-[10px] uppercase leading-relaxed tracking-wider text-faint">
         Gambling{league.short} · {league.name} analytics & betting research ·{" "}
-        {league.id === "cbase" ? "results from the NCAA, lines from ESPN" : "live data from ESPN"}
+        {league.id === "cbase"
+          ? "results from the NCAA, lines from ESPN"
+          : league.id === "clax"
+            ? "results from the NCAA"
+            : "live data from ESPN"}
         {league.id === "nba" ||
         league.id === "nhl" ||
         league.id === "mlb" ||
