@@ -179,14 +179,18 @@ async function load(year: number): Promise<PllSeason> {
       away: side(a),
     });
   }
+  // national-team games (the World Lacrosse sixes / international games ESPN files under the PLL)
+  // aren't PLL games: they're left off the site entirely (results kept in the project doc
+  // claude/pll-international-games.md)
+  const games = tagPhases(raw, allStar).filter((g) => g.phase !== "intl");
   // only clubs that played this year (the team list keeps defunct and future clubs)
-  const played = new Set(raw.flatMap((g) => [g.home.teamId, g.away.teamId]));
+  const played = new Set(games.flatMap((g) => [g.home.teamId, g.away.teamId]));
   return {
     season: year,
     teams: [...teams.values()]
       .filter((t) => played.has(t.id))
       .sort((x, y) => x.name.localeCompare(y.name)),
-    games: tagPhases(raw, allStar),
+    games,
   };
 }
 
