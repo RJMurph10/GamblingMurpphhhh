@@ -33,23 +33,12 @@ const url = (id) =>
     JSON.stringify({ persistedQuery: { version: 1, sha256Hash: hash } }),
   )}&variables=${encodeURIComponent(JSON.stringify({ id: String(id), week: null, staticTestEnv: null }))}`;
 
-/** The first object under a "venue"/"location" key that has a name. */
-function findVenue(node) {
-  if (!node || typeof node !== "object") return null;
-  for (const [k, v] of Object.entries(node)) {
-    if (/^(venue|location)$/i.test(k) && v && typeof v === "object") {
-      const name = v.name ?? v.venueName ?? v.fullName;
-      if (name) return v;
-    }
-  }
-  for (const v of Object.values(node)) {
-    const f = findVenue(v);
-    if (f) return f;
-  }
-  return null;
+/** The game's location: { venue, city, stateUsps } on the contest. */
+function findVenue(j) {
+  const loc = j?.data?.contests?.[0]?.location;
+  return loc?.venue ? loc : null;
 }
 
-let shown = false;
 for (const year of years) {
   const season = JSON.parse(fs.readFileSync(path.join(saved, "clax", `ncaa-${year}.json`), "utf8"));
   const rows = (season.games ?? season).filter((r) => r[2] === "final");
@@ -77,16 +66,10 @@ for (const year of years) {
         const text = await get(url(id));
         if (!text) continue;
         const j = JSON.parse(text);
-        if (!shown) {
-          shown = true;
-          const c = j?.data?.contests?.[0] ?? {};
-          console.log("contest keys:", Object.keys(c).join(","));
-          console.log("venue-ish:", JSON.stringify(Object.fromEntries(Object.entries(c).filter(([k]) => /venue|location|site|city|state|arena|stadium/i.test(k)))));
-        }
         const v = findVenue(j);
         if (!v) continue;
-        const name = String(v.name ?? v.venueName ?? v.fullName ?? "").trim();
-        const where = [v.city, v.state ?? v.stateAbbrev].filter(Boolean).join(", ");
+        const name = String(v.venue).trim();
+        const where = [v.city, v.stateUsps].filter(Boolean).join(", ");
         games[r[0]] = [name, where];
         got += 1;
       }

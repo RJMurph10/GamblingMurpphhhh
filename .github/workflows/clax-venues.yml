@@ -37,7 +37,7 @@ jobs:
       - name: Venues
         run: |
           years="${{ inputs.years }}"
-          [ "${{ github.event_name }}" = "push" ] && years="2026"
+          [ "${{ github.event_name }}" = "push" ] && years="2019 2020 2021 2022 2023 2024 2025 2026"
           [ -z "$years" ] && years=$(date -u +%Y)
           git clone -q --depth 1 --branch props-site "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" saved
           node app/scripts/clax/venues.mjs saved out $years
