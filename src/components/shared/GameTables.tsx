@@ -16,21 +16,25 @@ import {
   marketResultClass,
 } from "@/components/shared/booth";
 import { gameScore, type Game } from "@/data/shared/games";
-import { teamById } from "@/data/shared/teams";
+import { isCollegeId, teamById } from "@/data/shared/teams";
+import { useShownLine } from "@/components/shared/use-shown-line";
 
 /* ---------- Live games: row without date/time, clock first ---------- */
 
 export function LiveGameRow({ game, showDown }: { game: Game; showDown: boolean }) {
   const away = teamById(game.awayTeamId);
   const home = teamById(game.homeTeamId);
+  // ESPN drops its line at kickoff: the books' saved line keeps the columns filled
+  const line = useShownLine(game, away, home, isCollegeId(game.homeTeamId) ? "cfb" : "nfl");
   if (!away || !home) return null;
   const score = gameScore(game);
+  const shown = { ...game, spread: line.spread, total: line.total } as Game;
   // "8:42 - 1st Quarter" -> "1st 8:42"
   const rawClock = (game.clock ?? "Live").replace(/\s*Quarter\b/i, "");
   const clockMatch = rawClock.match(/^(\d{1,2}:\d{2})\s*-\s*(.+)$/);
   const clock = clockMatch ? `${clockMatch[2]} ${clockMatch[1]}` : rawClock;
 
-  const { spread: spreadClass, total: totalClass } = marketResultClass(game, away, home);
+  const { spread: spreadClass, total: totalClass } = marketResultClass(shown, away, home);
   const isHalftime = /half/i.test(game.clock ?? "");
   // A TD/FG is only a brief substitute for the dash while ESPN has no
   // live down-and-distance to report. As soon as downs return, show them.
@@ -108,13 +112,13 @@ export function LiveGameRow({ game, showDown }: { game: Game; showDown: boolean 
         className={`whitespace-nowrap px-2 py-2.5 text-right font-mono tabular-nums ${spreadClass}`}
       >
         <div className="flex items-center justify-end">
-          <SpreadBadge spread={game.spread} away={away} home={home} />
+          <SpreadBadge spread={shown.spread} away={away} home={home} />
         </div>
       </td>
       <td
         className={`whitespace-nowrap px-4 py-2.5 text-right font-mono tabular-nums ${totalClass}`}
       >
-        {game.total || "—"}
+        {shown.total || "—"}
       </td>
     </tr>
   );
