@@ -7,6 +7,7 @@ import { PllLinesNote, PllLogo, PllSourceNote } from "@/components/pll/PllBits";
 import { PllGameRosters } from "@/components/pll/PllGameRosters";
 import { PllPlayByPlay } from "@/components/pll/PllPlayByPlay";
 import { PllTeamStats } from "@/components/pll/PllTeamStats";
+import { PllGameBox } from "@/components/pll/PllGameBox";
 import { usePllTeamStats } from "@/lib/pll/team-stats";
 import { usePllPlays } from "@/lib/pll/use-pll-plays";
 import { pbpQuarters } from "@/lib/pll/play-by-play";
@@ -69,7 +70,7 @@ function PllGamePage() {
   const { gameId } = Route.useParams();
   const { game, season, loading } = useGame(gameId);
   const linesQ = usePllLines();
-  const [tab, setTab] = useState<"game" | "markets" | "rosters" | "information">("game");
+  const [tab, setTab] = useState<"game" | "stats" | "markets" | "rosters" | "information">("game");
   const plays = usePllPlays(game);
   const teamStats = usePllTeamStats(game);
   if (!game)
@@ -104,12 +105,13 @@ function PllGamePage() {
       <ScoreBox game={game} season={season} lines={linesQ.data} />
 
       <nav
-        className={`grid ${started ? "grid-cols-4" : "grid-cols-3"} border-b border-line/15`}
+        className={`grid ${started ? "grid-cols-5" : "grid-cols-4"} border-b border-line/15`}
         aria-label="Game tabs"
       >
         {(
           [
-            ["game", "Game"],
+            ["game", "Gamecast"],
+            ["stats", "Stats"],
             ...(started ? ([["markets", "Markets"]] as const) : []),
             ["rosters", "Rosters"],
             ["information", "Information"],
@@ -175,8 +177,11 @@ function PllGamePage() {
         </Panel>
       ) : null}
 
-      {tab === "game" && teamStats ? (
-        <PllTeamStats rows={teamStats} away={away} home={home} />
+      {tab === "stats" ? (
+        <div className="space-y-6">
+          {teamStats ? <PllTeamStats rows={teamStats} away={away} home={home} /> : null}
+          <PllGameBox game={game} away={away} home={home} />
+        </div>
       ) : null}
 
       {tab === "game" ? <PllPlayByPlay game={game} season={season} /> : null}
@@ -189,10 +194,7 @@ function PllGamePage() {
       ) : null}
 
       {tab === "markets" && started ? (
-        <div className="space-y-6">
-          <PllModelCard game={game} away={away} home={home} />
-          <PllMarkets game={game} season={season} lines={linesQ.data} plays={plays} />
-        </div>
+        <PllMarkets game={game} season={season} lines={linesQ.data} plays={plays} />
       ) : null}
     </div>
   );
