@@ -23,6 +23,7 @@ import {
   PLL_MODEL,
 } from "@/lib/pll/pll-probabilities";
 import type { ClaxGame } from "./clax";
+import type { ClaxPlay } from "./clax-pbp";
 
 export const CLAX_CLOCK: GraphClock = { periodSeconds: 900, periods: 4, otSeconds: 240 };
 
@@ -96,10 +97,31 @@ export function claxLine(game: ClaxGame): Line | null {
  * The probability series: the pregame point, the end of each finished quarter (and overtime), live the
  * current moment, and a finished game's result. Empty without a line or before faceoff.
  */
-export function buildClaxProbabilities(game: ClaxGame): GameProbabilityPoint[] {
+export function buildClaxProbabilities(
+  game: ClaxGame,
+  plays?: ClaxPlay[] | null,
+): GameProbabilityPoint[] {
   const line = claxLine(game);
   if (!line || game.status === "scheduled") return [];
   const out: GameProbabilityPoint[] = [point(1, 900, 0, 0, "Pregame", line)];
+  if (plays?.length) {
+    // one point per play (ncaa.com's play-by-play, 2022 onward)
+    let ph = 0;
+    let pa = 0;
+    let lastPeriod = 0;
+    let left = 900;
+    for (const [period, clock, , text, h, a] of plays) {
+      if (h != null) ph = h;
+      if (a != null) pa = a;
+      if (period !== lastPeriod) left = period <= 4 ? 900 : 240;
+      lastPeriod = period;
+      // a play without a clock (turnovers often have none) keeps the last one
+      const m = /^(\d+):(\d{2})/.exec(clock);
+      if (m) left = Number(m[1]) * 60 + Number(m[2]);
+      out.push(point(period, left, ph, pa, text, line));
+    }
+    return withResult(game, out, line, Math.max(4, plays[plays.length - 1][0]));
+  }
   const live = game.status === "live" ? parseLiveDetail(game.statusDetail) : null;
   const played = Math.max(game.home.periods.length, game.away.periods.length);
   const periods = game.status === "final" ? played : live ? Math.min(played, live.period - 1) : 0;
@@ -115,6 +137,16 @@ export function buildClaxProbabilities(game: ClaxGame): GameProbabilityPoint[] {
       point(live.period, live.left, game.home.score ?? hs, game.away.score ?? as, "Now", line),
     );
   }
+  return withResult(game, out, line, Math.max(4, periods));
+}
+
+/** A finished game ends on its result. */
+function withResult(
+  game: ClaxGame,
+  out: GameProbabilityPoint[],
+  line: Line,
+  periods: number,
+): GameProbabilityPoint[] {
   if (game.status === "final" && game.home.score != null && game.away.score != null) {
     const last = out[out.length - 1];
     const h = game.home.score;
@@ -122,7 +154,7 @@ export function buildClaxProbabilities(game: ClaxGame): GameProbabilityPoint[] {
     const settle = (d: number) => (d > 0 ? 1 : d < 0 ? 0 : 0.5);
     out.push({
       ...last,
-      quarter: Math.max(4, periods),
+      quarter: periods,
       homeScore: h,
       awayScore: a,
       homeWinProbability: settle(h - a),

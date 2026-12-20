@@ -14,6 +14,7 @@ import { PREGAME_NOTES, pregameSide } from "@/lib/shared/pregame-notes";
 import { ProbabilityGraph, type ProbabilityKey } from "@/components/shared/ProbabilityGraph";
 import { buildClaxProbabilities, CLAX_CLOCK, claxLine } from "@/lib/clax/clax-probabilities";
 import { useMatchupColors } from "@/lib/shared/team-color";
+import { claxGoals, useClaxPlays, type ClaxGoal, type ClaxPlay } from "@/lib/clax/clax-pbp";
 
 /** The NFL game page's tabs; Stats and Props wait for data the NCAA doesn't publish. */
 type GameTab = "gamecast" | "stats" | "markets" | "props" | "information";
@@ -56,6 +57,8 @@ function ClaxGamePage() {
   const [marketsView, setMarketsView] = useState<"model" | "lines">("model");
   // each club's record through this game, under its logo (as on the NFL page)
   const season = useClaxSeason(game ? claxSeasonOf(new Date(game.date)) : claxSeasonOf());
+  // ncaa.com's play-by-play (finished games, 2022 onward)
+  const plays = useClaxPlays(game);
   if (!game)
     return (
       <>
@@ -192,7 +195,7 @@ function ClaxGamePage() {
           />
           {marketsView === "model" && game.status !== "scheduled" ? (
             // live and finished games: moneyline, cover and over/under chances through the game
-            <ClaxProbabilities game={game} />
+            <ClaxProbabilities game={game} plays={plays} />
           ) : marketsView === "model" ? (
             // the pregame model on DraftKings' line: no-vig win chance, margin and total outcomes
             <PostedLinePregamePanel
@@ -267,6 +270,9 @@ function ClaxGamePage() {
             </p>
           )}
         </Panel>
+        {tab === "gamecast" && plays?.length ? (
+          <ScoringSummary game={game} goals={claxGoals(plays)} />
+        ) : null}
         <Panel padded={false} className={tab === "information" ? "" : "hidden"}>
           {/* as on the NFL page: the matchup under the title, then the details */}
           <div className="border-b border-line/10 px-4 pb-3 pt-4">
@@ -418,9 +424,9 @@ function ClaxGameLines({ game }: { game: ClaxGame }) {
  * Probabilities for live and finished games, like the NFL's: Moneyline / Cover / Total chances through
  * the game from our lacrosse model on DraftKings' pregame line, drawn at each quarter break.
  */
-function ClaxProbabilities({ game }: { game: ClaxGame }) {
+function ClaxProbabilities({ game, plays }: { game: ClaxGame; plays: ClaxPlay[] | null }) {
   const [market, setMarket] = useState<"moneyline" | "cover" | "total">("moneyline");
-  const points = useMemo(() => buildClaxProbabilities(game), [game]);
+  const points = useMemo(() => buildClaxProbabilities(game, plays), [game, plays]);
   const line = claxLine(game);
   const hex = (c: string) => (c.startsWith("#") ? c : `#${c}`);
   const colors = useMatchupColors(
@@ -443,7 +449,9 @@ function ClaxProbabilities({ game }: { game: ClaxGame }) {
         : "Win chance is our estimate from the score, the clock and the pregame moneyline.") +
     (game.status === "live"
       ? " It updates at each quarter break and at the current score."
-      : " College lacrosse has no play-by-play here, so it's drawn at each quarter break.");
+      : plays?.length
+        ? " Drawn play by play from the NCAA's play-by-play."
+        : " The NCAA has no play-by-play for this game, so it's drawn at each quarter break.");
   const spread = line?.spread;
   const fav =
     spread == null
@@ -508,6 +516,50 @@ function ClaxProbabilities({ game }: { game: ClaxGame }) {
             : "No pregame line is saved for this game, so there's nothing to graph."
         }
       />
+    </Panel>
+  );
+}
+
+/** Every goal by quarter, like the NFL's scoring plays: time, team, scorer and assist, the score after it. */
+function ScoringSummary({ game, goals }: { game: ClaxGame; goals: ClaxGoal[] }) {
+  const byPeriod = new Map<number, ClaxGoal[]>();
+  for (const g of goals) byPeriod.set(g.period, [...(byPeriod.get(g.period) ?? []), g]);
+  return (
+    <Panel className="mt-6">
+      <div className="flex items-center justify-between">
+        <h2 className="font-disp text-xl font-semibold uppercase tracking-tight">Scoring plays</h2>
+        <span className="label-mono">{goals.length} goals</span>
+      </div>
+      {[...byPeriod].map(([period, list]) => (
+        <div key={period} className="mt-4">
+          <div className="label-mono border-b border-line/10 pb-1">
+            {period <= 4 ? `${quarterLabel(period - 1)} quarter` : quarterLabel(period - 1)}
+          </div>
+          <ul className="divide-y divide-line/5">
+            {list.map((g, i) => {
+              const side = g.home ? game.home : game.away;
+              return (
+                <li key={i} className="flex items-center gap-3 py-2 text-sm">
+                  <ClaxRankedLogo side={side} className="size-7 shrink-0" />
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate font-medium">{g.scorer}</div>
+                    <div className="truncate text-xs text-mute">
+                      {[g.clock, g.assist ? `Assist: ${g.assist}` : "Unassisted", ...g.tags]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </div>
+                  </div>
+                  <div className="shrink-0 font-mono text-sm tabular-nums">
+                    <span className={g.home ? "text-mute" : "font-semibold"}>{g.awayScore}</span>
+                    <span className="text-faint">-</span>
+                    <span className={g.home ? "font-semibold" : "text-mute"}>{g.homeScore}</span>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
     </Panel>
   );
 }
