@@ -52,3 +52,48 @@ describe("college lacrosse probabilities", () => {
     expect(buildClaxProbabilities(game("final"))).toEqual([]);
   });
 });
+
+describe("college lacrosse play-by-play", () => {
+  it("reads goals and draws a point per play", async () => {
+    const { claxGoals } = await import("@/lib/clax/clax-pbp");
+    const plays: import("@/lib/clax/clax-pbp").ClaxPlay[] = [
+      [1, "15:00", 1, "Faceoff won by ND.", null, null],
+      [
+        1,
+        "11:04",
+        1,
+        "GOAL by ND Brock Behrman (MAN-UP) (FIRST GOAL), Assist by Jalen Seymour, goal number 19 for season.",
+        1,
+        0,
+      ],
+      [2, "07:54", 0, "GOAL by SU Max Busenkell, goal number 5 for season.", 1, 1],
+    ];
+    expect(claxGoals(plays)).toEqual([
+      {
+        period: 1,
+        clock: "11:04",
+        home: true,
+        scorer: "Brock Behrman",
+        assist: "Jalen Seymour",
+        tags: ["MAN-UP"],
+        homeScore: 1,
+        awayScore: 0,
+      },
+      {
+        period: 2,
+        clock: "07:54",
+        home: false,
+        scorer: "Max Busenkell",
+        assist: undefined,
+        tags: [],
+        homeScore: 1,
+        awayScore: 1,
+      },
+    ]);
+    const odds = { spread: -3.5, total: 22.5, mlHome: -200, mlAway: 165 };
+    const pts = buildClaxProbabilities(game("final", odds), plays);
+    expect(pts.length).toBe(plays.length + 2);
+    expect(pts[2].homeScore).toBe(1);
+    expect(pts[pts.length - 1].playText).toBe("Final");
+  });
+});
