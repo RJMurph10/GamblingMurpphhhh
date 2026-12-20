@@ -165,6 +165,10 @@ const LEAGUE_LOGOS: Partial<Record<string, string>> = {
   clax: "/logos/leagues/clax.png",
 };
 
+/** Mostly black logos (the NHL shield) get a soft white edge so they show on the dark header. */
+const glowFor = (id: string) =>
+  id === "nhl" ? " [filter:drop-shadow(0_0_1px_#fff)_drop-shadow(0_0_3px_rgba(255,255,255,0.45))]" : "";
+
 function Logo({ league }: { league: League }) {
   const src = LEAGUE_LOGOS[league.id];
   if (src)
@@ -173,7 +177,7 @@ function Logo({ league }: { league: League }) {
         <img
           src={src}
           alt={`Gambling${league.short}`}
-          className="h-8 w-auto max-w-[72px] object-contain sm:h-9"
+          className={`h-8 w-auto max-w-[72px] object-contain sm:h-9${glowFor(league.id)}`}
         />
         {/* the NCAA's basketball badge is the same for men and women: say which */}
         {league.id === "wcbb" ? (
@@ -251,7 +255,7 @@ function LeagueMenu({ league, pathname }: { league: League; pathname: string }) 
                     <img
                       src={LEAGUE_LOGOS[l.id]}
                       alt=""
-                      className="max-h-7 max-w-9 object-contain"
+                      className={`max-h-7 max-w-9 object-contain${glowFor(l.id)}`}
                       loading="lazy"
                     />
                   ) : null}
