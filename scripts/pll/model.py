@@ -40,7 +40,15 @@ DATA = os.path.join(APP, "src", "data")
 LAMBDA = 20.0
 EDGE = 1.0
 HOT_F = 85
-FO_GAP = 0.10  # faceoff edge: season faceoff % 10+ points better (owner, Dec 20)
+FO_GAP = 0.10
+FO_FROM = 2024  # no long poles at the faceoff from 2024; the edge lost money in 2022-23
+FO_UNDER = os.environ.get("FO_UNDER", "1") == "1"
+FO_SETS_EVERY = os.environ.get("FO_SETS_EVERY", "1") == "1"
+# when two rules want the same game, the stronger edge takes it (the college football approach), set by
+# testing every order on 2023-26: home underdog beat the faceoff team head-to-head (3-2) and as a whole
+# (faceoff first lost 3.6u), and the totals model and hot overs beat the faceoff under
+SIDE_ORDER = os.environ.get("SIDE_ORDER", "home-dog,faceoff,playoff").split(",")
+TOTAL_ORDER = os.environ.get("TOTAL_ORDER", "model,hot,faceoff-under,altitude").split(",")  # faceoff edge: season faceoff % 10+ points better (owner, Dec 20)
 FO_GAMES = 3
 ALTITUDE = ("Denver", "Salt Lake")
 FEATS = ["total", "temp", "alt", "shoot", "pace"]
@@ -288,37 +296,49 @@ for g in games:
     pt = None if edge is None else ln["total"] + edge
     tot = (g["hs"] + g["as_"] - ln["total"]) if done and ln["total"] is not None else None
     picks = []
-    # totals: one pick a game
+    h, a = g["h_r"], g["a_r"]
+    fo_gap = h["fo"] - a["fo"] if min(h["fon"], a["fon"]) >= FO_GAMES else 0.0
+    # the faceoff edge only since 2024 (no long poles at the faceoff); before that it lost money
+    fo_on = g["season"] >= FO_FROM and abs(fo_gap) >= FO_GAP
+    # totals: every rule that fires is a candidate; the stronger edge (TOTAL_ORDER) gets the game's pick
     hot = g["temp"] is not None and g["temp"] >= HOT_F
     alt = any(c in g["city"] for c in ALTITUDE) and not g["indoor"]
     if ln["total"] is not None:
+        cand = {}
         if edge is not None and abs(edge) >= EDGE:
-            over = edge > 0
-            picks.append(["model", "over" if over else "under", ln["total"], ln["po"] if over else ln["pu"],
-                          settle(None if tot is None else (tot if over else -tot)), "★★"])
-        elif hot:
-            picks.append(["hot", "over", ln["total"], ln["po"], settle(tot), "★★"])
-        elif alt:
-            picks.append(["altitude", "under", ln["total"], ln["pu"], settle(None if tot is None else -tot), "★"])
-    # sides (moneyline): one pick a game
+            cand["model"] = "over" if edge > 0 else "under"
+        if hot:
+            cand["hot"] = "over"
+        if alt:
+            cand["altitude"] = "under"
+        if fo_on and FO_UNDER:
+            cand["faceoff-under"] = "under"
+        for rule in TOTAL_ORDER:
+            if rule in cand:
+                over = cand[rule] == "over"
+                picks.append([rule, cand[rule], ln["total"], ln["po"] if over else ln["pu"],
+                              settle(None if tot is None else (tot if over else -tot)), "★"])
+                break
+    # sides (moneyline): the same — one pick a game, the stronger edge (SIDE_ORDER) when two clash
     if ln["mlh"] is not None and ln["mla"] is not None and ln["mlh"] != ln["mla"]:
         home_fav = ln["mlh"] < ln["mla"]
         win = settle(None if not done else (g["hs"] - g["as_"]))
-        h, a = g["h_r"], g["a_r"]
-        fo_gap = h["fo"] - a["fo"] if min(h["fon"], a["fon"]) >= FO_GAMES else 0.0
 
         def side_res(side):
             return win if side == "home" else (None if win is None else 1 - win if win != 0.5 else 0.5)
 
-        # one side pick a game: home underdog first, then the faceoff edge, then the playoff favorite
+        cand = {}
         if not g["playoff"] and not home_fav:
-            picks.append(["home-dog", "home", 0, ln["mlh"], win, "★"])
-        elif abs(fo_gap) >= FO_GAP:
-            side = "home" if fo_gap > 0 else "away"
-            picks.append(["faceoff", side, 0, ln["mlh"] if side == "home" else ln["mla"], side_res(side), "★"])
-        elif g["playoff"]:
-            side = "home" if home_fav else "away"
-            picks.append(["playoff", side, 0, ln["mlh"] if home_fav else ln["mla"], side_res(side), "★"])
+            cand["home-dog"] = "home"
+        if fo_on:
+            cand["faceoff"] = "home" if fo_gap > 0 else "away"
+        if g["playoff"]:
+            cand["playoff"] = "home" if home_fav else "away"
+        for rule in SIDE_ORDER:
+            if rule in cand:
+                side = cand[rule]
+                picks.append([rule, side, 0, ln["mlh"] if side == "home" else ln["mla"], side_res(side), "★"])
+                break
     # every-game picks (like the NFL model): winner, side against the spread, over/under; a total best
     # bet sets the over/under
     every = None
@@ -339,6 +359,10 @@ for g in games:
             # side best bets are moneyline value bets (often the underdog), so they don't set the winner
             if p[1] in ("over", "under"):
                 over = p[1] == "over"
+        # a big faceoff edge sets the every-game winner and spread side (the faceoff team won 22-11
+        # against the spread and 9-3 when the model's winner pick was the other team, 2024-26)
+        if fo_on and FO_SETS_EVERY:
+            win_home = ats_home = fo_gap > 0
         mar = (g["hs"] - g["as_"] + ln["spread"]) if done else None
         su = None if not done or g["hs"] == g["as_"] else int((g["hs"] > g["as_"]) == win_home)
         atsr = settle(None if mar is None else (mar if ats_home else -mar))

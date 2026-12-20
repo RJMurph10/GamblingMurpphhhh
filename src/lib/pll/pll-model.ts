@@ -8,7 +8,8 @@ import { useQuery } from "@tanstack/react-query";
 const FILE =
   "https://raw.githubusercontent.com/RJMurph10/GamblingMurpphhhh/props-site/pll/model.json";
 
-export type PllRule = "model" | "hot" | "altitude" | "home-dog" | "faceoff" | "playoff";
+export type PllRule =
+  "model" | "hot" | "altitude" | "faceoff-under" | "home-dog" | "faceoff" | "playoff";
 export type PllTier = "★★" | "★" | "lean";
 /** [rule, side, line, price, result (1 win, 0 loss, 0.5 push, null not played), tier]. */
 export type PllPick = [
@@ -61,13 +62,17 @@ export const PLL_RULES: Record<PllRule, { name: string; what: string }> = {
   model: { name: "Model total", what: "Totals model 1+ goal off the posted total" },
   hot: { name: "Hot over", what: "85°F+ at faceoff → over (when the model has no pick)" },
   altitude: { name: "Altitude under", what: "Denver or Salt Lake City → under" },
+  "faceoff-under": {
+    name: "Faceoff under",
+    what: "Since 2024: a 10+ point faceoff gap → under, when no stronger total pick",
+  },
   "home-dog": {
     name: "Home underdog",
     what: "Regular season: the listed home team as a moneyline underdog",
   },
   faceoff: {
     name: "Faceoff edge",
-    what: "Season faceoff % 10+ points better (both 3+ games) → moneyline, when there's no home-dog pick",
+    what: "Since 2024: season faceoff % 10+ points better → moneyline, when there's no home-dog pick",
   },
   playoff: {
     name: "Playoff favorite",
