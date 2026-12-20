@@ -42,16 +42,19 @@ export const INDOOR_VENUE =
   /dome|field ?house|fieldhouse|loftus|holuba|glick|oosterbaan|indoor|bubble|bank stadium|ford field|lucas oil/i;
 
 /**
- * Home teams that play indoors without the NCAA naming the venue: Syracuse always (the JMA Wireless
- * Dome) and Michigan in February (its field houses). Kept in step with INDOOR_HOMES in
- * scripts/clax/model.py.
+ * Whether a game is indoors: a named dome or field house, any Syracuse home game (the JMA Wireless Dome),
+ * or a game Dan Arestia's sheets note as moved indoors (src/data/clax/indoor-games.json). Kept in step
+ * with is_indoor in scripts/clax/model.py.
  */
-const INDOOR_HOMES: Record<string, number[]> = { syracuse: [1, 2, 3, 4, 5, 6], michigan: [2] };
-
-/** Whether a game is indoors, from its venue name or its home team and month. */
-export function indoorGame(homeId: string, isoDate: string, venue?: string): boolean {
-  if (venue && INDOOR_VENUE.test(venue)) return true;
-  return (INDOOR_HOMES[homeId] ?? []).includes(Number(isoDate.slice(5, 7)));
+export function indoorGame(
+  gameId: string,
+  homeId: string,
+  venue: string | undefined,
+  movedIndoors: Record<string, string>,
+): boolean {
+  return Boolean(
+    movedIndoors[gameId] || homeId === "syracuse" || (venue && INDOOR_VENUE.test(venue)),
+  );
 }
 
 export type ClaxGame = CbbGame & {

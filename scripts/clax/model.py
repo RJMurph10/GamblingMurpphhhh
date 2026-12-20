@@ -48,17 +48,18 @@ INDOOR = re.compile(
 )
 
 
-# home teams that play indoors: Syracuse always (the JMA Wireless Dome); Michigan in February (its field
-# houses). The NCAA names the venue for only about half of 2024-26 games and none before. Kept in step
-# with indoorGame in src/lib/clax/clax.ts.
-INDOOR_HOMES = {"syracuse": range(1, 13), "michigan": range(2, 3)}
+# Indoor games: a named dome or field house (the NCAA names the venue for only about half of 2024-26
+# games), any Syracuse home game (the JMA Wireless Dome), and the games Dan Arestia's sheets note as
+# moved indoors (src/data/clax/indoor-games.json; his notes start in 2026). Kept in step with
+# indoorGame in src/lib/clax/clax.ts.
+INDOOR_HOMES = {"syracuse"}
+_here = os.path.dirname(os.path.abspath(__file__))
+_moved = os.path.join(_here, "..", "..", "src", "data", "clax", "indoor-games.json")
+MOVED_INDOORS = set((json.load(open(_moved)).get("games") or {}).keys()) if os.path.exists(_moved) else set()
 
 
-def is_indoor(home, date, venue):
-    if venue and INDOOR.search(venue):
-        return True
-    months = INDOOR_HOMES.get(home)
-    return bool(months and date and int(date[5:7]) in months)
+def is_indoor(gid, home, venue):
+    return bool(gid in MOVED_INDOORS or home in INDOOR_HOMES or (venue and INDOOR.search(venue)))
 
 
 def load(path, default=None):
@@ -152,7 +153,7 @@ for y in years:
                 total=line[1] if line else None,
                 price=price,
                 temp=w[0] if w else None,
-                indoor=is_indoor(r[3], r[1], v[0] if v else None),
+                indoor=is_indoor(gid, r[3], v[0] if v else None),
                 venue=v[0] if v else None,
                 stats=team_stats(plays) if len(plays) >= 20 else None,
             )

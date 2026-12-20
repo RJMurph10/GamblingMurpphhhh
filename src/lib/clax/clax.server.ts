@@ -22,6 +22,10 @@ import { collegeLogo } from "@/lib/shared/college-logos";
 import ESPN_TEAMS from "@/data/clax/espn-teams.json";
 import HOME_TOWNS from "@/data/clax/home-towns.json";
 import NCAA_SITE_DAYS from "@/data/clax/ncaa-sites.json";
+import INDOOR_GAMES from "@/data/clax/indoor-games.json";
+
+/** Games the sheets note as moved indoors (id → note). */
+const MOVED_INDOORS: Record<string, string> = INDOOR_GAMES.games;
 
 const FILES = "https://raw.githubusercontent.com/RJMurph10/gamblingnfl/props-site/clax";
 
@@ -432,7 +436,9 @@ export async function fetchClaxSeason(year = claxSeasonOf()): Promise<ClaxSeason
       const v = venues?.[g.id];
       const named = v?.[0] ? { ...g, venue: v[0], ...(v[1] ? { location: v[1] } : {}) } : g;
       // the Syracuse dome, Michigan's February field houses, any named dome or field house
-      return indoorGame(g.home.team.id, g.date, named.venue) ? { ...named, indoor: true } : named;
+      return indoorGame(g.id, g.home.team.id, named.venue, MOVED_INDOORS)
+        ? { ...named, indoor: true }
+        : named;
     });
   return {
     season: year,

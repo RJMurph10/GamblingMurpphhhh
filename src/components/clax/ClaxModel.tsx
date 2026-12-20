@@ -178,7 +178,7 @@ export function ClaxModelRecord() {
       </div>
       <p className="border-t border-line/10 px-4 py-2 font-mono text-[10px] text-faint">
         1 unit a pick at DraftKings&apos; posted price. Model totals are graded on fits that never
-        saw that season. Indoor games (the Syracuse dome, field houses) don&apos;t count as cold.
+        saw that season. Indoor games (the Syracuse dome, games moved indoors) don&apos;t count as cold.
       </p>
     </Panel>
   );
