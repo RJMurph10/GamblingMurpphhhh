@@ -30,4 +30,5 @@ export const LEAGUE_WIN: Partial<Record<PregameLeague, (l: PregameLines) => Win>
   wcbb: (l) => spread(l, -0.011, 1.478) ?? market(l, -0.006, 1.016),
   cfb: (l) => spread(l, -0.002, 1.184) ?? market(l, 0, 1),
   nhl: (l) => market(l, 0, 1),
+  clax: (l) => market(l, 0, 1),
 };

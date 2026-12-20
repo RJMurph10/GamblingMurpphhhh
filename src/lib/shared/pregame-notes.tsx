@@ -13,7 +13,7 @@ const NO_PROJECTION = "No line is posted for this game yet, so there's nothing t
 const FIFTY =
   "The two sides of the posted line are set to 50/50: nothing we tested beat the market there. The value is in alternate lines.";
 
-export const PREGAME_NOTES: Record<"cbb" | "wcbb" | "cfb" | "nhl", PregameNotes> = {
+export const PREGAME_NOTES: Record<"cbb" | "wcbb" | "cfb" | "nhl" | "clax", PregameNotes> = {
   cbb: {
     moneyline:
       "Win chance is the books' moneyline with the bookmaker's margin taken out, stretched slightly (the college market runs a little underconfident). On 11,172 games (2024-25 and 2025-26) it picked 72.5% of winners vs 71.8% for ESPN's Matchup Predictor, and was more accurate in both seasons.",
@@ -54,6 +54,17 @@ export const PREGAME_NOTES: Record<"cbb" | "wcbb" | "cfb" | "nhl", PregameNotes>
       kind === "margin"
         ? "Each bar is the chance of that exact final goal margin, from 3,215 games (2024-25 on) with a similar win chance; no ties (overtime and shootouts decide). The puck line isn't set to 50/50, since its price carries the lean. On 2025-26 games the model put puck-line covers at 47% when 44% came in, so treat it as a guide."
         : "Each bar is the chance of that exact final total, from 3,215 games (2024-25 on) with the same total. The two sides of the posted total are set to 50/50: nothing we tested beat the market there.",
+  },
+  clax: {
+    moneyline:
+      "Win chance is DraftKings' moneyline with the bookmaker's margin taken out. On 1,945 games (2023 to 2026, from Dan Arestia's sheets) the moneyline favorite won 74.4%.",
+    projected: NO_PROJECTION,
+    spreadOnly: "No moneyline was posted for this game.",
+    projectedLine: "",
+    outcomes: (kind) =>
+      kind === "margin"
+        ? "Each bar is the chance of that exact final goal margin, from 2,239 Division I games (2023 to 2026) with a similar DraftKings spread; no ties (sudden-victory overtime decides)."
+        : "Each bar is the chance of that exact final total, from 2,239 Division I games (2023 to 2026) with a similar DraftKings total.",
   },
 };
 

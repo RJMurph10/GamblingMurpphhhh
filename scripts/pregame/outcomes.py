@@ -8,6 +8,7 @@ this one covers the rest with per-league settings.
     python3 -I scripts/pregame/outcomes.py wcbb <wcbb-history dir>             src/data/wcbb/pregame-outcomes.json
     python3 -I scripts/pregame/outcomes.py cfb  research/football/data/football.csv src/data/cfb/pregame-outcomes.json
     python3 -I scripts/pregame/outcomes.py nhl  <nhl-games.json>               src/data/nhl/pregame-outcomes.json
+    python3 -I scripts/pregame/outcomes.py clax <dir of props-site clax ncaa-*.json and lines-*.json> src/data/clax/pregame-outcomes.json
 
 Method (the same as the NBA's, with the NFL's key numbers where they help): each past game is weighted
 by how close its closing line was (normal kernel), its result moved by the whole-point difference
@@ -34,6 +35,10 @@ LEAGUES = {
     # results are not shifted; the site tilts each row to the game's exact win chance
     "nhl": dict(bw=(3.0, 0.25), smooth=(0.0, 0.6), keyed=False, spreads=(20, 80), totals=(4.5, 7.5),
                 step=1.0, shift_margin=False, min_weight=60),
+    # men's college lacrosse: DraftKings lines from the owner's sheets (2023 on), goals scored in a
+    # sudden-victory game (no ties); a smaller sample, so narrower lines and a lower minimum weight
+    "clax": dict(bw=(1.5, 2.0), smooth=(1.0, 1.5), keyed=False, spreads=(-15, 15), totals=(14, 32),
+                 min_weight=80),
 }
 MIN_WEIGHT = 250
 MIN_P = 1e-4
@@ -52,6 +57,23 @@ def hoops_rows(folder):
                 continue
             # the file's spread is the home team's line (-6.5 = home favored by 6.5)
             rows.append((-c[0], g["h"][1] - g["a"][1], c[1], g["h"][1] + g["a"][1]))
+    return rows
+
+
+def clax_rows(folder):
+    """The NCAA's results joined to the saved DraftKings lines by NCAA game id (props-site clax/)."""
+    rows = []
+    for lp in sorted(glob.glob(os.path.join(folder, "lines-*.json"))):
+        year = lp.split("-")[-1].split(".")[0]
+        gp = os.path.join(folder, f"ncaa-{year}.json")
+        if not os.path.exists(gp):
+            continue
+        lines = json.load(open(lp))["games"]
+        for g in json.load(open(gp))["games"]:
+            l = lines.get(g[0])
+            if not l or l[0] is None or l[1] is None or g[2] != "final" or g[4] is None or g[7] is None:
+                continue
+            rows.append((-l[0], g[4] - g[7], l[1], g[4] + g[7]))
     return rows
 
 
@@ -142,7 +164,15 @@ def steps(lo, hi, step=0.5):
 def main():
     league, src, dst = sys.argv[1], sys.argv[2], sys.argv[3]
     cfg = LEAGUES[league]
-    rows = cfb_rows(src) if league == "cfb" else nhl_rows(src) if league == "nhl" else hoops_rows(src)
+    rows = (
+        cfb_rows(src)
+        if league == "cfb"
+        else nhl_rows(src)
+        if league == "nhl"
+        else clax_rows(src)
+        if league == "clax"
+        else hoops_rows(src)
+    )
     km = key_factors(rows, lambda r: r[1]) if cfg["keyed"] else None
     kt = key_factors(rows, lambda r: r[3]) if cfg["keyed"] else None
     mw = cfg.get("min_weight", MIN_WEIGHT)

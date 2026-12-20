@@ -5,7 +5,41 @@
  */
 import type { CbbGame, CbbTeamRef } from "@/lib/cbb/cbb";
 
-export type ClaxGame = CbbGame;
+/** Faceoff weather where the game was played (Open-Meteo's archive). */
+export interface ClaxWeather {
+  tempF: number;
+  /** Rain or snow in the faceoff hour, inches. */
+  precipIn: number;
+  windMph: number;
+  gustMph: number;
+  /** WMO weather code (0 clear … 95 thunderstorm). */
+  code: number | null;
+}
+
+/** A WMO weather code in words. */
+export function weatherText(code: number | null): string {
+  if (code == null) return "";
+  if (code === 0) return "Clear";
+  if (code === 1) return "Mostly clear";
+  if (code === 2) return "Partly cloudy";
+  if (code === 3) return "Overcast";
+  if (code === 45 || code === 48) return "Fog";
+  if (code >= 51 && code <= 57) return "Drizzle";
+  if (code >= 61 && code <= 67)
+    return code >= 66 ? "Freezing rain" : code === 65 ? "Heavy rain" : "Rain";
+  if (code >= 71 && code <= 77) return "Snow";
+  if (code >= 80 && code <= 82) return "Rain showers";
+  if (code === 85 || code === 86) return "Snow showers";
+  if (code >= 95) return "Thunderstorms";
+  return "";
+}
+
+export type ClaxGame = CbbGame & {
+  /** Faceoff weather (finished games). */
+  weather?: ClaxWeather;
+  /** The saved line's prices: [home spread, away spread, over, under] (American odds). */
+  linePrices?: (number | null)[];
+};
 export type ClaxTeamRef = CbbTeamRef;
 
 export interface ClaxSeason {
@@ -33,6 +67,8 @@ export interface ClaxLinesFile {
   games: Record<string, (number | null)[]>;
   /** Where a game away from the home school's town was played ("Farmingdale, NY"), from the sheets. */
   places?: Record<string, string>;
+  /** The line's prices: [home spread, away spread, over, under] (American odds). */
+  prices?: Record<string, (number | null)[]>;
   /** Faceoff times ("19:00" Eastern) and TV from the sheets' schedule tab (2026 on). */
   times?: Record<string, string>;
   tv?: Record<string, string>;
@@ -110,8 +146,10 @@ export function withSavedLines(
   return games.map((g) => {
     const l = file.games[g.id];
     if (!l || (g.odds?.spread != null && g.odds?.total != null)) return g;
+    const p = file.prices?.[g.id];
     return {
       ...g,
+      ...(p ? { linePrices: p } : {}),
       odds: {
         spread: g.odds?.spread ?? l[0] ?? null,
         total: g.odds?.total ?? l[1] ?? null,
