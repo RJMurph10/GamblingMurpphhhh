@@ -54,6 +54,7 @@ function findLines(games: NbaPregameGame[], game: NbaGame): NbaPregameGame | und
 const side = (t: NbaTeamRef): PregameSide => ({
   abbr: t.abbr,
   color: t.color,
+  logoUrl: t.logo,
   logo: <img src={t.logo} alt={t.abbr} className="size-12 object-contain sm:size-16" />,
 });
 

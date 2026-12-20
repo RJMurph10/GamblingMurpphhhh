@@ -5,7 +5,7 @@
 import type { PregameNotes, PregameSide } from "@/components/shared/PregameMarketsPanel";
 import { TeamLogo } from "@/components/shared/booth";
 import type { Game } from "@/data/shared/games";
-import type { Team } from "@/data/shared/teams";
+import { teamLogo, type Team } from "@/data/shared/teams";
 import { homeLine } from "./season-pulse";
 import type { PregameLines } from "./pregame";
 
@@ -72,6 +72,7 @@ export const PREGAME_NOTES: Record<"cbb" | "wcbb" | "cfb" | "nhl" | "clax", Preg
 export const pregameSide = (t: { abbr: string; color: string; logo: string }): PregameSide => ({
   abbr: t.abbr,
   color: t.color.startsWith("#") ? t.color : `#${t.color}`,
+  logoUrl: t.logo,
   logo: <img src={t.logo} alt={t.abbr} className="size-12 object-contain sm:size-16" />,
 });
 
@@ -79,6 +80,7 @@ export const pregameSide = (t: { abbr: string; color: string; logo: string }): P
 export const footballSide = (t: Team): PregameSide => ({
   abbr: t.abbr,
   color: t.color,
+  logoUrl: teamLogo(t),
   logo: <TeamLogo team={t} className="size-12 sm:size-16" />,
 });
 
