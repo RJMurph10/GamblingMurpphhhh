@@ -34,9 +34,34 @@ export function weatherText(code: number | null): string {
   return "";
 }
 
+/**
+ * An indoor venue by its name: the Syracuse dome, field houses (Michigan's Glick, Notre Dame's Loftus,
+ * Penn State's Holuba) and NFL domes. Kept in step with INDOOR in scripts/clax/model.py.
+ */
+export const INDOOR_VENUE =
+  /dome|field ?house|fieldhouse|loftus|holuba|glick|oosterbaan|indoor|bubble|bank stadium|ford field|lucas oil/i;
+
+/**
+ * Whether a game is indoors: a named dome or field house, any Syracuse home game (the JMA Wireless Dome),
+ * or a game Dan Arestia's sheets note as moved indoors (src/data/clax/indoor-games.json). Kept in step
+ * with is_indoor in scripts/clax/model.py.
+ */
+export function indoorGame(
+  gameId: string,
+  homeId: string,
+  venue: string | undefined,
+  movedIndoors: Record<string, string>,
+): boolean {
+  return Boolean(
+    movedIndoors[gameId] || homeId === "syracuse" || (venue && INDOOR_VENUE.test(venue)),
+  );
+}
+
 export type ClaxGame = CbbGame & {
   /** Faceoff weather (finished games). */
   weather?: ClaxWeather;
+  /** Played indoors (the NCAA's venue is a dome or field house): no weather. */
+  indoor?: boolean;
   /** The saved line's prices: [home spread, away spread, over, under] (American odds). */
   linePrices?: (number | null)[];
 };

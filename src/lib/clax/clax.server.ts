@@ -16,11 +16,16 @@ import {
   type ClaxSeason,
   type ClaxTeamRef,
   type ClaxWeather,
+  indoorGame,
 } from "./clax";
 import { collegeLogo } from "@/lib/shared/college-logos";
 import ESPN_TEAMS from "@/data/clax/espn-teams.json";
 import HOME_TOWNS from "@/data/clax/home-towns.json";
 import NCAA_SITE_DAYS from "@/data/clax/ncaa-sites.json";
+import INDOOR_GAMES from "@/data/clax/indoor-games.json";
+
+/** Games the sheets note as moved indoors (id → note). */
+const MOVED_INDOORS: Record<string, string> = INDOOR_GAMES.games;
 
 const FILES = "https://raw.githubusercontent.com/RJMurph10/gamblingnfl/props-site/clax";
 
@@ -190,6 +195,20 @@ function seasonFile(year: number): Promise<NcaaSeasonFile | null> {
   return cached(`clax-file-${year}`, ttl, async () => {
     try {
       return (await fetchJson(`${FILES}/ncaa-${year}.json`)) as NcaaSeasonFile;
+    } catch {
+      return null;
+    }
+  });
+}
+
+/** Where each finished game was played, from the NCAA's game center (scripts/clax/venues.mjs). */
+function savedVenues(year: number): Promise<Record<string, [string, string]> | null> {
+  return cached(`clax-venues-${year}`, 6 * 3_600_000, async () => {
+    try {
+      const f = (await fetchJson(`${FILES}/venues-${year}.json`)) as {
+        games?: Record<string, [string, string]>;
+      };
+      return f.games ?? null;
     } catch {
       return null;
     }
@@ -370,10 +389,11 @@ export function withPlaces(games: ClaxGame[], places: Record<string, string> | u
 }
 
 export async function fetchClaxSeason(year = claxSeasonOf()): Promise<ClaxSeason> {
-  const [file, lines, weather] = await Promise.all([
+  const [file, lines, weather, venues] = await Promise.all([
     seasonFile(year),
     savedLines(year),
     savedWeather(year),
+    savedVenues(year),
   ]);
   const byId = new Map<string, ClaxGame>();
   learned = { ...learned, ...(file?.espn ?? {}) };
@@ -409,7 +429,17 @@ export async function fetchClaxSeason(year = claxSeasonOf()): Promise<ClaxSeason
     ),
     lines?.times,
     lines?.tv,
-  ).map((g) => (weather?.[g.id] ? { ...g, weather: weather[g.id] } : g));
+  )
+    .map((g) => (weather?.[g.id] ? { ...g, weather: weather[g.id] } : g))
+    // the NCAA's own venue wins over a home town; a dome or field house has no weather
+    .map((g) => {
+      const v = venues?.[g.id];
+      const named = v?.[0] ? { ...g, venue: v[0], ...(v[1] ? { location: v[1] } : {}) } : g;
+      // the Syracuse dome, Michigan's February field houses, any named dome or field house
+      return indoorGame(g.id, g.home.team.id, named.venue, MOVED_INDOORS)
+        ? { ...named, indoor: true }
+        : named;
+    });
   return {
     season: year,
     games,
