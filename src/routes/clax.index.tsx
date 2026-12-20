@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { PageTitle, Panel, StatCard } from "@/components/shared/booth";
 import { ClaxResults, ClaxUpcoming } from "@/components/clax/ClaxTables";
-import { ClaxModelRecord } from "@/components/clax/ClaxModel";
+import { ClaxModelPulse, ClaxModelRecord } from "@/components/clax/ClaxModel";
 import { CLAX_FIRST_LINES_SEASON, claxPulse, claxSeasonOf } from "@/lib/clax/clax";
 import { useClaxSeason } from "@/lib/clax/use-clax";
 
@@ -50,17 +50,8 @@ function ClaxDashboard() {
         eyebrow={`Home dashboard · ${shown.season} D-I season${over ? " (final)" : ""}`}
         title="Season pulse"
       />
+      <ClaxModelPulse season={shown.season} />
       <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard
-          label="Games played"
-          value={pulse.finals ? String(pulse.finals) : "—"}
-          note={`Division I, ${shown.season}`}
-        />
-        <StatCard
-          label="Goals per game"
-          value={pulse.goalsPerGame == null ? "—" : pulse.goalsPerGame.toFixed(1)}
-          note="both teams"
-        />
         <StatCard
           label="Moneyline favorites"
           value={pct(pulse.favWin)}
@@ -80,6 +71,16 @@ function ClaxDashboard() {
               ? `${pulse.favAts.w}-${pulse.favAts.n - pulse.favAts.w} ATS · overs ${pct(pulse.overs)}%`
               : "no lines saved"
           }
+        />
+        <StatCard
+          label="Games played"
+          value={pulse.finals ? String(pulse.finals) : "—"}
+          note={`Division I, ${shown.season}`}
+        />
+        <StatCard
+          label="Goals per game"
+          value={pulse.goalsPerGame == null ? "—" : pulse.goalsPerGame.toFixed(1)}
+          note="both teams"
         />
       </div>
       <div className="space-y-6">
