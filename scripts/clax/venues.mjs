@@ -79,7 +79,9 @@ for (const year of years) {
         const j = JSON.parse(text);
         if (!shown) {
           shown = true;
-          console.log("sample:", text.slice(0, 1500));
+          const c = j?.data?.contests?.[0] ?? {};
+          console.log("contest keys:", Object.keys(c).join(","));
+          console.log("venue-ish:", JSON.stringify(Object.fromEntries(Object.entries(c).filter(([k]) => /venue|location|site|city|state|arena|stadium/i.test(k)))));
         }
         const v = findVenue(j);
         if (!v) continue;
