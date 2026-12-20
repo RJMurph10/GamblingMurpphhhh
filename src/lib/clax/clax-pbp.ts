@@ -2,7 +2,7 @@
  * College lacrosse play-by-play and box scores (ncaa.com's game center, saved by scripts/clax/pbp.mjs to
  * props-site clax/pbp/<year>/<game id>.json). Play-by-play: 2022 onward, nearly every Division I game.
  */
-import { useQuery } from "@tanstack/react-query";
+import { useQueries, useQuery } from "@tanstack/react-query";
 import type { ClaxGame } from "./clax";
 
 /** [period, clock left "MM:SS", side (1 home, 0 away, -1 neither), text, home score, away score]. */
@@ -107,6 +107,26 @@ export function useClaxGameFile(game: ClaxGame | null | undefined): ClaxGameFile
     staleTime: Infinity,
   });
   return enabled ? (q.data ?? null) : null;
+}
+
+/** The saved files for a team's finished games (2022 on), by game id; still loading ones are left out. */
+export function useClaxGameFiles(games: ClaxGame[]): {
+  files: Map<string, ClaxGameFile>;
+  loading: boolean;
+} {
+  const wanted = games.filter((g) => g.status === "final" && seasonOfGame(g) >= CLAX_PBP_FIRST);
+  const qs = useQueries({
+    queries: wanted.map((g) => ({
+      queryKey: ["clax-pbp", seasonOfGame(g), g.id],
+      queryFn: () => load(seasonOfGame(g), g.id),
+      staleTime: Infinity,
+    })),
+  });
+  const files = new Map<string, ClaxGameFile>();
+  qs.forEach((q, i) => {
+    if (q.data?.box) files.set(wanted[i].id, q.data);
+  });
+  return { files, loading: qs.some((q) => q.isLoading) };
 }
 
 /** The first season the NCAA may have a box score for (play-by-play starts in 2022). */
@@ -373,4 +393,181 @@ export function claxGoals(plays: ClaxPlay[]): ClaxGoal[] {
     });
   }
   return out;
+}
+
+/** A team's season totals (or its opponents'). */
+export interface ClaxTotals {
+  gp: number;
+  goals: number;
+  assists: number;
+  shots: number;
+  sog: number;
+  ppg: number;
+  ppo: number;
+  fo: number;
+  foTotal: number;
+  gb: number;
+  clears: number;
+  clearTries: number;
+  to: number;
+  ct: number;
+  saves: number;
+  ga: number;
+  pen: number;
+  penSec: number;
+}
+
+export interface ClaxSeasonPlayer {
+  name: string;
+  number: number;
+  gp: number;
+  g: number;
+  a: number;
+  sh: number;
+  sog: number;
+  gb: number;
+  to: number;
+  ct: number;
+  ppg: number;
+  gwg: number;
+  pen: number;
+  penSec: number;
+  foW: number;
+  foL: number;
+}
+
+export interface ClaxSeasonGoalie {
+  name: string;
+  number: number;
+  gp: number;
+  ga: number;
+  saves: number;
+}
+
+const zero = (): ClaxTotals => ({
+  gp: 0,
+  goals: 0,
+  assists: 0,
+  shots: 0,
+  sog: 0,
+  ppg: 0,
+  ppo: 0,
+  fo: 0,
+  foTotal: 0,
+  gb: 0,
+  clears: 0,
+  clearTries: 0,
+  to: 0,
+  ct: 0,
+  saves: 0,
+  ga: 0,
+  pen: 0,
+  penSec: 0,
+});
+
+/**
+ * A team's season from its games' box scores and play-by-play: its totals, its opponents' totals, and
+ * every player's and goalie's season line (players matched by name; a jersey change keeps the latest).
+ */
+export function claxTeamSeason(
+  teamId: string,
+  games: ClaxGame[],
+  files: Map<string, ClaxGameFile>,
+) {
+  const team = zero();
+  const opp = zero();
+  const players = new Map<string, ClaxSeasonPlayer>();
+  const goalies = new Map<string, ClaxSeasonGoalie>();
+  const key = (n: string) => norm(n);
+  for (const g of games) {
+    const f = files.get(g.id);
+    if (!f?.box) continue;
+    const home = g.home.team.id === teamId;
+    const mine = home ? f.box.home : f.box.away;
+    const theirs = home ? f.box.away : f.box.home;
+    const ps = f.plays.length ? claxPlayStats(f.plays, f.box) : null;
+    const add = (t: ClaxTotals, b: ClaxBoxTeam, side: 0 | 1) => {
+      t.gp += 1;
+      t.goals += b.team.goals;
+      t.assists += b.team.assists;
+      t.shots += b.team.shots;
+      t.sog += b.team.sog;
+      t.ppg += b.team.ppg;
+      t.ppo += b.team.ppo;
+      t.gb += b.team.gb;
+      t.to += b.team.to;
+      t.ct += b.team.ct;
+      t.saves += b.team.saves;
+      t.ga += b.team.ga;
+      t.pen += b.team.pen;
+      t.penSec += b.team.penSec;
+      if (ps) {
+        t.fo += ps.faceoffs[side];
+        t.foTotal += ps.faceoffs[0] + ps.faceoffs[1];
+        t.clears += ps.clears[side][0];
+        t.clearTries += ps.clears[side][1];
+      }
+    };
+    add(team, mine, home ? 1 : 0);
+    add(opp, theirs, home ? 0 : 1);
+    for (const p of mine.players) {
+      const k = key(p[1]);
+      const cur =
+        players.get(k) ??
+        ({
+          name: p[1],
+          number: p[0],
+          gp: 0,
+          g: 0,
+          a: 0,
+          sh: 0,
+          sog: 0,
+          gb: 0,
+          to: 0,
+          ct: 0,
+          ppg: 0,
+          gwg: 0,
+          pen: 0,
+          penSec: 0,
+          foW: 0,
+          foL: 0,
+        } as ClaxSeasonPlayer);
+      cur.gp += 1;
+      cur.g += p[2];
+      cur.a += p[3];
+      cur.sh += p[4];
+      cur.sog += p[5];
+      cur.gb += p[6];
+      cur.to += p[7];
+      cur.ct += p[8];
+      cur.pen += p[9];
+      cur.penSec += p[10];
+      cur.ppg += p[11];
+      cur.gwg += p[12];
+      if (p[0]) cur.number = p[0];
+      const fo = ps ? foOf(ps, p[1]) : undefined;
+      if (fo) {
+        cur.foW += fo[0];
+        cur.foL += fo[1];
+      }
+      players.set(k, cur);
+    }
+    for (const gl of mine.goalies) {
+      const k = key(gl[1]);
+      const cur = goalies.get(k) ?? { name: gl[1], number: gl[0], gp: 0, ga: 0, saves: 0 };
+      cur.gp += 1;
+      cur.ga += gl[3];
+      cur.saves += gl[4];
+      if (gl[0]) cur.number = gl[0];
+      goalies.set(k, cur);
+    }
+  }
+  return {
+    team,
+    opp,
+    players: [...players.values()].filter(
+      (p) => p.g + p.a + p.sh + p.gb + p.ct + p.foW + p.foL > 0,
+    ),
+    goalies: [...goalies.values()].filter((g) => g.ga + g.saves > 0),
+  };
 }
