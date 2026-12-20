@@ -7,18 +7,18 @@
   "id": "2441",
   "abbr": "NHVN",
   "name": "New Haven Chargers",
-  "score": 35
+  "score": 46
  },
  "home": {
   "id": "103",
   "abbr": "BC",
   "name": "Boston College Eagles",
-  "score": 62
+  "score": 82
  },
  "neutral": false,
  "venue": "Conte Forum",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-20T01:07:04.550Z",
@@ -395,5 +395,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 46,
+  "home": 82
+ }
 }

@@ -7,18 +7,18 @@
   "id": "2561",
   "abbr": "SIE",
   "name": "Siena Saints",
-  "score": 65
+  "score": 82
  },
  "home": {
   "id": "2142",
   "abbr": "COLG",
   "name": "Colgate Raiders",
-  "score": 83
+  "score": 102
  },
  "neutral": false,
  "venue": "Cotterell Court",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-20T01:07:04.550Z",
@@ -478,5 +478,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 82,
+  "home": 102
+ }
 }
