@@ -15,4 +15,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node scripts/clax/pbp-probe.mjs 6599996 6599986 6539333 6539127 589856 6309905 465751 2360006 407249 2165703 262556 MLA-20190323-457-392
+      - run: node scripts/clax/pbp-probe.mjs 6599996 6599986 6539333 6539127 589856 6309905 465751 2360006 2165703 262556

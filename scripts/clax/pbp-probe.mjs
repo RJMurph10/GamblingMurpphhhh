@@ -1,4 +1,5 @@
-// One-off: find how ncaa.com's game center asks for lacrosse play-by-play, then try it.
+// One-off: read the game center's query hashes from an ncaa.com game page, then ask for lacrosse
+// play-by-play, scoring summaries and box scores on sample games across seasons.
 const HEADERS = { "user-agent": "Mozilla/5.0 (GamblingNFL research)", accept: "*/*" };
 const get = async (u) => {
   try {
@@ -8,22 +9,25 @@ const get = async (u) => {
     return { status: String(e), text: "" };
   }
 };
-const files = [
-  "https://www.ncaa.com/modules/custom/casablanca_gamecenter/pkg/gc-game.min.js?v=master-10490",
-  "https://www.ncaa.com/modules/custom/casablanca_ui/dist/connected.js?v=master-10490",
-];
-const names = ["GamecenterPbpGenericById_web", "GamecenterScoringSummaryById_web", "GamecenterBoxscoreLacrosseById_web", "GamecenterGameById_web"];
-for (const f of files) {
-  const { text } = await get(f);
-  console.log(`\n##### ${f} ${text.length}b`);
-  for (const n of names) {
-    let i = text.indexOf(n);
-    let k = 0;
-    while (i >= 0 && k < 3) {
-      console.log(`--- ${n} @${i}:`, text.slice(Math.max(0, i - 400), i + 400).replace(/\s+/g, " "));
-      i = text.indexOf(n, i + 1);
-      k++;
-    }
+const page = (await get("https://www.ncaa.com/game/6599996")).text;
+const hashOf = (name) => {
+  const m = new RegExp(`"${name}"\\s*:\\s*"([0-9a-f]{64})"`).exec(page);
+  return m?.[1];
+};
+const Q = ["NCAA_GetGamecenterPbpGenericById_web", "NCAA_GetGamecenterScoringSummaryById_web", "NCAA_GetGamecenterBoxscoreLacrosseById_web"];
+for (const q of Q) console.log(q, hashOf(q) ?? "NOT FOUND");
+const host = /"gqlHost"\s*:\s*"([^"]+)"/.exec(page)?.[1]?.replace(/\\\//g, "/") ?? "https://sdataprod.ncaa.com";
+console.log("host", host);
+const ids = process.argv.slice(2);
+for (const id of ids) {
+  console.log(`\n===== ${id}`);
+  for (const q of Q) {
+    const h = hashOf(q);
+    if (!h) continue;
+    const u = `${host}?meta=${q}&extensions=${encodeURIComponent(JSON.stringify({ persistedQuery: { version: 1, sha256Hash: h } }))}&variables=${encodeURIComponent(JSON.stringify({ contestId: String(id), staticTestEnv: null }))}`;
+    const { status, text } = await get(u);
+    const plays = (text.match(/"playText"|"eventDescription"|"description"/g) ?? []).length;
+    console.log(`-- ${q.replace("NCAA_GetGamecenter", "").replace("ById_web", "")}: ${status} ${text.length}b plays~${plays}`);
+    console.log("   ", text.slice(0, id === ids[0] ? 2500 : 500).replace(/\s+/g, " "));
   }
-  for (const m of text.matchAll(/.{0,100}(sha256Hash|persistedQuery|sdataprod).{0,200}/g)) console.log("~~", m[0]);
 }
