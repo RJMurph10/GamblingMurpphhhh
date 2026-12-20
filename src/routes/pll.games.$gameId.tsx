@@ -11,6 +11,7 @@ import { usePllTeamStats } from "@/lib/pll/team-stats";
 import { usePllPlays } from "@/lib/pll/use-pll-plays";
 import { pbpQuarters } from "@/lib/pll/play-by-play";
 import { buildPllProbabilities, PLL_CLOCK } from "@/lib/pll/pll-probabilities";
+import { pllWeatherLine, usePllWeather } from "@/lib/pll/weather";
 import { ProbabilityGraph, type ProbabilityKey } from "@/components/shared/ProbabilityGraph";
 import {
   americanText,
@@ -360,6 +361,9 @@ function ScoreBox({
   const home = teamOf(season, game.home.teamId);
   const started = game.status !== "scheduled";
   const isFinal = game.status === "final";
+  // faceoff weather where the week was played (finished games)
+  const weatherQ = usePllWeather();
+  const weather = pllWeatherLine(weatherQ.data?.[game.id]);
   const isOT = game.home.quarters.length > 4 || /OT/i.test(game.detail);
   const awayWon = isFinal && (game.away.score ?? 0) > (game.home.score ?? 0);
   const homeWon = isFinal && (game.home.score ?? 0) > (game.away.score ?? 0);
@@ -443,6 +447,11 @@ function ScoreBox({
           ) : null}
           {game.tv?.length ? (
             <span className="font-mono text-[10px] text-faint">TV: {game.tv.join(" · ")}</span>
+          ) : null}
+          {weather ? (
+            <span className="font-mono text-[10px] text-faint" title="Faceoff weather (Open-Meteo)">
+              {weather}
+            </span>
           ) : null}
         </div>
         <div className="flex items-center gap-3 sm:gap-6">

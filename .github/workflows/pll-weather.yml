@@ -6,9 +6,6 @@ on:
   schedule:
     - cron: "37 12 * 5-9 1"
   workflow_dispatch:
-  push:
-    branches: [pll-weather]
-    paths: [scripts/pll/weather.mjs]
 
 permissions:
   contents: write
