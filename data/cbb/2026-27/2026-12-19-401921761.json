@@ -7,18 +7,18 @@
   "id": "2534",
   "abbr": "SHSU",
   "name": "Sam Houston Bearkats",
-  "score": 41
+  "score": 79
  },
  "home": {
   "id": "254",
   "abbr": "UTAH",
   "name": "Utah Utes",
-  "score": 39
+  "score": 68
  },
  "neutral": false,
  "venue": "Jon M. Huntsman Center",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-19T00:36:59.788Z",
@@ -933,5 +933,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 79,
+  "home": 68
+ }
 }

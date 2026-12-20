@@ -7,18 +7,18 @@
   "id": "152",
   "abbr": "NCSU",
   "name": "NC State Wolfpack",
-  "score": 32
+  "score": 66
  },
  "home": {
   "id": "145",
   "abbr": "MISS",
   "name": "Ole Miss Rebels",
-  "score": 41
+  "score": 84
  },
  "neutral": true,
  "venue": "Mississippi Coliseum",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-19T00:36:59.788Z",
@@ -933,5 +933,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 66,
+  "home": 84
+ }
 }
