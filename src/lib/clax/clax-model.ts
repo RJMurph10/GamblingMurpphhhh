@@ -12,7 +12,10 @@ import type { ClaxGame } from "./clax";
 const FILE =
   "https://raw.githubusercontent.com/RJMurph10/GamblingMurpphhhh/props-site/clax/model-v2.json";
 
-/** The model's picks (Dec 20): one total and one side a game, in tiers. */
+/**
+ * The model's picks (Dec 20): one total and one side a game, tiered by how many seasons 2023-2026 the
+ * pick made money: ★★ all four, ★ three, lean two or fewer.
+ */
 export type ClaxRule = "stack" | "model" | "home-dog" | "lean-total" | "road-dog";
 /** The original rules (Dec 19), kept as documented history. */
 export type ClaxOriginalRule = "cold" | "shooting" | "luck" | "model";
@@ -70,13 +73,13 @@ export const RULES: Record<ClaxRule, { name: string; what: string; tier: ClaxTie
   },
   model: {
     name: "Model total",
-    what: "Totals model 1.5+ goals off the posted total, no stack (lost in 2026, so a lean)",
-    tier: "lean",
+    what: "Totals model 1.5+ goals off the posted total (no stack)",
+    tier: "★",
   },
   "home-dog": {
     name: "Unlucky home dog",
     what: "Home underdog whose shooting % + save % is .040+ below the favorite's",
-    tier: "★",
+    tier: "★★",
   },
   "lean-total": {
     name: "Total lean",
@@ -155,7 +158,7 @@ export function claxModelFor(
   const signals = Number(cold) + Number(shooting) + Number(modelSide === "under");
   if (signals >= 2) picks.push(["stack", "under", total, null, null, "★★"]);
   else if (Math.abs(diff) >= r.starEdge)
-    picks.push(["model", diff > 0 ? "over" : "under", total, null, null, "lean"]);
+    picks.push(["model", diff > 0 ? "over" : "under", total, null, null, "★"]);
   else if (signals === 1 || modelSide)
     picks.push(["lean-total", modelSide ?? "under", total, null, null, "lean"]);
   if (spread != null && spread !== 0) {
@@ -164,7 +167,7 @@ export function claxModelFor(
     if (gap >= r.luck)
       picks.push(
         dogHome
-          ? ["home-dog", "home", spread, null, null, "★"]
+          ? ["home-dog", "home", spread, null, null, "★★"]
           : ["road-dog", "away", -spread, null, null, "lean"],
       );
   }

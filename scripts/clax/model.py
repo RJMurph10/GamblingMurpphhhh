@@ -309,12 +309,11 @@ for g in lined:
         orig.append(["model", model_side, g["total"], po if over else pu, settle(None if tot is None else (tot if over else -tot))])
 
     # the model's picks (refined Dec 20): one total and one side per game, in tiers
-    #   ★★ stack      2+ under signals agree (cold, hot shooting, model leaning under 1+) → under
-    #   ★  home dog   the unlucky underdog at home
-    #   lean          the model 1.5+ goals off with no stack, a lone under signal or a 1-1.5 model edge,
-    #                 the unlucky road dog (tracked, not bet)
-    # Only picks positive in every season 2023-2026 are starred (owner, Dec 20); the model-only total
-    # lost in 2026, so it's a lean.
+    # Tiers by how many seasons 2023-2026 the pick made money (owner, Dec 20):
+    #   ★★ positive all 4 seasons: stacked under (2+ of cold, hot shooting, model leaning under 1+),
+    #                              unlucky home underdog
+    #   ★  positive 3 of 4:        model 1.5+ goals off the total with no stack
+    #   lean 2 or fewer:           a lone under signal or a 1-1.5 model edge, the unlucky road dog
     picks = []
     signals = int(cold) + int(shooting) + int(model_side == "under")
     if signals >= 2:
@@ -322,13 +321,13 @@ for g in lined:
     elif edge is not None and abs(edge) >= STAR_EDGE:
         over = edge > 0
         picks.append(["model", "over" if over else "under", g["total"], po if over else pu,
-                      settle(None if tot is None else (tot if over else -tot)), "lean"])
+                      settle(None if tot is None else (tot if over else -tot)), "★"])
     elif signals == 1 or model_side:
         side = model_side or "under"
         picks.append(["lean-total", side, g["total"], po if side == "over" else pu,
                       settle(None if tot is None else (tot if side == "over" else -tot)), "lean"])
     if luck:
-        picks.append(["home-dog" if luck[0] == "home" else "road-dog", *luck, "★" if luck[0] == "home" else "lean"])
+        picks.append(["home-dog" if luck[0] == "home" else "road-dog", *luck, "★★" if luck[0] == "home" else "lean"])
 
     out_games[g["id"]] = [None if pt is None else round(pt, 2), None if edge is None else round(edge, 2), picks]
     for book, plist in ((record, picks), (original, orig)):

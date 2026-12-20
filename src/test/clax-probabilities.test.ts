@@ -206,7 +206,7 @@ describe("college lacrosse team season", () => {
 });
 
 describe("college lacrosse model tiers", () => {
-  it("stacks unders, stars home dogs, leans road dogs", async () => {
+  it("stacks unders and home dogs as ★★", async () => {
     const { claxModelFor } = await import("@/lib/clax/clax-model");
     const rates = (shp: number, sv: number) => ({
       n: 8,
@@ -243,7 +243,7 @@ describe("college lacrosse model tiers", () => {
     // total 22 is 2 SD over the mean → model under 2.4, plus cold, plus .62 shooting: a stack
     expect(v.picks.map((p) => [p[0], p[1], p[5]])).toEqual([
       ["stack", "under", "★★"],
-      ["home-dog", "home", "★"],
+      ["home-dog", "home", "★★"],
     ]);
   });
 });
