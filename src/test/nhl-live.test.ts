@@ -119,3 +119,30 @@ describe("NHL live helpers", () => {
     });
   });
 });
+
+describe("NHL play clocks", () => {
+  it("turns ESPN's counting-up clock into time left in the period", async () => {
+    const { playsWithTimeLeft } = await import("@/lib/nhl/nhl-live");
+    const plays = [
+      { period: 3, clock: "2:35" },
+      { period: 3, clock: "3:21" },
+      { period: 3, clock: "4:09" },
+      { period: 4, clock: "0:30" },
+      { period: 4, clock: "1:10" },
+    ];
+    expect(playsWithTimeLeft(plays, { part: "regular" } as never).map((p) => p.clock)).toEqual([
+      "17:25",
+      "16:39",
+      "15:51",
+      // regular-season overtime is 5 minutes
+      "4:30",
+      "3:50",
+    ]);
+    // a playoff overtime is 20 minutes; a period already counting down is left alone
+    const down = [
+      { period: 4, clock: "19:30" },
+      { period: 4, clock: "18:10" },
+    ];
+    expect(playsWithTimeLeft(down, { part: "post" } as never)).toEqual(down);
+  });
+});
