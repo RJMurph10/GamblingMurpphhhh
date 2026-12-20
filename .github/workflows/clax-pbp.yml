@@ -1,0 +1,66 @@
+# Men's college lacrosse play-by-play from ncaa.com's game center (scripts/clax/pbp.mjs) →
+# props-site clax/pbp/<year>/<game id>.json. Daily during the season for new finals; run by hand with
+# "years" to backfill past seasons (games already saved are skipped).
+name: College lacrosse play-by-play
+
+on:
+  schedule:
+    - cron: "41 9 * 2-6 *"
+  workflow_dispatch:
+    inputs:
+      years:
+        description: 'Seasons, e.g. "2019 2020 2021 2022 2023 2024 2025 2026" (blank = this season)'
+        required: false
+        default: ""
+  push:
+    branches: [clax-pbp-probe]
+    paths: [scripts/clax/pbp.mjs, .github/workflows/clax-pbp.yml]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: clax-pbp
+  cancel-in-progress: false
+
+jobs:
+  pbp:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: app
+          sparse-checkout: scripts/clax
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Play-by-play
+        run: |
+          years="${{ inputs.years }}"
+          # the one-time backfill when this branch is pushed
+          [ "${{ github.event_name }}" = "push" ] && years="2019 2020 2021 2022 2023 2024 2025 2026"
+          [ -z "$years" ] && years=$(date -u +%Y)
+          git clone -q --depth 1 --branch props-site "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" saved
+          node app/scripts/clax/pbp.mjs saved out $years
+      - name: Publish
+        run: |
+          set -e
+          [ -d out/clax/pbp ] || exit 0
+          url="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          for attempt in 1 2 3 4 5 6; do
+            rm -rf site
+            git clone -q --depth 1 --branch props-site "$url" site
+            mkdir -p site/clax/pbp
+            cp -r out/clax/pbp/* site/clax/pbp/
+            cd site
+            git config user.name "line-history-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A clax/pbp
+            git diff --cached --quiet && exit 0
+            git commit -q -m "College lacrosse play-by-play"
+            if git push -q origin props-site; then exit 0; fi
+            cd ..
+            sleep $((attempt * 20))
+          done
+          exit 1
