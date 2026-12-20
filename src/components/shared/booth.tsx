@@ -6,6 +6,7 @@ import type { GameWeather } from "@/lib/shared/weather.server";
 import type { Game, PlayByPlayItem, SeasonLeader, TeamGameStats } from "@/data/shared/games";
 import { gameScore } from "@/data/shared/games";
 import { teamByAbbr, teamById, teamLogo, teamLogoFallback } from "@/data/shared/teams";
+import { useMatchupColors } from "@/lib/shared/team-color";
 import { useRunningGameClock } from "@/lib/shared/use-running-game-clock";
 import { gameRoute, headshotUrl, playerRoute, teamRoute, teamShort, useLeague } from "@/lib/shared/league-links";
 
@@ -335,12 +336,23 @@ export function PredictorDonut({
 /** ESPN-style pregame "Matchup Predictor" for NFL and college games. */
 export function MatchupPredictor({ game, away, home }: { game: Game; away: Team; home: Team }) {
   // Pregame only: ESPN's matchup predictor (the page refreshes it every few minutes before kickoff).
-  const side = (team: Team): PredictorSide => ({
+  // each club in its logo's main color (gold for Notre Dame), never two alike
+  const colors = useMatchupColors(
+    { logoUrl: teamLogo(away), color: away.color },
+    { logoUrl: teamLogo(home), color: home.color },
+  );
+  const side = (team: Team, color: string): PredictorSide => ({
     abbr: team.abbr,
-    color: team.color,
+    color,
     logo: <TeamLogo team={team} className="size-12 sm:size-16" />,
   });
-  return <PredictorDonut predictor={game.predictor} away={side(away)} home={side(home)} />;
+  return (
+    <PredictorDonut
+      predictor={game.predictor}
+      away={side(away, colors.away)}
+      home={side(home, colors.home)}
+    />
+  );
 }
 
 /** Three vertical dots showing a team's timeouts: white = remaining, darker shade of the same dot = used. */

@@ -8,12 +8,15 @@ import { BookLogo } from "@/components/shared/BookLogo";
 import { useState, type ReactNode } from "react";
 import { Panel, PredictorDonut } from "@/components/shared/booth";
 import { split, type Outcome, type PregameView } from "@/lib/shared/pregame";
+import { useMatchupColors } from "@/lib/shared/team-color";
 
 /** One team as the panel shows it. */
 export interface PregameSide {
   abbr: string;
   /** Brand color, #rrggbb. */
   color: string;
+  /** The logo's URL: the charts draw the team in its logo's main color (gold for Notre Dame). */
+  logoUrl?: string;
   logo: ReactNode;
 }
 
@@ -38,70 +41,6 @@ const signed = (x: number) => (x > 0 ? `+${x}` : x < 0 ? `−${Math.abs(x)}` : "
 const americanText = (ml: number | null) =>
   ml == null ? "—" : ml > 0 ? `+${ml}` : `−${Math.abs(ml)}`;
 
-/**
- * A team color light enough to read as a bar on the dark panel: dark brand colors (navy, brown) are
- * lifted to 55% lightness with their hue kept. Identity is also in every label.
- */
-function readableOnDark(hex: string): string {
-  const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
-  if (!m) return hex;
-  const n = parseInt(m[1], 16);
-  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => v / 255);
-  const max = Math.max(r, g, b);
-  const min = Math.min(r, g, b);
-  const l = (max + min) / 2;
-  if (l >= 0.45) return hex;
-  const d = max - min;
-  const sat = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
-  let h = 0;
-  if (d) {
-    if (max === r) h = ((g - b) / d) % 6;
-    else if (max === g) h = (b - r) / d + 2;
-    else h = (r - g) / d + 4;
-  }
-  return hslHex((h * 60 + 360) % 360, Math.max(sat, 0.35), 0.55);
-}
-
-/** #rrggbb for a hue (degrees), saturation and lightness (0-1). */
-function hslHex(h: number, s: number, l: number): string {
-  const c = (1 - Math.abs(2 * l - 1)) * s;
-  const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
-  const m = l - c / 2;
-  const [r, g, b] =
-    h < 60
-      ? [c, x, 0]
-      : h < 120
-        ? [x, c, 0]
-        : h < 180
-          ? [0, c, x]
-          : h < 240
-            ? [0, x, c]
-            : h < 300
-              ? [x, 0, c]
-              : [c, 0, x];
-  return `#${[r, g, b]
-    .map((v) =>
-      Math.round((v + m) * 255)
-        .toString(16)
-        .padStart(2, "0"),
-    )
-    .join("")}`;
-}
-
-/** Whether two brand colors are too alike to tell apart as bars (RGB distance under ~60 of 441). */
-function closeColors(a: string, b: string): boolean {
-  const rgb = (hex: string) => {
-    const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
-    if (!m) return null;
-    const n = parseInt(m[1], 16);
-    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-  };
-  const x = rgb(a);
-  const y = rgb(b);
-  if (!x || !y) return false;
-  return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]) < 60;
-}
-
 export function PregameMarketsPanel({
   view,
   loading,
@@ -120,13 +59,9 @@ export function PregameMarketsPanel({
 }) {
   // the donut in colors that read on the dark panel and never alike: dark brand colors are lifted, and
   // two teams in near-identical colors (or with no saved color) get the away side in light grey
-  const donutHome = { ...home, color: readableOnDark(home.color) };
-  const donutAway = {
-    ...away,
-    color: closeColors(readableOnDark(home.color), readableOnDark(away.color))
-      ? "var(--ink)"
-      : readableOnDark(away.color),
-  };
+  const colors = useMatchupColors(away, home);
+  const donutHome = { ...home, color: colors.home };
+  const donutAway = { ...away, color: colors.away };
   const [market, setMarket] = useState<Market>("moneyline");
   const homeLine = view?.homeFavoredBy != null ? -view.homeFavoredBy : null;
 
@@ -232,8 +167,8 @@ export function PregameMarketsPanel({
           kind="margin"
           rows={view.margins}
           line={view.homeFavoredBy}
-          away={away}
-          home={home}
+          away={donutAway}
+          home={donutHome}
           projected={view.source === "projected"}
           notes={notes}
         />
@@ -295,19 +230,18 @@ function OutcomeChart({
   const visible = rows.filter((r) => r.p >= 0.002 && Math.abs(r.value - line) <= 40);
   const lo = Math.min(Math.ceil(line) - reach, ...visible.map((r) => r.value));
   const hi = Math.max(Math.floor(line) + reach, ...visible.map((r) => r.value));
-  const shown = rows.filter((r) => r.value >= lo && r.value <= hi);
+  // a league without ties (overtime decides) never shows an empty "Tie" bar
+  const shown = rows.filter(
+    (r) => r.value >= lo && r.value <= hi && !(kind === "margin" && r.value === 0 && r.p === 0),
+  );
   const max = Math.max(...shown.map((r) => r.p));
   const s = split(rows, line);
   const homeLine = -line;
   const isMargin = kind === "margin";
   // colors carry identity only; every number is in text beside a label
-  const aboveColor = isMargin ? readableOnDark(home.color) : "var(--win)";
-  // two teams in near-identical colors (crimson vs crimson): the away side goes grey
-  const belowColor = isMargin
-    ? closeColors(home.color, away.color)
-      ? "var(--mute)"
-      : readableOnDark(away.color)
-    : "var(--loss)";
+  // (the sides arrive in their chart colors: the logo's main color, never alike)
+  const aboveColor = isMargin ? home.color : "var(--win)";
+  const belowColor = isMargin ? away.color : "var(--loss)";
   const half = line % 1 !== 0;
   const labels = isMargin
     ? {

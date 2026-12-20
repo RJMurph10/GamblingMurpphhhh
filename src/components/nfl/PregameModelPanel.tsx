@@ -6,7 +6,7 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { Game } from "@/data/shared/games";
-import type { Team } from "@/data/shared/teams";
+import { teamLogo, type Team } from "@/data/shared/teams";
 import { TeamLogo } from "@/components/shared/booth";
 import { PregameMarketsPanel, type PregameNotes } from "@/components/shared/PregameMarketsPanel";
 import { getNflPregame } from "@/lib/nfl/pregame.functions";
@@ -54,6 +54,7 @@ export function PregameModelPanel({ game, away, home }: { game: Game; away: Team
   const side = (t: Team) => ({
     abbr: t.abbr,
     color: t.color,
+    logoUrl: teamLogo(t),
     logo: <TeamLogo team={t} className="size-12 sm:size-16" />,
   });
   const loading = data.isLoading || tables.isLoading;
