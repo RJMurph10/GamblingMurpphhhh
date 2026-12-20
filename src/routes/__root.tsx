@@ -165,10 +165,6 @@ const LEAGUE_LOGOS: Partial<Record<string, string>> = {
   clax: "/logos/leagues/clax.png",
 };
 
-/** Mostly black logos (the NHL shield) get a soft white edge so they show on the dark header. */
-const glowFor = (id: string) =>
-  id === "nhl" ? " [filter:drop-shadow(0_0_1px_#fff)_drop-shadow(0_0_3px_rgba(255,255,255,0.45))]" : "";
-
 function Logo({ league }: { league: League }) {
   const src = LEAGUE_LOGOS[league.id];
   if (src)
@@ -177,7 +173,7 @@ function Logo({ league }: { league: League }) {
         <img
           src={src}
           alt={`Gambling${league.short}`}
-          className={`h-8 w-auto max-w-[72px] object-contain sm:h-9${glowFor(league.id)}`}
+          className="h-8 w-auto max-w-[72px] object-contain sm:h-9"
         />
         {/* the NCAA's basketball badge is the same for men and women: say which */}
         {league.id === "wcbb" ? (
@@ -235,7 +231,7 @@ function LeagueMenu({ league, pathname }: { league: League; pathname: string }) 
       {open ? (
         <div
           role="menu"
-          className="absolute left-0 top-full z-50 mt-2 w-72 rounded-xl border border-line/15 bg-panel p-1.5 shadow-xl"
+          className="absolute left-0 top-full z-50 mt-2 w-56 rounded-xl border border-line/15 bg-panel p-1.5 shadow-xl"
         >
           {LEAGUES.map((l) =>
             l.live ? (
@@ -255,7 +251,7 @@ function LeagueMenu({ league, pathname }: { league: League; pathname: string }) 
                     <img
                       src={LEAGUE_LOGOS[l.id]}
                       alt=""
-                      className={`max-h-7 max-w-9 object-contain${glowFor(l.id)}`}
+                      className="max-h-7 max-w-9 object-contain"
                       loading="lazy"
                     />
                   ) : null}
@@ -263,9 +259,9 @@ function LeagueMenu({ league, pathname }: { league: League; pathname: string }) 
                 <span className="font-disp text-lg font-bold uppercase tracking-tight text-ink">
                   {l.short}
                 </span>
-                <span className="ml-auto font-mono text-[10px] text-faint">
-                  {l.id === league.id ? "current" : l.prefix}
-                </span>
+                {l.id === league.id ? (
+                  <span className="ml-auto font-mono text-[10px] text-faint">current</span>
+                ) : null}
               </Link>
             ) : (
               <div
