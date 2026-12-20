@@ -1,41 +1,29 @@
-// One-off: which NCAA game feeds carry college lacrosse play-by-play / scoring summaries.
-// node scripts/clax/pbp-probe.mjs <id> [<id>...] → prints what each URL returns.
+// One-off: find how ncaa.com's game center asks for lacrosse play-by-play, then try it.
 const HEADERS = { "user-agent": "Mozilla/5.0 (GamblingNFL research)", accept: "*/*" };
-const ids = process.argv.slice(2);
-const feeds = ["gameInfo", "boxscore", "pbp", "scoringSummary", "teamStats"];
-async function get(url) {
+const get = async (u) => {
   try {
-    const r = await fetch(url, { headers: HEADERS, signal: AbortSignal.timeout(20_000) });
-    return { status: r.status, text: r.ok ? await r.text() : "" };
+    const r = await fetch(u, { headers: HEADERS, signal: AbortSignal.timeout(20_000) });
+    return { status: r.status, text: await r.text() };
   } catch (e) {
     return { status: String(e), text: "" };
   }
-}
-for (const id of ids) {
-  console.log(`\n===== ${id}`);
-  for (const f of feeds) {
-    const { status, text } = await get(`https://data.ncaa.com/casablanca/game/${id}/${f}.json`);
-    console.log(`-- casablanca ${f}: ${status} ${text.length}b`);
-    if (text) console.log(text.slice(0, f === "pbp" || f === "scoringSummary" ? 1500 : 400).replace(/\s+/g, " "));
-  }
-  const page = await get(`https://www.ncaa.com/game/${id}/play-by-play`);
-  console.log(`-- ncaa.com page: ${page.status} ${page.text.length}b`);
-  const metas = [...new Set([...page.text.matchAll(/meta=([A-Za-z_]+)/g)].map((m) => m[1]))];
-  if (metas.length) console.log("page queries:", metas.join(", "));
-  const hashes = [...new Set([...page.text.matchAll(/"sha256Hash"\s*:\s*"([0-9a-f]{64})"/g)].map((m) => m[1]))];
-  if (hashes.length) console.log("page hashes:", hashes.join(", "));
-  if (id === ids[0]) {
-    // look for the gamecenter's query names and hashes in the page's scripts
-    const srcs = [...page.text.matchAll(/<script[^>]+src="([^"]+)"/g)].map((m) => m[1]);
-    console.log("scripts:", srcs.length);
-    for (const s of srcs) {
-      const u = s.startsWith("http") ? s : `https://www.ncaa.com${s}`;
-      const js = await get(u);
-      const hits = [...js.text.matchAll(/(Gamecenter|PlayByPlay|Pbp|ScoringSummary|Boxscore)[A-Za-z_]{0,40}/g)].map((m) => m[0]);
-      if (hits.length) {
-        console.log(`  ${u}: ${[...new Set(hits)].slice(0, 30).join(", ")}`);
-        for (const m of js.text.matchAll(/.{0,120}[0-9a-f]{64}.{0,60}/g)) console.log("   ", m[0].slice(0, 260));
-      }
+};
+const files = [
+  "https://www.ncaa.com/modules/custom/casablanca_gamecenter/pkg/gc-game.min.js?v=master-10490",
+  "https://www.ncaa.com/modules/custom/casablanca_ui/dist/connected.js?v=master-10490",
+];
+const names = ["GamecenterPbpGenericById_web", "GamecenterScoringSummaryById_web", "GamecenterBoxscoreLacrosseById_web", "GamecenterGameById_web"];
+for (const f of files) {
+  const { text } = await get(f);
+  console.log(`\n##### ${f} ${text.length}b`);
+  for (const n of names) {
+    let i = text.indexOf(n);
+    let k = 0;
+    while (i >= 0 && k < 3) {
+      console.log(`--- ${n} @${i}:`, text.slice(Math.max(0, i - 400), i + 400).replace(/\s+/g, " "));
+      i = text.indexOf(n, i + 1);
+      k++;
     }
   }
+  for (const m of text.matchAll(/.{0,100}(sha256Hash|persistedQuery|sdataprod).{0,200}/g)) console.log("~~", m[0]);
 }
