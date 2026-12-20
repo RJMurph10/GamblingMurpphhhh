@@ -15,6 +15,7 @@ import { ProbabilityGraph, type ProbabilityKey } from "@/components/shared/Proba
 import { buildClaxProbabilities, CLAX_CLOCK, claxLine } from "@/lib/clax/clax-probabilities";
 import { useMatchupColors } from "@/lib/shared/team-color";
 import { claxGoals, useClaxGameFile, type ClaxGoal, type ClaxPlay } from "@/lib/clax/clax-pbp";
+import { ClaxModelCard } from "@/components/clax/ClaxModel";
 import { ClaxBoxScores, ClaxPlayByPlay, ClaxTeamStats } from "@/components/clax/ClaxGameStats";
 
 /** The NFL game page's tabs; Stats and Props wait for data the NCAA doesn't publish. */
@@ -203,6 +204,7 @@ function ClaxGamePage() {
             onChange={setMarketsView}
             first={game.status === "scheduled" ? "Model" : "Probabilities"}
           />
+          {marketsView === "model" ? <ClaxModelCard game={game} /> : null}
           {marketsView === "model" && game.status !== "scheduled" ? (
             // live and finished games: moneyline, cover and over/under chances through the game
             <ClaxProbabilities game={game} plays={plays} />
@@ -318,7 +320,7 @@ function ClaxGamePage() {
                   [game.location, game.neutral ? "neutral site" : ""].filter(Boolean).join(" · "),
                 ],
                 ["TV", game.broadcast],
-                ["Weather", weatherLine(game.weather)],
+                ["Weather", game.indoor ? "Indoors" : weatherLine(game.weather)],
                 [
                   "Game",
                   [

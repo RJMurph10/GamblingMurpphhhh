@@ -1,0 +1,59 @@
+# The GamblingCLAX model (scripts/clax/model.py): totals model + ★ rules from the saved games, lines,
+# weather, venues and play-by-play → props-site clax/model.json. Daily in season after the play-by-play
+# and venue jobs; run by hand any time.
+name: College lacrosse model
+
+on:
+  schedule:
+    - cron: "23 11 * 2-6 *"
+  workflow_dispatch:
+  push:
+    branches: [clax-venues]
+    paths: [scripts/clax/model.py]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: clax-model
+  cancel-in-progress: false
+
+jobs:
+  model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: app
+          sparse-checkout: scripts/clax
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q numpy
+      - name: Model
+        run: |
+          git clone -q --depth 1 --filter=blob:none --sparse --branch props-site "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" saved
+          (cd saved && git sparse-checkout set clax)
+          python3 app/scripts/clax/model.py saved out/clax/model.json
+      - name: Publish
+        run: |
+          set -e
+          url="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          for attempt in 1 2 3 4 5 6; do
+            rm -rf site
+            git clone -q --depth 1 --filter=blob:none --sparse --branch props-site "$url" site
+            (cd site && git sparse-checkout set --no-cone /clax/model.json)
+            mkdir -p site/clax
+            cp out/clax/model.json site/clax/model.json
+            cd site
+            git config user.name "line-history-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add clax/model.json
+            git diff --cached --quiet && exit 0
+            git commit -q -m "College lacrosse model"
+            if git push -q origin props-site; then exit 0; fi
+            cd ..
+            sleep $((attempt * 20))
+          done
+          exit 1

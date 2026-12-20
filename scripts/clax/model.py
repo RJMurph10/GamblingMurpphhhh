@@ -1,0 +1,356 @@
+"""
+The GamblingCLAX model: men's college lacrosse totals model and ★ best-bet rules, built from the saved
+season files (props-site clax/): games (ncaa-<year>.json), DraftKings lines and prices (lines-<year>.json),
+faceoff weather (weather-<year>.json), venues (venues-<year>.json, for indoor games) and the NCAA
+play-by-play (pbp/<year>/<id>.json).
+
+    python3 scripts/clax/model.py <saved-dir> <out-file>
+
+Writes clax/model.json:
+  model   the totals model (ridge on goals vs the posted total): feature names, means, SDs, weights,
+          intercept, and the priors used to shrink each team's season-to-date rates
+  games   per lined game: [predicted total, model edge vs the total (goals), picks]
+          picks: [rule, side, line, price, result] — side "over"/"under"/"home"/"away"; result 1 win,
+          0 loss, 0.5 push, null not played. History (2023-2026) uses leave-one-season-out predictions,
+          so no season is graded on a fit that saw it.
+  teams   each team's current-season rates (for the site to predict games with no saved line yet)
+  record  per rule and season: wins, losses, pushes, units at the posted price
+
+Rules (research: GamblingNFL project doc claude/clax-model.md; every one positive in 2023-2026):
+  cold     faceoff temperature under 45°F, outdoors → under
+  shooting both teams' season shooting % adds to 0.60+ (both 4+ games with stats) → under
+  luck     the underdog's PDO (shooting % + save %) is 0.04+ below the favorite's → underdog spread
+  model    the totals model is 1+ goal off the posted total → over / under
+"""
+
+import glob
+import json
+import os
+import re
+import sys
+from datetime import datetime, timezone
+
+import numpy as np
+
+SAVED, OUT = sys.argv[1], sys.argv[2]
+C = os.path.join(SAVED, "clax")
+FIRST_LINES = 2023
+LAMBDA = 50.0
+COLD_F = 45
+SHOOTING = 0.60
+LUCK = 0.04
+EDGE = 1.0
+
+# indoor venues by name (the dome, field houses); a game there has no weather
+INDOOR = re.compile(
+    r"dome|field ?house|fieldhouse|loftus|holuba|glick|oosterbaan|indoor|bubble|bank stadium|ford field|lucas oil",
+    re.I,
+)
+
+
+# home teams that play indoors: Syracuse always (the JMA Wireless Dome); Michigan in February (its field
+# houses). The NCAA names the venue for only about half of 2024-26 games and none before. Kept in step
+# with indoorGame in src/lib/clax/clax.ts.
+INDOOR_HOMES = {"syracuse": range(1, 13), "michigan": range(2, 3)}
+
+
+def is_indoor(home, date, venue):
+    if venue and INDOOR.search(venue):
+        return True
+    months = INDOOR_HOMES.get(home)
+    return bool(months and date and int(date[5:7]) in months)
+
+
+def load(path, default=None):
+    if not os.path.exists(path):
+        return default
+    with open(path) as f:
+        return json.load(f)
+
+
+def clean(plays):
+    """The NCAA feed repeats plays: keep one of each period+clock+text and one goal per score."""
+    seen, scores, out = set(), set(), []
+    for p in plays:
+        k = (p[0], p[1], p[3])
+        if k in seen:
+            continue
+        seen.add(k)
+        if p[3].startswith("GOAL") and p[4] is not None:
+            s = (p[4], p[5])
+            if s in scores:
+                continue
+            scores.add(s)
+        out.append(p)
+    return out
+
+
+KEYS = ["g", "sh", "sog", "sv", "gb", "to", "ct", "fo", "clg", "clt", "pen", "mug"]
+
+
+def team_stats(plays):
+    t = [dict.fromkeys(KEYS, 0) for _ in (0, 1)]
+    for _per, _clk, side, text, _h, _a in plays:
+        if side not in (0, 1):
+            continue
+        o, s = 1 - side, t[side]
+        if re.match(r"GOAL\b", text, re.I):
+            s["g"] += 1
+            s["sh"] += 1
+            s["sog"] += 1
+            if "MAN-UP" in text.upper():
+                s["mug"] += 1
+        elif re.match(r"Shot\b", text, re.I):
+            s["sh"] += 1
+            if re.search(r"SAVE ", text, re.I):
+                s["sog"] += 1
+                t[o]["sv"] += 1
+        elif re.match(r"Turnover", text, re.I):
+            s["to"] += 1
+            if "caused by" in text:
+                t[o]["ct"] += 1
+        elif re.match(r"Faceoff", text, re.I):
+            s["fo"] += 1
+        elif re.match(r"Clear attempt", text, re.I):
+            s["clt"] += 1
+            if re.search("good", text, re.I):
+                s["clg"] += 1
+        elif re.match(r"Penalty", text, re.I):
+            s["pen"] += 1
+        s["gb"] += len(re.findall(r"Ground ball pickup", text, re.I))
+    return t  # [away, home]
+
+
+# ---------- games ----------
+games = []
+years = sorted(int(m.group(1)) for f in glob.glob(f"{C}/ncaa-*.json") if (m := re.search(r"ncaa-(\d{4})", f)))
+for y in years:
+    season = load(f"{C}/ncaa-{y}.json")
+    rows = season["games"] if isinstance(season, dict) else season
+    lines = load(f"{C}/lines-{y}.json", {})
+    weather = (load(f"{C}/weather-{y}.json", {}) or {}).get("games", {})
+    venues = (load(f"{C}/venues-{y}.json", {}) or {}).get("games", {})
+    for r in rows:
+        gid = str(r[0])
+        line = (lines.get("games") or {}).get(gid)
+        price = (lines.get("prices") or {}).get(gid) or [None] * 4
+        w = weather.get(gid)
+        v = venues.get(gid)
+        pbp = load(f"{C}/pbp/{y}/{gid}.json")
+        plays = clean(pbp.get("plays") or []) if pbp else []
+        games.append(
+            dict(
+                season=y,
+                id=gid,
+                date=r[1],
+                state=r[2],
+                home=r[3],
+                away=r[6],
+                hs=r[4],
+                as_=r[7],
+                spread=line[0] if line else None,
+                total=line[1] if line else None,
+                price=price,
+                temp=w[0] if w else None,
+                indoor=is_indoor(r[3], r[1], v[0] if v else None),
+                venue=v[0] if v else None,
+                stats=team_stats(plays) if len(plays) >= 20 else None,
+            )
+        )
+games.sort(key=lambda g: (g["date"], g["id"]))
+
+# ---------- season-to-date sums, before each game ----------
+PRIOR = dict(gf=(12.5, 3), ga=(12.5, 3), pace=(82, 3), to=(13, 3), ct=(7, 3), gb=(31, 3), pen=(3.5, 3))
+sums = {}  # (team, season) → running sums
+
+
+def blank():
+    return dict(n=0, ns=0, gf=0, ga=0, **{f"f_{k}": 0 for k in KEYS}, **{f"a_{k}": 0 for k in KEYS})
+
+
+def rates(s):
+    n, ns = s["n"], s["ns"]
+    return dict(
+        n=n,
+        ns=ns,
+        gf=(s["gf"] + 12.5 * 3) / (n + 3),
+        ga=(s["ga"] + 12.5 * 3) / (n + 3),
+        fo=(s["f_fo"] + 20) / (s["f_fo"] + s["a_fo"] + 40),
+        sv=(s["f_sv"] + 60) / (s["f_sv"] + s["a_g"] + 120),
+        shp=(s["f_g"] + 30) / (s["f_sh"] + 100),
+        pace=(s["f_sh"] + s["a_sh"] + 82 * 3) / (ns + 3),
+        clr=(s["f_clg"] + 40) / (s["f_clt"] + 46),
+        to=(s["f_to"] + 13 * 3) / (ns + 3),
+    )
+
+
+for g in games:
+    for side, team in (("h", g["home"]), ("a", g["away"])):
+        s = sums.setdefault((team, g["season"]), blank())
+        g[f"{side}_r"] = rates(s)
+    if g["hs"] is None or g["as_"] is None or g["state"] != "final":
+        continue
+    for side, team, gf, ga, mine, theirs in (
+        ("h", g["home"], g["hs"], g["as_"], 1, 0),
+        ("a", g["away"], g["as_"], g["hs"], 0, 1),
+    ):
+        s = sums[(team, g["season"])]
+        s["n"] += 1
+        s["gf"] += gf
+        s["ga"] += ga
+        if g["stats"]:
+            s["ns"] += 1
+            for k in KEYS:
+                s[f"f_{k}"] += g["stats"][mine][k]
+                s[f"a_{k}"] += g["stats"][theirs][k]
+
+FEATS = ["s_shp", "s_pace", "temp", "total", "s_gf", "s_clr", "s_fo", "s_to", "d_to"]
+
+
+def feats(g, temp_default):
+    h, a = g["h_r"], g["a_r"]
+    temp = 68.0 if g["indoor"] else (g["temp"] if g["temp"] is not None else temp_default)
+    return [
+        h["shp"] + a["shp"],
+        h["pace"] + a["pace"],
+        temp,
+        g["total"],
+        h["gf"] + a["gf"],
+        h["clr"] + a["clr"],
+        h["fo"] + a["fo"],
+        h["to"] + a["to"],
+        h["to"] - a["to"],
+    ]
+
+
+def minn(g):
+    return min(g["h_r"]["ns"], g["a_r"]["ns"])
+
+
+lined = [g for g in games if g["total"] is not None and g["spread"] is not None]
+temps = [g["temp"] for g in lined if g["temp"] is not None and not g["indoor"]]
+TEMP_DEFAULT = float(np.median(temps)) if temps else 55.0
+train = [
+    g
+    for g in lined
+    if g["state"] == "final" and g["season"] >= FIRST_LINES and minn(g) >= 4 and g["hs"] is not None
+]
+
+
+def fit(rows):
+    X = np.array([feats(g, TEMP_DEFAULT) for g in rows], float)
+    y = np.array([g["hs"] + g["as_"] - g["total"] for g in rows], float)
+    mu, sd = X.mean(0), X.std(0) + 1e-9
+    Z = (X - mu) / sd
+    b = np.linalg.solve(Z.T @ Z + LAMBDA * np.eye(Z.shape[1]), Z.T @ (y - y.mean()))
+    return dict(mu=mu, sd=sd, b=b, c=float(y.mean()))
+
+
+def predict(m, g):
+    x = (np.array(feats(g, TEMP_DEFAULT), float) - m["mu"]) / m["sd"]
+    return float(x @ m["b"] + m["c"])
+
+
+full = fit(train)
+by_season = {y: fit([g for g in train if g["season"] != y]) for y in sorted({g["season"] for g in train})}
+
+
+def pay(price):
+    if price is None or abs(price) < 100 or abs(price) > 300:
+        price = -115
+    return 100 / abs(price) if price < 0 else price / 100
+
+
+def settle(x):
+    return None if x is None else (1 if x > 0 else 0 if x < 0 else 0.5)
+
+
+out_games = {}
+record = {}
+for g in lined:
+    if minn(g) >= 4:
+        m = by_season.get(g["season"], full) if g["state"] == "final" else full
+        pt = g["total"] + predict(m, g)
+    else:
+        pt = None
+    edge = None if pt is None else pt - g["total"]
+    done = g["state"] == "final" and g["hs"] is not None
+    tot = (g["hs"] + g["as_"] - g["total"]) if done else None
+    mar = (g["hs"] - g["as_"] + g["spread"]) if done else None
+    ph, pa, po, pu = (g["price"] + [None] * 4)[:4]
+    picks = []
+    if not g["indoor"] and g["temp"] is not None and g["temp"] < COLD_F:
+        picks.append(["cold", "under", g["total"], pu, settle(None if tot is None else -tot)])
+    h, a = g["h_r"], g["a_r"]
+    if minn(g) >= 4 and h["shp"] + a["shp"] >= SHOOTING:
+        picks.append(["shooting", "under", g["total"], pu, settle(None if tot is None else -tot)])
+    if minn(g) >= 4 and g["spread"] != 0:
+        dog_home = g["spread"] > 0
+        pdo_h, pdo_a = h["shp"] + h["sv"], a["shp"] + a["sv"]
+        gap = (pdo_a - pdo_h) if dog_home else (pdo_h - pdo_a)
+        if gap >= LUCK:
+            side = "home" if dog_home else "away"
+            line = g["spread"] if dog_home else -g["spread"]
+            res = None if mar is None else (mar if dog_home else -mar)
+            picks.append(["luck", side, line, ph if dog_home else pa, settle(res)])
+    if edge is not None and abs(edge) >= EDGE:
+        over = edge > 0
+        picks.append(
+            ["model", "over" if over else "under", g["total"], po if over else pu, settle(None if tot is None else (tot if over else -tot))]
+        )
+    out_games[g["id"]] = [None if pt is None else round(pt, 2), None if edge is None else round(edge, 2), picks]
+    for rule, _side, _line, price, res in picks:
+        if res is None:
+            continue
+        r = record.setdefault(rule, {}).setdefault(str(g["season"]), [0, 0, 0, 0.0])
+        if res == 1:
+            r[0] += 1
+            r[3] += pay(price)
+        elif res == 0:
+            r[1] += 1
+            r[3] -= 1
+        else:
+            r[2] += 1
+for rule in record.values():
+    for v in rule.values():
+        v[3] = round(v[3], 2)
+
+latest = max(years)
+teams = {
+    team: {k: round(v, 4) for k, v in rates(s).items()}
+    for (team, season), s in sums.items()
+    if season == latest
+}
+
+model = dict(
+    features=FEATS,
+    mean=[round(float(v), 4) for v in full["mu"]],
+    sd=[round(float(v), 4) for v in full["sd"]],
+    weights=[round(float(v), 4) for v in full["b"]],
+    intercept=round(full["c"], 4),
+    tempDefault=TEMP_DEFAULT,
+    trainedOn=len(train),
+    rules=dict(coldF=COLD_F, shooting=SHOOTING, luck=LUCK, edge=EDGE),
+)
+os.makedirs(os.path.dirname(OUT) or ".", exist_ok=True)
+with open(OUT, "w") as f:
+    json.dump(
+        dict(
+            updated=datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            season=latest,
+            model=model,
+            games=out_games,
+            teams=teams,
+            record=record,
+            indoor=sorted({g["venue"] for g in games if g["indoor"] and g["venue"]}),
+        ),
+        f,
+        separators=(",", ":"),
+    )
+print(f"model: trained on {len(train)} games; {len(out_games)} lined games; temp default {TEMP_DEFAULT:.0f}F")
+for rule, seasons in sorted(record.items()):
+    w = sum(v[0] for v in seasons.values())
+    l = sum(v[1] for v in seasons.values())
+    u = sum(v[3] for v in seasons.values())
+    by = " | ".join(f"{y} {v[0]}-{v[1]} {v[3]:+.1f}" for y, v in sorted(seasons.items()))
+    print(f"  {rule:9s} {w}-{l} {u:+.1f}u ({100 * u / max(w + l, 1):+.1f}%)  {by}")

@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { PageTitle, Panel, StatCard } from "@/components/shared/booth";
 import { ClaxResults, ClaxUpcoming } from "@/components/clax/ClaxTables";
+import { ClaxModelRecord } from "@/components/clax/ClaxModel";
 import { CLAX_FIRST_LINES_SEASON, claxPulse, claxSeasonOf } from "@/lib/clax/clax";
 import { useClaxSeason } from "@/lib/clax/use-clax";
 
@@ -93,6 +94,7 @@ function ClaxDashboard() {
                 : `The ${current} season starts in February.`
           }
         />
+        <ClaxModelRecord />
         <ClaxResults
           title={over ? `Recent games · ${shown.season} season` : "Recent games"}
           games={recent}
