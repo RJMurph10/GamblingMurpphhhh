@@ -11,7 +11,8 @@ import { usePllTeamStats } from "@/lib/pll/team-stats";
 import { usePllPlays } from "@/lib/pll/use-pll-plays";
 import { pbpQuarters } from "@/lib/pll/play-by-play";
 import { buildPllProbabilities, PLL_CLOCK } from "@/lib/pll/pll-probabilities";
-import { pllWeatherLine, usePllWeather } from "@/lib/pll/weather";
+import { usePllWeather } from "@/lib/pll/weather";
+import { weatherText } from "@/lib/clax/clax";
 import { PllModelCard } from "@/components/pll/PllModel";
 import { ProbabilityGraph, type ProbabilityKey } from "@/components/shared/ProbabilityGraph";
 import {
@@ -68,7 +69,7 @@ function PllGamePage() {
   const { gameId } = Route.useParams();
   const { game, season, loading } = useGame(gameId);
   const linesQ = usePllLines();
-  const [tab, setTab] = useState<"game" | "markets" | "rosters">("game");
+  const [tab, setTab] = useState<"game" | "markets" | "rosters" | "information">("game");
   const plays = usePllPlays(game);
   const teamStats = usePllTeamStats(game);
   if (!game)
@@ -103,7 +104,7 @@ function PllGamePage() {
       <ScoreBox game={game} season={season} lines={linesQ.data} />
 
       <nav
-        className={`grid ${started ? "grid-cols-3" : "grid-cols-2"} border-b border-line/15`}
+        className={`grid ${started ? "grid-cols-4" : "grid-cols-3"} border-b border-line/15`}
         aria-label="Game tabs"
       >
         {(
@@ -111,6 +112,7 @@ function PllGamePage() {
             ["game", "Game"],
             ...(started ? ([["markets", "Markets"]] as const) : []),
             ["rosters", "Rosters"],
+            ["information", "Information"],
           ] as const
         ).map(([v, label]) => (
           <button
@@ -126,6 +128,8 @@ function PllGamePage() {
       </nav>
 
       {tab === "rosters" ? <PllGameRosters game={game} season={season} /> : null}
+
+      {tab === "information" ? <PllGameInfo game={game} /> : null}
 
       {tab === "game" && started && quarters.home.length ? (
         <Panel padded={false}>
@@ -368,9 +372,6 @@ function ScoreBox({
   const home = teamOf(season, game.home.teamId);
   const started = game.status !== "scheduled";
   const isFinal = game.status === "final";
-  // faceoff weather where the week was played (finished games)
-  const weatherQ = usePllWeather();
-  const weather = pllWeatherLine(weatherQ.data?.[game.id]);
   const isOT = game.home.quarters.length > 4 || /OT/i.test(game.detail);
   const awayWon = isFinal && (game.away.score ?? 0) > (game.home.score ?? 0);
   const homeWon = isFinal && (game.home.score ?? 0) > (game.away.score ?? 0);
@@ -419,9 +420,6 @@ function ScoreBox({
   const ouClass = res?.ou === "over" ? "text-win" : res?.ou === "under" ? "text-loss" : "";
   return (
     <Panel className="p-4 sm:p-6">
-      <div className="mb-3 text-center font-mono text-[10px] uppercase tracking-wider text-faint">
-        {PHASE_LABEL[game.phase]} · {game.season}
-      </div>
       <div className="mx-auto flex max-w-2xl items-center justify-between">
         <div className="flex items-center gap-3 sm:gap-6">
           {club(away, game.away)}
@@ -448,16 +446,7 @@ function ScoreBox({
               className="mt-0.5 max-w-[12rem] truncate font-mono text-[10px] text-faint"
               title={[game.venue, game.city].filter(Boolean).join(", ")}
             >
-              {game.weekLabel ? `${game.weekLabel} · ` : ""}
               {game.city || game.venue}
-            </span>
-          ) : null}
-          {game.tv?.length ? (
-            <span className="font-mono text-[10px] text-faint">TV: {game.tv.join(" · ")}</span>
-          ) : null}
-          {weather ? (
-            <span className="font-mono text-[10px] text-faint" title="Faceoff weather (Open-Meteo)">
-              {weather}
             </span>
           ) : null}
         </div>
@@ -473,21 +462,6 @@ function ScoreBox({
             <>
               <PllLogo team={fav} className="size-4" />
               {favNumber}
-            </>
-          ) : (
-            "—"
-          )}
-        </span>
-        <span>·</span>
-        <span>ML:</span>
-        <span className="inline-flex items-center gap-1 font-semibold tabular-nums">
-          {line?.mlAway != null || line?.mlHome != null ? (
-            <>
-              <PllLogo team={away} className="size-4" />
-              {americanText(line?.mlAway)}
-              <span className="text-faint">/</span>
-              <PllLogo team={home} className="size-4" />
-              {americanText(line?.mlHome)}
             </>
           ) : (
             "—"
@@ -618,5 +592,91 @@ function GameLines({
         <PllSourceNote season={game.season} />
       </div>
     </Panel>
+  );
+}
+
+/**
+ * The Information tab, like the other sports': when and where, the round, TV, and the faceoff weather
+ * (Open-Meteo, saved after the game; the week's host city).
+ */
+function PllGameInfo({ game }: { game: PllGame }) {
+  const weatherQ = usePllWeather();
+  const w = weatherQ.data?.[game.id];
+  const when = new Date(game.date).toLocaleString([], {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+  const rows: [string, string][] = [
+    ["Faceoff", when],
+    ...(game.venue ? ([["Venue", game.venue]] as [string, string][]) : []),
+    ...(game.city ? ([["Where", game.city]] as [string, string][]) : []),
+    [
+      "Game",
+      [PHASE_LABEL[game.phase], game.weekLabel].filter(Boolean).join(" · ") || String(game.season),
+    ],
+    ...(game.tv?.length ? ([["TV", game.tv.join(" · ")]] as [string, string][]) : []),
+  ];
+  const weather: [string, string][] = !w
+    ? []
+    : w[5]
+      ? [["Weather", "Indoors"]]
+      : [
+          ...(w[0] != null ? ([["Temperature", `${w[0]}°F`]] as [string, string][]) : []),
+          ...(w[4] != null && weatherText(w[4])
+            ? ([["Conditions", weatherText(w[4])]] as [string, string][])
+            : []),
+          ...(w[2] != null
+            ? ([
+                ["Wind", `${w[2]} mph${w[3] != null && w[3] > w[2] ? `, gusts ${w[3]} mph` : ""}`],
+              ] as [string, string][])
+            : []),
+          ...(w[1] != null
+            ? ([["Precipitation", w[1] ? `${w[1]} in` : "None"]] as [string, string][])
+            : []),
+        ];
+  return (
+    <div className="grid gap-6 lg:grid-cols-2">
+      <Panel>
+        <h2 className="font-disp text-xl font-semibold uppercase tracking-tight">
+          Game information
+        </h2>
+        <dl className="mt-4 space-y-2 text-sm">
+          {rows.map(([k, v]) => (
+            <div key={k} className="flex justify-between gap-4">
+              <dt className="text-mute">{k}</dt>
+              <dd className="text-right" suppressHydrationWarning>
+                {v}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </Panel>
+      <Panel>
+        <h2 className="font-disp text-xl font-semibold uppercase tracking-tight">Weather</h2>
+        {weather.length ? (
+          <dl className="mt-4 space-y-2 text-sm">
+            {weather.map(([k, v]) => (
+              <div key={k} className="flex justify-between gap-4">
+                <dt className="text-mute">{k}</dt>
+                <dd className="text-right">{v}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : (
+          <p className="mt-3 font-mono text-xs text-mute">
+            {game.status === "final"
+              ? "No weather saved for this game."
+              : "Faceoff weather is saved after the game."}
+          </p>
+        )}
+        <p className="mt-3 font-mono text-[10px] text-faint">
+          At faceoff in the week&apos;s host city (Open-Meteo).
+        </p>
+      </Panel>
+    </div>
   );
 }
