@@ -226,7 +226,6 @@ export function WnbaGameDetailView({ gameId }: { gameId: string }) {
       {activeTab === "information" && game.status !== "live" ? (
         <div className="mt-6 grid gap-6 lg:grid-cols-2">
           <GameInfo game={game} />
-          {row ? <ModelCard row={row} /> : null}
         </div>
       ) : null}
     </>
