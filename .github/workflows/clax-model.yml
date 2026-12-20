@@ -7,9 +7,6 @@ on:
   schedule:
     - cron: "23 11 * 2-6 *"
   workflow_dispatch:
-  push:
-    branches: [clax-venues]
-    paths: [scripts/clax/model.py]
 
 permissions:
   contents: write
