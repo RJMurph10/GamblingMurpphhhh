@@ -12,6 +12,7 @@ import { usePllPlays } from "@/lib/pll/use-pll-plays";
 import { pbpQuarters } from "@/lib/pll/play-by-play";
 import { buildPllProbabilities, PLL_CLOCK } from "@/lib/pll/pll-probabilities";
 import { pllWeatherLine, usePllWeather } from "@/lib/pll/weather";
+import { PllModelCard } from "@/components/pll/PllModel";
 import { ProbabilityGraph, type ProbabilityKey } from "@/components/shared/ProbabilityGraph";
 import {
   americanText,
@@ -177,11 +178,17 @@ function PllGamePage() {
       {tab === "game" ? <PllPlayByPlay game={game} season={season} /> : null}
 
       {tab === "game" && !started ? (
-        <GameLines game={game} season={season} lines={linesQ.data} />
+        <div className="space-y-6">
+          <PllModelCard game={game} away={away} home={home} />
+          <GameLines game={game} season={season} lines={linesQ.data} />
+        </div>
       ) : null}
 
       {tab === "markets" && started ? (
-        <PllMarkets game={game} season={season} lines={linesQ.data} plays={plays} />
+        <div className="space-y-6">
+          <PllModelCard game={game} away={away} home={home} />
+          <PllMarkets game={game} season={season} lines={linesQ.data} plays={plays} />
+        </div>
       ) : null}
     </div>
   );
