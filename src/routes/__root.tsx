@@ -149,7 +149,27 @@ function LeagueSquare({ live, color, className }: { live: boolean; color?: strin
   );
 }
 
+/** League logos for the header (public/logos/leagues); a league without one keeps the GamblingXXX wordmark. */
+const LEAGUE_LOGOS: Partial<Record<string, string>> = {
+  nfl: "/logos/leagues/nfl.png",
+  nba: "/logos/leagues/nba.png",
+  nhl: "/logos/leagues/nhl.png",
+  mlb: "/logos/leagues/mlb.png",
+  wnba: "/logos/leagues/wnba.png",
+  pll: "/logos/leagues/pll.png",
+  nll: "/logos/leagues/nll.png",
+};
+
 function Logo({ league }: { league: League }) {
+  const src = LEAGUE_LOGOS[league.id];
+  if (src)
+    return (
+      <img
+        src={src}
+        alt={`Gambling${league.short}`}
+        className="h-8 w-auto max-w-[72px] object-contain sm:h-9"
+      />
+    );
   return (
     <span className="font-disp text-xl font-bold uppercase tracking-tight sm:text-2xl">
       Gambling<span className="text-acc">{league.short}</span>
