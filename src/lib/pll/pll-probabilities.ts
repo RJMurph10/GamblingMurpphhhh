@@ -84,7 +84,22 @@ export function pllMarkets(
   s: PllState,
   line: Pick<PllLine, "spread" | "total" | "mlHome" | "mlAway">,
 ) {
-  const m = PLL_MODEL;
+  return lacrosseMarkets(s, line, PLL_MODEL, REG);
+}
+
+/** The settings of a lacrosse league's model (goals): see PLL_MODEL. */
+export type LacrosseModel = typeof PLL_MODEL;
+
+/**
+ * The same model for any lacrosse league: its fitted settings and regulation length (seconds). Shared by
+ * the PLL and college lacrosse (src/lib/clax/clax-probabilities.ts).
+ */
+export function lacrosseMarkets(
+  s: PllState,
+  line: Pick<PllLine, "spread" | "total" | "mlHome" | "mlAway">,
+  m: LacrosseModel,
+  REG: number,
+) {
   const margin = s.homeScore - s.awayScore;
   const scored = s.homeScore + s.awayScore;
   const fullSd = Math.sqrt(m.marginSd ** 2 + m.lateMarginVar);
