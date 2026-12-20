@@ -2,6 +2,8 @@
  * Which leagues have a game in progress right now, from each ESPN scoreboard (today's games). Kept for
  * 45 seconds so the league menu's pulsing squares cost at most one round of requests a minute.
  */
+import { fetchJson } from "./espn-core.server";
+
 const ESPN = "https://site.api.espn.com/apis/site/v2/sports";
 
 /** League id → ESPN scoreboard (the college ones ask for all of Division I, not just the top 25). */
@@ -22,22 +24,36 @@ const BOARDS: Record<string, string> = {
 
 let cache: { at: number; ids: string[] } | null = null;
 
-async function isLive(path: string): Promise<boolean> {
+/** true / false, or null when ESPN didn't answer. */
+async function isLive(path: string): Promise<boolean | null> {
   try {
-    const r = await fetch(`${ESPN}/${path}`, { signal: AbortSignal.timeout(6000) });
-    if (!r.ok) return false;
-    const j = (await r.json()) as { events?: { status?: { type?: { state?: string } } }[] };
+    // the shared ESPN fetch: sends a User-Agent (ESPN turns away requests without one) and waits 12 s
+    const j = (await fetchJson(`${ESPN}/${path}`)) as {
+      events?: { status?: { type?: { state?: string } } }[];
+    };
     return (j.events ?? []).some((e) => e.status?.type?.state === "in");
   } catch {
-    return false;
+    return null;
   }
 }
 
 export async function fetchLiveLeagues(): Promise<string[]> {
   if (cache && Date.now() - cache.at < 45_000) return cache.ids;
   const entries = Object.entries(BOARDS);
-  const live = await Promise.all(entries.map(([, path]) => isLive(path)));
+  const live: (boolean | null)[] = new Array(entries.length).fill(null);
+  // four at a time: a Worker keeps only six connections open at once, and a queued request's timeout
+  // would otherwise run out while it waits
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: 4 }, async () => {
+      while (next < entries.length) {
+        const i = next++;
+        live[i] = await isLive(entries[i][1]);
+      }
+    }),
+  );
   const ids = entries.filter((_, i) => live[i]).map(([id]) => id);
-  cache = { at: Date.now(), ids };
+  // when ESPN didn't answer at all, ask again on the next check instead of keeping "nothing live"
+  if (live.some((v) => v !== null)) cache = { at: Date.now(), ids };
   return ids;
 }

@@ -11,6 +11,7 @@ export function useLiveLeagues(): Set<string> {
     queryKey: ["live-leagues"],
     queryFn: () => getLiveLeagues(),
     refetchInterval: 60_000,
+    refetchOnWindowFocus: true,
     staleTime: 30_000,
   });
   return new Set(q.data ?? []);
