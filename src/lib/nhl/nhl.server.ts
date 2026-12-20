@@ -21,6 +21,7 @@ import {
   type NhlStatus,
   type NhlTeamRef,
 } from "./nhl";
+import { playsWithTimeLeft } from "./nhl-live";
 import { finalCached, closingLookups, finalLinesStore } from "../shared/final-cache.server";
 import { athleteIdOf, findPropPrice, priceToAmerican } from "../shared/props.parse";
 
@@ -704,7 +705,8 @@ export function parseNhlSummary(json: any, gameId: string): NhlGameDetail | null
   const game = header ? parseEvent({ ...header, id: header.id ?? gameId }) : null;
   if (!game) return null;
 
-  const plays: NhlPlay[] = (Array.isArray(json?.plays) ? json.plays : []).map(
+  // ESPN's play clocks count up; the site shows time left (playsWithTimeLeft)
+  const rawPlays: NhlPlay[] = (Array.isArray(json?.plays) ? json.plays : []).map(
     (p: any, i: number) => ({
       id: String(p?.id ?? i),
       period: Number(p?.period?.number ?? 0) || 0,
@@ -719,6 +721,8 @@ export function parseNhlSummary(json: any, gameId: string): NhlGameDetail | null
       ...(p?.strength?.text ? { strength: String(p.strength.text) } : {}),
     }),
   );
+  const plays = playsWithTimeLeft(rawPlays, game);
+
 
   // Team statistics: a flat list, or groups of stats; flatten either way.
   const teamStats = (json?.boxscore?.teams ?? []).map((t: any) => {

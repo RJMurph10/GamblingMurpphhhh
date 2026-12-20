@@ -24,6 +24,39 @@ export const isShootoutPeriod = (game: Pick<NhlGame, "part">, period: number) =>
 const periodLength = (game: Pick<NhlGame, "part">, period: number) =>
   period <= 3 || game.part === "post" ? PERIOD_SECONDS : REG_OT_SECONDS;
 
+/**
+ * ESPN's NHL play-by-play clock counts up (time played in the period: 2:35, 3:21, 4:09…), while the site
+ * shows the time left, as hockey broadcasts do (17:25, 16:39, 15:51…). Per period, when the clocks mostly
+ * rise through the plays, each becomes the time left; a period already counting down is kept.
+ */
+export function playsWithTimeLeft<T extends Pick<NhlPlay, "period" | "clock">>(
+  plays: T[],
+  game: Pick<NhlGame, "part">,
+): T[] {
+  const up = new Map<number, number>();
+  const last = new Map<number, number>();
+  for (const p of plays) {
+    if (!/\d/.test(p.clock ?? "")) continue;
+    const s = clockSeconds(p.clock);
+    const prev = last.get(p.period);
+    if (prev !== undefined && s !== prev)
+      up.set(p.period, (up.get(p.period) ?? 0) + (s > prev ? 1 : -1));
+    last.set(p.period, s);
+  }
+  const fmt = (sec: number) =>
+    `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, "0")}`;
+  return plays.map((p) => {
+    if (
+      (up.get(p.period) ?? 0) <= 0 ||
+      isShootoutPeriod(game, p.period) ||
+      !/\d/.test(p.clock ?? "")
+    )
+      return p;
+    const len = periodLength(game, p.period);
+    return { ...p, clock: fmt(Math.max(0, len - Math.min(len, clockSeconds(p.clock)))) };
+  });
+}
+
 /** Game seconds played at a period and clock (time left in the period). */
 export function elapsedAt(game: Pick<NhlGame, "part">, period: number, clock: string): number {
   let t = 0;
