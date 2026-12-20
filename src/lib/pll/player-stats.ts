@@ -358,3 +358,37 @@ export function sheetGameRoster(teamId: string, date: string) {
     college: players.get(playerSlug(p.name))?.bio.college ?? null,
   }));
 }
+
+/** One player's line in a game's box score (from the owner's PLL sheets). */
+export interface PllBoxLine {
+  name: string;
+  pos: string;
+  num: number | null;
+  stats: PllStatLine & {
+    FOW?: number;
+    FOT?: number;
+    Sv?: number;
+    SA?: number;
+    GA?: number;
+    SvPct?: number;
+  };
+}
+
+/** A club's box score for one game (the sheet nearest the game's date), or undefined with no sheet. */
+export function sheetGameBox(teamId: string, date: string): PllBoxLine[] | undefined {
+  const t = new Date(date).getTime();
+  const day = new Date(t - 5 * 3_600_000).toISOString().slice(0, 10); // the game's Eastern date
+  const off = (x: { date: string }) =>
+    x.date === day ? -1 : Math.abs(new Date(`${x.date}T12:00:00Z`).getTime() - t);
+  const g = saved.games
+    .filter((x) => (PLL_CLUB_IDS[x.team] ?? x.team) === teamId && off(x) <= 1.5 * 86_400_000)
+    .sort((a, b) => off(a) - off(b))[0];
+  if (!g) return undefined;
+  const players = pllPlayers();
+  return g.players.map((p) => ({
+    name: p.name,
+    pos: p.pos ?? players.get(playerSlug(p.name))?.pos ?? "",
+    num: p.num ? Number(p.num) : null,
+    stats: p.stats as PllBoxLine["stats"],
+  }));
+}
