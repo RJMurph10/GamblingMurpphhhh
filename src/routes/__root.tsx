@@ -245,11 +245,18 @@ function LeagueMenu({ league, pathname }: { league: League; pathname: string }) 
                 }`}
               >
                 <LeagueSquare live={live.has(l.id)} color={LEAGUE_DOT[l.id]} className="size-2.5" />
-                {/* just the league: NFL, NBA… (the site name is already in the header) */}
-                <span
-                  className="font-disp text-lg font-bold uppercase tracking-tight"
-                  style={{ color: LEAGUE_DOT[l.id] }}
-                >
+                {/* the league's logo, then just the league: NFL, NBA… (the site name is in the header) */}
+                <span className="grid h-7 w-9 shrink-0 place-items-center">
+                  {LEAGUE_LOGOS[l.id] ? (
+                    <img
+                      src={LEAGUE_LOGOS[l.id]}
+                      alt=""
+                      className="max-h-7 max-w-9 object-contain"
+                      loading="lazy"
+                    />
+                  ) : null}
+                </span>
+                <span className="font-disp text-lg font-bold uppercase tracking-tight text-ink">
                   {l.short}
                 </span>
                 <span className="ml-auto font-mono text-[10px] text-faint">
