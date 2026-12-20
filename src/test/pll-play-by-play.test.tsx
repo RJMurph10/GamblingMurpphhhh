@@ -84,7 +84,7 @@ describe("PLL play-by-play (2026)", () => {
 });
 
 describe("PLL international games (national teams in ESPN's PLL feed)", () => {
-  it("tags them International with flags, and keeps them out of the clubs and playoffs", async () => {
+  it("leaves them off the site, and keeps the clubs' season and playoffs as they were", async () => {
     const intl = (await import("./fixtures/pll-2026-intl.json")).default;
     vi.stubGlobal(
       "fetch",
@@ -103,25 +103,12 @@ describe("PLL international games (national teams in ESPN's PLL feed)", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-11-21T12:00:00Z"));
     const s = await fresh(2026).finally(() => vi.useRealTimers());
-    const games = s.games.filter((g) => g.phase === "intl");
-    expect(games.length).toBe(8);
-    const names = new Set(
-      games
-        .flatMap((g) => [g.home.teamId, g.away.teamId])
-        .map((id) => s.teams.find((t) => t.id === id)?.short),
-    );
-    expect([...names].sort()).toEqual([
-      "Australia Men",
-      "Australia Women",
-      "Canada Men",
-      "Canada Women",
-      "Haudenosaunee Men",
-      "Haudenosaunee Women",
-      "USA Men",
-      "USA Women",
-    ]);
-    for (const t of s.teams.filter((x) => x.id.startsWith("intl-")))
-      expect(t.logo).toMatch(/^\/logos\/flags\/(usa|can|aus|hau)\.svg$/);
+    // national-team games aren't PLL games: none of them, and none of the national teams, reach the site
+    expect(s.games.some((g) => g.phase === "intl")).toBe(false);
+    expect(s.teams.some((t) => t.id.startsWith("intl-"))).toBe(false);
+    expect(
+      s.games.some((g) => g.home.teamId.startsWith("intl-") || g.away.teamId.startsWith("intl-")),
+    ).toBe(false);
     // the summer season is untouched: 5 playoff games, none of them international
     expect(s.games.filter((g) => g.phase === "playoffs").length).toBe(5);
   });
@@ -140,16 +127,15 @@ describe.each([2021, 2022, 2023, 2024, 2025])("PLL play-by-play (%i)", (season) 
       status: string;
       sides: [string, string, string, string][];
     }[];
-    const file = (
-      season === 2021
-        ? await import("@/data/pll-pbp-2021.json")
-        : season === 2022
-          ? await import("@/data/pll-pbp-2022.json")
-          : season === 2023
+    const file = (season === 2021
+      ? await import("@/data/pll-pbp-2021.json")
+      : season === 2022
+        ? await import("@/data/pll-pbp-2022.json")
+        : season === 2023
           ? await import("@/data/pll-pbp-2023.json")
           : season === 2024
-          ? await import("@/data/pll-pbp-2024.json")
-          : await import("@/data/pll-pbp-2025.json")
+            ? await import("@/data/pll-pbp-2024.json")
+            : await import("@/data/pll-pbp-2025.json")
     ).default as unknown as PllPbpFile;
     const games = espn
       .filter((e) => e.status === "STATUS_FINAL")

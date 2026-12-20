@@ -24,14 +24,26 @@ const BOARDS: Record<string, string> = {
 
 let cache: { at: number; ids: string[] } | null = null;
 
+type Event = {
+  status?: { type?: { state?: string } };
+  competitions?: { competitors?: { team?: { displayName?: string } }[] }[];
+};
+
+/**
+ * A national-team game ("USA Men", "Canada Women"…): ESPN files the international games under the
+ * PLL, but they aren't PLL games and don't make the PLL square pulse.
+ */
+const nationalGame = (e: Event) =>
+  (e.competitions?.[0]?.competitors ?? []).some((c) =>
+    /\b(men|women)$/i.test(c.team?.displayName ?? ""),
+  );
+
 /** true / false, or null when ESPN didn't answer. */
 async function isLive(path: string): Promise<boolean | null> {
   try {
     // the shared ESPN fetch: sends a User-Agent (ESPN turns away requests without one) and waits 12 s
-    const j = (await fetchJson(`${ESPN}/${path}`)) as {
-      events?: { status?: { type?: { state?: string } } }[];
-    };
-    return (j.events ?? []).some((e) => e.status?.type?.state === "in");
+    const j = (await fetchJson(`${ESPN}/${path}`)) as { events?: Event[] };
+    return (j.events ?? []).some((e) => e.status?.type?.state === "in" && !nationalGame(e));
   } catch {
     return null;
   }
