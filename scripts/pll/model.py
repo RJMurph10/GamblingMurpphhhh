@@ -7,10 +7,14 @@ team-stat sheets (src/data/pll-<year>-schedule.json, pll-team-stats-<year>.json)
 
 Writes pll/model.json:
   model   the totals model (ridge on goals vs the posted total): features, means, SDs, weights, intercept
-  games   per game with a line: [predicted total, edge vs the total, picks]
+  games   per game with a line: [predicted total, edge vs the total, picks, every]
+          every: the every-game picks like the NFL model — [predicted home margin, winner side, result,
+          spread side, result, over/under, result, home spread, total] (a total best bet sets the
+          over/under)
           picks: [rule, side, line, price, result, tier]; side "over"/"under"/"home"/"away"; result 1 win,
           0 loss, 0.5 push, null not played. History (2023-2026) uses leave-one-season-out fits.
   record  per rule and season: [wins, losses, pushes, units]
+  every   every-game picks by season: winner / ats / ou → [wins, losses, pushes]
 
 Tiers come from each rule's own record (owner, Dec 20): ★★ positive in all 4 seasons 2023-2026, ★ in
 3 of 4, else lean (research doc claude/pll-model.md). Samples are small (~40 lined games a season), so
@@ -144,12 +148,14 @@ def rates(s):
         n=n,
         shoot=(s["gf"] + 12) / (s["shots"] + 40),
         pace=(s["shots"] + s["oshots"] + 80 * 2) / (n + 2),
+        gf=(s["gf"] + 12 * 2) / (n + 2),
+        ga=(s["ga"] + 12 * 2) / (n + 2),
     )
 
 
 for g in games:
     for side, team in (("h", g["home"]), ("a", g["away"])):
-        g[f"{side}_r"] = rates(sums.setdefault((team, g["season"]), dict(n=0, gf=0, shots=0, oshots=0)))
+        g[f"{side}_r"] = rates(sums.setdefault((team, g["season"]), dict(n=0, gf=0, ga=0, shots=0, oshots=0)))
     if g["hs"] is None or g["as_"] is None:
         continue
     shots = stat_pair(g, "shots")
@@ -160,6 +166,7 @@ for g in games:
         s = sums[(team, g["season"])]
         s["n"] += 1
         s["gf"] += score[i]
+        s["ga"] += score[1 - i]
         s["shots"] += shots[i]
         s["oshots"] += shots[1 - i]
 
@@ -201,6 +208,41 @@ def predict(m, g):
 full = fit(train)
 loo = {s: fit([g for g in train if g["season"] != s]) for s in sorted({g["season"] for g in train})}
 
+# ---------- sides model: every game's winner and spread pick, like the NFL model ----------
+# Ridge on the home team's result against the spread (margin + spread) from the gap between the two
+# clubs' season-to-date rates; predicted home margin = −spread + that. Graded leave-one-season-out.
+SIDE_FEATS = ["spread", "d_gf", "d_ga", "d_shoot"]
+SIDE_LAMBDA = 60.0
+
+
+def side_feats(g):
+    h, a = g["h_r"], g["a_r"]
+    return [g["line"]["spread"], h["gf"] - a["gf"], h["ga"] - a["ga"], h["shoot"] - a["shoot"]]
+
+
+def side_ready(g):
+    return ready(g) and g["line"]["spread"] is not None
+
+
+side_train = [g for g in train if g["line"]["spread"] is not None]
+
+
+def side_fit(rows):
+    X = np.array([side_feats(g) for g in rows], float)
+    y = np.array([g["hs"] - g["as_"] + g["line"]["spread"] for g in rows], float)
+    mu, sd = X.mean(0), X.std(0) + 1e-9
+    Z = (X - mu) / sd
+    b = np.linalg.solve(Z.T @ Z + SIDE_LAMBDA * np.eye(Z.shape[1]), Z.T @ (y - y.mean()))
+    return dict(mu=mu, sd=sd, b=b, c=float(y.mean()))
+
+
+def side_predict(m, g):
+    return float(((np.array(side_feats(g), float) - m["mu"]) / m["sd"]) @ m["b"] + m["c"])
+
+
+side_full = side_fit(side_train)
+side_loo = {s: side_fit([g for g in side_train if g["season"] != s]) for s in sorted({g["season"] for g in side_train})}
+
 
 def pay(p):
     if p is None or abs(p) < 100:
@@ -212,7 +254,7 @@ def settle(x):
     return None if x is None else (1 if x > 0 else 0 if x < 0 else 0.5)
 
 
-out, record = {}, {}
+out, record, every_rec = {}, {}, {}
 for g in games:
     ln = g["line"]
     if not ln:
@@ -247,7 +289,38 @@ for g in games:
             picks.append(["playoff", side, 0, ln["mlh"] if home_fav else ln["mla"], res, "★"])
         elif not home_fav:
             picks.append(["home-dog", "home", 0, ln["mlh"], win, "★"])
-    out[g["id"]] = [None if pt is None else round(pt, 2), None if edge is None else round(edge, 2), picks]
+    # every-game picks (like the NFL model): winner, side against the spread, over/under; a total best
+    # bet sets the over/under
+    every = None
+    # every game with a spread and a total gets picks; before a club's 3rd game its rates are mostly the
+    # league prior, so those lean on the line
+    full_edge = edge
+    if full_edge is None and ln["total"] is not None:
+        full_edge = predict(loo.get(g["season"], full) if done else full, g)
+    if ln["spread"] is not None and full_edge is not None:
+        edge_e = full_edge
+        sm = side_loo.get(g["season"], side_full) if done else side_full
+        ats = side_predict(sm, g)
+        pm = -ln["spread"] + ats
+        win_home = pm > 0 if pm != 0 else ln["spread"] <= 0
+        ats_home = ats >= 0
+        over = edge_e > 0
+        for p in picks:
+            # side best bets are moneyline value bets (often the underdog), so they don't set the winner
+            if p[1] in ("over", "under"):
+                over = p[1] == "over"
+        mar = (g["hs"] - g["as_"] + ln["spread"]) if done else None
+        su = None if not done or g["hs"] == g["as_"] else int((g["hs"] > g["as_"]) == win_home)
+        atsr = settle(None if mar is None else (mar if ats_home else -mar))
+        our = settle(None if tot is None else (tot if over else -tot))
+        every = [round(pm, 2), "home" if win_home else "away", su, "home" if ats_home else "away", atsr,
+                 "over" if over else "under", our, ln["spread"], ln["total"]]
+        for key, res in (("winner", su), ("ats", atsr), ("ou", our)):
+            if res is None:
+                continue
+            r = every_rec.setdefault(key, {}).setdefault(str(g["season"]), [0, 0, 0])
+            r[0 if res == 1 else 1 if res == 0 else 2] += 1
+    out[g["id"]] = [None if pt is None else round(pt, 2), None if edge is None else round(edge, 2), picks, every]
     for rule, _s, _l, price, res, _t in picks:
         if res is None:
             continue
@@ -270,7 +343,7 @@ tiers = {}
 for rule, seasons in record.items():
     won = sum(1 for y in SEASONS if y in seasons and seasons[y][3] > 0)
     tiers[rule] = "★★" if won == 4 else "★" if won == 3 else "lean"
-for _pt, _e, picks in out.values():
+for _pt, _e, picks, _ev in out.values():
     for p in picks:
         p[5] = tiers.get(p[0], p[5])
 
@@ -286,16 +359,29 @@ with open(OUT, "w") as f:
                 weights=[round(float(v), 4) for v in full["b"]],
                 intercept=round(full["c"], 4),
                 trainedOn=len(train),
+                sides=dict(
+                    features=SIDE_FEATS,
+                    mean=[round(float(v), 4) for v in side_full["mu"]],
+                    sd=[round(float(v), 4) for v in side_full["sd"]],
+                    weights=[round(float(v), 4) for v in side_full["b"]],
+                    intercept=round(side_full["c"], 4),
+                ),
                 rules=dict(edge=EDGE, hotF=HOT_F),
             ),
             games=out,
             record=record,
             tiers=tiers,
+            every=every_rec,
         ),
         f,
         separators=(",", ":"),
     )
 print(f"PLL model: trained on {len(train)} games; {len(out)} games with a line; tiers {tiers}")
+for key, seasons in every_rec.items():
+    w = sum(v[0] for v in seasons.values())
+    l = sum(v[1] for v in seasons.values())
+    by = " | ".join(f"{y} {v[0]}-{v[1]}" for y, v in sorted(seasons.items()))
+    print(f"  every game {key:6s} {w}-{l} ({100 * w / max(w + l, 1):.1f}%)  {by}")
 for rule, seasons in sorted(record.items()):
     w = sum(v[0] for v in seasons.values())
     l = sum(v[1] for v in seasons.values())
