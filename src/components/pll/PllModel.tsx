@@ -72,7 +72,7 @@ export function PllModelCard({
               </span>
               <div className="min-w-0 flex-1">
                 <div className="font-semibold">{pickText(p, away, home)}</div>
-                <div className="text-xs text-mute">{PLL_RULES[p[0]].what}</div>
+                <div className="text-xs text-mute">{PLL_RULES[p[0]]?.what}</div>
               </div>
               {p[4] != null ? (
                 <span
