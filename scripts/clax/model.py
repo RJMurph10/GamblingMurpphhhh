@@ -6,7 +6,7 @@ play-by-play (pbp/<year>/<id>.json).
 
     python3 scripts/clax/model.py <saved-dir> <out-file>
 
-Writes clax/model.json:
+Writes clax/model-v2.json (model.json was the first version, before the tiers):
   model   the totals model (ridge on goals vs the posted total): feature names, means, SDs, weights,
           intercept, and the priors used to shrink each team's season-to-date rates
   games   per lined game: [predicted total, model edge vs the total (goals), picks]
@@ -40,6 +40,7 @@ COLD_F = 45
 SHOOTING = 0.60
 LUCK = 0.04
 EDGE = 1.0
+STAR_EDGE = 1.5
 
 # indoor venues by name (the dome, field houses); a game there has no weather
 INDOOR = re.compile(
@@ -268,6 +269,7 @@ def settle(x):
 
 out_games = {}
 record = {}
+original = {}
 for g in lined:
     if minn(g) >= 4:
         m = by_season.get(g["season"], full) if g["state"] == "final" else full
@@ -279,12 +281,17 @@ for g in lined:
     tot = (g["hs"] + g["as_"] - g["total"]) if done else None
     mar = (g["hs"] - g["as_"] + g["spread"]) if done else None
     ph, pa, po, pu = (g["price"] + [None] * 4)[:4]
-    picks = []
-    if not g["indoor"] and g["temp"] is not None and g["temp"] < COLD_F:
-        picks.append(["cold", "under", g["total"], pu, settle(None if tot is None else -tot)])
+    # the original rules (Dec 19): kept and graded as documented, shown as history only
+    orig = []
+    under = lambda: settle(None if tot is None else -tot)  # noqa: E731
+    cold = not g["indoor"] and g["temp"] is not None and g["temp"] < COLD_F
     h, a = g["h_r"], g["a_r"]
-    if minn(g) >= 4 and h["shp"] + a["shp"] >= SHOOTING:
-        picks.append(["shooting", "under", g["total"], pu, settle(None if tot is None else -tot)])
+    shooting = minn(g) >= 4 and h["shp"] + a["shp"] >= SHOOTING
+    if cold:
+        orig.append(["cold", "under", g["total"], pu, under()])
+    if shooting:
+        orig.append(["shooting", "under", g["total"], pu, under()])
+    luck = None
     if minn(g) >= 4 and g["spread"] != 0:
         dog_home = g["spread"] > 0
         pdo_h, pdo_a = h["shp"] + h["sv"], a["shp"] + a["sv"]
@@ -293,28 +300,53 @@ for g in lined:
             side = "home" if dog_home else "away"
             line = g["spread"] if dog_home else -g["spread"]
             res = None if mar is None else (mar if dog_home else -mar)
-            picks.append(["luck", side, line, ph if dog_home else pa, settle(res)])
+            luck = [side, line, ph if dog_home else pa, settle(res)]
+            orig.append(["luck", *luck])
+    model_side = None
     if edge is not None and abs(edge) >= EDGE:
         over = edge > 0
-        picks.append(
-            ["model", "over" if over else "under", g["total"], po if over else pu, settle(None if tot is None else (tot if over else -tot))]
-        )
+        model_side = "over" if over else "under"
+        orig.append(["model", model_side, g["total"], po if over else pu, settle(None if tot is None else (tot if over else -tot))])
+
+    # the model's picks (refined Dec 20): one total and one side per game, in tiers
+    # Tiers by how many seasons 2023-2026 the pick made money (owner, Dec 20):
+    #   ★★ positive all 4 seasons: stacked under (2+ of cold, hot shooting, model leaning under 1+),
+    #                              unlucky home underdog
+    #   ★  positive 3 of 4:        model 1.5+ goals off the total with no stack
+    #   lean 2 or fewer:           a lone under signal or a 1-1.5 model edge, the unlucky road dog
+    picks = []
+    signals = int(cold) + int(shooting) + int(model_side == "under")
+    if signals >= 2:
+        picks.append(["stack", "under", g["total"], pu, under(), "★★"])
+    elif edge is not None and abs(edge) >= STAR_EDGE:
+        over = edge > 0
+        picks.append(["model", "over" if over else "under", g["total"], po if over else pu,
+                      settle(None if tot is None else (tot if over else -tot)), "★"])
+    elif signals == 1 or model_side:
+        side = model_side or "under"
+        picks.append(["lean-total", side, g["total"], po if side == "over" else pu,
+                      settle(None if tot is None else (tot if side == "over" else -tot)), "lean"])
+    if luck:
+        picks.append(["home-dog" if luck[0] == "home" else "road-dog", *luck, "★★" if luck[0] == "home" else "lean"])
+
     out_games[g["id"]] = [None if pt is None else round(pt, 2), None if edge is None else round(edge, 2), picks]
-    for rule, _side, _line, price, res in picks:
-        if res is None:
-            continue
-        r = record.setdefault(rule, {}).setdefault(str(g["season"]), [0, 0, 0, 0.0])
-        if res == 1:
-            r[0] += 1
-            r[3] += pay(price)
-        elif res == 0:
-            r[1] += 1
-            r[3] -= 1
-        else:
-            r[2] += 1
-for rule in record.values():
-    for v in rule.values():
-        v[3] = round(v[3], 2)
+    for book, plist in ((record, picks), (original, orig)):
+        for rule, _side, _line, price, res, *_ in plist:
+            if res is None:
+                continue
+            r = book.setdefault(rule, {}).setdefault(str(g["season"]), [0, 0, 0, 0.0])
+            if res == 1:
+                r[0] += 1
+                r[3] += pay(price)
+            elif res == 0:
+                r[1] += 1
+                r[3] -= 1
+            else:
+                r[2] += 1
+for book in (record, original):
+    for rule in book.values():
+        for v in rule.values():
+            v[3] = round(v[3], 2)
 
 latest = max(years)
 teams = {
@@ -331,7 +363,7 @@ model = dict(
     intercept=round(full["c"], 4),
     tempDefault=TEMP_DEFAULT,
     trainedOn=len(train),
-    rules=dict(coldF=COLD_F, shooting=SHOOTING, luck=LUCK, edge=EDGE),
+    rules=dict(coldF=COLD_F, shooting=SHOOTING, luck=LUCK, edge=EDGE, starEdge=STAR_EDGE),
 )
 os.makedirs(os.path.dirname(OUT) or ".", exist_ok=True)
 with open(OUT, "w") as f:
@@ -343,15 +375,18 @@ with open(OUT, "w") as f:
             games=out_games,
             teams=teams,
             record=record,
+            original=original,
             indoor=sorted({g["venue"] for g in games if g["indoor"] and g["venue"]}),
         ),
         f,
         separators=(",", ":"),
     )
 print(f"model: trained on {len(train)} games; {len(out_games)} lined games; temp default {TEMP_DEFAULT:.0f}F")
-for rule, seasons in sorted(record.items()):
-    w = sum(v[0] for v in seasons.values())
-    l = sum(v[1] for v in seasons.values())
-    u = sum(v[3] for v in seasons.values())
-    by = " | ".join(f"{y} {v[0]}-{v[1]} {v[3]:+.1f}" for y, v in sorted(seasons.items()))
-    print(f"  {rule:9s} {w}-{l} {u:+.1f}u ({100 * u / max(w + l, 1):+.1f}%)  {by}")
+for title, book in (("model picks", record), ("original rules", original)):
+    print(title)
+    for rule, seasons in sorted(book.items()):
+        w = sum(v[0] for v in seasons.values())
+        l = sum(v[1] for v in seasons.values())
+        u = sum(v[3] for v in seasons.values())
+        by = " | ".join(f"{y} {v[0]}-{v[1]} {v[3]:+.1f}" for y, v in sorted(seasons.items()))
+        print(f"  {rule:10s} {w}-{l} {u:+.1f}u ({100 * u / max(w + l, 1):+.1f}%)  {by}")
