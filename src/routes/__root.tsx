@@ -149,7 +149,40 @@ function LeagueSquare({ live, color, className }: { live: boolean; color?: strin
   );
 }
 
+/** League logos for the header (public/logos/leagues); a league without one keeps the GamblingXXX wordmark. */
+const LEAGUE_LOGOS: Partial<Record<string, string>> = {
+  nfl: "/logos/leagues/nfl.png",
+  nba: "/logos/leagues/nba.png",
+  nhl: "/logos/leagues/nhl.png",
+  mlb: "/logos/leagues/mlb.png",
+  wnba: "/logos/leagues/wnba.png",
+  pll: "/logos/leagues/pll.png",
+  nll: "/logos/leagues/nll.png",
+  cfb: "/logos/leagues/cfb.png",
+  cbb: "/logos/leagues/cbb.png",
+  wcbb: "/logos/leagues/wcbb.png",
+  cbase: "/logos/leagues/cbase.png",
+  clax: "/logos/leagues/clax.png",
+};
+
 function Logo({ league }: { league: League }) {
+  const src = LEAGUE_LOGOS[league.id];
+  if (src)
+    return (
+      <span className="flex items-center gap-1.5">
+        <img
+          src={src}
+          alt={`Gambling${league.short}`}
+          className="h-8 w-auto max-w-[72px] object-contain sm:h-9"
+        />
+        {/* the NCAA's basketball badge is the same for men and women: say which */}
+        {league.id === "wcbb" ? (
+          <span className="rounded-md bg-acc/15 px-1.5 py-0.5 font-disp text-xs font-bold uppercase tracking-wide text-acc ring-1 ring-acc/40">
+            Women&apos;s
+          </span>
+        ) : null}
+      </span>
+    );
   return (
     <span className="font-disp text-xl font-bold uppercase tracking-tight sm:text-2xl">
       Gambling<span className="text-acc">{league.short}</span>
