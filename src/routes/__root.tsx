@@ -17,6 +17,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { isModuleLoadError, recoverModuleLoad } from "@/lib/shared/module-recovery";
 import { LEAGUES, leagueFromPath, switchLeaguePath, type League } from "../lib/shared/leagues";
+import { useLiveLeagues } from "../lib/shared/live-leagues.functions";
 import { AssistantChat } from "@/components/shared/AssistantChat";
 
 const nflNav = [
@@ -129,6 +130,25 @@ const LEAGUE_DOT: Record<string, string> = {
   nll: "var(--acc-nll)",
 };
 
+/** A league's square; it pulses while one of the league's games is in progress. */
+function LeagueSquare({ live, color, className }: { live: boolean; color?: string; className: string }) {
+  return (
+    <span className={`relative inline-flex shrink-0 ${className}`} title={live ? "Live games now" : undefined}>
+      {live ? (
+        <span
+          className="absolute inset-0 animate-ping rounded-[3px] opacity-75 motion-reduce:hidden"
+          style={{ background: color ?? "var(--acc)" }}
+        />
+      ) : null}
+      <span
+        className={`relative size-full rounded-[3px] ${color ? "" : "bg-acc"} ${live ? "motion-safe:animate-pulse" : ""}`}
+        style={color ? { background: color } : undefined}
+      />
+      {live ? <span className="sr-only">live games now</span> : null}
+    </span>
+  );
+}
+
 function Logo({ league }: { league: League }) {
   return (
     <span className="font-disp text-xl font-bold uppercase tracking-tight sm:text-2xl">
@@ -141,6 +161,7 @@ function Logo({ league }: { league: League }) {
 function LeagueMenu({ league, pathname }: { league: League; pathname: string }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const live = useLiveLeagues();
   useEffect(() => {
     if (!open) return;
     const close = (e: MouseEvent | KeyboardEvent) => {
@@ -168,7 +189,7 @@ function LeagueMenu({ league, pathname }: { league: League; pathname: string }) 
         title="Switch league"
         className="flex items-center gap-2 rounded-lg outline-none ring-acc/40 focus-visible:ring-2"
       >
-        <span className="size-3 rounded-[3px] bg-acc" />
+        <LeagueSquare live={live.has(league.id)} className="size-3" />
         <Logo league={league} />
         <span className="hidden items-center gap-1 rounded-full px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-mute ring-1 ring-line/15 sm:inline-flex">
           ▾ Leagues
@@ -190,7 +211,7 @@ function LeagueMenu({ league, pathname }: { league: League; pathname: string }) 
                   l.id === league.id ? "bg-line/5" : ""
                 }`}
               >
-                <span className="size-2.5 rounded-[3px]" style={{ background: LEAGUE_DOT[l.id] }} />
+                <LeagueSquare live={live.has(l.id)} color={LEAGUE_DOT[l.id]} className="size-2.5" />
                 <span className="font-disp text-lg font-bold uppercase tracking-tight">
                   Gambling<span style={{ color: LEAGUE_DOT[l.id] }}>{l.short}</span>
                 </span>

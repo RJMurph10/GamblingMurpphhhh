@@ -16,6 +16,8 @@ import type { QueryClient, QueryKey } from "@tanstack/react-query";
  * football game pages ("nfl-game") are kept while upcoming or finished, never while live (see gameCopyOk).
  */
 const NOT_PERSISTED = new Set([
+  // which leagues are live right now (the menu's pulsing squares): never from an old visit
+  "live-leagues",
   "nba-game",
   "nhl-game",
   "mlb-game",
