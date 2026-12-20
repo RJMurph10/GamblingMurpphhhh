@@ -88,7 +88,7 @@ export const LEAGUES: League[] = [
     name: "College lacrosse (men's D-I)",
     prefix: "/clax",
     live: true,
-    sections: ["teams", "games"],
+    sections: ["teams", "games", "model"],
   },
   {
     id: "pll",
@@ -96,7 +96,7 @@ export const LEAGUES: League[] = [
     name: "Premier Lacrosse League",
     prefix: "/pll",
     live: true,
-    sections: ["teams", "games", "players"],
+    sections: ["teams", "games", "players", "model"],
   },
   {
     id: "nll",

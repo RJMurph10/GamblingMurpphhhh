@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { PllModelPulse, PllModelRecord } from "@/components/pll/PllModel";
+import { PllModelPulse } from "@/components/pll/PllModel";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageTitle, Panel, PanelHeader } from "@/components/shared/booth";
 import { PllLinesNote, PllLogo, PllSourceNote } from "@/components/pll/PllBits";
@@ -109,8 +109,8 @@ function PllDashboard() {
         <PllModelPulse season={season} />
         <p className="-mt-3 font-mono text-[10px] uppercase tracking-wider text-faint">
           Model picks every game with a saved line · flat 1u a pick at DraftKings&apos; price ·{" "}
-          <Link to="/pll/games" className="text-acc">
-            All games →
+          <Link to="/pll/model" className="text-acc">
+            Model →
           </Link>
         </p>
       </section>
@@ -146,7 +146,6 @@ function PllDashboard() {
             <PllSourceNote season={season} />
           </div>
           <PllTotals games={s?.games ?? []} />
-          <PllModelRecord />
         </section>
 
         <aside className="min-w-0 space-y-6 lg:col-span-4">

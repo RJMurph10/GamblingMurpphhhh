@@ -68,6 +68,7 @@ const pllNav = [
   { to: "/pll/teams", label: "Teams" },
   { to: "/pll/games", label: "Games" },
   { to: "/pll/players", label: "Players" },
+  { to: "/pll/model", label: "Model" },
 ] as const;
 
 const nllNav = [
@@ -103,6 +104,7 @@ const claxNav = [
   { to: "/clax", label: "Dashboard" },
   { to: "/clax/teams", label: "Teams" },
   { to: "/clax/games", label: "Games" },
+  { to: "/clax/model", label: "Model" },
 ] as const;
 
 const cfbNav = [
