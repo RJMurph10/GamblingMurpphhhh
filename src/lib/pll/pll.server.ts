@@ -72,21 +72,20 @@ const NATIONS: [RegExp, { abbr: string; short: string; flag: string }][] = [
   [/haudenosaunee|iroquois/i, { abbr: "HAU", short: "Haudenosaunee", flag: "hau" }],
 ];
 const nationOf = (t: EspnTeam) => {
-  const name = t.displayName ?? t.name ?? "";
-  if (!/\b(men|women)$/i.test(name)) return undefined;
-  return (
-    NATIONS.find(([re]) => re.test(name))?.[1] ?? {
-      abbr: t.abbreviation ?? "",
-      short: t.location ?? name,
-      flag: "",
-    }
-  );
+  const name = [t.displayName, t.name, t.shortDisplayName, t.location].filter(Boolean).join(" ");
+  // a known nation under any name ESPN uses ("USA United States Men", "United States", "Lacrosse
+  // Canada", "Haudenosaunee Nationals"; the Global Lacrosse Games knockout games had no "Men"/"Women"),
+  // or any other "… Men" / "… Women" team
+  const known = NATIONS.find(([re]) => re.test(name))?.[1];
+  if (known) return known;
+  if (!/\b(men|women)$/i.test(t.displayName ?? t.name ?? "")) return undefined;
+  return { abbr: t.abbreviation ?? "", short: t.location ?? name, flag: "" };
 };
 const isIntl = (t?: EspnTeam) => Boolean(t && nationOf(t));
 const intlId = (t: EspnTeam) => `intl-${t.id}`;
 const toIntlTeam = (t: EspnTeam): PllTeam => {
   const n = nationOf(t)!;
-  const side = /women$/i.test(t.displayName ?? t.name ?? "") ? "Women" : "Men";
+  const side = /women\b/i.test(t.displayName ?? t.name ?? "") ? "Women" : "Men";
   return {
     id: intlId(t),
     abbr: n.abbr,
@@ -141,8 +140,9 @@ async function load(year: number): Promise<PllSeason> {
   const teams = new Map<string, PllTeam>();
   const allStar = new Set<string>();
   for (const { team } of tl?.sports?.[0]?.leagues?.[0]?.teams ?? []) {
-    if (isAllStar(team)) allStar.add(String(team.id));
-    else if (isIntl(team)) teams.set(intlId(team), toIntlTeam(team));
+    // a national team first: "Team USA" would otherwise read as an All-Star team
+    if (isIntl(team)) teams.set(intlId(team), toIntlTeam(team));
+    else if (isAllStar(team)) allStar.add(String(team.id));
     else teams.set(String(team.id), toTeam(team));
   }
   const raw: Omit<PllGame, "phase">[] = [];
@@ -153,8 +153,8 @@ async function load(year: number): Promise<PllSeason> {
     if (!h?.team || !a?.team) continue;
     for (const c of [h, a]) {
       const id = clubId(c.team!);
-      if (isAllStar(c.team)) allStar.add(id);
-      else if (isIntl(c.team)) teams.set(id, toIntlTeam(c.team!));
+      if (isIntl(c.team)) teams.set(id, toIntlTeam(c.team!));
+      else if (isAllStar(c.team)) allStar.add(id);
       else if (!teams.has(id)) teams.set(id, { ...toTeam(c.team!), id });
     }
     const state = e.status?.type?.state;

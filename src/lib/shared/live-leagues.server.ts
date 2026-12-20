@@ -35,7 +35,9 @@ type Event = {
  */
 const nationalGame = (e: Event) =>
   (e.competitions?.[0]?.competitors ?? []).some((c) =>
-    /\b(men|women)$/i.test(c.team?.displayName ?? ""),
+    /\b(men|women)$|united states|\busa\b|canada|australia|haudenosaunee|iroquois|england/i.test(
+      c.team?.displayName ?? "",
+    ),
   );
 
 /** true / false, or null when ESPN didn't answer. */

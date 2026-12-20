@@ -86,6 +86,26 @@ describe("PLL play-by-play (2026)", () => {
 describe("PLL international games (national teams in ESPN's PLL feed)", () => {
   it("leaves them off the site, and keeps the clubs' season and playoffs as they were", async () => {
     const intl = (await import("./fixtures/pll-2026-intl.json")).default;
+    // the knockout games carried other names, with no "Men"/"Women" ("United States", "Haudenosaunee
+    // Nationals") and ESPN logos: they're national teams too
+    const knockout = JSON.parse(JSON.stringify(intl.events[0]));
+    knockout.id = "999999901";
+    knockout.date = "2026-12-13T19:00Z";
+    const [k1, k2] = knockout.competitions[0].competitors;
+    Object.assign(k1.team, {
+      id: "999001",
+      displayName: "United States",
+      name: "United States",
+      shortDisplayName: "United States",
+      location: "United States",
+    });
+    Object.assign(k2.team, {
+      id: "999002",
+      displayName: "Haudenosaunee Nationals",
+      name: "Nationals",
+      shortDisplayName: "Haudenosaunee",
+      location: "Haudenosaunee",
+    });
     vi.stubGlobal(
       "fetch",
       vi.fn(async (url: string) => ({
@@ -93,7 +113,10 @@ describe("PLL international games (national teams in ESPN's PLL feed)", () => {
         json: async () =>
           String(url).includes("/teams")
             ? fixture.teams
-            : { ...fixture.scoreboard, events: [...fixture.scoreboard.events, ...intl.events] },
+            : {
+                ...fixture.scoreboard,
+                events: [...fixture.scoreboard.events, ...intl.events, knockout],
+              },
       })),
     );
     vi.resetModules(); // the season above is cached in the module
@@ -109,6 +132,8 @@ describe("PLL international games (national teams in ESPN's PLL feed)", () => {
     expect(
       s.games.some((g) => g.home.teamId.startsWith("intl-") || g.away.teamId.startsWith("intl-")),
     ).toBe(false);
+    expect(s.games.some((g) => g.id === "999999901")).toBe(false);
+    expect(s.teams.some((t) => /united states|haudenosaunee/i.test(t.name))).toBe(false);
     // the summer season is untouched: 5 playoff games, none of them international
     expect(s.games.filter((g) => g.phase === "playoffs").length).toBe(5);
   });
