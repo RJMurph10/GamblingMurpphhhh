@@ -1,8 +1,8 @@
 import { useMemo } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageTitle, Panel } from "@/components/shared/booth";
 import { ClaxResults, ClaxUpcoming } from "@/components/clax/ClaxTables";
-import { ClaxModelPulse, ClaxModelRecord } from "@/components/clax/ClaxModel";
+import { ClaxModelPulse } from "@/components/clax/ClaxModel";
 import { CLAX_FIRST_LINES_SEASON, claxSeasonOf } from "@/lib/clax/clax";
 import { useClaxSeason } from "@/lib/clax/use-clax";
 import { showUpcoming } from "@/lib/shared/season-window";
@@ -48,6 +48,12 @@ function ClaxDashboard() {
         title="Season pulse"
       />
       <ClaxModelPulse season={shown.season} />
+      <p className="-mt-3 mb-6 font-mono text-[10px] uppercase tracking-wider text-faint">
+        Model picks every lined game · flat 1u a pick at DraftKings&apos; price ·{" "}
+        <Link to="/clax/model" className="text-acc">
+          Model →
+        </Link>
+      </p>
       <div className="space-y-6">
         {live.length ? <ClaxResults title="Live games" games={live} emptyText="" /> : null}
         {/* like MLB: no Upcoming panel in the offseason until a week before the first game */}
@@ -57,7 +63,6 @@ function ClaxDashboard() {
             emptyText={now.isLoading ? "Loading…" : "No games in the next week."}
           />
         ) : null}
-        <ClaxModelRecord />
         <ClaxResults
           title={over ? `Recent games · ${shown.season} season` : "Recent games"}
           games={recent}

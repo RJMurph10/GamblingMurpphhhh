@@ -22,6 +22,13 @@ export type PllPick = [
 
 export interface PllModelFile {
   updated: string;
+  /** The totals model (ridge, goals vs the posted total per SD of each input) and the sides model. */
+  model?: {
+    features: string[];
+    weights: number[];
+    trainedOn: number;
+    sides?: { features: string[]; weights: number[] };
+  };
   /** game id → [predicted total, edge vs the total, picks, every-game picks]. */
   games: Record<string, [number | null, number | null, PllPick[], PllEvery | null]>;
   /** rule → season → [wins, losses, pushes, units]. */
