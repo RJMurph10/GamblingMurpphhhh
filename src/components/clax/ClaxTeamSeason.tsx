@@ -1,113 +1,85 @@
 /**
- * A college lacrosse team's season stats tab, laid out like the PLL team page's: headline cards, the team
- * against its opponents, then every player's and goalie's season line (sortable). Built from the NCAA box
- * scores and play-by-play of the team's games (2022 on; src/lib/clax/clax-pbp.ts).
+ * A college lacrosse team's Stats tab, laid out like the NFL team page's: a Team / Players switch; Team is
+ * the team's totals against its opponents, Players is each player's season by group (scoring, faceoffs,
+ * possession, goalies). Built from the NCAA box scores and play-by-play of the team's games (2022 on;
+ * src/lib/clax/clax-pbp.ts).
  */
-import { useMemo, useState } from "react";
-import { Panel, PanelHeader, StatCard } from "@/components/shared/booth";
+import { useMemo, useState, type ReactNode } from "react";
+import { Panel, PanelHeader } from "@/components/shared/booth";
 import type { ClaxGame } from "@/lib/clax/clax";
 import {
   CLAX_PBP_FIRST,
   claxTeamSeason,
   useClaxGameFiles,
-  type ClaxSeasonPlayer,
   type ClaxTotals,
 } from "@/lib/clax/clax-pbp";
 
 const per = (v: number, gp: number) => (gp ? (v / gp).toFixed(1) : "—");
 const pct = (a: number, b: number) => (b ? `${((100 * a) / b).toFixed(1)}%` : "—");
 
-interface Row {
-  label: string;
-  team: string;
-  opp: string;
-  /** Which side is better: the team's number is higher (1), lower (-1), or no call (0). */
-  better: number;
+/** The NFL team page's stat table: a label column, then numbers. */
+function StatTable({
+  headers,
+  rows,
+  narrow = false,
+}: {
+  headers: string[];
+  rows: ReactNode[][];
+  narrow?: boolean;
+}) {
+  return (
+    <div className="overflow-x-auto">
+      <table className={`w-full text-sm ${narrow ? "" : "min-w-[520px]"}`}>
+        <thead>
+          <tr className="text-left font-mono text-[10px] uppercase tracking-wider text-faint">
+            {headers.map((h, i) => (
+              <th key={`${h}-${i}`} className="px-3 py-2 font-normal first:px-4 last:px-4">
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-line/5">
+          {rows.map((row, i) => (
+            <tr key={i} className="hover:bg-line/5">
+              {row.map((cell, j) => (
+                <td
+                  key={j}
+                  className={`px-3 py-2.5 first:px-4 last:px-4 ${j === 0 ? (narrow ? "font-medium" : "whitespace-nowrap font-medium") : "whitespace-nowrap font-mono tabular-nums text-mute"}`}
+                >
+                  {cell}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
 }
 
-function rows(t: ClaxTotals, o: ClaxTotals): Row[] {
-  const cmp = (a: number, b: number, lowerBetter = false) =>
-    a === b ? 0 : a > b !== lowerBetter ? 1 : -1;
-  const r = (
-    label: string,
-    a: number,
-    b: number,
-    show: (x: number, t: ClaxTotals) => string,
-    lower = false,
-  ) => ({
-    label,
-    team: show(a, t),
-    opp: show(b, o),
-    better: cmp(a, b, lower),
-  });
-  const g = (x: number, s: ClaxTotals) => per(x, s.gp);
-  const fo = t.foTotal > 0;
-  return [
-    r("Goals / game", t.goals, o.goals, g),
-    r("Assists / game", t.assists, o.assists, g),
-    r("Shots / game", t.shots, o.shots, g),
-    r("Shots on goal / game", t.sog, o.sog, g),
-    {
-      label: "Shooting %",
-      team: pct(t.goals, t.shots),
-      opp: pct(o.goals, o.shots),
-      better: cmp(t.goals / (t.shots || 1), o.goals / (o.shots || 1)),
-    },
-    {
-      label: "Man-up",
-      team: t.ppo ? `${t.ppg} of ${t.ppo} (${pct(t.ppg, t.ppo)})` : String(t.ppg),
-      opp: o.ppo ? `${o.ppg} of ${o.ppo} (${pct(o.ppg, o.ppo)})` : String(o.ppg),
-      better: cmp(t.ppg / (t.ppo || 1), o.ppg / (o.ppo || 1)),
-    },
-    ...(fo
-      ? [
-          {
-            label: "Faceoff %",
-            team: pct(t.fo, t.foTotal),
-            opp: pct(o.fo, o.foTotal),
-            better: cmp(t.fo, o.fo),
-          },
-        ]
-      : []),
-    r("Ground balls / game", t.gb, o.gb, g),
-    ...(t.clearTries
-      ? [
-          {
-            label: "Clears",
-            team: pct(t.clears, t.clearTries),
-            opp: pct(o.clears, o.clearTries),
-            better: cmp(t.clears / t.clearTries, o.clears / (o.clearTries || 1)),
-          },
-        ]
-      : []),
-    r("Turnovers / game", t.to, o.to, g, true),
-    r("Caused turnovers / game", t.ct, o.ct, g),
-    r("Saves / game", t.saves, o.saves, g),
-    {
-      label: "Save %",
-      team: pct(t.saves, t.saves + t.ga),
-      opp: pct(o.saves, o.saves + o.ga),
-      better: cmp(t.saves / (t.saves + t.ga || 1), o.saves / (o.saves + o.ga || 1)),
-    },
-    r("Penalties / game", t.pen, o.pen, g, true),
-  ];
+function Empty({ text }: { text: string }) {
+  return (
+    <Panel>
+      <p className="py-8 text-center font-mono text-[11px] uppercase tracking-wider text-faint">
+        {text}
+      </p>
+    </Panel>
+  );
 }
 
-type SortKey = "p" | "g" | "a" | "sh" | "sog" | "gb" | "to" | "ct" | "fo" | "gp";
-const COLS: [SortKey, string][] = [
-  ["gp", "GP"],
-  ["p", "P"],
-  ["g", "G"],
-  ["a", "A"],
-  ["sh", "Sh"],
-  ["sog", "SOG"],
-  ["gb", "GB"],
-  ["to", "TO"],
-  ["ct", "CT"],
-  ["fo", "FO"],
-];
-const valueOf = (p: ClaxSeasonPlayer, k: SortKey) =>
-  k === "p" ? p.g + p.a : k === "fo" ? p.foW + p.foL : p[k];
+/** "39.1%" with "27/69" under it (so both columns fit on a phone). */
+const ratio = (m: number, a: number): ReactNode =>
+  a ? (
+    <span>
+      {pct(m, a)}
+      <span className="block text-[10px] text-faint">
+        {m}/{a}
+      </span>
+    </span>
+  ) : (
+    "—"
+  );
 
 export function ClaxTeamSeason({
   teamId,
@@ -120,180 +92,169 @@ export function ClaxTeamSeason({
 }) {
   const { files, loading } = useClaxGameFiles(games);
   const s = useMemo(() => claxTeamSeason(teamId, games, files), [teamId, games, files]);
-  const [sort, setSort] = useState<SortKey>("p");
-  const finished = games.filter((g) => g.status === "final").length;
+  const [view, setView] = useState<"team" | "players">("team");
   if (season < CLAX_PBP_FIRST)
-    return (
-      <Panel>
-        <p className="py-6 text-center font-mono text-xs text-mute">
-          The NCAA has no box scores or play-by-play for college lacrosse before 2022.
-        </p>
-      </Panel>
-    );
+    return <Empty text="The NCAA has no college lacrosse stats before 2022" />;
   if (!s.team.gp)
     return (
-      <Panel>
-        <p className="py-6 text-center font-mono text-xs text-mute">
-          {loading ? "Adding up the box scores…" : "No finished games with stats this season."}
-        </p>
-      </Panel>
+      <Empty text={loading ? "Loading season statistics…" : "No finished games yet this season."} />
     );
   const t = s.team;
   const o = s.opp;
-  const players = [...s.players].sort(
-    (a, b) => valueOf(b, sort) - valueOf(a, sort) || b.g + b.a - (a.g + a.a) || b.gb - a.gb,
-  );
-  const th = "whitespace-nowrap px-2 py-2 font-normal";
-  const td = "whitespace-nowrap px-2 py-1.5";
-  return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard label="Goals for / game" value={per(t.goals, t.gp)} note={`${t.gp} games`} />
-        <StatCard label="Goals against / game" value={per(o.goals, o.gp)} />
-        <StatCard
-          label="Faceoff %"
-          value={t.foTotal ? pct(t.fo, t.foTotal) : "—"}
-          note={t.foTotal ? `${t.fo} of ${t.foTotal}` : undefined}
-        />
-        <StatCard label="Save %" value={pct(t.saves, t.saves + t.ga)} note={`${t.saves} saves`} />
-      </div>
-
-      <Panel padded={false}>
-        <PanelHeader
-          title="Team stats"
-          aside={
-            <span className="label-mono">
-              {season} · {t.gp} of {finished} games{loading ? " · loading…" : ""}
-            </span>
-          }
-        />
-        <div className="flex items-center justify-between border-b border-line/10 px-4 py-2 font-mono text-[11px] uppercase tracking-wider text-mute">
-          <span className="w-28">Team</span>
-          <span />
-          <span className="w-28 text-right">Opponents</span>
-        </div>
-        <div className="divide-y divide-line/5">
-          {rows(t, o).map((r) => (
-            <div
-              key={r.label}
-              className="flex items-center px-4 py-2 font-mono text-[12px] tabular-nums"
-            >
-              <span
-                className={`w-28 ${r.better > 0 ? "font-semibold text-foreground" : "text-mute"}`}
-              >
-                {r.team}
-              </span>
-              <span className="flex-1 text-center font-sans text-xs text-mute">{r.label}</span>
-              <span
-                className={`w-28 text-right ${r.better < 0 ? "font-semibold text-foreground" : "text-mute"}`}
-              >
-                {r.opp}
-              </span>
-            </div>
-          ))}
-        </div>
-      </Panel>
-
-      <Panel padded={false}>
-        <PanelHeader
-          title="Player stats"
-          aside={<span className="label-mono">{season} · tap a column to sort</span>}
-        />
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[560px] text-sm">
-            <thead>
-              <tr className="text-right font-mono text-[10px] uppercase tracking-wider text-faint">
-                <th className="sticky left-0 bg-panel px-4 py-2 text-left font-normal">Player</th>
-                {COLS.map(([k, label]) => (
-                  <th key={k} className={th}>
-                    <button
-                      type="button"
-                      onClick={() => setSort(k)}
-                      className={`uppercase ${sort === k ? "text-acc" : "hover:text-foreground"}`}
-                    >
-                      {label}
-                    </button>
-                  </th>
-                ))}
-                <th className={`${th} pr-4`}>Pen</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-line/5 font-mono tabular-nums">
-              {players.map((p) => (
-                <tr key={p.name} className="text-right hover:bg-line/5">
-                  <td className="sticky left-0 max-w-[10rem] truncate whitespace-nowrap bg-panel px-4 py-1.5 text-left font-sans font-semibold">
-                    {p.number ? (
-                      <span className="mr-1.5 font-mono text-[10px] font-normal text-faint">
-                        {p.number}
-                      </span>
-                    ) : null}
-                    {p.name}
-                  </td>
-                  <td className={`${td} text-mute`}>{p.gp}</td>
-                  <td className={`${td} font-semibold`}>{p.g + p.a}</td>
-                  <td className={td}>{p.g}</td>
-                  <td className={td}>{p.a}</td>
-                  <td className={td}>{p.sh}</td>
-                  <td className={td}>{p.sog}</td>
-                  <td className={td}>{p.gb}</td>
-                  <td className={td}>{p.to}</td>
-                  <td className={td}>{p.ct}</td>
-                  <td className={`${td} text-mute`}>
-                    {p.foW + p.foL
-                      ? `${p.foW}/${p.foW + p.foL} (${Math.round((100 * p.foW) / (p.foW + p.foL))}%)`
-                      : ""}
-                  </td>
-                  <td className={`${td} pr-4 text-mute`}>{p.pen || ""}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Panel>
-
-      {s.goalies.length ? (
-        <Panel padded={false}>
-          <PanelHeader title="Goalies" />
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="text-right font-mono text-[10px] uppercase tracking-wider text-faint">
-                  <th className="px-4 py-2 text-left font-normal">Goalie</th>
-                  <th className={th}>GP</th>
-                  <th className={th}>GA</th>
-                  <th className={th}>Sv</th>
-                  <th className={th}>GA / gm</th>
-                  <th className={`${th} pr-4`}>Sv%</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line/5 font-mono tabular-nums">
-                {[...s.goalies]
-                  .sort((a, b) => b.saves + b.ga - (a.saves + a.ga))
-                  .map((g) => (
-                    <tr key={g.name} className="text-right hover:bg-line/5">
-                      <td className="max-w-[12rem] truncate px-4 py-1.5 text-left font-sans font-semibold">
-                        {g.number ? (
-                          <span className="mr-1.5 font-mono text-[10px] font-normal text-faint">
-                            {g.number}
-                          </span>
-                        ) : null}
-                        {g.name}
-                      </td>
-                      <td className={`${td} text-mute`}>{g.gp}</td>
-                      <td className={td}>{g.ga}</td>
-                      <td className={`${td} font-semibold`}>{g.saves}</td>
-                      <td className={td}>{per(g.ga, g.gp)}</td>
-                      <td className={`${td} pr-4`}>{pct(g.saves, g.saves + g.ga)}</td>
-                    </tr>
-                  ))}
-              </tbody>
-            </table>
-          </div>
-        </Panel>
+  const g = t.gp;
+  type TRow = [string, (x: ClaxTotals) => ReactNode];
+  const teamRows: TRow[] = [
+    ["Goals / game", (x) => per(x.goals, x.gp)],
+    ["Assists / game", (x) => per(x.assists, x.gp)],
+    ["Shots / game", (x) => per(x.shots, x.gp)],
+    ["Shots on goal / game", (x) => per(x.sog, x.gp)],
+    ["Shooting %", (x) => pct(x.goals, x.shots)],
+    ["Man-up", (x) => ratio(x.ppg, x.ppo)],
+    ...(t.foTotal ? ([["Faceoffs", (x: ClaxTotals) => ratio(x.fo, x.foTotal)]] as TRow[]) : []),
+    ["Ground balls / game", (x) => per(x.gb, x.gp)],
+    ...(t.clearTries
+      ? ([["Clears", (x: ClaxTotals) => ratio(x.clears, x.clearTries)]] as TRow[])
+      : []),
+    ["Turnovers / game", (x) => per(x.to, x.gp)],
+    ["Caused turnovers / game", (x) => per(x.ct, x.gp)],
+    ["Saves / game", (x) => per(x.saves, x.gp)],
+    ["Save %", (x) => pct(x.saves, x.saves + x.ga)],
+    ["Penalties / game", (x) => per(x.pen, x.gp)],
+    ["Penalty minutes / game", (x) => per(x.penSec / 60, x.gp)],
+  ];
+  const margin = o.to - t.to;
+  const name = (n: string, num: number) => (
+    <span>
+      {num ? (
+        <span className="mr-1.5 font-mono text-[10px] font-normal text-faint">{num}</span>
       ) : null}
+      {n}
+    </span>
+  );
+  const scorers = [...s.players]
+    .filter((p) => p.g + p.a + p.sh > 0)
+    .sort((a, b) => b.g + b.a - (a.g + a.a) || b.g - a.g);
+  const fo = [...s.players]
+    .filter((p) => p.foW + p.foL > 0)
+    .sort((a, b) => b.foW + b.foL - (a.foW + a.foL));
+  const poss = [...s.players]
+    .filter((p) => p.gb + p.to + p.ct + p.pen > 0)
+    .sort((a, b) => b.gb - a.gb || b.ct - a.ct);
+  return (
+    <div className="space-y-5">
+      <div
+        className="flex gap-1 rounded-lg border border-line/10 bg-panel p-1"
+        role="tablist"
+        aria-label="Stats view"
+      >
+        {(["team", "players"] as const).map((v) => (
+          <button
+            key={v}
+            type="button"
+            role="tab"
+            aria-selected={view === v}
+            onClick={() => setView(v)}
+            className={`flex-1 rounded-md px-4 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider transition-colors ${
+              view === v ? "bg-acc text-black" : "text-mute hover:text-foreground"
+            }`}
+          >
+            {v === "team" ? "Team" : "Players"}
+          </button>
+        ))}
+      </div>
+      {view === "team" ? (
+        <Panel padded={false}>
+          <PanelHeader
+            title="Team stats"
+            aside={
+              <span className="label-mono">
+                {g} GP · TO margin {margin > 0 ? `+${margin}` : margin}
+              </span>
+            }
+          />
+          <StatTable
+            narrow
+            headers={["", "Team", "Opponents"]}
+            rows={teamRows.map(([label, f]) => [label, f(t), f(o)])}
+          />
+        </Panel>
+      ) : (
+        <div className="space-y-5">
+          <Panel padded={false}>
+            <PanelHeader title="Scoring" aside={<span className="label-mono">{g} GP</span>} />
+            <StatTable
+              headers={["Player", "GP", "G", "A", "PTS", "SH", "SOG", "SH%", "MU G", "GWG"]}
+              rows={scorers.map((p) => [
+                name(p.name, p.number),
+                p.gp,
+                p.g,
+                p.a,
+                p.g + p.a,
+                p.sh,
+                p.sog,
+                p.sh ? `${Math.round((100 * p.g) / p.sh)}%` : "—",
+                p.ppg,
+                p.gwg,
+              ])}
+            />
+          </Panel>
+          {fo.length ? (
+            <Panel padded={false}>
+              <PanelHeader title="Faceoffs" />
+              <StatTable
+                narrow
+                headers={["Player", "GP", "W", "L", "FO%"]}
+                rows={fo.map((p) => [
+                  name(p.name, p.number),
+                  p.gp,
+                  p.foW,
+                  p.foL,
+                  pct(p.foW, p.foW + p.foL),
+                ])}
+              />
+            </Panel>
+          ) : null}
+          <Panel padded={false}>
+            <PanelHeader title="Possession" />
+            <StatTable
+              headers={["Player", "GP", "GB", "TO", "CT", "PEN", "PIM"]}
+              rows={poss.map((p) => [
+                name(p.name, p.number),
+                p.gp,
+                p.gb,
+                p.to,
+                p.ct,
+                p.pen,
+                p.penSec
+                  ? `${Math.floor(p.penSec / 60)}:${String(p.penSec % 60).padStart(2, "0")}`
+                  : "—",
+              ])}
+            />
+          </Panel>
+          {s.goalies.length ? (
+            <Panel padded={false}>
+              <PanelHeader title="Goalies" />
+              <StatTable
+                narrow
+                headers={["Player", "GP", "GA", "SV", "GA/G", "SV%"]}
+                rows={[...s.goalies]
+                  .sort((a, b) => b.saves + b.ga - (a.saves + a.ga))
+                  .map((x) => [
+                    name(x.name, x.number),
+                    x.gp,
+                    x.ga,
+                    x.saves,
+                    per(x.ga, x.gp),
+                    pct(x.saves, x.saves + x.ga),
+                  ])}
+              />
+            </Panel>
+          ) : null}
+        </div>
+      )}
       <p className="font-mono text-[10px] text-faint">
-        Added up from the NCAA box scores of this season&apos;s games (2022 box scores are counted
-        from the play-by-play); faceoffs and clears are counted from the play-by-play.
+        {season} · from the NCAA box scores of {g} games{loading ? " (more loading)" : ""}; faceoffs
+        and clears are counted from the play-by-play.
       </p>
     </div>
   );
