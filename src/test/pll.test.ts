@@ -230,3 +230,28 @@ describe("PLL when ESPN doesn't answer", () => {
     expect((f.mock.calls[0][1]?.headers as Record<string, string>)["User-Agent"]).toBeTruthy();
   });
 });
+
+describe("PLL standings in 2020 (the Championship Series bubble, no regular season)", () => {
+  it("count the Championship Series games", async () => {
+    const { standings } = await import("@/lib/pll/pll");
+    const team = (id: string) => ({ id, name: id, short: id, abbr: id, logo: "", color: "" });
+    const game = (id: string, home: string, away: string, hs: number, as: number) => ({
+      id,
+      date: "2020-07-25T20:00Z",
+      season: 2020,
+      status: "final" as const,
+      phase: "champ" as const,
+      home: { teamId: home, score: hs },
+      away: { teamId: away, score: as },
+    });
+    const rows = standings({
+      season: 2020,
+      teams: [team("a"), team("b")],
+      games: [game("1", "a", "b", 12, 9), game("2", "b", "a", 10, 11)],
+    } as never);
+    expect(rows.map((r) => [r.team.id, r.w, r.l])).toEqual([
+      ["a", 2, 0],
+      ["b", 0, 2],
+    ]);
+  });
+});
