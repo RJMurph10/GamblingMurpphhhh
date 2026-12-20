@@ -7,18 +7,18 @@
   "id": "104",
   "abbr": "BU",
   "name": "Boston University Terriers",
-  "score": 82
+  "score": 84
  },
  "home": {
   "id": "2349",
   "abbr": "UML",
   "name": "UMass Lowell River Hawks",
-  "score": 48
+  "score": 61
  },
  "neutral": false,
  "venue": "Kennedy Family Athletic Complex",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-20T01:07:04.550Z",
@@ -477,5 +477,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 84,
+  "home": 61
+ }
 }
