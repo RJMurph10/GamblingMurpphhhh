@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageTitle, Panel, PanelHeader } from "@/components/shared/booth";
 import { ConferenceTourneyBanner } from "@/components/shared/ConferenceTourneyBanner";
@@ -11,6 +11,9 @@ import { MarketsViewTabs } from "@/components/shared/MarketsViewTabs";
 import { PostedLinePregamePanel } from "@/components/shared/PostedLinePregamePanel";
 import { linesFromOdds } from "@/lib/shared/pregame";
 import { PREGAME_NOTES, pregameSide } from "@/lib/shared/pregame-notes";
+import { ProbabilityGraph, type ProbabilityKey } from "@/components/shared/ProbabilityGraph";
+import { buildClaxProbabilities, CLAX_CLOCK, claxLine } from "@/lib/clax/clax-probabilities";
+import { useMatchupColors } from "@/lib/shared/team-color";
 
 /** The NFL game page's tabs; Stats and Props wait for data the NCAA doesn't publish. */
 type GameTab = "gamecast" | "stats" | "markets" | "props" | "information";
@@ -182,8 +185,15 @@ function ClaxGamePage() {
 
       {tab === "markets" ? (
         <div className="space-y-6">
-          <MarketsViewTabs view={marketsView} onChange={setMarketsView} first="Model" />
-          {marketsView === "model" ? (
+          <MarketsViewTabs
+            view={marketsView}
+            onChange={setMarketsView}
+            first={game.status === "scheduled" ? "Model" : "Probabilities"}
+          />
+          {marketsView === "model" && game.status !== "scheduled" ? (
+            // live and finished games: moneyline, cover and over/under chances through the game
+            <ClaxProbabilities game={game} />
+          ) : marketsView === "model" ? (
             // the pregame model on DraftKings' line: no-vig win chance, margin and total outcomes
             <PostedLinePregamePanel
               league="clax"
@@ -400,6 +410,104 @@ function ClaxGameLines({ game }: { game: ClaxGame }) {
           No line was saved for this game.
         </p>
       )}
+    </Panel>
+  );
+}
+
+/**
+ * Probabilities for live and finished games, like the NFL's: Moneyline / Cover / Total chances through
+ * the game from our lacrosse model on DraftKings' pregame line, drawn at each quarter break.
+ */
+function ClaxProbabilities({ game }: { game: ClaxGame }) {
+  const [market, setMarket] = useState<"moneyline" | "cover" | "total">("moneyline");
+  const points = useMemo(() => buildClaxProbabilities(game), [game]);
+  const line = claxLine(game);
+  const hex = (c: string) => (c.startsWith("#") ? c : `#${c}`);
+  const colors = useMatchupColors(
+    { logoUrl: game.away.team.logo, color: hex(game.away.team.color) },
+    { logoUrl: game.home.team.logo, color: hex(game.home.team.color) },
+  );
+  const away = { abbr: game.away.team.abbr, color: colors.away, logo: game.away.team.logo };
+  const home = { abbr: game.home.team.abbr, color: colors.home, logo: game.home.team.logo };
+  const key: ProbabilityKey =
+    market === "total"
+      ? "overProbability"
+      : market === "cover"
+        ? "homeCoverProbability"
+        : "homeWinProbability";
+  const note =
+    (market === "total"
+      ? "Over chance is our estimate from the score, the clock and the pregame total."
+      : market === "cover"
+        ? "Cover chance is our estimate from the score, the clock and the pregame spread."
+        : "Win chance is our estimate from the score, the clock and the pregame moneyline.") +
+    (game.status === "live"
+      ? " It updates at each quarter break and at the current score."
+      : " College lacrosse has no play-by-play here, so it's drawn at each quarter break.");
+  const spread = line?.spread;
+  const fav =
+    spread == null
+      ? null
+      : spread <= 0
+        ? `${home.abbr} ${spread === 0 ? "PK" : spread}`
+        : `${away.abbr} -${spread}`;
+  return (
+    <Panel>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <h2 className="font-disp text-xl font-semibold uppercase tracking-tight">Probabilities</h2>
+        <div className="text-right text-xs text-mute">
+          <div>
+            Spread: <span className="font-mono font-semibold text-foreground">{fav ?? "—"}</span>
+          </div>
+          <div className="mt-1">
+            Total:{" "}
+            <span className="font-mono font-semibold text-foreground">{line?.total ?? "—"}</span>
+          </div>
+        </div>
+      </div>
+      <div
+        className="mt-4 grid grid-cols-3 gap-1 rounded-lg border border-line/10 p-1"
+        role="tablist"
+        aria-label="Probability type"
+      >
+        {(
+          [
+            ["moneyline", "Moneyline"],
+            ["cover", "Cover"],
+            ["total", "Total"],
+          ] as const
+        ).map(([v, label]) => (
+          <button
+            key={v}
+            type="button"
+            role="tab"
+            aria-selected={market === v}
+            onClick={() => setMarket(v)}
+            className={`rounded-md px-2 py-2.5 font-disp text-xs font-semibold uppercase tracking-wider transition-colors sm:text-sm ${market === v ? "bg-acc text-black" : "text-mute hover:bg-line/5 hover:text-foreground"}`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <ProbabilityGraph
+        points={points}
+        probabilityKey={key}
+        away={away}
+        home={home}
+        logo={(t) => <img src={t.logo} alt={t.abbr} className="size-8 object-contain" />}
+        totalLine={line?.total ?? undefined}
+        clock={CLAX_CLOCK}
+        note={points.length ? note : undefined}
+        unavailableText={
+          line
+            ? market === "total"
+              ? "Over/under probability needs the game's pregame total, which isn't saved for this game."
+              : market === "cover"
+                ? "Cover probability needs the game's pregame spread, which isn't saved for this game."
+                : "Win probability needs the game's pregame line, which isn't saved for this game."
+            : "No pregame line is saved for this game, so there's nothing to graph."
+        }
+      />
     </Panel>
   );
 }
