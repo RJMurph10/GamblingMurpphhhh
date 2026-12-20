@@ -3,13 +3,17 @@
  * picks) and the dashboard's record of each ★ rule by season.
  */
 import { Panel, PanelHeader } from "@/components/shared/booth";
+import { ModelPulseCards } from "@/components/shared/ModelPulse";
 import type { ClaxGame } from "@/lib/clax/clax";
 import {
   ORIGINAL_RULES,
   RULES,
+  bestBetRecord,
   claxModelFor,
+  everyRecord,
   ruleRecord,
   useClaxModel,
+  type ClaxEvery,
   type ClaxModelFile,
   type ClaxPick,
   type ClaxRule,
@@ -70,6 +74,7 @@ export function ClaxModelCard({ game }: { game: ClaxGame }) {
           </div>
         ))}
       </div>
+      {v.every ? <EveryPicks game={game} every={v.every} /> : null}
       {v.picks.length ? (
         <ul className="divide-y divide-line/5">
           {v.picks.map((p, i) => {
@@ -97,7 +102,7 @@ export function ClaxModelCard({ game }: { game: ClaxGame }) {
           })}
         </ul>
       ) : (
-        <p className="px-4 py-3 text-sm text-mute">No pick on this game.</p>
+        <p className="px-4 py-3 text-sm text-mute">No ★ pick on this game.</p>
       )}
       <p className="border-t border-line/10 px-4 py-2 font-mono text-[10px] text-faint">
         ★★ picks made money at DraftKings&apos; prices in all four seasons since 2023, ★ picks in
@@ -234,5 +239,61 @@ export function ClaxModelRecord() {
         </Panel>
       ) : null}
     </div>
+  );
+}
+
+function EveryPicks({ game, every }: { game: ClaxGame; every: ClaxEvery }) {
+  const [margin, win, winR, ats, atsR, ou, ouR] = every;
+  const name = (side: "home" | "away") => {
+    const t = side === "home" ? game.home.team : game.away.team;
+    return t.short || t.name;
+  };
+  const spread = game.odds?.spread;
+  const line = spread == null ? null : ats === "home" ? spread : -spread;
+  const cells: [string, string, number | null][] = [
+    ["Winner", `${name(win)} by ${Math.abs(margin).toFixed(1)}`, winR],
+    ["Spread", `${name(ats)}${line == null ? "" : ` ${line > 0 ? "+" : ""}${line}`}`, atsR],
+    [
+      "Total",
+      `${ou === "over" ? "Over" : "Under"}${game.odds?.total == null ? "" : ` ${game.odds.total}`}`,
+      ouR,
+    ],
+  ];
+  return (
+    <div className="grid grid-cols-3 divide-x divide-line/10 border-b border-line/10 text-center">
+      {cells.map(([label, text, r]) => (
+        <div key={label} className="px-1.5 py-3">
+          <div className="label-mono">{label}</div>
+          <div className="mt-1 text-sm font-semibold">{text}</div>
+          {r != null ? (
+            <div
+              className={`mt-0.5 font-mono text-[10px] font-semibold uppercase ${r === 1 ? "text-win" : r === 0 ? "text-loss" : "text-mute"}`}
+            >
+              {resultText(r)}
+            </div>
+          ) : null}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** The dashboard's NFL-style model row: winners, totals, covers and ★ best-bet units for a season. */
+export function ClaxModelPulse({ season }: { season: number }) {
+  const q = useClaxModel();
+  const f = q.data;
+  if (!f?.every) return null;
+  const have = Object.keys(f.every.winner ?? {}).sort();
+  const s = have.includes(String(season)) ? String(season) : have[have.length - 1];
+  if (!s) return null;
+  return (
+    <ModelPulseCards
+      season={s}
+      winner={everyRecord(f, "winner", [s])}
+      ou={everyRecord(f, "ou", [s])}
+      ats={everyRecord(f, "ats", [s])}
+      best={bestBetRecord(f, [s])}
+      bestAll={bestBetRecord(f)}
+    />
   );
 }

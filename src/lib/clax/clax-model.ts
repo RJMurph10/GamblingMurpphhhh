@@ -54,16 +54,43 @@ export interface ClaxModelFile {
     intercept: number;
     tempDefault: number;
     trainedOn: number;
+    /** The sides model: the home team's result against the spread from the teams' rate gaps. */
+    sides?: {
+      features: string[];
+      mean: number[];
+      sd: number[];
+      weights: number[];
+      intercept: number;
+    };
     rules: { coldF: number; shooting: number; luck: number; edge: number; starEdge: number };
   };
-  /** id → [predicted total, edge vs the total, picks]. */
-  games: Record<string, [number | null, number | null, ClaxPick[]]>;
+  /** id → [predicted total, edge vs the total, picks, every-game picks]. */
+  games: Record<string, [number | null, number | null, ClaxPick[], ClaxEvery?]>;
   teams: Record<string, ClaxTeamRates>;
   /** The model's picks: rule → season → [wins, losses, pushes, units]. */
   record: Record<string, Record<string, [number, number, number, number]>>;
   /** The original Dec 19 rules, same shape (history). */
   original?: Record<string, Record<string, [number, number, number, number]>>;
+  /** Every-game picks by season: winner / ats / ou → season → [wins, losses, pushes]. */
+  every?: Record<EveryKind, Record<string, [number, number, number]>>;
 }
+
+export type EveryKind = "winner" | "ats" | "ou";
+type Side = "home" | "away";
+/**
+ * The every-game picks, like the NFL model: [predicted home margin, winner, result, spread side,
+ * result, over/under, result] (result 1 win, 0 loss, 0.5 push, null not played). A best bet on the
+ * game sets its side.
+ */
+export type ClaxEvery = [
+  number,
+  Side,
+  number | null,
+  Side,
+  number | null,
+  "over" | "under",
+  number | null,
+];
 
 export const RULES: Record<ClaxRule, { name: string; what: string; tier: ClaxTier }> = {
   stack: {
@@ -116,6 +143,7 @@ export interface ClaxModelView {
   predicted: number | null;
   edge: number | null;
   picks: ClaxPick[];
+  every: ClaxEvery | null;
   /** Worked out here from the teams' current rates (no saved prediction yet). */
   live: boolean;
 }
@@ -127,7 +155,14 @@ export function claxModelFor(
 ): ClaxModelView | null {
   if (!file) return null;
   const saved = file.games[game.id];
-  if (saved) return { predicted: saved[0], edge: saved[1], picks: saved[2], live: false };
+  if (saved)
+    return {
+      predicted: saved[0],
+      edge: saved[1],
+      picks: saved[2],
+      every: saved[3] ?? null,
+      live: false,
+    };
   const total = game.odds?.total;
   const spread = game.odds?.spread;
   const h = file.teams[game.home.team.id];
@@ -171,7 +206,41 @@ export function claxModelFor(
           : ["road-dog", "away", -spread, null, null, "lean"],
       );
   }
-  return { predicted: total + diff, edge: diff, picks, live: true };
+  let every: ClaxEvery | null = null;
+  if (m.sides && spread != null) {
+    const sx: Record<string, number> = {
+      spread,
+      d_gf: h.gf - a.gf,
+      d_ga: h.ga - a.ga,
+      d_shp: h.shp - a.shp,
+      d_sv: h.sv - a.sv,
+      d_fo: h.fo - a.fo,
+      d_to: h.to - a.to,
+      d_clr: h.clr - a.clr,
+    };
+    const sm = m.sides;
+    const ats = sm.features.reduce(
+      (t, f, i) => t + ((sx[f] - sm.mean[i]) / sm.sd[i]) * sm.weights[i],
+      sm.intercept,
+    );
+    const margin = -spread + ats;
+    let atsSide: Side = ats >= 0 ? "home" : "away";
+    let ou: "over" | "under" = diff > 0 ? "over" : "under";
+    for (const p of picks) {
+      if (p[1] === "home" || p[1] === "away") atsSide = p[1];
+      else ou = p[1];
+    }
+    every = [
+      margin,
+      margin > 0 || (margin === 0 && spread <= 0) ? "home" : "away",
+      null,
+      atsSide,
+      null,
+      ou,
+      null,
+    ];
+  }
+  return { predicted: total + diff, edge: diff, picks, every, live: true };
 }
 
 /** A rule's record over the given seasons (all when omitted). */
@@ -196,4 +265,35 @@ export function ruleRecord(
     u += v[3];
   }
   return { w, l, p, u, roi: w + l ? u / (w + l) : 0 };
+}
+
+/** The every-game record over the given seasons (all when omitted). */
+export function everyRecord(file: ClaxModelFile, kind: EveryKind, seasons?: string[]) {
+  const by = file.every?.[kind] ?? {};
+  let w = 0;
+  let l = 0;
+  let p = 0;
+  for (const k of seasons ?? Object.keys(by)) {
+    const v = by[k];
+    if (!v) continue;
+    w += v[0];
+    l += v[1];
+    p += v[2];
+  }
+  return { w, l, p, pct: w + l ? w / (w + l) : null };
+}
+
+/** The ★ best bets (★★ and ★, not leans) over the given seasons: record and units. */
+export function bestBetRecord(file: ClaxModelFile, seasons?: string[]) {
+  let w = 0;
+  let l = 0;
+  let u = 0;
+  for (const [rule, info] of Object.entries(RULES)) {
+    if (info.tier === "lean") continue;
+    const r = ruleRecord(file, rule, seasons);
+    w += r.w;
+    l += r.l;
+    u += r.u;
+  }
+  return { w, l, u, roi: w + l ? u / (w + l) : 0 };
 }

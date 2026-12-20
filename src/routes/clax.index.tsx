@@ -2,9 +2,10 @@ import { useMemo } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { PageTitle, Panel, StatCard } from "@/components/shared/booth";
 import { ClaxResults, ClaxUpcoming } from "@/components/clax/ClaxTables";
-import { ClaxModelRecord } from "@/components/clax/ClaxModel";
+import { ClaxModelPulse, ClaxModelRecord } from "@/components/clax/ClaxModel";
 import { CLAX_FIRST_LINES_SEASON, claxPulse, claxSeasonOf } from "@/lib/clax/clax";
 import { useClaxSeason } from "@/lib/clax/use-clax";
+import { showUpcoming } from "@/lib/shared/season-window";
 
 export const Route = createFileRoute("/clax/")({
   head: () => ({
@@ -42,7 +43,6 @@ function ClaxDashboard() {
     [games],
   );
   const pulse = useMemo(() => claxPulse(games), [games]);
-  const first = now.data.games.find((g) => g.status === "scheduled");
   const over = !started && shown.season !== current;
   return (
     <>
@@ -50,17 +50,8 @@ function ClaxDashboard() {
         eyebrow={`Home dashboard · ${shown.season} D-I season${over ? " (final)" : ""}`}
         title="Season pulse"
       />
+      <ClaxModelPulse season={shown.season} />
       <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard
-          label="Games played"
-          value={pulse.finals ? String(pulse.finals) : "—"}
-          note={`Division I, ${shown.season}`}
-        />
-        <StatCard
-          label="Goals per game"
-          value={pulse.goalsPerGame == null ? "—" : pulse.goalsPerGame.toFixed(1)}
-          note="both teams"
-        />
         <StatCard
           label="Moneyline favorites"
           value={pct(pulse.favWin)}
@@ -81,19 +72,26 @@ function ClaxDashboard() {
               : "no lines saved"
           }
         />
+        <StatCard
+          label="Games played"
+          value={pulse.finals ? String(pulse.finals) : "—"}
+          note={`Division I, ${shown.season}`}
+        />
+        <StatCard
+          label="Goals per game"
+          value={pulse.goalsPerGame == null ? "—" : pulse.goalsPerGame.toFixed(1)}
+          note="both teams"
+        />
       </div>
       <div className="space-y-6">
         {live.length ? <ClaxResults title="Live games" games={live} emptyText="" /> : null}
-        <ClaxUpcoming
-          games={now.data.games}
-          emptyText={
-            now.isLoading
-              ? "Loading…"
-              : first
-                ? "No games in the next week."
-                : `The ${current} season starts in February.`
-          }
-        />
+        {/* like MLB: no Upcoming panel in the offseason until a week before the first game */}
+        {showUpcoming(now.data.games.map((g) => ({ when: g.date, status: g.status }))) ? (
+          <ClaxUpcoming
+            games={now.data.games}
+            emptyText={now.isLoading ? "Loading…" : "No games in the next week."}
+          />
+        ) : null}
         <ClaxModelRecord />
         <ClaxResults
           title={over ? `Recent games · ${shown.season} season` : "Recent games"}
