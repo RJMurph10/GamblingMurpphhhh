@@ -1,0 +1,64 @@
+# College lacrosse venues from ncaa.com's game center (scripts/clax/venues.mjs) → props-site
+# clax/venues-<year>.json. Daily in season for new finals; by hand with "years" to backfill.
+name: College lacrosse venues
+
+on:
+  schedule:
+    - cron: "53 10 * 2-6 *"
+  workflow_dispatch:
+    inputs:
+      years:
+        description: 'Seasons, e.g. "2019 2020 2021 2022 2023 2024 2025 2026" (blank = this season)'
+        required: false
+        default: ""
+  push:
+    branches: [clax-venues]
+    paths: [scripts/clax/venues.mjs]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: clax-venues
+  cancel-in-progress: false
+
+jobs:
+  venues:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: app
+          sparse-checkout: scripts/clax
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Venues
+        run: |
+          years="${{ inputs.years }}"
+          [ "${{ github.event_name }}" = "push" ] && years="2019 2020 2021 2022 2023 2024 2025 2026"
+          [ -z "$years" ] && years=$(date -u +%Y)
+          git clone -q --depth 1 --branch props-site "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" saved
+          node app/scripts/clax/venues.mjs saved out $years
+      - name: Publish
+        run: |
+          set -e
+          [ -d out/clax ] || exit 0
+          url="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          for attempt in 1 2 3 4 5 6; do
+            rm -rf site
+            git clone -q --depth 1 --branch props-site "$url" site
+            mkdir -p site/clax
+            cp out/clax/venues-*.json site/clax/
+            cd site
+            git config user.name "line-history-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A clax
+            git diff --cached --quiet && exit 0
+            git commit -q -m "College lacrosse venues"
+            if git push -q origin props-site; then exit 0; fi
+            cd ..
+            sleep $((attempt * 20))
+          done
+          exit 1
