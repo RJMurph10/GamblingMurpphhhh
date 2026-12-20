@@ -12,9 +12,6 @@ on:
         description: 'Seasons, e.g. "2019 2020 2021 2022 2023 2024 2025 2026" (blank = this season)'
         required: false
         default: ""
-  push:
-    branches: [clax-box]
-    paths: [scripts/clax/pbp.mjs]
 
 permissions:
   contents: write
@@ -38,8 +35,6 @@ jobs:
       - name: Play-by-play
         run: |
           years="${{ inputs.years }}"
-          # one-time box score backfill when the clax-box branch is pushed
-          [ "${{ github.event_name }}" = "push" ] && years="2019 2020 2021 2022 2023 2024 2025 2026"
           [ -z "$years" ] && years=$(date -u +%Y)
           git clone -q --depth 1 --branch props-site "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" saved
           node app/scripts/clax/pbp.mjs saved out $years

@@ -97,3 +97,53 @@ describe("college lacrosse play-by-play", () => {
     expect(pts[pts.length - 1].playText).toBe("Final");
   });
 });
+
+describe("college lacrosse faceoffs and clears", () => {
+  it("credits the faceoff man on the winning side's box score", async () => {
+    const { claxPlayStats, foOf } = await import("@/lib/clax/clax-pbp");
+    type P = import("@/lib/clax/clax-pbp").ClaxPlay;
+    const plays: P[] = [
+      [
+        1,
+        "15:00",
+        1,
+        "Faceoff Tyler Spano vs McMeekin, Andrew won by PU, [15:00] Ground ball.",
+        null,
+        null,
+      ],
+      [1, "10:00", 0, "Faceoff Tyler Spano vs McMeekin, Andrew won by ND.", null, null],
+      [1, "09:00", 1, "Faceoff Tyler Spano vs McMeekin, Andrew won by PU.", null, null],
+      [1, "08:00", 0, "Clear attempt by ND good.", null, null],
+      [1, "07:00", 0, "Clear attempt by ND failed.", null, null],
+    ];
+    const player = (name: string) =>
+      [1, name, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1] as import("@/lib/clax/clax-pbp").ClaxBoxPlayer;
+    const team = (name: string) => ({
+      players: [player(name)],
+      goalies: [],
+      team: {
+        goals: 0,
+        assists: 0,
+        shots: 0,
+        sog: 0,
+        gb: 0,
+        to: 0,
+        ct: 0,
+        pen: 0,
+        penSec: 0,
+        ppg: 0,
+        ppo: 0,
+        ga: 0,
+        saves: 0,
+      },
+    });
+    const s = claxPlayStats(plays, { away: team("Tyler Spano"), home: team("Andrew McMeekin") });
+    expect(s.faceoffs).toEqual([1, 2]);
+    expect(foOf(s, "Andrew McMeekin")).toEqual([2, 1]);
+    expect(foOf(s, "Tyler Spano")).toEqual([1, 2]);
+    expect(s.clears).toEqual([
+      [1, 2],
+      [0, 0],
+    ]);
+  });
+});

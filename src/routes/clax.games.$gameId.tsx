@@ -14,7 +14,8 @@ import { PREGAME_NOTES, pregameSide } from "@/lib/shared/pregame-notes";
 import { ProbabilityGraph, type ProbabilityKey } from "@/components/shared/ProbabilityGraph";
 import { buildClaxProbabilities, CLAX_CLOCK, claxLine } from "@/lib/clax/clax-probabilities";
 import { useMatchupColors } from "@/lib/shared/team-color";
-import { claxGoals, useClaxPlays, type ClaxGoal, type ClaxPlay } from "@/lib/clax/clax-pbp";
+import { claxGoals, useClaxGameFile, type ClaxGoal, type ClaxPlay } from "@/lib/clax/clax-pbp";
+import { ClaxBoxScores, ClaxPlayByPlay, ClaxTeamStats } from "@/components/clax/ClaxGameStats";
 
 /** The NFL game page's tabs; Stats and Props wait for data the NCAA doesn't publish. */
 type GameTab = "gamecast" | "stats" | "markets" | "props" | "information";
@@ -58,7 +59,8 @@ function ClaxGamePage() {
   // each club's record through this game, under its logo (as on the NFL page)
   const season = useClaxSeason(game ? claxSeasonOf(new Date(game.date)) : claxSeasonOf());
   // ncaa.com's play-by-play (finished games, 2022 onward)
-  const plays = useClaxPlays(game);
+  const file = useClaxGameFile(game);
+  const plays = file?.plays.length ? file.plays : null;
   if (!game)
     return (
       <>
@@ -176,12 +178,20 @@ function ClaxGamePage() {
         ))}
       </nav>
 
-      {tab === "stats" || tab === "props" ? (
+      {tab === "stats" && file?.box ? (
+        // the NCAA box score: team stats, then each team's players and goalies
+        <div className="space-y-6">
+          <ClaxTeamStats game={game} file={file} />
+          <ClaxBoxScores game={game} file={file} />
+        </div>
+      ) : tab === "stats" || tab === "props" ? (
         <Panel>
           <p className="py-8 text-center font-mono text-[11px] uppercase tracking-wider text-faint">
-            {tab === "stats"
-              ? "Box scores for college lacrosse are coming"
-              : "Player props for college lacrosse are coming"}
+            {tab === "props"
+              ? "Player props for college lacrosse are coming"
+              : game.status === "final"
+                ? "The NCAA has no box score for this game"
+                : "Stats show once the game is final"}
           </p>
         </Panel>
       ) : null}
@@ -272,6 +282,11 @@ function ClaxGamePage() {
         </Panel>
         {tab === "gamecast" && plays?.length ? (
           <ScoringSummary game={game} goals={claxGoals(plays)} />
+        ) : null}
+        {tab === "gamecast" && file && plays?.length ? (
+          <div className="mt-6">
+            <ClaxPlayByPlay game={game} file={file} />
+          </div>
         ) : null}
         <Panel padded={false} className={tab === "information" ? "" : "hidden"}>
           {/* as on the NFL page: the matchup under the title, then the details */}

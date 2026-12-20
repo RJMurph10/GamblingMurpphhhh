@@ -58,7 +58,10 @@ const n = (v) => (v == null || v === "" ? 0 : Number(v) || 0);
 const nameOf = (p) => {
   const full = [p.firstName, p.lastName].filter(Boolean).join(" ").trim();
   return full === full.toUpperCase()
-    ? full.toLowerCase().replace(/(^|[\s'-])([a-z])/g, (_, a, b) => a + b.toUpperCase())
+    ? full
+        .toLowerCase()
+        .replace(/(^|[\s'-])([a-z])/g, (_, a, b) => a + b.toUpperCase())
+        .replace(/\b(Mc)([a-z])/g, (_, a, b) => a + b.toUpperCase())
     : full;
 };
 
@@ -113,7 +116,8 @@ function compactBox(box) {
       },
     };
   }
-  return out.home && out.away ? out : null;
+  // an empty box score (the NCAA has none before 2023) isn't saved
+  return out.home?.players.length && out.away?.players.length ? out : null;
 }
 
 async function fetchBox(contestId) {
