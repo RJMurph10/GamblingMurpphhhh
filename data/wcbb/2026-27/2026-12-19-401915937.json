@@ -1,24 +1,24 @@
 {
  "id": "401915937",
  "league": "wcbb",
- "date": "2026-12-20T04:00Z",
+ "date": "2026-12-20T04:12Z",
  "name": "USC VS ND",
  "away": {
   "id": "30",
   "abbr": "USC",
   "name": "USC Trojans",
-  "score": 0
+  "score": 86
  },
  "home": {
   "id": "87",
   "abbr": "ND",
   "name": "Notre Dame Fighting Irish",
-  "score": 0
+  "score": 75
  },
  "neutral": true,
  "venue": "Michelob ULTRA Arena",
  "seasonType": 2,
- "state": "pre",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-19T13:19:24.890Z",
@@ -934,5 +934,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 86,
+  "home": 75
+ }
 }
