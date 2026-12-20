@@ -1,9 +1,9 @@
 import { useMemo } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { PageTitle, Panel, StatCard } from "@/components/shared/booth";
+import { PageTitle, Panel } from "@/components/shared/booth";
 import { ClaxResults, ClaxUpcoming } from "@/components/clax/ClaxTables";
 import { ClaxModelPulse, ClaxModelRecord } from "@/components/clax/ClaxModel";
-import { CLAX_FIRST_LINES_SEASON, claxPulse, claxSeasonOf } from "@/lib/clax/clax";
+import { CLAX_FIRST_LINES_SEASON, claxSeasonOf } from "@/lib/clax/clax";
 import { useClaxSeason } from "@/lib/clax/use-clax";
 import { showUpcoming } from "@/lib/shared/season-window";
 
@@ -20,8 +20,6 @@ export const Route = createFileRoute("/clax/")({
   }),
   component: ClaxDashboard,
 });
-
-const pct = (r: { n: number; w: number } | null) => (r ? `${Math.round((100 * r.w) / r.n)}` : "—");
 
 function ClaxDashboard() {
   const current = claxSeasonOf();
@@ -42,7 +40,6 @@ function ClaxDashboard() {
         .slice(0, 12),
     [games],
   );
-  const pulse = useMemo(() => claxPulse(games), [games]);
   const over = !started && shown.season !== current;
   return (
     <>
@@ -51,38 +48,6 @@ function ClaxDashboard() {
         title="Season pulse"
       />
       <ClaxModelPulse season={shown.season} />
-      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard
-          label="Moneyline favorites"
-          value={pct(pulse.favWin)}
-          unit={pulse.favWin ? "%" : undefined}
-          note={
-            pulse.favWin
-              ? `${pulse.favWin.w}-${pulse.favWin.n - pulse.favWin.w} straight up`
-              : "no lines saved"
-          }
-        />
-        <StatCard
-          label="Favorites ATS · overs"
-          value={pct(pulse.favAts)}
-          unit={pulse.favAts ? "%" : undefined}
-          note={
-            pulse.favAts
-              ? `${pulse.favAts.w}-${pulse.favAts.n - pulse.favAts.w} ATS · overs ${pct(pulse.overs)}%`
-              : "no lines saved"
-          }
-        />
-        <StatCard
-          label="Games played"
-          value={pulse.finals ? String(pulse.finals) : "—"}
-          note={`Division I, ${shown.season}`}
-        />
-        <StatCard
-          label="Goals per game"
-          value={pulse.goalsPerGame == null ? "—" : pulse.goalsPerGame.toFixed(1)}
-          note="both teams"
-        />
-      </div>
       <div className="space-y-6">
         {live.length ? <ClaxResults title="Live games" games={live} emptyText="" /> : null}
         {/* like MLB: no Upcoming panel in the offseason until a week before the first game */}

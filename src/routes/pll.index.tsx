@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { PllModelPulse, PllModelRecord } from "@/components/pll/PllModel";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { PageTitle, Panel, PanelHeader, StatCard } from "@/components/shared/booth";
+import { PageTitle, Panel, PanelHeader } from "@/components/shared/booth";
 import { PllLinesNote, PllLogo, PllSourceNote } from "@/components/pll/PllBits";
 import { PllChampionships, PllTotals } from "@/components/pll/PllHistory";
 import { PllDashGames, PllUpcomingGames } from "@/components/pll/PllDashGames";
@@ -11,7 +11,6 @@ import {
   isPllClubId,
   conferenceOf,
   PLL_CONFERENCES_FROM,
-  pulse,
   standings,
   type PllConference,
   type PllStanding,
@@ -31,11 +30,6 @@ export const Route = createFileRoute("/pll/")({
   }),
   component: PllDashboard,
 });
-
-const pct = (r: { w: number; l: number }) => (r.w + r.l ? (r.w / (r.w + r.l)) * 100 : null);
-const fmt = (v: number | null) => (v === null ? "—" : v.toFixed(1));
-const rec = (r: { w: number; l: number }) => `${r.w}-${r.l}`;
-const note = (...parts: (string | undefined | false | null)[]) => parts.filter(Boolean).join(" · ");
 
 function StandingsPanel({ title, rows }: { title: string; rows: PllStanding[] }) {
   return (
@@ -84,8 +78,6 @@ function PllDashboard() {
   const s = q.data;
   const lines = linesQ.data ?? null;
   const table = useMemo(() => (s ? standings(s) : []), [s]);
-  const regular = useMemo(() => s?.games.filter((g) => g.phase === "regular") ?? [], [s]);
-  const p = useMemo(() => pulse(regular), [regular]);
   const ls = useMemo(() => linesSummary(s, lines), [s, lines]);
   // national-team and all-star games share ESPN's PLL feed; the dashboard lists club games only
   const clubGames = useMemo(
@@ -108,7 +100,6 @@ function PllDashboard() {
   const conferences = season >= PLL_CONFERENCES_FROM;
   const byConf = (c: PllConference) => table.filter((r) => conferenceOf(r.team.id, season) === c);
   const clubs = (s?.teams ?? []).filter((t) => isPllClubId(t.id));
-  const loading = q.isLoading ? "Loading…" : undefined;
   const hasLines = ls.games > 0;
 
   return (
@@ -116,83 +107,8 @@ function PllDashboard() {
       <section className="mb-6">
         <PageTitle eyebrow={`Home dashboard · PLL ${season}`} title="Season Pulse" />
         <PllModelPulse season={season} />
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {hasLines ? (
-            <>
-              <StatCard
-                label="Favorites won"
-                value={fmt(pct(ls.favorites))}
-                unit={pct(ls.favorites) === null ? undefined : "%"}
-                note={loading ?? `${rec(ls.favorites)} on the moneyline`}
-              />
-              {ls.overs.w + ls.overs.l ? (
-                <StatCard
-                  label="Overs"
-                  value={fmt(pct(ls.overs))}
-                  unit={pct(ls.overs) === null ? undefined : "%"}
-                  note={
-                    loading ??
-                    note(
-                      `${rec(ls.overs)} O/U`,
-                      ls.avgLine !== null &&
-                        p.goalsPerGame !== null &&
-                        `games avg ${p.goalsPerGame.toFixed(1)} vs line ${ls.avgLine.toFixed(1)}`,
-                    )
-                  }
-                />
-              ) : (
-                <StatCard
-                  label="Points per game"
-                  value={fmt(p.goalsPerGame)}
-                  note={loading ?? note("both teams", "no totals in the saved lines")}
-                />
-              )}
-              <StatCard
-                label="Home covers"
-                value={fmt(pct(ls.homeCovers))}
-                unit={pct(ls.homeCovers) === null ? undefined : "%"}
-                note={loading ?? `${rec(ls.homeCovers)} ATS`}
-              />
-            </>
-          ) : (
-            <>
-              <StatCard
-                label="Points per game"
-                value={fmt(p.goalsPerGame)}
-                note={loading ?? note("both teams", `${p.games} regular-season games`)}
-              />
-              <StatCard
-                label="One-score games"
-                value={p.oneGoalPct === null ? "—" : String(Math.round(p.oneGoalPct * 100))}
-                unit={p.oneGoalPct === null ? undefined : "%"}
-                note={
-                  loading ??
-                  (p.byQuarter.length
-                    ? `Q1–Q4: ${p.byQuarter.map((x) => x.toFixed(1)).join(" / ")}`
-                    : "decided by one")
-                }
-              />
-              <StatCard
-                label="Avg margin"
-                value={fmt(p.avgMargin)}
-                note={loading ?? "regular season"}
-              />
-            </>
-          )}
-          <StatCard
-            label="Home teams won"
-            value={p.homeWinPct === null ? "—" : String(Math.round(p.homeWinPct * 100))}
-            unit={p.homeWinPct === null ? undefined : "%"}
-            note={
-              loading ?? `${s?.games.filter((g) => g.phase !== "intl").length ?? 0} games in all`
-            }
-          />
-        </div>
-        <p className="mt-2 font-mono text-[10px] uppercase tracking-wider text-faint">
-          {hasLines
-            ? `${ls.games} games graded against the saved line (DraftKings)`
-            : "Lines start with the next posted PLL games"}{" "}
-          ·{" "}
+        <p className="-mt-3 font-mono text-[10px] uppercase tracking-wider text-faint">
+          Model picks every game with a saved line · flat 1u a pick at DraftKings&apos; price ·{" "}
           <Link to="/pll/games" className="text-acc">
             All games →
           </Link>
