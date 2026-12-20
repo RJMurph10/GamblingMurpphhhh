@@ -224,7 +224,6 @@ export function CbbGameDetailView({ gameId }: { gameId: string }) {
         <div className="mt-6 grid gap-6 lg:grid-cols-2">
           <GameInfo game={game} info={data?.info} />
           <Injuries game={game} injuries={data?.injuries ?? []} />
-          {row ? <ModelCard row={row} /> : null}
         </div>
       ) : null}
     </>
