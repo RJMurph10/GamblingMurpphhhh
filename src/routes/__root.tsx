@@ -212,8 +212,12 @@ function LeagueMenu({ league, pathname }: { league: League; pathname: string }) 
                 }`}
               >
                 <LeagueSquare live={live.has(l.id)} color={LEAGUE_DOT[l.id]} className="size-2.5" />
-                <span className="font-disp text-lg font-bold uppercase tracking-tight">
-                  Gambling<span style={{ color: LEAGUE_DOT[l.id] }}>{l.short}</span>
+                {/* just the league: NFL, NBA… (the site name is already in the header) */}
+                <span
+                  className="font-disp text-lg font-bold uppercase tracking-tight"
+                  style={{ color: LEAGUE_DOT[l.id] }}
+                >
+                  {l.short}
                 </span>
                 <span className="ml-auto font-mono text-[10px] text-faint">
                   {l.id === league.id ? "current" : l.prefix}
@@ -228,7 +232,7 @@ function LeagueMenu({ league, pathname }: { league: League; pathname: string }) 
               >
                 <span className="size-2.5 rounded-[3px] bg-faint" />
                 <span className="font-disp text-lg font-bold uppercase tracking-tight">
-                  Gambling{l.short}
+                  {l.short}
                 </span>
                 <span className="ml-auto whitespace-nowrap font-mono text-[10px] text-faint">
                   coming soon
