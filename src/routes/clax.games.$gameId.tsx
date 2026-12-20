@@ -171,7 +171,7 @@ function ClaxGamePage() {
             type="button"
             onClick={() => setTab(key)}
             aria-pressed={tab === key}
-            className={`min-w-0 border-b-2 px-0.5 py-3 font-disp text-[11px] sm:px-3 sm:text-sm font-semibold uppercase tracking-wider transition-colors ${tab === key ? "border-acc text-foreground" : "border-transparent text-mute hover:text-foreground"}`}
+            className={`min-w-0 border-b-2 px-0.5 py-3 font-disp text-[11px] font-semibold uppercase tracking-normal sm:px-3 sm:text-sm sm:tracking-wider transition-colors ${tab === key ? "border-acc text-foreground" : "border-transparent text-mute hover:text-foreground"}`}
           >
             {label}
           </button>
