@@ -204,3 +204,46 @@ describe("college lacrosse team season", () => {
     expect(s.goalies[0]).toMatchObject({ gp: 2, saves: 20, ga: 10 });
   });
 });
+
+describe("college lacrosse model tiers", () => {
+  it("stacks unders, stars home dogs, leans road dogs", async () => {
+    const { claxModelFor } = await import("@/lib/clax/clax-model");
+    const rates = (shp: number, sv: number) => ({
+      n: 8,
+      ns: 8,
+      gf: 12,
+      ga: 12,
+      fo: 0.5,
+      sv,
+      shp,
+      pace: 80,
+      clr: 0.86,
+      to: 13,
+    });
+    const file = {
+      model: {
+        features: ["total"],
+        mean: [20],
+        sd: [1],
+        weights: [-1.2],
+        intercept: 0,
+        tempDefault: 50,
+        trainedOn: 1,
+        rules: { coldF: 45, shooting: 0.6, luck: 0.04, edge: 1, starEdge: 1.5 },
+      },
+      games: {},
+      teams: { ND: rates(0.3, 0.5), SYR: rates(0.32, 0.6) },
+      record: {},
+    } as never;
+    const g = {
+      ...game("scheduled", { spread: 3.5, total: 22, mlHome: 150, mlAway: -180 }),
+      weather: { tempF: 38, precipIn: 0, windMph: 5, gustMph: 8, code: 0 },
+    } as ClaxGame;
+    const v = claxModelFor(g, file)!;
+    // total 22 is 2 SD over the mean → model under 2.4, plus cold, plus .62 shooting: a stack
+    expect(v.picks.map((p) => [p[0], p[1], p[5]])).toEqual([
+      ["stack", "under", "★★"],
+      ["home-dog", "home", "★"],
+    ]);
+  });
+});

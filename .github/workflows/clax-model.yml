@@ -1,5 +1,5 @@
 # The GamblingCLAX model (scripts/clax/model.py): totals model + ★ rules from the saved games, lines,
-# weather, venues and play-by-play → props-site clax/model.json. Daily in season after the play-by-play
+# weather, venues and play-by-play → props-site clax/model-v2.json. Daily in season after the play-by-play
 # and venue jobs; run by hand any time.
 name: College lacrosse model
 
@@ -32,7 +32,7 @@ jobs:
         run: |
           git clone -q --depth 1 --filter=blob:none --sparse --branch props-site "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" saved
           (cd saved && git sparse-checkout set clax)
-          python3 app/scripts/clax/model.py saved out/clax/model.json
+          python3 app/scripts/clax/model.py saved out/clax/model-v2.json
       - name: Publish
         run: |
           set -e
@@ -40,13 +40,13 @@ jobs:
           for attempt in 1 2 3 4 5 6; do
             rm -rf site
             git clone -q --depth 1 --filter=blob:none --sparse --branch props-site "$url" site
-            (cd site && git sparse-checkout set --no-cone /clax/model.json)
+            (cd site && git sparse-checkout set --no-cone /clax/model-v2.json)
             mkdir -p site/clax
-            cp out/clax/model.json site/clax/model.json
+            cp out/clax/model-v2.json site/clax/model-v2.json
             cd site
             git config user.name "line-history-bot"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add clax/model.json
+            git add clax/model-v2.json
             git diff --cached --quiet && exit 0
             git commit -q -m "College lacrosse model"
             if git push -q origin props-site; then exit 0; fi
