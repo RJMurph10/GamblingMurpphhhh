@@ -97,3 +97,110 @@ describe("college lacrosse play-by-play", () => {
     expect(pts[pts.length - 1].playText).toBe("Final");
   });
 });
+
+describe("college lacrosse faceoffs and clears", () => {
+  it("credits the faceoff man on the winning side's box score", async () => {
+    const { claxPlayStats, foOf } = await import("@/lib/clax/clax-pbp");
+    type P = import("@/lib/clax/clax-pbp").ClaxPlay;
+    const plays: P[] = [
+      [
+        1,
+        "15:00",
+        1,
+        "Faceoff Tyler Spano vs McMeekin, Andrew won by PU, [15:00] Ground ball.",
+        null,
+        null,
+      ],
+      [1, "10:00", 0, "Faceoff Tyler Spano vs McMeekin, Andrew won by ND.", null, null],
+      [1, "09:00", 1, "Faceoff Tyler Spano vs McMeekin, Andrew won by PU.", null, null],
+      [1, "08:00", 0, "Clear attempt by ND good.", null, null],
+      [1, "07:00", 0, "Clear attempt by ND failed.", null, null],
+    ];
+    const player = (name: string) =>
+      [1, name, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1] as import("@/lib/clax/clax-pbp").ClaxBoxPlayer;
+    const team = (name: string) => ({
+      players: [player(name)],
+      goalies: [],
+      team: {
+        goals: 0,
+        assists: 0,
+        shots: 0,
+        sog: 0,
+        gb: 0,
+        to: 0,
+        ct: 0,
+        pen: 0,
+        penSec: 0,
+        ppg: 0,
+        ppo: 0,
+        ga: 0,
+        saves: 0,
+      },
+    });
+    const s = claxPlayStats(plays, { away: team("Tyler Spano"), home: team("Andrew McMeekin") });
+    expect(s.faceoffs).toEqual([1, 2]);
+    expect(foOf(s, "Andrew McMeekin")).toEqual([2, 1]);
+    expect(foOf(s, "Tyler Spano")).toEqual([1, 2]);
+    expect(s.clears).toEqual([
+      [1, 2],
+      [0, 0],
+    ]);
+  });
+});
+
+describe("college lacrosse team season", () => {
+  it("adds a team's games and its players", async () => {
+    const { claxTeamSeason } = await import("@/lib/clax/clax-pbp");
+    type F = import("@/lib/clax/clax-pbp").ClaxGameFile;
+    const team = (goals: number, players: [string, number, number][]) => ({
+      players: players.map(
+        ([n, g, a]) =>
+          [
+            7,
+            n,
+            g,
+            a,
+            g + 1,
+            g,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+          ] as import("@/lib/clax/clax-pbp").ClaxBoxPlayer,
+      ),
+      goalies: [[1, "Keeper", 60, 5, 10] as import("@/lib/clax/clax-pbp").ClaxBoxGoalie],
+      team: {
+        goals,
+        assists: 0,
+        shots: goals * 3,
+        sog: goals * 2,
+        gb: 30,
+        to: 10,
+        ct: 5,
+        pen: 2,
+        penSec: 60,
+        ppg: 1,
+        ppo: 3,
+        ga: 5,
+        saves: 10,
+      },
+    });
+    const g1 = game("final");
+    const g2 = { ...game("final"), id: "2" } as ClaxGame;
+    const files = new Map<string, F>([
+      ["1", { plays: [], box: { home: team(12, [["Al", 3, 1]]), away: team(9, [["Bo", 2, 0]]) } }],
+      ["2", { plays: [], box: { home: team(8, [["Al", 1, 2]]), away: team(10, [["Bo", 4, 0]]) } }],
+    ]);
+    const s = claxTeamSeason("ND", [g1, g2], files);
+    expect(s.team.gp).toBe(2);
+    expect(s.team.goals).toBe(20);
+    expect(s.opp.goals).toBe(19);
+    expect(s.players).toHaveLength(1);
+    expect(s.players[0]).toMatchObject({ name: "Al", gp: 2, g: 4, a: 3 });
+    expect(s.goalies[0]).toMatchObject({ gp: 2, saves: 20, ga: 10 });
+  });
+});

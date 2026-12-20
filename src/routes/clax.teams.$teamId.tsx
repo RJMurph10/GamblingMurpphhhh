@@ -1,6 +1,7 @@
 /**
  * A men's college lacrosse team's page, laid out like the other sports': logo and name with the record,
- * the season dropdown, the Moneyline / Spread / Total boxes, then the schedule.
+ * the season dropdown, the Moneyline / Spread / Total boxes, then Schedule and Stats tabs (as on the PLL
+ * team page).
  */
 import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -16,17 +17,23 @@ import {
 } from "@/components/shared/CollegeHoopsTeam";
 import { claxRecord, claxSeasonOf, claxSeasons, claxStatusText } from "@/lib/clax/clax";
 import { useClaxSeason } from "@/lib/clax/use-clax";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ClaxTeamSeason } from "@/components/clax/ClaxTeamSeason";
 
 export const Route = createFileRoute("/clax/teams/$teamId")({
   head: () => ({ meta: [{ title: "Team — GamblingCLAX" }] }),
   component: ClaxTeamPage,
 });
 
+const tabClass =
+  "rounded-none border-b-2 border-transparent px-5 py-3 data-[state=active]:border-acc data-[state=active]:bg-transparent";
+
 function ClaxTeamPage() {
   const { teamId } = Route.useParams();
   const current = claxSeasonOf();
   // this season by default, even before its schedule is out (an empty schedule until then)
   const [season, setSeason] = useState(current);
+  const [tab, setTab] = useState("schedule");
   const { data, isLoading } = useClaxSeason(season);
   // the team's name, logo and conference from the latest season it played, when this one has no games
   const last = useClaxSeason(current - 1);
@@ -111,23 +118,36 @@ function ClaxTeamPage() {
 
       <LineRecordStrip record={record} ranking={ranking} />
 
-      <div className="mt-6">
-        <Panel padded={false}>
-          <PanelHeader
-            title="Schedule"
-            aside={<span className="label-mono">{season} · NCAA</span>}
-          />
-          <CollegeSchedule
-            team={team}
-            games={mine}
-            loading={isLoading}
-            emptyText={season === current ? `No ${season} games scheduled yet.` : undefined}
-            gamePath="/clax/games/$gameId"
-            Logo={CbbLogo}
-            statusText={claxStatusText}
-          />
-        </Panel>
-      </div>
+      <Tabs value={tab} onValueChange={setTab} className="mt-6">
+        <TabsList className="w-full justify-start overflow-x-auto rounded-none border-b border-line/10 bg-transparent p-0">
+          <TabsTrigger value="schedule" className={tabClass}>
+            Schedule
+          </TabsTrigger>
+          <TabsTrigger value="stats" className={tabClass}>
+            Stats
+          </TabsTrigger>
+        </TabsList>
+        <TabsContent value="schedule" className="mt-5">
+          <Panel padded={false}>
+            <PanelHeader
+              title="Schedule"
+              aside={<span className="label-mono">{season} · NCAA</span>}
+            />
+            <CollegeSchedule
+              team={team}
+              games={mine}
+              loading={isLoading}
+              emptyText={season === current ? `No ${season} games scheduled yet.` : undefined}
+              gamePath="/clax/games/$gameId"
+              Logo={CbbLogo}
+              statusText={claxStatusText}
+            />
+          </Panel>
+        </TabsContent>
+        <TabsContent value="stats" className="mt-5">
+          {tab === "stats" ? <ClaxTeamSeason teamId={teamId} season={season} games={mine} /> : null}
+        </TabsContent>
+      </Tabs>
     </>
   );
 }
