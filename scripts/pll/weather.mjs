@@ -88,7 +88,9 @@ const startById = new Map();
 for (let y = 2019; y <= 2030; y++) {
   const f = join(site, "probes", `pll-espn-${y}.json`);
   if (!existsSync(f)) continue;
-  for (const e of JSON.parse(readFileSync(f, "utf8")))
+  const j = JSON.parse(readFileSync(f, "utf8"));
+  const list = Array.isArray(j) ? j : (j.events ?? j.games ?? []);
+  for (const e of Array.isArray(list) ? list : [])
     if (e?.id && /T\d\d:\d\d/.test(e.date ?? "")) startById.set(String(e.id), e.date);
 }
 const lineStarts = [];
