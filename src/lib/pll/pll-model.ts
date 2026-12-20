@@ -22,12 +22,33 @@ export type PllPick = [
 
 export interface PllModelFile {
   updated: string;
-  /** game id → [predicted total, edge vs the total, picks]. */
-  games: Record<string, [number | null, number | null, PllPick[]]>;
+  /** game id → [predicted total, edge vs the total, picks, every-game picks]. */
+  games: Record<string, [number | null, number | null, PllPick[], PllEvery | null]>;
   /** rule → season → [wins, losses, pushes, units]. */
   record: Record<string, Record<string, [number, number, number, number]>>;
   tiers: Record<string, PllTier>;
+  /** Every-game picks by season: winner / ats / ou → season → [wins, losses, pushes]. */
+  every?: Record<PllEveryKind, Record<string, [number, number, number]>>;
 }
+
+export type PllEveryKind = "winner" | "ats" | "ou";
+type Side = "home" | "away";
+/**
+ * The every-game picks, like the NFL model: [predicted home margin, winner, result, spread side,
+ * result, over/under, result, home spread, total] (result 1 win, 0 loss, 0.5 push, null not played).
+ * A total best bet sets the over/under.
+ */
+export type PllEvery = [
+  number,
+  Side,
+  number | null,
+  Side,
+  number | null,
+  "over" | "under",
+  number | null,
+  number,
+  number,
+];
 
 export const PLL_RULES: Record<PllRule, { name: string; what: string }> = {
   model: { name: "Model total", what: "Totals model 1+ goal off the posted total" },
@@ -66,6 +87,36 @@ export function pllRuleRecord(f: PllModelFile, rule: string, seasons?: string[])
     w += v[0];
     l += v[1];
     u += v[3];
+  }
+  return { w, l, u, roi: w + l ? u / (w + l) : 0 };
+}
+
+export function pllEveryRecord(f: PllModelFile, kind: PllEveryKind, seasons?: string[]) {
+  const by = f.every?.[kind] ?? {};
+  let w = 0;
+  let l = 0;
+  let p = 0;
+  for (const k of seasons ?? Object.keys(by)) {
+    const v = by[k];
+    if (!v) continue;
+    w += v[0];
+    l += v[1];
+    p += v[2];
+  }
+  return { w, l, p };
+}
+
+/** The ★ best bets (★★ and ★ rules, not leans) over the given seasons. */
+export function pllBestBetRecord(f: PllModelFile, seasons?: string[]) {
+  let w = 0;
+  let l = 0;
+  let u = 0;
+  for (const rule of Object.keys(f.record)) {
+    if ((f.tiers[rule] ?? "lean") === "lean") continue;
+    const r = pllRuleRecord(f, rule, seasons);
+    w += r.w;
+    l += r.l;
+    u += r.u;
   }
   return { w, l, u, roi: w + l ? u / (w + l) : 0 };
 }

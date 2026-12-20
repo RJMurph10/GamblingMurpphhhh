@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { PllModelRecord } from "@/components/pll/PllModel";
+import { PllModelPulse, PllModelRecord } from "@/components/pll/PllModel";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageTitle, Panel, PanelHeader, StatCard } from "@/components/shared/booth";
 import { PllLinesNote, PllLogo, PllSeasonPicker, PllSourceNote } from "@/components/pll/PllBits";
@@ -119,6 +119,7 @@ function PllDashboard() {
           title="Season Pulse"
           aside={<PllSeasonPicker season={season} onChange={setSeason} />}
         />
+        <PllModelPulse season={season} />
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {hasLines ? (
             <>

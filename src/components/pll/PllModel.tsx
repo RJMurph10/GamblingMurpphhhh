@@ -2,11 +2,15 @@
  * The GamblingPLL model on the site: the game page's model card and the dashboard's record by season.
  */
 import { Panel, PanelHeader } from "@/components/shared/booth";
+import { ModelPulseCards } from "@/components/shared/ModelPulse";
 import type { PllGame, PllTeam } from "@/lib/pll/pll";
 import {
   PLL_RULES,
+  pllBestBetRecord,
+  pllEveryRecord,
   pllRuleRecord,
   usePllModel,
+  type PllEvery,
   type PllPick,
   type PllRule,
 } from "@/lib/pll/pll-model";
@@ -36,7 +40,7 @@ export function PllModelCard({
   const q = usePllModel();
   const row = q.data?.games[game.id];
   if (!q.data || !row) return null;
-  const [pt, edge, picks] = row;
+  const [pt, edge, picks, every] = row;
   return (
     <Panel padded={false}>
       <PanelHeader title="GamblingPLL model" aside={<span className="label-mono">early</span>} />
@@ -56,6 +60,7 @@ export function PllModelCard({
           </div>
         ))}
       </div>
+      {every ? <EveryPicks every={every} away={away} home={home} /> : null}
       {picks.length ? (
         <ul className="divide-y divide-line/5">
           {picks.map((p, i) => (
@@ -80,7 +85,7 @@ export function PllModelCard({
           ))}
         </ul>
       ) : (
-        <p className="px-4 py-3 text-sm text-mute">No pick on this game.</p>
+        <p className="px-4 py-3 text-sm text-mute">No ★ pick on this game.</p>
       )}
       <p className="border-t border-line/10 px-4 py-2 font-mono text-[10px] text-faint">
         Early model: about 40 lined games a season. ★★ rules made money in all four seasons since
@@ -179,5 +184,56 @@ export function PllModelRecord() {
         that season.
       </p>
     </Panel>
+  );
+}
+
+const resultText = (r: number) => (r === 1 ? "Won" : r === 0 ? "Lost" : "Push");
+
+function EveryPicks({ every, away, home }: { every: PllEvery; away?: PllTeam; home?: PllTeam }) {
+  const [margin, win, winR, ats, atsR, ou, ouR, spread, total] = every;
+  const name = (side: "home" | "away") =>
+    (side === "home" ? home : away)?.short ?? (side === "home" ? "Home" : "Away");
+  const line = ats === "home" ? spread : -spread;
+  const cells: [string, string, number | null][] = [
+    ["Winner", `${name(win)} by ${Math.abs(margin).toFixed(1)}`, winR],
+    ["Spread", `${name(ats)} ${line > 0 ? "+" : ""}${line}`, atsR],
+    ["Total", `${ou === "over" ? "Over" : "Under"} ${total}`, ouR],
+  ];
+  return (
+    <div className="grid grid-cols-3 divide-x divide-line/10 border-b border-line/10 text-center">
+      {cells.map(([label, text, r]) => (
+        <div key={label} className="px-1.5 py-3">
+          <div className="label-mono">{label}</div>
+          <div className="mt-1 text-sm font-semibold">{text}</div>
+          {r != null ? (
+            <div
+              className={`mt-0.5 font-mono text-[10px] font-semibold uppercase ${r === 1 ? "text-win" : r === 0 ? "text-loss" : "text-mute"}`}
+            >
+              {resultText(r)}
+            </div>
+          ) : null}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** The dashboard's NFL-style model row: winners, totals, covers and ★ best-bet units for a season. */
+export function PllModelPulse({ season }: { season: number }) {
+  const q = usePllModel();
+  const f = q.data;
+  if (!f?.every) return null;
+  const have = Object.keys(f.every.winner ?? {}).sort();
+  const s = have.includes(String(season)) ? String(season) : have[have.length - 1];
+  if (!s) return null;
+  return (
+    <ModelPulseCards
+      season={s}
+      winner={pllEveryRecord(f, "winner", [s])}
+      ou={pllEveryRecord(f, "ou", [s])}
+      ats={pllEveryRecord(f, "ats", [s])}
+      best={pllBestBetRecord(f, [s])}
+      bestAll={pllBestBetRecord(f)}
+    />
   );
 }
