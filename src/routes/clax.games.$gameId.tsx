@@ -5,6 +5,12 @@ import { ConferenceTourneyBanner } from "@/components/shared/ConferenceTourneyBa
 import { ClaxRankedLogo, ClaxSpread, claxResultClasses } from "@/components/clax/ClaxTables";
 import { claxRecord, claxSeasonOf, claxStatusText, hasScore } from "@/lib/clax/clax";
 import { useClaxGame, useClaxSeason } from "@/lib/clax/use-clax";
+import { weatherText, type ClaxGame, type ClaxWeather } from "@/lib/clax/clax";
+import { BookLogo } from "@/components/shared/BookLogo";
+import { MarketsViewTabs } from "@/components/shared/MarketsViewTabs";
+import { PostedLinePregamePanel } from "@/components/shared/PostedLinePregamePanel";
+import { linesFromOdds } from "@/lib/shared/pregame";
+import { PREGAME_NOTES, pregameSide } from "@/lib/shared/pregame-notes";
 
 /** The NFL game page's tabs; Stats and Props wait for data the NCAA doesn't publish. */
 type GameTab = "gamecast" | "stats" | "markets" | "props" | "information";
@@ -21,6 +27,19 @@ export const Route = createFileRoute("/clax/games/$gameId")({
   component: ClaxGamePage,
 });
 
+/** Faceoff weather in words: "48° · Rain · wind 9 mph, gusts 17 · 0.04 in". */
+function weatherLine(w: ClaxWeather | undefined): string | undefined {
+  if (!w) return undefined;
+  return [
+    `${w.tempF}°`,
+    weatherText(w.code),
+    `wind ${w.windMph} mph${w.gustMph > w.windMph ? `, gusts ${w.gustMph}` : ""}`,
+    w.precipIn > 0 ? `${w.precipIn} in` : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
 /** "1st"…"4th", then "OT", "OT2"… (lacrosse plays sudden-victory overtime periods). */
 const quarterLabel = (i: number) =>
   i < 4 ? ["1st", "2nd", "3rd", "4th"][i] : i === 4 ? "OT" : `OT${i - 3}`;
@@ -31,6 +50,7 @@ function ClaxGamePage() {
   const { gameId } = Route.useParams();
   const { data: game, isLoading } = useClaxGame(gameId);
   const [tab, setTab] = useState<GameTab>("gamecast");
+  const [marketsView, setMarketsView] = useState<"model" | "lines">("model");
   // each club's record through this game, under its logo (as on the NFL page)
   const season = useClaxSeason(game ? claxSeasonOf(new Date(game.date)) : claxSeasonOf());
   if (!game)
@@ -161,39 +181,22 @@ function ClaxGamePage() {
       ) : null}
 
       {tab === "markets" ? (
-        <Panel padded={false}>
-          <PanelHeader
-            title="Lines"
-            aside={<span className="label-mono">{game.odds?.provider ?? "no line saved"}</span>}
-          />
-          <dl className="divide-y divide-line/5 text-sm">
-            {(
-              [
-                [
-                  "Spread",
-                  <span key="s" className={`inline-flex items-center gap-1 ${cls.spread}`}>
-                    <ClaxSpread game={game} />
-                  </span>,
-                ],
-                [
-                  "Total",
-                  <span key="t" className={cls.total}>
-                    {game.odds?.total ?? "—"}
-                  </span>,
-                ],
-                [
-                  "Moneyline",
-                  `${game.away.team.abbr} ${american(game.odds?.mlAway)} / ${game.home.team.abbr} ${american(game.odds?.mlHome)}`,
-                ],
-              ] as [string, React.ReactNode][]
-            ).map(([k, v]) => (
-              <div key={k} className="flex items-center justify-between gap-4 px-4 py-2.5">
-                <dt className="label-mono">{k}</dt>
-                <dd className="text-right font-mono text-mute">{v}</dd>
-              </div>
-            ))}
-          </dl>
-        </Panel>
+        <div className="space-y-6">
+          <MarketsViewTabs view={marketsView} onChange={setMarketsView} first="Model" />
+          {marketsView === "model" ? (
+            // the pregame model on DraftKings' line: no-vig win chance, margin and total outcomes
+            <PostedLinePregamePanel
+              league="clax"
+              lines={linesFromOdds(game.odds)}
+              away={pregameSide(game.away.team)}
+              home={pregameSide(game.home.team)}
+              notes={PREGAME_NOTES.clax}
+              source={game.odds?.provider}
+            />
+          ) : (
+            <ClaxGameLines game={game} />
+          )}
+        </div>
       ) : null}
 
       <div className={tab === "gamecast" || tab === "information" ? "" : "hidden"}>
@@ -255,16 +258,26 @@ function ClaxGamePage() {
           )}
         </Panel>
         <Panel padded={false} className={tab === "information" ? "" : "hidden"}>
-          <PanelHeader title="Game information" />
-          <dl className="divide-y divide-line/5 text-sm">
+          {/* as on the NFL page: the matchup under the title, then the details */}
+          <div className="border-b border-line/10 px-4 pb-3 pt-4">
+            <h2 className="font-disp text-xl font-semibold uppercase tracking-tight">
+              Game information
+            </h2>
+            <div className="mt-2 flex items-center gap-2 text-mute">
+              <ClaxRankedLogo side={game.away} className="size-8" />
+              <span>@</span>
+              <ClaxRankedLogo side={game.home} className="size-8" />
+            </div>
+          </div>
+          <dl className="divide-y divide-line/5 px-4 text-sm">
             {(
               [
                 [
-                  "Faceoff",
+                  "Date",
                   new Date(game.date).toLocaleString([], {
-                    weekday: "short",
-                    month: "short",
+                    month: "long",
                     day: "numeric",
+                    year: "numeric",
                     ...(game.noTime ? {} : { hour: "numeric", minute: "2-digit" }),
                   }),
                 ],
@@ -274,6 +287,7 @@ function ClaxGamePage() {
                   [game.location, game.neutral ? "neutral site" : ""].filter(Boolean).join(" · "),
                 ],
                 ["TV", game.broadcast],
+                ["Weather", weatherLine(game.weather)],
                 [
                   "Game",
                   [
@@ -292,9 +306,9 @@ function ClaxGamePage() {
             )
               .filter(([, v]) => v)
               .map(([k, v]) => (
-                <div key={k} className="flex justify-between gap-4 px-4 py-2.5">
-                  <dt className="label-mono">{k}</dt>
-                  <dd suppressHydrationWarning className="text-right text-mute">
+                <div key={k} className="flex justify-between gap-4 py-3">
+                  <dt className="label-mono shrink-0 pt-0.5">{k}</dt>
+                  <dd suppressHydrationWarning className="text-right font-semibold text-foreground">
                     {v}
                   </dd>
                 </div>
@@ -303,5 +317,89 @@ function ClaxGamePage() {
         </Panel>
       </div>
     </>
+  );
+}
+
+/** "All lines": the saved book's game line with its prices, each club on its own row (as the NFL's). */
+function ClaxGameLines({ game }: { game: ClaxGame }) {
+  const o = game.odds;
+  const [hp, ap, op, up] = game.linePrices ?? [];
+  const book = o?.provider ?? "";
+  const fmtLine = (n: number) => (n > 0 ? `+${n}` : n === 0 ? "PK" : `${n}`);
+  const cell = (top: string | null, price: number | null | undefined) => (
+    <div className="flex min-h-[3.5rem] flex-col items-center justify-center rounded-xl border border-line/10 px-1 py-2">
+      {top ? <span className="font-mono text-xs text-mute">{top}</span> : null}
+      <span className="inline-flex items-center gap-1 font-mono text-sm font-semibold tabular-nums text-acc">
+        {price != null || top ? <BookLogo book={book} size={14} textFallback={false} /> : null}
+        {price != null ? american(price) : top ? "" : "—"}
+      </span>
+    </div>
+  );
+  const rows = [
+    {
+      side: game.away,
+      // the saved spread is the home club's: the road club gets the other side of it
+      spread: o?.spread != null ? fmtLine(-o.spread) : null,
+      sp: ap,
+      total: o?.total != null ? `O ${o.total}` : null,
+      tp: op,
+      ml: o?.mlAway,
+    },
+    {
+      side: game.home,
+      spread: o?.spread != null ? fmtLine(o.spread) : null,
+      sp: hp,
+      total: o?.total != null ? `U ${o.total}` : null,
+      tp: up,
+      ml: o?.mlHome,
+    },
+  ];
+  return (
+    <Panel padded={false}>
+      <PanelHeader
+        title="Game lines"
+        aside={<span className="label-mono">{book || "no line saved"}</span>}
+      />
+      {o ? (
+        <div className="px-4 pb-4">
+          <div className="grid grid-cols-[minmax(0,1.6fr)_repeat(3,minmax(0,1fr))] gap-2 py-2 text-center font-mono text-[10px] uppercase tracking-wider text-faint">
+            <span />
+            <span>Spread</span>
+            <span>Total</span>
+            <span>Moneyline</span>
+          </div>
+          <div className="space-y-2">
+            {rows.map((r) => (
+              <div
+                key={r.side.team.id}
+                className="grid grid-cols-[minmax(0,1.6fr)_repeat(3,minmax(0,1fr))] items-center gap-2"
+              >
+                <span className="flex min-w-0 items-center gap-2">
+                  <ClaxRankedLogo side={r.side} className="size-7 shrink-0" />
+                  <span className="min-w-0">
+                    <span className="block truncate font-disp text-[11px] font-semibold uppercase leading-tight sm:text-sm">
+                      {r.side.team.short || r.side.team.name}
+                    </span>
+                    <span className="block font-mono text-[10px] text-faint">
+                      {r.side.team.abbr}
+                    </span>
+                  </span>
+                </span>
+                {cell(r.spread, r.sp)}
+                {cell(r.total, r.tp)}
+                {cell(null, r.ml)}
+              </div>
+            ))}
+          </div>
+          <p className="mt-3 font-mono text-[10px] text-faint">
+            Closing line from Dan Arestia&apos;s season sheets ({book}).
+          </p>
+        </div>
+      ) : (
+        <p className="px-4 py-6 text-center font-mono text-xs text-mute">
+          No line was saved for this game.
+        </p>
+      )}
+    </Panel>
   );
 }

@@ -15,10 +15,12 @@ import {
   type ClaxLinesFile,
   type ClaxSeason,
   type ClaxTeamRef,
+  type ClaxWeather,
 } from "./clax";
 import { collegeLogo } from "@/lib/shared/college-logos";
 import ESPN_TEAMS from "@/data/clax/espn-teams.json";
 import HOME_TOWNS from "@/data/clax/home-towns.json";
+import NCAA_SITE_DAYS from "@/data/clax/ncaa-sites.json";
 
 const FILES = "https://raw.githubusercontent.com/RJMurph10/gamblingnfl/props-site/clax";
 
@@ -194,6 +196,30 @@ function seasonFile(year: number): Promise<NcaaSeasonFile | null> {
   });
 }
 
+/** Each finished game's faceoff weather (scripts/clax/weather.mjs, Open-Meteo's archive). */
+function savedWeather(year: number): Promise<Record<string, ClaxWeather> | null> {
+  return cached(`clax-weather-${year}`, 6 * 3_600_000, async () => {
+    try {
+      const f = (await fetchJson(`${FILES}/weather-${year}.json`)) as {
+        games?: Record<string, (number | null)[]>;
+      };
+      const out: Record<string, ClaxWeather> = {};
+      for (const [id, [tempF, precipIn, windMph, gustMph, code]] of Object.entries(f.games ?? {}))
+        if (tempF != null)
+          out[id] = {
+            tempF,
+            precipIn: precipIn ?? 0,
+            windMph: windMph ?? 0,
+            gustMph: gustMph ?? 0,
+            code: code ?? null,
+          };
+      return out;
+    } catch {
+      return null;
+    }
+  });
+}
+
 function savedLines(year: number): Promise<ClaxLinesFile | null> {
   return cached(`clax-lines-${year}`, 10 * 60_000, async () => {
     try {
@@ -287,38 +313,10 @@ const TOWNS = HOME_TOWNS as Record<string, string>;
 
 /**
  * The NCAA tournament's neutral sites by day: the quarterfinals (two sites, one a day) and championship
- * weekend. From the NCAA's announced sites and the tournament reports (Wikipedia, NCAA.com, the ACC,
+ * weekend (src/data/clax/ncaa-sites.json, also read by the weather job). From the NCAA's announced sites and the tournament reports (Wikipedia, NCAA.com, the ACC,
  * Hofstra, USA Lacrosse); the sheets' own notes come first where they have one.
  */
-const NCAA_SITES: Record<string, [venue: string, place: string]> = {
-  "2019-05-18": ["James M. Shuart Stadium", "Hempstead, NY"],
-  "2019-05-19": ["Rentschler Field", "East Hartford, CT"],
-  "2019-05-25": ["Lincoln Financial Field", "Philadelphia, PA"],
-  "2019-05-27": ["Lincoln Financial Field", "Philadelphia, PA"],
-  "2021-05-22": ["James M. Shuart Stadium", "Hempstead, NY"],
-  "2021-05-23": ["Notre Dame Stadium", "Notre Dame, IN"],
-  "2021-05-29": ["Rentschler Field", "East Hartford, CT"],
-  "2021-05-31": ["Rentschler Field", "East Hartford, CT"],
-  "2022-05-21": ["James M. Shuart Stadium", "Hempstead, NY"],
-  "2022-05-22": ["Ohio Stadium", "Columbus, OH"],
-  "2022-05-28": ["Rentschler Field", "East Hartford, CT"],
-  "2022-05-30": ["Rentschler Field", "East Hartford, CT"],
-  "2023-05-20": ["Tom & Mary Casey Stadium", "Albany, NY"],
-  "2023-05-21": ["Navy-Marine Corps Memorial Stadium", "Annapolis, MD"],
-  "2023-05-27": ["Lincoln Financial Field", "Philadelphia, PA"],
-  "2023-05-29": ["Lincoln Financial Field", "Philadelphia, PA"],
-  "2024-05-18": ["James M. Shuart Stadium", "Hempstead, NY"],
-  "2024-05-19": ["Johnny Unitas Stadium", "Towson, MD"],
-  "2024-05-25": ["Lincoln Financial Field", "Philadelphia, PA"],
-  "2024-05-27": ["Lincoln Financial Field", "Philadelphia, PA"],
-  "2025-05-18": ["Navy-Marine Corps Memorial Stadium", "Annapolis, MD"],
-  "2025-05-24": ["Gillette Stadium", "Foxborough, MA"],
-  "2025-05-26": ["Gillette Stadium", "Foxborough, MA"],
-  "2026-05-16": ["James M. Shuart Stadium", "Hempstead, NY"],
-  "2026-05-17": ["Delaware Stadium", "Newark, DE"],
-  "2026-05-23": ["Scott Stadium", "Charlottesville, VA"],
-  "2026-05-25": ["Scott Stadium", "Charlottesville, VA"],
-};
+const NCAA_SITES = NCAA_SITE_DAYS as unknown as Record<string, [venue: string, place: string]>;
 
 /** The sheets' faceoff times ("19:00" Eastern) and TV for games the NCAA saved without a time. */
 export function withSheetTimes(
@@ -372,7 +370,11 @@ export function withPlaces(games: ClaxGame[], places: Record<string, string> | u
 }
 
 export async function fetchClaxSeason(year = claxSeasonOf()): Promise<ClaxSeason> {
-  const [file, lines] = await Promise.all([seasonFile(year), savedLines(year)]);
+  const [file, lines, weather] = await Promise.all([
+    seasonFile(year),
+    savedLines(year),
+    savedWeather(year),
+  ]);
   const byId = new Map<string, ClaxGame>();
   learned = { ...learned, ...(file?.espn ?? {}) };
   for (const row of file?.games ?? []) byId.set(row[0], gameFromRow(row, file!.teams));
@@ -407,7 +409,7 @@ export async function fetchClaxSeason(year = claxSeasonOf()): Promise<ClaxSeason
     ),
     lines?.times,
     lines?.tv,
-  );
+  ).map((g) => (weather?.[g.id] ? { ...g, weather: weather[g.id] } : g));
   return {
     season: year,
     games,

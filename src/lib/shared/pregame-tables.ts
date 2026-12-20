@@ -4,7 +4,7 @@
  */
 import type { OutcomeTables } from "./pregame";
 
-export type PregameLeague = "nfl" | "nba" | "cbb" | "wcbb" | "cfb" | "nhl";
+export type PregameLeague = "nfl" | "nba" | "cbb" | "wcbb" | "cfb" | "nhl" | "clax";
 
 const LOADERS: Record<PregameLeague, () => Promise<{ default: unknown }>> = {
   nfl: () => import("@/data/nfl/pregame-outcomes.json"),
@@ -13,6 +13,7 @@ const LOADERS: Record<PregameLeague, () => Promise<{ default: unknown }>> = {
   wcbb: () => import("@/data/wcbb/pregame-outcomes.json"),
   cfb: () => import("@/data/cfb/pregame-outcomes.json"),
   nhl: () => import("@/data/nhl/pregame-outcomes.json"),
+  clax: () => import("@/data/clax/pregame-outcomes.json"),
 };
 
 export async function loadPregameTables(league: PregameLeague): Promise<OutcomeTables> {
