@@ -23,7 +23,9 @@ this is an early model. The rules:
   hot       85°F+ at faceoff → over (when there's no model pick)
   altitude  Denver / Salt Lake City → under (when no model pick and not hot)
   home-dog  regular season: the listed home team as a moneyline underdog
-  playoff   playoffs: the moneyline favorite
+  faceoff   the team whose season faceoff % is 10+ points better (both 3+ games) → moneyline, when
+            there's no home-dog pick
+  playoff   playoffs: the moneyline favorite (when there's no faceoff pick)
 """
 
 import json
@@ -38,6 +40,8 @@ DATA = os.path.join(APP, "src", "data")
 LAMBDA = 20.0
 EDGE = 1.0
 HOT_F = 85
+FO_GAP = 0.10  # faceoff edge: season faceoff % 10+ points better (owner, Dec 20)
+FO_GAMES = 3
 ALTITUDE = ("Denver", "Salt Lake")
 FEATS = ["total", "temp", "alt", "shoot", "pace"]
 
@@ -150,14 +154,23 @@ def rates(s):
         pace=(s["shots"] + s["oshots"] + 80 * 2) / (n + 2),
         gf=(s["gf"] + 12 * 2) / (n + 2),
         ga=(s["ga"] + 12 * 2) / (n + 2),
+        fon=s["fon"],
+        fo=(s["fow"] + 20) / (s["fot"] + 40),
     )
 
 
 for g in games:
     for side, team in (("h", g["home"]), ("a", g["away"])):
-        g[f"{side}_r"] = rates(sums.setdefault((team, g["season"]), dict(n=0, gf=0, ga=0, shots=0, oshots=0)))
+        g[f"{side}_r"] = rates(sums.setdefault((team, g["season"]), dict(n=0, gf=0, ga=0, shots=0, oshots=0, fon=0, fow=0, fot=0)))
     if g["hs"] is None or g["as_"] is None:
         continue
+    fw = stat_pair(g, "fow")
+    if fw:
+        for i, team in enumerate((g["home"], g["away"])):
+            s = sums[(team, g["season"])]
+            s["fon"] += 1
+            s["fow"] += fw[i]
+            s["fot"] += fw[0] + fw[1]
     shots = stat_pair(g, "shots")
     score = stat_pair(g, "score")
     if not shots or not score:
@@ -283,12 +296,21 @@ for g in games:
     if ln["mlh"] is not None and ln["mla"] is not None and ln["mlh"] != ln["mla"]:
         home_fav = ln["mlh"] < ln["mla"]
         win = settle(None if not done else (g["hs"] - g["as_"]))
-        if g["playoff"]:
-            side = "home" if home_fav else "away"
-            res = win if side == "home" else (None if win is None else 1 - win if win != 0.5 else 0.5)
-            picks.append(["playoff", side, 0, ln["mlh"] if home_fav else ln["mla"], res, "★"])
-        elif not home_fav:
+        h, a = g["h_r"], g["a_r"]
+        fo_gap = h["fo"] - a["fo"] if min(h["fon"], a["fon"]) >= FO_GAMES else 0.0
+
+        def side_res(side):
+            return win if side == "home" else (None if win is None else 1 - win if win != 0.5 else 0.5)
+
+        # one side pick a game: home underdog first, then the faceoff edge, then the playoff favorite
+        if not g["playoff"] and not home_fav:
             picks.append(["home-dog", "home", 0, ln["mlh"], win, "★"])
+        elif abs(fo_gap) >= FO_GAP:
+            side = "home" if fo_gap > 0 else "away"
+            picks.append(["faceoff", side, 0, ln["mlh"] if side == "home" else ln["mla"], side_res(side), "★"])
+        elif g["playoff"]:
+            side = "home" if home_fav else "away"
+            picks.append(["playoff", side, 0, ln["mlh"] if home_fav else ln["mla"], side_res(side), "★"])
     # every-game picks (like the NFL model): winner, side against the spread, over/under; a total best
     # bet sets the over/under
     every = None
@@ -366,7 +388,7 @@ with open(OUT, "w") as f:
                     weights=[round(float(v), 4) for v in side_full["b"]],
                     intercept=round(side_full["c"], 4),
                 ),
-                rules=dict(edge=EDGE, hotF=HOT_F),
+                rules=dict(edge=EDGE, hotF=HOT_F, foGap=FO_GAP),
             ),
             games=out,
             record=record,
