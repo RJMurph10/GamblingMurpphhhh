@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { PllModelRecord } from "@/components/pll/PllModel";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageTitle, Panel, PanelHeader, StatCard } from "@/components/shared/booth";
 import { PllLinesNote, PllLogo, PllSeasonPicker, PllSourceNote } from "@/components/pll/PllBits";
@@ -232,6 +233,7 @@ function PllDashboard() {
             <PllSourceNote season={season} />
           </div>
           <PllTotals games={s?.games ?? []} />
+          <PllModelRecord />
         </section>
 
         <aside className="min-w-0 space-y-6 lg:col-span-4">

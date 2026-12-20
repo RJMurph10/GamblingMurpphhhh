@@ -1,0 +1,56 @@
+# PLL faceoff weather (scripts/pll/weather.mjs, Open-Meteo's archive) → props-site pll/weather.json.
+# Weekly during the summer season for new games; run by hand any time.
+name: PLL weather
+
+on:
+  schedule:
+    - cron: "37 12 * 5-9 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pll-weather
+  cancel-in-progress: false
+
+jobs:
+  weather:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: app
+          sparse-checkout: |
+            scripts/pll
+            src/data
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Weather
+        run: |
+          git clone -q --depth 1 --filter=blob:none --sparse --branch props-site "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" saved
+          (cd saved && git sparse-checkout set --no-cone '/probes/pll-espn-*.json' /lines/pll.json)
+          node app/scripts/pll/weather.mjs saved out
+      - name: Publish
+        run: |
+          set -e
+          url="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          for attempt in 1 2 3 4 5 6; do
+            rm -rf site
+            git clone -q --depth 1 --filter=blob:none --sparse --branch props-site "$url" site
+            (cd site && git sparse-checkout set --no-cone /pll/weather.json)
+            mkdir -p site/pll
+            cp out/pll/weather.json site/pll/weather.json
+            cd site
+            git config user.name "line-history-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add pll/weather.json
+            git diff --cached --quiet && exit 0
+            git commit -q -m "PLL weather"
+            if git push -q origin props-site; then exit 0; fi
+            cd ..
+            sleep $((attempt * 20))
+          done
+          exit 1
