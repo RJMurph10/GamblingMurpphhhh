@@ -202,7 +202,15 @@ def ready(g):
     return g["line"] and g["line"]["total"] is not None and min(g["h_r"]["n"], g["a_r"]["n"]) >= 3
 
 
-train = [g for g in games if ready(g) and g["hs"] is not None and g["as_"] is not None]
+# The PLL cut the shot clock after a faceoff win from 52 to 32 seconds before the 2023 season (owner,
+# Dec 20, 2026), which changed pace, totals and what a faceoff is worth. Earlier seasons are a different
+# game: their lines are kept for the site, but the model learns and grades from 2023 on.
+RULE_ERA = 2023
+train = [
+    g
+    for g in games
+    if ready(g) and g["hs"] is not None and g["as_"] is not None and g["season"] >= RULE_ERA
+]
 
 
 def fit(rows):
@@ -270,7 +278,7 @@ def settle(x):
 out, record, every_rec = {}, {}, {}
 for g in games:
     ln = g["line"]
-    if not ln:
+    if not ln or g["season"] < RULE_ERA:  # before the 32-second shot clock: no picks, not graded
         continue
     done = g["hs"] is not None and g["as_"] is not None
     edge = None

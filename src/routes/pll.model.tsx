@@ -58,7 +58,10 @@ function PllModelPage() {
               One total and one side a game.
             </p>
             <p className="text-mute">
-              Early model: about 40 lined games a season, so every record here is a small sample.
+              The model starts in 2023, when the PLL cut the shot clock after a faceoff win from 52
+              to 32 seconds: it changed pace, totals and what a faceoff is worth, so earlier seasons
+              are a different game (their lines still show on the Games pages). Early model: about 40
+              lined games a season, so every record here is a small sample.
               Picks for each game are on its page:{" "}
               <Link to="/pll/games" className="text-acc">
                 Games →
