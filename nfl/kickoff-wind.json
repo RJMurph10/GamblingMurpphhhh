@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-19T16:03:05.989Z",
+ "updated": "2026-12-20T16:20:49.880Z",
  "note": "Kickoff wind (mph, Open-Meteo 10 m wind x 1.09) for finished outdoor NFL games nflverse left without weather; keyed by ESPN game id.",
  "factor": 1.09,
  "games": {
@@ -2084,102 +2084,102 @@
   },
   "401873110": {
    "game": "2026_14_ATL_CLE",
-   "wind": 12,
-   "raw": 10.7,
-   "gust": 19,
-   "precip": 0,
+   "wind": 11,
+   "raw": 10.4,
+   "gust": 16.3,
+   "precip": 0.02,
    "temp": 49,
-   "source": "forecast"
+   "source": "archive"
   },
   "401873111": {
    "game": "2026_14_CHI_MIA",
-   "wind": 19,
-   "raw": 17.3,
-   "gust": 26.4,
-   "precip": 0,
-   "temp": 81,
-   "source": "forecast"
+   "wind": 14,
+   "raw": 12.6,
+   "gust": 28.2,
+   "precip": 0.068,
+   "temp": 79,
+   "source": "archive"
   },
   "401873112": {
    "game": "2026_14_DEN_NYJ",
-   "wind": 11,
-   "raw": 10.1,
-   "gust": 18.8,
+   "wind": 8,
+   "raw": 7.1,
+   "gust": 17.4,
    "precip": 0,
-   "temp": 56,
-   "source": "forecast"
+   "temp": 54,
+   "source": "archive"
   },
   "401873113": {
    "game": "2026_14_HOU_WAS",
-   "wind": 12,
-   "raw": 10.8,
-   "gust": 18.3,
+   "wind": 10,
+   "raw": 9.1,
+   "gust": 20.6,
    "precip": 0,
-   "temp": 56,
-   "source": "forecast"
+   "temp": 55,
+   "source": "archive"
   },
   "401873114": {
    "game": "2026_14_IND_PHI",
-   "wind": 10,
-   "raw": 9.6,
-   "gust": 20.8,
+   "wind": 9,
+   "raw": 8.7,
+   "gust": 21.9,
    "precip": 0,
    "temp": 55,
-   "source": "forecast"
+   "source": "archive"
   },
   "401873115": {
    "game": "2026_14_NO_CAR",
    "wind": 4,
    "raw": 4.1,
-   "gust": 8.5,
-   "precip": 0,
-   "temp": 54,
-   "source": "forecast"
+   "gust": 13.4,
+   "precip": 0.012,
+   "temp": 56,
+   "source": "archive"
   },
   "401873116": {
    "game": "2026_14_TB_BAL",
-   "wind": 13,
-   "raw": 11.5,
-   "gust": 17.7,
+   "wind": 7,
+   "raw": 6.6,
+   "gust": 17.4,
    "precip": 0,
-   "temp": 56,
-   "source": "forecast"
+   "temp": 55,
+   "source": "archive"
   },
   "401873119": {
    "game": "2026_14_KC_CIN",
-   "wind": 5,
-   "raw": 4.9,
-   "gust": 9.4,
-   "precip": 0.098,
-   "temp": 48,
-   "source": "forecast"
+   "wind": 6,
+   "raw": 5.1,
+   "gust": 11.9,
+   "precip": 0.106,
+   "temp": 46,
+   "source": "archive"
   },
   "401873120": {
    "game": "2026_14_LA_SF",
-   "wind": 9,
-   "raw": 8.1,
-   "gust": 10.1,
+   "wind": 5,
+   "raw": 4.8,
+   "gust": 13.2,
    "precip": 0,
-   "temp": 57,
-   "source": "forecast"
+   "temp": 56,
+   "source": "archive"
   },
   "401873121": {
    "game": "2026_14_NYG_SEA",
-   "wind": 5,
-   "raw": 4.2,
-   "gust": 10.1,
-   "precip": 0.044,
-   "temp": 45,
-   "source": "forecast"
+   "wind": 8,
+   "raw": 7.4,
+   "gust": 14.5,
+   "precip": 0.036,
+   "temp": 46,
+   "source": "archive"
   },
   "401873122": {
    "game": "2026_14_BUF_GB",
-   "wind": 5,
-   "raw": 4.5,
-   "gust": 13.4,
+   "wind": 11,
+   "raw": 9.9,
+   "gust": 20.1,
    "precip": 0,
-   "temp": 31,
-   "source": "forecast"
+   "temp": 32,
+   "source": "archive"
   },
   "401873123": {
    "game": "2026_14_PIT_JAX",
@@ -2188,6 +2188,24 @@
    "gust": 19.9,
    "precip": 0.796,
    "temp": 66,
+   "source": "forecast"
+  },
+  "401873125": {
+   "game": "2026_15_SEA_PHI",
+   "wind": 4,
+   "raw": 4,
+   "gust": 12.8,
+   "precip": 0,
+   "temp": 37,
+   "source": "forecast"
+  },
+  "401873126": {
+   "game": "2026_15_CHI_BUF",
+   "wind": 8,
+   "raw": 7.2,
+   "gust": 23.5,
+   "precip": 0,
+   "temp": 31,
    "source": "forecast"
   }
  }
