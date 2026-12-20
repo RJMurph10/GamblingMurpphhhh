@@ -68,7 +68,11 @@ export const RULES: Record<ClaxRule, { name: string; what: string; tier: ClaxTie
     what: "2+ under signals agree: cold (< 45°F, outdoors), hot shooting (.600+), model leaning under",
     tier: "★★",
   },
-  model: { name: "Model total", what: "Totals model 1.5+ goals off the posted total", tier: "★" },
+  model: {
+    name: "Model total",
+    what: "Totals model 1.5+ goals off the posted total, no stack (lost in 2026, so a lean)",
+    tier: "lean",
+  },
   "home-dog": {
     name: "Unlucky home dog",
     what: "Home underdog whose shooting % + save % is .040+ below the favorite's",
@@ -151,7 +155,7 @@ export function claxModelFor(
   const signals = Number(cold) + Number(shooting) + Number(modelSide === "under");
   if (signals >= 2) picks.push(["stack", "under", total, null, null, "★★"]);
   else if (Math.abs(diff) >= r.starEdge)
-    picks.push(["model", diff > 0 ? "over" : "under", total, null, null, "★"]);
+    picks.push(["model", diff > 0 ? "over" : "under", total, null, null, "lean"]);
   else if (signals === 1 || modelSide)
     picks.push(["lean-total", modelSide ?? "under", total, null, null, "lean"]);
   if (spread != null && spread !== 0) {

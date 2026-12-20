@@ -100,9 +100,9 @@ export function ClaxModelCard({ game }: { game: ClaxGame }) {
         <p className="px-4 py-3 text-sm text-mute">No pick on this game.</p>
       )}
       <p className="border-t border-line/10 px-4 py-2 font-mono text-[10px] text-faint">
-        ★★ and ★ picks were profitable at DraftKings&apos; prices in every season since 2023 (the ★
-        model total lost in 2026); leans are tracked but weaker. Totals model: shots per game,
-        shooting %, clears, turnovers and faceoff temperature against the posted total.
+        ★★ and ★ picks were profitable at DraftKings&apos; prices in every season since 2023; leans
+        are tracked but weren&apos;t positive every season. Totals model: shots per game, shooting
+        %, clears, turnovers and faceoff temperature against the posted total.
       </p>
     </Panel>
   );

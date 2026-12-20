@@ -310,9 +310,11 @@ for g in lined:
 
     # the model's picks (refined Dec 20): one total and one side per game, in tiers
     #   ★★ stack      2+ under signals agree (cold, hot shooting, model leaning under 1+) → under
-    #   ★  model      model 1.5+ goals off the total (over or under), when no stack
     #   ★  home dog   the unlucky underdog at home
-    #   lean          a lone under signal, a model edge of 1-1.5, the unlucky road dog (tracked, not ★)
+    #   lean          the model 1.5+ goals off with no stack, a lone under signal or a 1-1.5 model edge,
+    #                 the unlucky road dog (tracked, not bet)
+    # Only picks positive in every season 2023-2026 are starred (owner, Dec 20); the model-only total
+    # lost in 2026, so it's a lean.
     picks = []
     signals = int(cold) + int(shooting) + int(model_side == "under")
     if signals >= 2:
@@ -320,7 +322,7 @@ for g in lined:
     elif edge is not None and abs(edge) >= STAR_EDGE:
         over = edge > 0
         picks.append(["model", "over" if over else "under", g["total"], po if over else pu,
-                      settle(None if tot is None else (tot if over else -tot)), "★"])
+                      settle(None if tot is None else (tot if over else -tot)), "lean"])
     elif signals == 1 or model_side:
         side = model_side or "under"
         picks.append(["lean-total", side, g["total"], po if side == "over" else pu,
