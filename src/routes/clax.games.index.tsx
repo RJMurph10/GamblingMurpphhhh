@@ -4,7 +4,7 @@ import { PageTitle } from "@/components/shared/booth";
 import { SeasonSelect } from "@/components/shared/SeasonSelect";
 import { ClaxResults, ClaxUpcoming } from "@/components/clax/ClaxTables";
 import { claxSeasonOf, claxSeasons } from "@/lib/clax/clax";
-import { useClaxSeason } from "@/lib/clax/use-clax";
+import { useClaxSeason, useClaxShownSeason } from "@/lib/clax/use-clax";
 
 export const Route = createFileRoute("/clax/games/")({
   head: () => ({ meta: [{ title: "Games — GamblingCLAX" }] }),
@@ -13,7 +13,10 @@ export const Route = createFileRoute("/clax/games/")({
 
 function ClaxGames() {
   const current = claxSeasonOf();
-  const [season, setSeason] = useState(current);
+  // this season once its full slate is posted, last season until then (or the one picked)
+  const shown = useClaxShownSeason();
+  const [picked, setSeason] = useState<number | null>(null);
+  const season = picked ?? shown.season;
   const { data, isLoading } = useClaxSeason(season);
   const results = useMemo(
     () =>
