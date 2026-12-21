@@ -106,11 +106,8 @@ function Matchup({ g, game, season }: { g: PllPlayerGame; game?: PllGame; season
   const gameId = game?.id ?? saved?.espnId;
   const done = as != null && hs != null;
   const bold = (id: string, mine: number | null | undefined, theirs: number | null | undefined) =>
-    done && mine! > theirs!
-      ? id === g.teamId
-        ? "text-win font-semibold"
-        : "font-semibold"
-      : "text-mute";
+    // the winner's score in bold, no win/loss colors (owner, Dec 20)
+    done && mine! > theirs! ? "font-semibold text-foreground" : "text-mute";
   const inner = (
     <span className="grid grid-cols-[1fr_auto_1fr] items-center gap-1.5">
       <span className="flex items-center justify-end gap-1.5">

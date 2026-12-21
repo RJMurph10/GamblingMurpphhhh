@@ -1,6 +1,7 @@
 /**
  * A men's college lacrosse player's page (owner, Dec 20): name, number, position and school, the season
- * dropdown (the seasons his team's box scores have him, 2022 on), his season line, then every game. Built
+ * dropdown (the seasons his team's box scores have him, 2022 on), his season line, then every game (laid out
+ * like the PLL player's game log). Built
  * from the NCAA box scores of his team's games; faceoffs from the play-by-play.
  */
 import { useMemo, useState } from "react";
@@ -8,7 +9,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageTitle, Panel, PanelHeader } from "@/components/shared/booth";
 import { SeasonSelect } from "@/components/shared/SeasonSelect";
 import { CbbLogo } from "@/components/cbb/CbbBits";
-import { claxSeasons, hasScore } from "@/lib/clax/clax";
+import { claxSeasons, hasScore, type ClaxGame } from "@/lib/clax/clax";
 import { CLAX_PBP_FIRST, claxPlayerGames, useClaxGameFiles } from "@/lib/clax/clax-pbp";
 import { useClaxSeason, useClaxShownSeason } from "@/lib/clax/use-clax";
 
@@ -42,6 +43,29 @@ function Box({ label, value, sub }: { label: string; value: string | number; sub
       <div className="mt-1 font-disp text-2xl font-semibold tabular-nums">{value}</div>
       {sub ? <div className="font-mono text-[10px] text-mute">{sub}</div> : null}
     </div>
+  );
+}
+
+/** The PLL game log's matchup: away score, logo, @, home logo, home score; the winner's score in bold. */
+function Matchup({ game }: { game: ClaxGame }) {
+  const as = game.away.score!;
+  const hs = game.home.score!;
+  const cls = (mine: number, theirs: number) =>
+    mine > theirs ? "font-semibold text-foreground" : "text-mute";
+  return (
+    <Link to="/clax/games/$gameId" params={{ gameId: game.id }} className="block hover:text-acc">
+      <span className="grid grid-cols-[1fr_auto_1fr] items-center gap-1.5">
+        <span className="flex items-center justify-end gap-1.5">
+          <span className={`w-5 text-right ${cls(as, hs)}`}>{as}</span>
+          <CbbLogo team={game.away.team} className="size-5" />
+        </span>
+        <span className="font-sans text-[11px] text-faint">@</span>
+        <span className="flex items-center gap-1.5">
+          <CbbLogo team={game.home.team} className="size-5" />
+          <span className={`w-5 text-left ${cls(hs, as)}`}>{hs}</span>
+        </span>
+      </span>
+    </Link>
   );
 }
 
@@ -196,66 +220,56 @@ function ClaxPlayerPage() {
           <Panel padded={false}>
             <PanelHeader title="Game log" aside={<span className="label-mono">{season}</span>} />
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[560px] text-sm">
+              <table className="w-full min-w-[640px] text-sm">
                 <thead>
-                  <tr className="text-left font-mono text-[10px] uppercase tracking-wider text-faint">
-                    {[
-                      "Date",
-                      "Opponent",
-                      "Result",
-                      ...(goalie ? ["SV", "GA", "SV%"] : ["G", "A", "PTS", "SH", "GB", "TO", "CT"]),
-                      ...(faceoff ? ["FO"] : []),
-                    ].map((h) => (
-                      <th key={h} className="px-3 py-2 font-normal first:px-4 last:px-4">
+                  <tr className="text-right font-mono text-[10px] uppercase tracking-wider text-faint">
+                    <th className="px-4 py-2 text-left font-normal">Date</th>
+                    <th className="px-2 py-2 text-center font-normal">Game</th>
+                    {(goalie
+                      ? ["Sv", "GA", "Sv%"]
+                      : ["P", "G", "A", "Sh", "GB", "TO", "CT", ...(faceoff ? ["FO"] : [])]
+                    ).map((h) => (
+                      <th key={h} className="px-2 py-2 font-normal last:pr-4">
                         {h}
                       </th>
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-line/5">
+                <tbody className="divide-y divide-line/5 font-mono tabular-nums">
                   {[...p.log].reverse().map((x) => {
-                    const opp = x.home ? x.game.away.team : x.game.home.team;
-                    const us = x.home ? x.game.home.score! : x.game.away.score!;
-                    const them = x.home ? x.game.away.score! : x.game.home.score!;
+                    const [mm, dd] = x.game.date.slice(5, 10).split("-").map(Number);
                     const cells = goalie
                       ? [
                           x.saves ?? "—",
                           x.ga ?? "—",
                           pct(x.saves ?? 0, (x.saves ?? 0) + (x.ga ?? 0)),
                         ]
-                      : [x.g, x.a, x.g + x.a, x.sh, x.gb, x.to, x.ct];
+                      : [
+                          x.g + x.a,
+                          x.g,
+                          x.a,
+                          x.sh,
+                          x.gb,
+                          x.to,
+                          x.ct,
+                          ...(faceoff ? [x.foW + x.foL ? `${x.foW}/${x.foW + x.foL}` : "—"] : []),
+                        ];
                     return (
-                      <tr key={x.game.id} className="hover:bg-line/5">
-                        <td className="whitespace-nowrap px-4 py-2.5 font-mono text-xs text-mute">
-                          {x.game.date.slice(5, 10).replace("-", "/")}
+                      <tr key={x.game.id} className="text-right hover:bg-line/5">
+                        <td className="px-4 py-1.5 text-left text-mute">
+                          {mm}/{dd}
                         </td>
-                        <td className="whitespace-nowrap px-3 py-2.5">
-                          <Link
-                            to="/clax/games/$gameId"
-                            params={{ gameId: x.game.id }}
-                            className="hover:text-acc"
-                          >
-                            {x.home ? "vs" : "@"} {opp.short}
-                          </Link>
-                        </td>
-                        <td
-                          className={`whitespace-nowrap px-3 py-2.5 font-mono text-xs ${us > them ? "text-win" : "text-loss"}`}
-                        >
-                          {us > them ? "W" : "L"} {us}-{them}
+                        <td className="px-2 py-1.5">
+                          <Matchup game={x.game} />
                         </td>
                         {cells.map((c, i) => (
                           <td
                             key={i}
-                            className="whitespace-nowrap px-3 py-2.5 font-mono tabular-nums text-mute last:px-4"
+                            className={`px-2 py-1.5 last:pr-4 ${i === 0 && !goalie ? "font-semibold" : ""}`}
                           >
                             {c}
                           </td>
                         ))}
-                        {faceoff ? (
-                          <td className="whitespace-nowrap px-3 py-2.5 font-mono tabular-nums text-mute last:px-4">
-                            {x.foW + x.foL ? `${x.foW}-${x.foL}` : "—"}
-                          </td>
-                        ) : null}
                       </tr>
                     );
                   })}
