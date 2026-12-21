@@ -88,7 +88,7 @@ export function ClaxModelCard({ game }: { game: ClaxGame }) {
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="font-semibold">{pickText(game, p)}</div>
-                  <div className="text-xs text-mute">{RULES[p[0]].what}</div>
+                  <div className="text-xs text-mute">{RULES[p[0]]?.what}</div>
                 </div>
                 {res ? (
                   <span

@@ -16,7 +16,7 @@ const FILE =
  * The model's picks (Dec 20): one total and one side a game, tiered by how many seasons 2023-2026 the
  * pick made money: ★★ all four, ★ three, lean two or fewer.
  */
-export type ClaxRule = "stack" | "model" | "home-dog" | "lean-total" | "road-dog";
+export type ClaxRule = "stack" | "altitude" | "model" | "home-dog" | "lean-total" | "road-dog";
 /** The original rules (Dec 19), kept as documented history. */
 export type ClaxOriginalRule = "cold" | "shooting" | "luck" | "model";
 export type ClaxTier = "★★" | "★" | "lean";
@@ -98,14 +98,19 @@ export const RULES: Record<ClaxRule, { name: string; what: string; tier: ClaxTie
     what: "2+ under signals agree: cold (< 45°F, outdoors), hot shooting (.600+), model leaning under",
     tier: "★★",
   },
+  altitude: {
+    name: "Altitude over",
+    what: "Denver, Colorado Springs or Salt Lake City, a sea-level visitor, 45°F+ at faceoff (no stack)",
+    tier: "★★",
+  },
   model: {
     name: "Model total",
     what: "Totals model 1.5+ goals off the posted total (no stack)",
     tier: "★",
   },
   "home-dog": {
-    name: "Unlucky home dog",
-    what: "Home underdog whose shooting % + save % is .040+ below the favorite's",
+    name: "Home underdog",
+    what: "Every home underdog against the spread",
     tier: "★★",
   },
   "lean-total": {
@@ -146,6 +151,16 @@ export interface ClaxModelView {
   every: ClaxEvery | null;
   /** Worked out here from the teams' current rates (no saved prediction yet). */
   live: boolean;
+}
+
+/** Places at 4,000+ ft and the schools there (kept in step with ALTITUDE in scripts/clax/model.py). */
+const ALTITUDE = /denver|colorado springs|air force|usaf|salt lake/i;
+const ALTITUDE_TEAMS = new Set(["air-force", "denver", "utah"]);
+
+/** A game at altitude against a visitor from sea level. */
+export function altitudeGame(game: ClaxGame): boolean {
+  if (ALTITUDE_TEAMS.has(game.away.team.id)) return false;
+  return game.location ? ALTITUDE.test(game.location) : ALTITUDE_TEAMS.has(game.home.team.id);
 }
 
 /** The model's view of a game: the saved one, or one worked out from the teams' rates. */
@@ -192,20 +207,14 @@ export function claxModelFor(
   const modelSide = Math.abs(diff) >= r.edge ? (diff > 0 ? "over" : "under") : null;
   const signals = Number(cold) + Number(shooting) + Number(modelSide === "under");
   if (signals >= 2) picks.push(["stack", "under", total, null, null, "★★"]);
+  else if (altitudeGame(game) && !cold) picks.push(["altitude", "over", total, null, null, "★★"]);
   else if (Math.abs(diff) >= r.starEdge)
     picks.push(["model", diff > 0 ? "over" : "under", total, null, null, "★"]);
   else if (signals === 1 || modelSide)
     picks.push(["lean-total", modelSide ?? "under", total, null, null, "lean"]);
-  if (spread != null && spread !== 0) {
-    const dogHome = spread > 0;
-    const gap = dogHome ? a.shp + a.sv - (h.shp + h.sv) : h.shp + h.sv - (a.shp + a.sv);
-    if (gap >= r.luck)
-      picks.push(
-        dogHome
-          ? ["home-dog", "home", spread, null, null, "★★"]
-          : ["road-dog", "away", -spread, null, null, "lean"],
-      );
-  }
+  if (spread != null && spread > 0) picks.push(["home-dog", "home", spread, null, null, "★★"]);
+  else if (spread != null && spread < 0 && h.shp + h.sv - (a.shp + a.sv) >= r.luck)
+    picks.push(["road-dog", "away", -spread, null, null, "lean"]);
   let every: ClaxEvery | null = null;
   if (m.sides && spread != null) {
     const sx: Record<string, number> = {
