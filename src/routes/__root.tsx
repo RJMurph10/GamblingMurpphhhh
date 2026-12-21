@@ -17,11 +17,15 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { isModuleLoadError, recoverModuleLoad } from "@/lib/shared/module-recovery";
 import { LEAGUES, leagueFromPath, switchLeaguePath, type League } from "../lib/shared/leagues";
+import { LEAGUE_LOGOS } from "../lib/shared/league-logos";
 import { useLiveLeagues } from "../lib/shared/live-leagues.functions";
 import { AssistantChat } from "@/components/shared/AssistantChat";
 
+/** The home page (every league): just itself; the league menu and the page's league row go everywhere else. */
+const homeNav = [{ to: "/", label: "Home" }] as const;
+
 const nflNav = [
-  { to: "/", label: "Dashboard" },
+  { to: "/nfl", label: "Dashboard" },
   { to: "/teams", label: "Teams" },
   { to: "/players", label: "Players" },
   { to: "/games", label: "Games" },
@@ -152,21 +156,6 @@ function LeagueSquare({ live, color, className }: { live: boolean; color?: strin
   );
 }
 
-/** League logos for the header (public/logos/leagues); a league without one keeps the GamblingXXX wordmark. */
-const LEAGUE_LOGOS: Partial<Record<string, string>> = {
-  nfl: "/logos/leagues/nfl.png",
-  nba: "/logos/leagues/nba.png",
-  nhl: "/logos/leagues/nhl.png",
-  mlb: "/logos/leagues/mlb.png",
-  wnba: "/logos/leagues/wnba.png",
-  pll: "/logos/leagues/pll.png",
-  nll: "/logos/leagues/nll.png",
-  cfb: "/logos/leagues/cfb.png",
-  cbb: "/logos/leagues/cbb.png",
-  wcbb: "/logos/leagues/wcbb.png",
-  cbase: "/logos/leagues/cbase.png",
-  clax: "/logos/leagues/clax.png",
-};
 
 function Logo({ league }: { league: League }) {
   const src = LEAGUE_LOGOS[league.id];
@@ -195,6 +184,8 @@ function Logo({ league }: { league: League }) {
 
 /** The logo opens a menu of leagues; picking one opens the matching page in that league. */
 function LeagueMenu({ league, pathname }: { league: League; pathname: string }) {
+  // the home page belongs to every league
+  const home = pathname === "/";
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const live = useLiveLeagues();
@@ -225,8 +216,14 @@ function LeagueMenu({ league, pathname }: { league: League; pathname: string }) 
         title="Switch league"
         className="flex items-center gap-2 rounded-lg outline-none ring-acc/40 focus-visible:ring-2"
       >
-        <LeagueSquare live={live.has(league.id)} className="size-3" />
-        <Logo league={league} />
+        <LeagueSquare live={home ? live.size > 0 : live.has(league.id)} className="size-3" />
+        {home ? (
+          <span className="font-disp text-xl font-bold uppercase tracking-tight sm:text-2xl">
+            All <span className="text-acc">leagues</span>
+          </span>
+        ) : (
+          <Logo league={league} />
+        )}
         <span className="hidden items-center gap-1 rounded-full px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-mute ring-1 ring-line/15 sm:inline-flex">
           ▾ Leagues
         </span>
@@ -236,6 +233,17 @@ function LeagueMenu({ league, pathname }: { league: League; pathname: string }) 
           role="menu"
           className="absolute left-0 top-full z-50 mt-2 w-56 rounded-xl border border-line/15 bg-panel p-1.5 shadow-xl"
         >
+          <Link
+            role="menuitem"
+            to="/"
+            className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 hover:bg-line/5 ${home ? "bg-line/5" : ""}`}
+          >
+            <LeagueSquare live={live.size > 0} className="size-2.5" />
+            <span className="grid h-7 w-9 shrink-0 place-items-center font-mono text-[10px] text-mute">
+              ALL
+            </span>
+            <span className="text-sm font-semibold text-ink">Home</span>
+          </Link>
           {LEAGUES.map((l) =>
             l.live ? (
               <Link
@@ -244,7 +252,7 @@ function LeagueMenu({ league, pathname }: { league: League; pathname: string }) 
                 // Paths are built from the league list, so they aren't typed route literals.
                 to={switchLeaguePath(pathname, l) as "/"}
                 className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 hover:bg-line/5 ${
-                  l.id === league.id ? "bg-line/5" : ""
+                  !home && l.id === league.id ? "bg-line/5" : ""
                 }`}
               >
                 <LeagueSquare live={live.has(l.id)} color={LEAGUE_DOT[l.id]} className="size-2.5" />
@@ -293,7 +301,9 @@ function SiteHeader() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const league = leagueFromPath(pathname);
   const nav =
-    league.id === "cfb"
+    pathname === "/"
+      ? homeNav
+      : league.id === "cfb"
       ? cfbNav
       : league.id === "nba"
         ? nbaNav
@@ -328,6 +338,7 @@ function SiteHeader() {
               activeOptions={{
                 exact: [
                   "/",
+                  "/nfl",
                   "/cfb",
                   "/nba",
                   "/nhl",

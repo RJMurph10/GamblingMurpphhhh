@@ -135,5 +135,6 @@ export function switchLeaguePath(pathname: string, to: League): string {
     section && (SECTIONS as readonly string[]).includes(section) && has.includes(section)
       ? `/${section}`
       : "";
-  return `${to.prefix}${keep}` || "/";
+  // the NFL's dashboard is /nfl ("/" is every league's home page)
+  return `${to.prefix}${keep}` || "/nfl";
 }

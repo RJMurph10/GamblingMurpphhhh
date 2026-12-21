@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
-import { fetchLiveLeagues } from "./live-leagues.server";
+import { fetchLiveLeagues, fetchTodayGames, type TodayGame } from "./live-leagues.server";
 
 /** The ids of the leagues with a game in progress (nfl, cfb…). */
 export const getLiveLeagues = createServerFn({ method: "GET" }).handler(() => fetchLiveLeagues());
@@ -16,3 +16,18 @@ export function useLiveLeagues(): Set<string> {
   });
   return new Set(q.data ?? []);
 }
+
+/** Every league's games today (Eastern date): live, upcoming and final. */
+export const getTodayGames = createServerFn({ method: "GET" }).handler(() => fetchTodayGames());
+
+/** Today's games, re-checked every 30 seconds (every 15 while one is live). */
+export function useTodayGames() {
+  return useQuery({
+    queryKey: ["today-games"],
+    queryFn: () => getTodayGames() as Promise<TodayGame[]>,
+    refetchInterval: (q) =>
+      (q.state.data as TodayGame[] | undefined)?.some((g) => g.state === "in") ? 15_000 : 60_000,
+    staleTime: 15_000,
+  });
+}
+export type { TodayGame };
