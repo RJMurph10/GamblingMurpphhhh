@@ -2,16 +2,11 @@
  * The home page's lacrosse model numbers (props-site clax/model-v2.json, pll/model.json): one season of
  * their ★/★★ best bets (2026 for now), at the posted prices, dated by game. The other leagues' records
  * are worked out on the page the way each dashboard does (components/home/HomeModelProbes.tsx).
- * Plus today's best bets by ESPN game id, for the games lists.
  */
 import { useQuery } from "@tanstack/react-query";
-import { easternDayOf } from "./home-dates";
 import PLL_2026 from "@/data/pll-2026-schedule.json";
 
 const RAW = "https://raw.githubusercontent.com/RJMurph10/GamblingMurpphhhh/props-site";
-
-/** Leagues with live-tracked picks, in the order the ticker shows them. */
-export const TRACKED = ["nfl", "cfb", "nba", "cbb", "nhl"] as const;
 
 export interface HomeModel {
   league: string;
@@ -140,37 +135,6 @@ export function useHomeModels() {
     queryKey: ["home-models"],
     queryFn: loadModels,
     staleTime: 10 * 60_000,
-    refetchInterval: 10 * 60_000,
-  });
-}
-
-interface DayPick {
-  id: string;
-  pick: string;
-  best: boolean;
-  dropped?: boolean;
-}
-
-/** Today's best bets in the tracked leagues, by ESPN game id ("CHA +1.5"). */
-export function useTodayPicks() {
-  return useQuery({
-    queryKey: ["today-picks", easternDayOf(new Date())],
-    queryFn: async () => {
-      const day = easternDayOf(new Date());
-      const files = await Promise.all(
-        TRACKED.map((lg) => getJson<{ picks?: DayPick[] }>(`${RAW}/picks/${lg}/${day}.json`)),
-      );
-      const out: Record<string, string[]> = {};
-      files.forEach((f, i) => {
-        for (const x of f?.picks ?? []) {
-          if (!x.best || x.dropped) continue;
-          const key = `${TRACKED[i]}:${x.id.split("-")[0]}`;
-          (out[key] ??= []).push(x.pick);
-        }
-      });
-      return out;
-    },
-    staleTime: 5 * 60_000,
     refetchInterval: 10 * 60_000,
   });
 }
