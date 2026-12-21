@@ -54,12 +54,16 @@ function PllModelPage() {
             <p>
               <b>Every game</b> gets a winner, a side against the spread and an over/under, like the
               NFL model. <b>Best bets</b> set their own tier from their record: <b>★★</b> made money
-              in all four seasons since 2023, <b>★</b> in three of four. Leans are tracked, not bet.
-              One total and one side a game.
+              in every season since the rule began (2023; the faceoff rules 2024, when long poles
+              left the faceoff), <b>★</b> in all but one. Leans are tracked, not bet. One total and
+              one side a game.
             </p>
             <p className="text-mute">
-              Early model: about 40 lined games a season, so every record here is a small sample.
-              Picks for each game are on its page:{" "}
+              The model starts in 2023, when the PLL cut the shot clock after a faceoff win from 52
+              to 32 seconds: it changed pace, totals and what a faceoff is worth, so earlier seasons
+              are a different game (their lines still show on the Games pages). Early model: about
+              40 lined games a season, so every record here is a small sample. Picks for each game
+              are on its page:{" "}
               <Link to="/pll/games" className="text-acc">
                 Games →
               </Link>

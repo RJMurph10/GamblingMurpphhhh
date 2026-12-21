@@ -88,9 +88,9 @@ export function PllModelCard({
         <p className="px-4 py-3 text-sm text-mute">No ★ pick on this game.</p>
       )}
       <p className="border-t border-line/10 px-4 py-2 font-mono text-[10px] text-faint">
-        Early model: about 40 lined games a season. ★★ rules made money in all four seasons since
-        2023, ★ in three of four. Totals model: posted total, faceoff temperature, altitude and both
-        teams&apos; shooting and shot pace.
+        Early model: about 40 lined games a season. ★★ rules made money in every season since they
+        began (2023, or 2024 for faceoff rules), ★ in all but one. Totals model: posted total,
+        faceoff temperature, altitude and both teams&apos; shooting and shot pace.
       </p>
     </Panel>
   );

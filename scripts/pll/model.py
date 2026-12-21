@@ -22,7 +22,9 @@ this is an early model. The rules:
   model     totals model 1+ goal off the posted total → over / under
   hot       85°F+ at faceoff → over (when there's no model pick)
   altitude  Denver / Salt Lake City → under (when no model pick and not hot)
-  home-dog  regular season: the listed home team as a moneyline underdog
+  home-dog  regular season: the listed home team as a moneyline underdog, only when a roster edge agrees
+            (owner, Dec 20): its biggest one-college group is 3+ players bigger, or 15%+ less of its dressed
+            roster played for it last season (a rebuilt roster). Needs both clubs' roster graphics
   faceoff   the team whose season faceoff % is 10+ points better (both 3+ games) → moneyline, when
             there's no home-dog pick
   playoff   playoffs: the moneyline favorite (when there's no faceoff pick)
@@ -40,7 +42,15 @@ DATA = os.path.join(APP, "src", "data")
 LAMBDA = 20.0
 EDGE = 1.0
 HOT_F = 85
-FO_GAP = 0.10  # faceoff edge: season faceoff % 10+ points better (owner, Dec 20)
+FO_GAP = 0.10
+FO_FROM = 2024  # no long poles at the faceoff from 2024; the edge lost money in 2022-23
+FO_UNDER = os.environ.get("FO_UNDER", "1") == "1"
+FO_SETS_EVERY = os.environ.get("FO_SETS_EVERY", "1") == "1"
+# when two rules want the same game, the stronger edge takes it (the college football approach), set by
+# testing every order on 2023-26: home underdog beat the faceoff team head-to-head (3-2) and as a whole
+# (faceoff first lost 3.6u), and the totals model and hot overs beat the faceoff under
+SIDE_ORDER = os.environ.get("SIDE_ORDER", "home-dog,faceoff,playoff").split(",")
+TOTAL_ORDER = os.environ.get("TOTAL_ORDER", "model,hot,faceoff-under,altitude").split(",")  # faceoff edge: season faceoff % 10+ points better (owner, Dec 20)
 FO_GAMES = 3
 ALTITUDE = ("Denver", "Salt Lake")
 FEATS = ["total", "temp", "alt", "shoot", "pace"]
@@ -86,6 +96,90 @@ for y in range(2022, 2031):
                 )
             )
 games.sort(key=lambda g: (g["date"], g["id"]))
+
+# ---------- roster edges (the owner's roster graphics + player colleges) ----------
+# home underdogs win when a roster edge agrees and are a coin flip when none does (2023-26: 23-9 vs 19-20,
+# research doc claude/pll-roster-edges-vs-model.md)
+COL_GAP = 3
+CONT_GAP = 0.15
+ROSTER_CONFIRM = os.environ.get("ROSTER_CONFIRM", "1") == "1"
+
+
+def pkey(n):
+    import re
+    import unicodedata
+
+    n = unicodedata.normalize("NFKD", str(n)).encode("ascii", "ignore").decode().lower()
+    n = re.sub(r"[^a-z ]", "", n).replace("patrick", "pat").replace("michael", "mike").replace("thomas", "tom")
+    return " ".join(n.split())
+
+
+def school(c):
+    return str(c).lower().replace("university of ", "").strip()
+
+
+_rg = (load(os.path.join(DATA, "pll-roster-graphics.json"), {}) or {}).get("games", [])
+_colleges = {}
+for _n, _b in ((load(os.path.join(DATA, "pll-player-games.json"), {}) or {}).get("bios") or {}).items():
+    if _b.get("college"):
+        _colleges[pkey(_n)] = school(_b["college"])
+for _g in (load(os.path.join(DATA, "pll-game-rosters.json"), {}) or {}).get("games", []):
+    for _t in _g.get("rosters", {}).values():
+        for _p in _t.get("players", []):
+            if _p.get("college"):
+                _colleges.setdefault(pkey(_p["name"]), school(_p["college"]))
+
+
+def _rows(v):
+    if isinstance(v, str):
+        import ast
+
+        v = ast.literal_eval(v)
+    return v or []
+
+
+_dressed = {}  # club -> [(date, set of players)]
+_season_dressed = {}  # (season, club) -> every player who dressed
+for _g in _rg:
+    _club = nick(_g["team"])
+    _ps = {pkey(r[1]) for r in _rows(_g.get("active"))}
+    _dressed.setdefault(_club, []).append((_g["date"][:10], _ps))
+    _season_dressed.setdefault((_g["season"], _club), set()).update(_ps)
+
+
+def dressed(club, day):
+    best = None
+    for d, ps in _dressed.get(club, []):
+        gap = abs((datetime.fromisoformat(d) - datetime.fromisoformat(day[:10])).days)
+        if gap <= 1 and (best is None or gap < best[0]):
+            best = (gap, ps)
+    return best and best[1]
+
+
+def roster_edge(g):
+    """The side a roster edge favors (college group or rebuilt roster), or None; also the reason."""
+    rh, ra = dressed(g["home"], g["date"]), dressed(g["away"], g["date"])
+    if not rh or not ra:
+        return None, None
+    sides = {}
+
+    def biggest(ps):
+        c = {}
+        for p in ps:
+            if p in _colleges:
+                c[_colleges[p]] = c.get(_colleges[p], 0) + 1
+        return max(c.values()) if c else 0
+
+    ch, ca = biggest(rh), biggest(ra)
+    if abs(ch - ca) >= COL_GAP:
+        sides["college"] = "home" if ch > ca else "away"
+    lh, la = _season_dressed.get((g["season"] - 1, g["home"])), _season_dressed.get((g["season"] - 1, g["away"]))
+    if lh and la:
+        kh, ka = len(rh & lh) / len(rh), len(ra & la) / len(ra)
+        if abs(kh - ka) >= CONT_GAP:
+            sides["rebuilt"] = "away" if kh > ka else "home"
+    return sides, (rh, ra)
+
 
 # ---------- team stats per game (the owner's sheets) ----------
 stats = {}
@@ -202,7 +296,15 @@ def ready(g):
     return g["line"] and g["line"]["total"] is not None and min(g["h_r"]["n"], g["a_r"]["n"]) >= 3
 
 
-train = [g for g in games if ready(g) and g["hs"] is not None and g["as_"] is not None]
+# The PLL cut the shot clock after a faceoff win from 52 to 32 seconds before the 2023 season (owner,
+# Dec 20, 2026), which changed pace, totals and what a faceoff is worth. Earlier seasons are a different
+# game: their lines are kept for the site, but the model learns and grades from 2023 on.
+RULE_ERA = 2023
+train = [
+    g
+    for g in games
+    if ready(g) and g["hs"] is not None and g["as_"] is not None and g["season"] >= RULE_ERA
+]
 
 
 def fit(rows):
@@ -270,7 +372,7 @@ def settle(x):
 out, record, every_rec = {}, {}, {}
 for g in games:
     ln = g["line"]
-    if not ln:
+    if not ln or g["season"] < RULE_ERA:  # before the 32-second shot clock: no picks, not graded
         continue
     done = g["hs"] is not None and g["as_"] is not None
     edge = None
@@ -280,37 +382,51 @@ for g in games:
     pt = None if edge is None else ln["total"] + edge
     tot = (g["hs"] + g["as_"] - ln["total"]) if done and ln["total"] is not None else None
     picks = []
-    # totals: one pick a game
+    h, a = g["h_r"], g["a_r"]
+    fo_gap = h["fo"] - a["fo"] if min(h["fon"], a["fon"]) >= FO_GAMES else 0.0
+    # the faceoff edge only since 2024 (no long poles at the faceoff); before that it lost money
+    fo_on = g["season"] >= FO_FROM and abs(fo_gap) >= FO_GAP
+    # totals: every rule that fires is a candidate; the stronger edge (TOTAL_ORDER) gets the game's pick
     hot = g["temp"] is not None and g["temp"] >= HOT_F
     alt = any(c in g["city"] for c in ALTITUDE) and not g["indoor"]
     if ln["total"] is not None:
+        cand = {}
         if edge is not None and abs(edge) >= EDGE:
-            over = edge > 0
-            picks.append(["model", "over" if over else "under", ln["total"], ln["po"] if over else ln["pu"],
-                          settle(None if tot is None else (tot if over else -tot)), "★★"])
-        elif hot:
-            picks.append(["hot", "over", ln["total"], ln["po"], settle(tot), "★★"])
-        elif alt:
-            picks.append(["altitude", "under", ln["total"], ln["pu"], settle(None if tot is None else -tot), "★"])
-    # sides (moneyline): one pick a game
+            cand["model"] = "over" if edge > 0 else "under"
+        if hot:
+            cand["hot"] = "over"
+        if alt:
+            cand["altitude"] = "under"
+        if fo_on and FO_UNDER:
+            cand["faceoff-under"] = "under"
+        for rule in TOTAL_ORDER:
+            if rule in cand:
+                over = cand[rule] == "over"
+                picks.append([rule, cand[rule], ln["total"], ln["po"] if over else ln["pu"],
+                              settle(None if tot is None else (tot if over else -tot)), "★"])
+                break
+    # sides (moneyline): the same — one pick a game, the stronger edge (SIDE_ORDER) when two clash
     if ln["mlh"] is not None and ln["mla"] is not None and ln["mlh"] != ln["mla"]:
         home_fav = ln["mlh"] < ln["mla"]
         win = settle(None if not done else (g["hs"] - g["as_"]))
-        h, a = g["h_r"], g["a_r"]
-        fo_gap = h["fo"] - a["fo"] if min(h["fon"], a["fon"]) >= FO_GAMES else 0.0
 
         def side_res(side):
             return win if side == "home" else (None if win is None else 1 - win if win != 0.5 else 0.5)
 
-        # one side pick a game: home underdog first, then the faceoff edge, then the playoff favorite
+        cand = {}
         if not g["playoff"] and not home_fav:
-            picks.append(["home-dog", "home", 0, ln["mlh"], win, "★"])
-        elif abs(fo_gap) >= FO_GAP:
-            side = "home" if fo_gap > 0 else "away"
-            picks.append(["faceoff", side, 0, ln["mlh"] if side == "home" else ln["mla"], side_res(side), "★"])
-        elif g["playoff"]:
-            side = "home" if home_fav else "away"
-            picks.append(["playoff", side, 0, ln["mlh"] if home_fav else ln["mla"], side_res(side), "★"])
+            confirm, _ = roster_edge(g)
+            if not ROSTER_CONFIRM or (confirm and "home" in confirm.values()):
+                cand["home-dog"] = "home"
+        if fo_on:
+            cand["faceoff"] = "home" if fo_gap > 0 else "away"
+        if g["playoff"]:
+            cand["playoff"] = "home" if home_fav else "away"
+        for rule in SIDE_ORDER:
+            if rule in cand:
+                side = cand[rule]
+                picks.append([rule, side, 0, ln["mlh"] if side == "home" else ln["mla"], side_res(side), "★"])
+                break
     # every-game picks (like the NFL model): winner, side against the spread, over/under; a total best
     # bet sets the over/under
     every = None
@@ -331,6 +447,10 @@ for g in games:
             # side best bets are moneyline value bets (often the underdog), so they don't set the winner
             if p[1] in ("over", "under"):
                 over = p[1] == "over"
+        # a big faceoff edge sets the every-game winner and spread side (the faceoff team won 22-11
+        # against the spread and 9-3 when the model's winner pick was the other team, 2024-26)
+        if fo_on and FO_SETS_EVERY:
+            win_home = ats_home = fo_gap > 0
         mar = (g["hs"] - g["as_"] + ln["spread"]) if done else None
         su = None if not done or g["hs"] == g["as_"] else int((g["hs"] > g["as_"]) == win_home)
         atsr = settle(None if mar is None else (mar if ats_home else -mar))
@@ -359,12 +479,19 @@ for rule in record.values():
     for v in rule.values():
         v[3] = round(v[3], 2)
 
-# each rule's tier from its own record: positive in all four seasons 2023-2026 → ★★, three → ★, else lean
+# each rule's tier from its own record, over the seasons the rule has existed (the faceoff rules start
+# in 2024, when long poles left the faceoff): positive in every one of them (at least three) → ★★,
+# all but one (at least three positive) → ★, else lean. For the rest that's all four of 2023-2026 → ★★,
+# three → ★ (owner, Dec 20, 2026: "16-2 is insane", the faceoff edge is a ★★ best bet).
 SEASONS = ("2023", "2024", "2025", "2026")
+STARTS = {"faceoff": FO_FROM, "faceoff-under": FO_FROM}
 tiers = {}
 for rule, seasons in record.items():
-    won = sum(1 for y in SEASONS if y in seasons and seasons[y][3] > 0)
-    tiers[rule] = "★★" if won == 4 else "★" if won == 3 else "lean"
+    eligible = [y for y in SEASONS if int(y) >= STARTS.get(rule, RULE_ERA)]
+    won = sum(1 for y in eligible if y in seasons and seasons[y][3] > 0)
+    tiers[rule] = (
+        "★★" if won == len(eligible) and won >= 3 else "★" if won >= 3 and won >= len(eligible) - 1 else "lean"
+    )
 for _pt, _e, picks, _ev in out.values():
     for p in picks:
         p[5] = tiers.get(p[0], p[5])
