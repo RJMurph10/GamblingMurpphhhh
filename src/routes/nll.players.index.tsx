@@ -1,9 +1,10 @@
 import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { PageTitle, Panel } from "@/components/shared/booth";
-import { NllSeasonPicker, NllSourceNote } from "@/components/nll/NllBits";
+import { NllSourceNote } from "@/components/nll/NllBits";
+import { SeasonSelect } from "@/components/shared/SeasonSelect";
 import { NllCodeLogo, NllHeadshot, NllPlayerLink } from "@/components/nll/NllPlayerBits";
-import { nllSeasonOf } from "@/lib/nll/nll";
+import { nllSeasonLabel, nllSeasonOf } from "@/lib/nll/nll";
 import {
   gaa,
   NLL_PLAYER_SEASONS,
@@ -68,12 +69,13 @@ function NllPlayersPage() {
 
   return (
     <>
-      <PageTitle
-        eyebrow="National Lacrosse League"
-        title="Players"
-        aside={
-          <NllSeasonPicker season={season} onChange={setSeason} seasons={NLL_PLAYER_SEASONS} />
-        }
+      <PageTitle eyebrow="National Lacrosse League" title="Players" />
+      <SeasonSelect
+        value={String(season)}
+        onChange={(v) => setSeason(Number(v))}
+        options={[...NLL_PLAYER_SEASONS]
+          .sort((a, b) => b - a)
+          .map((y) => ({ value: String(y), label: `${nllSeasonLabel(y)} Season` }))}
       />
       <Panel padded={false}>
         <div className="flex flex-wrap items-center gap-2 border-b border-line/5 px-4 py-3">
