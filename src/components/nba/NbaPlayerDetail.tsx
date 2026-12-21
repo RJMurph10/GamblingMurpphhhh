@@ -1,5 +1,6 @@
 /** One NBA player: bio, season averages, a last-games chart and the game log. */
 import { useMemo, useState } from "react";
+import { SeasonSelect } from "@/components/shared/SeasonSelect";
 import { Link } from "@tanstack/react-router";
 import { PageTitle, Panel, PanelHeader, StatCard } from "@/components/shared/booth";
 import { NbaLogo } from "@/components/nba/NbaBits";
@@ -67,19 +68,14 @@ export function NbaPlayerDetail({ playerId }: { playerId: string }) {
         </div>
       </Panel>
 
-      <div className="mb-3 flex gap-2">
-        {(["current", "prior"] as const).map((s) => (
-          <button
-            key={s}
-            type="button"
-            onClick={() => setSeason(s)}
-            aria-pressed={active === s}
-            className={`rounded-full px-3 py-1 font-mono text-[11px] uppercase tracking-wider ring-1 ${active === s ? "bg-acc/10 text-acc ring-acc/25" : "bg-panel2 text-mute ring-line/10 hover:text-acc"}`}
-          >
-            {seasonLabel(s === "current" ? profile!.season : profile!.season - 1)}
-          </button>
-        ))}
-      </div>
+      <SeasonSelect
+        value={active}
+        onChange={(v) => setSeason(v as "current" | "prior")}
+        options={(["current", "prior"] as const).map((s) => ({
+          value: s,
+          label: `${seasonLabel(s === "current" ? profile!.season : profile!.season - 1)} Season`,
+        }))}
+      />
 
       {!rows.length ? (
         <Panel>

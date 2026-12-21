@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Panel, PanelHeader } from "@/components/shared/booth";
-import { NllSeasonPicker, NllSourceNote } from "@/components/nll/NllBits";
+import { NllSourceNote } from "@/components/nll/NllBits";
+import { SeasonSelect } from "@/components/shared/SeasonSelect";
 import { NllCodeLogo, NllHeadshot } from "@/components/nll/NllPlayerBits";
 import { nllSeasonLabel, nllSeasonOf, type NllTeam } from "@/lib/nll/nll";
 import {
@@ -252,18 +253,20 @@ function NllPlayerPage() {
         </div>
       </Panel>
 
+      {seasons.length > 1 ? (
+        <SeasonSelect
+          value={String(logSeason)}
+          onChange={(v) => setPick(Number(v))}
+          options={seasons
+            .map((s) => s.season)
+            .sort((a, b) => b - a)
+            .map((y) => ({ value: String(y), label: `${nllSeasonLabel(y)} Season` }))}
+        />
+      ) : null}
       <Panel padded={false}>
         <PanelHeader
           title="Game log"
-          aside={
-            seasons.length > 1 ? (
-              <NllSeasonPicker
-                season={logSeason}
-                onChange={setPick}
-                seasons={seasons.map((s) => s.season)}
-              />
-            ) : undefined
-          }
+          aside={<span className="label-mono">{nllSeasonLabel(logSeason)}</span>}
         />
         <div className="overflow-x-auto">
           <table className="w-full text-sm">

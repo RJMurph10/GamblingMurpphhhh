@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageTitle, Panel, PanelHeader, StatCard } from "@/components/shared/booth";
-import { PllLogo, PllSeasonPicker } from "@/components/pll/PllBits";
+import { PllLogo } from "@/components/pll/PllBits";
+import { SeasonSelect } from "@/components/shared/SeasonSelect";
 import { collegeLogoFor } from "@/lib/pll/colleges";
 import { teamOf, type PllGame, type PllSeason, type PllTeam } from "@/lib/pll/pll";
 import { PLL_CLUB_SHORT, pllDraftOf, posAbbr } from "@/lib/pll/players";
@@ -204,9 +205,11 @@ function PllPlayerPage() {
       <Bio p={p} />
       <Drafted p={p} season={q.data} />
       {seasons.length > 1 ? (
-        <div className="mb-4">
-          <PllSeasonPicker season={season} onChange={setPicked} seasons={seasons} />
-        </div>
+        <SeasonSelect
+          value={String(season)}
+          onChange={(v) => setPicked(Number(v))}
+          options={[...seasons].reverse().map((y) => ({ value: String(y), label: `${y} Season` }))}
+        />
       ) : null}
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">

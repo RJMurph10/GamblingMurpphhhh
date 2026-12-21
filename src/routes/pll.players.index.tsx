@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageTitle, Panel } from "@/components/shared/booth";
-import { PllLogo, PllSeasonPicker } from "@/components/pll/PllBits";
+import { PllLogo } from "@/components/pll/PllBits";
+import { SeasonSelect } from "@/components/shared/SeasonSelect";
 import { teamOf } from "@/lib/pll/pll";
 import { posAbbr } from "@/lib/pll/players";
 import { pllPlayers, totalsOf, type PllTotals } from "@/lib/pll/player-stats";
@@ -53,10 +54,11 @@ function PllPlayersPage() {
   const teams = [...new Set(rows.map((r) => r.p.teamId))];
   return (
     <>
-      <PageTitle
-        eyebrow={`Premier Lacrosse League · ${season}`}
-        title="Players"
-        aside={<PllSeasonPicker season={season} onChange={setSeason} seasons={seasons} />}
+      <PageTitle eyebrow={`Premier Lacrosse League · ${season}`} title="Players" />
+      <SeasonSelect
+        value={String(season)}
+        onChange={(v) => setSeason(Number(v))}
+        options={[...seasons].reverse().map((y) => ({ value: String(y), label: `${y} Season` }))}
       />
       <p className="mb-4 font-mono text-[11px] text-mute">
         Game-by-game stats entered from the PLL&apos;s box scores so far:{" "}
