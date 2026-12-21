@@ -69,7 +69,7 @@ export const PLL_RULES: Record<PllRule, { name: string; what: string }> = {
   },
   "home-dog": {
     name: "Home underdog",
-    what: "Regular season: the listed home team as a moneyline underdog",
+    what: "Regular season: the home team as a moneyline underdog, when its roster agrees (a 3+ bigger one-college group, or a rebuilt roster: 15%+ fewer of last season's players)",
   },
   faceoff: {
     name: "Faceoff edge",

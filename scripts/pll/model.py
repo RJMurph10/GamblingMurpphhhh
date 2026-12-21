@@ -22,7 +22,9 @@ this is an early model. The rules:
   model     totals model 1+ goal off the posted total → over / under
   hot       85°F+ at faceoff → over (when there's no model pick)
   altitude  Denver / Salt Lake City → under (when no model pick and not hot)
-  home-dog  regular season: the listed home team as a moneyline underdog
+  home-dog  regular season: the listed home team as a moneyline underdog, only when a roster edge agrees
+            (owner, Dec 20): its biggest one-college group is 3+ players bigger, or 15%+ less of its dressed
+            roster played for it last season (a rebuilt roster). Needs both clubs' roster graphics
   faceoff   the team whose season faceoff % is 10+ points better (both 3+ games) → moneyline, when
             there's no home-dog pick
   playoff   playoffs: the moneyline favorite (when there's no faceoff pick)
@@ -94,6 +96,90 @@ for y in range(2022, 2031):
                 )
             )
 games.sort(key=lambda g: (g["date"], g["id"]))
+
+# ---------- roster edges (the owner's roster graphics + player colleges) ----------
+# home underdogs win when a roster edge agrees and are a coin flip when none does (2023-26: 23-9 vs 19-20,
+# research doc claude/pll-roster-edges-vs-model.md)
+COL_GAP = 3
+CONT_GAP = 0.15
+ROSTER_CONFIRM = os.environ.get("ROSTER_CONFIRM", "1") == "1"
+
+
+def pkey(n):
+    import re
+    import unicodedata
+
+    n = unicodedata.normalize("NFKD", str(n)).encode("ascii", "ignore").decode().lower()
+    n = re.sub(r"[^a-z ]", "", n).replace("patrick", "pat").replace("michael", "mike").replace("thomas", "tom")
+    return " ".join(n.split())
+
+
+def school(c):
+    return str(c).lower().replace("university of ", "").strip()
+
+
+_rg = (load(os.path.join(DATA, "pll-roster-graphics.json"), {}) or {}).get("games", [])
+_colleges = {}
+for _n, _b in ((load(os.path.join(DATA, "pll-player-games.json"), {}) or {}).get("bios") or {}).items():
+    if _b.get("college"):
+        _colleges[pkey(_n)] = school(_b["college"])
+for _g in (load(os.path.join(DATA, "pll-game-rosters.json"), {}) or {}).get("games", []):
+    for _t in _g.get("rosters", {}).values():
+        for _p in _t.get("players", []):
+            if _p.get("college"):
+                _colleges.setdefault(pkey(_p["name"]), school(_p["college"]))
+
+
+def _rows(v):
+    if isinstance(v, str):
+        import ast
+
+        v = ast.literal_eval(v)
+    return v or []
+
+
+_dressed = {}  # club -> [(date, set of players)]
+_season_dressed = {}  # (season, club) -> every player who dressed
+for _g in _rg:
+    _club = nick(_g["team"])
+    _ps = {pkey(r[1]) for r in _rows(_g.get("active"))}
+    _dressed.setdefault(_club, []).append((_g["date"][:10], _ps))
+    _season_dressed.setdefault((_g["season"], _club), set()).update(_ps)
+
+
+def dressed(club, day):
+    best = None
+    for d, ps in _dressed.get(club, []):
+        gap = abs((datetime.fromisoformat(d) - datetime.fromisoformat(day[:10])).days)
+        if gap <= 1 and (best is None or gap < best[0]):
+            best = (gap, ps)
+    return best and best[1]
+
+
+def roster_edge(g):
+    """The side a roster edge favors (college group or rebuilt roster), or None; also the reason."""
+    rh, ra = dressed(g["home"], g["date"]), dressed(g["away"], g["date"])
+    if not rh or not ra:
+        return None, None
+    sides = {}
+
+    def biggest(ps):
+        c = {}
+        for p in ps:
+            if p in _colleges:
+                c[_colleges[p]] = c.get(_colleges[p], 0) + 1
+        return max(c.values()) if c else 0
+
+    ch, ca = biggest(rh), biggest(ra)
+    if abs(ch - ca) >= COL_GAP:
+        sides["college"] = "home" if ch > ca else "away"
+    lh, la = _season_dressed.get((g["season"] - 1, g["home"])), _season_dressed.get((g["season"] - 1, g["away"]))
+    if lh and la:
+        kh, ka = len(rh & lh) / len(rh), len(ra & la) / len(ra)
+        if abs(kh - ka) >= CONT_GAP:
+            sides["rebuilt"] = "away" if kh > ka else "home"
+    return sides, (rh, ra)
+
 
 # ---------- team stats per game (the owner's sheets) ----------
 stats = {}
@@ -329,7 +415,9 @@ for g in games:
 
         cand = {}
         if not g["playoff"] and not home_fav:
-            cand["home-dog"] = "home"
+            confirm, _ = roster_edge(g)
+            if not ROSTER_CONFIRM or (confirm and "home" in confirm.values()):
+                cand["home-dog"] = "home"
         if fo_on:
             cand["faceoff"] = "home" if fo_gap > 0 else "away"
         if g["playoff"]:
