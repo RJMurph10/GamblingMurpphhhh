@@ -280,5 +280,747 @@
    ]
   }
  },
- "props": {}
+ "props": {
+  "open": {
+   "at": "2026-12-21T08:45:19.601Z",
+   "provider": 100,
+   "count": 12,
+   "rows": [
+  {"a":null,"t":"1st Half Total","ti":"72","op":[22.5,null,null],"cur":[22.5,null,null]},
+  {"a":null,"t":"1st Half Total","ti":"72","op":[22.5,null,null],"cur":[22.5,null,null]},
+  {"a":null,"tm":"18","t":"1st Half Moneyline","ti":"73"},
+  {"a":null,"tm":"22","t":"1st Half Moneyline","ti":"73"},
+  {"a":null,"tm":"18","t":"1st Half Spread","ti":"74","op":[-3.5,null,null],"cur":[-3.5,null,null]},
+  {"a":null,"tm":"22","t":"1st Half Spread","ti":"74","op":[3.5,null,null],"cur":[3.5,null,null]},
+  {"a":null,"t":"1st Quarter Total","ti":"75","op":[8.5,null,null],"cur":[8.5,null,null]},
+  {"a":null,"t":"1st Quarter Total","ti":"75","op":[8.5,null,null],"cur":[8.5,null,null]},
+  {"a":null,"tm":"18","t":"1st Quarter Moneyline","ti":"76"},
+  {"a":null,"tm":"22","t":"1st Quarter Moneyline","ti":"76"},
+  {"a":null,"tm":"18","t":"1st Quarter Spread","ti":"77","op":[-0.5,null,null],"cur":[-0.5,null,null]},
+  {"a":null,"tm":"22","t":"1st Quarter Spread","ti":"77","op":[0.5,null,null],"cur":[0.5,null,null]}
+ ],
+   "sample": [
+    {
+     "competition": {
+      "id": "401873148"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "72",
+      "name": "1st Half Total"
+     },
+     "lastUpdated": "2026-12-21T05:44Z",
+     "current": {
+      "target": {
+       "value": 22.5,
+       "displayValue": "22.5"
+      }
+     },
+     "open": {
+      "target": {
+       "value": 22.5,
+       "displayValue": "22.5"
+      }
+     }
+    },
+    {
+     "competition": {
+      "id": "401873148"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "72",
+      "name": "1st Half Total"
+     },
+     "lastUpdated": "2026-12-21T05:44Z",
+     "current": {
+      "target": {
+       "value": 22.5,
+       "displayValue": "22.5"
+      }
+     },
+     "open": {
+      "target": {
+       "value": 22.5,
+       "displayValue": "22.5"
+      }
+     }
+    }
+   ]
+  }
+ },
+ "names": {
+  "11394": [
+   "Josh Johnson",
+   "ARI"
+  ],
+  "13971": [
+   "Cameron Jordan",
+   "NO"
+  ],
+  "17304": [
+   "Casey Kreiter",
+   "ARI"
+  ],
+  "2575788": [
+   "Zach Wood",
+   "NO"
+  ],
+  "2579604": [
+   "Phillip Dorsett II",
+   "ARI"
+  ],
+  "2978247": [
+   "Isaac Seumalo",
+   "ARI"
+  ],
+  "3045147": [
+   "James Conner",
+   "ARI"
+  ],
+  "3045523": [
+   "Kendrick Bourne",
+   "ARI"
+  ],
+  "3054850": [
+   "Alvin Kamara",
+   "NO"
+  ],
+  "3059722": [
+   "Zay Jones",
+   "ARI"
+  ],
+  "3059839": [
+   "Elijah Wilkinson",
+   "ARI"
+  ],
+  "3116449": [
+   "L.J. Collier",
+   "ARI"
+  ],
+  "3124890": [
+   "Kaden Elliss",
+   "NO"
+  ],
+  "3127287": [
+   "Budda Baker",
+   "ARI"
+  ],
+  "3693166": [
+   "Josh Sweat",
+   "ARI"
+  ],
+  "3886633": [
+   "Hjalte Froholdt",
+   "ARI"
+  ],
+  "3917331": [
+   "Erik McCoy",
+   "NO"
+  ],
+  "3917660": [
+   "David Edwards",
+   "NO"
+  ],
+  "3918310": [
+   "Carl Granderson",
+   "NO"
+  ],
+  "3918331": [
+   "Andrew Wingard",
+   "ARI"
+  ],
+  "3925350": [
+   "Anfernee Jennings",
+   "NO"
+  ],
+  "3929645": [
+   "Juwan Johnson",
+   "NO"
+  ],
+  "4032481": [
+   "Jonah Williams",
+   "NO"
+  ],
+  "4035661": [
+   "Julian Blackmon",
+   "NO"
+  ],
+  "4036131": [
+   "Noah Fant",
+   "NO"
+  ],
+  "4038524": [
+   "Gardner Minshew II",
+   "ARI"
+  ],
+  "4040805": [
+   "Roy Lopez",
+   "ARI"
+  ],
+  "4040945": [
+   "Dillon Radunz",
+   "NO"
+  ],
+  "4040983": [
+   "Mack Wilson Sr.",
+   "ARI"
+  ],
+  "4044144": [
+   "Kenny Yeboah",
+   "ARI"
+  ],
+  "4045180": [
+   "Blake Gillikin",
+   "ARI"
+  ],
+  "4076951": [
+   "Nathan Shepherd",
+   "NO"
+  ],
+  "4239944": [
+   "Hunter Long",
+   "ARI"
+  ],
+  "4239996": [
+   "Travis Etienne Jr.",
+   "NO"
+  ],
+  "4240475": [
+   "Chris Rumph II",
+   "NO"
+  ],
+  "4240619": [
+   "Zachary Carter",
+   "ARI"
+  ],
+  "4240824": [
+   "Joey Blount",
+   "ARI"
+  ],
+  "4241482": [
+   "Jedrick Wills Jr.",
+   "ARI"
+  ],
+  "4241986": [
+   "Chase Young",
+   "NO"
+  ],
+  "4241987": [
+   "Baron Browning",
+   "ARI"
+  ],
+  "4241993": [
+   "Pete Werner",
+   "NO"
+  ],
+  "4242431": [
+   "Ty Chandler",
+   "NO"
+  ],
+  "4243186": [
+   "William Sherman",
+   "NO"
+  ],
+  "4244606": [
+   "Zaven Collins",
+   "ARI"
+  ],
+  "4248047": [
+   "John Ridgeway III",
+   "NO"
+  ],
+  "4249739": [
+   "Jack Gibbens",
+   "ARI"
+  ],
+  "4250935": [
+   "Demontrey Jacobs",
+   "ARI"
+  ],
+  "4257580": [
+   "Christian Braswell",
+   "NO"
+  ],
+  "4258199": [
+   "Cesar Ruiz",
+   "NO"
+  ],
+  "4360689": [
+   "Tyler Shough",
+   "NO"
+  ],
+  "4360739": [
+   "Simi Fehoko",
+   "ARI"
+  ],
+  "4360761": [
+   "Michael Wilson",
+   "ARI"
+  ],
+  "4360949": [
+   "Jordan Howden",
+   "NO"
+  ],
+  "4361101": [
+   "Jackson Sirmon",
+   "NO"
+  ],
+  "4361194": [
+   "Isaiah Stalbird",
+   "NO"
+  ],
+  "4361259": [
+   "Zach Wilson",
+   "NO"
+  ],
+  "4361272": [
+   "Eku Leota",
+   "ARI"
+  ],
+  "4361307": [
+   "Trey McBride",
+   "ARI"
+  ],
+  "4361370": [
+   "Chris Olave",
+   "NO"
+  ],
+  "4361600": [
+   "Nick Saldiveri",
+   "NO"
+  ],
+  "4361777": [
+   "Zamir White",
+   "NO"
+  ],
+  "4361823": [
+   "Ryan Wright",
+   "NO"
+  ],
+  "4362225": [
+   "Dante Stills",
+   "ARI"
+  ],
+  "4363408": [
+   "Starling Thomas V",
+   "ARI"
+  ],
+  "4363538": [
+   "Chad Ryland",
+   "ARI"
+  ],
+  "4366910": [
+   "Shawn Bowman",
+   "ARI"
+  ],
+  "4367199": [
+   "Jon Gaines II",
+   "ARI"
+  ],
+  "4369863": [
+   "Cedric Tillman",
+   "NO"
+  ],
+  "4372019": [
+   "Jerome Ford",
+   "ARI"
+  ],
+  "4372063": [
+   "Ronnie Bell",
+   "ARI"
+  ],
+  "4372533": [
+   "Tyree Wilson",
+   "NO"
+  ],
+  "4372758": [
+   "Kevin Austin Jr.",
+   "NO"
+  ],
+  "4373626": [
+   "Tyler Allgeier",
+   "ARI"
+  ],
+  "4374045": [
+   "Teagan Quitoriano",
+   "ARI"
+  ],
+  "4379412": [
+   "Jamaree Salyer",
+   "ARI"
+  ],
+  "4383391": [
+   "Jayden Price",
+   "NO"
+  ],
+  "4384595": [
+   "Khristian Boyd",
+   "NO"
+  ],
+  "4426339": [
+   "Spencer Rattler",
+   "NO"
+  ],
+  "4426507": [
+   "David Ojabo",
+   "NO"
+  ],
+  "4426844": [
+   "Elijah Higgins",
+   "ARI"
+  ],
+  "4426923": [
+   "Kei'Trel Clark",
+   "ARI"
+  ],
+  "4426990": [
+   "Jalen Moreno-Cropper",
+   "NO"
+  ],
+  "4427401": [
+   "Jared Harrison-Hunte",
+   "ARI"
+  ],
+  "4427728": [
+   "Bam Knight",
+   "ARI"
+  ],
+  "4427985": [
+   "Bub Means",
+   "ARI"
+  ],
+  "4428350": [
+   "Quincy Riley",
+   "NO"
+  ],
+  "4428458": [
+   "Valentin Senn",
+   "ARI"
+  ],
+  "4428512": [
+   "Kedon Slovis",
+   "ARI"
+  ],
+  "4428633": [
+   "Dadrion Taylor-Demerson",
+   "ARI"
+  ],
+  "4428811": [
+   "Xavier Weaver",
+   "ARI"
+  ],
+  "4428988": [
+   "Bryan Bresee",
+   "NO"
+  ],
+  "4428991": [
+   "Paris Johnson Jr.",
+   "ARI"
+  ],
+  "4428996": [
+   "Jordan Burch",
+   "ARI"
+  ],
+  "4429040": [
+   "Vernon Broughton",
+   "NO"
+  ],
+  "4429071": [
+   "Cody Simon",
+   "ARI"
+  ],
+  "4429073": [
+   "Fadil Diggs",
+   "NO"
+  ],
+  "4429275": [
+   "Trey Benson",
+   "ARI"
+  ],
+  "4429568": [
+   "Martin Emerson Jr.",
+   "NO"
+  ],
+  "4429782": [
+   "Josh Fryar",
+   "ARI"
+  ],
+  "4430379": [
+   "Asim Richards",
+   "NO"
+  ],
+  "4430684": [
+   "Treyton Welch",
+   "NO"
+  ],
+  "4430821": [
+   "Kitan Crawford",
+   "ARI"
+  ],
+  "4430841": [
+   "Carson Beck",
+   "ARI"
+  ],
+  "4431214": [
+   "Hayden Conner",
+   "ARI"
+  ],
+  "4431424": [
+   "Bradyn Swinson",
+   "ARI"
+  ],
+  "4431433": [
+   "Kalen King",
+   "ARI"
+  ],
+  "4432668": [
+   "Denzel Burke",
+   "ARI"
+  ],
+  "4432731": [
+   "Moliki Matavao",
+   "NO"
+  ],
+  "4432768": [
+   "Lorenzo Styles Jr.",
+   "NO"
+  ],
+  "4433930": [
+   "Alex Wollschlaeger",
+   "NO"
+  ],
+  "4433938": [
+   "Jeremiah Wright",
+   "NO"
+  ],
+  "4433975": [
+   "Kool-Aid McKinstry",
+   "NO"
+  ],
+  "4566088": [
+   "Jaylan Ford",
+   "NO"
+  ],
+  "4567224": [
+   "Colby Wooden",
+   "NO"
+  ],
+  "4567410": [
+   "Kingsley Eguakun",
+   "ARI"
+  ],
+  "4568506": [
+   "Garrett Williams",
+   "ARI"
+  ],
+  "4569480": [
+   "Darius Robinson",
+   "ARI"
+  ],
+  "4569559": [
+   "Devaughn Vele",
+   "NO"
+  ],
+  "4569609": [
+   "Evan Hull",
+   "ARI"
+  ],
+  "4569682": [
+   "Audric Estime",
+   "NO"
+  ],
+  "4570084": [
+   "Jerrick Reed II",
+   "ARI"
+  ],
+  "4570738": [
+   "Ke'Shawn Williams",
+   "ARI"
+  ],
+  "4573697": [
+   "Mason Tipton",
+   "NO"
+  ],
+  "4574860": [
+   "Kyrese Rowan",
+   "NO"
+  ],
+  "4588300": [
+   "Kobe King",
+   "ARI"
+  ],
+  "4605498": [
+   "Decamerion Richardson",
+   "NO"
+  ],
+  "4606711": [
+   "Taliese Fuaga",
+   "NO"
+  ],
+  "4613029": [
+   "Riley Wilson",
+   "ARI"
+  ],
+  "4682479": [
+   "Mason Murphy",
+   "NO"
+  ],
+  "4683215": [
+   "Danny Stutsman",
+   "NO"
+  ],
+  "4683813": [
+   "Jonas Sanker",
+   "NO"
+  ],
+  "4685260": [
+   "Kelvin Banks Jr.",
+   "NO"
+  ],
+  "4685279": [
+   "Jaydon Blue",
+   "NO"
+  ],
+  "4685408": [
+   "Will Johnson",
+   "ARI"
+  ],
+  "4685479": [
+   "Christen Miller",
+   "NO"
+  ],
+  "4685503": [
+   "Walter Nolen III",
+   "ARI"
+  ],
+  "4685582": [
+   "Damonic Williams",
+   "ARI"
+  ],
+  "4686338": [
+   "Josh Minkins",
+   "ARI"
+  ],
+  "4689989": [
+   "Natrone Brooks",
+   "ARI"
+  ],
+  "4692835": [
+   "Jalen Brooks",
+   "ARI"
+  ],
+  "4696043": [
+   "Rejzohn Wright",
+   "NO"
+  ],
+  "4696700": [
+   "Tip Reiman",
+   "ARI"
+  ],
+  "4696736": [
+   "Tanner Brown",
+   "NO"
+  ],
+  "4698113": [
+   "Max Melton",
+   "ARI"
+  ],
+  "4698597": [
+   "Barion Brown",
+   "NO"
+  ],
+  "4699354": [
+   "Harrison Wallace III",
+   "ARI"
+  ],
+  "4702559": [
+   "Oscar Delp",
+   "NO"
+  ],
+  "4709695": [
+   "Karson Sharar",
+   "ARI"
+  ],
+  "4709718": [
+   "Jayden Williams",
+   "ARI"
+  ],
+  "4775268": [
+   "Mike Reid",
+   "NO"
+  ],
+  "4869132": [
+   "Reggie Virgil",
+   "ARI"
+  ],
+  "4870596": [
+   "Chase Bisontis",
+   "ARI"
+  ],
+  "4870808": [
+   "Jeremiyah Love",
+   "ARI"
+  ],
+  "4873075": [
+   "TJ Hall Jr.",
+   "NO"
+  ],
+  "4879276": [
+   "Bryce Lance",
+   "NO"
+  ],
+  "4880281": [
+   "Jordyn Tyson",
+   "NO"
+  ],
+  "4900789": [
+   "Cameron Robertson",
+   "ARI"
+  ],
+  "5081999": [
+   "CJ Donaldson",
+   "NO"
+  ],
+  "5082633": [
+   "Evan Svoboda",
+   "NO"
+  ],
+  "5084514": [
+   "Kaleb Proctor",
+   "ARI"
+  ],
+  "5084939": [
+   "Isaiah Adams",
+   "ARI"
+  ],
+  "5099542": [
+   "Wydett Williams Jr.",
+   "ARI"
+  ],
+  "5151948": [
+   "Joey Aguilar",
+   "ARI"
+  ],
+  "5164879": [
+   "Alan Herron",
+   "NO"
+  ],
+  "5208518": [
+   "Charlie Smyth",
+   "NO"
+  ],
+  "5209791": [
+   "Patrick Murtagh",
+   "NO"
+  ],
+  "5213029": [
+   "Jay'viar Suggs",
+   "NO"
+  ]
+ }
 }
