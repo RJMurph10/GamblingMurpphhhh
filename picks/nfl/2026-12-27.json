@@ -1,6 +1,6 @@
 {
  "day": "2026-12-27",
- "updated": "2026-12-21T00:29:18.825Z",
+ "updated": "2026-12-21T10:50:10.788Z",
  "picks": [
   {
    "id": "401873150-spread-west-coast-east",
@@ -15,9 +15,27 @@
    "best": false,
    "tag": "west-coast-east",
    "firstSeen": "2026-12-20T19:24:06.453Z",
-   "lastSeen": "2026-12-21T00:29:18.825Z",
+   "lastSeen": "2026-12-21T10:50:10.788Z",
    "latest": 4.5,
-   "latestAt": "2026-12-21T00:29:18.825Z"
+   "latestAt": "2026-12-21T10:50:10.788Z"
+  },
+  {
+   "id": "401873150-total-wind",
+   "game": "LAC @ MIA",
+   "tip": "2026-12-27T18:00Z",
+   "market": "total",
+   "pick": "Under 41.5",
+   "line": 41.5,
+   "open": 44.5,
+   "model": 40.4,
+   "edge": 1.1,
+   "best": true,
+   "tag": "wind",
+   "note": "12 mph · rain",
+   "firstSeen": "2026-12-21T10:50:10.788Z",
+   "lastSeen": "2026-12-21T10:50:10.788Z",
+   "latest": 41.5,
+   "latestAt": "2026-12-21T10:50:10.788Z"
   },
   {
    "id": "401873152-total-total-gap",
@@ -33,9 +51,26 @@
    "best": false,
    "tag": "total-gap",
    "firstSeen": "2026-12-21T00:29:18.825Z",
-   "lastSeen": "2026-12-21T00:29:18.825Z",
+   "lastSeen": "2026-12-21T10:50:10.788Z",
    "latest": 51.5,
-   "latestAt": "2026-12-21T00:29:18.825Z"
+   "latestAt": "2026-12-21T10:50:10.788Z"
+  },
+  {
+   "id": "401873154-spread-qb-change",
+   "game": "JAX @ DAL",
+   "tip": "2026-12-28T01:20Z",
+   "market": "spread",
+   "pick": "DAL +3.5",
+   "line": 3.5,
+   "open": -2.5,
+   "model": null,
+   "edge": null,
+   "best": false,
+   "tag": "qb-change",
+   "firstSeen": "2026-12-21T10:50:10.788Z",
+   "lastSeen": "2026-12-21T10:50:10.788Z",
+   "latest": 3.5,
+   "latestAt": "2026-12-21T10:50:10.788Z"
   }
  ]
 }
