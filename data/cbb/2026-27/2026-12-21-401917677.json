@@ -7,18 +7,18 @@
   "id": "2539",
   "abbr": "SF",
   "name": "San Francisco Dons",
-  "score": 44
+  "score": 48
  },
  "home": {
   "id": "202",
   "abbr": "TLSA",
   "name": "Tulsa Golden Hurricane",
-  "score": 61
+  "score": 77
  },
  "neutral": true,
  "venue": "Fifth Third Arena (TX)",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-20T20:00:59.243Z",
@@ -677,5 +677,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 48,
+  "home": 77
+ }
 }

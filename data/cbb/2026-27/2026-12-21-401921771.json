@@ -395,12 +395,12 @@
    ]
   },
   "close": {
-   "at": "2026-12-21T22:45:31.639Z",
+   "at": "2026-12-21T23:00:51.271Z",
    "scoreboard": [
     {
      "provider": {
       "id": "100",
-      "name": "DraftKings",
+      "name": "Draft Kings",
       "priority": 1
      },
      "details": "WVU -34.5",
@@ -458,7 +458,7 @@
       "home": {
        "close": {
         "line": "-34.5",
-        "odds": "-106",
+        "odds": "-113",
         "link": {
          "language": "en-US",
          "rel": [
@@ -492,7 +492,7 @@
       "away": {
        "close": {
         "line": "+34.5",
-        "odds": "-114",
+        "odds": "-107",
         "link": {
          "language": "en-US",
          "rel": [
@@ -530,7 +530,7 @@
       "over": {
        "close": {
         "line": "o137.5",
-        "odds": "-105",
+        "odds": "-109",
         "link": {
          "language": "en-US",
          "rel": [
@@ -564,7 +564,7 @@
       "under": {
        "close": {
         "line": "u137.5",
-        "odds": "-116",
+        "odds": "-111",
         "link": {
          "language": "en-US",
          "rel": [
@@ -637,18 +637,18 @@
     {
      "provider": {
       "id": "100",
-      "name": "DraftKings",
+      "name": "Draft Kings",
       "priority": 1
      },
      "details": "WVU -34.5",
-     "overUnder": 137.5,
+     "overUnder": 136.5,
      "spread": -34.5,
-     "overOdds": -105,
-     "underOdds": -116,
+     "overOdds": -114,
+     "underOdds": -106,
      "awayTeamOdds": {
       "favorite": false,
       "underdog": true,
-      "spreadOdds": -114,
+      "spreadOdds": -107,
       "open": {
        "favorite": false,
        "pointSpread": {
@@ -670,12 +670,12 @@
         "american": "+34.5"
        },
        "spread": {
-        "value": 1.87,
-        "displayValue": "50/57",
-        "alternateDisplayValue": "-114",
-        "decimal": 1.87,
-        "fraction": "50/57",
-        "american": "-114"
+        "value": 1.93,
+        "displayValue": "100/107",
+        "alternateDisplayValue": "-107",
+        "decimal": 1.93,
+        "fraction": "100/107",
+        "american": "-107"
        }
       },
       "team": {
@@ -685,7 +685,7 @@
      "homeTeamOdds": {
       "favorite": true,
       "underdog": false,
-      "spreadOdds": -106,
+      "spreadOdds": -113,
       "open": {
        "favorite": true,
        "pointSpread": {
@@ -707,12 +707,12 @@
         "american": "-34.5"
        },
        "spread": {
-        "value": 1.94,
-        "displayValue": "50/53",
-        "alternateDisplayValue": "-106",
-        "decimal": 1.94,
-        "fraction": "50/53",
-        "american": "-106"
+        "value": 1.88,
+        "displayValue": "100/113",
+        "alternateDisplayValue": "-113",
+        "decimal": 1.88,
+        "fraction": "100/113",
+        "american": "-113"
        }
       },
       "team": {
@@ -745,24 +745,24 @@
      },
      "current": {
       "over": {
-       "value": 1.95,
-       "displayValue": "20/21",
-       "alternateDisplayValue": "-105",
-       "decimal": 1.95,
-       "fraction": "20/21",
-       "american": "-105"
+       "value": 1.87,
+       "displayValue": "50/57",
+       "alternateDisplayValue": "-114",
+       "decimal": 1.87,
+       "fraction": "50/57",
+       "american": "-114"
       },
       "under": {
-       "value": 1.86,
-       "displayValue": "25/29",
-       "alternateDisplayValue": "-116",
-       "decimal": 1.86,
-       "fraction": "25/29",
-       "american": "-116"
+       "value": 1.94,
+       "displayValue": "50/53",
+       "alternateDisplayValue": "-106",
+       "decimal": 1.94,
+       "fraction": "50/53",
+       "american": "-106"
       },
       "total": {
-       "alternateDisplayValue": "137.5",
-       "american": "137.5"
+       "alternateDisplayValue": "136.5",
+       "american": "136.5"
       }
      }
     }
