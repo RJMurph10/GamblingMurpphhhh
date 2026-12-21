@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as FuturesRouteImport } from './routes/futures'
 import { Route as ModelRouteImport } from './routes/model'
+import { Route as NflRouteImport } from './routes/nfl'
 import { Route as PropHistoryRouteImport } from './routes/prop-history'
 import { Route as PropsRouteImport } from './routes/props'
 import { Route as StatusRouteImport } from './routes/status'
@@ -121,6 +122,11 @@ const FuturesRoute = FuturesRouteImport.update({
 const ModelRoute = ModelRouteImport.update({
   id: '/model',
   path: '/model',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NflRoute = NflRouteImport.update({
+  id: '/nfl',
+  path: '/nfl',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PropHistoryRoute = PropHistoryRouteImport.update({
@@ -603,6 +609,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/futures': typeof FuturesRoute
   '/model': typeof ModelRoute
+  '/nfl': typeof NflRoute
   '/prop-history': typeof PropHistoryRoute
   '/props': typeof PropsRoute
   '/status': typeof StatusRoute
@@ -703,6 +710,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/futures': typeof FuturesRoute
   '/model': typeof ModelRoute
+  '/nfl': typeof NflRoute
   '/prop-history': typeof PropHistoryRoute
   '/props': typeof PropsRoute
   '/status': typeof StatusRoute
@@ -804,6 +812,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/futures': typeof FuturesRoute
   '/model': typeof ModelRoute
+  '/nfl': typeof NflRoute
   '/prop-history': typeof PropHistoryRoute
   '/props': typeof PropsRoute
   '/status': typeof StatusRoute
@@ -906,6 +915,7 @@ export interface FileRouteTypes {
     | '/'
     | '/futures'
     | '/model'
+    | '/nfl'
     | '/prop-history'
     | '/props'
     | '/status'
@@ -1006,6 +1016,7 @@ export interface FileRouteTypes {
     | '/'
     | '/futures'
     | '/model'
+    | '/nfl'
     | '/prop-history'
     | '/props'
     | '/status'
@@ -1106,6 +1117,7 @@ export interface FileRouteTypes {
     | '/'
     | '/futures'
     | '/model'
+    | '/nfl'
     | '/prop-history'
     | '/props'
     | '/status'
@@ -1207,6 +1219,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   FuturesRoute: typeof FuturesRoute
   ModelRoute: typeof ModelRoute
+  NflRoute: typeof NflRoute
   PropHistoryRoute: typeof PropHistoryRoute
   PropsRoute: typeof PropsRoute
   StatusRoute: typeof StatusRoute
@@ -1325,6 +1338,13 @@ declare module '@tanstack/react-router' {
       path: '/model'
       fullPath: '/model'
       preLoaderRoute: typeof ModelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/nfl': {
+      id: '/nfl'
+      path: '/nfl'
+      fullPath: '/nfl'
+      preLoaderRoute: typeof NflRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/prop-history': {
@@ -1999,6 +2019,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   FuturesRoute: FuturesRoute,
   ModelRoute: ModelRoute,
+  NflRoute: NflRoute,
   PropHistoryRoute: PropHistoryRoute,
   PropsRoute: PropsRoute,
   StatusRoute: StatusRoute,

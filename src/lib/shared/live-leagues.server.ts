@@ -71,3 +71,106 @@ export async function fetchLiveLeagues(): Promise<string[]> {
   if (live.some((v) => v !== null)) cache = { at: Date.now(), ids };
   return ids;
 }
+
+/* ---------- today's games in every league (the home page) ---------- */
+
+export interface TodaySide {
+  id: string;
+  name: string;
+  abbr: string;
+  logo: string;
+  score: number | null;
+}
+
+export interface TodayGame {
+  league: string;
+  id: string;
+  start: string;
+  state: "pre" | "in" | "post";
+  /** ESPN's short status: "Q3 6:12", "7:00 PM EST", "Final". */
+  detail: string;
+  away: TodaySide;
+  home: TodaySide;
+}
+
+/** The Eastern date of a time ("2026-12-20"). */
+export const easternDay = (iso: string | number | Date) =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date(iso));
+
+type FullEvent = {
+  id?: string;
+  date?: string;
+  status?: { type?: { state?: string; shortDetail?: string; detail?: string } };
+  competitions?: {
+    competitors?: {
+      homeAway?: string;
+      score?: string;
+      team?: {
+        id?: string;
+        displayName?: string;
+        shortDisplayName?: string;
+        abbreviation?: string;
+        logo?: string;
+      };
+    }[];
+  }[];
+};
+
+let today: { at: number; day: string; games: TodayGame[] } | null = null;
+
+/** Every league's games on today's Eastern date, from each ESPN scoreboard (30-second cache). */
+export async function fetchTodayGames(): Promise<TodayGame[]> {
+  const day = easternDay(Date.now());
+  if (today && today.day === day && Date.now() - today.at < 30_000) return today.games;
+  const ymd = day.replace(/-/g, "");
+  const entries = Object.entries(BOARDS);
+  const out: TodayGame[][] = entries.map(() => []);
+  let answered = false;
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: 4 }, async () => {
+      while (next < entries.length) {
+        const i = next++;
+        const [league, path] = entries[i];
+        try {
+          const sep = path.includes("?") ? "&" : "?";
+          const j = (await fetchJson(`${ESPN}/${path}${sep}dates=${ymd}`)) as {
+            events?: FullEvent[];
+          };
+          answered = true;
+          for (const e of j.events ?? []) {
+            if (!e.id || !e.date || easternDay(e.date) !== day || nationalGame(e as Event))
+              continue;
+            const cs = e.competitions?.[0]?.competitors ?? [];
+            const side = (h: string): TodaySide => {
+              const c = cs.find((x) => x.homeAway === h) ?? {};
+              const n = c.score == null || c.score === "" ? null : Number(c.score);
+              return {
+                id: String(c.team?.id ?? ""),
+                name: String(c.team?.shortDisplayName ?? c.team?.displayName ?? ""),
+                abbr: String(c.team?.abbreviation ?? ""),
+                logo: String(c.team?.logo ?? ""),
+                score: n != null && Number.isFinite(n) ? n : null,
+              };
+            };
+            const st = e.status?.type?.state;
+            out[i].push({
+              league,
+              id: String(e.id),
+              start: e.date,
+              state: st === "in" ? "in" : st === "post" ? "post" : "pre",
+              detail: String(e.status?.type?.shortDetail ?? e.status?.type?.detail ?? ""),
+              away: side("away"),
+              home: side("home"),
+            });
+          }
+        } catch {
+          // a league ESPN didn't answer is left out this time
+        }
+      }
+    }),
+  );
+  const games = out.flat().sort((a, b) => a.start.localeCompare(b.start));
+  if (answered) today = { at: Date.now(), day, games };
+  return games;
+}
