@@ -5,7 +5,7 @@
  */
 import type { CbbGame, CbbTeamRef } from "@/lib/cbb/cbb";
 
-/** Faceoff weather where the game was played (Open-Meteo's archive). */
+/** Faceoff weather where the game was played (Open-Meteo's archive), or the forecast before the game. */
 export interface ClaxWeather {
   tempF: number;
   /** Rain or snow in the faceoff hour, inches. */
@@ -14,6 +14,8 @@ export interface ClaxWeather {
   gustMph: number;
   /** WMO weather code (0 clear … 95 thunderstorm). */
   code: number | null;
+  /** The faceoff-hour forecast (an upcoming game), not the measured weather. */
+  forecast?: boolean;
 }
 
 /** A WMO weather code in words. */
@@ -58,7 +60,7 @@ export function indoorGame(
 }
 
 export type ClaxGame = CbbGame & {
-  /** Faceoff weather (finished games). */
+  /** Faceoff weather (finished games), or the faceoff-hour forecast (games in the next 15 days). */
   weather?: ClaxWeather;
   /** Played indoors (the NCAA's venue is a dome or field house): no weather. */
   indoor?: boolean;

@@ -215,23 +215,32 @@ function savedVenues(year: number): Promise<Record<string, [string, string]> | n
   });
 }
 
-/** Each finished game's faceoff weather (scripts/clax/weather.mjs, Open-Meteo's archive). */
+/**
+ * Each finished game's faceoff weather (scripts/clax/weather.mjs, Open-Meteo's archive), and the faceoff-hour
+ * forecast for games in the next 15 days (marked forecast; the archive replaces it once the game is final).
+ */
 function savedWeather(year: number): Promise<Record<string, ClaxWeather> | null> {
-  return cached(`clax-weather-${year}`, 6 * 3_600_000, async () => {
+  return cached(`clax-weather-${year}`, 3 * 3_600_000, async () => {
     try {
       const f = (await fetchJson(`${FILES}/weather-${year}.json`)) as {
         games?: Record<string, (number | null)[]>;
+        forecast?: Record<string, (number | null)[]>;
       };
       const out: Record<string, ClaxWeather> = {};
-      for (const [id, [tempF, precipIn, windMph, gustMph, code]] of Object.entries(f.games ?? {}))
-        if (tempF != null)
-          out[id] = {
-            tempF,
-            precipIn: precipIn ?? 0,
-            windMph: windMph ?? 0,
-            gustMph: gustMph ?? 0,
-            code: code ?? null,
-          };
+      const add = (rows: Record<string, (number | null)[]> | undefined, forecast: boolean) => {
+        for (const [id, [tempF, precipIn, windMph, gustMph, code]] of Object.entries(rows ?? {}))
+          if (tempF != null && !out[id])
+            out[id] = {
+              tempF,
+              precipIn: precipIn ?? 0,
+              windMph: windMph ?? 0,
+              gustMph: gustMph ?? 0,
+              code: code ?? null,
+              ...(forecast ? { forecast: true } : {}),
+            };
+      };
+      add(f.games, false);
+      add(f.forecast, true);
       return out;
     } catch {
       return null;

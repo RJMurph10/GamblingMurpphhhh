@@ -24,6 +24,9 @@ Rules (research: GamblingNFL project doc claude/clax-model.md; every one positiv
   shooting both teams' season shooting % adds to 0.60+ (both 4+ games with stats) → under
   luck     the underdog's PDO (shooting % + save %) is 0.04+ below the favorite's → underdog spread
   model    the totals model is 1+ goal off the posted total → over / under
+Added Dec 20 (owner): every home underdog (★★, replaces the unlucky home dog; the home dogs the luck filter
+dropped made money all four seasons too) and the altitude over (★★: Denver, Colorado Springs, Salt Lake
+City, a sea-level visitor, 45°F+ at faceoff; research doc claude/clax-faceoff-travel-altitude.md).
 """
 
 import glob
@@ -44,6 +47,10 @@ SHOOTING = 0.60
 LUCK = 0.04
 EDGE = 1.0
 STAR_EDGE = 1.5
+# altitude (4,000+ ft): where the game is played, by place, else the home school's town; a visiting team
+# from altitude doesn't count (it's used to it)
+ALTITUDE = re.compile(r"denver|colorado springs|air force|usaf|salt lake", re.I)
+ALTITUDE_TEAMS = {"air-force", "denver", "utah"}
 
 # indoor venues by name (the dome, field houses); a game there has no weather
 INDOOR = re.compile(
@@ -133,13 +140,16 @@ for y in years:
     season = load(f"{C}/ncaa-{y}.json")
     rows = season["games"] if isinstance(season, dict) else season
     lines = load(f"{C}/lines-{y}.json", {})
-    weather = (load(f"{C}/weather-{y}.json", {}) or {}).get("games", {})
+    wfile = load(f"{C}/weather-{y}.json", {}) or {}
+    weather = wfile.get("games", {})
+    forecast = wfile.get("forecast", {})  # upcoming games: the faceoff-hour forecast
     venues = (load(f"{C}/venues-{y}.json", {}) or {}).get("games", {})
     for r in rows:
         gid = str(r[0])
         line = (lines.get("games") or {}).get(gid)
         price = (lines.get("prices") or {}).get(gid) or [None] * 4
-        w = weather.get(gid)
+        w = weather.get(gid) or (forecast.get(gid) if r[2] != "final" else None)
+        place = (r[12] if len(r) > 12 else None) or (lines.get("places") or {}).get(gid)
         v = venues.get(gid)
         pbp = load(f"{C}/pbp/{y}/{gid}.json")
         plays = clean(pbp.get("plays") or []) if pbp else []
@@ -159,6 +169,8 @@ for y in years:
                 temp=w[0] if w else None,
                 indoor=is_indoor(gid, r[3], v[0] if v else None),
                 venue=v[0] if v else None,
+                altitude=r[6] not in ALTITUDE_TEAMS
+                and (bool(ALTITUDE.search(place)) if place else r[3] in ALTITUDE_TEAMS),
                 stats=team_stats(plays) if len(plays) >= 20 else None,
             )
         )
@@ -353,13 +365,16 @@ for g in lined:
     # the model's picks (refined Dec 20): one total and one side per game, in tiers
     # Tiers by how many seasons 2023-2026 the pick made money (owner, Dec 20):
     #   ★★ positive all 4 seasons: stacked under (2+ of cold, hot shooting, model leaning under 1+),
-    #                              unlucky home underdog
+    #                              altitude over (not cold, no stack), every home underdog
     #   ★  positive 3 of 4:        model 1.5+ goals off the total with no stack
     #   lean 2 or fewer:           a lone under signal or a 1-1.5 model edge, the unlucky road dog
     picks = []
     signals = int(cold) + int(shooting) + int(model_side == "under")
+    over_res = settle(None if tot is None else tot)
     if signals >= 2:
         picks.append(["stack", "under", g["total"], pu, under(), "★★"])
+    elif g["altitude"] and not cold:
+        picks.append(["altitude", "over", g["total"], po, over_res, "★★"])
     elif edge is not None and abs(edge) >= STAR_EDGE:
         over = edge > 0
         picks.append(["model", "over" if over else "under", g["total"], po if over else pu,
@@ -368,8 +383,10 @@ for g in lined:
         side = model_side or "under"
         picks.append(["lean-total", side, g["total"], po if side == "over" else pu,
                       settle(None if tot is None else (tot if side == "over" else -tot)), "lean"])
-    if luck:
-        picks.append(["home-dog" if luck[0] == "home" else "road-dog", *luck, "★★" if luck[0] == "home" else "lean"])
+    if g["spread"] > 0:  # every home underdog (owner, Dec 20)
+        picks.append(["home-dog", "home", g["spread"], ph, settle(mar), "★★"])
+    elif luck and luck[0] == "away":
+        picks.append(["road-dog", *luck, "lean"])
 
     # every-game picks (like the NFL model): winner, side against the spread, over/under
     every = None

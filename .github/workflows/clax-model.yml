@@ -23,7 +23,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: app
-          sparse-checkout: scripts/clax
+          # src/data/clax: the games moved indoors (indoor-games.json), read by the model
+          sparse-checkout: |
+            scripts/clax
+            src/data/clax
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

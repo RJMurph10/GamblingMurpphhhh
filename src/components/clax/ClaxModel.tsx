@@ -88,7 +88,7 @@ export function ClaxModelCard({ game }: { game: ClaxGame }) {
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="font-semibold">{pickText(game, p)}</div>
-                  <div className="text-xs text-mute">{RULES[p[0]].what}</div>
+                  <div className="text-xs text-mute">{RULES[p[0]]?.what}</div>
                 </div>
                 {res ? (
                   <span
@@ -215,7 +215,9 @@ export function ClaxModelRecord() {
         <p className="border-t border-line/10 px-4 py-2 font-mono text-[10px] text-faint">
           One total and one side a game, 1 unit at DraftKings&apos; posted price. Model totals are
           graded on fits that never saw that season. Indoor games (the Syracuse dome, games moved
-          indoors) don&apos;t count as cold.
+          indoors) don&apos;t count as cold. Upcoming games use the faceoff-hour forecast (up to 15
+          days out), so a cold pick can change as the forecast does; past games are graded on the
+          measured weather.
         </p>
       </Panel>
       {f.original ? (
