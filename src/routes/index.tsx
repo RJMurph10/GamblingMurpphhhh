@@ -13,6 +13,7 @@ import { LEAGUES, type League } from "@/lib/shared/leagues";
 import { LEAGUE_LOGOS, leagueHome } from "@/lib/shared/league-logos";
 import { useTodayGames, type TodayGame } from "@/lib/shared/live-leagues.functions";
 import { useHomeModels, useTodayPicks, type HomeModel } from "@/lib/shared/home-models";
+import { PROBES } from "@/components/home/HomeModelProbes";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -56,6 +57,33 @@ function gamePath(g: TodayGame): string {
   if (g.league === "cfb") return `/cfb/games/cfb-${g.id}`;
   if (g.league === "clax") return "/clax/games";
   return `/${g.league}/games/${g.id}`;
+}
+
+/** Every league's record added up, and one line of total units over time (each league's latest value). */
+function combine(ms: HomeModel[]): HomeModel | null {
+  if (!ms.length) return null;
+  const times = [...new Set(ms.flatMap((m) => (m.points ?? []).map((p) => p[0])))]
+    .filter(Boolean)
+    .sort((a, b) => a - b);
+  const series = [
+    0,
+    ...times.map((t) =>
+      ms.reduce((sum, m) => {
+        const upTo = (m.points ?? []).filter((p) => p[0] <= t);
+        return sum + (upTo.length ? upTo[upTo.length - 1][1] : 0);
+      }, 0),
+    ),
+  ];
+  return {
+    league: "all",
+    w: ms.reduce((s, m) => s + m.w, 0),
+    l: ms.reduce((s, m) => s + m.l, 0),
+    p: ms.reduce((s, m) => s + m.p, 0),
+    units: ms.reduce((s, m) => s + m.units, 0),
+    series,
+    source: "live",
+    span: "",
+  };
 }
 
 function Spark({ series, className }: { series: number[]; className: string }) {
@@ -196,7 +224,7 @@ function Ticker({ models }: { models: HomeModel[] }) {
             {units(m.units)}
           </span>
           <span className="block whitespace-nowrap font-mono text-[9px] uppercase text-faint">
-            {m.source === "live" ? `live ${m.span}` : `${m.span} test`}
+            {m.source === "live" ? "this season" : `${m.span} backtest`}
           </span>
         </span>
         <Spark series={m.series} className="h-8 w-14" />
@@ -450,9 +478,32 @@ function HomePage() {
     return m;
   }, [games]);
   const liveIds = new Set(liveGames.map((g) => g.league));
-  const list = models.data?.models ?? [];
-  const combined = models.data?.combined;
-  const backtests = list.filter((m) => m.source === "backtest");
+  // each league's dashboard ★ record, worked out one league after another
+  const [done, setDone] = useState<Record<string, HomeModel | null>>({});
+  const next = PROBES.find(([id]) => !(id in done));
+  const reporters = useMemo(
+    () =>
+      Object.fromEntries(
+        PROBES.map(([id]) => [
+          id,
+          (m: HomeModel | null) => setDone((d) => (d[id] === m ? d : { ...d, [id]: m })),
+        ]),
+      ),
+    [],
+  );
+  // a league that takes too long doesn't hold up the rest (its record still shows when it comes)
+  useEffect(() => {
+    if (!next) return;
+    const id = next[0];
+    const t = window.setTimeout(() => setDone((d) => (id in d ? d : { ...d, [id]: null })), 25_000);
+    return () => window.clearTimeout(t);
+  }, [next]);
+  const mounted = PROBES.filter(([id]) => id in done || id === next?.[0]);
+  const leagues = PROBES.map(([id]) => done[id]).filter((m): m is HomeModel => Boolean(m));
+  const backtests = models.data?.models ?? [];
+  const list = [...leagues, ...backtests];
+  const combined = useMemo(() => combine(leagues), [leagues]);
+  const pending = PROBES.length - Object.keys(done).length;
   const day = new Date().toLocaleDateString([], {
     weekday: "short",
     month: "short",
@@ -461,11 +512,15 @@ function HomePage() {
 
   return (
     <>
+      {mounted.map(([id, Probe]) => (
+        <Probe key={id} report={reporters[id]} />
+      ))}
       <LeagueRow counts={counts} liveIds={liveIds} />
 
       <Panel className="mb-4">
         <div className="font-mono text-[10px] uppercase tracking-wider text-faint">
-          All models · best bets · {combined ? `this season (tracked live)` : "loading"}
+          All models · ★ best bets · latest season of each league
+          {pending ? ` · ${pending} still loading` : ""}
         </div>
         <div className="mt-1 flex flex-wrap items-baseline gap-x-3">
           <span
@@ -487,7 +542,8 @@ function HomePage() {
             {backtests
               .map((m) => `${byId.get(m.league)?.short} ${units(m.units)} (${m.span})`)
               .join(" · ")}
-            . Live-tracked picks are graded at -110, 1 unit each.
+            . Every league&apos;s record is its dashboard&apos;s &ldquo;Model edge · ★ best
+            bets&rdquo;, 1 unit a pick.
           </p>
         ) : null}
         <div className="mt-4">
