@@ -16,7 +16,7 @@ import {
   collegeLineRecord,
 } from "@/components/shared/CollegeHoopsTeam";
 import { claxRecord, claxSeasonOf, claxSeasons, claxStatusText } from "@/lib/clax/clax";
-import { useClaxSeason } from "@/lib/clax/use-clax";
+import { useClaxSeason, useClaxShownSeason } from "@/lib/clax/use-clax";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ClaxTeamSeason } from "@/components/clax/ClaxTeamSeason";
 
@@ -31,8 +31,10 @@ const tabClass =
 function ClaxTeamPage() {
   const { teamId } = Route.useParams();
   const current = claxSeasonOf();
-  // this season by default, even before its schedule is out (an empty schedule until then)
-  const [season, setSeason] = useState(current);
+  // this season once its full slate is posted, last season until then (or the one picked)
+  const shown = useClaxShownSeason();
+  const [picked, setSeason] = useState<number | null>(null);
+  const season = picked ?? shown.season;
   const [tab, setTab] = useState("schedule");
   const { data, isLoading } = useClaxSeason(season);
   // the team's name, logo and conference from the latest season it played, when this one has no games

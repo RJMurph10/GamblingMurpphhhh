@@ -28,6 +28,25 @@ export function useClaxSeason(season = claxSeasonOf()) {
   return { ...q, data: q.data ?? EMPTY(season) };
 }
 
+/**
+ * Games on the NCAA's schedule before a season counts as posted: a full Division I slate is about 550
+ * games, so a few early announcements don't replace last season's pages (owner, Dec 20).
+ */
+const FULL_SLATE = 300;
+
+/**
+ * The season the Teams and Games pages open on: this one once its full slate is posted (or a game has
+ * been played), else last season.
+ */
+export function useClaxShownSeason() {
+  const current = claxSeasonOf();
+  const now = useClaxSeason(current);
+  const posted =
+    now.data.games.length >= FULL_SLATE ||
+    now.data.games.some((g) => g.status === "final" || g.status === "live");
+  return { season: posted || now.isLoading ? current : current - 1, isLoading: now.isLoading };
+}
+
 /** One game; re-checked every 15 seconds while it's on. */
 export function useClaxGame(gameId: string) {
   return useQuery({

@@ -16,7 +16,8 @@ export const CLAX_PBP_FIRST = 2022;
 const seasonOfGame = (g: ClaxGame) => Number(g.date.slice(0, 4));
 
 /** [number, name, goals, assists, shots, shots on goal, ground balls, turnovers, caused turnovers,
- * penalties, penalty seconds, man-up goals, game-winners, starter 1/0]. */
+ * penalties, penalty seconds, man-up goals, game-winners, starter 1/0, position (box scores saved from
+ * Dec 2026 on: "A", "M", "D", "LSM", "SSDM", "FO", "G" or "")]. */
 export type ClaxBoxPlayer = [
   number,
   string,
@@ -32,6 +33,7 @@ export type ClaxBoxPlayer = [
   number,
   number,
   number,
+  string?,
 ];
 /** [number, name, minutes, goals allowed, saves]. */
 export type ClaxBoxGoalie = [number, string, number, number, number];
@@ -434,6 +436,8 @@ export interface ClaxSeasonPlayer {
   penSec: number;
   foW: number;
   foL: number;
+  /** The NCAA's roster position from the box scores ("" when none is saved yet). */
+  pos: string;
 }
 
 export interface ClaxSeasonGoalie {
@@ -531,6 +535,7 @@ export function claxTeamSeason(
           penSec: 0,
           foW: 0,
           foL: 0,
+          pos: "",
         } as ClaxSeasonPlayer);
       cur.gp += 1;
       cur.g += p[2];
@@ -545,6 +550,7 @@ export function claxTeamSeason(
       cur.ppg += p[11];
       cur.gwg += p[12];
       if (p[0]) cur.number = p[0];
+      if (p[14]) cur.pos = p[14];
       const fo = ps ? foOf(ps, p[1]) : undefined;
       if (fo) {
         cur.foW += fo[0];
@@ -568,6 +574,99 @@ export function claxTeamSeason(
     players: [...players.values()].filter(
       (p) => p.g + p.a + p.sh + p.gb + p.ct + p.foW + p.foL > 0,
     ),
-    goalies: [...goalies.values()].filter((g) => g.ga + g.saves > 0),
+    // the box score sometimes logs team saves and goalie changes as "by Team" / "Thomas by Ricciardelli"
+    goalies: [...goalies.values()].filter(
+      (g) => g.ga + g.saves > 0 && !/\bby\b|\bteam\b/i.test(g.name),
+    ),
   };
+}
+
+/** The position groups of a team's player sheet, in order. */
+export const CLAX_GROUPS = ["Attack", "Midfield", "Faceoff", "Defense", "Goalies"] as const;
+export type ClaxGroup = (typeof CLAX_GROUPS)[number] | "Attack & midfield";
+
+/**
+ * A player's group: the NCAA's position when the box scores have it, else from his season — a goalie,
+ * a faceoff man (most of his touches are faceoffs), a defender (hardly shoots or scores), else an attackman
+ * or midfielder (the box scores can't tell those two apart).
+ */
+export function claxGroupOf(p: ClaxSeasonPlayer, goalie: boolean): ClaxGroup {
+  const pos = p.pos.toUpperCase();
+  if (pos === "G" || pos === "GK" || goalie) return "Goalies";
+  if (pos === "FO" || pos === "FOGO") return "Faceoff";
+  if (pos === "A") return "Attack";
+  if (pos === "M" || pos === "MF") return "Midfield";
+  if (pos === "D" || pos === "LSM" || pos === "SSDM" || pos === "DM") return "Defense";
+  const fo = p.foW + p.foL;
+  if (fo >= Math.max(20, 3 * p.gp) && fo > 2 * (p.sh + p.gb)) return "Faceoff";
+  if (p.gp && p.sh / p.gp < 0.75 && (p.g + p.a) / p.gp < 0.4 && (p.gb + p.ct) / p.gp >= 0.5)
+    return "Defense";
+  return "Attack & midfield";
+}
+
+/** A player's link key within his team: "josh-yago". */
+export const claxPlayerSlug = (name: string) =>
+  name
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+export interface ClaxPlayerGame {
+  game: ClaxGame;
+  home: boolean;
+  g: number;
+  a: number;
+  sh: number;
+  sog: number;
+  gb: number;
+  to: number;
+  ct: number;
+  foW: number;
+  foL: number;
+  saves: number | null;
+  ga: number | null;
+}
+
+/** One player's games for his team (from the box scores; faceoffs from the play-by-play). */
+export function claxPlayerGames(
+  teamId: string,
+  slug: string,
+  games: ClaxGame[],
+  files: Map<string, ClaxGameFile>,
+): { name: string; number: number; pos: string; log: ClaxPlayerGame[] } | null {
+  let name = "";
+  let number = 0;
+  let pos = "";
+  const log: ClaxPlayerGame[] = [];
+  for (const g of [...games].sort((a, b) => a.date.localeCompare(b.date))) {
+    const f = files.get(g.id);
+    if (!f?.box) continue;
+    const home = g.home.team.id === teamId;
+    const mine = home ? f.box.home : f.box.away;
+    const p = mine.players.find((x) => claxPlayerSlug(x[1]) === slug);
+    const gl = mine.goalies.find((x) => claxPlayerSlug(x[1]) === slug);
+    if (!p && !gl) continue;
+    name = (p ?? gl)![1];
+    if ((p ?? gl)![0]) number = (p ?? gl)![0];
+    if (p?.[14]) pos = p[14];
+    const ps = p && f.plays.length ? claxPlayStats(f.plays, f.box) : null;
+    const fo = ps ? foOf(ps, p![1]) : undefined;
+    log.push({
+      game: g,
+      home,
+      g: p?.[2] ?? 0,
+      a: p?.[3] ?? 0,
+      sh: p?.[4] ?? 0,
+      sog: p?.[5] ?? 0,
+      gb: p?.[6] ?? 0,
+      to: p?.[7] ?? 0,
+      ct: p?.[8] ?? 0,
+      foW: fo?.[0] ?? 0,
+      foL: fo?.[1] ?? 0,
+      saves: gl ? gl[4] : null,
+      ga: gl ? gl[3] : null,
+    });
+  }
+  return log.length ? { name, number, pos, log } : null;
 }

@@ -9,7 +9,7 @@
  *   { id, contestId, plays: [[period, clock, side, text, homeScore, awayScore], ...], box: { home, away } }
  * side: 1 home, 0 away, -1 neither; scores are null except after a goal. box (the NCAA box score) per team:
  *   players: [[number, name, goals, assists, shots, shotsOnGoal, groundBalls, turnovers, causedTurnovers,
- *              penalties, penaltySeconds, manUpGoals, gameWinners, starter 1/0], ...]
+ *              penalties, penaltySeconds, manUpGoals, gameWinners, starter 1/0, position], ...]
  *   goalies: [[number, name, minutes, goalsAllowed, saves], ...]
  *   team: { goals, assists, shots, sog, gb, to, ct, pen, penSec, ppg, ppo, ga, saves }
  * Games already saved with a box score are skipped (a saved game without one gets just its box score), so
@@ -89,6 +89,8 @@ function compactBox(box) {
         n(p.goalTypes?.powerplayGoals),
         n(p.goalTypes?.gameWinningGoals),
         p.starter ? 1 : 0,
+        // the roster position as the NCAA lists it ("A", "M", "D", "LSM", "SSDM", "FO", "G"; "" when none)
+        String(p.position ?? p.positionAbbreviation ?? "").trim().toUpperCase(),
       ];
       players.push(row);
       const g = p.goalie;
@@ -170,7 +172,12 @@ for (const year of years) {
     const f = path.join(have, `${r[0]}.json`);
     return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : null;
   };
-  const todo = rows.filter((r) => !savedOf(r)?.box);
+  // POSITIONS=1: also re-fetch box scores saved before positions were kept (owner, Dec 20)
+  const noPositions = (b) => !b || [...(b.home?.players ?? []), ...(b.away?.players ?? [])].every((x) => x.length < 15);
+  const todo = rows.filter((r) => {
+    const b = savedOf(r)?.box;
+    return !b || (process.env.POSITIONS === "1" && noPositions(b));
+  });
   let got = 0;
   let boxes = 0;
   let empty = 0;

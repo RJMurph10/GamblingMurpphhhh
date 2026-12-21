@@ -1,16 +1,21 @@
 /**
  * A college lacrosse team's Stats tab, laid out like the NFL team page's: a Team / Players switch; Team is
- * the team's totals against its opponents, Players is each player's season by group (scoring, faceoffs,
- * possession, goalies). Built from the NCAA box scores and play-by-play of the team's games (2022 on;
+ * the team's totals against its opponents, Players is one sheet by position (attack, midfield, faceoff,
+ * defense, goalies; each name links to the player's page). Built from the NCAA box scores and play-by-play of the team's games (2022 on;
  * src/lib/clax/clax-pbp.ts).
  */
 import { useMemo, useState, type ReactNode } from "react";
 import { Panel, PanelHeader } from "@/components/shared/booth";
 import type { ClaxGame } from "@/lib/clax/clax";
+import { Link } from "@tanstack/react-router";
 import {
   CLAX_PBP_FIRST,
+  claxGroupOf,
+  claxPlayerSlug,
   claxTeamSeason,
   useClaxGameFiles,
+  type ClaxGroup,
+  type ClaxSeasonPlayer,
   type ClaxTotals,
 } from "@/lib/clax/clax-pbp";
 
@@ -131,15 +136,38 @@ export function ClaxTeamSeason({
       {n}
     </span>
   );
-  const scorers = [...s.players]
-    .filter((p) => p.g + p.a + p.sh > 0)
-    .sort((a, b) => b.g + b.a - (a.g + a.a) || b.g - a.g);
-  const fo = [...s.players]
-    .filter((p) => p.foW + p.foL > 0)
-    .sort((a, b) => b.foW + b.foL - (a.foW + a.foL));
-  const poss = [...s.players]
-    .filter((p) => p.gb + p.to + p.ct + p.pen > 0)
-    .sort((a, b) => b.gb - a.gb || b.ct - a.ct);
+  // one sheet, by position (owner, Dec 20): attack, midfield, faceoff, defense, goalies
+  const goalieKeys = new Set(s.goalies.map((x) => x.name.toLowerCase()));
+  const groups = new Map<ClaxGroup, ClaxSeasonPlayer[]>();
+  for (const p of s.players) {
+    const grp = claxGroupOf(p, goalieKeys.has(p.name.toLowerCase()));
+    if (grp === "Goalies") continue;
+    groups.set(grp, [...(groups.get(grp) ?? []), p]);
+  }
+  const order: ClaxGroup[] = ["Attack", "Midfield", "Attack & midfield", "Faceoff", "Defense"];
+  const link = (n: string, num: number) => (
+    <Link
+      to="/clax/players/$teamId/$player"
+      params={{ teamId, player: claxPlayerSlug(n) }}
+      search={{ season }}
+      className="hover:text-acc"
+    >
+      {name(n, num)}
+    </Link>
+  );
+  const fieldRows = (list: ClaxSeasonPlayer[]) =>
+    list.map((p) => [
+      link(p.name, p.number),
+      p.gp,
+      p.g,
+      p.a,
+      p.g + p.a,
+      p.sh,
+      p.sh ? `${Math.round((100 * p.g) / p.sh)}%` : "—",
+      p.gb,
+      p.to,
+      p.ct,
+    ]);
   return (
     <div className="space-y-5">
       <div
@@ -180,57 +208,53 @@ export function ClaxTeamSeason({
         </Panel>
       ) : (
         <div className="space-y-5">
-          <Panel padded={false}>
-            <PanelHeader title="Scoring" aside={<span className="label-mono">{g} GP</span>} />
-            <StatTable
-              headers={["Player", "GP", "G", "A", "PTS", "SH", "SOG", "SH%", "MU G", "GWG"]}
-              rows={scorers.map((p) => [
-                name(p.name, p.number),
-                p.gp,
-                p.g,
-                p.a,
-                p.g + p.a,
-                p.sh,
-                p.sog,
-                p.sh ? `${Math.round((100 * p.g) / p.sh)}%` : "—",
-                p.ppg,
-                p.gwg,
-              ])}
-            />
-          </Panel>
-          {fo.length ? (
-            <Panel padded={false}>
-              <PanelHeader title="Faceoffs" />
-              <StatTable
-                narrow
-                headers={["Player", "GP", "W", "L", "FO%"]}
-                rows={fo.map((p) => [
-                  name(p.name, p.number),
-                  p.gp,
-                  p.foW,
-                  p.foL,
-                  pct(p.foW, p.foW + p.foL),
-                ])}
-              />
-            </Panel>
-          ) : null}
-          <Panel padded={false}>
-            <PanelHeader title="Possession" />
-            <StatTable
-              headers={["Player", "GP", "GB", "TO", "CT", "PEN", "PIM"]}
-              rows={poss.map((p) => [
-                name(p.name, p.number),
-                p.gp,
-                p.gb,
-                p.to,
-                p.ct,
-                p.pen,
-                p.penSec
-                  ? `${Math.floor(p.penSec / 60)}:${String(p.penSec % 60).padStart(2, "0")}`
-                  : "—",
-              ])}
-            />
-          </Panel>
+          {order.map((grp) => {
+            const list = groups.get(grp);
+            if (!list?.length) return null;
+            if (grp === "Faceoff")
+              return (
+                <Panel key={grp} padded={false}>
+                  <PanelHeader title="Faceoff" />
+                  <StatTable
+                    narrow
+                    headers={["Player", "GP", "W", "L", "FO%", "GB", "PTS"]}
+                    rows={[...list]
+                      .sort((x, y) => y.foW + y.foL - (x.foW + x.foL))
+                      .map((p) => [
+                        link(p.name, p.number),
+                        p.gp,
+                        p.foW,
+                        p.foL,
+                        pct(p.foW, p.foW + p.foL),
+                        p.gb,
+                        p.g + p.a,
+                      ])}
+                  />
+                </Panel>
+              );
+            const sorted =
+              grp === "Defense"
+                ? [...list].sort((x, y) => y.ct + y.gb - (x.ct + x.gb) || y.gp - x.gp)
+                : [...list].sort((x, y) => y.g + y.a - (x.g + x.a) || y.g - x.g);
+            return (
+              <Panel key={grp} padded={false}>
+                <PanelHeader
+                  title={grp}
+                  aside={
+                    grp === "Attack & midfield" ? (
+                      <span className="label-mono">positions not saved yet</span>
+                    ) : grp === order.find((x) => groups.get(x)?.length) ? (
+                      <span className="label-mono">{g} GP</span>
+                    ) : undefined
+                  }
+                />
+                <StatTable
+                  headers={["Player", "GP", "G", "A", "PTS", "SH", "SH%", "GB", "TO", "CT"]}
+                  rows={fieldRows(sorted)}
+                />
+              </Panel>
+            );
+          })}
           {s.goalies.length ? (
             <Panel padded={false}>
               <PanelHeader title="Goalies" />
@@ -240,7 +264,7 @@ export function ClaxTeamSeason({
                 rows={[...s.goalies]
                   .sort((a, b) => b.saves + b.ga - (a.saves + a.ga))
                   .map((x) => [
-                    name(x.name, x.number),
+                    link(x.name, x.number),
                     x.gp,
                     x.ga,
                     x.saves,
