@@ -1,7 +1,13 @@
 /** WNBA data hooks for the /wnba pages. */
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { getWnbaGameDetail, getWnbaPlayerAverages, getWnbaRoster, getWnbaSchedule } from "./wnba.functions";
+import {
+  getWnbaGameDetail,
+  getWnbaPlayer,
+  getWnbaPlayerAverages,
+  getWnbaRoster,
+  getWnbaSchedule,
+} from "./wnba.functions";
 import type { WnbaConference, WnbaGame, WnbaSchedule, WnbaTeamRef } from "./wnba";
 import { runWnbaModel, type WnbaModelRow } from "./wnba-model";
 
@@ -23,7 +29,10 @@ export function useWnbaSchedule(refetchMs: number | false = 60_000) {
   });
   const data: WnbaSchedule = query.data ?? EMPTY;
   const games = data.games;
-  const teams = useMemo(() => new Map<string, WnbaTeamRef>(data.teams.map((t) => [t.id, t])), [data.teams]);
+  const teams = useMemo(
+    () => new Map<string, WnbaTeamRef>(data.teams.map((t) => [t.id, t])),
+    [data.teams],
+  );
   const conferences = useMemo(
     () => new Map<string, WnbaConference>(data.conferences.map((c) => [c.id, c])),
     [data.conferences],
@@ -62,6 +71,16 @@ export function useWnbaPlayerAverages(season: number) {
     queryKey: ["wnba-player-averages", season],
     queryFn: () => getWnbaPlayerAverages({ data: { season } }),
     staleTime: 30 * 60_000,
+    retry: 1,
+  });
+}
+
+/** One player's bio and a season's game log (the newest season when none is given). */
+export function useWnbaPlayer(id: string, season?: number) {
+  return useQuery({
+    queryKey: ["wnba-player", id, season ?? "latest"],
+    queryFn: () => getWnbaPlayer({ data: { id, ...(season ? { season } : {}) } }),
+    staleTime: 10 * 60_000,
     retry: 1,
   });
 }

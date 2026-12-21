@@ -347,6 +347,43 @@ export interface WnbaRosterPlayer {
   hometown?: string;
 }
 
+/** One game in a player's log (ESPN's athlete game log). */
+export interface WnbaPlayerGame {
+  id: string;
+  date: string;
+  /** "reg" regular season, "post" playoffs (other ESPN season types are left out). */
+  type: "reg" | "post";
+  homeId: string;
+  awayId: string;
+  homeAbbr: string;
+  awayAbbr: string;
+  homeScore: number | null;
+  awayScore: number | null;
+  /** ESPN's stat name → the value as shown ("32", "8-15", "53.3"). */
+  stats: Record<string, string>;
+}
+
+/** A player's page: ESPN's bio and one season's game log. */
+export interface WnbaPlayerPage {
+  id: string;
+  name: string;
+  jersey?: string;
+  position?: string;
+  teamId?: string;
+  teamName?: string;
+  height?: string;
+  weight?: string;
+  age?: number;
+  college?: string;
+  experience?: string;
+  hometown?: string;
+  draft?: string;
+  season: number;
+  /** Seasons ESPN has a game log for, newest first. */
+  seasons: number[];
+  log: WnbaPlayerGame[];
+}
+
 /** A player's per-game regular-season averages (ESPN's byathlete statistics). */
 export interface WnbaPlayerAvg {
   id: string;

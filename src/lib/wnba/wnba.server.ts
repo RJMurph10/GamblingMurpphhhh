@@ -15,6 +15,8 @@ import {
   type WnbaOdds,
   type WnbaPlay,
   type WnbaPlayerAvg,
+  type WnbaPlayerGame,
+  type WnbaPlayerPage,
   type WnbaRosterPlayer,
   type WnbaSchedule,
   type WnbaStatus,
@@ -733,5 +735,80 @@ export function fetchWnbaPlayerAverages(season: number): Promise<WnbaPlayerAvg[]
       if (athletes.length < 200) break;
     }
     return out;
+  });
+}
+
+/* ---------- one player's page: bio and game log (ESPN's athlete feeds) ---------- */
+
+/** A player's bio and one season's game log (regular season and playoffs), newest season by default. */
+export function fetchWnbaPlayer(id: string, season?: number): Promise<WnbaPlayerPage> {
+  return cached(`player-${id}-${season ?? "latest"}`, 30 * MINUTE, async () => {
+    const [bio, log] = await Promise.all([
+      fetchJson(`${WEB}/athletes/${id}`).catch(() => null),
+      fetchJson(`${WEB}/athletes/${id}/gamelog${season ? `?season=${season}` : ""}`).catch(() => null),
+    ]);
+    const a = bio?.athlete ?? {};
+    const seasons: number[] = (
+      (log?.filters ?? []).find((f: any) => f?.name === "season")?.options ?? []
+    )
+      .map((o: any) => Number(o?.value))
+      .filter((y: number) => y > 1990)
+      .sort((x: number, y: number) => y - x);
+    const names: string[] = log?.names ?? [];
+    const events: Record<string, any> = log?.events ?? {};
+    const out: WnbaPlayerGame[] = [];
+    const seen = new Set<string>();
+    for (const st of log?.seasonTypes ?? []) {
+      const label = String(st?.displayName ?? "");
+      const type = /post|playoff/i.test(label) ? "post" : /regular/i.test(label) ? "reg" : null;
+      if (!type) continue;
+      for (const cat of st?.categories ?? []) {
+        for (const ev of cat?.events ?? []) {
+          const eid = String(ev?.eventId ?? "");
+          const e = events[eid];
+          if (!eid || !e || seen.has(eid)) continue;
+          seen.add(eid);
+          const stats: Record<string, string> = {};
+          names.forEach((n, i) => {
+            if (ev?.stats?.[i] != null) stats[n] = String(ev.stats[i]);
+          });
+          const mineHome = String(e.homeTeamId ?? "") === String(e.team?.id ?? "");
+          const me = String(e.team?.abbreviation ?? "");
+          const opp = String(e.opponent?.abbreviation ?? "");
+          out.push({
+            id: eid,
+            date: String(e.gameDate ?? ""),
+            type,
+            homeId: String(e.homeTeamId ?? ""),
+            awayId: String(e.awayTeamId ?? ""),
+            homeAbbr: mineHome ? me : opp,
+            awayAbbr: mineHome ? opp : me,
+            homeScore: num(e.homeTeamScore),
+            awayScore: num(e.awayTeamScore),
+            stats,
+          });
+        }
+      }
+    }
+    out.sort((x, y) => x.date.localeCompare(y.date));
+    const year = season ?? (out.length ? Number(out[out.length - 1].date.slice(0, 4)) : seasons[0]);
+    const place = [a.birthPlace?.city, a.birthPlace?.state ?? a.birthPlace?.country].filter(Boolean);
+    return {
+      id,
+      name: String(a.displayName ?? a.fullName ?? ""),
+      ...(a.jersey ? { jersey: String(a.jersey) } : {}),
+      ...(a.position?.abbreviation ? { position: String(a.position.abbreviation) } : {}),
+      ...(a.team?.id ? { teamId: String(a.team.id), teamName: String(a.team.displayName ?? "") } : {}),
+      ...(a.displayHeight ? { height: String(a.displayHeight) } : {}),
+      ...(a.displayWeight ? { weight: String(a.displayWeight) } : {}),
+      ...(typeof a.age === "number" ? { age: a.age } : {}),
+      ...(a.college?.name ? { college: String(a.college.name) } : {}),
+      ...(a.displayExperience ? { experience: String(a.displayExperience) } : {}),
+      ...(place.length ? { hometown: place.join(", ") } : {}),
+      ...(a.displayDraft ? { draft: String(a.displayDraft) } : {}),
+      season: year || new Date().getUTCFullYear(),
+      seasons: seasons.length ? seasons : year ? [year] : [],
+      log: out,
+    };
   });
 }

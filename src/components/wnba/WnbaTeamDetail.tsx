@@ -462,7 +462,13 @@ function PlayerStats({ team, season }: { team: WnbaTeamRef; season: number }) {
             {players.map((p) => (
               <tr key={p.id} className="hover:bg-line/5">
                 <td className="px-4 py-2.5">
-                  <span className="font-medium">{p.name}</span>
+                  <Link
+                    to="/wnba/players/$playerId"
+                    params={{ playerId: p.id }}
+                    className="font-medium hover:text-acc"
+                  >
+                    {p.name}
+                  </Link>
                   <span className="ml-2 font-mono text-[10px] text-faint">{p.position}</span>
                 </td>
                 {cols.map(([l, f]) => (

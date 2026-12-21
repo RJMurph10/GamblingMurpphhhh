@@ -64,7 +64,7 @@ export const LEAGUES: League[] = [
     name: "WNBA",
     prefix: "/wnba",
     live: true,
-    sections: ["teams", "games", "model"],
+    sections: ["teams", "games", "players", "model"],
   },
   {
     id: "wcbb",
