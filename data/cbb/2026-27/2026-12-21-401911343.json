@@ -7,18 +7,18 @@
   "id": "2198",
   "abbr": "EKU",
   "name": "Eastern Kentucky Colonels",
-  "score": 0
+  "score": 95
  },
  "home": {
   "id": "2005",
   "abbr": "AF",
   "name": "Air Force Falcons",
-  "score": 0
+  "score": 111
  },
  "neutral": false,
  "venue": "Clune Arena",
  "seasonType": 2,
- "state": "pre",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-20T20:00:59.243Z",
@@ -852,5 +852,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 95,
+  "home": 111
+ }
 }
