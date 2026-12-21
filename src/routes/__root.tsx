@@ -219,7 +219,7 @@ function LeagueMenu({ league, pathname }: { league: League; pathname: string }) 
         <LeagueSquare live={home ? live.size > 0 : live.has(league.id)} className="size-3" />
         {home ? (
           <span className="font-disp text-xl font-bold uppercase tracking-tight sm:text-2xl">
-            All <span className="text-acc">leagues</span>
+            Gambling<span className="text-acc">Murph</span>
           </span>
         ) : (
           <Logo league={league} />
