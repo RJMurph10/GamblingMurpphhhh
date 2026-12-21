@@ -59,3 +59,13 @@ describe("today's games on the home page", () => {
     });
   });
 });
+
+describe("ESPN's odds line → the home spread", () => {
+  it("reads the favorite from the abbreviation", async () => {
+    const { homeSpreadFrom } = await import("@/lib/shared/live-leagues.server");
+    expect(homeSpreadFrom("GS -8.5", "MIL", "GS")).toBe(8.5);
+    expect(homeSpreadFrom("BOS -8.5", "BOS", "DET")).toBe(-8.5);
+    expect(homeSpreadFrom("EVEN", "BOS", "DET")).toBe(0);
+    expect(homeSpreadFrom("XYZ -3", "BOS", "DET")).toBeNull();
+  });
+});

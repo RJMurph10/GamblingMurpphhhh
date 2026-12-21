@@ -91,6 +91,24 @@ export interface TodayGame {
   detail: string;
   away: TodaySide;
   home: TodaySide;
+  /** The arena or stadium. */
+  venue?: string;
+  /** ESPN's line: the home team's spread (negative = home favored, 0 = pick'em) and the total. */
+  spread?: number | null;
+  total?: number | null;
+}
+
+/** "GS -8.5" / "EVEN" → the home team's spread, from ESPN's odds details and the two abbreviations. */
+export function homeSpreadFrom(details: string, homeAbbr: string, awayAbbr: string): number | null {
+  const d = details.trim();
+  if (/^(even|pk|pick)/i.test(d)) return 0;
+  const m = /^(\S+)\s+([+-]?\d+(?:\.\d+)?)$/.exec(d);
+  if (!m) return null;
+  const line = Number(m[2]);
+  const who = m[1].toUpperCase();
+  if (who === homeAbbr.toUpperCase()) return line;
+  if (who === awayAbbr.toUpperCase()) return -line;
+  return null;
 }
 
 /** The Eastern date of a time ("2026-12-20"). */
@@ -102,6 +120,8 @@ type FullEvent = {
   date?: string;
   status?: { type?: { state?: string; shortDetail?: string; detail?: string } };
   competitions?: {
+    venue?: { fullName?: string };
+    odds?: { details?: string; overUnder?: number }[];
     competitors?: {
       homeAway?: string;
       score?: string;
@@ -154,14 +174,22 @@ export async function fetchTodayGames(): Promise<TodayGame[]> {
               };
             };
             const st = e.status?.type?.state;
+            const comp = e.competitions?.[0];
+            const odds = comp?.odds?.[0];
+            const home = side("home");
+            const away = side("away");
             out[i].push({
               league,
               id: String(e.id),
               start: e.date,
               state: st === "in" ? "in" : st === "post" ? "post" : "pre",
               detail: String(e.status?.type?.shortDetail ?? e.status?.type?.detail ?? ""),
-              away: side("away"),
-              home: side("home"),
+              away,
+              home,
+              ...(comp?.venue?.fullName ? { venue: comp.venue.fullName } : {}),
+              spread: odds?.details ? homeSpreadFrom(odds.details, home.abbr, away.abbr) : null,
+              total:
+                typeof odds?.overUnder === "number" && odds.overUnder > 0 ? odds.overUnder : null,
             });
           }
         } catch {

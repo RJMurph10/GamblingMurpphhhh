@@ -1,7 +1,8 @@
 /**
  * The home page: every league on one page (owner, Dec 20). Top to bottom: a row of every league (tap one
  * for its dashboard), the models graded together with a units chart, a ticker of each league's model
- * (logo, units, mini chart; tap for its Model page), the games live now and today's games, each with
+ * (logo, units, mini chart; drag it, tap for its Model page), the games live now and today's games in
+ * every league's Recent games layout, each with
  * tabs by league logo. Today is the Eastern date the leagues' schedules use; finished games stay at the
  * bottom of today's list as finals.
  */
@@ -141,8 +142,37 @@ function LeagueRow({ counts, liveIds }: { counts: Map<string, number>; liveIds: 
   );
 }
 
+/**
+ * Each league's model (logo, units, mini chart): it scrolls on its own, and it can be dragged or swiped
+ * (it waits a few seconds after) and tapped for that league's Model page.
+ */
 function Ticker({ models }: { models: HomeModel[] }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const hold = useRef(0);
+  const drag = useRef<{ x: number; left: number; moved: number } | null>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let raf = 0;
+    let last = performance.now();
+    const step = (t: number) => {
+      const dt = t - last;
+      last = t;
+      if (Date.now() > hold.current && !drag.current) {
+        el.scrollLeft += dt * 0.03;
+        // two copies of the chips: past the first, jump back to the same spot in it
+        const half = el.scrollWidth / 2;
+        if (el.scrollLeft >= half) el.scrollLeft -= half;
+      }
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [models.length]);
   if (!models.length) return null;
+  const wait = () => {
+    hold.current = Date.now() + 4000;
+  };
   const chip = (m: HomeModel, k: string) => {
     const l = byId.get(m.league);
     if (!l) return null;
@@ -150,7 +180,12 @@ function Ticker({ models }: { models: HomeModel[] }) {
       <Link
         key={k}
         to={modelPath(l) as "/"}
-        className="flex w-[190px] shrink-0 items-center gap-2.5 rounded-xl border border-line/10 bg-panel px-3 py-2 hover:border-acc/40"
+        draggable={false}
+        onClick={(e) => {
+          // a drag isn't a tap
+          if ((drag.current?.moved ?? 0) > 6) e.preventDefault();
+        }}
+        className="flex w-[200px] shrink-0 select-none items-center gap-2.5 rounded-xl border border-line/10 bg-panel px-3 py-2 hover:border-acc/40"
       >
         <LeagueLogo id={l.id} className="h-7 w-9" />
         <span className="min-w-0 flex-1">
@@ -160,8 +195,8 @@ function Ticker({ models }: { models: HomeModel[] }) {
           >
             {units(m.units)}
           </span>
-          <span className="block font-mono text-[9px] uppercase text-faint">
-            {m.source === "live" ? `live ${m.span}` : `${m.span} backtest`}
+          <span className="block whitespace-nowrap font-mono text-[9px] uppercase text-faint">
+            {m.source === "live" ? `live ${m.span}` : `${m.span} test`}
           </span>
         </span>
         <Spark series={m.series} className="h-8 w-14" />
@@ -169,12 +204,36 @@ function Ticker({ models }: { models: HomeModel[] }) {
     );
   };
   return (
-    <div className="group relative -mx-4 overflow-hidden px-4 sm:-mx-5 sm:px-5">
-      <div className="flex w-max gap-2 [animation:home-ticker_40s_linear_infinite] group-hover:[animation-play-state:paused] motion-reduce:[animation:none]">
-        {models.map((m) => chip(m, `a-${m.league}`))}
-        {models.map((m) => chip(m, `b-${m.league}`))}
-      </div>
-      <style>{`@keyframes home-ticker { to { transform: translateX(-50%); } }`}</style>
+    <div
+      ref={ref}
+      aria-label="Each league's model"
+      className="-mx-4 flex cursor-grab gap-2 overflow-x-auto px-4 [scrollbar-width:none] active:cursor-grabbing sm:-mx-5 sm:px-5 [&::-webkit-scrollbar]:hidden"
+      onTouchStart={wait}
+      onTouchMove={wait}
+      onWheel={wait}
+      onMouseEnter={() => (hold.current = Number.MAX_SAFE_INTEGER)}
+      onMouseLeave={() => {
+        drag.current = null;
+        wait();
+      }}
+      onMouseDown={(e) => {
+        drag.current = { x: e.clientX, left: ref.current!.scrollLeft, moved: 0 };
+      }}
+      onMouseMove={(e) => {
+        const d = drag.current;
+        if (!d || !ref.current) return;
+        const dx = e.clientX - d.x;
+        d.moved = Math.max(d.moved, Math.abs(dx));
+        ref.current.scrollLeft = d.left - dx;
+      }}
+      onMouseUp={() => {
+        // keep the drag distance until the click that follows has read it
+        window.setTimeout(() => (drag.current = null), 0);
+        wait();
+      }}
+    >
+      {models.map((m) => chip(m, `a-${m.league}`))}
+      {models.map((m) => chip(m, `b-${m.league}`))}
     </div>
   );
 }
@@ -216,65 +275,111 @@ function LeagueTabs({
   );
 }
 
-function TeamLine({
-  side,
-  win,
-  showScore,
-}: {
-  side: TodayGame["home"];
-  win: boolean;
-  showScore: boolean;
-}) {
-  return (
-    <span className="flex items-center gap-2">
-      {side.logo ? (
-        <img src={side.logo} alt="" loading="lazy" className="size-5 shrink-0 object-contain" />
-      ) : (
-        <span className="size-5 shrink-0" />
-      )}
-      <span className={`min-w-0 flex-1 truncate ${win ? "font-semibold" : "text-mute"}`}>
-        {side.name || side.abbr}
-      </span>
-      {showScore ? (
-        <span className={`font-mono tabular-nums ${win ? "font-semibold" : "text-mute"}`}>
-          {side.score ?? ""}
-        </span>
-      ) : null}
+/**
+ * Spread / total colors like every league's Recent games: neutral before the start, green/red against
+ * the line while live or final (a push is yellow once final).
+ */
+function marketClasses(g: TodayGame): { spread: string; total: string } {
+  const neutral = "text-mute";
+  if (g.state === "pre" || g.home.score == null || g.away.score == null)
+    return { spread: neutral, total: neutral };
+  const win = "text-win font-semibold";
+  const loss = "text-loss font-semibold";
+  const push = g.state === "in" ? loss : "text-yellow-400 font-semibold";
+  const a = g.away.score;
+  const h = g.home.score;
+  let spread = neutral;
+  if (g.spread != null && g.spread !== 0) {
+    const vs = (g.spread < 0 ? h - a : a - h) - Math.abs(g.spread);
+    spread = vs > 0 ? win : vs < 0 ? loss : push;
+  }
+  let total = neutral;
+  if (g.total != null) total = a + h > g.total ? win : a + h < g.total ? loss : push;
+  return { spread, total };
+}
+
+function TeamLogo({ side }: { side: TodayGame["home"] }) {
+  return side.logo ? (
+    <img
+      src={side.logo}
+      alt={side.abbr}
+      loading="lazy"
+      className="size-5 shrink-0 object-contain"
+    />
+  ) : (
+    <span className="grid size-5 shrink-0 place-items-center font-mono text-[8px] text-mute">
+      {side.abbr}
     </span>
   );
 }
 
+const lineText = (n: number) => n.toFixed(1).replace(/\.0$/, "");
+
+/** One game in the Recent games layout: time (league under it), matchup with the venue, spread, total. */
 function GameRow({ g, picks }: { g: TodayGame; picks?: string[] }) {
   const scored = g.state !== "pre";
-  const a = g.away.score ?? 0;
-  const h = g.home.score ?? 0;
+  const { spread, total } = marketClasses(g);
   const time = new Date(g.start).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  const fav = g.spread == null || g.spread === 0 ? null : g.spread < 0 ? g.home : g.away;
+  const score = (n: number | null) => (scored ? (n ?? "") : "");
   return (
-    <Link
-      to={gamePath(g) as "/"}
-      className="flex items-center gap-3 border-b border-line/5 px-4 py-2.5 text-sm last:border-b-0 hover:bg-line/5"
-    >
-      <LeagueLogo id={g.league} className="h-6 w-7" />
-      <span className="min-w-0 flex-1 space-y-1">
-        <TeamLine side={g.away} win={!scored || a >= h} showScore={scored} />
-        <TeamLine side={g.home} win={!scored || h >= a} showScore={scored} />
-      </span>
-      <span className="flex w-28 shrink-0 flex-col items-end gap-1 text-right">
-        <span
-          className={`font-mono text-[11px] ${g.state === "in" ? "font-semibold text-acc" : "text-mute"}`}
-        >
-          {g.state === "pre" ? time : g.detail}
+    <tr className="hover:bg-line/5">
+      <td className="overflow-hidden whitespace-nowrap px-4 py-2.5 font-mono text-mute">
+        <span className={`block ${g.state === "in" ? "font-semibold text-acc" : ""}`}>
+          {g.state === "pre" ? time : g.state === "post" ? "Final" : g.detail}
         </span>
+        <span className="mt-0.5 flex items-center gap-1 text-[10px] text-faint">
+          <LeagueLogo id={g.league} className="h-3.5 w-4" />
+          {byId.get(g.league)?.short}
+        </span>
+      </td>
+      <td className="px-2 py-2.5 text-center">
+        <Link
+          to={gamePath(g) as "/"}
+          className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-1.5 font-mono font-semibold tabular-nums hover:text-acc"
+        >
+          <span className="flex items-center justify-end gap-1.5">
+            <span className="w-7 text-right">{score(g.away.score)}</span>
+            <TeamLogo side={g.away} />
+          </span>
+          <span className="font-sans font-normal text-mute">@</span>
+          <span className="flex items-center gap-1.5">
+            <TeamLogo side={g.home} />
+            <span className="w-7 text-left">{score(g.home.score)}</span>
+          </span>
+        </Link>
+        {g.venue ? (
+          <span
+            className="mx-auto block max-w-full truncate text-[10px] text-faint"
+            title={g.venue}
+          >
+            {g.venue}
+          </span>
+        ) : null}
         {(picks ?? []).map((p) => (
           <span
             key={p}
-            className="rounded-md bg-acc/10 px-1.5 py-0.5 font-mono text-[10px] text-acc ring-1 ring-acc/25"
+            className="mt-1 inline-block rounded-md bg-acc/10 px-1.5 py-0.5 font-mono text-[10px] text-acc ring-1 ring-acc/25"
           >
             ★ {p}
           </span>
         ))}
-      </span>
-    </Link>
+      </td>
+      <td className={`whitespace-nowrap px-2 py-2.5 text-right font-mono tabular-nums ${spread}`}>
+        {g.spread == null ? (
+          "—"
+        ) : fav ? (
+          <span className="inline-flex items-center justify-end gap-1">
+            <TeamLogo side={fav} />-{lineText(Math.abs(g.spread))}
+          </span>
+        ) : (
+          "PK"
+        )}
+      </td>
+      <td className={`whitespace-nowrap px-4 py-2.5 text-right font-mono tabular-nums ${total}`}>
+        {g.total == null ? "—" : lineText(g.total)}
+      </td>
+    </tr>
   );
 }
 
@@ -292,7 +397,8 @@ function GamesPanel({
   empty: string;
 }) {
   const [tab, setTab] = useState("all");
-  const shown = tab === "all" ? games : games.filter((g) => g.league === tab);
+  const cur = games.some((g) => g.league === tab) ? tab : "all";
+  const shown = cur === "all" ? games : games.filter((g) => g.league === cur);
   return (
     <Panel padded={false}>
       <PanelHeader
@@ -301,15 +407,23 @@ function GamesPanel({
       />
       {games.length ? (
         <>
-          <LeagueTabs
-            games={games}
-            value={games.some((g) => g.league === tab) ? tab : "all"}
-            onChange={setTab}
-          />
-          <div>
-            {(shown.length ? shown : games).map((g) => (
-              <GameRow key={`${g.league}-${g.id}`} g={g} picks={picks[`${g.league}:${g.id}`]} />
-            ))}
+          <LeagueTabs games={games} value={cur} onChange={setTab} />
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[320px] text-sm" style={{ tableLayout: "fixed" }}>
+              <thead>
+                <tr className="text-left font-mono text-[10px] uppercase tracking-wider text-faint">
+                  <th className="w-[21%] px-4 py-2 font-normal">Time</th>
+                  <th className="w-[37%] px-2 py-2 text-center font-normal">Matchup</th>
+                  <th className="w-[22%] px-2 py-2 text-right font-normal">Spread</th>
+                  <th className="w-[20%] px-4 py-2 text-right font-normal">Total</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line/5">
+                {shown.map((g) => (
+                  <GameRow key={`${g.league}-${g.id}`} g={g} picks={picks[`${g.league}:${g.id}`]} />
+                ))}
+              </tbody>
+            </table>
           </div>
         </>
       ) : (
