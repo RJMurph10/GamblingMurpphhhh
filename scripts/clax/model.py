@@ -133,13 +133,15 @@ for y in years:
     season = load(f"{C}/ncaa-{y}.json")
     rows = season["games"] if isinstance(season, dict) else season
     lines = load(f"{C}/lines-{y}.json", {})
-    weather = (load(f"{C}/weather-{y}.json", {}) or {}).get("games", {})
+    wfile = load(f"{C}/weather-{y}.json", {}) or {}
+    weather = wfile.get("games", {})
+    forecast = wfile.get("forecast", {})  # upcoming games: the faceoff-hour forecast
     venues = (load(f"{C}/venues-{y}.json", {}) or {}).get("games", {})
     for r in rows:
         gid = str(r[0])
         line = (lines.get("games") or {}).get(gid)
         price = (lines.get("prices") or {}).get(gid) or [None] * 4
-        w = weather.get(gid)
+        w = weather.get(gid) or (forecast.get(gid) if r[2] != "final" else None)
         v = venues.get(gid)
         pbp = load(f"{C}/pbp/{y}/{gid}.json")
         plays = clean(pbp.get("plays") or []) if pbp else []

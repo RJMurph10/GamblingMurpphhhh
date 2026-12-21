@@ -37,6 +37,7 @@ export const Route = createFileRoute("/clax/games/$gameId")({
 function weatherLine(w: ClaxWeather | undefined): string | undefined {
   if (!w) return undefined;
   return [
+    w.forecast ? "Forecast:" : "",
     `${w.tempF}°`,
     weatherText(w.code),
     `wind ${w.windMph} mph${w.gustMph > w.windMph ? `, gusts ${w.gustMph}` : ""}`,
