@@ -224,7 +224,7 @@ function Ticker({ models }: { models: HomeModel[] }) {
             {units(m.units)}
           </span>
           <span className="block whitespace-nowrap font-mono text-[9px] uppercase text-faint">
-            {m.source === "live" ? "this season" : `${m.span} backtest`}
+            {m.span ? `${m.span} season` : "this season"}
           </span>
         </span>
         <Spark series={m.series} className="h-8 w-14" />
@@ -499,10 +499,15 @@ function HomePage() {
     return () => window.clearTimeout(t);
   }, [next]);
   const mounted = PROBES.filter(([id]) => id in done || id === next?.[0]);
-  const leagues = PROBES.map(([id]) => done[id]).filter((m): m is HomeModel => Boolean(m));
-  const backtests = models.data?.models ?? [];
-  const list = [...leagues, ...backtests];
-  const combined = useMemo(() => combine(leagues), [leagues]);
+  // the lacrosse models' 2026 season counts like every other league's (seasons, never added across years)
+  const list = useMemo(
+    () => [
+      ...PROBES.map(([id]) => done[id]).filter((m): m is HomeModel => Boolean(m)),
+      ...(models.data?.models ?? []),
+    ],
+    [done, models.data],
+  );
+  const combined = useMemo(() => combine(list), [list]);
   const pending = PROBES.length - Object.keys(done).length;
   const day = new Date().toLocaleDateString([], {
     weekday: "short",
@@ -536,16 +541,11 @@ function HomePage() {
           ) : null}
         </div>
         {combined ? <Spark series={combined.series} className="mt-2 h-20 w-full" /> : null}
-        {backtests.length ? (
-          <p className="mt-2 font-mono text-[10px] text-faint">
-            Plus the lacrosse models&apos; best bets graded on past seasons:{" "}
-            {backtests
-              .map((m) => `${byId.get(m.league)?.short} ${units(m.units)} (${m.span})`)
-              .join(" · ")}
-            . Every league&apos;s record is its dashboard&apos;s &ldquo;Model edge · ★ best
-            bets&rdquo;, 1 unit a pick.
-          </p>
-        ) : null}
+        <p className="mt-2 font-mono text-[10px] text-faint">
+          One season per league (the latest), never seasons added together. Each league&apos;s
+          record is its dashboard&apos;s &ldquo;Model edge · ★ best bets&rdquo;; college lacrosse
+          and the PLL count their ★ and ★★ picks. 1 unit a pick.
+        </p>
         <div className="mt-4">
           <Ticker models={list} />
         </div>
