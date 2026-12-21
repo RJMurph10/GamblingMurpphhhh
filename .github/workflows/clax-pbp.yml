@@ -12,6 +12,11 @@ on:
         description: 'Seasons, e.g. "2019 2020 2021 2022 2023 2024 2025 2026" (blank = this season)'
         required: false
         default: ""
+      positions:
+        description: "Also re-fetch saved box scores that don't have player positions yet"
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: write
@@ -37,7 +42,7 @@ jobs:
           years="${{ inputs.years }}"
           [ -z "$years" ] && years=$(date -u +%Y)
           git clone -q --depth 1 --branch props-site "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" saved
-          node app/scripts/clax/pbp.mjs saved out $years
+          POSITIONS=${{ inputs.positions && '1' || '0' }} node app/scripts/clax/pbp.mjs saved out $years
       - name: Publish
         run: |
           set -e
