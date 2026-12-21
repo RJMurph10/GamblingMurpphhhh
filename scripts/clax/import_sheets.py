@@ -201,6 +201,14 @@ def run(sheets, ncaa_dir, out_dir, year):
             (h or {}).get("over") or (a or {}).get("over"),
             (h or {}).get("under") or (a or {}).get("under"),
         ]
+    # games the sheet doesn't have, found by hand (scripts/clax/extra-lines.json; the sheet wins)
+    extra_path = __import__("os").path.join(__import__("os").path.dirname(__file__), "extra-lines.json")
+    extra = json.load(open(extra_path)).get(str(year), {})
+    for gid, line in extra.get("games", {}).items():
+        if gid not in games:
+            games[gid] = line
+            prices[gid] = extra.get("prices", {}).get(gid, [None] * 4)
+            notes.append(f"{gid}: line added by hand ({extra.get('source', {}).get(gid, 'no source given')})")
     out = {
         "updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "book": "DraftKings",

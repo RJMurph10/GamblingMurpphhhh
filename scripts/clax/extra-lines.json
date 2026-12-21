@@ -1,0 +1,17 @@
+{
+  "_about": "College lacrosse lines the owner's sheets don't have (found by hand; sheets win when they have the game). Same shape as lines-<year>.json: games id → [homeSpread, total, mlHome, mlAway]; prices id → [homeSpreadPrice, awaySpreadPrice, overPrice, underPrice]; source id → where it came from.",
+  "2023": {
+    "games": { "465751": [1.5, 26.5, 100, -120] },
+    "prices": { "465751": [null, null, null, null] },
+    "source": {
+      "465751": "2023 national championship, Notre Dame vs Duke (Duke listed home): Notre Dame -1.5, ML -120 / Duke +100, total 26.5 (Caesars, via preview articles); The Sports Daily also had Notre Dame -1.5 (+105)"
+    }
+  },
+  "2026": {
+    "games": { "6599996": [1.5, 22.5, 100, -120] },
+    "prices": { "6599996": [-140, 115, -110, -110] },
+    "source": {
+      "6599996": "2026 national championship, Notre Dame vs Princeton (Princeton listed home): Notre Dame -1.5 (+115), Princeton +1.5 (-140), ML Notre Dame -120 / Princeton +100, total 22.5 (-110/-110) (oddschecker preview, May 25 2026)"
+    }
+  }
+}
