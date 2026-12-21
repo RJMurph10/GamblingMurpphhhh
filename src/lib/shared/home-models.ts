@@ -1,13 +1,12 @@
 /**
- * The home page's model numbers, every league graded together at 1 unit a pick:
- *  - leagues whose picks are tracked live (props-site picks/<league>/season-<label>.json, graded by
- *    scripts/picks/grade-picks.mjs): this season's best bets, at the -110 standard price;
- *  - the lacrosse models (props-site clax/model-v2.json, pll/model.json): their ★/★★ best bets over the
- *    seasons they were graded on (2023-2026), at the posted prices.
+ * The home page's lacrosse model numbers (props-site clax/model-v2.json, pll/model.json): one season of
+ * their ★/★★ best bets (2026 for now), at the posted prices, dated by game. The other leagues' records
+ * are worked out on the page the way each dashboard does (components/home/HomeModelProbes.tsx).
  * Plus today's best bets by ESPN game id, for the games lists.
  */
 import { useQuery } from "@tanstack/react-query";
 import { easternDayOf } from "./home-dates";
+import PLL_2026 from "@/data/pll-2026-schedule.json";
 
 const RAW = "https://raw.githubusercontent.com/RJMurph10/GamblingMurpphhhh/props-site";
 
@@ -22,6 +21,8 @@ export interface HomeModel {
   units: number;
   /** Cumulative units, oldest first (one point a day for tracked leagues, a season for lacrosse). */
   series: number[];
+  /** [time, cumulative units] after each graded day or week (the leagues worked out on the page). */
+  points?: [number, number][];
   /** "live": this season's tracked picks; "backtest": graded on past seasons. */
   source: "live" | "backtest";
   /** "2026-27" or "2023-26". */
@@ -44,110 +45,93 @@ async function getJson<T>(url: string): Promise<T | null> {
   }
 }
 
-interface SeasonPick {
-  day: string;
-  best: boolean;
-  dropped?: boolean;
-  result: "win" | "loss" | "push" | null;
-}
+type Pick = [string, string, number, number | null, number | null, string];
+type ModelFile = { games?: Record<string, [unknown, unknown, Pick[], unknown?]> };
 
-const WIN = 100 / 110;
+/** The lacrosse models' price math: their best bets are graded at the posted price (−115 if none). */
+const pay = (price: number | null) => {
+  const p = price == null || Math.abs(price) < 100 || Math.abs(price) > 300 ? -115 : price;
+  return p < 0 ? 100 / Math.abs(p) : p / 100;
+};
 
-function tracked(league: string, picks: SeasonPick[], span: string): HomeModel | null {
-  const best = picks
-    .filter((x) => x.best && !x.dropped && x.result)
-    .sort((a, b) => a.day.localeCompare(b.day));
-  if (!best.length) return null;
+/**
+ * One season of a lacrosse model's best bets (★ and ★★; leans are tracked, not bet), dated by each game,
+ * so the home page shows the 2026 season like every other league rather than 2023-26 added up (owner).
+ */
+function lacrosseSeason(
+  league: string,
+  file: ModelFile | null,
+  dateOf: (id: string) => string | undefined,
+  season: string,
+): HomeModel | null {
+  const graded: [number, number][] = [];
   let w = 0;
   let l = 0;
   let p = 0;
-  let u = 0;
-  const byDay = new Map<string, number>();
-  for (const x of best) {
-    if (x.result === "win") {
-      w += 1;
-      u += WIN;
-    } else if (x.result === "loss") {
-      l += 1;
-      u -= 1;
-    } else p += 1;
-    byDay.set(x.day, u);
-  }
-  return { league, w, l, p, units: u, series: [0, ...byDay.values()], source: "live", span };
-}
-
-type Record4 = Record<string, Record<string, [number, number, number, number]>>;
-
-function backtest(league: string, record: Record4, rules: string[]): HomeModel | null {
-  const seasons = [...new Set(rules.flatMap((r) => Object.keys(record[r] ?? {})))].sort();
-  if (!seasons.length) return null;
-  let w = 0;
-  let l = 0;
-  let p = 0;
-  let u = 0;
-  const series = [0];
-  for (const y of seasons) {
-    for (const r of rules) {
-      const v = record[r]?.[y];
-      if (!v) continue;
-      w += v[0];
-      l += v[1];
-      p += v[2];
-      u += v[3];
+  for (const [id, row] of Object.entries(file?.games ?? {})) {
+    const day = dateOf(id);
+    if (!day?.startsWith(season)) continue;
+    for (const [, , , price, res, tier] of row[2] ?? []) {
+      if (tier === "lean" || res == null) continue;
+      const u = res === 1 ? pay(price) : res === 0 ? -1 : 0;
+      if (res === 1) w += 1;
+      else if (res === 0) l += 1;
+      else p += 1;
+      graded.push([Date.parse(`${day.slice(0, 10)}T23:00:00Z`), u]);
     }
-    series.push(u);
   }
+  if (!graded.length) return null;
+  graded.sort((x, y) => x[0] - y[0]);
+  let run = 0;
+  const points = graded.map(([t, u]) => [t, (run += u)] as [number, number]);
   return {
     league,
     w,
     l,
     p,
-    units: u,
-    series,
-    source: "backtest",
-    span: `${seasons[0]}-${seasons[seasons.length - 1].slice(2)}`,
+    units: run,
+    series: [0, ...points.map((x) => x[1])],
+    points,
+    source: "live",
+    span: season,
   };
 }
 
 export interface HomeModels {
   models: HomeModel[];
-  /** Every live-tracked league's best bets together, this season. */
-  combined: HomeModel | null;
 }
 
+/** The season the lacrosse numbers show: this year's once its first games are played (February), else last year's. */
+const lacrosseYear = () => {
+  const now = new Date();
+  return String(now.getUTCMonth() >= 1 ? now.getUTCFullYear() : now.getUTCFullYear() - 1);
+};
+
 async function loadModels(): Promise<HomeModels> {
-  const span = seasonLabel();
-  const files = await Promise.all(
-    TRACKED.map((lg) =>
-      getJson<{ picks?: SeasonPick[] }>(`${RAW}/picks/${lg}/season-${span}.json`),
-    ),
-  );
-  const live = files.map((f, i) => (f?.picks ? tracked(TRACKED[i], f.picks, span) : null));
-  const combined = tracked(
-    "all",
-    files.flatMap((f) => f?.picks ?? []),
-    span,
-  );
-  const [clax, pll] = await Promise.all([
-    getJson<{ record?: Record4 }>(`${RAW}/clax/model-v2.json`),
-    getJson<{ record?: Record4; tiers?: Record<string, string> }>(`${RAW}/pll/model.json`),
-  ]);
-  const out = live.filter((x): x is HomeModel => Boolean(x));
-  if (clax?.record) {
-    // the college model's best bets: the ★★ and ★ rules (leans are tracked, not bet)
-    const m = backtest(
-      "clax",
-      clax.record,
-      ["stack", "altitude", "home-dog", "model"].filter((r) => clax.record![r]),
-    );
-    if (m) out.push(m);
+  let year = lacrosseYear();
+  const load = (y: string) =>
+    Promise.all([
+      getJson<ModelFile>(`${RAW}/clax/model-v2.json`),
+      getJson<{ games?: [string, string][] } | [string, string][]>(`${RAW}/clax/ncaa-${y}.json`),
+      getJson<ModelFile>(`${RAW}/pll/model.json`),
+    ]);
+  let [clax, ncaa, pll] = await load(year);
+  // before a new season has a schedule, stay on the last one
+  if (!ncaa) {
+    year = String(Number(year) - 1);
+    [clax, ncaa, pll] = await load(year);
   }
-  if (pll?.record) {
-    const rules = Object.keys(pll.record).filter((r) => (pll.tiers?.[r] ?? "lean") !== "lean");
-    const m = backtest("pll", pll.record, rules);
-    if (m) out.push(m);
-  }
-  return { models: out, combined };
+  const rows = (Array.isArray(ncaa) ? ncaa : (ncaa?.games ?? [])) as [string, string][];
+  const claxDays = new Map(rows.map((r) => [String(r[0]), String(r[1])]));
+  const pllDays = new Map<string, string>();
+  for (const w of PLL_2026.weeks ?? [])
+    for (const g of w.games ?? []) if (g.espnId) pllDays.set(String(g.espnId), g.date);
+  const out: HomeModel[] = [];
+  const c = lacrosseSeason("clax", clax, (id) => claxDays.get(id), year);
+  if (c) out.push(c);
+  const p = lacrosseSeason("pll", pll, (id) => pllDays.get(id), year);
+  if (p) out.push(p);
+  return { models: out };
 }
 
 /** Every league's model record for the home page (refreshed every 10 minutes). */
