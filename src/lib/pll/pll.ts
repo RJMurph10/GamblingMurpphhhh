@@ -142,14 +142,19 @@ export interface PllStanding {
   last: ("W" | "L")[];
 }
 
-/** Regular-season standings: wins, then goal difference, then goals for. */
+/**
+ * Regular-season standings: wins, then goal difference, then goals for. 2020 had no regular season
+ * (the whole season was the Championship Series bubble), so a season without regular-season games
+ * counts its Championship Series games.
+ */
 export function standings(season: PllSeason): PllStanding[] {
   const rows = new Map<string, PllStanding>();
   for (const t of season.teams)
     rows.set(t.id, { team: t, w: 0, l: 0, gf: 0, ga: 0, home: [0, 0], away: [0, 0], last: [] });
+  const counted = season.games.some((g) => g.phase === "regular") ? "regular" : "champ";
   for (const g of season.games) {
     if (
-      g.phase !== "regular" ||
+      g.phase !== counted ||
       g.status !== "final" ||
       g.home.score == null ||
       g.away.score == null
