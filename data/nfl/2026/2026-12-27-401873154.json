@@ -1,0 +1,1204 @@
+{
+ "id": "401873154",
+ "league": "nfl",
+ "date": "2026-12-28T01:20Z",
+ "name": "JAX @ DAL",
+ "away": {
+  "id": "30",
+  "abbr": "JAX",
+  "name": "Jacksonville Jaguars",
+  "score": 0
+ },
+ "home": {
+  "id": "6",
+  "abbr": "DAL",
+  "name": "Dallas Cowboys",
+  "score": 0
+ },
+ "neutral": false,
+ "venue": "AT&T Stadium",
+ "seasonType": 2,
+ "state": "pre",
+ "lines": {
+  "open": {
+   "at": "2026-12-21T02:15:29.671Z",
+   "scoreboard": [
+    {
+     "provider": {
+      "id": "100",
+      "name": "DraftKings",
+      "priority": 1
+     },
+     "details": "JAX -3.5",
+     "overUnder": 53.5,
+     "spread": 3.5,
+     "awayTeamOdds": {
+      "favorite": true,
+      "underdog": false,
+      "team": {
+       "id": "30",
+       "uid": "s:20~l:28~t:30",
+       "abbreviation": "JAX",
+       "name": "Jaguars",
+       "displayName": "Jacksonville Jaguars",
+       "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/jax.png"
+      },
+      "favoriteAtOpen": false
+     },
+     "homeTeamOdds": {
+      "favorite": false,
+      "underdog": true,
+      "team": {
+       "id": "6",
+       "uid": "s:20~l:28~t:6",
+       "abbreviation": "DAL",
+       "name": "Cowboys",
+       "displayName": "Dallas Cowboys",
+       "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/dal.png"
+      },
+      "favoriteAtOpen": true
+     },
+     "moneyline": {
+      "displayName": "Moneyline",
+      "shortDisplayName": "ML",
+      "home": {
+       "close": {
+        "odds": "+159",
+        "link": {
+         "language": "en-US",
+         "rel": [
+          "home",
+          "desktop",
+          "bets",
+          "draftkings"
+         ],
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F34118139%3Foutcomes%3D0ML84695572_1",
+         "text": "Home Bet",
+         "shortText": "Home Bet",
+         "isExternal": true,
+         "isPremium": false,
+         "tracking": {
+          "campaign": "betting-integrations",
+          "tags": {
+           "league": "nfl",
+           "sport": "football",
+           "gameId": 401873154,
+           "betSide": "home",
+           "betType": "straight"
+          }
+         }
+        }
+       },
+       "open": {
+        "odds": "-142"
+       }
+      },
+      "away": {
+       "close": {
+        "odds": "-189",
+        "link": {
+         "language": "en-US",
+         "rel": [
+          "away",
+          "desktop",
+          "bets",
+          "draftkings"
+         ],
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F34118139%3Foutcomes%3D0ML84695572_3",
+         "text": "Away Bet",
+         "shortText": "Away Bet",
+         "isExternal": true,
+         "isPremium": false,
+         "tracking": {
+          "campaign": "betting-integrations",
+          "tags": {
+           "league": "nfl",
+           "sport": "football",
+           "gameId": 401873154,
+           "betSide": "away",
+           "betType": "straight"
+          }
+         }
+        }
+       },
+       "open": {
+        "odds": "+120"
+       }
+      }
+     },
+     "pointSpread": {
+      "displayName": "Spread",
+      "shortDisplayName": "Spread",
+      "home": {
+       "close": {
+        "line": "+3.5",
+        "odds": "-110",
+        "link": {
+         "language": "en-US",
+         "rel": [
+          "homeSpread",
+          "desktop",
+          "bets"
+         ],
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F34118139%3Foutcomes%3D0HC84695572P350_1",
+         "text": "Home Point Spread",
+         "shortText": "Home Point Spread",
+         "isExternal": true,
+         "isPremium": false,
+         "tracking": {
+          "campaign": "betting-integrations",
+          "tags": {
+           "league": "nfl",
+           "sport": "football",
+           "gameId": 401873154,
+           "betSide": "none",
+           "betType": "straight",
+           "betDetails": "Spread:DAL+3.5"
+          }
+         }
+        }
+       },
+       "open": {
+        "line": "-2.5",
+        "odds": "-115"
+       }
+      },
+      "away": {
+       "close": {
+        "line": "-3.5",
+        "odds": "-110",
+        "link": {
+         "language": "en-US",
+         "rel": [
+          "awaySpread",
+          "desktop",
+          "bets"
+         ],
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F34118139%3Foutcomes%3D0HC84695572N350_3",
+         "text": "Away Point Spread",
+         "shortText": "Away Point Spread",
+         "isExternal": true,
+         "isPremium": false,
+         "tracking": {
+          "campaign": "betting-integrations",
+          "tags": {
+           "league": "nfl",
+           "sport": "football",
+           "gameId": 401873154,
+           "betSide": "none",
+           "betType": "straight",
+           "betDetails": "Spread:JAX-3.5"
+          }
+         }
+        }
+       },
+       "open": {
+        "line": "+2.5",
+        "odds": "-105"
+       }
+      }
+     },
+     "total": {
+      "displayName": "Total",
+      "shortDisplayName": "Total",
+      "over": {
+       "close": {
+        "line": "o53.5",
+        "odds": "-110",
+        "link": {
+         "language": "en-US",
+         "rel": [
+          "over",
+          "desktop",
+          "bets"
+         ],
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F34118139%3Foutcomes%3D0OU84695572O5350_1",
+         "text": "Over Odds",
+         "shortText": "Over Odds",
+         "isExternal": true,
+         "isPremium": false,
+         "tracking": {
+          "campaign": "betting-integrations",
+          "tags": {
+           "league": "nfl",
+           "sport": "football",
+           "gameId": 401873154,
+           "betSide": "over",
+           "betType": "straight",
+           "betDetails": "Over:53.5"
+          }
+         }
+        }
+       },
+       "open": {
+        "line": "o51.5",
+        "odds": "-110"
+       }
+      },
+      "under": {
+       "close": {
+        "line": "u53.5",
+        "odds": "-110",
+        "link": {
+         "language": "en-US",
+         "rel": [
+          "under",
+          "desktop",
+          "bets"
+         ],
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F34118139%3Foutcomes%3D0OU84695572U5350_3",
+         "text": "Under Odds",
+         "shortText": "Under Odds",
+         "isExternal": true,
+         "isPremium": false,
+         "tracking": {
+          "campaign": "betting-integrations",
+          "tags": {
+           "league": "nfl",
+           "sport": "football",
+           "gameId": 401873154,
+           "betSide": "under",
+           "betType": "straight",
+           "betDetails": "Under:53.5"
+          }
+         }
+        }
+       },
+       "open": {
+        "line": "u51.5",
+        "odds": "-110"
+       }
+      }
+     },
+     "link": {
+      "language": "en-US",
+      "rel": [
+       "game",
+       "desktop",
+       "bets"
+      ],
+      "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F34118139",
+      "text": "See More Odds",
+      "shortText": "Game",
+      "isExternal": true,
+      "isPremium": false,
+      "tracking": {
+       "campaign": "betting-integrations",
+       "tags": {
+        "league": "nfl",
+        "sport": "football",
+        "gameId": 401873154,
+        "betSide": "none",
+        "betType": "straight"
+       }
+      }
+     },
+     "header": {
+      "logo": {
+       "dark": "https://a.espncdn.com/i/espnbet/dark/espn-bet-square-off.svg",
+       "light": "https://a.espncdn.com/i/espnbet/espn-bet-square-off.svg",
+       "exclusivesLogoDark": "https://a.espncdn.com/i/espnbet/espn-bet-square-mint.svg",
+       "exclusivesLogoLight": "https://a.espncdn.com/i/espnbet/espn-bet-square-mint.svg"
+      },
+      "text": "Game Odds"
+     },
+     "showTeamLogos": true,
+     "footer": {
+      "disclaimer": "GAMBLING PROBLEM? CALL 1-800-GAMBLER or 1-800-MY-RESET, (800) 327-5050 or visit gamblinghelplinema.org (MA). Call 877-8-HOPENY/text HOPENY (467369) (NY). Call 888-789-7777/visit ccpg.org (CT), or visit www.mdgamblinghelp.org (MD), 1-800-981-0023 (PR). 21+ and present in most states. (18+ DC/KY/NH/PR/WY). Void in ONT. Eligibility restrictions apply. Terms: draftkings.com/sportsbook. On behalf of Boot Hill Casino (KS). Pass-thru of per wager tax may apply in IL."
+     }
+    }
+   ],
+   "books": [
+    {
+     "provider": {
+      "id": "100",
+      "name": "DraftKings",
+      "priority": 1
+     },
+     "details": "JAX -3.5",
+     "overUnder": 53.5,
+     "spread": 3.5,
+     "overOdds": -110,
+     "underOdds": -110,
+     "awayTeamOdds": {
+      "favorite": true,
+      "underdog": false,
+      "moneyLine": -189,
+      "spreadOdds": -110,
+      "open": {
+       "favorite": false,
+       "pointSpread": {
+        "alternateDisplayValue": "+2.5",
+        "american": "+2.5"
+       },
+       "spread": {
+        "value": 1.95,
+        "displayValue": "20/21",
+        "alternateDisplayValue": "-105",
+        "decimal": 1.95,
+        "fraction": "20/21",
+        "american": "-105"
+       },
+       "moneyLine": {
+        "value": 2.2,
+        "displayValue": "6/5",
+        "alternateDisplayValue": "+120",
+        "decimal": 2.2,
+        "fraction": "6/5",
+        "american": "+120"
+       }
+      },
+      "current": {
+       "pointSpread": {
+        "alternateDisplayValue": "-3.5",
+        "american": "-3.5"
+       },
+       "spread": {
+        "value": 1.9,
+        "displayValue": "10/11",
+        "alternateDisplayValue": "-110",
+        "decimal": 1.9,
+        "fraction": "10/11",
+        "american": "-110"
+       },
+       "moneyLine": {
+        "value": 1.52,
+        "displayValue": "100/189",
+        "alternateDisplayValue": "-189",
+        "decimal": 1.52,
+        "fraction": "100/189",
+        "american": "-189"
+       }
+      },
+      "team": {
+       "id": "30"
+      }
+     },
+     "homeTeamOdds": {
+      "favorite": false,
+      "underdog": true,
+      "moneyLine": 159,
+      "spreadOdds": -110,
+      "open": {
+       "favorite": true,
+       "pointSpread": {
+        "alternateDisplayValue": "-2.5",
+        "american": "-2.5"
+       },
+       "spread": {
+        "value": 1.86,
+        "displayValue": "20/23",
+        "alternateDisplayValue": "-115",
+        "decimal": 1.86,
+        "fraction": "20/23",
+        "american": "-115"
+       },
+       "moneyLine": {
+        "value": 1.7,
+        "displayValue": "50/71",
+        "alternateDisplayValue": "-142",
+        "decimal": 1.7,
+        "fraction": "50/71",
+        "american": "-142"
+       }
+      },
+      "current": {
+       "pointSpread": {
+        "alternateDisplayValue": "+3.5",
+        "american": "+3.5"
+       },
+       "spread": {
+        "value": 1.9,
+        "displayValue": "10/11",
+        "alternateDisplayValue": "-110",
+        "decimal": 1.9,
+        "fraction": "10/11",
+        "american": "-110"
+       },
+       "moneyLine": {
+        "value": 2.59,
+        "displayValue": "159/100",
+        "alternateDisplayValue": "+159",
+        "decimal": 2.59,
+        "fraction": "159/100",
+        "american": "+159"
+       }
+      },
+      "team": {
+       "id": "6"
+      }
+     },
+     "moneylineWinner": false,
+     "spreadWinner": false,
+     "open": {
+      "over": {
+       "value": 1.9,
+       "displayValue": "10/11",
+       "alternateDisplayValue": "-110",
+       "decimal": 1.9,
+       "fraction": "10/11",
+       "american": "-110"
+      },
+      "under": {
+       "value": 1.9,
+       "displayValue": "10/11",
+       "alternateDisplayValue": "-110",
+       "decimal": 1.9,
+       "fraction": "10/11",
+       "american": "-110"
+      },
+      "total": {
+       "alternateDisplayValue": "51.5",
+       "american": "51.5"
+      }
+     },
+     "current": {
+      "over": {
+       "value": 1.9,
+       "displayValue": "10/11",
+       "alternateDisplayValue": "-110",
+       "decimal": 1.9,
+       "fraction": "10/11",
+       "american": "-110"
+      },
+      "under": {
+       "value": 1.9,
+       "displayValue": "10/11",
+       "alternateDisplayValue": "-110",
+       "decimal": 1.9,
+       "fraction": "10/11",
+       "american": "-110"
+      },
+      "total": {
+       "alternateDisplayValue": "53.5",
+       "american": "53.5"
+      }
+     }
+    }
+   ]
+  }
+ },
+ "props": {
+  "open": {
+   "at": "2026-12-21T02:15:29.671Z",
+   "provider": 100,
+   "count": 12,
+   "rows": [
+  {"a":null,"t":"1st Half Total","ti":"72","op":[26.5,null,null],"cur":[26.5,null,null]},
+  {"a":null,"t":"1st Half Total","ti":"72","op":[26.5,null,null],"cur":[26.5,null,null]},
+  {"a":null,"tm":"6","t":"1st Half Moneyline","ti":"73"},
+  {"a":null,"tm":"30","t":"1st Half Moneyline","ti":"73"},
+  {"a":null,"tm":"6","t":"1st Half Spread","ti":"74","op":[2.5,null,null],"cur":[2.5,null,null]},
+  {"a":null,"tm":"30","t":"1st Half Spread","ti":"74","op":[-2.5,null,null],"cur":[-2.5,null,null]},
+  {"a":null,"t":"1st Quarter Total","ti":"75","op":[10.5,null,null],"cur":[10.5,null,null]},
+  {"a":null,"t":"1st Quarter Total","ti":"75","op":[10.5,null,null],"cur":[10.5,null,null]},
+  {"a":null,"tm":"6","t":"1st Quarter Moneyline","ti":"76"},
+  {"a":null,"tm":"30","t":"1st Quarter Moneyline","ti":"76"},
+  {"a":null,"tm":"6","t":"1st Quarter Spread","ti":"77","op":[0.5,null,null],"cur":[0.5,null,null]},
+  {"a":null,"tm":"30","t":"1st Quarter Spread","ti":"77","op":[-0.5,null,null],"cur":[-0.5,null,null]}
+ ],
+   "sample": [
+    {
+     "competition": {
+      "id": "401873154"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "72",
+      "name": "1st Half Total"
+     },
+     "lastUpdated": "2026-12-21T03:52Z",
+     "current": {
+      "target": {
+       "value": 26.5,
+       "displayValue": "26.5"
+      }
+     },
+     "open": {
+      "target": {
+       "value": 26.5,
+       "displayValue": "26.5"
+      }
+     }
+    },
+    {
+     "competition": {
+      "id": "401873154"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "72",
+      "name": "1st Half Total"
+     },
+     "lastUpdated": "2026-12-21T03:52Z",
+     "current": {
+      "target": {
+       "value": 26.5,
+       "displayValue": "26.5"
+      }
+     },
+     "open": {
+      "target": {
+       "value": 26.5,
+       "displayValue": "26.5"
+      }
+     }
+    }
+   ]
+  }
+ },
+ "names": {
+  "14950": [
+   "Bryan Anger",
+   "DAL"
+  ],
+  "2576336": [
+   "Ameer Abdullah",
+   "JAX"
+  ],
+  "2577417": [
+   "Dak Prescott",
+   "DAL"
+  ],
+  "2970716": [
+   "Eric Murray",
+   "JAX"
+  ],
+  "2971275": [
+   "Arik Armstead",
+   "JAX"
+  ],
+  "2980097": [
+   "Jonathan Bullard",
+   "DAL"
+  ],
+  "3045207": [
+   "Jourdan Lewis",
+   "JAX"
+  ],
+  "3050073": [
+   "Foyesade Oluokun",
+   "JAX"
+  ],
+  "3051738": [
+   "Marquez Valdes-Scantling",
+   "DAL"
+  ],
+  "3052357": [
+   "Trent Sieg",
+   "DAL"
+  ],
+  "3115383": [
+   "Davon Godchaux",
+   "JAX"
+  ],
+  "3115480": [
+   "Logan Cooke",
+   "JAX"
+  ],
+  "3121415": [
+   "Malik Hooker",
+   "DAL"
+  ],
+  "3122752": [
+   "Kenny Clark",
+   "DAL"
+  ],
+  "3124587": [
+   "Jahlani Tavai",
+   "JAX"
+  ],
+  "3129307": [
+   "Sam Mustipher",
+   "JAX"
+  ],
+  "3134316": [
+   "Matt Dickerson",
+   "JAX"
+  ],
+  "3676833": [
+   "KaVontae Turpin",
+   "DAL"
+  ],
+  "3707061": [
+   "Cody Ford",
+   "JAX"
+  ],
+  "3863820": [
+   "Patrick Mekari",
+   "JAX"
+  ],
+  "3915239": [
+   "Josh Hines-Allen",
+   "JAX"
+  ],
+  "3915520": [
+   "DaVon Hamilton",
+   "JAX"
+  ],
+  "3915834": [
+   "Terence Steele",
+   "DAL"
+  ],
+  "3916414": [
+   "Geron Christian",
+   "JAX"
+  ],
+  "3916433": [
+   "Jakobi Meyers",
+   "JAX"
+  ],
+  "3919512": [
+   "Jessie Bates III",
+   "JAX"
+  ],
+  "3920591": [
+   "Nick Leverett",
+   "DAL"
+  ],
+  "3928931": [
+   "Ross Matiscik",
+   "JAX"
+  ],
+  "3929850": [
+   "P.J. Locke",
+   "DAL"
+  ],
+  "3953687": [
+   "Brandon Aubrey",
+   "DAL"
+  ],
+  "4034946": [
+   "Kyle Trask",
+   "DAL"
+  ],
+  "4035791": [
+   "Cole Van Lanen",
+   "JAX"
+  ],
+  "4039170": [
+   "Elijah Garcia",
+   "DAL"
+  ],
+  "4040982": [
+   "Quinnen Williams",
+   "DAL"
+  ],
+  "4043089": [
+   "Jalen Thompson",
+   "DAL"
+  ],
+  "4044138": [
+   "Matt Hennessy",
+   "DAL"
+  ],
+  "4044448": [
+   "Curtis Robinson",
+   "DAL"
+  ],
+  "4046523": [
+   "Rashan Gary",
+   "DAL"
+  ],
+  "4047655": [
+   "Jaylon Jones",
+   "JAX"
+  ],
+  "4048231": [
+   "Ezra Cleveland",
+   "JAX"
+  ],
+  "4240603": [
+   "Malik Davis",
+   "DAL"
+  ],
+  "4240608": [
+   "James Houston",
+   "DAL"
+  ],
+  "4240610": [
+   "Ventrell Miller",
+   "JAX"
+  ],
+  "4241389": [
+   "CeeDee Lamb",
+   "DAL"
+  ],
+  "4241921": [
+   "Markquese Bell",
+   "DAL"
+  ],
+  "4241985": [
+   "J.K. Dobbins",
+   "JAX"
+  ],
+  "4242149": [
+   "Montaric Brown",
+   "JAX"
+  ],
+  "4242355": [
+   "Jake Ferguson",
+   "DAL"
+  ],
+  "4242391": [
+   "Robert Hainsey",
+   "JAX"
+  ],
+  "4242442": [
+   "Princeton Fant",
+   "DAL"
+  ],
+  "4242554": [
+   "Walker Little",
+   "JAX"
+  ],
+  "4243332": [
+   "Keith Taylor",
+   "JAX"
+  ],
+  "4244049": [
+   "Quintin Morris",
+   "JAX"
+  ],
+  "4244856": [
+   "Austin Trammell",
+   "JAX"
+  ],
+  "4245131": [
+   "Tim Jones",
+   "JAX"
+  ],
+  "4248911": [
+   "DaRon Bland",
+   "DAL"
+  ],
+  "4259546": [
+   "Ameer Speed",
+   "DAL"
+  ],
+  "4334300": [
+   "Dennis Gardeck",
+   "JAX"
+  ],
+  "4360307": [
+   "Derion Kendrick",
+   "DAL"
+  ],
+  "4360310": [
+   "Trevor Lawrence",
+   "JAX"
+  ],
+  "4360502": [
+   "Kaevon Merriweather",
+   "JAX"
+  ],
+  "4360590": [
+   "Juanyeh Thomas",
+   "DAL"
+  ],
+  "4360964": [
+   "Daniel Faalele",
+   "JAX"
+  ],
+  "4360967": [
+   "Brevyn Spann-Ford",
+   "DAL"
+  ],
+  "4361579": [
+   "Javonte Williams",
+   "DAL"
+  ],
+  "4361988": [
+   "James Mitchell",
+   "DAL"
+  ],
+  "4362066": [
+   "Elijah Klein",
+   "DAL"
+  ],
+  "4362088": [
+   "DeMarvion Overshown",
+   "DAL"
+  ],
+  "4362260": [
+   "Carter Bradley",
+   "JAX"
+  ],
+  "4362603": [
+   "Brenden Bates",
+   "JAX"
+  ],
+  "4362619": [
+   "Chris Rodriguez Jr.",
+   "JAX"
+  ],
+  "4363547": [
+   "Marcellus Johnson",
+   "DAL"
+  ],
+  "4367210": [
+   "Otito Ogbonnia",
+   "DAL"
+  ],
+  "4367330": [
+   "Tyrek Funderburk",
+   "DAL"
+  ],
+  "4372096": [
+   "Luke Schoonmaker",
+   "DAL"
+  ],
+  "4372519": [
+   "Jashaun Corbin",
+   "DAL"
+  ],
+  "4381558": [
+   "Jordan Davis",
+   "JAX"
+  ],
+  "4383396": [
+   "Hunter Luepke",
+   "DAL"
+  ],
+  "4383405": [
+   "Jake Kubas",
+   "DAL"
+  ],
+  "4384549": [
+   "Cobie Durant",
+   "DAL"
+  ],
+  "4426349": [
+   "Travon Walker",
+   "JAX"
+  ],
+  "4426354": [
+   "George Pickens",
+   "DAL"
+  ],
+  "4426448": [
+   "Jarrian Jones",
+   "JAX"
+  ],
+  "4426485": [
+   "Jonathan Mingo",
+   "DAL"
+  ],
+  "4426506": [
+   "Joey Porter Jr.",
+   "DAL"
+  ],
+  "4426646": [
+   "Jared Bartlett",
+   "JAX"
+  ],
+  "4426663": [
+   "Cooper Beebe",
+   "DAL"
+  ],
+  "4426875": [
+   "Sam Howell",
+   "DAL"
+  ],
+  "4426981": [
+   "Eli Cox",
+   "JAX"
+  ],
+  "4427816": [
+   "Marist Liufau",
+   "DAL"
+  ],
+  "4428125": [
+   "Maema Njongmeta",
+   "JAX"
+  ],
+  "4428914": [
+   "Dee Winters",
+   "DAL"
+  ],
+  "4428990": [
+   "Broderick Jones",
+   "DAL"
+  ],
+  "4429111": [
+   "BJ Ojulari",
+   "JAX"
+  ],
+  "4429168": [
+   "Antonio Johnson",
+   "JAX"
+  ],
+  "4429202": [
+   "Israel Abanikanda",
+   "DAL"
+  ],
+  "4429249": [
+   "Justin Barron",
+   "DAL"
+  ],
+  "4429676": [
+   "Tyler Goodson",
+   "DAL"
+  ],
+  "4430271": [
+   "Ruke Orhorhoro",
+   "JAX"
+  ],
+  "4430481": [
+   "Jonah Monheim",
+   "JAX"
+  ],
+  "4430539": [
+   "Brenton Strange",
+   "JAX"
+  ],
+  "4431162": [
+   "T.J. Bollers",
+   "JAX"
+  ],
+  "4431463": [
+   "Wyatt Milum",
+   "JAX"
+  ],
+  "4431547": [
+   "Kelvin Gilliam Jr.",
+   "DAL"
+  ],
+  "4432440": [
+   "Jabbar Muhammad",
+   "JAX"
+  ],
+  "4432620": [
+   "Parker Washington",
+   "JAX"
+  ],
+  "4432773": [
+   "Brian Thomas Jr.",
+   "JAX"
+  ],
+  "4568652": [
+   "Tyler Smith",
+   "DAL"
+  ],
+  "4572704": [
+   "Branson Combs",
+   "JAX"
+  ],
+  "4573319": [
+   "Danny Striggow",
+   "JAX"
+  ],
+  "4574551": [
+   "Isaiah Land",
+   "DAL"
+  ],
+  "4575862": [
+   "Trebor Pena",
+   "JAX"
+  ],
+  "4576129": [
+   "Jalen McLeod",
+   "JAX"
+  ],
+  "4577494": [
+   "Alijah Huzzie",
+   "JAX"
+  ],
+  "4594749": [
+   "Michael Trigg",
+   "DAL"
+  ],
+  "4595352": [
+   "Alijah Clark",
+   "DAL"
+  ],
+  "4599739": [
+   "Kendre Miller",
+   "DAL"
+  ],
+  "4608929": [
+   "Emmanuel Pregnon",
+   "JAX"
+  ],
+  "4609048": [
+   "Tyler Guyton",
+   "DAL"
+  ],
+  "4612298": [
+   "Albert Regis",
+   "JAX"
+  ],
+  "4683347": [
+   "Caleb Ransaw",
+   "JAX"
+  ],
+  "4683848": [
+   "Donovan Ezeiruaku",
+   "DAL"
+  ],
+  "4684542": [
+   "Garrett DiGiorgio",
+   "JAX"
+  ],
+  "4684970": [
+   "Jimto Obidegwu",
+   "JAX"
+  ],
+  "4685110": [
+   "Anthony Smith",
+   "DAL"
+  ],
+  "4685120": [
+   "T.J. Bass",
+   "DAL"
+  ],
+  "4685263": [
+   "Tyler Booker",
+   "DAL"
+  ],
+  "4685266": [
+   "Jaishawn Barham",
+   "DAL"
+  ],
+  "4685400": [
+   "Shemar James",
+   "DAL"
+  ],
+  "4685409": [
+   "Jordan Hudson",
+   "DAL"
+  ],
+  "4685415": [
+   "Travis Hunter",
+   "JAX"
+  ],
+  "4685554": [
+   "Drew Shelton",
+   "DAL"
+  ],
+  "4686248": [
+   "Nate Boerkircher",
+   "JAX"
+  ],
+  "4686361": [
+   "Cam Little",
+   "JAX"
+  ],
+  "4689088": [
+   "Kilian Zierer",
+   "JAX"
+  ],
+  "4689364": [
+   "Tommy Dunn Jr.",
+   "DAL"
+  ],
+  "4692525": [
+   "Anton Harrison",
+   "JAX"
+  ],
+  "4702577": [
+   "Devin Moore",
+   "DAL"
+  ],
+  "4710067": [
+   "Malachi Lawrence",
+   "DAL"
+  ],
+  "4713118": [
+   "J'Mari Taylor",
+   "JAX"
+  ],
+  "4808759": [
+   "Camden Brown",
+   "DAL"
+  ],
+  "4832922": [
+   "Wesley Williams",
+   "JAX"
+  ],
+  "4836472": [
+   "Bryan Thomas Jr.",
+   "JAX"
+  ],
+  "4870706": [
+   "Caleb Downs",
+   "DAL"
+  ],
+  "4870960": [
+   "LT Overton",
+   "DAL"
+  ],
+  "4875266": [
+   "B.J. Green II",
+   "JAX"
+  ],
+  "4877475": [
+   "Cam'Ron Silmon-Craig",
+   "JAX"
+  ],
+  "4879194": [
+   "Josh Cameron",
+   "JAX"
+  ],
+  "4880675": [
+   "Rayuan Lane III",
+   "JAX"
+  ],
+  "4880861": [
+   "Parker Hughes",
+   "JAX"
+  ],
+  "4882093": [
+   "Bhayshul Tuten",
+   "JAX"
+  ],
+  "4889929": [
+   "Quinn Ewers",
+   "JAX"
+  ],
+  "4911851": [
+   "LeQuint Allen Jr.",
+   "JAX"
+  ],
+  "4912185": [
+   "Jalen Huskey",
+   "JAX"
+  ],
+  "4917427": [
+   "Tanner Koziol",
+   "JAX"
+  ],
+  "5066095": [
+   "Adedayo Odeleye",
+   "DAL"
+  ],
+  "5083287": [
+   "Devon Marshall",
+   "JAX"
+  ],
+  "5083754": [
+   "Ryan Flournoy",
+   "DAL"
+  ],
+  "5085024": [
+   "CJ Williams",
+   "JAX"
+  ],
+  "5095865": [
+   "Shavon Revel Jr.",
+   "DAL"
+  ],
+  "5121433": [
+   "Zach Durfee",
+   "JAX"
+  ],
+  "5152117": [
+   "Michael Wortham",
+   "JAX"
+  ]
+ }
+}

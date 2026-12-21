@@ -7,18 +7,18 @@
   "id": "2309",
   "abbr": "KENT",
   "name": "Kent State Golden Flashes",
-  "score": 37
+  "score": 63
  },
  "home": {
   "id": "2437",
   "abbr": "OMA",
   "name": "Omaha Mavericks",
-  "score": 28
+  "score": 56
  },
  "neutral": true,
  "venue": "Don Haskins Center",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-20T01:07:04.550Z",
@@ -933,5 +933,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 63,
+  "home": 56
+ }
 }
