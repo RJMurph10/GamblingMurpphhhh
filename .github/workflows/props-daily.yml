@@ -85,5 +85,5 @@ jobs:
             done
             return 1
           }
-          publish props-site "node ../app/scripts/line-history/build-props-site.mjs --league ${{ matrix.league }} --data ../work/ph --out . --season ${{ steps.season.outputs.season }} --prices ./${{ matrix.league }}/odds-api && if [ -d ../work/players ]; then mkdir -p wnba/players && cp ../work/players/*.json wnba/players/; fi"
+          publish props-site "node ../app/scripts/line-history/build-props-site.mjs --league ${{ matrix.league }} --data ../work/ph --out . --season ${{ steps.season.outputs.season }} --prices ./${{ matrix.league }}/odds-api && if [ "${{ matrix.league }}" = "nfl" ]; then node ../app/scripts/nfl/build-player-props.mjs --dir . --season ${{ steps.season.outputs.season }}; fi && if [ -d ../work/players ]; then mkdir -p wnba/players && cp ../work/players/*.json wnba/players/; fi"
           publish props-history "mkdir -p ${{ matrix.league }} && cp ../work/ph/${{ matrix.league }}/*.jsonl.gz ${{ matrix.league }}/"
