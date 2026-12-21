@@ -608,7 +608,17 @@ function BoxTable({ team }: { team: NbaBoxTeam }) {
       {list.map((p) => (
         <tr key={p.id || p.name} className="hover:bg-line/5">
           <td className="sticky left-0 bg-panel py-1.5 pr-3">
-            <span className="font-medium">{p.name}</span>
+            {p.id ? (
+              <Link
+                to="/wnba/players/$playerId"
+                params={{ playerId: p.id }}
+                className="font-medium hover:text-acc"
+              >
+                {p.name}
+              </Link>
+            ) : (
+              <span className="font-medium">{p.name}</span>
+            )}
             <span className="ml-1.5 font-mono text-[10px] text-faint">{p.position}</span>
           </td>
           {p.dnp ? (
