@@ -2,6 +2,9 @@
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Panel, PanelHeader, StatCard, TeamLogo, TeamMark } from "@/components/shared/booth";
+import { PlayerPropRecord } from "@/components/nfl/PlayerPropRecord";
+
+const SKILL_POSITIONS = new Set(["QB", "RB", "FB", "WR", "TE"]);
 import { getPlayerGameLog, getPlayerProfile } from "@/lib/shared/espn.functions";
 import type { PlayerProfile } from "@/lib/shared/espn-teams-players.server";
 import type { PlayerGameLogEntry } from "@/lib/shared/league-players.server";
@@ -334,6 +337,10 @@ export function PlayerDetail({ playerId, league }: { playerId: string; league: L
           <SeasonTable log={log} loading={logLoading} position={player.position} mode="totals" college={college} />
           <SeasonTable log={log} loading={logLoading} position={player.position} mode="averages" college={college} />
         </div>
+        {/* NFL skill players: were their props profitable (owner, Dec 21) */}
+        {!college && SKILL_POSITIONS.has(String(player.position ?? "").toUpperCase()) ? (
+          <PlayerPropRecord name={player.name ?? ""} position={player.position} />
+        ) : null}
         <Panel padded={false}>
           <PanelHeader title="Game log" aside={<span className="label-mono">2026 season</span>} />
           <GameLog log={log} loading={logLoading} position={player.position} college={college} />
