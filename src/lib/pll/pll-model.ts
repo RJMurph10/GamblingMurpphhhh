@@ -1,6 +1,7 @@
 /**
  * The GamblingPLL model (built by scripts/pll/model.py into props-site pll/model.json): a totals model
- * and ★ rules, each rule's tier set by its own record (★★ positive all four seasons 2023-2026, ★ three).
+ * and ★ rules, each rule's tier set by its own record (★★ positive every season since the rule began, at
+ * least three; ★ all but one).
  * Early: about 40 lined games a season. Research: GamblingNFL project doc claude/pll-model.md.
  */
 import { useQuery } from "@tanstack/react-query";

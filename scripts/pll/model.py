@@ -391,12 +391,19 @@ for rule in record.values():
     for v in rule.values():
         v[3] = round(v[3], 2)
 
-# each rule's tier from its own record: positive in all four seasons 2023-2026 → ★★, three → ★, else lean
+# each rule's tier from its own record, over the seasons the rule has existed (the faceoff rules start
+# in 2024, when long poles left the faceoff): positive in every one of them (at least three) → ★★,
+# all but one (at least three positive) → ★, else lean. For the rest that's all four of 2023-2026 → ★★,
+# three → ★ (owner, Dec 20, 2026: "16-2 is insane", the faceoff edge is a ★★ best bet).
 SEASONS = ("2023", "2024", "2025", "2026")
+STARTS = {"faceoff": FO_FROM, "faceoff-under": FO_FROM}
 tiers = {}
 for rule, seasons in record.items():
-    won = sum(1 for y in SEASONS if y in seasons and seasons[y][3] > 0)
-    tiers[rule] = "★★" if won == 4 else "★" if won == 3 else "lean"
+    eligible = [y for y in SEASONS if int(y) >= STARTS.get(rule, RULE_ERA)]
+    won = sum(1 for y in eligible if y in seasons and seasons[y][3] > 0)
+    tiers[rule] = (
+        "★★" if won == len(eligible) and won >= 3 else "★" if won >= 3 and won >= len(eligible) - 1 else "lean"
+    )
 for _pt, _e, picks, _ev in out.values():
     for p in picks:
         p[5] = tiers.get(p[0], p[5])
