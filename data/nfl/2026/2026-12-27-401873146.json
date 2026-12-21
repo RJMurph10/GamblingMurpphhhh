@@ -281,5 +281,683 @@
    ]
   }
  },
- "props": {}
+ "props": {
+  "open": {
+   "at": "2026-12-21T01:11:15.940Z",
+   "provider": 100,
+   "count": 12,
+   "rows": [
+  {"a":null,"t":"1st Half Total","ti":"72","op":[20.5,null,null],"cur":[20.5,null,null]},
+  {"a":null,"t":"1st Half Total","ti":"72","op":[20.5,null,null],"cur":[20.5,null,null]},
+  {"a":null,"tm":"1","t":"1st Half Moneyline","ti":"73"},
+  {"a":null,"tm":"27","t":"1st Half Moneyline","ti":"73"},
+  {"a":null,"tm":"1","t":"1st Half Spread","ti":"74","op":[0.5,null,null],"cur":[0.5,null,null]},
+  {"a":null,"tm":"27","t":"1st Half Spread","ti":"74","op":[-0.5,null,null],"cur":[-0.5,null,null]},
+  {"a":null,"t":"1st Quarter Total","ti":"75","op":[7.5,null,null],"cur":[7.5,null,null]},
+  {"a":null,"t":"1st Quarter Total","ti":"75","op":[7.5,null,null],"cur":[7.5,null,null]},
+  {"a":null,"tm":"1","t":"1st Quarter Moneyline","ti":"76"},
+  {"a":null,"tm":"27","t":"1st Quarter Moneyline","ti":"76"},
+  {"a":null,"tm":"1","t":"1st Quarter Spread","ti":"77","op":[0.5,null,null],"cur":[0.5,null,null]},
+  {"a":null,"tm":"27","t":"1st Quarter Spread","ti":"77","op":[-0.5,null,null],"cur":[-0.5,null,null]}
+ ],
+   "sample": [
+    {
+     "competition": {
+      "id": "401873146"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "72",
+      "name": "1st Half Total"
+     },
+     "lastUpdated": "2026-12-21T03:52Z",
+     "current": {
+      "target": {
+       "value": 20.5,
+       "displayValue": "20.5"
+      }
+     },
+     "open": {
+      "target": {
+       "value": 20.5,
+       "displayValue": "20.5"
+      }
+     }
+    },
+    {
+     "competition": {
+      "id": "401873146"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "72",
+      "name": "1st Half Total"
+     },
+     "lastUpdated": "2026-12-21T03:52Z",
+     "current": {
+      "target": {
+       "value": 20.5,
+       "displayValue": "20.5"
+      }
+     },
+     "open": {
+      "target": {
+       "value": 20.5,
+       "displayValue": "20.5"
+      }
+     }
+    }
+   ]
+  }
+ },
+ "names": {
+  "14012": [
+   "Andy Dalton",
+   "ATL"
+  ],
+  "16713": [
+   "Jake Matthews",
+   "ATL"
+  ],
+  "2575164": [
+   "Miles Killebrew",
+   "TB"
+  ],
+  "2575453": [
+   "Rakeem Nunez-Roches",
+   "TB"
+  ],
+  "2577619": [
+   "Riley Dixon",
+   "TB"
+  ],
+  "2973014": [
+   "Storm Norton",
+   "ATL"
+  ],
+  "2973637": [
+   "Corey Levin",
+   "ATL"
+  ],
+  "2979482": [
+   "Dan Feeney",
+   "TB"
+  ],
+  "3043107": [
+   "Alex Anzalone",
+   "TB"
+  ],
+  "3043168": [
+   "Za'Darius Smith",
+   "ATL"
+  ],
+  "3043275": [
+   "Austin Hooper",
+   "ATL"
+  ],
+  "3045527": [
+   "Samson Ebukam",
+   "ATL"
+  ],
+  "3050916": [
+   "Mike Ford Jr.",
+   "ATL"
+  ],
+  "3051942": [
+   "Al-Quadin Muhammad",
+   "TB"
+  ],
+  "3052587": [
+   "Baker Mayfield",
+   "TB"
+  ],
+  "3054857": [
+   "A'Shawn Robinson",
+   "TB"
+  ],
+  "3116165": [
+   "Chris Godwin Jr.",
+   "TB"
+  ],
+  "3120590": [
+   "Easton Stick",
+   "TB"
+  ],
+  "3126352": [
+   "Da'Shawn Hand",
+   "ATL"
+  ],
+  "3128303": [
+   "Josh Woods",
+   "ATL"
+  ],
+  "3134362": [
+   "Vita Vea",
+   "TB"
+  ],
+  "3150744": [
+   "Chase McLaughlin",
+   "TB"
+  ],
+  "3672833": [
+   "Chris Lindstrom",
+   "ATL"
+  ],
+  "3894856": [
+   "Anthony Nelson",
+   "TB"
+  ],
+  "3895841": [
+   "Mike Hughes",
+   "ATL"
+  ],
+  "3909013": [
+   "Christian Rozeboom",
+   "TB"
+  ],
+  "3915528": [
+   "Liam McCullough",
+   "ATL"
+  ],
+  "3915777": [
+   "Justin Skule",
+   "TB"
+  ],
+  "3917792": [
+   "Daniel Jones",
+   "ATL"
+  ],
+  "3917914": [
+   "Olamide Zaccheaus",
+   "ATL"
+  ],
+  "3931395": [
+   "Jake Bailey",
+   "ATL"
+  ],
+  "4034779": [
+   "Ko Kieft",
+   "TB"
+  ],
+  "4034790": [
+   "Antoine Winfield Jr.",
+   "TB"
+  ],
+  "4034961": [
+   "Jawaan Taylor",
+   "ATL"
+  ],
+  "4035020": [
+   "Charlie Woerner",
+   "ATL"
+  ],
+  "4035886": [
+   "Khalil Herbert",
+   "ATL"
+  ],
+  "4037626": [
+   "Divine Deablo",
+   "ATL"
+  ],
+  "4046551": [
+   "Ben Bredeson",
+   "TB"
+  ],
+  "4239995": [
+   "A.J. Terrell Jr.",
+   "ATL"
+  ],
+  "4240401": [
+   "Ifeatu Melifonwu",
+   "TB"
+  ],
+  "4240589": [
+   "Tristan Wirfs",
+   "TB"
+  ],
+  "4240596": [
+   "C.J. Henderson",
+   "ATL"
+  ],
+  "4240849": [
+   "Charles Snowden",
+   "ATL"
+  ],
+  "4241401": [
+   "Trey Sermon",
+   "ATL"
+  ],
+  "4241474": [
+   "Brian Robinson Jr.",
+   "ATL"
+  ],
+  "4242973": [
+   "Darnay Holmes",
+   "ATL"
+  ],
+  "4243220": [
+   "Andrew Vorhees",
+   "ATL"
+  ],
+  "4243331": [
+   "Cade Otton",
+   "TB"
+  ],
+  "4243457": [
+   "DeAngelo Malone",
+   "ATL"
+  ],
+  "4248533": [
+   "Josh Hayes",
+   "TB"
+  ],
+  "4248545": [
+   "Cody Mauch",
+   "TB"
+  ],
+  "4248557": [
+   "E.J. Jenkins",
+   "ATL"
+  ],
+  "4249624": [
+   "Nick Muse",
+   "ATL"
+  ],
+  "4250392": [
+   "Zyon McCollum",
+   "TB"
+  ],
+  "4261606": [
+   "Darren Hall",
+   "ATL"
+  ],
+  "4360248": [
+   "Kyle Pitts Sr.",
+   "ATL"
+  ],
+  "4360255": [
+   "Brian Asamoah II",
+   "ATL"
+  ],
+  "4360287": [
+   "Delarrin Turner-Yell",
+   "ATL"
+  ],
+  "4360386": [
+   "Sydney Brown",
+   "ATL"
+  ],
+  "4360423": [
+   "Michael Penix Jr.",
+   "ATL"
+  ],
+  "4360807": [
+   "Yasir Abdullah",
+   "ATL"
+  ],
+  "4360935": [
+   "Terell Smith",
+   "ATL"
+  ],
+  "4361409": [
+   "Jahan Dotson",
+   "ATL"
+  ],
+  "4361510": [
+   "Cameron Thomas",
+   "ATL"
+  ],
+  "4361727": [
+   "Evan Deckers",
+   "TB"
+  ],
+  "4363551": [
+   "Dylan Drummond",
+   "ATL"
+  ],
+  "4369886": [
+   "Chris Blair",
+   "ATL"
+  ],
+  "4371733": [
+   "Kenny Gainwell",
+   "TB"
+  ],
+  "4372066": [
+   "Jake Moody",
+   "ATL"
+  ],
+  "4372505": [
+   "Payne Durham",
+   "TB"
+  ],
+  "4376288": [
+   "LaCale London",
+   "ATL"
+  ],
+  "4380507": [
+   "Luke Goedeke",
+   "TB"
+  ],
+  "4421446": [
+   "Craig Reynolds",
+   "TB"
+  ],
+  "4426332": [
+   "Zacch Pickens",
+   "ATL"
+  ],
+  "4426412": [
+   "Zach Harrison",
+   "ATL"
+  ],
+  "4426502": [
+   "Drake London",
+   "ATL"
+  ],
+  "4427090": [
+   "Brandon Dorlus",
+   "ATL"
+  ],
+  "4427140": [
+   "Trevor Keegan",
+   "TB"
+  ],
+  "4427479": [
+   "Jamal Hill",
+   "ATL"
+  ],
+  "4427673": [
+   "Calijah Kancey",
+   "TB"
+  ],
+  "4428522": [
+   "Tykee Smith",
+   "TB"
+  ],
+  "4428872": [
+   "JD Bertrand",
+   "ATL"
+  ],
+  "4428941": [
+   "Javin Wright",
+   "TB"
+  ],
+  "4429014": [
+   "Gervon Dexter Sr.",
+   "ATL"
+  ],
+  "4429251": [
+   "Graham Barton",
+   "TB"
+  ],
+  "4429511": [
+   "SirVocea Dennis",
+   "TB"
+  ],
+  "4429847": [
+   "Garrett Greene",
+   "TB"
+  ],
+  "4430411": [
+   "Jammie Robinson",
+   "ATL"
+  ],
+  "4430478": [
+   "Elijah Simmons",
+   "TB"
+  ],
+  "4430807": [
+   "Bijan Robinson",
+   "ATL"
+  ],
+  "4430834": [
+   "Jalen McMillan",
+   "TB"
+  ],
+  "4430871": [
+   "Sean Tucker",
+   "TB"
+  ],
+  "4431005": [
+   "Xavier Watts",
+   "ATL"
+  ],
+  "4431184": [
+   "Jayson Jones",
+   "TB"
+  ],
+  "4431194": [
+   "Billy Bowman Jr.",
+   "ATL"
+  ],
+  "4431448": [
+   "Riley Mahlman",
+   "ATL"
+  ],
+  "4431567": [
+   "Maason Smith",
+   "ATL"
+  ],
+  "4566165": [
+   "JJ Roberts",
+   "TB"
+  ],
+  "4567111": [
+   "DeMarcco Hellams",
+   "ATL"
+  ],
+  "4567750": [
+   "Emeka Egbuka",
+   "TB"
+  ],
+  "4567896": [
+   "Paul Rubelt",
+   "TB"
+  ],
+  "4568024": [
+   "Josh Williams",
+   "TB"
+  ],
+  "4568510": [
+   "Matthew Bergeron",
+   "ATL"
+  ],
+  "4569202": [
+   "Ben Scott",
+   "TB"
+  ],
+  "4575860": [
+   "Robert Longerbeam",
+   "ATL"
+  ],
+  "4594329": [
+   "Henry Lutovsky",
+   "TB"
+  ],
+  "4595343": [
+   "Kendal Daniels",
+   "ATL"
+  ],
+  "4596448": [
+   "Bucky Irving",
+   "TB"
+  ],
+  "4596472": [
+   "Jalon Daniels",
+   "TB"
+  ],
+  "4596545": [
+   "CJ Dippre",
+   "TB"
+  ],
+  "4602648": [
+   "Kevin Knowles",
+   "TB"
+  ],
+  "4605478": [
+   "Jared Ivey",
+   "ATL"
+  ],
+  "4608810": [
+   "Tez Johnson",
+   "TB"
+  ],
+  "4682692": [
+   "Josh Thompson",
+   "ATL"
+  ],
+  "4682831": [
+   "Kyle Hinton",
+   "ATL"
+  ],
+  "4683096": [
+   "Caden Fordham",
+   "TB"
+  ],
+  "4683194": [
+   "Ethan Onianwa",
+   "ATL"
+  ],
+  "4684030": [
+   "TJ Quinn",
+   "ATL"
+  ],
+  "4685332": [
+   "Kam Dewberry",
+   "ATL"
+  ],
+  "4685477": [
+   "Jam Miller",
+   "ATL"
+  ],
+  "4685502": [
+   "Harold Perkins Jr.",
+   "ATL"
+  ],
+  "4685549": [
+   "Billy Schrauth",
+   "TB"
+  ],
+  "4685590": [
+   "Cameron Williams",
+   "ATL"
+  ],
+  "4685597": [
+   "Jalon Walker",
+   "ATL"
+  ],
+  "4686334": [
+   "Yaya Diaby",
+   "TB"
+  ],
+  "4686884": [
+   "Luke Haggard",
+   "TB"
+  ],
+  "4690787": [
+   "Benjamin Chukwuma",
+   "TB"
+  ],
+  "4690795": [
+   "Elijah Roberts",
+   "TB"
+  ],
+  "4696062": [
+   "Antwane Wells Jr.",
+   "ATL"
+  ],
+  "4713277": [
+   "Eric Rivers Jr.",
+   "TB"
+  ],
+  "4816107": [
+   "Benjamin Morrison",
+   "TB"
+  ],
+  "4869816": [
+   "Vinny Anthony II",
+   "ATL"
+  ],
+  "4870612": [
+   "Zachariah Branch",
+   "ATL"
+  ],
+  "4870617": [
+   "Rueben Bain Jr.",
+   "TB"
+  ],
+  "4870988": [
+   "Avieon Terrell",
+   "ATL"
+  ],
+  "4870998": [
+   "Josiah Trotter",
+   "TB"
+  ],
+  "4875613": [
+   "Dean Patterson",
+   "TB"
+  ],
+  "4880219": [
+   "Silas Walters",
+   "TB"
+  ],
+  "4890373": [
+   "Bauer Sharp",
+   "TB"
+  ],
+  "4890885": [
+   "Ayden Garnes",
+   "TB"
+  ],
+  "4912847": [
+   "Jacob Parrish",
+   "TB"
+  ],
+  "5081394": [
+   "James Pearce Jr.",
+   "ATL"
+  ],
+  "5085355": [
+   "David Walker",
+   "TB"
+  ],
+  "5093694": [
+   "Keionte Scott",
+   "TB"
+  ],
+  "5097554": [
+   "Kameron Johnson",
+   "TB"
+  ],
+  "5150660": [
+   "Anterio Thompson",
+   "ATL"
+  ],
+  "5150999": [
+   "David Blay Jr.",
+   "TB"
+  ],
+  "5209093": [
+   "Michael Jerrell",
+   "ATL"
+  ],
+  "5220680": [
+   "Ted Hurst III",
+   "TB"
+  ],
+  "5225091": [
+   "Yasir Holmes",
+   "TB"
+  ],
+  "5344782": [
+   "Jack Strand",
+   "ATL"
+  ]
+ }
 }

@@ -2,23 +2,23 @@
  "id": "401923266",
  "league": "cbb",
  "date": "2026-12-20T23:00Z",
- "name": "CSU VS FAU",
+ "name": "FAU VS CSU",
  "away": {
-  "id": "36",
-  "abbr": "CSU",
-  "name": "Colorado State Rams",
-  "score": 0
- },
- "home": {
   "id": "2226",
   "abbr": "FAU",
   "name": "Florida Atlantic Owls",
-  "score": 0
+  "score": 74
+ },
+ "home": {
+  "id": "36",
+  "abbr": "CSU",
+  "name": "Colorado State Rams",
+  "score": 96
  },
  "neutral": true,
  "venue": "Fifth Third Arena (TX)",
  "seasonType": 2,
- "state": "pre",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-20T01:07:04.550Z",
@@ -933,5 +933,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 74,
+  "home": 96
+ }
 }

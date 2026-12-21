@@ -280,5 +280,718 @@
    ]
   }
  },
- "props": {}
+ "props": {
+  "open": {
+   "at": "2026-12-21T01:11:15.940Z",
+   "provider": 100,
+   "count": 11,
+   "rows": [
+  {"a":null,"t":"1st Half Total","ti":"72","op":[20.5,null,null],"cur":[20.5,null,null]},
+  {"a":null,"t":"1st Half Total","ti":"72","op":[20.5,null,null],"cur":[20.5,null,null]},
+  {"a":null,"tm":"15","t":"1st Half Moneyline","ti":"73"},
+  {"a":null,"tm":"24","t":"1st Half Moneyline","ti":"73"},
+  {"a":null,"tm":"15","t":"1st Half Spread","ti":"74","op":[2.5,null,null],"cur":[2.5,null,null]},
+  {"a":null,"tm":"24","t":"1st Half Spread","ti":"74","op":[-2.5,null,null],"cur":[-2.5,null,null]},
+  {"a":null,"t":"1st Quarter Total","ti":"75","op":[7.5,null,null],"cur":[7.5,null,null]},
+  {"a":null,"t":"1st Quarter Total","ti":"75","op":[7.5,null,null],"cur":[7.5,null,null]},
+  {"a":null,"tm":"15","t":"1st Quarter Moneyline","ti":"76"},
+  {"a":null,"tm":"15","t":"1st Quarter Spread","ti":"77","op":[0.5,null,null],"cur":[0.5,null,null]},
+  {"a":null,"tm":"24","t":"1st Quarter Spread","ti":"77","op":[-0.5,null,null],"cur":[-0.5,null,null]}
+ ],
+   "sample": [
+    {
+     "competition": {
+      "id": "401873150"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "72",
+      "name": "1st Half Total"
+     },
+     "lastUpdated": "2026-12-21T03:52Z",
+     "current": {
+      "target": {
+       "value": 20.5,
+       "displayValue": "20.5"
+      }
+     },
+     "open": {
+      "target": {
+       "value": 20.5,
+       "displayValue": "20.5"
+      }
+     }
+    },
+    {
+     "competition": {
+      "id": "401873150"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "72",
+      "name": "1st Half Total"
+     },
+     "lastUpdated": "2026-12-21T03:52Z",
+     "current": {
+      "target": {
+       "value": 20.5,
+       "displayValue": "20.5"
+      }
+     },
+     "open": {
+      "target": {
+       "value": 20.5,
+       "displayValue": "20.5"
+      }
+     }
+    }
+   ]
+  }
+ },
+ "names": {
+  "15151": [
+   "Josh Harris",
+   "LAC"
+  ],
+  "16195": [
+   "Tony Jefferson",
+   "LAC"
+  ],
+  "16710": [
+   "Khalil Mack",
+   "LAC"
+  ],
+  "2579621": [
+   "Denzel Perryman",
+   "LAC"
+  ],
+  "2977680": [
+   "Bradley Pinion",
+   "MIA"
+  ],
+  "2979860": [
+   "Dalvin Tomlinson",
+   "LAC"
+  ],
+  "3051909": [
+   "Daniel Carlson",
+   "MIA"
+  ],
+  "3057956": [
+   "Zach Sieler",
+   "MIA"
+  ],
+  "3123076": [
+   "David Njoku",
+   "LAC"
+  ],
+  "3126368": [
+   "JK Scott",
+   "LAC"
+  ],
+  "3691739": [
+   "Derwin James Jr.",
+   "LAC"
+  ],
+  "3843769": [
+   "Donte Jackson",
+   "LAC"
+  ],
+  "3859006": [
+   "Ronnie Harrison Jr.",
+   "MIA"
+  ],
+  "3886812": [
+   "Jake Browning",
+   "LAC"
+  ],
+  "3917668": [
+   "Alec Ingold",
+   "LAC"
+  ],
+  "3932335": [
+   "Zayne Anderson",
+   "MIA"
+  ],
+  "4034729": [
+   "Tucker Addington",
+   "MIA"
+  ],
+  "4035788": [
+   "Tyler Biadasz",
+   "LAC"
+  ],
+  "4036660": [
+   "Darrell Baker Jr.",
+   "MIA"
+  ],
+  "4038941": [
+   "Justin Herbert",
+   "LAC"
+  ],
+  "4038946": [
+   "Troy Dye",
+   "LAC"
+  ],
+  "4039164": [
+   "Myles Adams",
+   "LAC"
+  ],
+  "4040537": [
+   "Aaron Brewer",
+   "MIA"
+  ],
+  "4040842": [
+   "Kayode Awosika",
+   "LAC"
+  ],
+  "4043130": [
+   "Jordyn Brooks",
+   "MIA"
+  ],
+  "4046528": [
+   "Josh Uche",
+   "MIA"
+  ],
+  "4051001": [
+   "Cole Strange",
+   "LAC"
+  ],
+  "4240528": [
+   "Del'Shawn Phillips",
+   "LAC"
+  ],
+  "4241263": [
+   "Charlie Kolar",
+   "LAC"
+  ],
+  "4241597": [
+   "Daiyan Henley",
+   "LAC"
+  ],
+  "4241802": [
+   "Jalen Reagor",
+   "MIA"
+  ],
+  "4242283": [
+   "Rashawn Slater",
+   "LAC"
+  ],
+  "4242457": [
+   "Matthew Butler",
+   "MIA"
+  ],
+  "4242512": [
+   "Malik Willis",
+   "MIA"
+  ],
+  "4243328": [
+   "Elijah Molden",
+   "LAC"
+  ],
+  "4248425": [
+   "Carlos Washington Jr.",
+   "MIA"
+  ],
+  "4248627": [
+   "Trevor Penning",
+   "LAC"
+  ],
+  "4249417": [
+   "Jalen Tolbert",
+   "MIA"
+  ],
+  "4259547": [
+   "Malik Herring",
+   "MIA"
+  ],
+  "4259804": [
+   "Willie Gay Jr.",
+   "MIA"
+  ],
+  "4271632": [
+   "Austin Jackson",
+   "MIA"
+  ],
+  "4360488": [
+   "JuJu Brents",
+   "MIA"
+  ],
+  "4360745": [
+   "Kendall Williamson",
+   "LAC"
+  ],
+  "4360746": [
+   "Ethan Bonner",
+   "MIA"
+  ],
+  "4361438": [
+   "Cole Turner",
+   "MIA"
+  ],
+  "4362064": [
+   "Andrew Meyer",
+   "MIA"
+  ],
+  "4362081": [
+   "Cameron Dicker",
+   "LAC"
+  ],
+  "4362135": [
+   "Christian Haynes",
+   "MIA"
+  ],
+  "4362477": [
+   "Derius Davis",
+   "LAC"
+  ],
+  "4367209": [
+   "Greg Dulcich",
+   "MIA"
+  ],
+  "4368056": [
+   "Liam Anderson",
+   "MIA"
+  ],
+  "4372017": [
+   "Jalyn Armour-Davis",
+   "LAC"
+  ],
+  "4373474": [
+   "Jarrett Kingston",
+   "MIA"
+  ],
+  "4373684": [
+   "Scott Matlock",
+   "LAC"
+  ],
+  "4374269": [
+   "Teair Tart",
+   "LAC"
+  ],
+  "4383351": [
+   "Trey Lance",
+   "LAC"
+  ],
+  "4411189": [
+   "Trey Pipkins III",
+   "LAC"
+  ],
+  "4426374": [
+   "Tyrique Stevenson Sr.",
+   "MIA"
+  ],
+  "4426446": [
+   "Caedan Wallace",
+   "MIA"
+  ],
+  "4426535": [
+   "Theo Wease Jr.",
+   "LAC"
+  ],
+  "4427404": [
+   "Cam Hart",
+   "LAC"
+  ],
+  "4427695": [
+   "Kyu Blu Kelly",
+   "LAC"
+  ],
+  "4429018": [
+   "RJ Mickens",
+   "LAC"
+  ],
+  "4429020": [
+   "DJ Uiagalelei",
+   "LAC"
+  ],
+  "4429025": [
+   "Quentin Johnston",
+   "LAC"
+  ],
+  "4429036": [
+   "Major Burns",
+   "MIA"
+  ],
+  "4429053": [
+   "AJ Henning",
+   "MIA"
+  ],
+  "4429160": [
+   "De'Von Achane",
+   "MIA"
+  ],
+  "4429190": [
+   "Akheem Mesidor",
+   "LAC"
+  ],
+  "4429435": [
+   "Brady Cook",
+   "MIA"
+  ],
+  "4429576": [
+   "James Ester",
+   "MIA"
+  ],
+  "4429811": [
+   "Patrick Herbert",
+   "LAC"
+  ],
+  "4430114": [
+   "Josh Kaltenberger",
+   "LAC"
+  ],
+  "4430870": [
+   "KeAndre Lambert-Smith",
+   "LAC"
+  ],
+  "4430968": [
+   "Kimani Vidal",
+   "LAC"
+  ],
+  "4431212": [
+   "Junior Colson",
+   "LAC"
+  ],
+  "4431442": [
+   "Tuli Tuipulotu",
+   "LAC"
+  ],
+  "4431467": [
+   "Marlowe Wax",
+   "LAC"
+  ],
+  "4431586": [
+   "Chop Robinson",
+   "MIA"
+  ],
+  "4431664": [
+   "Dante Trader Jr.",
+   "MIA"
+  ],
+  "4432571": [
+   "Tarheeb Still",
+   "LAC"
+  ],
+  "4432730": [
+   "Jason Marshall Jr.",
+   "MIA"
+  ],
+  "4433830": [
+   "Luke Grimm",
+   "LAC"
+  ],
+  "4433914": [
+   "Branson Taylor",
+   "LAC"
+  ],
+  "4433971": [
+   "Kyle McCord",
+   "MIA"
+  ],
+  "4433974": [
+   "Rodney McGraw",
+   "MIA"
+  ],
+  "4566094": [
+   "Jacob Rodriguez",
+   "MIA"
+  ],
+  "4567138": [
+   "Justin Eboigbe",
+   "LAC"
+  ],
+  "4567225": [
+   "Jaylin Simpson",
+   "MIA"
+  ],
+  "4567399": [
+   "Kaiir Elam",
+   "LAC"
+  ],
+  "4567493": [
+   "Patrick Paul",
+   "MIA"
+  ],
+  "4569016": [
+   "Eric Watts",
+   "MIA"
+  ],
+  "4569448": [
+   "Jordan Jefferson",
+   "MIA"
+  ],
+  "4569603": [
+   "Malik Washington",
+   "MIA"
+  ],
+  "4569680": [
+   "Jamon Johnson",
+   "MIA"
+  ],
+  "4574105": [
+   "Isas Waxter",
+   "LAC"
+  ],
+  "4577333": [
+   "Andre Carter II",
+   "LAC"
+  ],
+  "4579554": [
+   "Ian Wheeler",
+   "LAC"
+  ],
+  "4588298": [
+   "Jameson Geers",
+   "MIA"
+  ],
+  "4594319": [
+   "Brady Boyd",
+   "MIA"
+  ],
+  "4595342": [
+   "Oronde Gadsden",
+   "LAC"
+  ],
+  "4596334": [
+   "Keaton Mitchell",
+   "LAC"
+  ],
+  "4608679": [
+   "Will Sheppard",
+   "MIA"
+  ],
+  "4612826": [
+   "Ladd McConkey",
+   "LAC"
+  ],
+  "4682506": [
+   "Jake Slaughter",
+   "LAC"
+  ],
+  "4682745": [
+   "Jaylen Wright",
+   "MIA"
+  ],
+  "4682789": [
+   "Logan Taylor",
+   "LAC"
+  ],
+  "4682818": [
+   "Nick Barrett",
+   "LAC"
+  ],
+  "4683101": [
+   "Max Llewellyn",
+   "MIA"
+  ],
+  "4683276": [
+   "Zeek Biggers",
+   "MIA"
+  ],
+  "4683487": [
+   "Joe Alt",
+   "LAC"
+  ],
+  "4685116": [
+   "DJ Herman",
+   "MIA"
+  ],
+  "4685246": [
+   "Kaytron Allen",
+   "MIA"
+  ],
+  "4685272": [
+   "Lander Barton",
+   "LAC"
+  ],
+  "4685307": [
+   "Kevin Coleman Jr.",
+   "MIA"
+  ],
+  "4685382": [
+   "Omarion Hampton",
+   "LAC"
+  ],
+  "4685553": [
+   "Brenen Thompson",
+   "LAC"
+  ],
+  "4685637": [
+   "Jackson Woodard",
+   "MIA"
+  ],
+  "4685784": [
+   "Tre Watson",
+   "MIA"
+  ],
+  "4685841": [
+   "Zion Childress",
+   "LAC"
+  ],
+  "4686612": [
+   "Tre' Harris",
+   "LAC"
+  ],
+  "4690171": [
+   "Deane Leonard",
+   "LAC"
+  ],
+  "4691889": [
+   "Greg Desrosiers Jr.",
+   "LAC"
+  ],
+  "4695607": [
+   "Junior Tafuna",
+   "MIA"
+  ],
+  "4698109": [
+   "Rene Konga",
+   "MIA"
+  ],
+  "4711533": [
+   "Ollie Gordon II",
+   "MIA"
+  ],
+  "4712462": [
+   "Keith Cooper Jr.",
+   "MIA"
+  ],
+  "4714379": [
+   "Seydou Traore",
+   "MIA"
+  ],
+  "4722893": [
+   "Jaleel McLaughlin",
+   "LAC"
+  ],
+  "4819257": [
+   "Jonah Savaiinaea",
+   "MIA"
+  ],
+  "4837188": [
+   "Jordan Phillips",
+   "MIA"
+  ],
+  "4838693": [
+   "Rodney Shelley",
+   "LAC"
+  ],
+  "4869579": [
+   "Chris Johnson",
+   "MIA"
+  ],
+  "4869645": [
+   "Caleb Douglas",
+   "MIA"
+  ],
+  "4869961": [
+   "Chris Bell",
+   "MIA"
+  ],
+  "4870976": [
+   "Kadyn Proctor",
+   "MIA"
+  ],
+  "4872841": [
+   "Julius Wood",
+   "MIA"
+  ],
+  "4875079": [
+   "Marcellas Dial Jr.",
+   "MIA"
+  ],
+  "4875912": [
+   "Tejhaun Palmer",
+   "LAC"
+  ],
+  "4876013": [
+   "Jack Browning",
+   "MIA"
+  ],
+  "4876658": [
+   "Travis Burke",
+   "LAC"
+  ],
+  "4878878": [
+   "Amar Johnson",
+   "LAC"
+  ],
+  "4879212": [
+   "Trey Moore",
+   "MIA"
+  ],
+  "4880236": [
+   "Will Kacmarek",
+   "MIA"
+  ],
+  "4880273": [
+   "Kyle Louis",
+   "MIA"
+  ],
+  "4880346": [
+   "Michael Taaffe",
+   "MIA"
+  ],
+  "4894654": [
+   "Kenneth Grant",
+   "MIA"
+  ],
+  "4911489": [
+   "Caleb Murphy",
+   "LAC"
+  ],
+  "4912052": [
+   "Justin Joly",
+   "MIA"
+  ],
+  "4950551": [
+   "Genesis Smith",
+   "LAC"
+  ],
+  "5081977": [
+   "DJ Campbell",
+   "MIA"
+  ],
+  "5082312": [
+   "Jacob Spomer",
+   "LAC"
+  ],
+  "5082331": [
+   "Avery Smith",
+   "LAC"
+  ],
+  "5082660": [
+   "Alex Harkey",
+   "LAC"
+  ],
+  "5084965": [
+   "Isaiah World",
+   "LAC"
+  ],
+  "5089178": [
+   "Jamaree Caldwell",
+   "LAC"
+  ],
+  "5144457": [
+   "Chukwuebuka Godrick",
+   "MIA"
+  ],
+  "5145719": [
+   "Gottlieb Ayedze",
+   "MIA"
+  ],
+  "5152226": [
+   "Terry Webb",
+   "LAC"
+  ],
+  "5211218": [
+   "Laekin Vakalahi",
+   "LAC"
+  ]
+ }
 }
