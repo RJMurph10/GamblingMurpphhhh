@@ -395,12 +395,12 @@
    ]
   },
   "close": {
-   "at": "2026-12-22T21:27:15.406Z",
+   "at": "2026-12-22T22:05:27.652Z",
    "scoreboard": [
     {
      "provider": {
       "id": "100",
-      "name": "DraftKings",
+      "name": "Draft Kings",
       "priority": 1
      },
      "details": "MSU -27.5",
@@ -444,7 +444,7 @@
           "home",
           "desktop",
           "bets",
-          "draftkings"
+          "draft-kings"
          ],
          "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35236919%3Foutcomes%3D0ML87784672_1",
          "text": "Home Bet",
@@ -476,7 +476,7 @@
           "away",
           "desktop",
           "bets",
-          "draftkings"
+          "draft-kings"
          ],
          "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35236919%3Foutcomes%3D0ML87784672_3",
          "text": "Away Bet",
@@ -506,7 +506,7 @@
       "home": {
        "close": {
         "line": "-27.5",
-        "odds": "-106",
+        "odds": "-109",
         "link": {
          "language": "en-US",
          "rel": [
@@ -540,7 +540,7 @@
       "away": {
        "close": {
         "line": "+27.5",
-        "odds": "-114",
+        "odds": "-111",
         "link": {
          "language": "en-US",
          "rel": [
@@ -578,7 +578,7 @@
       "over": {
        "close": {
         "line": "o145.5",
-        "odds": "-112",
+        "odds": "-109",
         "link": {
          "language": "en-US",
          "rel": [
@@ -612,7 +612,7 @@
       "under": {
        "close": {
         "line": "u145.5",
-        "odds": "-108",
+        "odds": "-111",
         "link": {
          "language": "en-US",
          "rel": [
@@ -685,14 +685,14 @@
     {
      "provider": {
       "id": "100",
-      "name": "DraftKings",
+      "name": "Draft Kings",
       "priority": 1
      },
      "details": "MSU -27.5",
      "overUnder": 145.5,
      "spread": -27.5,
-     "overOdds": -112,
-     "underOdds": -108,
+     "overOdds": -105,
+     "underOdds": -115,
      "awayTeamOdds": {
       "favorite": false,
       "underdog": true,
@@ -827,20 +827,20 @@
      },
      "current": {
       "over": {
-       "value": 1.89,
-       "displayValue": "25/28",
-       "alternateDisplayValue": "-112",
-       "decimal": 1.89,
-       "fraction": "25/28",
-       "american": "-112"
+       "value": 1.95,
+       "displayValue": "20/21",
+       "alternateDisplayValue": "-105",
+       "decimal": 1.95,
+       "fraction": "20/21",
+       "american": "-105"
       },
       "under": {
-       "value": 1.92,
-       "displayValue": "25/27",
-       "alternateDisplayValue": "-108",
-       "decimal": 1.92,
-       "fraction": "25/27",
-       "american": "-108"
+       "value": 1.86,
+       "displayValue": "20/23",
+       "alternateDisplayValue": "-115",
+       "decimal": 1.86,
+       "fraction": "20/23",
+       "american": "-115"
       },
       "total": {
        "alternateDisplayValue": "145.5",

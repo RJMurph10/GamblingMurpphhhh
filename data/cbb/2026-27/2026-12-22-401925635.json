@@ -7,18 +7,18 @@
   "id": "2154",
   "abbr": "COPP",
   "name": "Coppin State Eagles",
-  "score": 42
+  "score": 57
  },
  "home": {
   "id": "256",
   "abbr": "JMU",
   "name": "James Madison Dukes",
-  "score": 61
+  "score": 70
  },
  "neutral": false,
  "venue": "Atlantic Union Bank Center",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-22T04:10:08.812Z",
@@ -395,5 +395,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 57,
+  "home": 70
+ }
 }

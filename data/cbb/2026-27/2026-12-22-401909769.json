@@ -7,18 +7,18 @@
   "id": "155",
   "abbr": "UND",
   "name": "North Dakota Fighting Hawks",
-  "score": 34
+  "score": 58
  },
  "home": {
   "id": "38",
   "abbr": "COLO",
   "name": "Colorado Buffaloes",
-  "score": 71
+  "score": 106
  },
  "neutral": false,
  "venue": "CU Events Center",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-21T23:00:51.271Z",
@@ -159,5 +159,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 58,
+  "home": 106
+ }
 }

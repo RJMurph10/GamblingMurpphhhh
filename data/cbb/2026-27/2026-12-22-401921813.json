@@ -395,13 +395,14 @@
    ]
   },
   "close": {
-   "at": "2026-12-22T21:27:15.406Z",
+   "at": "2026-12-22T22:05:27.652Z",
    "scoreboard": [
     {
      "provider": {
       "id": "100",
-      "name": "DraftKings",
-      "priority": 1
+      "name": "Draft Kings",
+      "priority": 1,
+      "displayName": "Draft Kings"
      },
      "details": "LSU -27.5",
      "overUnder": 137.5,
@@ -444,7 +445,7 @@
           "home",
           "desktop",
           "bets",
-          "draftkings"
+          "draft-kings"
          ],
          "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35236915%3Foutcomes%3D0ML87784668_1",
          "text": "Home Bet",
@@ -476,7 +477,7 @@
           "away",
           "desktop",
           "bets",
-          "draftkings"
+          "draft-kings"
          ],
          "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35236915%3Foutcomes%3D0ML87784668_3",
          "text": "Away Bet",
@@ -578,7 +579,7 @@
       "over": {
        "close": {
         "line": "o137.5",
-        "odds": "-111",
+        "odds": "-105",
         "link": {
          "language": "en-US",
          "rel": [
@@ -612,7 +613,7 @@
       "under": {
        "close": {
         "line": "u137.5",
-        "odds": "-109",
+        "odds": "-115",
         "link": {
          "language": "en-US",
          "rel": [
@@ -685,7 +686,7 @@
     {
      "provider": {
       "id": "100",
-      "name": "DraftKings",
+      "name": "Draft Kings",
       "priority": 1
      },
      "details": "LSU -27.5",
