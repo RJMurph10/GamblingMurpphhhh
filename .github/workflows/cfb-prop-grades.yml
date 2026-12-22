@@ -1,6 +1,8 @@
 # College football player props with results: props-site/cfb/<season>/<day>.json, graded from ESPN's free
-# box scores against the closing boards already saved in props-site/cfb/closed. No odds API requests. Runs
-# after the afternoon and the night games, when the grader changes on main, or on demand.
+# box scores against the closing boards already saved in props-site/cfb/closed. Then the tracked prop unders
+# (prop-unders.mjs): every FBS game's box score in cfb/logs-<season>.json and the picks and record in
+# cfb/prop-unders-<season>.json. No odds API requests. Runs after the afternoon and the night games, when
+# these scripts change on main, or on demand.
 name: College football prop grades
 
 on:
@@ -9,7 +11,10 @@ on:
     - cron: "38 14 * * *"
   push:
     branches: [main]
-    paths: [scripts/cfb/grade-cfb-props.mjs, .github/workflows/cfb-prop-grades.yml]
+    paths:
+      - scripts/cfb/grade-cfb-props.mjs
+      - scripts/cfb/prop-unders.mjs
+      - .github/workflows/cfb-prop-grades.yml
   workflow_dispatch: {}
 
 permissions:
@@ -39,9 +44,12 @@ jobs:
           url="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
           git clone -q --depth 1 --branch props-site "$url" site
           node app/scripts/cfb/grade-cfb-props.mjs --site site --out out/cfb
+          node app/scripts/cfb/prop-unders.mjs --site site --refresh --logs out/cfb
           for attempt in 1 2 3 4 5; do
             rm -rf site && git clone -q --depth 1 --branch props-site "$url" site
             cp -r out/cfb/. site/cfb/
+            # on the fresh copy, so picks the hourly job just posted are kept
+            node app/scripts/cfb/prop-unders.mjs --site site
             cd site
             git config user.name "line-history-bot"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

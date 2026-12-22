@@ -7,7 +7,7 @@
  *                                 under, actual]], bk? }]
  *   <out>/index.json              { seasons: { "2026": [days] } }
  * A game is fetched once; games already graded are kept. Actual is null (ungraded, never guessed) when the
- * player isn't in the box score, unless the play-by-play names him: then he played and his number is 0
+ * player isn't in the box score, unless the play-by-play has a pass thrown to him: then his number is 0
  * (a receiver targeted without a catch isn't in ESPN's box score). Overs would look too good otherwise.
  *
  *   node scripts/cfb/grade-cfb-props.mjs --site props-site --out out/cfb [--max 600]
@@ -22,7 +22,7 @@ const opt = (n, d) => {
   const i = args.indexOf(`--${n}`);
   return i >= 0 ? args[i + 1] : d;
 };
-const SUMMARY =
+export const SUMMARY =
   "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=";
 const HEADERS = {
   "User-Agent":
@@ -42,19 +42,19 @@ const ZERO = new Set([
   "Rush+Rec yds",
 ]);
 
-const readJson = (f, d) =>
+export const readJson = (f, d) =>
   readFile(f, "utf8").then(
     (t) => JSON.parse(t),
     () => d,
   );
-const etDay = (iso) => new Date(Date.parse(iso) - 5 * 3_600_000).toISOString().slice(0, 10);
+export const etDay = (iso) => new Date(Date.parse(iso) - 5 * 3_600_000).toISOString().slice(0, 10);
 /** January and February games belong to the season that started the year before. */
 export const seasonOf = (iso) => {
   const d = new Date(Date.parse(iso) - 5 * 3_600_000);
   return String(d.getUTCFullYear() - (d.getUTCMonth() < 6 ? 1 : 0));
 };
 
-const norm = (s) =>
+export const norm = (s) =>
   String(s)
     .toLowerCase()
     .normalize("NFD")
@@ -75,13 +75,25 @@ export function playerId(name, team, box) {
   return near.length === 1 ? near[0][0] : null;
 }
 
-const playText = (summary) =>
-  norm(
-    [...(summary?.drives?.previous ?? []), summary?.drives?.current]
-      .flatMap((d) => d?.plays ?? [])
-      .map((p) => p?.text ?? "")
-      .join(" | "),
-  );
+/** "Deion Burks" as college play text writes it, once normalized: "#4 D.Burks" → "dburks". */
+export const shortName = (n) => `${n[0] ?? ""}${n.split(" ").slice(1).join(" ")}`;
+
+/** Everyone thrown to on an incompletion, normalized ("dburks", or the full name where the text has it). */
+export function targets(summary) {
+  const out = new Set();
+  for (const d of [...(summary?.drives?.previous ?? []), summary?.drives?.current])
+    for (const p of d?.plays ?? []) {
+      const m = /incomplete\b.*? to (?:#\d+ )?([^#(]+)/.exec(p?.text ?? "");
+      if (!m) continue;
+      const who = norm(
+        m[1]
+          .replace(/, (Jr|Sr)/, " $1")
+          .split(/ thrown to | broken up | QB hurried|, (?!Jr|Sr)|\.$/)[0],
+      );
+      if (who) out.add(who);
+    }
+  return out;
+}
 
 /** A board graded from the ESPN summary of its game, or null while the game isn't final. */
 export function gradeGame(board, summary) {
@@ -94,11 +106,11 @@ export function gradeGame(board, summary) {
   };
   const box = boxFrom(summary, "cfb");
   const g = { box, ev: gameEvents(summary, "cfb", box) };
-  const text = playText(summary);
+  const thrownTo = targets(summary);
   const props = board.props.map(([player, tm, market, line, over, under]) => {
     const a = playerId(player, tm, box);
     const n = norm(player);
-    const on = !a && n.includes(" ") && ` ${text} `.includes(` ${n} `);
+    const on = !a && n.includes(" ") && (thrownTo.has(n) || thrownTo.has(shortName(n)));
     const fn = STATS.get(market);
     const v = a && fn ? fn(box[a].s, { a, g }) : on && ZERO.has(market) ? 0 : null;
     return [player, tm || box[a]?.tm || "", market, line, over, under, v ?? null];
@@ -114,7 +126,7 @@ export function gradeGame(board, summary) {
   };
 }
 
-async function get(url, tries = 3) {
+export async function get(url, tries = 3) {
   for (let i = 0; i < tries; i++) {
     try {
       const r = await fetch(url, { headers: HEADERS, signal: AbortSignal.timeout(25_000) });

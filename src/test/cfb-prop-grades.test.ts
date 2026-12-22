@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 // @ts-expect-error plain .mjs script without types
-import { gradeGame, playerId, seasonOf } from "../../scripts/cfb/grade-cfb-props.mjs";
+import { gradeGame, playerId, seasonOf, targets } from "../../scripts/cfb/grade-cfb-props.mjs";
 
 const player = (id: string, displayName: string, stats: string[]) => ({
   athlete: { id, displayName },
@@ -19,7 +19,15 @@ const summary = (completed: boolean) => ({
     ],
   },
   drives: {
-    previous: [{ plays: [{ text: "John Mateer pass incomplete to Deion Burks." }] }],
+    previous: [
+      {
+        plays: [
+          {
+            text: "(01:56) Shotgun #10 J.Mateer pass incomplete short right to #4 D.Burks thrown to OU44",
+          },
+        ],
+      },
+    ],
   },
   boxscore: {
     players: [
@@ -77,6 +85,18 @@ describe("college football prop grading", () => {
     expect(g.props.map((p: unknown[]) => p[6])).toEqual([262, 303, 21, 34, 7, 1, 0, null]);
     expect(g.props[0].slice(0, 6)).toEqual(["John Mateer", "OU", "Pass yds", 249.5, -110, -118]);
     expect(g.bk).toEqual(board.bk);
+  });
+
+  it("reads who an incompletion was thrown to, however the play text is written", () => {
+    const t = (text: string) => [...targets({ drives: { previous: [{ plays: [{ text }] }] } })];
+    expect(t("#2 J.Curtis pass incomplete deep left to #1 C.Dawn, Jr. thrown to VAN44")).toEqual([
+      "cdawn",
+    ]);
+    expect(
+      t("A.Mendoza pass incomplete short to #4 J.Allen thrown to VT 10 broken up by #16 N.C"),
+    ).toEqual(["jallen"]);
+    expect(t("John Mateer pass incomplete to Deion Burks")).toEqual(["deion burks"]);
+    expect(t("J.Curtis pass complete to #8 J.Conner for 9 yards")).toEqual([]);
   });
 
   it("waits for the final", () => {
