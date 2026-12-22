@@ -70,7 +70,8 @@ jobs:
             # player props come in the same events at no extra cost: saved to extra-lines/sgo-props/cbb
             node app/scripts/line-history/sgo-games.mjs --league NCAAB --hours 30 --out pull/sgo/cbb --props pull/sgo-props/cbb --alts alts/cbb --markets more/cbb.json || echo "SportsGameOdds pull failed"
             # NBA, for line shopping only (every book's lines; ~8 events a day)
-            node app/scripts/line-history/sgo-games.mjs --league NBA --hours 30 --out pull/sgo/nba --alts alts/nba || echo "SportsGameOdds NBA pull failed"
+            # player props in the same events, no extra cost: the best book for each ★ rebound under
+            node app/scripts/line-history/sgo-games.mjs --league NBA --hours 30 --out pull/sgo/nba --props pull/sgo-props/nba --alts alts/nba || echo "SportsGameOdds NBA pull failed"
           fi
           if [ -z "$(find pull -name '*.json' 2>/dev/null)" ]; then echo "nothing pulled"; exit 0; fi
           url="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"

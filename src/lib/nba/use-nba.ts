@@ -9,6 +9,7 @@ import {
   getNbaPlayerProfile,
   getNbaPriorTeams,
   getNbaEdges,
+  getNbaRebSlate,
   getNbaRebStars,
   getNbaStarStatus,
   getNbaRoster,
@@ -162,6 +163,15 @@ export const useNbaRebStars = () =>
     queryKey: ["nba-reb-stars"],
     queryFn: () => getNbaRebStars(),
     staleTime: 15 * 60_000,
+    retry: 1,
+  });
+
+/** Today's ★ rebound unders, refreshed every hour as lines open. */
+export const useNbaRebSlate = () =>
+  useQuery({
+    queryKey: ["nba-reb-slate"],
+    queryFn: () => getNbaRebSlate(),
+    staleTime: 5 * 60_000,
     retry: 1,
   });
 

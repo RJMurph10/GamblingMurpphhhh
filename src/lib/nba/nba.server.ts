@@ -5,7 +5,7 @@
  * no sample data is ever substituted.
  */
 import type { EdgesFile } from "./nba-edges";
-import type { RebStarsFile } from "./nba-reb-stars";
+import type { RebSlateFile, RebStarsFile } from "./nba-reb-stars";
 import type { NbaInjury, StarFile } from "./star-absence";
 import {
   type NbaBoxTeam,
@@ -100,6 +100,18 @@ export async function fetchNbaRebStars(): Promise<RebStarsFile | null> {
       `https://raw.githubusercontent.com/RJMurph10/gamblingnfl/props-site/nba/reb-stars-${season}.json`,
     );
     return res.ok ? ((await res.json()) as RebStarsFile) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Today's ★ rebound unders as first posted (scripts/line-history/nba-reb-slate.mjs, hourly); null when none saved. */
+export async function fetchNbaRebSlate(): Promise<RebSlateFile | null> {
+  try {
+    const res = await fetch(
+      "https://raw.githubusercontent.com/RJMurph10/gamblingnfl/props-site/nba/reb-slate.json",
+    );
+    return res.ok ? ((await res.json()) as RebSlateFile) : null;
   } catch {
     return null;
   }

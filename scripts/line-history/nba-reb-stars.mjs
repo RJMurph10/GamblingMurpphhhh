@@ -11,10 +11,15 @@
  * lost money in every season even though they won most of the time, because the book had already priced
  * in what the model sees (picked after seeing 2023-24 to 2025-26; the cut has a clear reason, but it was
  * chosen on the same data).
+ *
+ * ★★ = the under is priced REB_STAR_STRONG_PRICE or better. Of the graded picks 2022-23 to Dec 21, 2026, those
+ * went +8.0% (3,208 bets, positive all five seasons) and the rest +2.8% (6,465). Also requiring the plain
+ * season average to be 10%+ below was tried and not kept: the picks it drops broke even (1,370, +0.4%).
  */
 export const REB_STAR_EDGE = 0.1;
 export const REB_STAR_MIN_GAMES = 8;
 export const REB_STAR_WORST_PRICE = -160;
+export const REB_STAR_STRONG_PRICE = -110;
 const ALPHA = 1 - Math.exp(Math.log(0.5) / 5);
 
 /** Projection inputs from a player's earlier games ([{min, reb}], oldest first). */
@@ -51,6 +56,26 @@ export const isRebStar = (x, line, under) =>
     (rebProjection(x) - line) / Math.max(1, line) <= -REB_STAR_EDGE,
   );
 
+/** ★★ (under at -110 or better) or ★ for a star pick's price. */
+export const rebTier = (under) => (Number(under) >= REB_STAR_STRONG_PRICE ? "★★" : "★");
+
+/** Wins, losses, pushes and units (1u at the listed price) of graded picks. */
+export function rebRecord(picks) {
+  const r = [0, 0, 0, 0];
+  for (const p of picks) {
+    if (p[9] === "push") {
+      r[2] += 1;
+      continue;
+    }
+    const o = Number(p[6]);
+    const win = Number.isFinite(o) && o !== 0 ? (o < 0 ? 100 / -o : o / 100) : 100 / 110;
+    r[p[9] === "win" ? 0 : 1] += 1;
+    r[3] += p[9] === "win" ? win : -1;
+  }
+  r[3] = Math.round(r[3] * 100) / 100;
+  return r;
+}
+
 const num = (v) => {
   const n = Number(String(v ?? "").split(/[-/]/)[0]);
   return Number.isFinite(n) ? n : null;
@@ -58,11 +83,12 @@ const num = (v) => {
 
 /**
  * Replays a season (games sorted by date, each { id, date, name, box, reb: [{a, line, u}] }, reb = the
- * main opening rebound lines) and returns the graded ★ picks and every player's current inputs.
+ * main opening rebound lines) and returns the graded ★ picks, every player's current inputs and names.
  */
 export function replayRebStars(games) {
   const logs = new Map();
   const picks = [];
+  const names = {};
   for (const g of games) {
     for (const r of g.reb) {
       const bx = g.box?.[r.a];
@@ -92,6 +118,7 @@ export function replayRebStars(games) {
       if (bx?.dnp || !mins || reb == null) continue;
       const list = logs.get(a) ?? [];
       list.push({ min: mins, reb });
+      names[a] = [bx.n, bx.tm];
       logs.set(a, list);
     }
   }
@@ -106,5 +133,5 @@ export function replayRebStars(games) {
         x.games,
       ];
   }
-  return { picks, inputs };
+  return { picks, inputs, names };
 }
