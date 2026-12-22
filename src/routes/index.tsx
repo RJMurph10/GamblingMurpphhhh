@@ -59,6 +59,29 @@ function gamePath(g: TodayGame): string {
   return `/${g.league}/games/${g.id}`;
 }
 
+const SAVED = "home-models-v1";
+
+/** The last complete set of league records this browser worked out (none, or from more than a day ago). */
+function readSavedModels(): HomeModel[] | null {
+  try {
+    const v = JSON.parse(window.localStorage.getItem(SAVED) ?? "null") as {
+      at: number;
+      list: HomeModel[];
+    } | null;
+    return v && Date.now() - v.at < 86_400_000 && Array.isArray(v.list) ? v.list : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeSavedModels(list: HomeModel[]) {
+  try {
+    window.localStorage.setItem(SAVED, JSON.stringify({ at: Date.now(), list }));
+  } catch {
+    // storage full or blocked: the next visit just grades again
+  }
+}
+
 /** Every league's record added up, and one line of total units over time (each league's latest value). */
 function combine(ms: HomeModel[]): HomeModel | null {
   if (!ms.length) return null;
@@ -467,7 +490,9 @@ function HomePage() {
   const liveIds = new Set(liveGames.map((g) => g.league));
   // each league's dashboard ★ record, worked out one league after another
   const [done, setDone] = useState<Record<string, HomeModel | null>>({});
-  const next = PROBES.find(([id]) => !(id in done));
+  // two leagues at a time, so the whole total is ready sooner
+  const waiting = PROBES.filter(([id]) => !(id in done));
+  const next = waiting[0];
   const reporters = useMemo(
     () =>
       Object.fromEntries(
@@ -485,7 +510,9 @@ function HomePage() {
     const t = window.setTimeout(() => setDone((d) => (id in d ? d : { ...d, [id]: null })), 25_000);
     return () => window.clearTimeout(t);
   }, [next]);
-  const mounted = PROBES.filter(([id]) => id in done || id === next?.[0]);
+  const mounted = PROBES.filter(
+    ([id]) => id in done || waiting.slice(0, 2).some(([w]) => w === id),
+  );
   // the lacrosse models' 2026 season counts like every other league's (seasons, never added across years)
   const list = useMemo(
     () => [
@@ -494,8 +521,18 @@ function HomePage() {
     ],
     [done, models.data],
   );
-  const combined = useMemo(() => combine(list), [list]);
   const pending = PROBES.length - Object.keys(done).length;
+  // never count up league by league (owner): show the whole total only once every league is in, and
+  // until then the last complete total from this browser (so a return visit starts at the real value)
+  const complete = pending === 0 && !models.isLoading;
+  // read after the first render (the server has no saved copy, and both renders must match)
+  const [saved, setSaved] = useState<HomeModel[] | null>(null);
+  useEffect(() => setSaved(readSavedModels()), []);
+  useEffect(() => {
+    if (complete && list.length) writeSavedModels(list);
+  }, [complete, list]);
+  const shown = complete ? list : saved;
+  const combined = useMemo(() => (shown ? combine(shown) : null), [shown]);
   const day = new Date().toLocaleDateString([], {
     weekday: "short",
     month: "short",
@@ -512,13 +549,17 @@ function HomePage() {
       <Panel className="mb-4">
         <div className="font-mono text-[10px] uppercase tracking-wider text-faint">
           All models · ★ best bets · latest season of each league
-          {pending ? ` · ${pending} still loading` : ""}
+          {!complete && shown ? " · updating" : ""}
         </div>
         <div className="mt-1 flex flex-wrap items-baseline gap-x-3">
           <span
             className={`font-disp text-4xl font-bold tabular-nums ${combined && combined.units < 0 ? "text-loss" : ""}`}
           >
-            {combined ? units(combined.units) : "—"}
+            {combined ? (
+              units(combined.units)
+            ) : (
+              <span className="inline-block h-9 w-40 animate-pulse rounded-lg bg-line/10 align-middle" />
+            )}
           </span>
           {combined ? (
             <span className="font-mono text-xs text-mute">
@@ -527,14 +568,20 @@ function HomePage() {
             </span>
           ) : null}
         </div>
-        {combined ? <Spark series={combined.series} className="mt-2 h-20 w-full" /> : null}
+        {combined ? (
+          <Spark series={combined.series} className="mt-2 h-20 w-full" />
+        ) : (
+          <div className="mt-2 flex h-20 items-center justify-center rounded-lg bg-line/5 font-mono text-[10px] uppercase tracking-wider text-faint">
+            Grading every league&apos;s model…
+          </div>
+        )}
         <p className="mt-2 font-mono text-[10px] text-faint">
           One season per league (the latest), never seasons added together. Each league&apos;s
           record is its dashboard&apos;s &ldquo;Model edge · ★ best bets&rdquo;; college lacrosse
           and the PLL count their ★ and ★★ picks. 1 unit a pick.
         </p>
         <div className="mt-4">
-          <Ticker models={list} />
+          <Ticker models={shown ?? []} />
         </div>
       </Panel>
 
