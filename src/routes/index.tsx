@@ -2,7 +2,7 @@
  * The home page: every league on one page (owner, Dec 20). Top to bottom: a row of every league (tap one
  * for its dashboard), the models graded together with a units chart, a ticker of each league's model
  * (logo, units, mini chart; drag it, tap for its Model page), the games live now and today's games in
- * every league's Recent games layout, each with
+ * every league's Recent games layout (no picks, no All tab), each with
  * tabs by league logo. Today is the Eastern date the leagues' schedules use; finished games stay at the
  * bottom of today's list as finals.
  */
@@ -12,7 +12,7 @@ import { Panel, PanelHeader } from "@/components/shared/booth";
 import { LEAGUES, type League } from "@/lib/shared/leagues";
 import { LEAGUE_LOGOS, leagueHome } from "@/lib/shared/league-logos";
 import { useTodayGames, type TodayGame } from "@/lib/shared/live-leagues.functions";
-import { useHomeModels, useTodayPicks, type HomeModel } from "@/lib/shared/home-models";
+import { useHomeModels, type HomeModel } from "@/lib/shared/home-models";
 import { PROBES } from "@/components/home/HomeModelProbes";
 
 export const Route = createFileRoute("/")({
@@ -266,7 +266,7 @@ function Ticker({ models }: { models: HomeModel[] }) {
   );
 }
 
-/** League tabs by logo: All, then each league with a game in the list (and how many). */
+/** League tabs by logo: each league with a game in the list (and how many); one league at a time. */
 function LeagueTabs({
   games,
   value,
@@ -278,7 +278,7 @@ function LeagueTabs({
 }) {
   const counts = new Map<string, number>();
   for (const g of games) counts.set(g.league, (counts.get(g.league) ?? 0) + 1);
-  const tabs = ["all", ...live.map((l) => l.id).filter((id) => counts.has(id))];
+  const tabs = live.map((l) => l.id).filter((id) => counts.has(id));
   return (
     <div className="flex gap-1.5 overflow-x-auto px-4 pb-2" role="tablist" aria-label="League">
       {tabs.map((t) => (
@@ -287,7 +287,7 @@ function LeagueTabs({
           type="button"
           role="tab"
           aria-selected={value === t}
-          aria-label={t === "all" ? "All leagues" : byId.get(t)?.short}
+          aria-label={byId.get(t)?.short}
           onClick={() => onChange(t)}
           className={`flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-mono text-[11px] font-semibold ring-1 ${
             value === t
@@ -295,8 +295,8 @@ function LeagueTabs({
               : "text-mute ring-line/10 hover:text-foreground"
           }`}
         >
-          {t === "all" ? "All" : <LeagueLogo id={t} className="h-5 w-6" />}
-          <span className="tabular-nums">{t === "all" ? games.length : counts.get(t)}</span>
+          <LeagueLogo id={t} className="h-5 w-6" />
+          <span className="tabular-nums">{counts.get(t)}</span>
         </button>
       ))}
     </div>
@@ -344,7 +344,7 @@ function TeamLogo({ side }: { side: TodayGame["home"] }) {
 const lineText = (n: number) => n.toFixed(1).replace(/\.0$/, "");
 
 /** One game in the Recent games layout: time (league under it), matchup with the venue, spread, total. */
-function GameRow({ g, picks }: { g: TodayGame; picks?: string[] }) {
+function GameRow({ g }: { g: TodayGame }) {
   const scored = g.state !== "pre";
   const { spread, total } = marketClasses(g);
   const time = new Date(g.start).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
@@ -355,10 +355,6 @@ function GameRow({ g, picks }: { g: TodayGame; picks?: string[] }) {
       <td className="overflow-hidden whitespace-nowrap px-4 py-2.5 font-mono text-mute">
         <span className={`block ${g.state === "in" ? "font-semibold text-acc" : ""}`}>
           {g.state === "pre" ? time : g.state === "post" ? "Final" : g.detail}
-        </span>
-        <span className="mt-0.5 flex items-center gap-1 text-[10px] text-faint">
-          <LeagueLogo id={g.league} className="h-3.5 w-4" />
-          {byId.get(g.league)?.short}
         </span>
       </td>
       <td className="px-2 py-2.5 text-center">
@@ -384,14 +380,6 @@ function GameRow({ g, picks }: { g: TodayGame; picks?: string[] }) {
             {g.venue}
           </span>
         ) : null}
-        {(picks ?? []).map((p) => (
-          <span
-            key={p}
-            className="mt-1 inline-block rounded-md bg-acc/10 px-1.5 py-0.5 font-mono text-[10px] text-acc ring-1 ring-acc/25"
-          >
-            ★ {p}
-          </span>
-        ))}
       </td>
       <td className={`whitespace-nowrap px-2 py-2.5 text-right font-mono tabular-nums ${spread}`}>
         {g.spread == null ? (
@@ -415,18 +403,18 @@ function GamesPanel({
   title,
   aside,
   games,
-  picks,
   empty,
 }: {
   title: string;
   aside?: string;
   games: TodayGame[];
-  picks: Record<string, string[]>;
   empty: string;
 }) {
-  const [tab, setTab] = useState("all");
-  const cur = games.some((g) => g.league === tab) ? tab : "all";
-  const shown = cur === "all" ? games : games.filter((g) => g.league === cur);
+  // one league at a time (no All tab): the first league with a game until another is tapped
+  const [tab, setTab] = useState<string | null>(null);
+  const first = live.find((l) => games.some((g) => g.league === l.id))?.id ?? "";
+  const cur = tab && games.some((g) => g.league === tab) ? tab : first;
+  const shown = games.filter((g) => g.league === cur);
   return (
     <Panel padded={false}>
       <PanelHeader
@@ -448,7 +436,7 @@ function GamesPanel({
               </thead>
               <tbody className="divide-y divide-line/5">
                 {shown.map((g) => (
-                  <GameRow key={`${g.league}-${g.id}`} g={g} picks={picks[`${g.league}:${g.id}`]} />
+                  <GameRow key={`${g.league}-${g.id}`} g={g} />
                 ))}
               </tbody>
             </table>
@@ -464,7 +452,6 @@ function GamesPanel({
 function HomePage() {
   const todayQ = useTodayGames();
   const models = useHomeModels();
-  const picks = useTodayPicks().data ?? {};
   const games = useMemo(() => todayQ.data ?? [], [todayQ.data]);
   const liveGames = games.filter((g) => g.state === "in");
   // today's games that haven't started, then today's finals at the bottom
@@ -557,7 +544,6 @@ function HomePage() {
             title="Live now"
             aside={`${liveGames.length} live`}
             games={liveGames}
-            picks={picks}
             empty=""
           />
         ) : null}
@@ -565,7 +551,6 @@ function HomePage() {
           title="Today's games"
           aside={day}
           games={upcoming}
-          picks={picks}
           empty={todayQ.isLoading ? "Loading today's games…" : "No games today in any league."}
         />
       </div>
