@@ -481,10 +481,14 @@
  },
  "props": {
   "open": {
-   "at": "2026-12-22T01:31:19.177Z",
+   "at": "2026-12-22T08:45:02.767Z",
    "provider": 100,
-   "count": 123,
+   "count": 127,
    "rows": [
+  {"a":"4361050","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":"4429795","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":"4595348","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":"4696981","t":"Anytime Touchdown Scorer","ti":"31"},
   {"a":null,"t":"1st Half Total","ti":"72","op":[24.5,null,null],"cur":[24.5,null,null]},
   {"a":null,"t":"1st Half Total","ti":"72","op":[24.5,null,null],"cur":[24.5,null,null]},
   {"a":null,"tm":"8","t":"1st Half Moneyline","ti":"73"},
@@ -557,6 +561,7 @@
   {"a":null,"tm":"8","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[35.5,null,null]},
   {"a":null,"tm":"8","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[36.5,null,null]},
   {"a":null,"tm":"8","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[37.5,null,null]},
+  {"a":null,"tm":"19","t":"Team Total Points","ti":"98","op":[20.5,null,null],"cur":[10.5,null,null]},
   {"a":null,"tm":"19","t":"Team Total Points","ti":"98","op":[20.5,null,null],"cur":[11.5,null,null]},
   {"a":null,"tm":"19","t":"Team Total Points","ti":"98","op":[20.5,null,null],"cur":[12.5,null,null]},
   {"a":null,"tm":"19","t":"Team Total Points","ti":"98","op":[20.5,null,null],"cur":[13.5,null,null]},
@@ -577,7 +582,7 @@
   {"a":null,"tm":"19","t":"Team Total Points","ti":"98","op":[20.5,null,null],"cur":[28.5,null,null]},
   {"a":null,"tm":"19","t":"Team Total Points","ti":"98","op":[20.5,null,null],"cur":[29.5,null,null]},
   {"a":null,"tm":"19","t":"Team Total Points","ti":"98","op":[20.5,null,null],"cur":[30.5,null,null]},
-  {"a":null,"tm":"19","t":"Team Total Points","ti":"98","op":[20.5,null,null],"cur":[31.5,null,null]},
+  {"a":null,"tm":"19","t":"Team Total Points","ti":"98","op":[20.5,null,null],"cur":[10.5,null,null]},
   {"a":null,"tm":"19","t":"Team Total Points","ti":"98","op":[20.5,null,null],"cur":[11.5,null,null]},
   {"a":null,"tm":"19","t":"Team Total Points","ti":"98","op":[20.5,null,null],"cur":[13.5,null,null]},
   {"a":null,"tm":"19","t":"Team Total Points","ti":"98","op":[20.5,null,null],"cur":[14.5,null,null]},
@@ -597,7 +602,6 @@
   {"a":null,"tm":"19","t":"Team Total Points","ti":"98","op":[20.5,null,null],"cur":[28.5,null,null]},
   {"a":null,"tm":"19","t":"Team Total Points","ti":"98","op":[20.5,null,null],"cur":[29.5,null,null]},
   {"a":null,"tm":"19","t":"Team Total Points","ti":"98","op":[20.5,null,null],"cur":[30.5,null,null]},
-  {"a":null,"tm":"19","t":"Team Total Points","ti":"98","op":[20.5,null,null],"cur":[31.5,null,null]},
   {"a":null,"tm":"8","t":"Team 1st Half Total Points","ti":"99","op":[14.5,null,null],"cur":[13.5,null,null]},
   {"a":null,"tm":"8","t":"Team 1st Half Total Points","ti":"99","op":[14.5,null,null],"cur":[13.5,null,null]},
   {"a":null,"tm":"19","t":"Team 1st Half Total Points","ti":"99","op":[9.5,null,null],"cur":[9.5,null,null]},
@@ -614,58 +618,48 @@
      "competition": {
       "id": "401873155"
      },
+     "athlete": {
+      "id": "4361050"
+     },
      "provider": {
       "id": "100"
      },
      "type": {
-      "id": "72",
-      "name": "1st Half Total"
+      "id": "31",
+      "name": "Anytime Touchdown Scorer"
      },
-     "lastUpdated": "2026-12-21T18:17Z",
-     "current": {
-      "target": {
-       "value": 24.5,
-       "displayValue": "24.5"
-      }
-     },
-     "open": {
-      "target": {
-       "value": 24.5,
-       "displayValue": "24.5"
-      }
-     }
+     "lastUpdated": "2026-12-22T09:50Z",
+     "current": {},
+     "open": {}
     },
     {
      "competition": {
       "id": "401873155"
      },
+     "athlete": {
+      "id": "4429795"
+     },
      "provider": {
       "id": "100"
      },
      "type": {
-      "id": "72",
-      "name": "1st Half Total"
+      "id": "31",
+      "name": "Anytime Touchdown Scorer"
      },
-     "lastUpdated": "2026-12-21T18:17Z",
-     "current": {
-      "target": {
-       "value": 24.5,
-       "displayValue": "24.5"
-      }
-     },
-     "open": {
-      "target": {
-       "value": 24.5,
-       "displayValue": "24.5"
-      }
-     }
+     "lastUpdated": "2026-12-22T09:49Z",
+     "current": {},
+     "open": {}
     }
    ]
   },
   "latest": {
-   "at": "2026-12-22T04:10:08.812Z",
-   "count": 123,
+   "at": "2026-12-22T08:45:02.767Z",
+   "count": 127,
    "rows": [
+  {"a":"4361050","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":"4429795","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":"4595348","t":"Anytime Touchdown Scorer","ti":"31"},
+  {"a":"4696981","t":"Anytime Touchdown Scorer","ti":"31"},
   {"a":null,"t":"1st Half Total","ti":"72","op":[24.5,null,null],"cur":[24.5,null,null]},
   {"a":null,"t":"1st Half Total","ti":"72","op":[24.5,null,null],"cur":[24.5,null,null]},
   {"a":null,"tm":"8","t":"1st Half Moneyline","ti":"73"},
