@@ -7,18 +7,18 @@
   "id": "2142",
   "abbr": "COLG",
   "name": "Colgate Raiders",
-  "score": 0
+  "score": 61
  },
  "home": {
   "id": "228",
   "abbr": "CLEM",
   "name": "Clemson Tigers",
-  "score": 0
+  "score": 72
  },
  "neutral": false,
  "venue": "Littlejohn Coliseum",
  "seasonType": 2,
- "state": "pre",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-22T01:31:19.177Z",
@@ -933,5 +933,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 61,
+  "home": 72
+ }
 }
