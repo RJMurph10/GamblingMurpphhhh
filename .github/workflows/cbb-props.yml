@@ -1,7 +1,8 @@
 # Men's college basketball player-prop boards for the game page's Props tab: props-site/cbb/props/<day>.json,
-# built from the SportsGameOdds snapshots the morning lines pull (extra-lines.yml) already saves. Reads
-# saved files only: no API requests. Runs after the morning pull (and again in the evening in case
-# GitHub ran that pull late), when this file is pushed to cbb-game-tabs, or on demand.
+# built from the SportsGameOdds snapshots the morning lines pull (extra-lines.yml) already saves (no odds
+# API requests). Then grades finished games from ESPN's free box scores (grade-cbb-props.mjs):
+# props-site/cbb/box/<day>.json and cbb/<season>/<day>.json. Runs after the morning pull (and again in
+# the evening in case GitHub ran that pull late), when the grader changes on main, or on demand.
 name: College basketball prop boards
 
 on:
@@ -9,8 +10,8 @@ on:
     - cron: "52 17 * * *"
     - cron: "52 23 * * *"
   push:
-    branches: [cbb-game-tabs]
-    paths: [.github/workflows/cbb-props.yml]
+    branches: [main]
+    paths: [scripts/cbb/grade-cbb-props.mjs, .github/workflows/cbb-props.yml]
   workflow_dispatch: {}
 
 permissions:
@@ -23,7 +24,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
@@ -39,10 +40,14 @@ jobs:
           for attempt in 1 2 3 4 5; do
             rm -rf site && git clone -q --depth 1 --branch props-site "$url" site
             node app/scripts/cbb/build-cbb-props.mjs --snaps site/extra-lines/sgo-props/cbb --out site/cbb/props
+            # box scores fetched on an earlier attempt are kept, so a lost push race doesn't refetch them
+            mkdir -p kept site/cbb/box && cp -n kept/*.json site/cbb/box/ 2>/dev/null || true
+            node app/scripts/cbb/grade-cbb-props.mjs --site site || echo "::warning::grading failed; boards still published"
+            cp site/cbb/box/*.json kept/ 2>/dev/null || true
             cd site
             git config user.name "line-history-bot"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add -A cbb/props
+            git add -A cbb
             if git diff --cached --quiet; then echo "no changes"; exit 0; fi
             git commit -q -m "cbb prop boards $(date -u +%Y-%m-%dT%H:%MZ)"
             if git push -q origin props-site; then exit 0; fi
