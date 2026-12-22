@@ -7,18 +7,18 @@
   "id": "2856",
   "abbr": "CBU",
   "name": "California Baptist Lancers",
-  "score": 0
+  "score": 70
  },
  "home": {
   "id": "2509",
   "abbr": "PUR",
   "name": "Purdue Boilermakers",
-  "score": 0
+  "score": 108
  },
  "neutral": false,
  "venue": "Mackey Arena",
  "seasonType": 2,
- "state": "pre",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-20T20:09:13.909Z",
@@ -851,5 +851,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 70,
+  "home": 108
+ }
 }

@@ -1,0 +1,1372 @@
+{
+ "id": "401873155",
+ "league": "nfl",
+ "date": "2026-12-29T01:15Z",
+ "name": "NYG @ DET",
+ "away": {
+  "id": "19",
+  "abbr": "NYG",
+  "name": "New York Giants",
+  "score": 0
+ },
+ "home": {
+  "id": "8",
+  "abbr": "DET",
+  "name": "Detroit Lions",
+  "score": 0
+ },
+ "neutral": false,
+ "venue": "Ford Field",
+ "seasonType": 2,
+ "state": "pre",
+ "lines": {
+  "open": {
+   "at": "2026-12-22T01:31:19.177Z",
+   "scoreboard": [
+    {
+     "provider": {
+      "id": "100",
+      "name": "DraftKings",
+      "priority": 1,
+      "displayName": "DraftKings"
+     },
+     "details": "DET -6",
+     "overUnder": 49.5,
+     "spread": -6,
+     "awayTeamOdds": {
+      "favorite": false,
+      "underdog": true,
+      "team": {
+       "id": "19",
+       "uid": "s:20~l:28~t:19",
+       "abbreviation": "NYG",
+       "name": "Giants",
+       "displayName": "New York Giants",
+       "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/nyg.png"
+      },
+      "favoriteAtOpen": false
+     },
+     "homeTeamOdds": {
+      "favorite": true,
+      "underdog": false,
+      "team": {
+       "id": "8",
+       "uid": "s:20~l:28~t:8",
+       "abbreviation": "DET",
+       "name": "Lions",
+       "displayName": "Detroit Lions",
+       "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/det.png"
+      },
+      "favoriteAtOpen": true
+     },
+     "moneyline": {
+      "displayName": "Moneyline",
+      "shortDisplayName": "ML",
+      "home": {
+       "close": {
+        "odds": "-283",
+        "link": {
+         "language": "en-US",
+         "rel": [
+          "home",
+          "desktop",
+          "bets",
+          "draftkings"
+         ],
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F34118216%3Foutcomes%3D0ML84695649_1",
+         "text": "Home Bet",
+         "shortText": "Home Bet",
+         "isExternal": true,
+         "isPremium": false,
+         "tracking": {
+          "campaign": "betting-integrations",
+          "tags": {
+           "league": "nfl",
+           "sport": "football",
+           "gameId": 401873155,
+           "betSide": "home",
+           "betType": "straight"
+          }
+         }
+        }
+       },
+       "open": {
+        "odds": "-245"
+       }
+      },
+      "away": {
+       "close": {
+        "odds": "+232",
+        "link": {
+         "language": "en-US",
+         "rel": [
+          "away",
+          "desktop",
+          "bets",
+          "draftkings"
+         ],
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F34118216%3Foutcomes%3D0ML84695649_3",
+         "text": "Away Bet",
+         "shortText": "Away Bet",
+         "isExternal": true,
+         "isPremium": false,
+         "tracking": {
+          "campaign": "betting-integrations",
+          "tags": {
+           "league": "nfl",
+           "sport": "football",
+           "gameId": 401873155,
+           "betSide": "away",
+           "betType": "straight"
+          }
+         }
+        }
+       },
+       "open": {
+        "odds": "+200"
+       }
+      }
+     },
+     "pointSpread": {
+      "displayName": "Spread",
+      "shortDisplayName": "Spread",
+      "home": {
+       "close": {
+        "line": "-6",
+        "odds": "-110",
+        "link": {
+         "language": "en-US",
+         "rel": [
+          "homeSpread",
+          "desktop",
+          "bets"
+         ],
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F34118216%3Foutcomes%3D0HC84695649N600_1",
+         "text": "Home Point Spread",
+         "shortText": "Home Point Spread",
+         "isExternal": true,
+         "isPremium": false,
+         "tracking": {
+          "campaign": "betting-integrations",
+          "tags": {
+           "league": "nfl",
+           "sport": "football",
+           "gameId": 401873155,
+           "betSide": "none",
+           "betType": "straight",
+           "betDetails": "Spread:DET-6"
+          }
+         }
+        }
+       },
+       "open": {
+        "line": "-5.5",
+        "odds": "-110"
+       }
+      },
+      "away": {
+       "close": {
+        "line": "+6",
+        "odds": "-109",
+        "link": {
+         "language": "en-US",
+         "rel": [
+          "awaySpread",
+          "desktop",
+          "bets"
+         ],
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F34118216%3Foutcomes%3D0HC84695649P600_3",
+         "text": "Away Point Spread",
+         "shortText": "Away Point Spread",
+         "isExternal": true,
+         "isPremium": false,
+         "tracking": {
+          "campaign": "betting-integrations",
+          "tags": {
+           "league": "nfl",
+           "sport": "football",
+           "gameId": 401873155,
+           "betSide": "none",
+           "betType": "straight",
+           "betDetails": "Spread:NYG+6"
+          }
+         }
+        }
+       },
+       "open": {
+        "line": "+5.5",
+        "odds": "-110"
+       }
+      }
+     },
+     "total": {
+      "displayName": "Total",
+      "shortDisplayName": "Total",
+      "over": {
+       "close": {
+        "line": "o49.5",
+        "odds": "-103",
+        "link": {
+         "language": "en-US",
+         "rel": [
+          "over",
+          "desktop",
+          "bets"
+         ],
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F34118216%3Foutcomes%3D0OU84695649O4950_1",
+         "text": "Over Odds",
+         "shortText": "Over Odds",
+         "isExternal": true,
+         "isPremium": false,
+         "tracking": {
+          "campaign": "betting-integrations",
+          "tags": {
+           "league": "nfl",
+           "sport": "football",
+           "gameId": 401873155,
+           "betSide": "over",
+           "betType": "straight",
+           "betDetails": "Over:49.5"
+          }
+         }
+        }
+       },
+       "open": {
+        "line": "o48.5",
+        "odds": "-110"
+       }
+      },
+      "under": {
+       "close": {
+        "line": "u49.5",
+        "odds": "-116",
+        "link": {
+         "language": "en-US",
+         "rel": [
+          "under",
+          "desktop",
+          "bets"
+         ],
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F34118216%3Foutcomes%3D0OU84695649U4950_3",
+         "text": "Under Odds",
+         "shortText": "Under Odds",
+         "isExternal": true,
+         "isPremium": false,
+         "tracking": {
+          "campaign": "betting-integrations",
+          "tags": {
+           "league": "nfl",
+           "sport": "football",
+           "gameId": 401873155,
+           "betSide": "under",
+           "betType": "straight",
+           "betDetails": "Under:49.5"
+          }
+         }
+        }
+       },
+       "open": {
+        "line": "u48.5",
+        "odds": "-110"
+       }
+      }
+     },
+     "link": {
+      "language": "en-US",
+      "rel": [
+       "game",
+       "desktop",
+       "bets"
+      ],
+      "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F34118216",
+      "text": "See More Odds",
+      "shortText": "Game",
+      "isExternal": true,
+      "isPremium": false,
+      "tracking": {
+       "campaign": "betting-integrations",
+       "tags": {
+        "league": "nfl",
+        "sport": "football",
+        "gameId": 401873155,
+        "betSide": "none",
+        "betType": "straight"
+       }
+      }
+     },
+     "header": {
+      "logo": {
+       "dark": "https://a.espncdn.com/i/espnbet/dark/espn-bet-square-off.svg",
+       "light": "https://a.espncdn.com/i/espnbet/espn-bet-square-off.svg",
+       "exclusivesLogoDark": "https://a.espncdn.com/i/espnbet/espn-bet-square-mint.svg",
+       "exclusivesLogoLight": "https://a.espncdn.com/i/espnbet/espn-bet-square-mint.svg"
+      },
+      "text": "Game Odds"
+     },
+     "showTeamLogos": true,
+     "footer": {
+      "disclaimer": "GAMBLING PROBLEM? CALL 1-800-GAMBLER or 1-800-MY-RESET, (800) 327-5050 or visit gamblinghelplinema.org (MA). Call 877-8-HOPENY/text HOPENY (467369) (NY). Call 888-789-7777/visit ccpg.org (CT), or visit www.mdgamblinghelp.org (MD), 1-800-981-0023 (PR). 21+ and present in most states. (18+ DC/KY/NH/PR/WY). Void in ONT. Eligibility restrictions apply. Terms: draftkings.com/sportsbook. On behalf of Boot Hill Casino (KS). Pass-thru of per wager tax may apply in IL."
+     }
+    }
+   ],
+   "books": [
+    {
+     "provider": {
+      "id": "100",
+      "name": "DraftKings",
+      "priority": 1
+     },
+     "details": "DET -6",
+     "overUnder": 49.5,
+     "spread": -6,
+     "overOdds": -103,
+     "underOdds": -116,
+     "awayTeamOdds": {
+      "favorite": false,
+      "underdog": true,
+      "moneyLine": 232,
+      "spreadOdds": -109,
+      "open": {
+       "favorite": false,
+       "pointSpread": {
+        "alternateDisplayValue": "+5.5",
+        "american": "+5.5"
+       },
+       "spread": {
+        "value": 1.9,
+        "displayValue": "10/11",
+        "alternateDisplayValue": "-110",
+        "decimal": 1.9,
+        "fraction": "10/11",
+        "american": "-110"
+       },
+       "moneyLine": {
+        "value": 3,
+        "displayValue": "2/1",
+        "alternateDisplayValue": "+200",
+        "decimal": 3,
+        "fraction": "2/1",
+        "american": "+200"
+       }
+      },
+      "current": {
+       "pointSpread": {
+        "alternateDisplayValue": "+6",
+        "american": "+6"
+       },
+       "spread": {
+        "value": 1.91,
+        "displayValue": "100/109",
+        "alternateDisplayValue": "-109",
+        "decimal": 1.91,
+        "fraction": "100/109",
+        "american": "-109"
+       },
+       "moneyLine": {
+        "value": 3.32,
+        "displayValue": "58/25",
+        "alternateDisplayValue": "+232",
+        "decimal": 3.32,
+        "fraction": "58/25",
+        "american": "+232"
+       }
+      },
+      "team": {
+       "id": "19"
+      }
+     },
+     "homeTeamOdds": {
+      "favorite": true,
+      "underdog": false,
+      "moneyLine": -283,
+      "spreadOdds": -110,
+      "open": {
+       "favorite": true,
+       "pointSpread": {
+        "alternateDisplayValue": "-5.5",
+        "american": "-5.5"
+       },
+       "spread": {
+        "value": 1.9,
+        "displayValue": "10/11",
+        "alternateDisplayValue": "-110",
+        "decimal": 1.9,
+        "fraction": "10/11",
+        "american": "-110"
+       },
+       "moneyLine": {
+        "value": 1.4,
+        "displayValue": "20/49",
+        "alternateDisplayValue": "-245",
+        "decimal": 1.4,
+        "fraction": "20/49",
+        "american": "-245"
+       }
+      },
+      "current": {
+       "pointSpread": {
+        "alternateDisplayValue": "-6",
+        "american": "-6"
+       },
+       "spread": {
+        "value": 1.9,
+        "displayValue": "10/11",
+        "alternateDisplayValue": "-110",
+        "decimal": 1.9,
+        "fraction": "10/11",
+        "american": "-110"
+       },
+       "moneyLine": {
+        "value": 1.35,
+        "displayValue": "100/283",
+        "alternateDisplayValue": "-283",
+        "decimal": 1.35,
+        "fraction": "100/283",
+        "american": "-283"
+       }
+      },
+      "team": {
+       "id": "8"
+      }
+     },
+     "moneylineWinner": false,
+     "spreadWinner": false,
+     "open": {
+      "over": {
+       "value": 1.9,
+       "displayValue": "10/11",
+       "alternateDisplayValue": "-110",
+       "decimal": 1.9,
+       "fraction": "10/11",
+       "american": "-110"
+      },
+      "under": {
+       "value": 1.9,
+       "displayValue": "10/11",
+       "alternateDisplayValue": "-110",
+       "decimal": 1.9,
+       "fraction": "10/11",
+       "american": "-110"
+      },
+      "total": {
+       "alternateDisplayValue": "48.5",
+       "american": "48.5"
+      }
+     },
+     "current": {
+      "over": {
+       "value": 1.97,
+       "displayValue": "100/103",
+       "alternateDisplayValue": "-103",
+       "decimal": 1.97,
+       "fraction": "100/103",
+       "american": "-103"
+      },
+      "under": {
+       "value": 1.86,
+       "displayValue": "25/29",
+       "alternateDisplayValue": "-116",
+       "decimal": 1.86,
+       "fraction": "25/29",
+       "american": "-116"
+      },
+      "total": {
+       "alternateDisplayValue": "49.5",
+       "american": "49.5"
+      }
+     }
+    }
+   ]
+  }
+ },
+ "props": {
+  "open": {
+   "at": "2026-12-22T01:31:19.177Z",
+   "provider": 100,
+   "count": 123,
+   "rows": [
+  {"a":null,"t":"1st Half Total","ti":"72","op":[24.5,null,null],"cur":[24.5,null,null]},
+  {"a":null,"t":"1st Half Total","ti":"72","op":[24.5,null,null],"cur":[24.5,null,null]},
+  {"a":null,"tm":"8","t":"1st Half Moneyline","ti":"73"},
+  {"a":null,"tm":"19","t":"1st Half Moneyline","ti":"73"},
+  {"a":null,"tm":"8","t":"1st Half Spread","ti":"74","op":[-4.5,null,null],"cur":[-3.5,null,null]},
+  {"a":null,"tm":"19","t":"1st Half Spread","ti":"74","op":[4.5,null,null],"cur":[3.5,null,null]},
+  {"a":null,"t":"1st Quarter Total","ti":"75","op":[9.5,null,null],"cur":[9.5,null,null]},
+  {"a":null,"t":"1st Quarter Total","ti":"75","op":[9.5,null,null],"cur":[9.5,null,null]},
+  {"a":null,"tm":"8","t":"1st Quarter Moneyline","ti":"76"},
+  {"a":null,"tm":"19","t":"1st Quarter Moneyline","ti":"76"},
+  {"a":null,"tm":"8","t":"1st Quarter Spread","ti":"77","op":[-2.5,null,null],"cur":[-0.5,null,null]},
+  {"a":null,"tm":"19","t":"1st Quarter Spread","ti":"77","op":[2.5,null,null],"cur":[0.5,null,null]},
+  {"a":null,"t":"2nd Quarter Total","ti":"78","op":[14.5,null,null],"cur":[14.5,null,null]},
+  {"a":null,"t":"2nd Quarter Total","ti":"78","op":[14.5,null,null],"cur":[14.5,null,null]},
+  {"a":null,"tm":"8","t":"2nd Quarter Moneyline","ti":"79"},
+  {"a":null,"tm":"19","t":"2nd Quarter Moneyline","ti":"79"},
+  {"a":null,"tm":"8","t":"2nd Quarter Spread","ti":"80","op":[-2.5,null,null],"cur":[-2.5,null,null]},
+  {"a":null,"tm":"19","t":"2nd Quarter Spread","ti":"80","op":[2.5,null,null],"cur":[2.5,null,null]},
+  {"a":null,"t":"3rd Quarter Total","ti":"81","op":[9.5,null,null],"cur":[9.5,null,null]},
+  {"a":null,"t":"3rd Quarter Total","ti":"81","op":[9.5,null,null],"cur":[9.5,null,null]},
+  {"a":null,"tm":"8","t":"3rd Quarter Moneyline","ti":"82"},
+  {"a":null,"tm":"19","t":"3rd Quarter Moneyline","ti":"82"},
+  {"a":null,"tm":"8","t":"3rd Quarter Spread","ti":"83","op":[-0.5,null,null],"cur":[-0.5,null,null]},
+  {"a":null,"tm":"19","t":"3rd Quarter Spread","ti":"83","op":[0.5,null,null],"cur":[0.5,null,null]},
+  {"a":null,"t":"4th Quarter Total","ti":"84","op":[13.5,null,null],"cur":[13.5,null,null]},
+  {"a":null,"t":"4th Quarter Total","ti":"84","op":[13.5,null,null],"cur":[13.5,null,null]},
+  {"a":null,"tm":"8","t":"4th Quarter Moneyline","ti":"85"},
+  {"a":null,"tm":"19","t":"4th Quarter Moneyline","ti":"85"},
+  {"a":null,"tm":"8","t":"4th Quarter Spread","ti":"86","op":[-1.5,null,null],"cur":[-1.5,null,null]},
+  {"a":null,"tm":"19","t":"4th Quarter Spread","ti":"86","op":[1.5,null,null],"cur":[1.5,null,null]},
+  {"a":null,"tm":"8","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[17.5,null,null]},
+  {"a":null,"tm":"8","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[18.5,null,null]},
+  {"a":null,"tm":"8","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[19.5,null,null]},
+  {"a":null,"tm":"8","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[20.5,null,null]},
+  {"a":null,"tm":"8","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[21.5,null,null]},
+  {"a":null,"tm":"8","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[22.5,null,null]},
+  {"a":null,"tm":"8","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[23.5,null,null]},
+  {"a":null,"tm":"8","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[24.5,null,null]},
+  {"a":null,"tm":"8","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[25.5,null,null]},
+  {"a":null,"tm":"8","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[26.5,null,null]},
+  {"a":null,"tm":"8","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[27.5,null,null]},
+  {"a":null,"tm":"8","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[28.5,null,null]},
+  {"a":null,"tm":"8","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[29.5,null,null]},
+  {"a":null,"tm":"8","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[30.5,null,null]},
+  {"a":null,"tm":"8","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[31.5,null,null]},
+  {"a":null,"tm":"8","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[32.5,null,null]},
+  {"a":null,"tm":"8","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[33.5,null,null]},
+  {"a":null,"tm":"8","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[34.5,null,null]},
+  {"a":null,"tm":"8","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[35.5,null,null]},
+  {"a":null,"tm":"8","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[36.5,null,null]},
+  {"a":null,"tm":"8","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[37.5,null,null]},
+  {"a":null,"tm":"8","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[17.5,null,null]},
+  {"a":null,"tm":"8","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[18.5,null,null]},
+  {"a":null,"tm":"8","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[19.5,null,null]},
+  {"a":null,"tm":"8","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[20.5,null,null]},
+  {"a":null,"tm":"8","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[21.5,null,null]},
+  {"a":null,"tm":"8","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[22.5,null,null]},
+  {"a":null,"tm":"8","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[23.5,null,null]},
+  {"a":null,"tm":"8","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[24.5,null,null]},
+  {"a":null,"tm":"8","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[25.5,null,null]},
+  {"a":null,"tm":"8","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[26.5,null,null]},
+  {"a":null,"tm":"8","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[27.5,null,null]},
+  {"a":null,"tm":"8","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[28.5,null,null]},
+  {"a":null,"tm":"8","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[29.5,null,null]},
+  {"a":null,"tm":"8","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[30.5,null,null]},
+  {"a":null,"tm":"8","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[31.5,null,null]},
+  {"a":null,"tm":"8","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[32.5,null,null]},
+  {"a":null,"tm":"8","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[33.5,null,null]},
+  {"a":null,"tm":"8","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[34.5,null,null]},
+  {"a":null,"tm":"8","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[35.5,null,null]},
+  {"a":null,"tm":"8","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[36.5,null,null]},
+  {"a":null,"tm":"8","t":"Team Total Points","ti":"98","op":[27.5,null,null],"cur":[37.5,null,null]},
+  {"a":null,"tm":"19","t":"Team Total Points","ti":"98","op":[20.5,null,null],"cur":[11.5,null,null]},
+  {"a":null,"tm":"19","t":"Team Total Points","ti":"98","op":[20.5,null,null],"cur":[12.5,null,null]},
+  {"a":null,"tm":"19","t":"Team Total Points","ti":"98","op":[20.5,null,null],"cur":[13.5,null,null]},
+  {"a":null,"tm":"19","t":"Team Total Points","ti":"98","op":[20.5,null,null],"cur":[14.5,null,null]},
+  {"a":null,"tm":"19","t":"Team Total Points","ti":"98","op":[20.5,null,null],"cur":[15.5,null,null]},
+  {"a":null,"tm":"19","t":"Team Total Points","ti":"98","op":[20.5,null,null],"cur":[16.5,null,null]},
+  {"a":null,"tm":"19","t":"Team Total Points","ti":"98","op":[20.5,null,null],"cur":[17.5,null,null]},
+  {"a":null,"tm":"19","t":"Team Total Points","ti":"98","op":[20.5,null,null],"cur":[18.5,null,null]},
+  {"a":null,"tm":"19","t":"Team Total Points","ti":"98","op":[20.5,null,null],"cur":[19.5,null,null]},
+  {"a":null,"tm":"19","t":"Team Total Points","ti":"98","op":[20.5,null,null],"cur":[20.5,null,null]},
+  {"a":null,"tm":"19","t":"Team Total Points","ti":"98","op":[20.5,null,null],"cur":[21.5,null,null]},
+  {"a":null,"tm":"19","t":"Team Total Points","ti":"98","op":[20.5,null,null],"cur":[22.5,null,null]},
+  {"a":null,"tm":"19","t":"Team Total Points","ti":"98","op":[20.5,null,null],"cur":[23.5,null,null]},
+  {"a":null,"tm":"19","t":"Team Total Points","ti":"98","op":[20.5,null,null],"cur":[24.5,null,null]},
+  {"a":null,"tm":"19","t":"Team Total Points","ti":"98","op":[20.5,null,null],"cur":[25.5,null,null]},
+  {"a":null,"tm":"19","t":"Team Total Points","ti":"98","op":[20.5,null,null],"cur":[26.5,null,null]},
+  {"a":null,"tm":"19","t":"Team Total Points","ti":"98","op":[20.5,null,null],"cur":[27.5,null,null]},
+  {"a":null,"tm":"19","t":"Team Total Points","ti":"98","op":[20.5,null,null],"cur":[28.5,null,null]},
+  {"a":null,"tm":"19","t":"Team Total Points","ti":"98","op":[20.5,null,null],"cur":[29.5,null,null]},
+  {"a":null,"tm":"19","t":"Team Total Points","ti":"98","op":[20.5,null,null],"cur":[30.5,null,null]},
+  {"a":null,"tm":"19","t":"Team Total Points","ti":"98","op":[20.5,null,null],"cur":[31.5,null,null]},
+  {"a":null,"tm":"19","t":"Team Total Points","ti":"98","op":[20.5,null,null],"cur":[11.5,null,null]},
+  {"a":null,"tm":"19","t":"Team Total Points","ti":"98","op":[20.5,null,null],"cur":[13.5,null,null]},
+  {"a":null,"tm":"19","t":"Team Total Points","ti":"98","op":[20.5,null,null],"cur":[14.5,null,null]},
+  {"a":null,"tm":"19","t":"Team Total Points","ti":"98","op":[20.5,null,null],"cur":[15.5,null,null]},
+  {"a":null,"tm":"19","t":"Team Total Points","ti":"98","op":[20.5,null,null],"cur":[16.5,null,null]},
+  {"a":null,"tm":"19","t":"Team Total Points","ti":"98","op":[20.5,null,null],"cur":[17.5,null,null]},
+  {"a":null,"tm":"19","t":"Team Total Points","ti":"98","op":[20.5,null,null],"cur":[18.5,null,null]},
+  {"a":null,"tm":"19","t":"Team Total Points","ti":"98","op":[20.5,null,null],"cur":[19.5,null,null]},
+  {"a":null,"tm":"19","t":"Team Total Points","ti":"98","op":[20.5,null,null],"cur":[20.5,null,null]},
+  {"a":null,"tm":"19","t":"Team Total Points","ti":"98","op":[20.5,null,null],"cur":[21.5,null,null]},
+  {"a":null,"tm":"19","t":"Team Total Points","ti":"98","op":[20.5,null,null],"cur":[22.5,null,null]},
+  {"a":null,"tm":"19","t":"Team Total Points","ti":"98","op":[20.5,null,null],"cur":[23.5,null,null]},
+  {"a":null,"tm":"19","t":"Team Total Points","ti":"98","op":[20.5,null,null],"cur":[24.5,null,null]},
+  {"a":null,"tm":"19","t":"Team Total Points","ti":"98","op":[20.5,null,null],"cur":[25.5,null,null]},
+  {"a":null,"tm":"19","t":"Team Total Points","ti":"98","op":[20.5,null,null],"cur":[26.5,null,null]},
+  {"a":null,"tm":"19","t":"Team Total Points","ti":"98","op":[20.5,null,null],"cur":[27.5,null,null]},
+  {"a":null,"tm":"19","t":"Team Total Points","ti":"98","op":[20.5,null,null],"cur":[28.5,null,null]},
+  {"a":null,"tm":"19","t":"Team Total Points","ti":"98","op":[20.5,null,null],"cur":[29.5,null,null]},
+  {"a":null,"tm":"19","t":"Team Total Points","ti":"98","op":[20.5,null,null],"cur":[30.5,null,null]},
+  {"a":null,"tm":"19","t":"Team Total Points","ti":"98","op":[20.5,null,null],"cur":[31.5,null,null]},
+  {"a":null,"tm":"8","t":"Team 1st Half Total Points","ti":"99","op":[14.5,null,null],"cur":[13.5,null,null]},
+  {"a":null,"tm":"8","t":"Team 1st Half Total Points","ti":"99","op":[14.5,null,null],"cur":[13.5,null,null]},
+  {"a":null,"tm":"19","t":"Team 1st Half Total Points","ti":"99","op":[9.5,null,null],"cur":[9.5,null,null]},
+  {"a":null,"tm":"19","t":"Team 1st Half Total Points","ti":"99","op":[9.5,null,null],"cur":[9.5,null,null]},
+  {"a":null,"tm":"8","t":"Team Total Touchdowns","ti":"104","op":[3.5,null,null],"cur":[3.5,null,null]},
+  {"a":null,"tm":"8","t":"Team Total Touchdowns","ti":"104","op":[3.5,null,null],"cur":[3.5,null,null]},
+  {"a":null,"tm":"19","t":"Team Total Touchdowns","ti":"104","op":[2.5,null,null],"cur":[2.5,null,null]},
+  {"a":null,"tm":"19","t":"Team Total Touchdowns","ti":"104","op":[2.5,null,null],"cur":[2.5,null,null]},
+  {"a":null,"t":"Will There Be Overtime?","ti":"153"},
+  {"a":null,"t":"Will There Be Overtime?","ti":"153"}
+ ],
+   "sample": [
+    {
+     "competition": {
+      "id": "401873155"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "72",
+      "name": "1st Half Total"
+     },
+     "lastUpdated": "2026-12-21T18:17Z",
+     "current": {
+      "target": {
+       "value": 24.5,
+       "displayValue": "24.5"
+      }
+     },
+     "open": {
+      "target": {
+       "value": 24.5,
+       "displayValue": "24.5"
+      }
+     }
+    },
+    {
+     "competition": {
+      "id": "401873155"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "72",
+      "name": "1st Half Total"
+     },
+     "lastUpdated": "2026-12-21T18:17Z",
+     "current": {
+      "target": {
+       "value": 24.5,
+       "displayValue": "24.5"
+      }
+     },
+     "open": {
+      "target": {
+       "value": 24.5,
+       "displayValue": "24.5"
+      }
+     }
+    }
+   ]
+  }
+ },
+ "names": {
+  "13976": [
+   "Von Miller",
+   "NYG"
+  ],
+  "14979": [
+   "Bobby Wagner",
+   "DET"
+  ],
+  "15035": [
+   "Kelvin Beachum",
+   "DET"
+  ],
+  "16076": [
+   "Chris Hubbard",
+   "DET"
+  ],
+  "16837": [
+   "Shelby Harris",
+   "NYG"
+  ],
+  "2531358": [
+   "Chris Manhertz",
+   "NYG"
+  ],
+  "2574891": [
+   "Roy Robertson-Harris",
+   "NYG"
+  ],
+  "2580216": [
+   "DeAndre Carter",
+   "DET"
+  ],
+  "2969939": [
+   "Jameis Winston",
+   "NYG"
+  ],
+  "2974348": [
+   "Dean Lowry",
+   "NYG"
+  ],
+  "2975417": [
+   "Patrick Ricard",
+   "NYG"
+  ],
+  "2977670": [
+   "DJ Reader",
+   "NYG"
+  ],
+  "3042476": [
+   "Dawuane Smoot",
+   "NYG"
+  ],
+  "3044720": [
+   "Joshua Dobbs",
+   "DET"
+  ],
+  "3045463": [
+   "Chuck Clark",
+   "DET"
+  ],
+  "3046779": [
+   "Jared Goff",
+   "DET"
+  ],
+  "3049339": [
+   "Aaron Stinnie",
+   "NYG"
+  ],
+  "3115303": [
+   "Jermaine Eluemunor",
+   "NYG"
+  ],
+  "3116136": [
+   "Justin Jackson",
+   "DET"
+  ],
+  "3123075": [
+   "Braxton Berrios",
+   "NYG"
+  ],
+  "3123938": [
+   "Avonte Maddox",
+   "DET"
+  ],
+  "3126997": [
+   "Tom Kennedy",
+   "DET"
+  ],
+  "3139387": [
+   "D.J. Reed",
+   "DET"
+  ],
+  "3895840": [
+   "Charlie Heck",
+   "DET"
+  ],
+  "3910229": [
+   "Rock Ya-Sin",
+   "DET"
+  ],
+  "3915486": [
+   "Tyler Conklin",
+   "DET"
+  ],
+  "3915802": [
+   "Lucky Jackson",
+   "DET"
+  ],
+  "3916370": [
+   "Jack Fox",
+   "DET"
+  ],
+  "3929936": [
+   "Jon Runyan",
+   "NYG"
+  ],
+  "3929950": [
+   "Tremaine Edmunds",
+   "NYG"
+  ],
+  "3932901": [
+   "Elijah Campbell",
+   "NYG"
+  ],
+  "4027919": [
+   "Khalil Dorsey",
+   "DET"
+  ],
+  "4034861": [
+   "Ben Stille",
+   "DET"
+  ],
+  "4035270": [
+   "Devin Cochran",
+   "DET"
+  ],
+  "4035434": [
+   "Devin White",
+   "DET"
+  ],
+  "4035631": [
+   "Brian Burns",
+   "NYG"
+  ],
+  "4036132": [
+   "Chauncey Golston",
+   "NYG"
+  ],
+  "4036335": [
+   "Cedrick Wilson Jr.",
+   "DET"
+  ],
+  "4036507": [
+   "Joe Bachie",
+   "DET"
+  ],
+  "4038432": [
+   "Amen Ogbongbemiga",
+   "DET"
+  ],
+  "4038849": [
+   "DJ Wonnum",
+   "DET"
+  ],
+  "4039020": [
+   "Levi Onwuzurike",
+   "DET"
+  ],
+  "4039243": [
+   "Josh Sills",
+   "NYG"
+  ],
+  "4040615": [
+   "Malik Harrison",
+   "NYG"
+  ],
+  "4040655": [
+   "Darnell Mooney",
+   "NYG"
+  ],
+  "4040761": [
+   "Devin Singletary",
+   "NYG"
+  ],
+  "4046165": [
+   "Jimmy Morrissey",
+   "DET"
+  ],
+  "4240269": [
+   "Payton Turner",
+   "DET"
+  ],
+  "4240548": [
+   "Kendrick Green",
+   "NYG"
+  ],
+  "4240771": [
+   "John Michael Schmitz Jr.",
+   "NYG"
+  ],
+  "4241217": [
+   "Larry Borom",
+   "DET"
+  ],
+  "4241411": [
+   "Malcolm Rodriguez",
+   "DET"
+  ],
+  "4242392": [
+   "Brock Wright",
+   "DET"
+  ],
+  "4242521": [
+   "K.J. Britt",
+   "DET"
+  ],
+  "4242547": [
+   "Paulson Adebo",
+   "NYG"
+  ],
+  "4243322": [
+   "Jake Haener",
+   "NYG"
+  ],
+  "4243389": [
+   "Calvin Austin III",
+   "NYG"
+  ],
+  "4245144": [
+   "Tay Martin",
+   "DET"
+  ],
+  "4257188": [
+   "Charlie Jones",
+   "NYG"
+  ],
+  "4258237": [
+   "Raheem Layne",
+   "NYG"
+  ],
+  "4259566": [
+   "Andrew Thomas",
+   "NYG"
+  ],
+  "4260224": [
+   "Jordan Stout",
+   "NYG"
+  ],
+  "4260409": [
+   "Derrick Barnes",
+   "DET"
+  ],
+  "4334405": [
+   "Tavierre Thomas",
+   "NYG"
+  ],
+  "4360383": [
+   "Kerby Joseph",
+   "DET"
+  ],
+  "4360516": [
+   "Tyrone Tracy Jr.",
+   "NYG"
+  ],
+  "4361050": [
+   "Isaiah Likely",
+   "NYG"
+  ],
+  "4361114": [
+   "Taki Taimani",
+   "DET"
+  ],
+  "4361266": [
+   "Greg Newsome II",
+   "NYG"
+  ],
+  "4361425": [
+   "Juice Scruggs",
+   "DET"
+  ],
+  "4361529": [
+   "Isiah Pacheco",
+   "DET"
+  ],
+  "4361662": [
+   "Alim McNeill",
+   "DET"
+  ],
+  "4361788": [
+   "Cade Mays",
+   "DET"
+  ],
+  "4361834": [
+   "Jarrick Bernard-Converse",
+   "NYG"
+  ],
+  "4361861": [
+   "Tyler Lacy",
+   "DET"
+  ],
+  "4361939": [
+   "Andre Cisco",
+   "DET"
+  ],
+  "4362234": [
+   "Zaire Barnes",
+   "NYG"
+  ],
+  "4362492": [
+   "Ar'Darius Washington",
+   "NYG"
+  ],
+  "4362636": [
+   "Damone Clark",
+   "DET"
+  ],
+  "4367775": [
+   "Colby Sorsdal",
+   "DET"
+  ],
+  "4368350": [
+   "Rico Payton",
+   "NYG"
+  ],
+  "4371961": [
+   "Micah McFadden",
+   "NYG"
+  ],
+  "4371973": [
+   "Roger McCreary",
+   "DET"
+  ],
+  "4372099": [
+   "Aidan Hutchinson",
+   "DET"
+  ],
+  "4372459": [
+   "Christian Izien",
+   "DET"
+  ],
+  "4373809": [
+   "Jevon Holland",
+   "NYG"
+  ],
+  "4373825": [
+   "Penei Sewell",
+   "DET"
+  ],
+  "4374032": [
+   "Jaden Robinson",
+   "NYG"
+  ],
+  "4374302": [
+   "Amon-Ra St. Brown",
+   "DET"
+  ],
+  "4383429": [
+   "Jacob Saylors",
+   "DET"
+  ],
+  "4424106": [
+   "Gunner Olszewski",
+   "NYG"
+  ],
+  "4426326": [
+   "Kayvon Thibodeaux",
+   "NYG"
+  ],
+  "4426388": [
+   "Jameson Williams",
+   "DET"
+  ],
+  "4426489": [
+   "Bryan Hudson",
+   "NYG"
+  ],
+  "4426542": [
+   "Darius Alexander",
+   "NYG"
+  ],
+  "4426817": [
+   "Jarvis Brownlee Jr.",
+   "NYG"
+  ],
+  "4427207": [
+   "Trace Ford",
+   "NYG"
+  ],
+  "4427278": [
+   "Xavier Gipson",
+   "NYG"
+  ],
+  "4427636": [
+   "Nic Jones",
+   "NYG"
+  ],
+  "4427864": [
+   "Christian Mahogany",
+   "DET"
+  ],
+  "4428328": [
+   "Deonte Banks",
+   "NYG"
+  ],
+  "4429035": [
+   "Tate Ratledge",
+   "DET"
+  ],
+  "4429148": [
+   "Theo Johnson",
+   "NYG"
+  ],
+  "4429281": [
+   "Korie Black",
+   "NYG"
+  ],
+  "4429795": [
+   "Jahmyr Gibbs",
+   "DET"
+  ],
+  "4429891": [
+   "DJ James",
+   "NYG"
+  ],
+  "4430027": [
+   "Sam LaPorta",
+   "DET"
+  ],
+  "4430121": [
+   "Aidan Keanaaina",
+   "DET"
+  ],
+  "4430261": [
+   "Tyler Nubin",
+   "NYG"
+  ],
+  "4431321": [
+   "Dru Phillips",
+   "NYG"
+  ],
+  "4431562": [
+   "Phil Mafah",
+   "NYG"
+  ],
+  "4431615": [
+   "Tyleik Williams",
+   "DET"
+  ],
+  "4432545": [
+   "Jabari Small",
+   "DET"
+  ],
+  "4433970": [
+   "J.J. McCarthy",
+   "NYG"
+  ],
+  "4565297": [
+   "Dontae Fleming",
+   "NYG"
+  ],
+  "4565445": [
+   "Aamaris Brown",
+   "DET"
+  ],
+  "4566092": [
+   "Ennis Rakestraw Jr.",
+   "DET"
+  ],
+  "4566158": [
+   "Ben Sauls",
+   "NYG"
+  ],
+  "4567219": [
+   "Owen Pappoe",
+   "DET"
+  ],
+  "4569323": [
+   "Thomas Harper",
+   "DET"
+  ],
+  "4569465": [
+   "Jack Campbell",
+   "DET"
+  ],
+  "4569615": [
+   "Thomas Gordon",
+   "DET"
+  ],
+  "4570296": [
+   "Dalen Cambre",
+   "NYG"
+  ],
+  "4571755": [
+   "Hogan Hatten",
+   "DET"
+  ],
+  "4586333": [
+   "Mekhi Wingo",
+   "DET"
+  ],
+  "4590292": [
+   "Thomas Fidone II",
+   "NYG"
+  ],
+  "4595348": [
+   "Malik Nabers",
+   "NYG"
+  ],
+  "4596439": [
+   "Dominic Lovett",
+   "DET"
+  ],
+  "4597679": [
+   "Luke Altmyer",
+   "DET"
+  ],
+  "4602788": [
+   "Jackson Meeks",
+   "DET"
+  ],
+  "4608890": [
+   "Miles Frazier",
+   "DET"
+  ],
+  "4611506": [
+   "Ben Bartch",
+   "DET"
+  ],
+  "4682648": [
+   "Malachi Fields",
+   "NYG"
+  ],
+  "4685441": [
+   "Kendrick Law",
+   "DET"
+  ],
+  "4685442": [
+   "Anthony Lucas",
+   "DET"
+  ],
+  "4685461": [
+   "Derrick Moore",
+   "DET"
+  ],
+  "4686362": [
+   "Marcus Mbow",
+   "NYG"
+  ],
+  "4687706": [
+   "Josh Gesky",
+   "NYG"
+  ],
+  "4689114": [
+   "Jaxson Dart",
+   "NYG"
+  ],
+  "4689333": [
+   "Tyrus Wheat",
+   "DET"
+  ],
+  "4689936": [
+   "Jake Bates",
+   "DET"
+  ],
+  "4690143": [
+   "LaJohntay Wester",
+   "NYG"
+  ],
+  "4691043": [
+   "Nikko Reed",
+   "NYG"
+  ],
+  "4692025": [
+   "Brian Branch",
+   "DET"
+  ],
+  "4692590": [
+   "Jalin Hyatt",
+   "NYG"
+  ],
+  "4693332": [
+   "Mason Miller",
+   "DET"
+  ],
+  "4695086": [
+   "Chandler Martin",
+   "NYG"
+  ],
+  "4696981": [
+   "Cam Skattebo",
+   "NYG"
+  ],
+  "4710422": [
+   "Ahmed Hassanein",
+   "DET"
+  ],
+  "4725996": [
+   "Abdul Carter",
+   "NYG"
+  ],
+  "4870914": [
+   "Francis Mauigoa",
+   "NYG"
+  ],
+  "4875981": [
+   "Geno VanDeMark",
+   "NYG"
+  ],
+  "4876380": [
+   "Jack Kelly",
+   "NYG"
+  ],
+  "4883114": [
+   "Ben Mann",
+   "NYG"
+  ],
+  "4892218": [
+   "Eric O'Neill",
+   "DET"
+  ],
+  "4896353": [
+   "Jimmy Rolder",
+   "DET"
+  ],
+  "4912274": [
+   "Sione Vaki",
+   "DET"
+  ],
+  "4921249": [
+   "Colton Hood",
+   "NYG"
+  ],
+  "4950400": [
+   "Arvell Reese",
+   "NYG"
+  ],
+  "5081056": [
+   "Jeffrey M'ba",
+   "DET"
+  ],
+  "5081450": [
+   "Blake Miller",
+   "DET"
+  ],
+  "5082353": [
+   "J.C. Davis",
+   "NYG"
+  ],
+  "5082424": [
+   "Dominic Zvada",
+   "NYG"
+  ],
+  "5089453": [
+   "Miles Kitselman",
+   "DET"
+  ],
+  "5093004": [
+   "Keith Abney II",
+   "DET"
+  ],
+  "5103940": [
+   "Skyler Gill-Howard",
+   "DET"
+  ],
+  "5123663": [
+   "Isaac TeSlaa",
+   "DET"
+  ],
+  "5143915": [
+   "Nick Whiteside",
+   "DET"
+  ],
+  "5144894": [
+   "Trevor Nowaske",
+   "DET"
+  ],
+  "5144942": [
+   "CJ Okoye",
+   "NYG"
+  ],
+  "5151880": [
+   "Thaddeus Dixon",
+   "NYG"
+  ],
+  "5159928": [
+   "Bobby Jamison-Travis",
+   "NYG"
+  ],
+  "5209589": [
+   "Giovanni Manu",
+   "DET"
+  ],
+  "5344428": [
+   "Ryan Schernecke",
+   "NYG"
+  ],
+  "5360470": [
+   "Jarrod Gray",
+   "NYG"
+  ],
+  "5393270": [
+   "Grant Finley",
+   "NYG"
+  ]
+ }
+}

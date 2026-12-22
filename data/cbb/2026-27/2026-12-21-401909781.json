@@ -7,18 +7,18 @@
   "id": "2464",
   "abbr": "NAU",
   "name": "Northern Arizona Lumberjacks",
-  "score": 0
+  "score": 52
  },
  "home": {
   "id": "66",
   "abbr": "ISU",
   "name": "Iowa State Cyclones",
-  "score": 0
+  "score": 75
  },
  "neutral": false,
  "venue": "Hilton Coliseum",
  "seasonType": 2,
- "state": "pre",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-20T20:00:59.243Z",
@@ -636,5 +636,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 52,
+  "home": 75
+ }
 }

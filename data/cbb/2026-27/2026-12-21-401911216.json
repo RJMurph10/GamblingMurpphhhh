@@ -2,23 +2,23 @@
  "id": "401911216",
  "league": "cbb",
  "date": "2026-12-21T23:30Z",
- "name": "USU VS GW",
+ "name": "GW VS USU",
  "away": {
-  "id": "328",
-  "abbr": "USU",
-  "name": "Utah State Aggies",
-  "score": 0
- },
- "home": {
   "id": "45",
   "abbr": "GW",
   "name": "George Washington Revolutionaries",
-  "score": 0
+  "score": 78
+ },
+ "home": {
+  "id": "328",
+  "abbr": "USU",
+  "name": "Utah State Aggies",
+  "score": 66
  },
  "neutral": true,
  "venue": "Fifth Third Arena (TX)",
  "seasonType": 2,
- "state": "pre",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-20T22:29:39.203Z",
@@ -851,5 +851,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 78,
+  "home": 66
+ }
 }
