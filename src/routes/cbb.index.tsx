@@ -15,7 +15,7 @@ import {
   type CbbRecord,
 } from "@/lib/cbb/cbb-model";
 import { changeTone, weekChangeText } from "@/lib/shared/season-pulse";
-import { useCbbBrowserGames, useCbbModel, useCbbSchedule } from "@/lib/cbb/use-cbb";
+import { useCbbDashSchedule, useCbbModel } from "@/lib/cbb/use-cbb";
 
 export const Route = createFileRoute("/cbb/")({
   head: () => ({
@@ -38,37 +38,8 @@ const pctChange = (now: number | null, before: number | null) =>
   now !== null && before !== null ? Math.round((now - before) * 10) / 10 : null;
 
 function CbbDashboard() {
-  const {
-    games: serverGames,
-    teams,
-    conferences,
-    rankings,
-    season,
-    isLoading,
-    isError,
-  } = useCbbSchedule(60_000);
-  // If the site's server came back with no live or upcoming games, read them from ESPN in the browser.
-  const serverHasCurrent = serverGames.some((g) => g.status === "live" || g.status === "scheduled");
-  const browser = useCbbBrowserGames(!isLoading && !serverHasCurrent);
-  const games = useMemo(() => {
-    if (serverHasCurrent || !browser.data?.length) return serverGames;
-    const known = new Set(serverGames.map((g) => g.id));
-    const confIds = new Set(conferences.keys());
-    const isD1 = (id: string, confId: string) => confIds.has(teams.get(id)?.confId || confId);
-    const extra = browser.data
-      .filter((g) => g.status !== "final" && !known.has(g.id))
-      .map((g) => {
-        const ranked = (side: typeof g.home) => ({
-          ...side,
-          rank: side.rank ?? rankings[side.team.id],
-        });
-        const out = { ...g, home: ranked(g.home), away: ranked(g.away) };
-        return isD1(g.home.team.id, g.home.team.confId) && isD1(g.away.team.id, g.away.team.confId)
-          ? out
-          : { ...out, nonDivisionI: true };
-      });
-    return [...serverGames, ...extra];
-  }, [serverGames, serverHasCurrent, browser.data, conferences, teams, rankings]);
+  const { games, teams, conferences, rankings, season, isLoading, isError } =
+    useCbbDashSchedule(60_000);
   const rows = useCbbModel(games);
   const model = useMemo(() => new Map(rows.map((r) => [r.game.id, r])), [rows]);
   // upcoming and live ★ best bets, soonest first
