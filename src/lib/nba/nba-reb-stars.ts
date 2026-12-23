@@ -6,14 +6,15 @@
  *
  * Projection = (0.6 × season rebounds per minute + 0.4 × last-10 rebounds per minute) × recent minutes
  * (exponentially weighted, half-life 5 games), from this season's games only. ★ when it's 10%+ below the
- * line, he has 8+ games, and the under is priced −160 or better.
+ * line, he has 8+ games, and the under is priced −160 or better. ★★ = the under is −110 or better.
  *
- * Research (research/props/nba_model.py, nba_reb.py; site replay of the same rule): 2066-1465 (+6.6% ROI)
- * in 2023-24, 838-689 (+1.2%) in 2024-25, 215-150 (+7.3%) in 2025-26 through January.
+ * Every regular-season opening line 2022-23 to Dec 21, 2026: 9,673 bets, +4.5%; ★★ 3,208 bets, +8.0%; the rest
+ * 6,465, +2.8%. ★ overall and ★★ were both positive in all five seasons.
  */
 export const REB_STAR_EDGE = 0.1;
 export const REB_STAR_MIN_GAMES = 8;
 export const REB_STAR_WORST_PRICE = -160;
+export const REB_STAR_STRONG_PRICE = -110;
 
 /** [season reb/min, last-10 reb/min | null, weighted minutes, games] */
 export type RebInputs = [number, number | null, number, number];
@@ -24,12 +25,42 @@ export type RebStarPick = [string, string, string, string, string, number, numbe
 export interface RebStarsFile {
   season: string;
   updated: string;
-  rule: { edge: number; minGames: number; worstPrice: number };
+  rule: { edge: number; minGames: number; worstPrice: number; strongPrice?: number };
   /** wins, losses, pushes, units (1u at the listed price) */
   record: [number, number, number, number];
+  /** the ★★ part of the record (unders at −110 or better) */
+  strong?: [number, number, number, number];
   picks: RebStarPick[];
   inputs: Record<string, RebInputs>;
 }
+
+/** One of today's ★ picks (scripts/line-history/nba-reb-slate.mjs, refreshed every hour). */
+export interface RebSlatePick {
+  id: string;
+  date: string;
+  game: string;
+  player: string;
+  playerId: string;
+  team: string;
+  proj: number;
+  /** when it first qualified, with the line and under price then: the bet as posted */
+  first: { at: string; line: number; under: number };
+  /** the line and under price now */
+  line: number;
+  under: number | null;
+  /** still a ★ at the line and price now */
+  live: boolean;
+  /** the best under across DraftKings, FanDuel, BetMGM and Caesars in the morning pull: [line, price, book] */
+  best?: [number, number, string] | null;
+}
+export interface RebSlateFile {
+  updated: string;
+  picks: RebSlatePick[];
+}
+
+/** ★★ when the under is −110 or better, else ★. */
+export const rebTier = (under: number | null | undefined) =>
+  under != null && under >= REB_STAR_STRONG_PRICE ? "★★" : "★";
 
 export const rebProjection = (x: RebInputs) => (0.6 * x[0] + 0.4 * (x[1] ?? x[0])) * x[2];
 

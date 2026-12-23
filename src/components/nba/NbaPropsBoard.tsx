@@ -5,8 +5,8 @@ import { Panel, PanelHeader } from "@/components/shared/booth";
 import { Chip, NbaLogo } from "@/components/nba/NbaBits";
 import { STAT_LABEL, STAT_SHORT, pct, statValue, type NbaGame, type NbaLogRow, type NbaGameRosterStat, type NbaPropOffer, type NbaStatKey } from "@/lib/nba/nba";
 import { NBA_RANGE_TARGET, buildRatings, evaluateProp, predictGame, projectStat, ratingRows, type StatProjection } from "@/lib/nba/nba-model";
-import { isRebStar, rebProjection } from "@/lib/nba/nba-reb-stars";
-import { useNbaGameProps, useNbaGameRosterStats, useNbaPrior, useNbaRebStars, useNbaSchedule } from "@/lib/nba/use-nba";
+import { isRebStar, rebProjection, rebTier, type RebSlatePick } from "@/lib/nba/nba-reb-stars";
+import { useNbaGameProps, useNbaGameRosterStats, useNbaPrior, useNbaRebSlate, useNbaRebStars, useNbaSchedule } from "@/lib/nba/use-nba";
 
 const BOARD_STATS: NbaStatKey[] = ["pts", "reb", "ast", "fg3m", "pra"];
 const MORE_STATS: NbaStatKey[] = ["stl", "blk", "tov", "pr", "pa", "ra"];
@@ -184,7 +184,7 @@ export function NbaPropsBoard({
                             className="mr-1 font-mono text-acc"
                             title={`★ Rebound under: projection ${star.toFixed(1)} is 10%+ below the line (season + last-10 rebounds per minute × recent minutes)`}
                           >
-                            ★ Under
+                            {rebTier(Number(o.underOdds))} Under
                           </span>
                         ) : null}
                         {o.market}
@@ -206,7 +206,7 @@ export function NbaPropsBoard({
             </div>
             <p className="px-4 py-3 font-mono text-[10px] uppercase tracking-wider text-faint">
               Edge = model chance of the lean minus the price&apos;s implied chance (vig not removed). ★ = rebound under: research
-              projection 10%+ below the line, 8+ games, under priced −160 or better. A research tool, not betting advice.
+              projection 10%+ below the line, 8+ games, under priced −160 or better (★★ = −110 or better). A research tool, not betting advice.
             </p>
           </>
         ) : (
@@ -303,10 +303,51 @@ export function NbaPropsBoard({
   );
 }
 
-/** This season's graded ★ rebound unders: the record and the latest picks. */
+const price = (o: number | null) => (o == null ? "—" : o > 0 ? `+${o}` : `−${-o}`);
+
+/** One of today's ★ picks: the line and price when it first qualified, what it is now, and the best book. */
+function SlatePick({ p }: { p: RebSlatePick }) {
+  const moved = p.line !== p.first.line || p.under !== p.first.under;
+  return (
+    <li className="flex items-start justify-between gap-3 px-4 py-2.5">
+      <div className="min-w-0">
+        <p className="text-sm">
+          <span className="mr-1 font-mono text-acc">{rebTier(p.first.under)}</span>
+          <Link to="/nba/players/$playerId" params={{ playerId: p.playerId }} className="font-medium hover:text-acc">{p.player}</Link>
+          <span className="ml-2 font-mono text-[10px] text-faint">{p.team}</span>
+        </p>
+        <p className="mt-0.5 font-mono text-[10px] text-faint" suppressHydrationWarning>
+          {p.game} · {new Date(p.date).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })} · proj {p.proj.toFixed(1)}
+        </p>
+      </div>
+      <div className="shrink-0 text-right font-mono text-[12px] tabular-nums">
+        <p>
+          Under {p.first.line} <span className="text-mute">{price(p.first.under)}</span>
+        </p>
+        {moved ? (
+          <p className={`mt-0.5 text-[10px] ${p.live ? "text-faint" : "text-loss"}`}>
+            now {p.line} {price(p.under)}
+            {p.live ? "" : " · no longer a ★"}
+          </p>
+        ) : null}
+        {p.best && p.live ? (
+          <p className="mt-0.5 text-[10px] text-win">
+            best {p.best[0]} {price(p.best[1])} {p.best[2]}
+          </p>
+        ) : null}
+      </div>
+    </li>
+  );
+}
+
+/** This season's graded ★ rebound unders: today's picks, the record and the latest results. */
 export function NbaRebStarsRecord() {
   const stars = useNbaRebStars();
+  const slate = useNbaRebSlate();
+  // the picks as posted, until each game starts
+  const today = (slate.data?.picks ?? []).filter((p) => Date.parse(p.date) > Date.now());
   const f = stars.data;
+  const [sw, sl, , su] = f?.strong ?? [0, 0, 0, 0];
   const [w, l, pu, units] = f?.record ?? [0, 0, 0, 0];
   const roi = w + l ? (units / (w + l)) * 100 : null;
   const recent = (f?.picks ?? []).slice(-8).reverse();
@@ -324,12 +365,38 @@ export function NbaRebStarsRecord() {
           </span>
         }
       />
+      {today.length ? (
+        <div className="border-b border-line/10 pb-1">
+          <p className="px-4 pt-3 font-mono text-[10px] uppercase tracking-wider text-faint">
+            Upcoming · line and price when each first qualified
+          </p>
+          <ul className="divide-y divide-line/5">
+            {today.map((p) => (
+              <SlatePick key={`${p.id}-${p.playerId}`} p={p} />
+            ))}
+          </ul>
+        </div>
+      ) : null}
       <div className="space-y-2 px-4 py-3 text-sm text-mute">
+        {sw + sl ? (
+          <p className="font-mono text-[12px] text-foreground">
+            ★★ this season: {sw}-{sl} · {su > 0 ? "+" : ""}
+            {su.toFixed(2)}u
+          </p>
+        ) : null}
         <p>
           <span className="font-semibold text-foreground">The under when a player&apos;s rebound projection is 10%+ below the line.</span>{" "}
           Projection = rebounds per minute (60% season, 40% last 10 games) × recent minutes, this season&apos;s games only,
-          8+ games played; only when the under is priced −160 or better. Graded at DraftKings&apos; opening line:
-          2066-1465 (+6.6%) in 2023-24, 838-689 (+1.2%) in 2024-25 and 215-150 (+7.3%) in 2025-26 through January.
+          8+ games played; only when the under is priced −160 or better. Graded at the opening line: +4.5% on 9,673 bets
+          since 2022-23, positive every season.
+        </p>
+        <p>
+          <span className="font-mono text-acc">★★</span> = the under is −110 or better: +8.0% on 3,208 bets, positive every
+          season. The rest made +2.8%.
+        </p>
+        <p>
+          <span className="font-semibold text-foreground">Bet these early.</span> Books move toward this side: the same picks did
+          worse at the closing number in 2023-24 and this season.
         </p>
         <p className="font-mono text-[10px] text-faint">
           The −160 cut was picked after seeing those seasons (heavily juiced unders won often but lost money every season).

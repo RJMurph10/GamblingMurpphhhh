@@ -25,7 +25,9 @@ import {
   replayRebStars,
   REB_STAR_EDGE,
   REB_STAR_MIN_GAMES,
+  REB_STAR_STRONG_PRICE,
   REB_STAR_WORST_PRICE,
+  rebRecord,
 } from "./nba-reb-stars.mjs";
 import { EXTRA_OU, milestonesOf, specialsOf } from "./prop-markets.mjs";
 import { gradeSpecial, marketsFor } from "./prop-grading.mjs";
@@ -340,15 +342,8 @@ async function main() {
     index.seasons[season] = [...byDay.keys()].sort();
     if (KEY === "nba" && replay.length) {
       replay.sort((a, b) => a.date.localeCompare(b.date));
-      const { picks, inputs } = replayRebStars(replay);
-      const w = picks.filter((p) => p[9] === "win").length;
-      const l = picks.filter((p) => p[9] === "loss").length;
-      const units = picks.reduce((u, p) => {
-        if (p[9] === "push") return u;
-        const o = Number(p[6]);
-        const win = Number.isFinite(o) && o !== 0 ? (o < 0 ? 100 / -o : o / 100) : 100 / 110;
-        return u + (p[9] === "win" ? win : -1);
-      }, 0);
+      const { picks, inputs, names } = replayRebStars(replay);
+      const record = rebRecord(picks);
       await writeFile(
         join(OUT, KEY, `reb-stars-${season}.json`),
         JSON.stringify({
@@ -358,16 +353,21 @@ async function main() {
             edge: REB_STAR_EDGE,
             minGames: REB_STAR_MIN_GAMES,
             worstPrice: REB_STAR_WORST_PRICE,
+            strongPrice: REB_STAR_STRONG_PRICE,
           },
-          record: [w, l, picks.length - w - l, Math.round(units * 100) / 100],
+          record,
+          // the ★★ part of it: unders priced -110 or better
+          strong: rebRecord(picks.filter((p) => Number(p[6]) >= REB_STAR_STRONG_PRICE)),
           // [date, gameId, game, player, team, opening line, under price, projection, rebounds, result]
           picks,
           // athleteId → [season reb/min, last-10 reb/min | null, weighted minutes, games]
           inputs,
+          // athleteId → [player, team], to match the upcoming lines (nba-reb-slate.mjs)
+          names,
         }),
       );
       console.log(
-        `nba ${season} ★ rebound unders: ${w}-${l} (${units.toFixed(1)}u), ${Object.keys(inputs).length} players`,
+        `nba ${season} ★ rebound unders: ${record[0]}-${record[1]} (${record[3]}u), ${Object.keys(inputs).length} players`,
       );
     }
     console.log(`${KEY} ${season}: ${byDay.size} days, ${[...byDay.values()].flat().length} games`);

@@ -9,6 +9,7 @@ import {
   fetchNbaPlayerProfile,
   fetchNbaPriorTeams,
   fetchNbaEdges,
+  fetchNbaRebSlate,
   fetchNbaRebStars,
   fetchNbaStars,
   fetchNbaInjuries,
@@ -67,6 +68,11 @@ export const getNbaGameDetail = createServerFn({ method: "GET" })
 export const getNbaEdges = createServerFn({ method: "GET" }).handler(async () => fetchNbaEdges());
 export const getNbaRebStars = createServerFn({ method: "GET" }).handler(async () =>
   fetchNbaRebStars(),
+);
+
+/** Today's ★ rebound unders, with the line and price when each first qualified. */
+export const getNbaRebSlate = createServerFn({ method: "GET" }).handler(async () =>
+  fetchNbaRebSlate(),
 );
 
 /** 20+ ppg regulars per team and today's injury report (star-absence adjustment to totals). */
