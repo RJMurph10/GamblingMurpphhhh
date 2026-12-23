@@ -1,3 +1,4 @@
+import type { PropUndersFile } from "./prop-unders";
 import { gameFirst, scheduleFirst } from "@/lib/shared/snapshots.server";
 import { createServerFn } from "@tanstack/react-start";
 import { fetchCfbConferenceLeaguePlayers } from "../shared/league-players.server";
@@ -111,3 +112,20 @@ export const getCfbPastPlaces = createServerFn({ method: "GET" })
       return {} as Record<string, [string, string, string]>;
     }
   });
+
+/** This season's tracked prop unders (scripts/cfb/prop-unders.mjs, refreshed hourly); null before the first run. */
+export const getCfbPropUnders = createServerFn({ method: "GET" }).handler(
+  async (): Promise<PropUndersFile | null> => {
+    const now = new Date();
+    // January bowls belong to the season that started the year before
+    const season = now.getUTCFullYear() - (now.getUTCMonth() < 6 ? 1 : 0);
+    try {
+      const res = await fetch(
+        `https://raw.githubusercontent.com/RJMurph10/gamblingnfl/props-site/cfb/prop-unders-${season}.json`,
+      );
+      return res.ok ? ((await res.json()) as PropUndersFile) : null;
+    } catch {
+      return null;
+    }
+  },
+);

@@ -1,0 +1,63 @@
+# College football player props with results: props-site/cfb/<season>/<day>.json, graded from ESPN's free
+# box scores against the closing boards already saved in props-site/cfb/closed. Then the tracked prop unders
+# (prop-unders.mjs): every FBS game's box score in cfb/logs-<season>.json and the picks and record in
+# cfb/prop-unders-<season>.json. No odds API requests. Runs after the afternoon and the night games, when
+# these scripts change on main, or on demand.
+name: College football prop grades
+
+on:
+  schedule:
+    - cron: "38 5 * * *"
+    - cron: "38 14 * * *"
+  push:
+    branches: [main]
+    paths:
+      - scripts/cfb/grade-cfb-props.mjs
+      - scripts/cfb/prop-unders.mjs
+      - .github/workflows/cfb-prop-grades.yml
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cfb-prop-grades
+  cancel-in-progress: false
+
+jobs:
+  grade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: app
+          sparse-checkout: |
+            scripts/cfb
+            scripts/line-history
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Grade and publish
+        run: |
+          set -e
+          url="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          git clone -q --depth 1 --branch props-site "$url" site
+          node app/scripts/cfb/grade-cfb-props.mjs --site site --out out/cfb
+          node app/scripts/cfb/prop-unders.mjs --site site --refresh --logs out/cfb
+          for attempt in 1 2 3 4 5; do
+            rm -rf site && git clone -q --depth 1 --branch props-site "$url" site
+            cp -r out/cfb/. site/cfb/
+            # on the fresh copy, so picks the hourly job just posted are kept
+            node app/scripts/cfb/prop-unders.mjs --site site
+            cd site
+            git config user.name "line-history-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A cfb
+            if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+            git commit -q -m "cfb prop grades $(date -u +%Y-%m-%dT%H:%MZ)"
+            if git push -q origin props-site; then exit 0; fi
+            cd ..
+            sleep $((attempt * 15))
+          done
+          exit 1

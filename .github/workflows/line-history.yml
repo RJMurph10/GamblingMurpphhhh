@@ -30,6 +30,7 @@ jobs:
           sparse-checkout: |
             scripts/line-history
             scripts/cbb
+            scripts/cfb
 
       - name: Check out the data (line-history branch)
         run: |
@@ -81,6 +82,8 @@ jobs:
             node app/scripts/cbb/build-season.mjs --data data-repo/data --out site-repo || echo "CBB season build failed"
             # women's college basketball, the same way
             node app/scripts/cbb/build-season.mjs --league wcbb --data data-repo/data --out site-repo || echo "WCBB season build failed"
+            # college football prop unders: new picks, at the line and price when each first qualified
+            node app/scripts/cfb/prop-unders.mjs --site site-repo || echo "CFB prop unders failed"
             cd site-repo
             git config user.name "line-history-bot"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

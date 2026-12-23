@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageTitle, Panel, PanelHeader, RankedLogo } from "@/components/shared/booth";
+import { CfbPropUnders } from "@/components/cfb/CfbPropUnders";
 import { CfbScopePicker } from "@/components/cfb/CfbScope";
 import { GamePropAnalysis } from "@/components/shared/GamePropAnalysis";
 import type { Game } from "@/data/shared/games";
@@ -141,6 +142,10 @@ function CfbPropsPage() {
           />
         }
       />
+
+      <div className="mb-6 empty:hidden">
+        <CfbPropUnders />
+      </div>
 
       {schedule.isLoading ? (
         <Panel>
