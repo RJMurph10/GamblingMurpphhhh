@@ -189,3 +189,34 @@ export function useCbbTeamSchedule(teamId: string, enabled = true) {
     retry: 1,
   });
 }
+
+/**
+ * The season's schedule for the dashboard and the home page. If the site's server came back with no live
+ * or upcoming games, they're read from ESPN in the browser.
+ */
+export function useCbbDashSchedule(refetchMs: number | false = 60_000) {
+  const schedule = useCbbSchedule(refetchMs);
+  const { games: serverGames, teams, conferences, rankings, isLoading } = schedule;
+  const serverHasCurrent = serverGames.some((g) => g.status === "live" || g.status === "scheduled");
+  const browser = useCbbBrowserGames(!isLoading && !serverHasCurrent);
+  const games = useMemo(() => {
+    if (serverHasCurrent || !browser.data?.length) return serverGames;
+    const known = new Set(serverGames.map((g) => g.id));
+    const confIds = new Set(conferences.keys());
+    const isD1 = (id: string, confId: string) => confIds.has(teams.get(id)?.confId || confId);
+    const extra = browser.data
+      .filter((g) => g.status !== "final" && !known.has(g.id))
+      .map((g) => {
+        const ranked = (side: typeof g.home) => ({
+          ...side,
+          rank: side.rank ?? rankings[side.team.id],
+        });
+        const out = { ...g, home: ranked(g.home), away: ranked(g.away) };
+        return isD1(g.home.team.id, g.home.team.confId) && isD1(g.away.team.id, g.away.team.confId)
+          ? out
+          : { ...out, nonDivisionI: true };
+      });
+    return [...serverGames, ...extra];
+  }, [serverGames, serverHasCurrent, browser.data, conferences, teams, rankings]);
+  return { ...schedule, games };
+}

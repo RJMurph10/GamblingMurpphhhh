@@ -1,19 +1,18 @@
 /**
  * The home page: every league on one page (owner, Dec 20). Top to bottom: a row of every league (tap one
  * for its dashboard), the models graded together with a units chart, a ticker of each league's model
- * (logo, units, mini chart; drag it, tap for its Model page), the games live now and today's games in
- * every league's Recent games layout (no picks, no All tab), each with
- * tabs by league logo. Today is the Eastern date the leagues' schedules use; finished games stay at the
- * bottom of today's list as finals.
+ * (logo, units, mini chart; drag it, tap for its Model page), then a tab per league (by logo) with that
+ * league's own dashboard tables: live, upcoming by day and recent games (LeagueGames).
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Panel, PanelHeader } from "@/components/shared/booth";
 import { LEAGUES, type League } from "@/lib/shared/leagues";
 import { LEAGUE_LOGOS, leagueHome } from "@/lib/shared/league-logos";
-import { useTodayGames, type TodayGame } from "@/lib/shared/live-leagues.functions";
+import { useTodayGames, useWeekLeagues } from "@/lib/shared/live-leagues.functions";
 import { useHomeModels, type HomeModel } from "@/lib/shared/home-models";
 import { PROBES } from "@/components/home/HomeModelProbes";
+import { LeagueGames } from "@/components/home/LeagueGames";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -50,14 +49,6 @@ function LeagueLogo({ id, className = "size-6" }: { id: string; className?: stri
 
 /** A league's model page: the NFL's is /model, the rest under their prefix. */
 const modelPath = (l: League) => (l.id === "nfl" ? "/model" : `${l.prefix}/model`);
-
-/** A game's page on this site (the college lacrosse pages use the NCAA's ids, so its list). */
-function gamePath(g: TodayGame): string {
-  if (g.league === "nfl") return `/games/espn-${g.id}`;
-  if (g.league === "cfb") return `/cfb/games/cfb-${g.id}`;
-  if (g.league === "clax") return "/clax/games";
-  return `/${g.league}/games/${g.id}`;
-}
 
 const SAVED = "home-models-v1";
 
@@ -290,185 +281,46 @@ function Ticker({ models }: { models: HomeModel[] }) {
 }
 
 /** League tabs by logo: each league with a game in the list (and how many); one league at a time. */
+/** The leagues to look at: logo, plus today's games (or how many are live, with a green dot). */
 function LeagueTabs({
-  games,
+  ids,
   value,
+  counts,
+  liveCounts,
   onChange,
 }: {
-  games: TodayGame[];
+  ids: string[];
   value: string;
+  counts: Map<string, number>;
+  liveCounts: Map<string, number>;
   onChange: (v: string) => void;
 }) {
-  const counts = new Map<string, number>();
-  for (const g of games) counts.set(g.league, (counts.get(g.league) ?? 0) + 1);
-  const tabs = live.map((l) => l.id).filter((id) => counts.has(id));
   return (
-    <div className="flex gap-1.5 overflow-x-auto px-4 pb-2" role="tablist" aria-label="League">
-      {tabs.map((t) => (
-        <button
-          key={t}
-          type="button"
-          role="tab"
-          aria-selected={value === t}
-          aria-label={byId.get(t)?.short}
-          onClick={() => onChange(t)}
-          className={`flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-mono text-[11px] font-semibold ring-1 ${
-            value === t
-              ? "bg-acc/10 text-acc ring-acc/40"
-              : "text-mute ring-line/10 hover:text-foreground"
-          }`}
-        >
-          <LeagueLogo id={t} className="h-5 w-6" />
-          <span className="tabular-nums">{counts.get(t)}</span>
-        </button>
-      ))}
-    </div>
-  );
-}
-
-/**
- * Spread / total colors like every league's Recent games: neutral before the start, green/red against
- * the line while live or final (a push is yellow once final).
- */
-function marketClasses(g: TodayGame): { spread: string; total: string } {
-  const neutral = "text-mute";
-  if (g.state === "pre" || g.home.score == null || g.away.score == null)
-    return { spread: neutral, total: neutral };
-  const win = "text-win font-semibold";
-  const loss = "text-loss font-semibold";
-  const push = g.state === "in" ? loss : "text-yellow-400 font-semibold";
-  const a = g.away.score;
-  const h = g.home.score;
-  let spread = neutral;
-  if (g.spread != null && g.spread !== 0) {
-    const vs = (g.spread < 0 ? h - a : a - h) - Math.abs(g.spread);
-    spread = vs > 0 ? win : vs < 0 ? loss : push;
-  }
-  let total = neutral;
-  if (g.total != null) total = a + h > g.total ? win : a + h < g.total ? loss : push;
-  return { spread, total };
-}
-
-function TeamLogo({ side }: { side: TodayGame["home"] }) {
-  return side.logo ? (
-    <img
-      src={side.logo}
-      alt={side.abbr}
-      loading="lazy"
-      className="size-5 shrink-0 object-contain"
-    />
-  ) : (
-    <span className="grid size-5 shrink-0 place-items-center font-mono text-[8px] text-mute">
-      {side.abbr}
-    </span>
-  );
-}
-
-const lineText = (n: number) => n.toFixed(1).replace(/\.0$/, "");
-
-/** One game in the Recent games layout: time (league under it), matchup with the venue, spread, total. */
-function GameRow({ g }: { g: TodayGame }) {
-  const scored = g.state !== "pre";
-  const { spread, total } = marketClasses(g);
-  const time = new Date(g.start).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-  const fav = g.spread == null || g.spread === 0 ? null : g.spread < 0 ? g.home : g.away;
-  const score = (n: number | null) => (scored ? (n ?? "") : "");
-  return (
-    <tr className="hover:bg-line/5">
-      <td className="overflow-hidden whitespace-nowrap px-4 py-2.5 font-mono text-mute">
-        <span className={`block ${g.state === "in" ? "font-semibold text-acc" : ""}`}>
-          {g.state === "pre" ? time : g.state === "post" ? "Final" : g.detail}
-        </span>
-      </td>
-      <td className="px-2 py-2.5 text-center">
-        <Link
-          to={gamePath(g) as "/"}
-          className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-1.5 font-mono font-semibold tabular-nums hover:text-acc"
-        >
-          <span className="flex items-center justify-end gap-1.5">
-            <span className="w-7 text-right">{score(g.away.score)}</span>
-            <TeamLogo side={g.away} />
-          </span>
-          <span className="font-sans font-normal text-mute">@</span>
-          <span className="flex items-center gap-1.5">
-            <TeamLogo side={g.home} />
-            <span className="w-7 text-left">{score(g.home.score)}</span>
-          </span>
-        </Link>
-        {g.venue ? (
-          <span
-            className="mx-auto block max-w-full truncate text-[10px] text-faint"
-            title={g.venue}
+    <div className="flex gap-2 overflow-x-auto p-0.5" role="tablist" aria-label="League">
+      {ids.map((t) => {
+        const on = liveCounts.get(t);
+        const n = on ?? counts.get(t);
+        return (
+          <button
+            key={t}
+            type="button"
+            role="tab"
+            aria-selected={value === t}
+            aria-label={`${byId.get(t)?.short}${on ? `, ${on} live` : ""}`}
+            onClick={() => onChange(t)}
+            className={`flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-mono text-[11px] font-semibold ring-1 ${
+              value === t
+                ? "bg-acc/10 text-acc ring-acc/40"
+                : "text-mute ring-line/10 hover:text-foreground"
+            }`}
           >
-            {g.venue}
-          </span>
-        ) : null}
-      </td>
-      <td className={`whitespace-nowrap px-2 py-2.5 text-right font-mono tabular-nums ${spread}`}>
-        {g.spread == null ? (
-          "—"
-        ) : fav ? (
-          <span className="inline-flex items-center justify-end gap-1">
-            <TeamLogo side={fav} />-{lineText(Math.abs(g.spread))}
-          </span>
-        ) : (
-          "PK"
-        )}
-      </td>
-      <td className={`whitespace-nowrap px-4 py-2.5 text-right font-mono tabular-nums ${total}`}>
-        {g.total == null ? "—" : lineText(g.total)}
-      </td>
-    </tr>
-  );
-}
-
-function GamesPanel({
-  title,
-  aside,
-  games,
-  empty,
-}: {
-  title: string;
-  aside?: string;
-  games: TodayGame[];
-  empty: string;
-}) {
-  // one league at a time (no All tab): the first league with a game until another is tapped
-  const [tab, setTab] = useState<string | null>(null);
-  const first = live.find((l) => games.some((g) => g.league === l.id))?.id ?? "";
-  const cur = tab && games.some((g) => g.league === tab) ? tab : first;
-  const shown = games.filter((g) => g.league === cur);
-  return (
-    <Panel padded={false}>
-      <PanelHeader
-        title={title}
-        aside={aside ? <span className="label-mono">{aside}</span> : undefined}
-      />
-      {games.length ? (
-        <>
-          <LeagueTabs games={games} value={cur} onChange={setTab} />
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[320px] text-sm" style={{ tableLayout: "fixed" }}>
-              <thead>
-                <tr className="text-left font-mono text-[10px] uppercase tracking-wider text-faint">
-                  <th className="w-[21%] px-4 py-2 font-normal">Time</th>
-                  <th className="w-[37%] px-2 py-2 text-center font-normal">Matchup</th>
-                  <th className="w-[22%] px-2 py-2 text-right font-normal">Spread</th>
-                  <th className="w-[20%] px-4 py-2 text-right font-normal">Total</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line/5">
-                {shown.map((g) => (
-                  <GameRow key={`${g.league}-${g.id}`} g={g} />
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </>
-      ) : (
-        <p className="px-4 py-6 text-center font-mono text-xs text-mute">{empty}</p>
-      )}
-    </Panel>
+            <LeagueLogo id={t} className="h-5 w-6" />
+            {on ? <span className="size-1.5 animate-pulse rounded-full bg-emerald-400" /> : null}
+            {n ? <span className="tabular-nums">{n}</span> : null}
+          </button>
+        );
+      })}
+    </div>
   );
 }
 
@@ -477,17 +329,23 @@ function HomePage() {
   const models = useHomeModels();
   const games = useMemo(() => todayQ.data ?? [], [todayQ.data]);
   const liveGames = games.filter((g) => g.state === "in");
-  // today's games that haven't started, then today's finals at the bottom
-  const upcoming = [
-    ...games.filter((g) => g.state === "pre"),
-    ...games.filter((g) => g.state === "post").reverse(),
-  ];
   const counts = useMemo(() => {
     const m = new Map<string, number>();
     for (const g of games) m.set(g.league, (m.get(g.league) ?? 0) + 1);
     return m;
   }, [games]);
   const liveIds = new Set(liveGames.map((g) => g.league));
+  const liveCounts = new Map<string, number>();
+  for (const g of liveGames) liveCounts.set(g.league, (liveCounts.get(g.league) ?? 0) + 1);
+  // one league at a time: any with games today or this week. Opens on one that's live, else playing today
+  const weekQ = useWeekLeagues();
+  const inWeek = new Set(weekQ.data ?? []);
+  const tabs = live.map((l): string => l.id).filter((id) => counts.has(id) || inWeek.has(id));
+  const [tab, setTab] = useState<string | null>(null);
+  const cur =
+    tab && tabs.includes(tab)
+      ? tab
+      : (tabs.find((id) => liveIds.has(id)) ?? tabs.find((id) => counts.has(id)) ?? tabs[0]);
   // each league's dashboard ★ record, worked out one league after another
   const [done, setDone] = useState<Record<string, HomeModel | null>>({});
   // two leagues at a time, so the whole total is ready sooner
@@ -585,22 +443,26 @@ function HomePage() {
         </div>
       </Panel>
 
-      <div className="space-y-4">
-        {liveGames.length ? (
-          <GamesPanel
-            title="Live now"
-            aside={`${liveGames.length} live`}
-            games={liveGames}
-            empty=""
+      {cur ? (
+        <section className="space-y-4" aria-label="Games">
+          <LeagueTabs
+            ids={tabs}
+            value={cur}
+            counts={counts}
+            liveCounts={liveCounts}
+            onChange={setTab}
           />
-        ) : null}
-        <GamesPanel
-          title="Today's games"
-          aside={day}
-          games={upcoming}
-          empty={todayQ.isLoading ? "Loading today's games…" : "No games today in any league."}
-        />
-      </div>
+          <LeagueGames key={cur} league={cur} />
+        </section>
+      ) : (
+        <Panel>
+          <p className="text-center font-mono text-xs text-mute">
+            {todayQ.isLoading || weekQ.isLoading
+              ? "Loading games…"
+              : "No games this week in any league."}
+          </p>
+        </Panel>
+      )}
     </>
   );
 }

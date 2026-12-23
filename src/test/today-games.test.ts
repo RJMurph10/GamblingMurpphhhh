@@ -60,12 +60,31 @@ describe("today's games on the home page", () => {
   });
 });
 
-describe("ESPN's odds line → the home spread", () => {
-  it("reads the favorite from the abbreviation", async () => {
-    const { homeSpreadFrom } = await import("@/lib/shared/live-leagues.server");
-    expect(homeSpreadFrom("GS -8.5", "MIL", "GS")).toBe(8.5);
-    expect(homeSpreadFrom("BOS -8.5", "BOS", "DET")).toBe(-8.5);
-    expect(homeSpreadFrom("EVEN", "BOS", "DET")).toBe(0);
-    expect(homeSpreadFrom("XYZ -3", "BOS", "DET")).toBeNull();
+describe("leagues with a game this week", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.resetModules();
+  });
+
+  it("asks for tomorrow through six days out, a few events at most, and lists leagues with one", async () => {
+    const urls: string[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        urls.push(url);
+        const events = /football\/|basketball\/nba/.test(url) ? [{ id: "1" }] : [];
+        return new Response(JSON.stringify({ events }));
+      }),
+    );
+    const { easternDay, fetchWeekLeagues } = await import("@/lib/shared/live-leagues.server");
+    expect((await fetchWeekLeagues()).sort()).toEqual(["cfb", "nba", "nfl"]);
+    const d = (n: number) => easternDay(Date.now() + n * 86_400_000).replace(/-/g, "");
+    expect(urls.every((u) => u.includes(`dates=${d(1)}-${d(6)}`) && u.includes("limit=5"))).toBe(
+      true,
+    );
+    expect(urls.find((u) => u.includes("college-football"))).toContain("groups=80");
+    const n = urls.length;
+    await fetchWeekLeagues();
+    expect(urls.length).toBe(n); // kept
   });
 });
