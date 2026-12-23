@@ -1,7 +1,39 @@
 {
  "day": "2026-12-23",
- "updated": "2026-12-23T08:53:58.603Z",
+ "updated": "2026-12-23T11:52:38.687Z",
  "picks": [
+  {
+   "id": "401910172-spread",
+   "game": "DET @ ATL",
+   "tip": "2026-12-24T00:00Z",
+   "market": "spread",
+   "pick": "DET +1.5",
+   "line": -1.5,
+   "open": -1.5,
+   "model": -0.2,
+   "edge": 1.7,
+   "best": false,
+   "firstSeen": "2026-12-23T11:52:38.687Z",
+   "latest": -1.5,
+   "latestAt": "2026-12-23T11:52:38.687Z",
+   "alerted": false
+  },
+  {
+   "id": "401910172-total",
+   "game": "DET @ ATL",
+   "tip": "2026-12-24T00:00Z",
+   "market": "total",
+   "pick": "Over 217.5",
+   "line": 217.5,
+   "open": 217.5,
+   "model": 223.3,
+   "edge": 5.8,
+   "best": false,
+   "firstSeen": "2026-12-23T11:52:38.687Z",
+   "latest": 219.5,
+   "latestAt": "2026-12-23T11:52:38.687Z",
+   "alerted": false
+  },
   {
    "id": "401910173-spread",
    "game": "CHA @ ORL",
@@ -15,7 +47,7 @@
    "best": false,
    "firstSeen": "2026-12-23T02:57:43.946Z",
    "latest": -3.5,
-   "latestAt": "2026-12-23T02:57:43.946Z",
+   "latestAt": "2026-12-23T11:52:38.687Z",
    "alerted": false
   },
   {
@@ -30,8 +62,24 @@
    "edge": 9.8,
    "best": true,
    "firstSeen": "2026-12-23T02:57:43.946Z",
-   "latest": 207.5,
-   "latestAt": "2026-12-23T02:57:43.946Z",
+   "latest": 208.5,
+   "latestAt": "2026-12-23T11:52:38.687Z",
+   "alerted": false
+  },
+  {
+   "id": "401910174-spread",
+   "game": "CLE @ WSH",
+   "tip": "2026-12-24T00:00Z",
+   "market": "spread",
+   "pick": "WSH +7.5",
+   "line": 7.5,
+   "open": 7.5,
+   "model": -3.1,
+   "edge": 4.4,
+   "best": false,
+   "firstSeen": "2026-12-23T11:52:38.687Z",
+   "latest": 7.5,
+   "latestAt": "2026-12-23T11:52:38.687Z",
    "alerted": false
   },
   {
@@ -46,8 +94,8 @@
    "edge": 2.6,
    "best": false,
    "firstSeen": "2026-12-23T02:57:43.946Z",
-   "latest": -10.5,
-   "latestAt": "2026-12-23T02:57:43.946Z",
+   "latest": -9.5,
+   "latestAt": "2026-12-23T11:52:38.687Z",
    "alerted": false
   },
   {
@@ -63,7 +111,7 @@
    "best": false,
    "firstSeen": "2026-12-23T02:57:43.946Z",
    "latest": 11.5,
-   "latestAt": "2026-12-23T02:57:43.946Z",
+   "latestAt": "2026-12-23T11:52:38.687Z",
    "alerted": false
   },
   {
@@ -79,7 +127,7 @@
    "best": false,
    "firstSeen": "2026-12-23T02:57:43.946Z",
    "latest": -7.5,
-   "latestAt": "2026-12-23T02:57:43.946Z",
+   "latestAt": "2026-12-23T11:52:38.687Z",
    "alerted": false
   },
   {
@@ -95,7 +143,55 @@
    "best": false,
    "firstSeen": "2026-12-23T02:57:43.946Z",
    "latest": 223.5,
-   "latestAt": "2026-12-23T02:57:43.946Z",
+   "latestAt": "2026-12-23T11:52:38.687Z",
+   "alerted": false
+  },
+  {
+   "id": "401910179-spread",
+   "game": "HOU @ PHI",
+   "tip": "2026-12-24T00:30Z",
+   "market": "spread",
+   "pick": "PHI +6.5",
+   "line": 6.5,
+   "open": 4.5,
+   "model": -5.5,
+   "edge": 1,
+   "best": false,
+   "firstSeen": "2026-12-23T11:52:38.687Z",
+   "latest": 6.5,
+   "latestAt": "2026-12-23T11:52:38.687Z",
+   "alerted": false
+  },
+  {
+   "id": "401910180-spread",
+   "game": "TOR @ MEM",
+   "tip": "2026-12-24T01:00Z",
+   "market": "spread",
+   "pick": "TOR +7.5",
+   "line": -7.5,
+   "open": -6.5,
+   "model": 3.4,
+   "edge": 4.1,
+   "best": false,
+   "firstSeen": "2026-12-23T11:52:38.687Z",
+   "latest": -7.5,
+   "latestAt": "2026-12-23T11:52:38.687Z",
+   "alerted": false
+  },
+  {
+   "id": "401910182-spread",
+   "game": "OKC @ NO",
+   "tip": "2026-12-24T01:00Z",
+   "market": "spread",
+   "pick": "OKC +1.5",
+   "line": -1.5,
+   "open": -1.5,
+   "model": -7.2,
+   "edge": 8.7,
+   "best": false,
+   "firstSeen": "2026-12-23T11:52:38.687Z",
+   "latest": -1.5,
+   "latestAt": "2026-12-23T11:52:38.687Z",
    "alerted": false
   },
   {
@@ -111,7 +207,55 @@
    "best": false,
    "firstSeen": "2026-12-23T02:57:43.946Z",
    "latest": 233.5,
-   "latestAt": "2026-12-23T02:57:43.946Z",
+   "latestAt": "2026-12-23T11:52:38.687Z",
+   "alerted": false
+  },
+  {
+   "id": "401910185-spread",
+   "game": "DAL @ SAC",
+   "tip": "2026-12-24T03:00Z",
+   "market": "spread",
+   "pick": "DAL -5.5",
+   "line": 5.5,
+   "open": 5.5,
+   "model": -7.8,
+   "edge": 2.3,
+   "best": false,
+   "firstSeen": "2026-12-23T11:52:38.687Z",
+   "latest": 5.5,
+   "latestAt": "2026-12-23T11:52:38.687Z",
+   "alerted": false
+  },
+  {
+   "id": "401910185-total",
+   "game": "DAL @ SAC",
+   "tip": "2026-12-24T03:00Z",
+   "market": "total",
+   "pick": "Over 223.5",
+   "line": 223.5,
+   "open": 223.5,
+   "model": 228.8,
+   "edge": 5.3,
+   "best": false,
+   "firstSeen": "2026-12-23T11:52:38.687Z",
+   "latest": 226.5,
+   "latestAt": "2026-12-23T11:52:38.687Z",
+   "alerted": false
+  },
+  {
+   "id": "401910186-spread",
+   "game": "GS @ LAC",
+   "tip": "2026-12-24T03:30Z",
+   "market": "spread",
+   "pick": "LAC +5.5",
+   "line": 5.5,
+   "open": 4.5,
+   "model": -1.6,
+   "edge": 3.9,
+   "best": false,
+   "firstSeen": "2026-12-23T11:52:38.687Z",
+   "latest": 5.5,
+   "latestAt": "2026-12-23T11:52:38.687Z",
    "alerted": false
   }
  ]
