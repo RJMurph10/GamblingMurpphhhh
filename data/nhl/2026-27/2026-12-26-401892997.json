@@ -1,0 +1,275 @@
+{
+ "id": "401892997",
+ "league": "nhl",
+ "date": "2026-12-27T00:00Z",
+ "name": "TOR @ MTL",
+ "away": {
+  "id": "21",
+  "abbr": "TOR",
+  "name": "Toronto Maple Leafs",
+  "score": 0
+ },
+ "home": {
+  "id": "10",
+  "abbr": "MTL",
+  "name": "Montreal Canadiens",
+  "score": 0
+ },
+ "neutral": false,
+ "venue": "Bell Centre",
+ "seasonType": 2,
+ "state": "pre",
+ "lines": {},
+ "props": {
+  "open": {
+   "at": "2026-12-23T17:27:23.382Z",
+   "provider": 100,
+   "count": 1,
+   "rows": [
+  {"a":null,"t":"Will There Be Overtime?","ti":"153","cur":[null,260,null]}
+ ],
+   "sample": [
+    {
+     "competition": {
+      "id": "401892997"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "153",
+      "name": "Will There Be Overtime?"
+     },
+     "odds": {
+      "american": {
+       "value": "+260",
+       "open": "+260"
+      },
+      "decimal": {
+       "value": "3.60",
+       "open": "3.60"
+      },
+      "fraction": {
+       "value": "13/5",
+       "open": "13/5"
+      },
+      "total": {}
+     },
+     "lastUpdated": "2026-12-23T20:25Z",
+     "current": {},
+     "open": {}
+    }
+   ]
+  }
+ },
+ "names": {
+  "5160": [
+   "John Tavares",
+   "TOR"
+  ],
+  "5488": [
+   "Oliver Ekman-Larsson",
+   "TOR"
+  ],
+  "5571": [
+   "Sergei Bobrovsky",
+   "TOR"
+  ],
+  "5592": [
+   "Chris Tanev",
+   "TOR"
+  ],
+  "5833": [
+   "Chris Kreider",
+   "MTL"
+  ],
+  "2562602": [
+   "Phillip Danault",
+   "MTL"
+  ],
+  "2976833": [
+   "Morgan Rielly",
+   "TOR"
+  ],
+  "2976851": [
+   "Mike Matheson",
+   "MTL"
+  ],
+  "2993474": [
+   "Colton Sissons",
+   "TOR"
+  ],
+  "3020803": [
+   "Jake McCabe",
+   "TOR"
+  ],
+  "3024916": [
+   "Teddy Blueger",
+   "TOR"
+  ],
+  "3042110": [
+   "Miles Wood",
+   "TOR"
+  ],
+  "3042111": [
+   "Nick Paul",
+   "TOR"
+  ],
+  "3067313": [
+   "Anthony Stolarz",
+   "TOR"
+  ],
+  "3069273": [
+   "Dakota Mermis",
+   "TOR"
+  ],
+  "3069687": [
+   "Josh Anderson",
+   "MTL"
+  ],
+  "3096102": [
+   "Troy Stecher",
+   "TOR"
+  ],
+  "3114736": [
+   "William Nylander",
+   "TOR"
+  ],
+  "3114755": [
+   "Dylan Larkin",
+   "MTL"
+  ],
+  "3149843": [
+   "Darren Raddysh",
+   "TOR"
+  ],
+  "3904098": [
+   "Jack Roslovic",
+   "TOR"
+  ],
+  "3942064": [
+   "Alexandre Carrier",
+   "MTL"
+  ],
+  "4024123": [
+   "Auston Matthews",
+   "TOR"
+  ],
+  "4063569": [
+   "Zack MacEwen",
+   "TOR"
+  ],
+  "4197009": [
+   "Brandon Duhaime",
+   "TOR"
+  ],
+  "4233594": [
+   "Nick Suzuki",
+   "MTL"
+  ],
+  "4233880": [
+   "Alexandre Texier",
+   "MTL"
+  ],
+  "4352732": [
+   "Noah Dobson",
+   "MTL"
+  ],
+  "4393049": [
+   "Jake Evans",
+   "MTL"
+  ],
+  "4419778": [
+   "Marshall Rifai",
+   "TOR"
+  ],
+  "4565236": [
+   "Cole Caufield",
+   "MTL"
+  ],
+  "4565237": [
+   "Alex Newhook",
+   "MTL"
+  ],
+  "4587996": [
+   "Kirill Marchenko",
+   "TOR"
+  ],
+  "4588638": [
+   "Dakota Joshua",
+   "TOR"
+  ],
+  "4697399": [
+   "Kaiden Guhle",
+   "MTL"
+  ],
+  "4697412": [
+   "Brendan Brisson",
+   "TOR"
+  ],
+  "4697686": [
+   "Jakub Dobes",
+   "MTL"
+  ],
+  "4874734": [
+   "Zack Bolduc",
+   "MTL"
+  ],
+  "4874943": [
+   "Oliver Kapanen",
+   "MTL"
+  ],
+  "4893969": [
+   "Arber Xhekaj",
+   "MTL"
+  ],
+  "4915349": [
+   "Juraj Slafkovsky",
+   "MTL"
+  ],
+  "5080202": [
+   "Owen Beck",
+   "MTL"
+  ],
+  "5080230": [
+   "Lane Hutson",
+   "MTL"
+  ],
+  "5149157": [
+   "David Reinbacher",
+   "MTL"
+  ],
+  "5149211": [
+   "Easton Cowan",
+   "TOR"
+  ],
+  "5188432": [
+   "Noah Chadwick",
+   "TOR"
+  ],
+  "5188437": [
+   "Jacob Fowler",
+   "MTL"
+  ],
+  "5188457": [
+   "Florian Xhekaj",
+   "MTL"
+  ],
+  "5206955": [
+   "Luke Haymes",
+   "TOR"
+  ],
+  "5216860": [
+   "Ivan Demidov",
+   "MTL"
+  ],
+  "5216900": [
+   "Ben Danford",
+   "TOR"
+  ],
+  "5342529": [
+   "Gavin McKenna",
+   "TOR"
+  ]
+ }
+}

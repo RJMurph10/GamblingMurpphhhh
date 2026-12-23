@@ -1,0 +1,299 @@
+{
+ "id": "401893002",
+ "league": "nhl",
+ "date": "2026-12-27T03:00Z",
+ "name": "VAN @ CGY",
+ "away": {
+  "id": "22",
+  "abbr": "VAN",
+  "name": "Vancouver Canucks",
+  "score": 0
+ },
+ "home": {
+  "id": "3",
+  "abbr": "CGY",
+  "name": "Calgary Flames",
+  "score": 0
+ },
+ "neutral": false,
+ "venue": "Scotiabank Saddledome",
+ "seasonType": 2,
+ "state": "pre",
+ "lines": {},
+ "props": {
+  "open": {
+   "at": "2026-12-23T17:27:23.382Z",
+   "provider": 100,
+   "count": 1,
+   "rows": [
+  {"a":null,"t":"Will There Be Overtime?","ti":"153","cur":[null,260,null]}
+ ],
+   "sample": [
+    {
+     "competition": {
+      "id": "401893002"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "153",
+      "name": "Will There Be Overtime?"
+     },
+     "odds": {
+      "american": {
+       "value": "+260",
+       "open": "+260"
+      },
+      "decimal": {
+       "value": "3.60",
+       "open": "3.60"
+      },
+      "fraction": {
+       "value": "13/5",
+       "open": "13/5"
+      },
+      "total": {}
+     },
+     "lastUpdated": "2026-12-23T20:25Z",
+     "current": {},
+     "open": {}
+    }
+   ]
+  }
+ },
+ "names": {
+  "3797": [
+   "Mikael Backlund",
+   "CGY"
+  ],
+  "5092": [
+   "Luke Schenn",
+   "VAN"
+  ],
+  "5614": [
+   "Brendan Gallagher",
+   "VAN"
+  ],
+  "2562606": [
+   "Jonathan Huberdeau",
+   "CGY"
+  ],
+  "2562625": [
+   "Jamie Oleksiak",
+   "VAN"
+  ],
+  "2562636": [
+   "Ryan Strome",
+   "CGY"
+  ],
+  "3069342": [
+   "Mackenzie MacEachern",
+   "VAN"
+  ],
+  "3096217": [
+   "Thatcher Demko",
+   "VAN"
+  ],
+  "3114997": [
+   "Andreas Englund",
+   "CGY"
+  ],
+  "3149612": [
+   "Joel Hanley",
+   "CGY"
+  ],
+  "3149839": [
+   "Jake Middleton",
+   "CGY"
+  ],
+  "3899979": [
+   "Brock Boeser",
+   "VAN"
+  ],
+  "3900240": [
+   "Jake DeBrusk",
+   "VAN"
+  ],
+  "3942866": [
+   "Guillaume Brisebois",
+   "VAN"
+  ],
+  "4063607": [
+   "Filip Hronek",
+   "VAN"
+  ],
+  "4233566": [
+   "Elias Pettersson",
+   "VAN"
+  ],
+  "4233643": [
+   "Filip Chytil",
+   "VAN"
+  ],
+  "4233685": [
+   "Morgan Frost",
+   "CGY"
+  ],
+  "4312877": [
+   "Zach Whitecloud",
+   "CGY"
+  ],
+  "4319911": [
+   "Devin Cooley",
+   "CGY"
+  ],
+  "4331579": [
+   "Paul Cotter",
+   "VAN"
+  ],
+  "4341584": [
+   "Kevin Lankinen",
+   "VAN"
+  ],
+  "4352750": [
+   "Joel Farabee",
+   "CGY"
+  ],
+  "4378682": [
+   "Akil Thomas",
+   "VAN"
+  ],
+  "4378686": [
+   "Kevin Bahl",
+   "CGY"
+  ],
+  "4392769": [
+   "Brayden Pachal",
+   "CGY"
+  ],
+  "4392883": [
+   "Martin Pospisil",
+   "CGY"
+  ],
+  "4587571": [
+   "Cameron Crotty",
+   "VAN"
+  ],
+  "4587713": [
+   "Linus Karlsson",
+   "VAN"
+  ],
+  "4587843": [
+   "Yegor Sharangovich",
+   "CGY"
+  ],
+  "4587952": [
+   "Dustin Wolf",
+   "CGY"
+  ],
+  "4588170": [
+   "Chase Wouters",
+   "VAN"
+  ],
+  "4697391": [
+   "Marco Rossi",
+   "VAN"
+  ],
+  "4697453": [
+   "Yan Kuznetsov",
+   "CGY"
+  ],
+  "4712146": [
+   "Drew O'Connor",
+   "VAN"
+  ],
+  "4874730": [
+   "Matt Coronato",
+   "CGY"
+  ],
+  "4874733": [
+   "Brennan Othmann",
+   "CGY"
+  ],
+  "4874893": [
+   "William Stromgren",
+   "CGY"
+  ],
+  "4874915": [
+   "Vincent Iorio",
+   "VAN"
+  ],
+  "4894702": [
+   "Cole Reinhardt",
+   "VAN"
+  ],
+  "4894703": [
+   "Leevi Merilainen",
+   "VAN"
+  ],
+  "4915344": [
+   "Simon Nemec",
+   "CGY"
+  ],
+  "4997056": [
+   "Jacob Quillan",
+   "VAN"
+  ],
+  "5073306": [
+   "Adam Klapka",
+   "CGY"
+  ],
+  "5080159": [
+   "Jonathan Lekkerimaki",
+   "VAN"
+  ],
+  "5080163": [
+   "Liam Ohgren",
+   "VAN"
+  ],
+  "5103536": [
+   "Arshdeep Bains",
+   "VAN"
+  ],
+  "5149180": [
+   "Tom Willander",
+   "VAN"
+  ],
+  "5149191": [
+   "Samuel Honzek",
+   "CGY"
+  ],
+  "5188544": [
+   "Kirill Kudryavtsev",
+   "VAN"
+  ],
+  "5188608": [
+   "Jonathan Castagna",
+   "CGY"
+  ],
+  "5188613": [
+   "Aydar Suniev",
+   "CGY"
+  ],
+  "5188640": [
+   "Ty Mueller",
+   "VAN"
+  ],
+  "5206642": [
+   "Zeev Buium",
+   "VAN"
+  ],
+  "5212753": [
+   "Maxim Tsyplakov",
+   "CGY"
+  ],
+  "5216878": [
+   "Zayne Parekh",
+   "CGY"
+  ],
+  "5216897": [
+   "Matvei Gridin",
+   "CGY"
+  ],
+  "5238086": [
+   "Elias N. Pettersson",
+   "VAN"
+  ]
+ }
+}
