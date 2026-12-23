@@ -7,18 +7,18 @@
   "id": "167",
   "abbr": "UNM",
   "name": "New Mexico Lobos",
-  "score": 33
+  "score": 73
  },
  "home": {
   "id": "68",
   "abbr": "BOIS",
   "name": "Boise State Broncos",
-  "score": 23
+  "score": 61
  },
  "neutral": true,
  "venue": "Pavilion (CA)",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-22T21:03:43.832Z",
@@ -477,5 +477,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 73,
+  "home": 61
+ }
 }
