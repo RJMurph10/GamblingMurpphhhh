@@ -18,7 +18,7 @@ on:
     - cron: "47 5 * * 1,2,5" # 11:47pm Central Sun/Mon/Thu, after the night game
   push:
     branches: [main, prop-history, prop-prices]
-    paths: [scripts/line-history/props-daily.trigger]
+    paths: [scripts/line-history/props-daily.trigger, .github/workflows/props-daily.yml]
   workflow_dispatch: {}
 
 permissions:
@@ -43,6 +43,7 @@ jobs:
           path: app
           sparse-checkout: |
             scripts/line-history
+            scripts/nfl
             scripts/wnba
       - uses: actions/setup-node@v4
         with:
