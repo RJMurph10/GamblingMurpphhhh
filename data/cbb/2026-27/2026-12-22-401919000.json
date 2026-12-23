@@ -7,18 +7,18 @@
   "id": "58",
   "abbr": "USF",
   "name": "South Florida Bulls",
-  "score": 0
+  "score": 86
  },
  "home": {
   "id": "232",
   "abbr": "COFC",
   "name": "Charleston Cougars",
-  "score": 0
+  "score": 81
  },
  "neutral": false,
  "venue": "TD Arena",
  "seasonType": 2,
- "state": "pre",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-21T23:00:51.271Z",
@@ -649,5 +649,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 86,
+  "home": 81
+ }
 }

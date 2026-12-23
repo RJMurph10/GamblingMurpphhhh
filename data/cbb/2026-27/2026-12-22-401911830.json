@@ -7,18 +7,18 @@
   "id": "231",
   "abbr": "FUR",
   "name": "Furman Paladins",
-  "score": 0
+  "score": 84
  },
  "home": {
   "id": "2193",
   "abbr": "ETSU",
   "name": "East Tennessee State Buccaneers",
-  "score": 0
+  "score": 86
  },
  "neutral": false,
  "venue": "Freedom Hall (TN)",
  "seasonType": 2,
- "state": "pre",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-21T23:00:51.271Z",
@@ -615,5 +615,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 84,
+  "home": 86
+ }
 }

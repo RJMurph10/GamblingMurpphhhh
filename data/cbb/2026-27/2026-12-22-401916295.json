@@ -7,18 +7,18 @@
   "id": "161",
   "abbr": "FDU",
   "name": "Fairleigh Dickinson Knights",
-  "score": 0
+  "score": 61
  },
  "home": {
   "id": "84",
   "abbr": "IU",
   "name": "Indiana Hoosiers",
-  "score": 0
+  "score": 92
  },
  "neutral": false,
  "venue": "Simon Skjodt Assembly Hall",
  "seasonType": 2,
- "state": "pre",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-22T08:45:02.767Z",
@@ -851,5 +851,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 61,
+  "home": 92
+ }
 }

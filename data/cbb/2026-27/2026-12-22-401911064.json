@@ -7,18 +7,18 @@
   "id": "2750",
   "abbr": "WRST",
   "name": "Wright State Raiders",
-  "score": 0
+  "score": 61
  },
  "home": {
   "id": "193",
   "abbr": "M-OH",
   "name": "Miami (OH) RedHawks",
-  "score": 0
+  "score": 70
  },
  "neutral": false,
  "venue": "Millett Hall",
  "seasonType": 2,
- "state": "pre",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-21T23:00:51.271Z",
@@ -615,5 +615,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 61,
+  "home": 70
+ }
 }
