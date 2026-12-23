@@ -7,18 +7,18 @@
   "id": "2130",
   "abbr": "CHST",
   "name": "Chicago State Cougars",
-  "score": 36
+  "score": 48
  },
  "home": {
   "id": "142",
   "abbr": "MIZ",
   "name": "Missouri Tigers",
-  "score": 59
+  "score": 71
  },
  "neutral": false,
  "venue": "Mizzou Arena",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-22T04:10:08.812Z",
@@ -810,5 +810,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 48,
+  "home": 71
+ }
 }

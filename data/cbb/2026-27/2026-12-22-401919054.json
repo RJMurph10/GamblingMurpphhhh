@@ -7,18 +7,18 @@
   "id": "2277",
   "abbr": "HCU",
   "name": "Houston Christian Huskies",
-  "score": 57
+  "score": 79
  },
  "home": {
   "id": "2628",
   "abbr": "TCU",
   "name": "TCU Horned Frogs",
-  "score": 67
+  "score": 99
  },
  "neutral": false,
  "venue": "Schollmaier Arena",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-22T04:10:08.812Z",
@@ -851,5 +851,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 79,
+  "home": 99
+ }
 }

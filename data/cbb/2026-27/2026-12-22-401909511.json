@@ -7,18 +7,18 @@
   "id": "2099",
   "abbr": "CAN",
   "name": "Canisius Golden Griffins",
-  "score": 40
+  "score": 44
  },
  "home": {
   "id": "305",
   "abbr": "DEP",
   "name": "DePaul Blue Demons",
-  "score": 56
+  "score": 81
  },
  "neutral": false,
  "venue": "Wintrust Arena",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-21T23:00:51.271Z",
@@ -810,5 +810,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 44,
+  "home": 81
+ }
 }
