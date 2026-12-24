@@ -1,4 +1,6 @@
 /** Women's college basketball data hooks for the /wcbb pages. */
+import { gamePollMs } from "@/lib/shared/live-sync";
+import type { WcbbGameDetail } from "./wcbb";
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { withPollRanks } from "@/lib/shared/college-polls";
@@ -54,13 +56,13 @@ export function useWcbbModel(games: WcbbGame[]): WcbbModelRow[] {
   return useMemo(() => runWcbbModel(games), [games]);
 }
 
-/** Box score and play-by-play for one game (refreshed every 15 seconds while it's live). */
-export function useWcbbGameDetail(gameId: string, live: boolean) {
+/** Box score and play-by-play for one game (refreshed every few seconds while it's live). */
+export function useWcbbGameDetail(gameId: string) {
   return useQuery({
     queryKey: ["wcbb-game", gameId],
     queryFn: () => getWcbbGameDetail({ data: { gameId } }),
-    refetchInterval: live ? 15_000 : false,
-    staleTime: 10_000,
+    refetchInterval: (q) => gamePollMs((q.state.data as WcbbGameDetail | undefined)?.game),
+    staleTime: 2_000,
     retry: 1,
   });
 }

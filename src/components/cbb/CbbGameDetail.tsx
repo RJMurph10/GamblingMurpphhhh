@@ -32,6 +32,7 @@ import {
   type CbbPlay,
 } from "@/lib/cbb/cbb";
 import { UNDER_CONFERENCES, type CbbModelRow } from "@/lib/cbb/cbb-model";
+import { withLiveDetail } from "@/lib/shared/live-sync";
 import { useCbbGameDetail, useCbbModel, useCbbSchedule } from "@/lib/cbb/use-cbb";
 import { CbbBestBetBanner } from "@/components/cbb/CbbBestBetBanner";
 import { CbbPropsTab } from "@/components/cbb/CbbPropsTab";
@@ -49,11 +50,11 @@ const BASKETBALL_CLOCK = COLLEGE_BASKETBALL_CLOCK;
 export function CbbGameDetailView({ gameId }: { gameId: string }) {
   const schedule = useCbbSchedule(false);
   const scheduled = schedule.games.find((g) => g.id === gameId);
-  const detail = useCbbGameDetail(gameId, scheduled?.status === "live" || scheduled === undefined);
+  const detail = useCbbGameDetail(gameId);
   const data = detail.data as CbbGameDetail | undefined;
-  // The schedule refreshes more often than the summary, so it wins for the live score; the summary
-  // fills in the halves, and the schedule's stored line wins when the summary has none.
-  const game: CbbGame | undefined =
+  // The schedule gives the teams, lines and venue. It loads once here, so the score and clock come from
+  // the same response as the play-by-play (withLiveDetail).
+  const merged: CbbGame | undefined =
     scheduled && data
       ? {
           ...data.game,
@@ -65,6 +66,7 @@ export function CbbGameDetailView({ gameId }: { gameId: string }) {
           possessionTeamId: scheduled.possessionTeamId ?? data.game.possessionTeamId,
         }
       : (scheduled ?? data?.game);
+  const game = merged && withLiveDetail(merged, data, COLLEGE_RULES);
 
   const started0 = game ? game.status !== "scheduled" : false;
   // Before tip-off the Gamecast is empty, so open on Markets.

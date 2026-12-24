@@ -1,4 +1,6 @@
 /** NBA data hooks for the /nba pages. */
+import { gamePollMs } from "@/lib/shared/live-sync";
+import type { NbaGameDetail } from "./nba";
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -138,12 +140,12 @@ export const useNbaPlayerProfile = (playerId: string) =>
     retry: 1,
   });
 
-export function useNbaGameDetail(gameId: string, live: boolean) {
+export function useNbaGameDetail(gameId: string) {
   return useQuery({
     queryKey: ["nba-game", gameId],
     queryFn: () => getNbaGameDetail({ data: { gameId } }),
-    refetchInterval: live ? 15_000 : false,
-    staleTime: 10_000,
+    refetchInterval: (q) => gamePollMs((q.state.data as NbaGameDetail | undefined)?.game),
+    staleTime: 2_000,
     retry: 1,
   });
 }

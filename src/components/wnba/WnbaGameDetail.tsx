@@ -27,6 +27,7 @@ import {
   type WnbaPlay,
 } from "@/lib/wnba/wnba";
 import type { WnbaModelRow } from "@/lib/wnba/wnba-model";
+import { withLiveDetail, TEN_MINUTE_QUARTERS } from "@/lib/shared/live-sync";
 import { useWnbaGameDetail, useWnbaModel, useWnbaSchedule } from "@/lib/wnba/use-wnba";
 
 type GameTab = "gamecast" | "stats" | "markets" | "props" | "information";
@@ -47,11 +48,11 @@ function oddsLine(game: WnbaGame): string {
 export function WnbaGameDetailView({ gameId }: { gameId: string }) {
   const schedule = useWnbaSchedule(false);
   const scheduled = schedule.games.find((g) => g.id === gameId);
-  const detail = useWnbaGameDetail(gameId, scheduled?.status === "live" || scheduled === undefined);
+  const detail = useWnbaGameDetail(gameId);
   const data = detail.data as WnbaGameDetail | undefined;
-  // The schedule refreshes more often than the summary, so it wins for the live score; the summary
-  // fills in the halves, and the schedule's stored line wins when the summary has none.
-  const game: WnbaGame | undefined =
+  // The schedule gives the teams, lines and venue. It loads once here, so the score and clock come from
+  // the same response as the play-by-play (withLiveDetail).
+  const merged: WnbaGame | undefined =
     scheduled && data
       ? {
           ...data.game,
@@ -63,6 +64,7 @@ export function WnbaGameDetailView({ gameId }: { gameId: string }) {
           possessionTeamId: scheduled.possessionTeamId ?? data.game.possessionTeamId,
         }
       : (scheduled ?? data?.game);
+  const game = merged && withLiveDetail(merged, data, TEN_MINUTE_QUARTERS);
 
   const started0 = game ? game.status !== "scheduled" : false;
   // Before tip-off the Gamecast is empty, so open on Markets.

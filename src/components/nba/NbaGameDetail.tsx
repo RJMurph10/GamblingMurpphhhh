@@ -30,6 +30,8 @@ import {
   type NbaTeamRef,
 } from "@/lib/nba/nba";
 import { predictGame, buildRatings, rowFor, type NbaModelRow } from "@/lib/nba/nba-model";
+import { withLiveDetail } from "@/lib/shared/live-sync";
+import { NBA_RULES } from "@/lib/nba/nba-live";
 import { useNbaGameDetail, useNbaPrior, useNbaSchedule } from "@/lib/nba/use-nba";
 
 type GameTab = "gamecast" | "stats" | "markets" | "props" | "information";
@@ -37,14 +39,16 @@ type GameTab = "gamecast" | "stats" | "markets" | "props" | "information";
 export function NbaGameDetailView({ gameId }: { gameId: string }) {
   const schedule = useNbaSchedule(false);
   const scheduled = schedule.games.find((g) => g.id === gameId);
-  const detail = useNbaGameDetail(gameId, scheduled?.status === "live" || scheduled === undefined);
+  const detail = useNbaGameDetail(gameId);
   const prior = useNbaPrior();
   const data = detail.data as NbaGameDetail | undefined;
-  // The schedule refreshes more often than the summary, so it wins for the live score.
-  const game: NbaGame | undefined =
+  // The schedule gives the teams, lines and venue. It loads once here, so the score and clock come from
+  // the same response as the play-by-play (withLiveDetail).
+  const merged: NbaGame | undefined =
     scheduled && data
       ? { ...data.game, ...scheduled, odds: scheduled.odds ?? data.game.odds }
       : (scheduled ?? data?.game);
+  const game = merged && withLiveDetail(merged, data, NBA_RULES);
 
   const started0 = game ? game.status !== "scheduled" : false;
   // Same tabs as the NFL game page. Before tip-off the Gamecast is empty, so open on Markets.

@@ -1034,7 +1034,7 @@ export async function fetchNbaGameDetail(gameId: string): Promise<NbaGameDetail>
 }
 
 function loadNbaGameDetail(gameId: string): Promise<NbaGameDetail> {
-  return cached(`game-${gameId}`, 15_000, async () => {
+  return cached(`game-${gameId}`, 2_000, async () => {
     const json = await fetchJson(`${SITE}/summary?event=${gameId}`);
     const header = json?.header;
     const comp = header?.competitions?.[0];
