@@ -30,6 +30,7 @@ import {
   type WcbbPlay,
 } from "@/lib/wcbb/wcbb";
 import type { WcbbModelRow } from "@/lib/wcbb/wcbb-model";
+import { withLiveDetail, TEN_MINUTE_QUARTERS } from "@/lib/shared/live-sync";
 import { useWcbbGameDetail, useWcbbModel, useWcbbSchedule } from "@/lib/wcbb/use-wcbb";
 
 type GameTab = "gamecast" | "stats" | "markets" | "information";
@@ -45,11 +46,11 @@ const BASKETBALL_CLOCK = WNBA_CLOCK;
 export function WcbbGameDetailView({ gameId }: { gameId: string }) {
   const schedule = useWcbbSchedule(false);
   const scheduled = schedule.games.find((g) => g.id === gameId);
-  const detail = useWcbbGameDetail(gameId, scheduled?.status === "live" || scheduled === undefined);
+  const detail = useWcbbGameDetail(gameId);
   const data = detail.data as WcbbGameDetail | undefined;
-  // The schedule refreshes more often than the summary, so it wins for the live score; the summary
-  // fills in the halves, and the schedule's stored line wins when the summary has none.
-  const game: WcbbGame | undefined =
+  // The schedule gives the teams, lines and venue. It loads once here, so the score and clock come from
+  // the same response as the play-by-play (withLiveDetail).
+  const merged: WcbbGame | undefined =
     scheduled && data
       ? {
           ...data.game,
@@ -61,6 +62,7 @@ export function WcbbGameDetailView({ gameId }: { gameId: string }) {
           possessionTeamId: scheduled.possessionTeamId ?? data.game.possessionTeamId,
         }
       : (scheduled ?? data?.game);
+  const game = merged && withLiveDetail(merged, data, TEN_MINUTE_QUARTERS);
 
   const started0 = game ? game.status !== "scheduled" : false;
   // Before tip-off the Gamecast is empty, so open on Markets.

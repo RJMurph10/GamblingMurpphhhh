@@ -521,7 +521,7 @@ export async function fetchCbbGameDetail(gameId: string): Promise<CbbGameDetail>
   const key = `cbb-game-v3-${gameId}`;
   const stored = await readFinal<CbbGameDetail>(key);
   if (stored) return stored;
-  const detail = await cached(`game-${gameId}`, 15_000, () => loadGameDetail(gameId));
+  const detail = await cached(`game-${gameId}`, 2_000, () => loadGameDetail(gameId));
   if (detail.game.status === "final") await writeFinal(key, detail);
   return detail;
 }

@@ -1,4 +1,6 @@
 /** Men's college basketball data hooks for the /cbb pages. */
+import { gamePollMs } from "@/lib/shared/live-sync";
+import type { CbbGameDetail } from "./cbb";
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { withPollRanks } from "@/lib/shared/college-polls";
@@ -75,13 +77,13 @@ export function useCbbModel(games: CbbGame[]): CbbModelRow[] {
   return useMemo(() => runCbbModel(games), [games]);
 }
 
-/** Box score and play-by-play for one game (refreshed every 15 seconds while it's live). */
-export function useCbbGameDetail(gameId: string, live: boolean) {
+/** Box score and play-by-play for one game (refreshed every few seconds while it's live). */
+export function useCbbGameDetail(gameId: string) {
   return useQuery({
     queryKey: ["cbb-game", gameId],
     queryFn: () => getCbbGameDetail({ data: { gameId } }),
-    refetchInterval: live ? 15_000 : false,
-    staleTime: 10_000,
+    refetchInterval: (q) => gamePollMs((q.state.data as CbbGameDetail | undefined)?.game),
+    staleTime: 2_000,
     retry: 1,
   });
 }

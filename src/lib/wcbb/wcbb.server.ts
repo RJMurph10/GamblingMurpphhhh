@@ -579,7 +579,7 @@ export async function fetchWcbbGameDetail(gameId: string): Promise<WcbbGameDetai
   const key = `wcbb-game-v2-${gameId}`;
   const stored = await readFinal<WcbbGameDetail>(key);
   if (stored) return stored;
-  const detail = await cached(`game-${gameId}`, 15_000, () => loadGameDetail(gameId));
+  const detail = await cached(`game-${gameId}`, 2_000, () => loadGameDetail(gameId));
   if (detail.game.status === "final") await writeFinal(key, detail);
   return detail;
 }

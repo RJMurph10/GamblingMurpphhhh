@@ -516,7 +516,7 @@ export async function fetchWnbaGameDetail(gameId: string): Promise<WnbaGameDetai
   const key = `wnba-game-v2-${gameId}`;
   const stored = await readFinal<WnbaGameDetail>(key);
   if (stored) return stored;
-  const detail = await cached(`game-${gameId}`, 15_000, () => loadGameDetail(gameId));
+  const detail = await cached(`game-${gameId}`, 2_000, () => loadGameDetail(gameId));
   if (detail.game.status === "final") await writeFinal(key, detail);
   return detail;
 }
