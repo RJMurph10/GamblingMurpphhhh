@@ -1,6 +1,6 @@
 {
  "day": "2026-12-23",
- "updated": "2026-12-23T23:45:07.929Z",
+ "updated": "2026-12-24T02:56:30.173Z",
  "picks": [
   {
    "id": "401910172-spread",
@@ -16,7 +16,12 @@
    "firstSeen": "2026-12-23T11:52:38.687Z",
    "latest": -2.5,
    "latestAt": "2026-12-23T20:15:26.806Z",
-   "alerted": false
+   "alerted": false,
+   "score": [
+    102,
+    129
+   ],
+   "close": -2.5
   },
   {
    "id": "401910172-total",
@@ -32,7 +37,12 @@
    "firstSeen": "2026-12-23T11:52:38.687Z",
    "latest": 219.5,
    "latestAt": "2026-12-23T20:15:26.806Z",
-   "alerted": false
+   "alerted": false,
+   "score": [
+    102,
+    129
+   ],
+   "close": 219.5
   },
   {
    "id": "401910173-spread",
@@ -48,7 +58,12 @@
    "firstSeen": "2026-12-23T02:57:43.946Z",
    "latest": -3.5,
    "latestAt": "2026-12-23T20:15:26.806Z",
-   "alerted": false
+   "alerted": false,
+   "score": [
+    129,
+    114
+   ],
+   "close": -3.5
   },
   {
    "id": "401910173-total",
@@ -64,7 +79,12 @@
    "firstSeen": "2026-12-23T02:57:43.946Z",
    "latest": 207.5,
    "latestAt": "2026-12-23T20:15:26.806Z",
-   "alerted": false
+   "alerted": false,
+   "score": [
+    129,
+    114
+   ],
+   "close": 207.5
   },
   {
    "id": "401910174-spread",
@@ -80,7 +100,12 @@
    "firstSeen": "2026-12-23T11:52:38.687Z",
    "latest": 8.5,
    "latestAt": "2026-12-23T20:15:26.806Z",
-   "alerted": false
+   "alerted": false,
+   "score": [
+    125,
+    112
+   ],
+   "close": 10.5
   },
   {
    "id": "401910175-spread",
@@ -227,6 +252,22 @@
    "alerted": false
   },
   {
+   "id": "401910184-spread",
+   "game": "DEN @ LAL",
+   "tip": "2026-12-24T03:00Z",
+   "market": "spread",
+   "pick": "LAL -2.5",
+   "line": -2.5,
+   "open": -4.5,
+   "model": 4.3,
+   "edge": 1.8,
+   "best": false,
+   "firstSeen": "2026-12-24T02:56:30.173Z",
+   "latest": -2.5,
+   "latestAt": "2026-12-24T02:56:30.173Z",
+   "alerted": false
+  },
+  {
    "id": "401910184-total",
    "game": "DEN @ LAL",
    "tip": "2026-12-24T03:00Z",
@@ -271,7 +312,7 @@
    "best": false,
    "firstSeen": "2026-12-23T11:52:38.687Z",
    "latest": 227.5,
-   "latestAt": "2026-12-23T20:15:26.806Z",
+   "latestAt": "2026-12-24T02:56:30.173Z",
    "alerted": false
   },
   {
@@ -287,7 +328,7 @@
    "best": false,
    "firstSeen": "2026-12-23T11:52:38.687Z",
    "latest": 4.5,
-   "latestAt": "2026-12-23T20:15:26.806Z",
+   "latestAt": "2026-12-24T02:56:30.173Z",
    "alerted": false
   }
  ]
