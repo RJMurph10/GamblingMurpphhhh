@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { Game } from "@/data/shared/games";
-import { isCollegeId, type Team } from "@/data/shared/teams";
+import { isCollegeId, teamLogo, type Team } from "@/data/shared/teams";
 import { GamePropLines, type PropExtraTab } from "@/components/shared/PropHistory";
 import { TdScorers, tdName } from "@/components/shared/TdScorers";
 import { PropSpecials } from "@/components/shared/PropSpecials";
@@ -26,6 +26,20 @@ export interface PropGameRef {
   date: string;
   away: string;
   home: string;
+  /** College: the schools' logos, which their abbreviations can't find. */
+  logos?: { away: string; home: string };
+}
+
+/** The saved lines with the schools' logos added (college games only). */
+export function withLogos<
+  G extends { away: { abbr: string; logo?: string }; home: { abbr: string; logo?: string } },
+>(lines: G | undefined, logos: PropGameRef["logos"]): G | undefined {
+  if (!lines || !logos) return lines;
+  return {
+    ...lines,
+    away: { ...lines.away, logo: lines.away.logo ?? logos.away },
+    home: { ...lines.home, logo: lines.home.logo ?? logos.home },
+  };
 }
 
 /** The saved lines for this game, matched by ESPN event id (else by the two teams within two days). */
@@ -50,6 +64,7 @@ export function nflRef(game: Game, away: Team, home: Team): PropGameRef {
     date: game.kickoffIso ?? "",
     away: away.abbr,
     home: home.abbr,
+    ...(isCollegeId(game.id) ? { logos: { away: teamLogo(away), home: teamLogo(home) } } : {}),
   };
 }
 
@@ -210,7 +225,7 @@ export function ClosedPropLines({
     enabled: !final && /^\d+$/.test(game.id) && !closed.isLoading && !closed.data,
     staleTime: 5 * 60_000,
   });
-  const board = closed.data ?? pregame.data ?? undefined;
+  const board = withLogos(closed.data ?? pregame.data ?? undefined, game.logos);
   // the prop history's results win; the live / final box score and play-by-play fill in the props the
   // history doesn't keep (touchdown scorers, 1st-half and quarter props, longest completion)
   const results = useMemo(() => {
@@ -236,6 +251,7 @@ export function ClosedPropLines({
   const away = board?.away.abbr ?? past?.away.abbr ?? game.away;
   const home = board?.home.abbr ?? past?.home.abbr ?? game.home;
   const tdProps = {
+    league,
     game: board!,
     touchdowns: live.data ? td.touchdowns : undefined,
     firstScorer: live.data ? td.firstScorer : undefined,
@@ -282,7 +298,7 @@ export function ClosedPropLines({
     lines = (
       <GamePropLines
         league={league}
-        game={fromHistory(past)}
+        game={withLogos(fromHistory(past), game.logos)!}
         title="Player props"
         sub={
           past.bk
@@ -410,7 +426,7 @@ export function GamePropsTab({ game, away, home }: { game: Game; away: Team; hom
       </div>
     );
   if (upcoming.isLoading) return <Loading />;
-  const lines = upcoming.data ? findPropGame(upcoming.data, ref) : undefined;
+  const lines = withLogos(upcoming.data ? findPropGame(upcoming.data, ref) : undefined, ref.logos);
   if (lines?.props.length || lines?.td?.length)
     return (
       <div className="space-y-6">
@@ -426,12 +442,18 @@ export function GamePropsTab({ game, away, home }: { game: Game; away: Team; hom
             }
             extraTabs={
               lines.td?.length
-                ? [{ label: "TD Scorers", node: <TdScorers bare game={lines} />, first: true }]
+                ? [
+                    {
+                      label: "TD Scorers",
+                      node: <TdScorers bare league={league} game={lines} />,
+                      first: true,
+                    },
+                  ]
                 : []
             }
           />
         ) : (
-          <TdScorers game={lines} />
+          <TdScorers league={league} game={lines} />
         )}
       </div>
     );

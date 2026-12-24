@@ -9,6 +9,7 @@ import { useQuery } from "@tanstack/react-query";
 import { PageTitle, Panel, PanelHeader, TeamLogo } from "@/components/shared/booth";
 import { teamByAbbr } from "@/data/shared/teams";
 import { getPropHistory, getUpcomingProps } from "@/lib/shared/prop-history.functions";
+import { PropTeam, PropTeamTabs } from "@/components/shared/PropTeam";
 import { PropSpecials } from "@/components/shared/PropSpecials";
 import { TdScorers } from "@/components/shared/TdScorers";
 import type {
@@ -281,7 +282,7 @@ function PastResults({ league, tabs }: { league: PropLeague; tabs: ReactNode }) 
                   <tr key={`${r[0]}-${r[2]}-${i}`} className="hover:bg-line/5">
                     <td className="px-4 py-2">
                       <span className="inline-flex items-center gap-1.5">
-                        {r[0]} <PropTeam league={league} abbr={r[1]} />
+                        <PropTeam league={league} abbr={r[1]} /> {r[0]}
                       </span>
                     </td>
                     <td className="px-2 py-2 font-mono text-xs text-mute">{r[2]}</td>
@@ -436,7 +437,13 @@ function Upcoming({ league, tabs }: { league: PropLeague; tabs: ReactNode }) {
           title={`${game.away.name} @ ${game.home.name}`}
           extraTabs={[
             ...(game.td?.length
-              ? [{ label: "TD Scorers", node: <TdScorers bare game={game} />, first: true }]
+              ? [
+                  {
+                    label: "TD Scorers",
+                    node: <TdScorers bare league={league} game={game} />,
+                    first: true,
+                  },
+                ]
               : []),
             ...(game.sp?.length
               ? [
@@ -703,32 +710,13 @@ export function GamePropLines({
       {showTable && graded ? <OverUnderCount rows={rows} results={results} live={live} /> : null}
       {!showTable ? <div className="pt-1">{extra?.node}</div> : null}
       <div className={showTable ? "flex gap-2 overflow-x-auto px-4 pt-3" : "hidden"}>
-        {["All", game.away.abbr, game.home.abbr].map((t) => (
-          <button
-            key={t}
-            type="button"
-            onClick={() => setTeam(t)}
-            aria-pressed={team === t}
-            aria-label={t === "All" ? "Both teams" : `${t} players`}
-            className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-xs ring-1 ${
-              team === t
-                ? "bg-acc/10 text-acc ring-acc/30"
-                : "bg-panel2/40 text-mute ring-line/10 hover:text-acc"
-            }`}
-          >
-            {t === "All" ? (
-              t
-            ) : league === "cbb" && logoOf(t) ? (
-              // college: the school's logo alone (its abbreviation is on hover)
-              <PropTeam league={league} abbr={t} logo={logoOf(t)} />
-            ) : (
-              <>
-                {league === "cbb" ? null : <PropTeam league={league} abbr={t} />}
-                {t}
-              </>
-            )}
-          </button>
-        ))}
+        <PropTeamTabs
+          league={league}
+          teams={[game.away.abbr, game.home.abbr]}
+          value={team}
+          onChange={setTeam}
+          logoOf={logoOf}
+        />
       </div>
       <div
         className={showTable && markets.length ? "flex gap-2 overflow-x-auto px-4 pt-3" : "hidden"}
@@ -781,7 +769,7 @@ export function GamePropLines({
                   <tr className={`hover:bg-line/5 ${isOpen ? "bg-line/5" : ""}`}>
                     <td className="px-4 py-2">
                       <span className="inline-flex items-center gap-1.5">
-                        {r[0]} <PropTeam league={league} abbr={r[1]} logo={logoOf(r[1])} />
+                        <PropTeam league={league} abbr={r[1]} logo={logoOf(r[1])} /> {r[0]}
                         {ladder ? (
                           <button
                             type="button"
@@ -1173,26 +1161,6 @@ function PropLadder({
         </span>
       </div>
     </div>
-  );
-}
-
-/** The player's team as a small logo (ESPN's CDN), falling back to the abbreviation. */
-function PropTeam({ league, abbr, logo }: { league: PropLeague; abbr: string; logo?: string }) {
-  const [failed, setFailed] = useState(false);
-  const nfl = league === "nfl" ? teamByAbbr(abbr) : undefined;
-  if (nfl) return <TeamLogo team={nfl} className="size-4" />;
-  // college abbreviations don't find a logo by themselves: the game passes the school's logo
-  if (failed || !abbr || (league === "cbb" && !logo))
-    return <span className="font-mono text-[10px] text-faint">{abbr}</span>;
-  return (
-    <img
-      src={logo ?? `https://a.espncdn.com/i/teamlogos/${league}/500/${abbr.toLowerCase()}.png`}
-      alt={abbr}
-      title={abbr}
-      className="inline-block size-4 shrink-0 object-contain"
-      loading="lazy"
-      onError={() => setFailed(true)}
-    />
   );
 }
 
