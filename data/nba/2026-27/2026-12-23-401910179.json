@@ -7,18 +7,18 @@
   "id": "10",
   "abbr": "HOU",
   "name": "Houston Rockets",
-  "score": 0
+  "score": 124
  },
  "home": {
   "id": "20",
   "abbr": "PHI",
   "name": "Philadelphia 76ers",
-  "score": 0
+  "score": 97
  },
  "neutral": false,
  "venue": "Xfinity Mobile Arena",
  "seasonType": 2,
- "state": "pre",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-22T22:05:27.652Z",
@@ -4543,5 +4543,9 @@
    "VJ Edgecombe",
    "PHI"
   ]
+ },
+ "final": {
+  "away": 124,
+  "home": 97
  }
 }

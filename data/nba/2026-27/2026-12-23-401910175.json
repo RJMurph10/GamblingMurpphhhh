@@ -7,18 +7,18 @@
   "id": "22",
   "abbr": "POR",
   "name": "Portland Trail Blazers",
-  "score": 0
+  "score": 104
  },
  "home": {
   "id": "2",
   "abbr": "BOS",
   "name": "Boston Celtics",
-  "score": 0
+  "score": 107
  },
  "neutral": false,
  "venue": "TD Garden",
  "seasonType": 2,
- "state": "pre",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-23T02:30:11.574Z",
@@ -4766,5 +4766,9 @@
    "Yang Hansen",
    "POR"
   ]
+ },
+ "final": {
+  "away": 104,
+  "home": 107
  }
 }
