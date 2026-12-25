@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
 import { BookPrice } from "@/components/shared/BookLogo";
 import { Panel, PanelHeader } from "@/components/shared/booth";
-import type { UpcomingPropGame } from "@/lib/shared/prop-history.server";
+import { PropTeam, PropTeamTabs } from "@/components/shared/PropTeam";
+import type { PropLeague, UpcomingPropGame } from "@/lib/shared/prop-history.server";
 
 const american = (n: number | null | undefined) => (n == null ? "—" : n > 0 ? `+${n}` : String(n));
 const norm = (s: string) =>
@@ -41,6 +42,7 @@ export function TdScorers({
   firstScorer,
   live = false,
   bare = false,
+  league = "nfl",
 }: {
   game: UpcomingPropGame;
   touchdowns?: Map<string, number>;
@@ -48,8 +50,11 @@ export function TdScorers({
   live?: boolean;
   /** Inside another panel's tab: no panel or title of its own. */
   bare?: boolean;
+  league?: PropLeague;
 }) {
   const [team, setTeam] = useState("All");
+  const logoOf = (abbr: string) =>
+    abbr === game.away.abbr ? game.away.logo : abbr === game.home.abbr ? game.home.logo : undefined;
   const rows = useMemo(
     () =>
       (game.td ?? [])
@@ -121,21 +126,13 @@ export function TdScorers({
   const body = (
     <>
       <div className="flex gap-2 overflow-x-auto px-4 pt-3">
-        {["All", game.away.abbr, game.home.abbr].map((t) => (
-          <button
-            key={t}
-            type="button"
-            onClick={() => setTeam(t)}
-            aria-pressed={team === t}
-            className={`shrink-0 rounded-lg px-3 py-1.5 font-mono text-xs ring-1 ${
-              team === t
-                ? "bg-acc/10 text-acc ring-acc/30"
-                : "bg-panel2/40 text-mute ring-line/10 hover:text-acc"
-            }`}
-          >
-            {t}
-          </button>
-        ))}
+        <PropTeamTabs
+          league={league}
+          teams={[game.away.abbr, game.home.abbr]}
+          value={team}
+          onChange={setTeam}
+          logoOf={logoOf}
+        />
       </div>
       <div className="overflow-x-auto">
         <table className="mt-2 w-full min-w-[420px] text-sm">
@@ -168,7 +165,9 @@ export function TdScorers({
               return (
                 <tr key={r[0]} className="border-t border-line/5">
                   <td className="px-4 py-2">
-                    {r[0]} <span className="font-mono text-[10px] text-faint">{r[1]}</span>
+                    <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                      <PropTeam league={league} abbr={r[1]} logo={logoOf(r[1])} /> {r[0]}
+                    </span>
                   </td>
                   {anytimeCell(r, anytime)}
                   {cell(r[3], r[7], first)}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 // @ts-expect-error plain .mjs script without types
 import { tdOf } from "../../scripts/line-history/sgo-nfl-props.mjs";
 import { touchdownsByPlayer } from "@/components/shared/GamePropsTab";
@@ -97,5 +97,28 @@ describe("touchdown scorers", () => {
     expect(tone("+1000")).toMatch(/line-through/); // Nabers' first TD lost
     expect(tone("+175")).not.toMatch(/line-through/); // anytime still open
     expect(tone("+900")).not.toMatch(/line-through/); // Skattebo 2+: still open
+  });
+
+  it("shows each team's logo before the player's name and alone on the team tabs", () => {
+    const game = {
+      id: "3",
+      date: "2026-12-25T01:15:00Z",
+      name: "HOU @ PHI",
+      away: { abbr: "HOU", name: "Texans" },
+      home: { abbr: "PHI", name: "Eagles" },
+      props: [],
+      td: [
+        ["Nico Collins", "HOU", 185, 600, 900, 650],
+        ["Tank Bigsby", "PHI", 200, 700, 1400, 800],
+      ],
+    } as UpcomingPropGame;
+    render(<TdScorers game={game} />);
+    const cell = screen.getByText("Nico Collins").closest("td")!;
+    expect(cell.querySelector("span")!.firstElementChild!.tagName).toBe("IMG");
+    const tab = screen.getByRole("button", { name: "HOU players" });
+    expect(tab.textContent).toBe("");
+    expect(tab.querySelector("img")).toBeTruthy();
+    fireEvent.click(tab);
+    expect(screen.queryByText("Tank Bigsby")).toBeNull();
   });
 });

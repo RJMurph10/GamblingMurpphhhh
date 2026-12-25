@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Panel, PanelHeader } from "@/components/shared/booth";
-import type { SpecialResult, SpecialRow } from "@/lib/shared/prop-history.server";
+import { PropTeam, PropTeamTabs } from "@/components/shared/PropTeam";
+import type { PropLeague, SpecialResult, SpecialRow } from "@/lib/shared/prop-history.server";
 
 const american = (n: number | null | undefined) => (n == null ? "—" : n > 0 ? `+${n}` : String(n));
 
@@ -80,22 +81,12 @@ export function PropSpecials({
   const body = (
     <>
       <div className="flex gap-2 overflow-x-auto px-4 pt-3">
-        {["All", away, home].map((t) => (
-          <button
-            key={t}
-            type="button"
-            onClick={() => setTeam(t)}
-            aria-pressed={team === t}
-            aria-label={t === "All" ? "Both teams" : `${t} players`}
-            className={`shrink-0 rounded-lg px-3 py-1.5 font-mono text-xs ring-1 ${
-              team === t
-                ? "bg-acc/10 text-acc ring-acc/30"
-                : "bg-panel2/40 text-mute ring-line/10 hover:text-acc"
-            }`}
-          >
-            {t}
-          </button>
-        ))}
+        <PropTeamTabs
+          league={league as PropLeague}
+          teams={[away, home]}
+          value={team}
+          onChange={setTeam}
+        />
       </div>
       <div className="overflow-x-auto">
         <table className="mt-2 w-full text-sm" style={{ minWidth: 220 + cols.length * 90 }}>
@@ -113,7 +104,9 @@ export function PropSpecials({
             {players.map((p) => (
               <tr key={`${p.name}|${p.team}`} className="border-t border-line/5">
                 <td className="px-4 py-2">
-                  {p.name} <span className="font-mono text-[10px] text-faint">{p.team}</span>
+                  <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                    <PropTeam league={league as PropLeague} abbr={p.team} /> {p.name}
+                  </span>
                 </td>
                 {cols.map(([l]) => {
                   const r = p.bets.get(l);
