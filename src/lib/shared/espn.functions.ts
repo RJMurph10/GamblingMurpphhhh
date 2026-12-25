@@ -1,4 +1,5 @@
-import { gameFirst, scheduleFirst } from "@/lib/shared/snapshots.server";
+import { gameFirst, savedScheduleGame, scheduleFirst } from "@/lib/shared/snapshots.server";
+import { withScheduleLines } from "@/lib/shared/schedule-lines";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import {
@@ -6,6 +7,7 @@ import {
   fetchSchedule,
   fetchPriorSeasonResults,
 } from "@/lib/nfl/nfl-schedule.server";
+import type { Game } from "@/data/shared/games";
 import { fetchGameDetail } from "@/lib/shared/espn-game-detail.server";
 import {
   fetchTeamDepthChart,
@@ -59,7 +61,13 @@ export const getLiveGame = createServerFn({
 
 /** A game page from ESPN (a college title game ESPN still lists as TBD gets the schedule's teams). */
 async function loadLiveGame(eventId: string) {
-  const game = await fetchGameDetail(eventId);
+  const loaded = await fetchGameDetail(eventId);
+  // a line ESPN's game feed leaves out: the one the dashboard shows
+  const game = loaded
+    ? await withScheduleLines(loaded, () =>
+        savedScheduleGame<Game>(/^cfb-/.test(loaded.id) ? "cfb" : "nfl", loaded.id),
+      )
+    : loaded;
   // A college title game ESPN still lists as TBD: take the teams, host and place the schedule filled in.
   if (
     game &&

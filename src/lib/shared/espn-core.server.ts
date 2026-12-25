@@ -33,6 +33,11 @@ export const weekScoreboardUrl = (league: FeedLeague, week: number, season = SEA
   league === "cfb"
     ? `${FEEDS.cfb.scoreboard}?groups=80&dates=${season}&seasontype=2&week=${week}&limit=400`
     : `${SCOREBOARD}?dates=${season}&seasontype=2&week=${week}&limit=100`;
+/** The postseason's scoreboard: every college bowl and playoff game (ESPN's one "week"), or an NFL playoff round. */
+export const postseasonScoreboardUrl = (league: FeedLeague, week: number, season = SEASON) =>
+  league === "cfb"
+    ? `${FEEDS.cfb.scoreboard}?groups=80&dates=${season}&seasontype=3&week=1&limit=400`
+    : `${SCOREBOARD}?dates=${season}&seasontype=3&week=${week}&limit=100`;
 /** "cfb-401…" → college game 401…; anything else is an NFL ESPN id. */
 export const eventLeague = (eventId: string): { league: FeedLeague; id: string } =>
   eventId.startsWith("cfb-")
