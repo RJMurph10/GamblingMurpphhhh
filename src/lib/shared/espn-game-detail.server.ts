@@ -33,6 +33,7 @@ import {
   parseTimeouts,
   prepareCollege,
   teamOf,
+  postseasonScoreboardUrl,
   weekScoreboardUrl,
 } from "@/lib/shared/espn-core.server";
 import { fetchTeamRoster } from "@/lib/shared/espn-teams-players.server";
@@ -1116,8 +1117,12 @@ async function loadGameDetail(
     }
 
     // The summary header omits quarter linescores and venue; merge them from
-    // the week's scoreboard event.
-    const sb = await fetchJson(weekScoreboardUrl(league, week)).catch(() => null);
+    // the week's scoreboard event. Bowls and playoff games are on the postseason's scoreboard, not a
+    // regular-season week's.
+    const postseason = Number(d?.header?.season?.type) === 3;
+    const sb = await fetchJson(
+      postseason ? postseasonScoreboardUrl(league, week) : weekScoreboardUrl(league, week),
+    ).catch(() => null);
     if (college && sb) prepareCollege(sb);
     const sbEvent = sb?.events?.find((e: any) => String(e?.id) === String(eventId));
     const sbGame = sbEvent ? mapEvent(sbEvent, week) : null;
@@ -1135,6 +1140,7 @@ async function loadGameDetail(
       if (sbGame.location && sbGame.location !== "TBD") base.location = sbGame.location;
       if (sbGame.spread !== "—") base.spread = sbGame.spread;
       if (sbGame.total > 0) base.total = sbGame.total;
+      base.odds = sbGame.odds ?? base.odds;
       base.possession = sbGame.possession;
       base.isRedZone = sbGame.isRedZone;
       base.downDistance = sbGame.downDistance;

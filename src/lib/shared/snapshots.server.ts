@@ -267,6 +267,15 @@ export async function scheduleFirst<T>(
   }
 }
 
+/** One game from the saved schedule (what the dashboard shows), or undefined. */
+export async function savedScheduleGame<G extends GameLike>(
+  league: SnapshotLeague,
+  id: string,
+): Promise<G | undefined> {
+  const snap = await readSnapshot<unknown>(`${league}/schedule.json`, SCHEDULE_TTL);
+  return gamesOf(snap?.data).find((g) => g.id === id) as G | undefined;
+}
+
 /** A game page: the saved copy of a finished game; otherwise ESPN (the loader). */
 export async function gameFirst<T>(
   league: SnapshotLeague,
