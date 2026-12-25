@@ -7,18 +7,18 @@
   "id": "24",
   "abbr": "SA",
   "name": "San Antonio Spurs",
-  "score": 0
+  "score": 93
  },
  "home": {
   "id": "18",
   "abbr": "NY",
   "name": "New York Knicks",
-  "score": 0
+  "score": 91
  },
  "neutral": false,
  "venue": "Madison Square Garden",
  "seasonType": 2,
- "state": "pre",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-22T09:02:09.332Z",
@@ -4349,5 +4349,9 @@
    "Mohamed Diawara",
    "NY"
   ]
+ },
+ "final": {
+  "away": 93,
+  "home": 91
  }
 }
