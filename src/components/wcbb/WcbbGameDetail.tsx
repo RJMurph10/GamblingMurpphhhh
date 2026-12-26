@@ -532,7 +532,7 @@ function ModelCard({ row }: { row: NbaModelRow }) {
         </div>
         <div className="flex justify-between gap-3">
           <dt className="text-mute">
-            <span className="text-acc">★</span> Best bet
+            <span className="text-acc">{"★".repeat(row.best?.stars ?? 1)}</span> Best bet
           </dt>
           <dd className={`font-mono ${result(row.best?.result)}`}>
             {row.best
@@ -545,7 +545,7 @@ function ModelCard({ row }: { row: NbaModelRow }) {
         {row.short ? (
           <div className="flex justify-between gap-3">
             <dt className="text-mute">
-              <span className="text-acc">★</span> Short-handed
+              <span className="text-acc">{"★".repeat(row.short.stars)}</span> Short-handed
             </dt>
             <dd className={`font-mono ${result(row.short.result)}`}>
               {`${shortText(row)} (${game[row.short.pick === "home" ? "away" : "home"].team.abbr} missing ${row.short.minutes} more min of regulars)${row.short.result ? ` · ${row.short.result}` : ""}`}

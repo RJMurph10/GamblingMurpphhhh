@@ -37,13 +37,18 @@ const BACKTEST: [string, number, number, number, number, number, number, number,
 /** The other two ★ rules: season, wins, losses. Short-handed at the closing spread, tournament unders at the closing total. */
 const MORE_STARS: { name: string; note: string; seasons: [string, number, number][] }[] = [
   {
-    name: "Short-handed: against the spread",
-    note: "Bet against the team missing 35+ more minutes a game of regulars than its opponent. A regular averages 15+ minutes; missing means the player also sat out the last game, so it's known before the line opens. At the prices actually saved it made +118u, not +142u. Most of the profit came before 2024-25, when more games had lines; since then it's 89-72 (55%).",
-    seasons: [["2021-22", 86, 35], ["2022-23", 250, 176], ["2023-24", 137, 86], ["2024-25", 42, 37], ["2025-26", 30, 23], ["2026-27 to Dec 23", 17, 12]],
+    name: "★ Short-handed: against the spread",
+    note: "Bet against the team missing 35+ more minutes a game of regulars than its opponent, on spreads of 14 or less, unless our ratings are 4+ points the other way. A regular averages 15+ minutes; missing means the player also sat out the last game, so it's known before the line opens. At the prices actually saved it made +124u (+21% ROI). Most of it came before 2024-25, when more games had lines.",
+    seasons: [["2021-22", 67, 21], ["2022-23", 179, 107], ["2023-24", 92, 49], ["2024-25", 22, 18], ["2025-26", 16, 8], ["2026-27 to Dec 23", 7, 4]],
   },
   {
-    name: "Conference tournament unders",
-    note: "Under in March conference tournament games at neutral sites. NCAA tournament games don't show it (91-89).",
+    name: "★★ Short-handed and our ratings agree",
+    note: "The same bet when the ratings alone also like the healthier team against the line. +93u at saved prices (+30% ROI), up every season, but only 38 bets since 2024-25. Stars show strength; every bet is 1 unit.",
+    seasons: [["2021-22", 38, 11], ["2022-23", 95, 45], ["2023-24", 58, 28], ["2024-25", 15, 6], ["2025-26", 9, 3], ["2026-27 to Dec 23", 3, 2]],
+  },
+  {
+    name: "★ Conference tournament unders",
+    note: "Under in March conference tournament games at neutral sites. NCAA tournament games don't show it (89-91). ★★ when the model's total is under the line too: 245-150 (62.0%), up every season.",
     seasons: [["2021-22", 110, 78], ["2022-23", 142, 98], ["2023-24", 123, 85], ["2024-25", 93, 68], ["2025-26", 54, 36]],
   },
 ];
@@ -134,7 +139,7 @@ function WcbbModelPage() {
           const l = r.seasons.reduce((a, s) => a + s[2], 0);
           return (
             <Panel key={r.name} padded={false}>
-              <PanelHeader title={`★ ${r.name}`} aside={<span className="label-mono">backtest · 1u at −110</span>} />
+              <PanelHeader title={r.name} aside={<span className="label-mono">backtest · 1u at −110</span>} />
               <table className="w-full text-sm">
                 <tbody className="divide-y divide-line/5 font-mono text-xs">
                   {[...r.seasons, ["All", w, l] as [string, number, number]].map(([s, a, b]) => (

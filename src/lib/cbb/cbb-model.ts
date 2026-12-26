@@ -30,10 +30,12 @@
  * Graded at the closing total (the opener is not confirmed: 2025-26 was even there).
  *
  * December 2026 (research/cbb/college_deep_dive.md): the margin (spreads, winners) uses ratings that start from
- * who is on the roster, transfers included. Without the home edge, spread picks went 352-269 (56.7%) → 277-183
- * (60.2%) in 2023-24 to 2025-26. Totals got slightly worse with it, so they keep last season's team ratings.
+ * who is on the roster, transfers included: spread picks 352-269 (56.7%) → 277-183 (60.2%) in 2023-24 to 2025-26.
+ * Totals got slightly worse with it, so they keep last season's team ratings. Each team's own home edge was
+ * dropped: with roster ratings it made the spread picks worse (58.8% → 57.6%, 2023-24 to 2026-27).
+ * ★★ (all four seasons up, cutoffs picked through 2024-25): totals 10+ off the opener 60-26 (69.8%), spreads 6+
+ * off an opening spread of 20 or less 90-37 (70.9%).
  */
-import { CBB_HOME_EDGE } from "@/data/cbb/home-edge";
 import { CBB_ROSTER_PRIOR } from "@/data/cbb/roster-priors";
 import { walkForward } from "../shared/walk-cache";
 import { CBB_PRIOR, CBB_PRIOR_EFF, CBB_PRIOR_TEMPO } from "@/data/cbb/prior-ratings";
@@ -64,6 +66,12 @@ export const MARGIN_SD = 11;
  */
 export const SPREAD_PICK_MIN = 6;
 /**
+ * Opening spreads of this many points or fewer: 5+ off is already a ★ and 6+ is ★★. On bigger spreads the model is
+ * too soft on blowouts (6+ off: 323-252, 56.2%).
+ */
+export const CLOSE_SPREAD = 20;
+export const CLOSE_SPREAD_PICK_MIN = 5;
+/**
  * Total picks: the model total this far from the OPENING total (the closing total when there's no opener),
  * graded at that line. Against the close the model's totals are a coin flip at every edge size (48–50%,
  * 2023-24 to 2025-26); against the opener 4+ points off went 593-524, 606-542 and 822-714 (53.2%), the
@@ -72,6 +80,11 @@ export const SPREAD_PICK_MIN = 6;
 export const TOTAL_PICK_MIN = 4;
 /** ★ best bet: the model total this far from the opening total. */
 export const BEST_TOTAL_EDGE = 6;
+/** ★★: this far from the opening total. */
+export const TOP_TOTAL_EDGE = 10;
+
+/** 2 = ★★, the strongest version of a rule. Strength only: every bet is 1 unit. */
+export type Stars = 1 | 2;
 /** ★ conference unders: ESPN conference ids (its list uses "Metro" for the MAAC since late 2026) whose conference games go under (graded at the closing total). */
 export const UNDER_CONFERENCES: Record<string, string> = { "13": "MAAC", Metro: "MAAC" };
 /**
@@ -365,6 +378,13 @@ export function blendWithMarket(pred: Prediction, mk: MarketTable, homeId: strin
 
 /* ---------- graded picks ---------- */
 
+/** "ULM +8.5": the spread pick from the side it backs, at the line it's graded at. */
+export function spreadPickText(r: Pick<CbbModelRow, "game" | "spread">): string {
+  if (!r.spread) return "";
+  const n = r.spread.pick === "home" ? r.spread.line : -r.spread.line;
+  return `${r.game[r.spread.pick].team.abbr} ${n === 0 ? "PK" : `${n > 0 ? "+" : ""}${n}`}`;
+}
+
 export type PickResult = "win" | "loss" | "push";
 
 export interface CbbModelRow {
@@ -372,14 +392,14 @@ export interface CbbModelRow {
   pred: Prediction;
   moneyline: { pick: "home" | "away"; prob: number; result: PickResult | null; units: number | null };
   /** `clv`: points the line moved toward the pick from the opener to the closing line (null: no opener). */
-  spread: { pick: "home" | "away"; line: number; edge: number; result: PickResult | null; clv: number | null } | null;
+  spread: { pick: "home" | "away"; line: number; edge: number; result: PickResult | null; clv: number | null; stars: Stars } | null;
   total: { pick: "over" | "under"; line: number; edge: number; result: PickResult | null; clv: number | null } | null;
   /**
    * ★ best bet. rule "edge": the total, when the model is BEST_TOTAL_EDGE+ points from the opening total in a
    * home-court game (graded at the opener, which is when it has to be bet). rule "conf": the under in a conference game of
    * an UNDER_CONFERENCES conference (graded at the closing total; edge is 0).
    */
-  best: { pick: "over" | "under"; line: number; edge: number; result: PickResult | null; rule: "edge" | "conf"; clv: number | null } | null;
+  best: { pick: "over" | "under"; line: number; edge: number; result: PickResult | null; rule: "edge" | "conf"; clv: number | null; stars: Stars } | null;
 }
 
 /**
@@ -411,7 +431,8 @@ export function rowFor(game: CbbGame, pred: Prediction): CbbModelRow {
   const marketIn = (pred as Prediction & { market?: boolean }).market !== false;
   if (line !== null && line !== undefined && !game.neutral && !game.nonDivisionI && marketIn) {
     const edge = pred.margin + line; // > 0: the model likes home against the number
-    if (Math.abs(edge) >= SPREAD_PICK_MIN) {
+    const close = Math.abs(line) <= CLOSE_SPREAD;
+    if (Math.abs(edge) >= (close ? CLOSE_SPREAD_PICK_MIN : SPREAD_PICK_MIN)) {
       const pick = edge > 0 ? "home" : "away";
       const res = atsResult(game, line);
       spread = {
@@ -420,6 +441,7 @@ export function rowFor(game: CbbGame, pred: Prediction): CbbModelRow {
         edge: Math.abs(edge),
         result: res ? toResult(res === pick, res === "push") : null,
         clv: moveToward(game.open?.spread, game.odds?.spread, pick === "home" ? -1 : 1),
+        stars: close && Math.abs(edge) >= SPREAD_PICK_MIN ? 2 : 1,
       };
     }
   }
@@ -458,13 +480,14 @@ export function rowFor(game: CbbGame, pred: Prediction): CbbModelRow {
         result: res ? toResult(res === pick, res === "push") : null,
         rule: "edge",
         clv: moveToward(opener, game.odds?.total, pick === "over" ? 1 : -1),
+        stars: Math.abs(edge) >= TOP_TOTAL_EDGE ? 2 : 1,
       };
     }
   }
   const conf = game.home.team.confId;
   if (!best && tl != null && !game.nonDivisionI && conf && conf === game.away.team.confId && UNDER_CONFERENCES[conf]) {
     const res = ouResult(game, tl);
-    best = { pick: "under", line: tl, edge: 0, result: res ? toResult(res === "under", res === "push") : null, rule: "conf", clv: null };
+    best = { pick: "under", line: tl, edge: 0, result: res ? toResult(res === "under", res === "push") : null, rule: "conf", clv: null, stars: 1 };
   }
   return {
     game,
@@ -479,18 +502,6 @@ export function rowFor(game: CbbGame, pred: Prediction): CbbModelRow {
     total,
     best,
   };
-}
-
-/**
- * The home team's own home edge (src/data/cbb/home-edge.ts: how much it has beaten the closing spread at home
- * in past seasons, shrunk), added to the margin of its home games. The market gives every team about the same
- * home court; some buildings are worth more, some less.
- */
-export function withHomeEdge<T extends Prediction>(pred: T, homeId: string, neutral: boolean): T {
-  const e = neutral ? 0 : (CBB_HOME_EDGE[homeId] ?? 0);
-  if (!e) return pred;
-  const margin = pred.margin + e;
-  return { ...pred, margin, home: (pred.total + margin) / 2, away: (pred.total - margin) / 2, homeWinProb: normCdf(margin / MARGIN_SD) };
 }
 
 interface Tables {
@@ -513,11 +524,7 @@ export function efficiency(t: Tables, homeId: string, awayId: string, neutral: b
 }
 
 const project = (tables: Tables, market: MarketTable, g: CbbGame) =>
-  withHomeEdge(
-    blendWithMarket(efficiency(tables, g.home.team.id, g.away.team.id, g.neutral), market, g.home.team.id, g.away.team.id, g.neutral),
-    g.home.team.id,
-    g.neutral,
-  );
+  blendWithMarket(efficiency(tables, g.home.team.id, g.away.team.id, g.neutral), market, g.home.team.id, g.away.team.id, g.neutral);
 
 /**
  * Model rows for every game. Finished games are predicted from the games before their day only;

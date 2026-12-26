@@ -5,7 +5,7 @@ import { PageTitle, Panel, StatCard } from "@/components/shared/booth";
 import { WcbbLogo } from "@/components/wcbb/WcbbBits";
 import { WcbbLiveGames, WcbbRecentGames, WcbbUpcomingGames } from "@/components/wcbb/WcbbDashTables";
 import { buildWcbbStandings, hasScore, recordText } from "@/lib/wcbb/wcbb";
-import { BEST_TOTAL_EDGE, SHORT_MINUTES, gradeWcbbSeason, shortText, unitsText, winPct, type WcbbRecord } from "@/lib/wcbb/wcbb-model";
+import { BEST_TOTAL_EDGE, SHORT_MAX_SPREAD, SHORT_MINUTES, gradeWcbbSeason, shortText, unitsText, winPct, type WcbbRecord } from "@/lib/wcbb/wcbb-model";
 import { changeTone, weekChangeText } from "@/lib/shared/season-pulse";
 import { useWcbbModel, useWcbbSchedule } from "@/lib/wcbb/use-wcbb";
 
@@ -43,9 +43,9 @@ function WcbbDashboard() {
     [rows],
   );
   const betLines = bets.flatMap((r) => [
-    ...(r.best ? [{ r, key: `${r.game.id}-t`, pick: `${r.best.pick === "over" ? "Over" : "Under"} ${r.best.line}`, side: r.best.rule === "edge" ? r.pred.total.toFixed(1) : "tourney" }] : []),
+    ...(r.best ? [{ r, key: `${r.game.id}-t`, stars: r.best.stars, pick: `${r.best.pick === "over" ? "Over" : "Under"} ${r.best.line}`, side: r.best.rule === "edge" ? r.pred.total.toFixed(1) : "tourney" }] : []),
     ...(r.short
-      ? [{ r, key: `${r.game.id}-s`, pick: shortText(r), side: `${r.short.minutes} min` }]
+      ? [{ r, key: `${r.game.id}-s`, stars: r.short.stars, pick: shortText(r), side: `${r.short.minutes} min` }]
       : []),
   ]);
   const weekAgo = useMemo(() => new Date(Date.now() - 7 * 24 * 3_600_000), []);
@@ -197,19 +197,19 @@ function WcbbDashboard() {
             </p>
             <p className="mt-2 text-sm text-mute">
               <span className="font-semibold text-foreground">Spreads against a short-handed team:</span> it&apos;s
-              missing {SHORT_MINUTES}+ more minutes of regulars than its opponent. 562-369 (60.4%) in past-season tests,
-              closer to 55% since 2024-25.
+              missing {SHORT_MINUTES}+ more minutes of regulars than its opponent. Spreads of {SHORT_MAX_SPREAD} or less. 383-207
+              (64.9%) in backtests; ★★ when our ratings agree: 218-95 (69.6%).
             </p>
             <div className="mt-3 divide-y divide-line/5 rounded-lg border border-line/10">
               {betLines.length ? (
-                betLines.map(({ r, key, pick, side }) => (
+                betLines.map(({ r, key, stars, pick, side }) => (
                   <Link
                     key={key}
                     to="/wcbb/games/$gameId"
                     params={{ gameId: r.game.id }}
                     className="flex items-center gap-2 px-3 py-2 font-mono text-[11px] hover:bg-line/5"
                   >
-                    <span className="text-acc">★</span>
+                    <span className="text-acc">{"★".repeat(stars)}</span>
                     <span className="min-w-0 flex-1 truncate" suppressHydrationWarning>
                       {r.game.away.team.abbr} @ {r.game.home.team.abbr} ·{" "}
                       {r.game.status === "live"

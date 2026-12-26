@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageTitle, Panel, PanelHeader } from "@/components/shared/booth";
 import { CbbLogo } from "@/components/cbb/CbbBits";
-import { BEST_TOTAL_EDGE, TOTAL_PICK_MIN, buildRatings, ratingRows, type CbbModelRow } from "@/lib/cbb/cbb-model";
+import { BEST_TOTAL_EDGE, CLOSE_SPREAD, CLOSE_SPREAD_PICK_MIN, SPREAD_PICK_MIN, TOP_TOTAL_EDGE, TOTAL_PICK_MIN, buildRatings, ratingRows, type CbbModelRow } from "@/lib/cbb/cbb-model";
 import { BestBetsNow, type BestBetItem } from "@/components/shared/BestBetsNow";
 import { LiveResults } from "@/components/shared/LiveResults";
 import type { LivePick } from "@/lib/shared/live-results";
@@ -12,7 +12,7 @@ import { useCbbModel, useCbbSchedule } from "@/lib/cbb/use-cbb";
 const CBB_GROUPS = [
   { label: "★ All (totals and spreads)", test: (p: LivePick) => p.best },
   { label: "★ Totals (6+ off the opener, home court)", test: (p: LivePick) => p.best && p.market === "total" },
-  { label: "★ Spreads (6+ off the opener)", test: (p: LivePick) => p.best && p.market === "spread" },
+  { label: "★ Spreads (off the opener)", test: (p: LivePick) => p.best && p.market === "spread" },
   { label: "★ Unders", test: (p: LivePick) => p.best && p.pick.startsWith("Under") },
 ];
 
@@ -182,18 +182,23 @@ function CbbModelPage() {
               dashboard&apos;s spread pick from November 2026, graded at the opener. It was found by splitting the data,
               so its live record had to hold up before it became a ★. It did: <b>132-102 (56.4%, +18u)</b> in 2026-27 through
               Dec 13, with the line moving toward the pick 148 times and away 49, so since December 2026 the spread pick
-              is a ★ too. Every 6+ pick has been on the underdog. The model also
-              adds each team&apos;s own home edge (how much it has beaten the closing spread at home in past seasons):
-              the market gives every team about the same home court, but some buildings are worth more and some less.
-              With it the rule went <b>60-36, 128-95 and 142-98 (59.0%)</b>; with the early-season weighting below,{" "}
-              <b>72-50, 145-105 and 150-101 (59.0%)</b>, more picks at the same rate.
+              is a ★ too. Every 6+ pick has been on the underdog.
+            </p>
+            <p>
+              <b>★★ the strongest picks (December 2026).</b> Cutoffs were chosen on seasons through 2024-25 and then
+              checked on 2025-26 and 2026-27. Totals {TOP_TOTAL_EDGE}+ off the opener: <b>60-26 (69.8%)</b>, 32-14 in the
+              check. Spreads {SPREAD_PICK_MIN}+ off when the opening spread is {CLOSE_SPREAD} or less:{" "}
+              <b>90-37 (70.9%)</b>, 32-15 in the check. Both were up in all four seasons, but they&apos;re small samples, so
+              expect less than 70%. Spreads of {CLOSE_SPREAD} or less are also a ★ from {CLOSE_SPREAD_PICK_MIN} points off
+              (124-85). Every bet is 1 unit; stars show strength.
             </p>
             <p>
               <b>Rosters (December 2026).</b> The projected margin now starts from who is on each team, transfers included:
               what every returning player and transfer did last season and how good his team was. It missed final ratings
-              by 10–22% less than last season&apos;s team ratings since 2022-23. In backtests without the home edge, spread
+              by 10–22% less than last season&apos;s team ratings since 2022-23. In backtests, spread
               picks went from 56.7% (352-269) to <b>60.2% (277-183)</b> over 2023-24 to 2025-26. Totals were slightly worse
-              with it, so they still start from last season&apos;s team.
+              with it, so they still start from last season&apos;s team. The old
+              add-on for each team&apos;s own home edge was dropped: with roster ratings it made the spread picks worse.
             </p>
           </div>
         </Panel>

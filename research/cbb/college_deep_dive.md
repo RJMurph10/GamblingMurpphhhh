@@ -37,6 +37,7 @@ March, neutral site, conference game: 110-78, 142-98, 123-85, 93-68, 54-36 = **5
 - Men's site: ESPN now calls the MAAC "Metro", so the ★ MAAC under never fired this season. Fixed (6-4 on the replay).
 
 ## This season on the site's own code
+(Superseded by the ROI tuning section at the end.)
 Women ★ 58-33 (+19.7u) → 87-60 (+19.1u): totals 68-47, short-handed 19-13. Men ★ 244-200 (+21.8u) → 221-178 (+22.9u). So this season's units barely move; the gain is in the multi-year tests.
 
 ## Tested, not used
@@ -61,3 +62,27 @@ Ratings rebuilt from each team's first box score only (nothing from later games)
 - **Decision:** no pick. Track both in November 2027; lines cover only 55-70 of these games a season now, about 25 bets.
 - **Men:** same spot loses (spreads 141-163 at the opener, 324-347 at the close).
 - **Shipped women's ★ totals, retrained with the two extra seasons:** 569-409 (58.2%, +108u) vs 578-403 (58.9%, +122u) shipped and 535-389 (57.9%, +97u) before rosters. Positive every season each way, so the pick is solid, but the roster gain is more like +11 to +25u over four seasons. Ratings left as shipped (margin miss 9.62 either way, 9.82 before).
+
+## ROI tuning and the ★★ tier (Dec 26, 2026)
+Every ★ rule was cut by edge, spread size, side, missing players, star scorer out, conference, model agreement and games played. Cutoffs were judged on older seasons (women's short-handed and tournament unders through 2022-23, the rest through 2024-25), then graded on the newer ones. Several hundred cells were looked at, so expect future results below these. Women's closing-line rules use saved prices; the rest are -110 at the opener. Always 1 unit; stars show strength.
+
+| ★★ rule | Picked on | Checked on | All | ROI | Seasons up |
+|---|---|---|---|---|---|
+| Women short-handed, spread 14 or less, roster ratings agree | 133-56 | 85-39 | 218-95 (69.6%) | +29.8% | 6 of 6 |
+| Men's spreads 6+ off, opening spread 20 or less | 58-22 | 32-15 | 90-37 (70.9%) | +35.3% | 4 of 4 |
+| Men's totals 10+ off the opener | 28-12 | 32-14 | 60-26 (69.8%) | +33.2% | 4 of 4 |
+| Women's tournament unders, model total under the line too | 133-82 | 112-68 | 245-150 (62.0%) | +16.9% | 5 of 5 |
+
+By season: women's short-handed ★★ 38-11, 95-45, 58-28, 15-6, 9-3, 3-2; men's spreads 22-10, 36-12, 18-6, 14-9; men's totals 13-8, 15-4, 18-12, 14-2.
+
+**Changed**
+- **Women's short-handed ★** now needs a spread of 14 or less and ratings no more than 4 points the other way: 562-369 (+12.7%) → 383-207 (64.9%, +21.0%, +124u). The dropped bets were 179-162 (-6u).
+- **Men's ★ spreads** start at 5 points off when the opening spread is 20 or less (5 to 6 off: 124-85, 59.3%, all four seasons up). Over 20 stays at 6 (323-252, 56.2%).
+- **Men's team home edge removed.** Built from earlier seasons only and used with roster ratings it hurt: 6+ spreads 413-289 (58.8%) without, 396-292 (57.6%) with; the ★★ slice 90-37 without, 99-54 with.
+
+**Tested, not used**
+- **Star scorer out (women):** 167-92 (64.5%) vs 395-277 (58.8%) when the missing regulars don't include the top scorer. Real, but agreement with the ratings separates better, and a missing top scorer alone (15+ minutes, no 35-minute rule) went 130-115 since 2023-24.
+- **Women's ★ totals:** no slice held. Neutral sites were 108-61 through 2024-25, then 33-45; unders 162-91, then 48-41. Left at 4+.
+- **Men's ★ totals:** games with an opening spread over 20 are 42-48 (-10u), but they were 18-15 before 2025-26, so not a rule yet. Totals 9 to 10 off are 32-35, a reminder that 10+ is a small sample. At the closing line the 10+ picks are 48-38; bet the opener.
+
+**This season on the site's code, through Dec 23:** men's ★ +21.8u (244-200) → +33.2u (251-195): spreads 167-127 (★★ 16-9), totals 78-64 (★★ 14-2), MAAC unders 6-4. Women's ★ 75-51, +17.2u: totals 68-47, short-handed 7-4 (it was 58-33, +19.7u before today's changes).

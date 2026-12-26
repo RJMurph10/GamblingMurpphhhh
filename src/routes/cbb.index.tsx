@@ -8,7 +8,11 @@ import { CbbLiveGames, CbbRecentGames, CbbUpcomingGames } from "@/components/cbb
 import { buildCbbStandings, hasScore, recordText } from "@/lib/cbb/cbb";
 import {
   BEST_TOTAL_EDGE,
+  CLOSE_SPREAD,
+  CLOSE_SPREAD_PICK_MIN,
   SPREAD_PICK_MIN,
+  TOP_TOTAL_EDGE,
+  spreadPickText,
   gradeCbbSeason,
   unitsText,
   winPct,
@@ -48,7 +52,7 @@ function CbbDashboard() {
       rows
         .filter(
           (r) =>
-            r.best &&
+            (r.best || r.spread) &&
             (r.game.status === "scheduled" || r.game.status === "live") &&
             !r.game.nonDivisionI,
         )
@@ -56,6 +60,32 @@ function CbbDashboard() {
         .slice(0, 12),
     [rows],
   );
+  const betLines = bets.flatMap((r) => [
+    ...(r.best
+      ? [
+          {
+            r,
+            key: `${r.game.id}-t`,
+            stars: r.best.stars,
+            pick: `${r.best.pick === "over" ? "Over" : "Under"} ${r.best.line}`,
+            early: r.best.rule === "edge",
+            side: r.best.rule === "conf" ? "MAAC" : r.pred.total.toFixed(1),
+          },
+        ]
+      : []),
+    ...(r.spread
+      ? [
+          {
+            r,
+            key: `${r.game.id}-s`,
+            stars: r.spread.stars,
+            pick: spreadPickText(r),
+            early: true,
+            side: `${r.spread.edge.toFixed(1)} pts`,
+          },
+        ]
+      : []),
+  ]);
   const weekAgo = useMemo(() => new Date(Date.now() - 7 * 24 * 3_600_000), []);
   const grade = useMemo(() => gradeCbbSeason(rows), [rows]);
   const prev = useMemo(() => gradeCbbSeason(rows, weekAgo), [rows, weekAgo]);
@@ -152,7 +182,7 @@ function CbbDashboard() {
               note(
                 weekChangeText(coverChange, " pts"),
                 grade.games
-                  ? `${rec(grade.spread)} ATS at the opener · ${SPREAD_PICK_MIN}+ pts off, home-court games`
+                  ? `${rec(grade.spread)} ATS at the opener · ${CLOSE_SPREAD_PICK_MIN}-${SPREAD_PICK_MIN}+ pts off, home-court games`
                   : "No games graded yet",
               )
             }
@@ -223,8 +253,15 @@ function CbbDashboard() {
               <span className="font-semibold text-foreground">
                 Totals where the model is {BEST_TOTAL_EDGE}+ points off the opening total.
               </span>{" "}
-              58.1%, 57.2% and 59.0% in the last three seasons (break-even 52.4%), once both teams
-              have 3+ games. Bet them early: at the closing total the same picks only hit about 50%.
+              Home-court games, once both teams have 3+ games. ★★ at {TOP_TOTAL_EDGE}+ points: 60-26 in
+              backtests since 2023-24. Bet them early: at the closing total they&apos;re about even.
+            </p>
+            <p className="mt-2 text-sm text-mute">
+              <span className="font-semibold text-foreground">
+                Spreads {CLOSE_SPREAD_PICK_MIN}+ points off the opener
+              </span>{" "}
+              ({SPREAD_PICK_MIN}+ when the opening spread is over {CLOSE_SPREAD}). ★★ at {SPREAD_PICK_MIN}+ on
+              spreads of {CLOSE_SPREAD} or less: 90-37 in backtests.
             </p>
             <p className="mt-2 text-sm text-mute">
               <span className="font-semibold text-foreground">MAAC conference unders.</span> 56.0%
@@ -232,15 +269,15 @@ function CbbDashboard() {
               near tip-off. Conference play starts in December.
             </p>
             <div className="mt-3 divide-y divide-line/5 rounded-lg border border-line/10">
-              {bets.length ? (
-                bets.map((r) => (
+              {betLines.length ? (
+                betLines.map(({ r, key, stars, pick, early, side }) => (
                   <Link
-                    key={r.game.id}
+                    key={key}
                     to="/cbb/games/$gameId"
                     params={{ gameId: r.game.id }}
                     className="flex items-center gap-2 px-3 py-2 font-mono text-[11px] hover:bg-line/5"
                   >
-                    <span className="text-acc">★</span>
+                    <span className="text-acc">{"★".repeat(stars)}</span>
                     <span className="min-w-0 flex-1 truncate" suppressHydrationWarning>
                       {r.game.away.team.abbr} @ {r.game.home.team.abbr} ·{" "}
                       {r.game.status === "live"
@@ -252,13 +289,13 @@ function CbbDashboard() {
                           })}
                     </span>
                     <span className="font-semibold text-foreground">
-                      {r.best!.pick === "over" ? "Over" : "Under"} {r.best!.line}
+                      {pick}
                     </span>
-                    {r.best!.rule === "edge" && r.game.status === "scheduled" ? (
+                    {early && r.game.status === "scheduled" ? (
                       <BetTiming kind="now" />
                     ) : null}
                     <span className="w-12 text-right text-mute">
-                      {r.best!.rule === "conf" ? "MAAC" : r.pred.total.toFixed(1)}
+                      {side}
                     </span>
                   </Link>
                 ))

@@ -29,6 +29,8 @@ interface Saved {
   model: number;
   edge: number;
   best: boolean;
+  /** 2 = ★★, the strongest version of the rule (every bet is still 1 unit). */
+  stars?: 1 | 2;
   firstSeen: string;
   latest: number | null;
   latestAt: string;
@@ -62,6 +64,7 @@ async function main() {
         model: Math.round(-r.pred.margin * 10) / 10,
         edge: Math.round(sp.edge * 10) / 10,
         best: true,
+        stars: sp.stars,
         firstSeen: stamp,
         latest: g.odds?.spread ?? null,
         latestAt: stamp,
@@ -83,6 +86,7 @@ async function main() {
       model: Math.round((b.line + dir * b.edge) * 10) / 10,
       edge: Math.round(b.edge * 10) / 10,
       best: true,
+      stars: b.stars,
       firstSeen: stamp,
       latest: g.odds?.total ?? null,
       latestAt: stamp,
@@ -133,7 +137,7 @@ async function main() {
     console.log(`${day}: ${picks.length} ★ picks`);
   }
   if (!fresh.length || !TOPIC) return;
-  const lines = fresh.map((p) => `★ ${p.pick} · ${p.game} (${p.edge} off the opener)`);
+  const lines = fresh.map((p) => `${"★".repeat(p.stars ?? 1)} ${p.pick} · ${p.game} (${p.edge} off the opener)`);
   const res = await fetch(`https://ntfy.sh/${encodeURIComponent(TOPIC)}`, {
     method: "POST",
     headers: {
