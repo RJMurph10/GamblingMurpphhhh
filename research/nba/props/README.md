@@ -1,5 +1,7 @@
 # NBA scoring props model: points and 3s (Dec 25, 2026)
 
+**Corrected later the same day: these results knew who actually played while betting opening lines. Without that, points and 3s have no edge and assists did not hold at lines we could catch. Use `nba-props-no-hindsight` instead.**
+
 ## Method
 - Shots, not points: each player's 2-point, 3-point and free-throw attempts per minute (long and recent), his true shooting pulled toward league average so hot and cold streaks settle, projected minutes, the opponent's shots allowed by type, regulars missing, and his team's expected points from the spread and total.
 - Blended with the book's no-vig price. Trained on earlier seasons only. Scripts: `research/nba/props` (`sco.py`, `scobet.py`, `scochk.py`).

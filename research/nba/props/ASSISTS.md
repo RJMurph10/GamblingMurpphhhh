@@ -1,5 +1,7 @@
 # NBA assist props model (Dec 25, 2026)
 
+**Corrected later the same day: these results knew who actually played while betting opening lines. Without that, points and 3s have no edge and assists did not hold at lines we could catch. Use `nba-props-no-hindsight` instead.**
+
 ## Method
 Scripts: `research/nba/props` (`astm.py` model, `astbet.py` grading, `card.py` full card).
 - Each player's assists per minute (long and recent) and his share of teammates' makes; projected minutes; how well tonight's teammates shoot; what the defense allows; team expected points.

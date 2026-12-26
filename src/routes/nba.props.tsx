@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageTitle, Panel, PanelHeader } from "@/components/shared/booth";
 import { EmptyPanel, NbaLogo, statusText } from "@/components/nba/NbaBits";
+import { NbaModelProps } from "@/components/nba/NbaModelProps";
 import { NbaPropEdges } from "@/components/nba/NbaPropEdges";
 import { NbaPropsBoard, NbaRebStarsRecord } from "@/components/nba/NbaPropsBoard";
 import { etDayKey, localTip, type NbaGame } from "@/lib/nba/nba";
@@ -153,6 +154,8 @@ function NbaPropsPage() {
         </EmptyPanel>
       ) : (
         <div className="space-y-4">
+          <NbaModelProps />
+
           <Panel padded={false}>
             <PanelHeader
               title="Slate"
