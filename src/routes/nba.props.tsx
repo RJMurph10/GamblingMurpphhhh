@@ -4,6 +4,7 @@ import { PageTitle, Panel, PanelHeader } from "@/components/shared/booth";
 import { ModelPropsPanel } from "@/components/shared/ModelPropsPanel";
 import { EmptyPanel, NbaLogo, statusText } from "@/components/nba/NbaBits";
 import { NbaPropEdges } from "@/components/nba/NbaPropEdges";
+import { PropLeadsPanel } from "@/components/shared/PropLeadsPanel";
 import { NbaPropsBoard, NbaRebStarsRecord } from "@/components/nba/NbaPropsBoard";
 import { etDayKey, localTip, type NbaGame } from "@/lib/nba/nba";
 import { defaultNbaDay, useNbaSchedule } from "@/lib/nba/use-nba";
@@ -209,6 +210,8 @@ function NbaPropsPage() {
           <NbaPropEdges />
 
           <NbaRebStarsRecord />
+
+          <PropLeadsPanel league="nba" />
 
           {selectedGame ? <NbaPropsBoard key={selectedGame.id} game={selectedGame} /> : null}
         </div>

@@ -100,7 +100,7 @@ function PickCells({ row }: { row: NbaModelRow }) {
 function PicksTable({ rows, empty, graded }: { rows: NbaModelRow[]; empty: string; graded?: boolean }) {
   if (!rows.length) return <p className="px-4 py-8 text-center font-mono text-xs text-mute">{empty}</p>;
   return (
-    <div className="overflow-x-auto">
+    <div className="relative overflow-x-auto">
       <table className="w-full min-w-[760px] text-sm">
         <thead>
           <tr className="text-left font-mono text-[10px] uppercase tracking-wider text-faint">

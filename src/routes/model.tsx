@@ -10,6 +10,7 @@ import { getNflHistory } from "@/lib/shared/history.functions";
 import { useKickoffForecasts, WatchList } from "@/components/nfl/WatchList";
 import { PropsFindingsPanel } from "@/components/nfl/PropsFindingsPanel";
 import { RushUndersPanel } from "@/components/nfl/RushUndersPanel";
+import { PropLeadsPanel } from "@/components/shared/PropLeadsPanel";
 import { WeatherUndersPanel } from "@/components/nfl/WeatherUndersPanel";
 import { AltLaddersPanel } from "@/components/nfl/AltLaddersPanel";
 import { NextManUpPanel } from "@/components/shared/NextManUpPanel";
@@ -243,6 +244,7 @@ function ModelPage() {
           </Panel>
           <QbStarsPanel />
           <WeatherUndersPanel />
+          <PropLeadsPanel league="nfl" />
           <RushUndersPanel />
           <AltLaddersPanel />
           <NextManUpPanel />

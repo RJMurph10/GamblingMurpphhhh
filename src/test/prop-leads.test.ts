@@ -1,0 +1,149 @@
+import { describe, expect, it } from "vitest";
+import { leadRecord, LEADS, type LeadPick } from "@/lib/shared/prop-leads";
+// @ts-expect-error plain JS module without types
+import * as job from "../../scripts/line-history/prop-leads.mjs";
+
+const game = (
+  id: string,
+  week: number,
+  away: string,
+  home: string,
+  spread = "0",
+  gametime = "16:25",
+) => ({
+  espn: `${id}.0`,
+  week: String(week),
+  away_team: away,
+  home_team: home,
+  spread_line: spread,
+  gametime,
+});
+const snap = (week: number, team: string, pfr: string, position: string, off = 0, def = 0) => ({
+  week: String(week),
+  team,
+  pfr_player_id: pfr,
+  player: pfr,
+  position,
+  offense_pct: String(off),
+  defense_snaps: String(def),
+});
+const weeks = [1, 2, 3, 4];
+const ctx = job.nflContext({
+  games: [
+    game("9", 5, "WAS", "NYG", "3.5"),
+    game("8", 5, "NYG", "SEA", "-7"),
+    game("7", 5, "SEA", "NYG", "0", "13:00"),
+  ],
+  snaps: [
+    ...weeks.map((w) => snap(w, "WAS", "Tackle", "T", 1)),
+    ...weeks.map((w) => snap(w, "NYG", "Edge", "DE", 0, 50)),
+    ...weeks.slice(0, 3).map((w) => snap(w, "WAS", "Slot", "WR", 0.5)),
+  ],
+  stats: [
+    ...weeks.slice(0, 3).map((w) => ({
+      player_id: "slot",
+      week: String(w),
+      receiving_yards: "20",
+      target_share: "0.1",
+    })),
+    { player_id: "star", week: "4", receiving_yards: "130", target_share: "0.3" },
+  ],
+  rosters: [
+    ["qb", "QB", "Run Passer Jr."],
+    ["rb", "RB", "Big Back"],
+    ["slot", "WR", "Slot Guy"],
+    ["star", "WR", "Star Wideout"],
+  ].map(([gsis_id, position, full_name]) => ({
+    gsis_id,
+    position,
+    full_name,
+    team: "WAS",
+    week: "4",
+    status: "ACT",
+  })),
+  injuries: [{ gsis_id: "ot", week: "5", report_status: "Out" }],
+  players: [
+    { gsis_id: "ot", pfr_id: "Tackle", weight: "310" },
+    { gsis_id: "de", pfr_id: "Edge", weight: "250" },
+    { gsis_id: "slot", pfr_id: "Slot", weight: "190" },
+    { gsis_id: "rb", pfr_id: "", weight: "230" },
+  ],
+});
+const g = { id: "9", date: "2026-10-04T20:25Z", name: "WSH @ NYG" };
+const leads = (row: unknown[]) => job.nflLeads(g, row, ctx).map((l: unknown[]) => l[0]);
+
+describe("NFL prop leads", () => {
+  it("finds each rule from earlier weeks only", () => {
+    expect(leads(["Run Passer", "WSH", "Carries", 4.5, -110, -110])).toEqual(["qb-carries"]);
+    expect(leads(["Run Passer", "WSH", "Carries", 3.5, -110, -110])).toEqual([]);
+    expect(leads(["Run Passer", "WSH", "Rush yds", 34.5, -110, -110])).toEqual(["running-qb"]);
+    expect(leads(["Run Passer", "WSH", "Rush yds", 34.5, -130, 105])).toEqual([]);
+    expect(leads(["Big Back", "WSH", "Rush yds", 60.5, -110, -110])).toEqual(["big-back"]);
+    expect(leads(["Big Back", "WSH", "Rush+Rec yds", 80.5, -110, -110])).toEqual(["line-out"]);
+    expect(leads(["Slot Guy", "WSH", "Receptions", 2.5, -110, -110])).toEqual(["first-back"]);
+  });
+  it("skips the 100-yard rule for a 3+ point underdog, and takes his kicker's over", () => {
+    const row = ["Star Wideout", "WSH", "Receptions", 6.5, -110, -110];
+    expect(leads(row)).toEqual([]);
+    expect(leads(["Any Kicker", "WSH", "FGs made", 1.5, -105, -125])).toEqual([]);
+  });
+  it("waits for a price", () => {
+    expect(leads(["Run Passer", "WSH", "Carries", 4.5, null, null])).toEqual([]);
+  });
+});
+
+describe("NBA prop leads", () => {
+  const nba = { teamDays: () => ["2026-12-26", "2026-12-27"], lastLine: () => 8.5 };
+  const n = {
+    id: "1",
+    date: "2026-12-27T23:00Z",
+    name: "WSH @ CLE",
+    away: { abbr: "WSH" },
+    home: { abbr: "CLE" },
+  };
+  const of = (row: unknown[]) => job.nbaLeads(n, row, nba).map((l: unknown[]) => l[0]);
+  it("needs a back-to-back, a road game and a playable price", () => {
+    expect(of(["Center", "CLE", "Blocks", 1.5, 100, -120])).toEqual(["b2b-blocks"]);
+    expect(of(["Center", "CLE", "Blocks", 0.5, 100, -120])).toEqual([]);
+    expect(of(["Center", "CLE", "Blocks", 1.5, 150, -190])).toEqual([]);
+    expect(of(["Wing", "WSH", "Reb+Ast", 9.5, -110, -110])).toEqual(["line-jump"]);
+    expect(of(["Wing", "CLE", "Reb+Ast", 9.5, -110, -110])).toEqual([]);
+  });
+});
+
+describe("saving and grading", () => {
+  const upcoming = (line: number) => [
+    { ...g, props: [["Run Passer", "WSH", "Carries", line, -110, -120]] },
+  ];
+  const add = (prev: unknown[], line: number, at: string) =>
+    job.addPicks({
+      prev,
+      league: "nfl",
+      upcoming: upcoming(line),
+      leadsOf: (x: unknown, r: unknown[]) => job.nflLeads(x, r, ctx),
+      now: new Date(at),
+    });
+  it("keeps the first line and price, and adds nothing after kickoff", () => {
+    const a = add([], 5.5, "2026-10-03T12:00Z");
+    expect(add(a, 4.5, "2026-10-04T12:00Z")).toEqual(a);
+    expect(add([], 5.5, "2026-10-04T21:00Z")).toEqual([]);
+  });
+  it("grades from the finished game and voids a player who didn't play", () => {
+    const a = add([], 5.5, "2026-10-03T12:00Z");
+    const done = new Map([
+      ["9", { props: [["Run Passer", "WSH", "Carries", 5.5, -110, -120, 4]] }],
+    ]);
+    const [p] = job.gradePicks(a, done, new Date("2026-10-05T12:00Z"));
+    expect([p.result, p.actual]).toEqual(["win", 4]);
+    expect(job.gradePicks(a, new Map(), new Date("2026-10-05T12:00Z"))[0].result).toBeUndefined();
+    const [v] = job.gradePicks(a, new Map(), new Date("2026-10-08T12:00Z"));
+    expect(v.result).toBe("void");
+    expect(leadRecord([p, v] as LeadPick[])).toMatchObject({ wins: 1, losses: 0 });
+  });
+  it("reads quoted CSV fields", () => {
+    expect(job.parseCsv('a,b\n"x, y",2\n', ["a"])).toEqual([{ a: "x, y" }]);
+  });
+  it("has one entry per lead", () => {
+    expect(new Set(LEADS.map((l) => l.key)).size).toBe(LEADS.length);
+  });
+});

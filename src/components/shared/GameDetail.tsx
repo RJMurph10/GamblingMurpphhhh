@@ -303,7 +303,7 @@ function QuarterbackStatsTable({ lines }: { lines: BoxScoreLine[] }) {
     ] as const;
   };
   return (
-    <div className="overflow-x-auto">
+    <div className="relative overflow-x-auto">
       <table className="w-full min-w-[760px] text-sm">
         <thead>
           <tr className="text-left font-mono text-[10px] uppercase tracking-wider text-faint">
@@ -387,7 +387,7 @@ function RunningBackStatsTable({ lines }: { lines: BoxScoreLine[] }) {
     ] as const;
   };
   return (
-    <div className="overflow-x-auto">
+    <div className="relative overflow-x-auto">
       <table className="w-full min-w-[760px] text-sm">
         <thead>
           <tr className="text-left font-mono text-[10px] uppercase tracking-wider text-faint">
@@ -480,7 +480,7 @@ function ReceivingStatsTable({ lines, title }: { lines: BoxScoreLine[]; title: s
     ] as const;
   };
   return (
-    <div className="overflow-x-auto">
+    <div className="relative overflow-x-auto">
       <table className="w-full min-w-[760px] text-sm">
         <thead>
           <tr className="text-left font-mono text-[10px] uppercase tracking-wider text-faint">
