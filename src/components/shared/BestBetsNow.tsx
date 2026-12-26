@@ -34,6 +34,8 @@ export interface BestBetItem {
   note?: string;
   /** Spread picks show a sign. */
   spread?: boolean;
+  /** ★★ picks (strength only; every bet is 1 unit). */
+  stars?: 1 | 2;
   /** Line shopping: full team names and the side, to find the best number at every book. */
   shop?: ShopRequest;
 }
@@ -130,7 +132,7 @@ export function BestBetsNow({
                       </div>
                     </td>
                     <td className="whitespace-nowrap px-2 py-2 font-mono text-sm font-semibold text-foreground">
-                      <span className="mr-1 text-acc">★</span>
+                      <span className="mr-1 text-acc">{"★".repeat(b.stars ?? 1)}</span>
                       {b.pick} {fmt(line, b.spread)}
                     </td>
                     {league ? (

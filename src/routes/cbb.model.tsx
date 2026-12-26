@@ -77,6 +77,35 @@ function gameTier(r: CbbModelRow): string {
   return h && h === a ? h : "Non-conf mix";
 }
 
+/** ★ spreads, from the picked side: its opening number, its number now and the number our margin gives it. */
+function spreadItems(rows: CbbModelRow[]): BestBetItem[] {
+  return rows
+    .filter((r) => r.spread && r.game.status === "scheduled" && !r.game.nonDivisionI)
+    .map((r) => {
+      const s = r.spread!;
+      const side = s.pick === "home" ? 1 : -1;
+      const now = r.game.odds?.spread ?? null;
+      const need = Math.abs(s.line) <= CLOSE_SPREAD ? CLOSE_SPREAD_PICK_MIN : SPREAD_PICK_MIN;
+      return {
+        id: `${r.game.id}-s`,
+        matchup: `${r.game.away.team.abbr} @ ${r.game.home.team.abbr}`,
+        when: r.game.date,
+        pick: r.game[s.pick].team.abbr,
+        open: side * s.line,
+        now: now === null ? null : side * now,
+        model: Math.round(-side * r.pred.margin * 10) / 10,
+        dir: -1 as const,
+        bestEdge: need,
+        minEdge: need - 2,
+        timing: "now" as const,
+        note: gameTier(r),
+        spread: true,
+        stars: s.stars,
+        shop: { home: r.game.home.team.name, away: r.game.away.team.name, market: "spread" as const, side: s.pick },
+      };
+    });
+}
+
 function bestBetItems(rows: CbbModelRow[]): BestBetItem[] {
   return rows
     .filter((r) => r.best && r.game.status === "scheduled" && !r.game.nonDivisionI)
@@ -96,6 +125,7 @@ function bestBetItems(rows: CbbModelRow[]): BestBetItem[] {
         bestEdge: edge ? BEST_TOTAL_EDGE : undefined,
         minEdge: edge ? TOTAL_PICK_MIN : undefined,
         timing: edge ? ("now" as const) : null,
+        stars: b.stars,
         note: edge ? gameTier(r) : "conference under (closing total)",
         shop: {
           home: r.game.home.team.name,
@@ -110,7 +140,7 @@ function bestBetItems(rows: CbbModelRow[]): BestBetItem[] {
 function CbbModelPage() {
   const { games, teams, conferences, rankings, isLoading } = useCbbSchedule(60_000);
   const modelRows = useCbbModel(games);
-  const betItems = useMemo(() => bestBetItems(modelRows), [modelRows]);
+  const betItems = useMemo(() => [...bestBetItems(modelRows), ...spreadItems(modelRows)], [modelRows]);
   const [q, setQ] = useState("");
   const [all, setAll] = useState(false);
   const ratings = useMemo(() => {
@@ -130,7 +160,7 @@ function CbbModelPage() {
         league="cbb"
         items={betItems}
         loading={isLoading}
-        empty={`No ★ bets on the board. A total becomes a ★ when the model is ${BEST_TOTAL_EDGE}+ points off the opening total; openers usually post the day before.`}
+        empty={`No ★ bets on the board. A game becomes a ★ when the model is ${BEST_TOTAL_EDGE}+ points off the opening total or ${CLOSE_SPREAD_PICK_MIN}+ off the opening spread; openers usually post the day before.`}
         footnote={`Status compares the model with the total now: Still good = ${BEST_TOTAL_EDGE}+ points of edge left, Partly gone = ${TOTAL_PICK_MIN}-${BEST_TOTAL_EDGE}, Gone = less. 2023-26 ★ by tier: Power 6 65%, Mid-major 60%, Low-major 57.5%, Non-conf mix 54%.`}
       />
       <LiveResults
