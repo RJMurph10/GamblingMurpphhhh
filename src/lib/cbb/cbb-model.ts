@@ -33,7 +33,7 @@
  * who is on the roster, transfers included: spread picks 352-269 (56.7%) → 277-183 (60.2%) in 2023-24 to 2025-26.
  * Totals got slightly worse with it, so they keep last season's team ratings. Each team's own home edge was
  * dropped: with roster ratings it made the spread picks worse (58.8% → 57.6%, 2023-24 to 2026-27).
- * ★★ (all four seasons up, cutoffs picked through 2024-25): totals 10+ off the opener 60-26 (69.8%), spreads 6+
+ * ★★ (all four seasons up, and both before and since 2025-26): totals 10+ off the opener 60-26 (69.8%), spreads 6+
  * off an opening spread of 20 or less 90-37 (70.9%).
  */
 import { CBB_ROSTER_PRIOR } from "@/data/cbb/roster-priors";

@@ -64,9 +64,9 @@ Ratings rebuilt from each team's first box score only (nothing from later games)
 - **Shipped women's ★ totals, retrained with the two extra seasons:** 569-409 (58.2%, +108u) vs 578-403 (58.9%, +122u) shipped and 535-389 (57.9%, +97u) before rosters. Positive every season each way, so the pick is solid, but the roster gain is more like +11 to +25u over four seasons. Ratings left as shipped (margin miss 9.62 either way, 9.82 before).
 
 ## ROI tuning and the ★★ tier (Dec 26, 2026)
-Every ★ rule was cut by edge, spread size, side, missing players, star scorer out, conference, model agreement and games played. Cutoffs were judged on older seasons (women's short-handed and tournament unders through 2022-23, the rest through 2024-25), then graded on the newer ones. Several hundred cells were looked at, so expect future results below these. Women's closing-line rules use saved prices; the rest are -110 at the opener. Always 1 unit; stars show strength.
+Every ★ rule was cut by edge, spread size, side, missing players, star scorer out, conference, model agreement and games played. Cutoffs were judged on older seasons (women's short-handed and tournament unders through 2022-23, the rest through 2024-25), then graded on the newer ones. Both columns were on screen together and several hundred cells were looked at, so the newer seasons are a consistency check, not a blind test. Expect future results below these. Women's closing-line rules use saved prices; the rest are -110 at the opener. Always 1 unit; stars show strength.
 
-| ★★ rule | Picked on | Checked on | All | ROI | Seasons up |
+| ★★ rule | Older seasons | Newer seasons | All | ROI | Seasons up |
 |---|---|---|---|---|---|
 | Women short-handed, spread 14 or less, roster ratings agree | 133-56 | 85-39 | 218-95 (69.6%) | +29.8% | 6 of 6 |
 | Men's spreads 6+ off, opening spread 20 or less | 58-22 | 32-15 | 90-37 (70.9%) | +35.3% | 4 of 4 |

@@ -185,10 +185,10 @@ function CbbModelPage() {
               is a ★ too. Every 6+ pick has been on the underdog.
             </p>
             <p>
-              <b>★★ the strongest picks (December 2026).</b> Cutoffs were chosen on seasons through 2024-25 and then
-              checked on 2025-26 and 2026-27. Totals {TOP_TOTAL_EDGE}+ off the opener: <b>60-26 (69.8%)</b>, 32-14 in the
-              check. Spreads {SPREAD_PICK_MIN}+ off when the opening spread is {CLOSE_SPREAD} or less:{" "}
-              <b>90-37 (70.9%)</b>, 32-15 in the check. Both were up in all four seasons, but they&apos;re small samples, so
+              <b>★★ the strongest picks (December 2026).</b> Each cutoff had to win both through 2024-25 and
+              since (2025-26 and 2026-27). Totals {TOP_TOTAL_EDGE}+ off the opener: <b>60-26 (69.8%)</b>, 32-14 since
+              2025-26. Spreads {SPREAD_PICK_MIN}+ off when the opening spread is {CLOSE_SPREAD} or less:{" "}
+              <b>90-37 (70.9%)</b>, 32-15 since 2025-26. Both were up in all four seasons, but they&apos;re small samples, so
               expect less than 70%. Spreads of {CLOSE_SPREAD} or less are also a ★ from {CLOSE_SPREAD_PICK_MIN} points off
               (124-85). Every bet is 1 unit; stars show strength.
             </p>
