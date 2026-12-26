@@ -27,7 +27,7 @@ Women use it for everything; men for margins only. (Men's spreads here have no h
 Bet against the team missing 35+ more minutes a game of regulars. Regular = 15+ minutes a game over the team's last 10; missing = also sat out its last game. At the closing spread:
 
 86-35, 250-176, 137-86, 42-37, 30-23, 17-12 (2021-22 to 2026-27) = **562-369, 60.4%**; +142u at -110, **+118u (+12.7%) at the saved prices**. 40+ minutes 60.1-60.5%, 50+ 62%. Works for favorites, underdogs, home, road, conference and non-conference; weakest with spreads over 14 (about even). When the roster model agrees: 286-152 (65.3%). Shuffling the missing minutes between games 2,000 times never got above 56.5% (real: 60.1% at 40+).
-Caveats: 473 of the 562 wins are before 2024-25. Since then it is 89-72 (55.3%), and ESPN/Betfair lines covered more games in 2022-24. 135 women's games with flipped or broken spreads were left out; the live record keeps them, so it shows 19-13 this season.
+Caveats: 473 of the 562 wins are before 2024-25. Since then it is 89-72 (55.3%), and ESPN/Betfair lines covered more games in 2022-24. 177 women's games with flipped or suspect spreads were left out; the live record keeps them, so it shows 19-13 this season.
 
 ### 3. Women's ★ conference tournament unders
 March, neutral site, conference game: 110-78, 142-98, 123-85, 93-68, 54-36 = **522-365 (58.9%), +110u at the closing total**, every season. NCAA tournament games: 89-91, no edge. Men's version: 864-759 (53.2%), not enough.
