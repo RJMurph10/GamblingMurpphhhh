@@ -1,7 +1,7 @@
-# NBA model props: rebound and block unders from scripts/nba-props, saved at the DraftKings line and price when
-# each first qualifies, then graded. Reads files other jobs already saved plus sportsdataverse's free box scores;
-# no odds requests. Output: props-site/nba/model-props.json (the NBA props page reads it).
-name: NBA model props
+# Model props from scripts/model-props: NBA rebound and block unders, NHL shots and blocked shots unders. Each is
+# saved at the DraftKings line and price when it first qualifies, then graded. Reads files other jobs already saved
+# plus sportsdataverse's free box scores; no odds requests. Output: props-site/<league>/model-props.json.
+name: Model props
 
 on:
   schedule:
@@ -12,18 +12,18 @@ permissions:
   contents: write
 
 concurrency:
-  group: nba-model-props
+  group: model-props
   cancel-in-progress: false
 
 jobs:
   picks:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
           path: app
-          sparse-checkout: scripts/nba-props
+          sparse-checkout: scripts/model-props
 
       - name: Check out saved lines and injuries
         run: |
@@ -33,36 +33,42 @@ jobs:
           git clone -q --depth 1 --filter=blob:none --sparse --branch line-history "$url" lines
           git -C lines sparse-checkout set "data/nba/$season" data/injuries/nba
           git clone -q --depth 1 --filter=blob:none --sparse --branch props-site "$url" site
-          git -C site sparse-checkout set "nba/$season"
+          git -C site sparse-checkout set "nba/$season" "nhl/$season"
 
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
           cache: pip
-          cache-dependency-path: app/scripts/nba-props/requirements.txt
+          cache-dependency-path: app/scripts/model-props/requirements.txt
 
       - uses: actions/cache@v4
         with:
           path: boxes
-          key: nba-boxes-${{ github.run_id }}
-          restore-keys: nba-boxes-
+          key: model-props-${{ hashFiles('app/scripts/model-props/*.py') }}-${{ github.run_id }}
+          restore-keys: model-props-${{ hashFiles('app/scripts/model-props/*.py') }}-
 
       - name: Picks
         run: |
-          pip install -q -r app/scripts/nba-props/requirements.txt
-          python app/scripts/nba-props/run.py --site site --data lines/data --cache boxes
+          pip install -q -r app/scripts/model-props/requirements.txt
+          python app/scripts/model-props/nba.py --site site --data lines/data --cache boxes || echo "FAILED=1" >> "$GITHUB_ENV"
+          python app/scripts/model-props/nhl.py --site site --cache boxes || echo "FAILED=1" >> "$GITHUB_ENV"
 
       - name: Save
         run: |
           cd site
           git config user.name "line-history-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add nba/model-props.json
+          git add -A nba/model-props.json nhl/model-props.json 2>/dev/null || git add -A
           if git diff --cached --quiet; then echo "no changes"; exit 0; fi
-          git commit -q -m "NBA model props $(date -u +%Y-%m-%dT%H:%MZ)"
+          git commit -q -m "Model props $(date -u +%Y-%m-%dT%H:%MZ)"
           for attempt in 1 2 3 4 5; do
             if git push -q origin props-site; then exit 0; fi
             git pull -q --rebase origin props-site
             sleep $((attempt * 10))
           done
           exit 1
+
+      # one league failing still saves the other, but the run shows red
+      - name: Report a failed league
+        if: env.FAILED == '1'
+        run: exit 1

@@ -1,15 +1,16 @@
-/** NBA model props: today's rebound and block unders, then the live record by star level at one unit a bet. */
+/** A league's model props: who qualifies now, then each group's live record beside its backtest, 1 unit a bet. */
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Panel, PanelHeader } from "@/components/shared/booth";
 import { PropTeam } from "@/components/shared/PropTeam";
 import {
-  MODEL_PROPS_BACKTEST,
+  MODEL_PROPS,
   modelPropsRecord,
   type ModelPropPick,
+  type ModelPropsLeague,
   type ModelPropsRecord,
-} from "@/lib/nba/nba-model-props";
-import { getNbaModelProps } from "@/lib/nba/nba-model-props.functions";
+} from "@/lib/shared/model-props";
+import { getModelProps } from "@/lib/shared/model-props.functions";
 
 const odds = (p: number) => (p > 0 ? `+${p}` : `−${-p}`);
 const signed = (n: number, digits = 1) => `${n < 0 ? "−" : "+"}${Math.abs(n).toFixed(digits)}`;
@@ -22,14 +23,14 @@ function recordText(r: ModelPropsRecord) {
   return `${r.wins}-${r.losses}${r.pushes ? `-${r.pushes}` : ""} · ${signed(r.units)}u`;
 }
 
-function PickRow({ p }: { p: ModelPropPick }) {
+function PickRow({ p, league }: { p: ModelPropPick; league: ModelPropsLeague }) {
   const color =
     p.result === "win" ? "text-win" : p.result === "loss" ? "text-loss" : "text-foreground";
   return (
     <li className="flex items-start gap-3 px-4 py-2.5">
       <div className="min-w-0 flex-1">
         <p className="flex items-center gap-1.5 text-sm">
-          <PropTeam league="nba" abbr={p.team} />
+          <PropTeam league={league} abbr={p.team} />
           <span className="truncate">{p.player}</span>
           {p.stars ? (
             <span className="shrink-0 font-mono text-[11px] text-acc">{starsOf(p.stars)}</span>
@@ -62,21 +63,22 @@ function PickRow({ p }: { p: ModelPropPick }) {
   );
 }
 
-export function NbaModelProps() {
+export function ModelPropsPanel({ league }: { league: ModelPropsLeague }) {
+  const { groups, about, caution } = MODEL_PROPS[league];
   const q = useQuery({
-    queryKey: ["nba-model-props"],
-    queryFn: () => getNbaModelProps(),
+    queryKey: ["model-props", league],
+    queryFn: () => getModelProps({ data: { league } }),
     staleTime: 5 * 60_000,
     retry: 1,
   });
   const [all, setAll] = useState(false);
   const picks = q.data?.picks ?? [];
-  const bets = picks.filter((p) => p.stars > 0);
+  const bets = picks.filter((p) => groups.some((g) => g.test(p)));
   const now = Date.now();
   const upcoming = bets.filter((p) => !p.result && Date.parse(p.date) > now);
   const graded = bets.filter((p) => p.result).reverse();
   const shown = all ? graded : graded.slice(0, 6);
-  const tracked = modelPropsRecord(picks.filter((p) => p.stars === 0));
+  const tracked = modelPropsRecord(picks.filter((p) => !groups.some((g) => g.test(p))));
   return (
     <Panel padded={false}>
       <PanelHeader
@@ -86,7 +88,7 @@ export function NbaModelProps() {
       {upcoming.length ? (
         <ul className="divide-y divide-line/5">
           {upcoming.map((p) => (
-            <PickRow key={`${p.id}-${p.player}-${p.market}`} p={p} />
+            <PickRow key={`${p.id}-${p.player}-${p.market}`} p={p} league={league} />
           ))}
         </ul>
       ) : (
@@ -105,20 +107,20 @@ export function NbaModelProps() {
             </tr>
           </thead>
           <tbody className="divide-y divide-line/5">
-            {([2, 1] as const).map((s) => {
-              const r = modelPropsRecord(bets.filter((p) => p.stars === s));
-              const [n, hit, roi] = MODEL_PROPS_BACKTEST[s];
+            {groups.map((g) => {
+              const r = modelPropsRecord(bets.filter(g.test));
+              const [hit, roi, n] = g.past;
               return (
-                <tr key={s}>
+                <tr key={g.label}>
                   <td className="px-4 py-2 text-[13px] leading-snug">
-                    <span className="font-mono text-acc">{starsOf(s)}</span>{" "}
-                    <span className="text-mute">edge {s === 2 ? "3+" : "1 to 3"}</span>
+                    {g.stars ? <span className="font-mono text-acc">{g.stars} </span> : null}
+                    <span className="text-mute">{g.label}</span>
                   </td>
                   <td className="whitespace-nowrap px-2 py-2 text-right font-mono text-[11px]">
-                    {recordText(r) === "No results yet" ? (
-                      <span className="text-faint">—</span>
-                    ) : (
+                    {r.wins + r.losses + r.pushes ? (
                       recordText(r)
+                    ) : (
+                      <span className="text-faint">—</span>
                     )}
                   </td>
                   <td className="whitespace-nowrap px-4 py-2 text-right font-mono text-[11px] text-mute">
@@ -133,14 +135,10 @@ export function NbaModelProps() {
       </div>
 
       <div className="space-y-2 border-t border-line/10 px-4 py-3 text-sm text-mute">
-        <p>
-          Rebound and block unders, saved at the DraftKings line and price when each first
-          qualified. Stars show the size of the edge; every bet is 1 unit. Bet early: the edge was
-          gone by the last hour before tip.
-        </p>
+        <p>{about}</p>
         <p className="text-[11px] text-faint">
-          The backtest covers 2023-24 to now at opening lines and uses only what was known before
-          each game. Expect less live. Assist unders are tracked, not bet: {recordText(tracked)}.
+          {caution}
+          {league === "nba" ? ` Assist unders are tracked, not bet: ${recordText(tracked)}.` : ""}
         </p>
       </div>
 
@@ -149,7 +147,7 @@ export function NbaModelProps() {
           <p className="label-mono px-4 pt-3">Results</p>
           <ul className="divide-y divide-line/5">
             {shown.map((p) => (
-              <PickRow key={`${p.id}-${p.player}-${p.market}`} p={p} />
+              <PickRow key={`${p.id}-${p.player}-${p.market}`} p={p} league={league} />
             ))}
           </ul>
           {graded.length > 6 ? (

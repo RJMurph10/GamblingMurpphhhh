@@ -4,13 +4,13 @@ Features are built game by game in date order, so every row only knows earlier g
 known when betting: regulars who missed the last game, plus anyone listed out since. The model never sees who
 actually played. Research: project docs nba-props-no-hindsight and research/nba/props.
 """
-import re
-import unicodedata
 from collections import defaultdict
 
 import numpy as np
 import pandas as pd
 from sklearn.ensemble import HistGradientBoostingRegressor as Trees
+
+from common import norm  # noqa: F401 (used by nba.py)
 
 RAW = ["minutes", "field_goals_attempted", "field_goals_made", "three_point_field_goals_attempted",
        "three_point_field_goals_made", "free_throws_attempted", "free_throws_made", "offensive_rebounds",
@@ -38,11 +38,6 @@ TREES_MIN = dict(max_depth=5, learning_rate=0.06, max_iter=180, min_samples_leaf
                  early_stopping=False, random_state=0)
 TREES_STAT = dict(loss="poisson", max_depth=4, learning_rate=0.05, max_iter=200, min_samples_leaf=300,
                   l2_regularization=10, early_stopping=False, random_state=0)
-
-
-def norm(name):
-    s = unicodedata.normalize("NFD", str(name).lower())
-    return re.sub(r"\b(jr|sr|ii|iii|iv|v)\b", "", re.sub(r"[^a-z ]", "", s)).replace(" ", "")
 
 
 def load(paths):

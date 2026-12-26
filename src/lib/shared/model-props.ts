@@ -1,0 +1,96 @@
+/**
+ * Model props from scripts/model-props (hourly job), one unit each: NBA rebound and block unders, NHL shots and
+ * blocked shots unders. Every pick keeps the DraftKings line and price from when it first qualified.
+ */
+export type ModelPropPick = {
+  id: string;
+  date: string;
+  game: string;
+  player: string;
+  team: string;
+  market: string;
+  side: "under";
+  line: number;
+  price: number;
+  /** projected count, our chance of the under, and that chance minus what the price needs */
+  proj: number;
+  chance: number;
+  edge: number;
+  /** NBA: 2 = edge over 3 points, 1 = 1 to 3 points. 0 = tracked, not starred */
+  stars: 0 | 1 | 2;
+  /** the worst price that still leaves a 1-point edge */
+  worst: number;
+  at: string;
+  actual?: number;
+  result?: "win" | "loss" | "push" | "void";
+};
+export type ModelPropsFile = {
+  updated: string;
+  season: string;
+  liveFrom: string;
+  picks: ModelPropPick[];
+};
+export type ModelPropsRecord = { wins: number; losses: number; pushes: number; units: number };
+
+export type ModelPropsLeague = "nba" | "nhl";
+export type ModelPropsGroup = {
+  /** "★★" for proven groups; empty for ones still being tracked */
+  stars: string;
+  label: string;
+  test: (p: ModelPropPick) => boolean;
+  /** backtest at the saved lines, one unit a bet: win %, ROI %, bets */
+  past: [number, number, number];
+};
+
+/** What each league's job looks for, with its backtest (only what was known before each game). */
+export const MODEL_PROPS: Record<
+  ModelPropsLeague,
+  { groups: ModelPropsGroup[]; about: string; caution: string }
+> = {
+  nba: {
+    groups: [
+      { stars: "★★", label: "edge 3+", test: (p) => p.stars === 2, past: [59.2, 11.6, 3483] },
+      { stars: "★", label: "edge 1 to 3", test: (p) => p.stars === 1, past: [55.8, 5.0, 5797] },
+    ],
+    about:
+      "Rebound and block unders, saved at the DraftKings line and price when each first qualified. Stars show the size of the edge; every bet is 1 unit. Bet early: the edge was gone by the last hour before tip.",
+    caution:
+      "Backtest: 2023-24 to now at opening lines, using only what was known before each game. Expect less live.",
+  },
+  nhl: {
+    groups: [
+      {
+        stars: "",
+        label: "Shots on goal, edge 3+",
+        test: (p) => p.market === "Shots on goal",
+        past: [56.6, 11.4, 512],
+      },
+      {
+        stars: "",
+        label: "Blocked shots, edge 1+",
+        test: (p) => p.market === "Blocked shots",
+        past: [59.6, 4.4, 1430],
+      },
+    ],
+    about:
+      "Shots on goal and blocked shots unders from projected ice time, shot rate and opponent, saved at the DraftKings line and price when each first qualified. 1 unit each. Take shots early; blocked shots held up closer to the game.",
+    caution:
+      "Tracking, not ★ yet: shots lines only go back two seasons, and blocked shots skip 2024-25 (bad lines). Expect less live than the backtest.",
+  },
+};
+
+const payout = (price: number) => (price > 0 ? price / 100 : 100 / -price);
+
+export function modelPropsRecord(picks: ModelPropPick[]): ModelPropsRecord {
+  const r = { wins: 0, losses: 0, pushes: 0, units: 0 };
+  for (const p of picks) {
+    if (p.result === "win") {
+      r.wins += 1;
+      r.units += payout(p.price);
+    } else if (p.result === "loss") {
+      r.losses += 1;
+      r.units -= 1;
+    } else if (p.result === "push") r.pushes += 1;
+  }
+  return r;
+}

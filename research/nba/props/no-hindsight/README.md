@@ -52,4 +52,4 @@ The disagree slice loses overall, so dropping it meets the owner's ROI rule.
 - **NHL:** no better than the book on shots, points or assists; saves unders 1,080 bets, -0.1%.
 
 ## Live
-`scripts/nba-props` + `.github/workflows/nba-model-props.yml` (hourly, no odds requests) write `props-site/nba/model-props.json`; panel "Model picks" on /nba/props. The production engine reproduced the table above bet for bet.
+`scripts/model-props` + `.github/workflows/model-props.yml` (hourly, no odds requests) write `props-site/nba/model-props.json`; panel "Model picks" on /nba/props. The production engine reproduced the table above bet for bet.
