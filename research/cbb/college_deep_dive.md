@@ -41,8 +41,23 @@ Women ★ 58-33 (+19.7u) → 87-60 (+19.1u): totals 68-47, short-handed 19-13. M
 
 ## Tested, not used
 - **Men missing regulars:** real but small. The spread moves with it, and 40+ minutes is 1670-1471 (53.2%), +1.5% at saved prices.
-- **Women's spreads in a team's first 3 games (roster ratings, 5+ off):** 154-89 (63.4%) at the opener since 2023-24, but 72-74 in 2022-23 at the close and 11-11 this season. A lead for November 2027.
-- **Women's games 0-2 totals 6+ off:** 103-57 (64.4%), but 82-39 of it is 2023-24, and 3-7 this season.
+- **Women's first three games:** see the follow-up at the end. No pick.
 - **Shooting luck** (pulling 3-point and free-throw shooting back to average): more bets, same or lower hit rate.
 - **Women's totals against the closing number:** 187-194 and 239-249 in 2021-23, better since. Bet the opener.
 - **Situations and conferences:** 220 angles per league, both sides, picked on seasons through 2023-24 and graded after. Survivors lost 163u (men) and 46u (women) on the later seasons. Rest, revenge, bounce-back, streaks and conference trends are priced. The exceptions were women's March neutral unders (187-129) and men's MAAC unders (163-115), both now ★.
+
+## Follow-up: women's first three games, and how solid the roster gain is (Dec 26, 2026)
+Ratings rebuilt from each team's first box score only (nothing from later games), trained with two more seasons (2019-20 and 2020-21, built from player boxes). "First three games" = either team has played fewer than 3. Suspect lines (opposite favorite, or 20+ points off) left out.
+
+| 1u at the close | 2021-22 | 2022-23 | 2023-24 | 2024-25 | 2025-26 | 2026-27 | All |
+|---|---|---|---|---|---|---|---|
+| Spreads 5+ off | 11-5 | 65-55 | 74-50 | 17-9 | 13-10 | 9-15 | 189-144, 56.8%, +28u (+16.5u at saved prices) |
+| Totals 6+ off | 4-3 | 46-18 | 65-29 | 7-7 | 7-2 | 3-6 | 132-65, 67.0%, +55u (+48u at saved prices) |
+
+- **No future information:** using one box score or three gives the same results.
+- **The first report of 154-89 (63.4%) at the opener was too high.** With the longer training it is 117-80 (59.4%). Bad lines were not the reason (dropping them: 151-86); the record just depends on how the ratings are trained.
+- **Spreads:** backing the favorite 62-26 (70.5%), up in all six seasons, but only 2 bets in the last two. Backing the underdog 127-118 (51.8%). The last three seasons together: 39-34.
+- **Totals:** nearly all from 2022-24; 17-15 since. 125-56 on overs, 7-9 on unders. In those two seasons every over won 54.7-58.7%, so the books were simply low then.
+- **Decision:** no pick. Track both in November 2027; lines cover only 55-70 of these games a season now, about 25 bets.
+- **Men:** same spot loses (spreads 141-163 at the opener, 324-347 at the close).
+- **Shipped women's ★ totals, retrained with the two extra seasons:** 569-409 (58.2%, +108u) vs 578-403 (58.9%, +122u) shipped and 535-389 (57.9%, +97u) before rosters. Positive every season each way, so the pick is solid, but the roster gain is more like +11 to +25u over four seasons. Ratings left as shipped (margin miss 9.62 either way, 9.82 before).
