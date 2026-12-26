@@ -29,9 +29,9 @@ const MLB = [3, 4, 5, 6, 7, 8, 9, 10];
 
 /** Scheduled GitHub Actions jobs: workflow file, label, months it runs, hours allowed since its last success. */
 const JOBS = [
-  // GitHub delays and drops busy scheduled runs: "hourly" jobs really run every 1–5 hours, and the
-  // 10-minute QB watch every few hours, so the allowed ages are what GitHub actually delivers.
-  ["line-history.yml", "Line history (hourly lines, every league)", ALL, 8],
+  // GitHub delays and drops scheduled runs (3 a day for an hourly job, Nov-Dec 2026), so the allowed ages are
+  // what it actually delivers. Line history also starts when other jobs finish, up to about 5 hours apart.
+  ["line-history.yml", "Line history (lines, every league)", ALL, 6],
   ["props-daily.yml", "Props daily (prop boards, grading)", ALL, 14],
   ["extra-lines.yml", "Extra game lines (SportsGameOdds / Odds API)", ALL, 30],
   ["football-picks.yml", "Football picks (live results)", FOOTBALL, 9],
@@ -41,6 +41,7 @@ const JOBS = [
   ["odds-api-nfl.yml", "NFL prop prices (Odds API)", FOOTBALL, 100],
   ["nfl-openers.yml", "NFL opening lines", [1, 9, 10, 11, 12], 200],
   ["nba-picks.yml", "NBA / CBB picks at the opener", WINTER, 12],
+  ["model-props.yml", "Model props (NBA, NHL picks)", WINTER, 10],
   ["nba-lines.yml", "NBA game lines", WINTER, 200],
   ["nhl-periods.yml", "NHL period history", WINTER, 30],
   ["period-lines.yml", "NHL period lines", NHL_PERIODS, 14],
@@ -49,11 +50,12 @@ const JOBS = [
 
 /** Data the site reads: branch, path (file or folder), label, months, hours allowed since it last changed. */
 const FILES = [
-  ["line-history", "", "Line history branch", ALL, 8],
+  ["line-history", "", "Line history branch", ALL, 6],
   ["props-site", "nfl/upcoming.json", "NFL upcoming props", FOOTBALL, 14],
   ["props-site", "nba/upcoming.json", "NBA upcoming props", WINTER, 14],
   ["props-site", "nhl/upcoming.json", "NHL upcoming props", WINTER, 14],
   ["props-site", "mlb/upcoming.json", "MLB upcoming props", MLB, 14],
+  ["props-site", "nba/model-props.json", "NBA model props", WINTER, 14],
   ["props-site", "picks/nba", "NBA / CBB opener picks", WINTER, 14],
   ["props-site", "cbase", "College baseball season file", CBASE, 6],
   ["props-site", "period-lines/nhl", "NHL period lines", NHL_PERIODS, 26],

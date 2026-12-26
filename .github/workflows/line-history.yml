@@ -5,7 +5,31 @@ name: Line history
 
 on:
   schedule:
-    - cron: "17 * * * *" # hourly
+    - cron: "17 * * * *" # asked for hourly, but GitHub started it about 3 times a day (Nov 20 to Dec 26, 2026)
+  # so it also starts when any of these jobs finishes and the last save is 50+ minutes old: about 16 times a day.
+  # This job only reads ESPN's free feeds, so extra runs use no odds requests.
+  workflow_run:
+    workflows:
+      - Game lines (The Rundown)
+      - Props daily
+      - QB watch
+      - Game snapshots (schedules and finished games)
+      - NFL prop prices (SportsGameOdds)
+      - Halftime lines (NFL, NBA)
+      - Site health
+      - Football picks (live results)
+      - CFB opening totals
+      - Extra game lines (Odds API + SportsGameOdds)
+      - NBA prop edge finder
+      - Period lines (SportsGameOdds)
+      - NFL closing lines
+      - NFL QB stars
+      - College basketball prop boards
+      - NHL period history
+      - NFL kickoff wind
+      - NLL game history
+      - College football prop grades
+    types: [completed]
   workflow_dispatch: {}
   push:
     branches: [upcoming-from-logger, prop-prices, cbb, cbb-live-lines]
@@ -19,7 +43,30 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  due:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      go: ${{ steps.age.outputs.go }}
+    steps:
+      - id: age
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          go=true
+          if [ "${{ github.event_name }}" = "workflow_run" ]; then
+            last=$(gh api "repos/${{ github.repository }}/commits?sha=line-history&per_page=1" --jq '.[0].commit.committer.date' || true)
+            if [ -n "$last" ]; then
+              age=$(( ($(date +%s) - $(date -d "$last" +%s)) / 60 ))
+              echo "last save $age minutes ago"
+              [ "$age" -ge 50 ] || go=false
+            fi
+          fi
+          echo "go=$go" >> "$GITHUB_OUTPUT"
+
   snapshot:
+    needs: due
+    if: needs.due.outputs.go == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -97,3 +144,21 @@ jobs:
             sleep $((attempt * 15))
           done
           exit 1
+
+  # The picks jobs read these lines, so start them now instead of waiting for their own schedules, which GitHub
+  # often skips. Both read saved files and free feeds only.
+  picks:
+    needs: snapshot
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          m=$(date -u +%-m)
+          case " 7 8 9 " in *" $m "*) echo "off season"; exit 0;; esac
+          for w in model-props.yml nba-picks.yml; do
+            gh workflow run "$w" --repo "${{ github.repository }}" --ref main || echo "could not start $w"
+          done
