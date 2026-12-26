@@ -55,6 +55,13 @@ export const MARKET_WEIGHT = 0.5;
 /** Market ratings need this many earlier games for both teams (until then: no ★). */
 const MARKET_MIN_GAMES = 3;
 const MARKET_HOME = 2.5;
+/**
+ * Correction to the projected margin, checked on 2021-2026 (1,503 games): the projection had home teams
+ * 1.3 points too high on average (too high in every season) and margins a little too small. Win chance log
+ * loss 0.604 -> 0.598 and margin miss 9.96 -> 9.89 on 2023-2026. Totals are untouched, so the ★ rule is too.
+ */
+const MARGIN_STRETCH = 1.15;
+const HOME_CORRECTION = 1.5;
 const WIN_UNITS = 100 / 110;
 const DAY_MS = 86_400_000;
 
@@ -410,8 +417,23 @@ export function rowFor(game: WnbaGame, pred: Prediction): WnbaModelRow {
   };
 }
 
+/** The projection with its margin corrected (MARGIN_STRETCH, HOME_CORRECTION); the total stays the same. */
+export function correctMargin<P extends Prediction>(pred: P, neutral: boolean): P {
+  const margin = pred.margin * MARGIN_STRETCH - (neutral ? 0 : HOME_CORRECTION);
+  return {
+    ...pred,
+    margin,
+    home: (pred.total + margin) / 2,
+    away: (pred.total - margin) / 2,
+    homeWinProb: normCdf(margin / MARGIN_SD),
+  };
+}
+
 const project = (table: RatingTable, market: MarketTable, g: WnbaGame) =>
-  blendWithMarket(predictGame(table, g.home.team.id, g.away.team.id, g.neutral), market, g.home.team.id, g.away.team.id, g.neutral);
+  correctMargin(
+    blendWithMarket(predictGame(table, g.home.team.id, g.away.team.id, g.neutral), market, g.home.team.id, g.away.team.id, g.neutral),
+    g.neutral,
+  );
 
 /**
  * Model rows for every game. Finished games are predicted from the games before their day only;

@@ -1,0 +1,7 @@
+exec(open('conf.py').read().split("team('underdog 10+'")[0]); im=lambda p:np.where(p<0,-p/(100-p),100/(100+p)); pay=lambda p:np.where(p<0,100/-p,p/100)
+b2=lambda x:(F[x+'rest']<=1.4)
+print('definitions'); team('back-to-back team covers',b2('h'),b2('a')); team('  b2b road team',F.hrest<-1,b2('a')); team('  b2b home team',b2('h'),F.hrest<-1); team('  b2b, opp not b2b, dog',b2('h')&(F.cs>0),b2('a')&(F.cs<0)); team('  b2b favorite',b2('h')&(F.cs<0),b2('a')&(F.cs>0)); team('rest <=1.6',F.hrest<=1.6,F.arest<=1.6)
+tot('either b2b',b2('h')|b2('a'),'OVER'); tot('both b2b',b2('h')&b2('a'),'OVER'); tot('one b2b',b2('h')^b2('a'),'OVER')
+team('losing 5+ ',F.hstr<=-5,F.astr<=-5); team('losing 6+',F.hstr<=-6,F.astr<=-6); team('losing 7+',F.hstr<=-7,F.astr<=-7); team('dog 10+ OR losing 6+',(F.cs>=10)|(F.hstr<=-6),(F.cs<=-10)|(F.astr<=-6)); team('dog 10+ AND losing 3+',(F.cs>=10)&(F.hstr<=-3),(F.cs<=-10)&(F.astr<=-3))
+team('dog 10+ reg season',(F.cs>=10)&~F.po,(F.cs<=-10)&~F.po); team('dog 10+ favorite off win 15+',(F.cs>=10)&(F.alm>=15),(F.cs<=-10)&(F.hlm>=15)); team('dog 10+ with regulars out <20',(F.cs>=10)&(F.hout.fillna(0)<20),(F.cs<=-10)&(F.aout.fillna(0)<20))
+print('at the opener 2024-26'); team('dog 10+ open',F.os>=10,F.os<=-10,'os'); team('losing 6+ open',F.hstr<=-6,F.astr<=-6,'os'); team('b2b open',b2('h'),b2('a'),'os'); tot('either b2b open',b2('h')|b2('a'),'OVER','ot')

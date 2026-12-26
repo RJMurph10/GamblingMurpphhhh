@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BEST_TOTAL_EDGE, priorForSeason, blendWithMarket, buildMarketRatings, buildRatings, gradeWnbaSeason, HOME_COURT_EFF, predictGame, rowFor, runWnbaModel } from "@/lib/wnba/wnba-model";
+import { BEST_TOTAL_EDGE, priorForSeason, blendWithMarket, buildMarketRatings, correctMargin, buildRatings, gradeWnbaSeason, HOME_COURT_EFF, predictGame, rowFor, runWnbaModel } from "@/lib/wnba/wnba-model";
 import { parseEvent, parseOdds } from "@/lib/wnba/wnba.server";
 import { atsResult, buildWnbaStandings, ouResult, periodLabel, type WnbaGame } from "@/lib/wnba/wnba";
 
@@ -17,6 +17,20 @@ const game = (id: string, away: string, home: string, as: number | null, hs: num
   away: { team: team(away), score: as, periods: [] },
   home: { team: team(home), score: hs, periods: [] },
   ...extra,
+});
+
+describe("margin correction", () => {
+  const pred = { home: 84, away: 80, margin: 4, total: 164, possessions: 80, homeWinProb: 0.63 };
+  it("takes 1.5 points off the home team, stretches the margin and leaves the total alone", () => {
+    const p = correctMargin(pred, false);
+    expect(p.margin).toBeCloseTo(4 * 1.15 - 1.5, 9);
+    expect(p.home + p.away).toBeCloseTo(164, 9);
+    expect(p.home - p.away).toBeCloseTo(p.margin, 9);
+    expect(p.homeWinProb).toBeLessThan(0.63);
+  });
+  it("only stretches on a neutral court", () => {
+    expect(correctMargin(pred, true).margin).toBeCloseTo(4.6, 9);
+  });
 });
 
 describe("wnba model", () => {
