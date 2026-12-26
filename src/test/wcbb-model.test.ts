@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { BEST_TOTAL_EDGE, blendWithMarket, buildMarketRatings, buildRatings, gradeWcbbSeason, HOME_COURT_EFF, predictGame, rowFor, runWcbbModel } from "@/lib/wcbb/wcbb-model";
-import { parseEvent, parseOdds } from "@/lib/wcbb/wcbb.server";
+import { BEST_TOTAL_EDGE, blendWithMarket, buildMarketRatings, buildRatings, gradeWcbbSeason, HOME_COURT_EFF, predictGame, rowFor, runWcbbModel, shortText } from "@/lib/wcbb/wcbb-model";
+import { MISSING_D1, parseEvent, parseOdds } from "@/lib/wcbb/wcbb.server";
+import { withOut, type WcbbOutFile } from "@/lib/wcbb/wcbb-out";
 import { atsResult, buildWcbbStandings, ouResult, periodLabel, type WcbbGame } from "@/lib/wcbb/wcbb";
 
 const team = (id: string) => ({ id, abbr: id, name: id, short: id, nickname: "", color: "#000000", logo: "", confId: "1" });
@@ -187,5 +188,47 @@ describe("women's games", () => {
     const pred = { home: 71, away: 70, margin: 1, total: 141, possessions: 70, homeWinProb: 0.53 };
     expect(rowFor(g, pred).total).toMatchObject({ pick: "over", line: 138, result: "win" });
     expect(rowFor({ ...g, open: undefined }, pred).total).toMatchObject({ pick: "under", line: 144, result: "win" });
+  });
+});
+
+describe("short-handed ★ and tournament unders", () => {
+  const odds = { spread: -4.5, total: 130, mlHome: null, mlAway: null };
+  const file = (min: number): WcbbOutFile => ({
+    season: "2026-27",
+    updated: "",
+    games: { "1": { a: 0, b: 10 } },
+    teams: { a: { last: "1", min: 0, players: [] }, b: { last: "1", min, players: [["B One", 30]] } },
+  });
+  const final = game("1", "a", "b", 60, 70, "2026-12-20T00:00Z", { odds });
+  const next = game("2", "a", "b", null, null, "2026-12-28T00:00Z", { odds });
+  const pick = (g: WcbbGame) => rowFor(g, predictGame(buildRatings([]), "a", "b", g.neutral));
+
+  it("bets against the team missing 35+ more minutes, only from its newest game", () => {
+    const [, g] = withOut([final, next], file(50));
+    expect(g.out).toEqual({ away: 0, home: 50 });
+    const r = pick(g);
+    expect(r.short).toMatchObject({ pick: "away", minutes: 50, result: null });
+    expect(shortText(r)).toBe("a +4.5");
+    expect(pick(withOut([final, next], file(30))[1]).short).toBeNull();
+    // b has played since the file was made: no pick on old news
+    const newer = game("3", "c", "b", 50, 60, "2026-12-26T00:00Z");
+    expect(withOut([final, newer, next], file(50))[2].out).toBeUndefined();
+  });
+
+  it("grades a finished game on what was missing before it", () => {
+    const [g] = withOut([final], { ...file(0), games: { "1": { a: 0, b: 60 } } });
+    expect(pick(g).short?.result).toBe("loss"); // b won by 10, laying 4.5
+    expect(gradeWcbbSeason([pick(g)]).best.losses).toBeGreaterThan(0);
+  });
+
+  it("takes the under in March conference tournament games at neutral sites", () => {
+    const g = { ...next, date: "2027-03-08T18:00Z", neutral: true, conference: true };
+    expect(pick(g).best).toMatchObject({ pick: "under", line: 130, rule: "tourney" });
+    expect(pick({ ...g, conference: false }).best).toBeNull();
+    expect(pick({ ...g, date: "2027-02-08T18:00Z" }).best).toBeNull();
+  });
+
+  it("counts the conferences ESPN's list leaves out as Division I", () => {
+    expect(MISSING_D1.map((c) => c.short)).toEqual(expect.arrayContaining(["SWAC", "WCC", "Sun Belt", "SoCon"]));
   });
 });

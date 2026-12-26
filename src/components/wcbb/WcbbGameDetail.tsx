@@ -29,7 +29,7 @@ import {
   type WcbbGameDetail,
   type WcbbPlay,
 } from "@/lib/wcbb/wcbb";
-import type { WcbbModelRow } from "@/lib/wcbb/wcbb-model";
+import { shortText, type WcbbModelRow } from "@/lib/wcbb/wcbb-model";
 import { withLiveDetail, TEN_MINUTE_QUARTERS } from "@/lib/shared/live-sync";
 import { useWcbbGameDetail, useWcbbModel, useWcbbSchedule } from "@/lib/wcbb/use-wcbb";
 
@@ -536,12 +536,22 @@ function ModelCard({ row }: { row: NbaModelRow }) {
           </dt>
           <dd className={`font-mono ${result(row.best?.result)}`}>
             {row.best
-              ? `${row.best.pick === "over" ? "Over" : "Under"} ${row.best.line} (opener; ${row.best.edge.toFixed(1)} pt edge)${row.best.result ? ` · ${row.best.result}` : ""}`
+              ? `${row.best.pick === "over" ? "Over" : "Under"} ${row.best.line} (${row.best.rule === "edge" ? `opener; ${row.best.edge.toFixed(1)} pt edge` : "conference tournament under"})${row.best.result ? ` · ${row.best.result}` : ""}`
               : game.open?.total != null
                 ? `None (model ${(pred.total - game.open.total).toFixed(1)} vs the ${game.open.total} opener)`
                 : "None (no opening total)"}
           </dd>
         </div>
+        {row.short ? (
+          <div className="flex justify-between gap-3">
+            <dt className="text-mute">
+              <span className="text-acc">★</span> Short-handed
+            </dt>
+            <dd className={`font-mono ${result(row.short.result)}`}>
+              {`${shortText(row)} (${game[row.short.pick === "home" ? "away" : "home"].team.abbr} missing ${row.short.minutes} more min of regulars)${row.short.result ? ` · ${row.short.result}` : ""}`}
+            </dd>
+          </div>
+        ) : null}
         <div className="flex justify-between gap-3">
           <dt className="text-mute">Total</dt>
           <dd className={`font-mono ${result(row.total?.result)}`}>

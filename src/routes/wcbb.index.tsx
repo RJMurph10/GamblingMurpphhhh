@@ -5,7 +5,7 @@ import { PageTitle, Panel, StatCard } from "@/components/shared/booth";
 import { WcbbLogo } from "@/components/wcbb/WcbbBits";
 import { WcbbLiveGames, WcbbRecentGames, WcbbUpcomingGames } from "@/components/wcbb/WcbbDashTables";
 import { buildWcbbStandings, hasScore, recordText } from "@/lib/wcbb/wcbb";
-import { BEST_TOTAL_EDGE, gradeWcbbSeason, unitsText, winPct, type WcbbRecord } from "@/lib/wcbb/wcbb-model";
+import { BEST_TOTAL_EDGE, SHORT_MINUTES, gradeWcbbSeason, shortText, unitsText, winPct, type WcbbRecord } from "@/lib/wcbb/wcbb-model";
 import { changeTone, weekChangeText } from "@/lib/shared/season-pulse";
 import { useWcbbModel, useWcbbSchedule } from "@/lib/wcbb/use-wcbb";
 
@@ -37,11 +37,17 @@ function WcbbDashboard() {
   const bets = useMemo(
     () =>
       rows
-        .filter((r) => r.best && (r.game.status === "scheduled" || r.game.status === "live") && !r.game.nonDivisionI)
+        .filter((r) => (r.best || r.short) && (r.game.status === "scheduled" || r.game.status === "live") && !r.game.nonDivisionI)
         .sort((a, b) => a.game.date.localeCompare(b.game.date))
         .slice(0, 12),
     [rows],
   );
+  const betLines = bets.flatMap((r) => [
+    ...(r.best ? [{ r, key: `${r.game.id}-t`, pick: `${r.best.pick === "over" ? "Over" : "Under"} ${r.best.line}`, side: r.best.rule === "edge" ? r.pred.total.toFixed(1) : "tourney" }] : []),
+    ...(r.short
+      ? [{ r, key: `${r.game.id}-s`, pick: shortText(r), side: `${r.short.minutes} min` }]
+      : []),
+  ]);
   const weekAgo = useMemo(() => new Date(Date.now() - 7 * 24 * 3_600_000), []);
   const grade = useMemo(() => gradeWcbbSeason(rows), [rows]);
   const prev = useMemo(() => gradeWcbbSeason(rows, weekAgo), [rows, weekAgo]);
@@ -143,7 +149,7 @@ function WcbbDashboard() {
           />
         </div>
         <p className="mt-2 font-mono text-[10px] uppercase tracking-wider text-faint">
-          {grade.games} games graded{through ? ` through ${through}` : ""} · flat 1u per pick at -110, totals and ★ at the opening total · picks made before tip-off from earlier games only ·{" "}
+          {grade.games} games graded{through ? ` through ${through}` : ""} · flat 1u per pick at -110, totals at the opening total, short-handed ★ at the closing spread · picks made before tip-off from earlier games only ·{" "}
           {nonD1 ? (
             <>
               <Link to="/wcbb/games" className="text-acc">
@@ -186,14 +192,19 @@ function WcbbDashboard() {
               <span className="font-semibold text-foreground">
                 Totals where the model is {BEST_TOTAL_EDGE}+ points off the opening total.
               </span>{" "}
-              56.2%, 60.1% and 57.4% in the last three seasons (break-even 52.4%), once both teams have 3+ games.
-              Bet them early: at the closing total the same picks only hit about 52%.
+              58.7%, 60.0% and 58.1% in past-season tests (break-even 52.4%), once both teams have 3+ games. Bet them
+              early.
+            </p>
+            <p className="mt-2 text-sm text-mute">
+              <span className="font-semibold text-foreground">Spreads against a short-handed team:</span> it&apos;s
+              missing {SHORT_MINUTES}+ more minutes of regulars than its opponent. 562-369 (60.4%) in past-season tests,
+              closer to 55% since 2024-25.
             </p>
             <div className="mt-3 divide-y divide-line/5 rounded-lg border border-line/10">
-              {bets.length ? (
-                bets.map((r) => (
+              {betLines.length ? (
+                betLines.map(({ r, key, pick, side }) => (
                   <Link
-                    key={r.game.id}
+                    key={key}
                     to="/wcbb/games/$gameId"
                     params={{ gameId: r.game.id }}
                     className="flex items-center gap-2 px-3 py-2 font-mono text-[11px] hover:bg-line/5"
@@ -206,9 +217,9 @@ function WcbbDashboard() {
                         : new Date(r.game.date).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" })}
                     </span>
                     <span className="font-semibold text-foreground">
-                      {r.best!.pick === "over" ? "Over" : "Under"} {r.best!.line}
+                      {pick}
                     </span>
-                    <span className="w-12 text-right text-mute">{r.pred.total.toFixed(1)}</span>
+                    <span className="w-14 text-right text-mute">{side}</span>
                   </Link>
                 ))
               ) : (
@@ -218,8 +229,8 @@ function WcbbDashboard() {
               )}
             </div>
             <p className="mt-2 font-mono text-[10px] text-faint">
-              Line shown is the opening total; the right column is the model's total. If the line has already moved
-              toward the model, most of the edge is gone.
+              Totals show the opening line and the model&apos;s total; if the line has already moved toward the model,
+              most of the edge is gone. Spreads show the line now and the extra minutes the other team is missing.
             </p>
             <Link to="/wcbb/model" className="mt-3 block font-mono text-[10px] uppercase tracking-wider text-acc">
               Full research →

@@ -1,6 +1,7 @@
 # Model props from scripts/model-props: NBA rebound and block unders, NHL shots and blocked shots unders. Each is
 # saved at the DraftKings line and price when it first qualifies, then graded. Reads files other jobs already saved
 # plus sportsdataverse's free box scores; no odds requests. Output: props-site/<league>/model-props.json.
+# Also the regulars each women's college team is missing (wcbb/out.json) for its ★ short-handed spread.
 name: Model props
 
 on:
@@ -33,7 +34,7 @@ jobs:
           git clone -q --depth 1 --filter=blob:none --sparse --branch line-history "$url" lines
           git -C lines sparse-checkout set "data/nba/$season" data/injuries/nba
           git clone -q --depth 1 --filter=blob:none --sparse --branch props-site "$url" site
-          git -C site sparse-checkout set "nba/$season" "nhl/$season"
+          git -C site sparse-checkout set "nba/$season" "nhl/$season" wcbb
 
       - uses: actions/setup-python@v5
         with:
@@ -52,13 +53,14 @@ jobs:
           pip install -q -r app/scripts/model-props/requirements.txt
           python app/scripts/model-props/nba.py --site site --data lines/data --cache boxes || echo "FAILED=1" >> "$GITHUB_ENV"
           python app/scripts/model-props/nhl.py --site site --cache boxes || echo "FAILED=1" >> "$GITHUB_ENV"
+          python app/scripts/model-props/college_out.py --site site || echo "FAILED=1" >> "$GITHUB_ENV"
 
       - name: Save
         run: |
           cd site
           git config user.name "line-history-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A nba/model-props.json nhl/model-props.json 2>/dev/null || git add -A
+          git add -A
           if git diff --cached --quiet; then echo "no changes"; exit 0; fi
           git commit -q -m "Model props $(date -u +%Y-%m-%dT%H:%MZ)"
           for attempt in 1 2 3 4 5; do

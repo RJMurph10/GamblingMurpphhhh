@@ -10,8 +10,16 @@
  * went 163-127, 209-139 and 128-95 (500-361, 58.1%), 3+ points 749-573 (56.7%), 2+ points 1132-961
  * (54.1%). The ★ best bets are blended totals 4+ off the opener; every total pick is graded at the
  * opener too. Women's games play four 10-minute quarters.
+ *
+ * December 2026 (research/cbb/college_deep_dive.md), three changes:
+ *  - Ratings start from the roster (src/data/wcbb/roster-priors.ts), not just last season's team: ★ totals
+ *    162-127, 204-138, 121-87 → 185-130, 207-138, 132-95 (+90u → +113u).
+ *  - ★ short-handed: against the spread, bet against the team missing 35+ more minutes of regulars who also
+ *    missed its last game. 562-369 (60.4%, +12.7% at the saved closing prices), 2021-22 to 2026-27.
+ *  - ★ conference tournament unders at neutral sites: 522-365 (58.9%) at the close, every season 2021-22 to 2025-26.
  */
 import { WCBB_PRIOR, WCBB_PRIOR_EFF, WCBB_PRIOR_TEMPO } from "@/data/wcbb/prior-ratings";
+import { WCBB_ROSTER_PRIOR } from "@/data/wcbb/roster-priors";
 import { walkForward } from "../shared/walk-cache";
 import { atsResult, etDayKey, hasScore, normCdf, ouResult, winnerOf, type WcbbGame } from "./wcbb";
 
@@ -34,6 +42,8 @@ export const SPREAD_PICK_MIN = 2;
 export const TOTAL_PICK_MIN = 2;
 /** ★ best bet: the model total this far from the opening total. */
 export const BEST_TOTAL_EDGE = 4;
+/** ★ short-handed: this many more minutes a game of missing regulars than the opponent. */
+export const SHORT_MINUTES = 35;
 /**
  * Share of the projection taken from the market's own view of each team (ratings fit to earlier
  * games' closing lines); the rest is the efficiency model. 50/50 made the totals edge sharper in every
@@ -58,6 +68,8 @@ export interface RatingTable {
 
 function priorFor(id: string): [number, number, number] {
   const p = WCBB_PRIOR[id];
+  const r = WCBB_ROSTER_PRIOR[id];
+  if (r) return [r[0], r[1], TEMPO_SHRINK * (p?.[2] ?? 0)];
   return p ? [PRIOR_SHRINK * p[0], PRIOR_SHRINK * p[1], TEMPO_SHRINK * p[2]] : [-NEW_TEAM / 2, NEW_TEAM / 2, 0];
 }
 
@@ -72,7 +84,7 @@ function possessionsOf(g: WcbbGame, avgEff: number): number {
 export function buildRatings(finals: WcbbGame[], asOf?: number): RatingTable {
   const baseEff = WCBB_PRIOR_EFF || 105;
   const baseTempo = WCBB_PRIOR_TEMPO || 68;
-  const ids = new Set<string>(Object.keys(WCBB_PRIOR));
+  const ids = new Set<string>([...Object.keys(WCBB_PRIOR), ...Object.keys(WCBB_ROSTER_PRIOR)]);
   for (const g of finals) {
     ids.add(g.home.team.id);
     ids.add(g.away.team.id);
@@ -305,6 +317,13 @@ export function blendWithMarket(pred: Prediction, mk: MarketTable, homeId: strin
 
 /* ---------- graded picks ---------- */
 
+/** "SMU +4.5": the ★ short-handed pick from the side it backs. */
+export function shortText(r: Pick<WcbbModelRow, "game" | "short">): string {
+  if (!r.short) return "";
+  const n = r.short.pick === "home" ? r.short.line : -r.short.line;
+  return `${r.game[r.short.pick].team.abbr} ${n === 0 ? "PK" : `${n > 0 ? "+" : ""}${n}`}`;
+}
+
 export type PickResult = "win" | "loss" | "push";
 
 export interface WcbbModelRow {
@@ -317,7 +336,9 @@ export interface WcbbModelRow {
    * ★ best bet: the total, when the blended model is BEST_TOTAL_EDGE+ points from the opening total
    * (graded at the opener, which is when it has to be bet).
    */
-  best: { pick: "over" | "under"; line: number; edge: number; result: PickResult | null; rule: "edge" } | null;
+  best: { pick: "over" | "under"; line: number; edge: number; result: PickResult | null; rule: "edge" | "tourney" } | null;
+  /** ★ short-handed: against the spread, against the team missing far more of its regulars' minutes. */
+  short: { pick: "home" | "away"; line: number; minutes: number; result: PickResult | null } | null;
 }
 
 const toResult = (won: boolean, push = false): PickResult => (push ? "push" : won ? "win" : "loss");
@@ -368,6 +389,22 @@ export function rowFor(game: WcbbGame, pred: Prediction): WcbbModelRow {
       best = { pick, line: opener, edge: Math.abs(edge), result: res ? toResult(res === pick, res === "push") : null, rule: "edge" };
     }
   }
+  // ★ conference tournament unders (neutral site, March), graded at the latest / closing total
+  const tourney = game.neutral && game.conference && etDayKey(game.date).slice(5, 7) === "03";
+  const close = game.odds?.total ?? null;
+  if (!best && tourney && close !== null && !game.nonDivisionI) {
+    const res = ouResult(game, close);
+    best = { pick: "under", line: close, edge: 0, result: res ? toResult(res === "under", res === "push") : null, rule: "tourney" };
+  }
+  let short: WcbbModelRow["short"] = null;
+  if (game.out && line !== null && line !== undefined && !game.nonDivisionI) {
+    const gap = game.out.away - game.out.home;
+    if (Math.abs(gap) >= SHORT_MINUTES) {
+      const pick = gap > 0 ? "home" : "away";
+      const res = atsResult(game, line);
+      short = { pick, line, minutes: Math.round(Math.abs(gap)), result: res ? toResult(res === pick, res === "push") : null };
+    }
+  }
   return {
     game,
     pred,
@@ -380,6 +417,7 @@ export function rowFor(game: WcbbGame, pred: Prediction): WcbbModelRow {
     spread,
     total,
     best,
+    short,
   };
 }
 
@@ -429,7 +467,7 @@ export interface WcbbSeasonGrade {
   moneyline: WcbbRecord;
   spread: WcbbRecord;
   total: WcbbRecord;
-  /** ★ best bets (blended totals 4+ points off the opener), graded at the opening total. */
+  /** ★ best bets: totals 4+ points off the opener (at the opener), tournament unders and short-handed spreads. */
   best: WcbbRecord;
   /** Finished games graded. */
   games: number;
@@ -467,6 +505,7 @@ export function gradeWcbbSeason(rows: WcbbModelRow[], before?: Date): WcbbSeason
       [r.spread, out.spread],
       [r.total, out.total],
       [r.best, out.best],
+      [r.short, out.best],
     ] as const) {
       if (!pick?.result) continue;
       if (pick.result === "win") {

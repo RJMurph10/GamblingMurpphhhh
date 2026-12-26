@@ -81,6 +81,8 @@ export interface WcbbGame {
   away: WcbbSide;
   home: WcbbSide;
   odds?: WcbbOdds;
+  /** Minutes a game of regulars each team was missing going in (they also sat out its last game). */
+  out?: { home: number; away: number };
 }
 
 export interface WcbbSchedule {

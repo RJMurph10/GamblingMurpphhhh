@@ -68,8 +68,8 @@ const u = (n: number) => `${n > 0 ? "+" : ""}${n.toFixed(1)}u`;
 const BREAK_EVEN = 52.4;
 
 /** Conference tier for the ★ list (research/cbb/tiers.py): power 6, high-mid, low-major, or mixed. */
-const POWER6 = new Set(["2", "4", "7", "8", "23", "21"]);
-const HIGH_MID = new Set(["3", "44", "29", "62", "18"]);
+const POWER6 = new Set(["2", "4", "7", "8", "23", "21", "acc", "bige", "big10", "big12", "sec", "pac12"]);
+const HIGH_MID = new Set(["3", "44", "29", "62", "18", "atl10", "mwest", "American", "mvc"]);
 const tierOf = (c: string) => (POWER6.has(c) ? "Power 6" : HIGH_MID.has(c) ? "Mid-major" : c ? "Low-major" : "");
 function gameTier(r: CbbModelRow): string {
   const h = tierOf(r.game.home.team.confId);
@@ -186,8 +186,14 @@ function CbbModelPage() {
               adds each team&apos;s own home edge (how much it has beaten the closing spread at home in past seasons):
               the market gives every team about the same home court, but some buildings are worth more and some less.
               With it the rule went <b>60-36, 128-95 and 142-98 (59.0%)</b>; with the early-season weighting below,{" "}
-              <b>72-50, 145-105 and 150-101 (59.0%)</b>, more picks at the same rate. Returning minutes (roster turnover) was
-              tested too and didn&apos;t help: the openers already know who left.
+              <b>72-50, 145-105 and 150-101 (59.0%)</b>, more picks at the same rate.
+            </p>
+            <p>
+              <b>Rosters (December 2026).</b> The projected margin now starts from who is on each team, transfers included:
+              what every returning player and transfer did last season and how good his team was. It missed final ratings
+              by 10–22% less than last season&apos;s team ratings since 2022-23. In backtests without the home edge, spread
+              picks went from 56.7% (352-269) to <b>60.2% (277-183)</b> over 2023-24 to 2025-26. Totals were slightly worse
+              with it, so they still start from last season&apos;s team.
             </p>
           </div>
         </Panel>

@@ -28,8 +28,13 @@
  * ★ MAAC unders (research/conferences/walk_forward.py): unders in MAAC conference games, picked each
  * season from earlier seasons only, went 322-253 (56.0%) at the closing total from 2021-22 to 2025-26.
  * Graded at the closing total (the opener is not confirmed: 2025-26 was even there).
+ *
+ * December 2026 (research/cbb/college_deep_dive.md): the margin (spreads, winners) uses ratings that start from
+ * who is on the roster, transfers included. Without the home edge, spread picks went 352-269 (56.7%) → 277-183
+ * (60.2%) in 2023-24 to 2025-26. Totals got slightly worse with it, so they keep last season's team ratings.
  */
 import { CBB_HOME_EDGE } from "@/data/cbb/home-edge";
+import { CBB_ROSTER_PRIOR } from "@/data/cbb/roster-priors";
 import { walkForward } from "../shared/walk-cache";
 import { CBB_PRIOR, CBB_PRIOR_EFF, CBB_PRIOR_TEMPO } from "@/data/cbb/prior-ratings";
 import { atsResult, etDayKey, hasScore, normCdf, ouResult, winnerOf, type CbbGame } from "./cbb";
@@ -67,8 +72,8 @@ export const SPREAD_PICK_MIN = 6;
 export const TOTAL_PICK_MIN = 4;
 /** ★ best bet: the model total this far from the opening total. */
 export const BEST_TOTAL_EDGE = 6;
-/** ★ conference unders: ESPN conference ids whose conference games go under (graded at the closing total). */
-export const UNDER_CONFERENCES: Record<string, string> = { "13": "MAAC" };
+/** ★ conference unders: ESPN conference ids (its list uses "Metro" for the MAAC since late 2026) whose conference games go under (graded at the closing total). */
+export const UNDER_CONFERENCES: Record<string, string> = { "13": "MAAC", Metro: "MAAC" };
 /**
  * Share of the projection taken from the market's own view of each team (ratings fit to earlier
  * games' closing lines); the rest is the efficiency model. 50/50 made the totals edge sharper in every
@@ -99,8 +104,13 @@ export interface RatingTable {
   games: Map<string, number>;
 }
 
-function priorFor(id: string): [number, number, number] {
+/** Where ratings start: the current roster (margins) or last season's team (totals). */
+export type PriorKind = "roster" | "team";
+
+function priorFor(id: string, kind: PriorKind = "roster"): [number, number, number] {
   const p = CBB_PRIOR[id];
+  const r = kind === "roster" ? CBB_ROSTER_PRIOR[id] : undefined;
+  if (r) return [r[0], r[1], TEMPO_SHRINK * (p?.[2] ?? 0)];
   return p ? [PRIOR_SHRINK * p[0], PRIOR_SHRINK * p[1], TEMPO_SHRINK * p[2]] : [-NEW_TEAM / 2, NEW_TEAM / 2, 0];
 }
 
@@ -112,10 +122,10 @@ function possessionsOf(g: CbbGame, avgEff: number): number {
 }
 
 /** Ratings from finished games, as of `asOf` (for the recency weights; default: the newest game). */
-export function buildRatings(finals: CbbGame[], asOf?: number): RatingTable {
+export function buildRatings(finals: CbbGame[], asOf?: number, kind: PriorKind = "roster"): RatingTable {
   const baseEff = CBB_PRIOR_EFF || 105;
   const baseTempo = CBB_PRIOR_TEMPO || 68;
-  const ids = new Set<string>(Object.keys(CBB_PRIOR));
+  const ids = new Set<string>([...Object.keys(CBB_PRIOR), ...Object.keys(CBB_ROSTER_PRIOR)]);
   for (const g of finals) {
     ids.add(g.home.team.id);
     ids.add(g.away.team.id);
@@ -127,7 +137,7 @@ export function buildRatings(finals: CbbGame[], asOf?: number): RatingTable {
   const pDef = new Float64Array(T);
   const pPace = new Float64Array(T);
   idList.forEach((id, i) => {
-    [pOff[i], pDef[i], pPace[i]] = priorFor(id);
+    [pOff[i], pDef[i], pPace[i]] = priorFor(id, kind);
   });
   const off = Float64Array.from(pOff);
   const def = Float64Array.from(pDef);
@@ -483,9 +493,28 @@ export function withHomeEdge<T extends Prediction>(pred: T, homeId: string, neut
   return { ...pred, margin, home: (pred.total + margin) / 2, away: (pred.total - margin) / 2, homeWinProb: normCdf(margin / MARGIN_SD) };
 }
 
-const project = (table: RatingTable, market: MarketTable, g: CbbGame) =>
+interface Tables {
+  /** For the margin: ratings that start from the roster. */
+  roster: RatingTable;
+  /** For the total: ratings that start from last season's team. */
+  team: RatingTable;
+}
+
+const tablesFor = (finals: CbbGame[], at: number): Tables => ({
+  roster: buildRatings(finals, at),
+  team: buildRatings(finals, at, "team"),
+});
+
+/** The efficiency projection: the roster ratings' margin around the team ratings' total. */
+export function efficiency(t: Tables, homeId: string, awayId: string, neutral: boolean): Prediction {
+  const total = predictGame(t.team, homeId, awayId, neutral);
+  const { margin, homeWinProb } = predictGame(t.roster, homeId, awayId, neutral);
+  return { ...total, margin, homeWinProb, home: (total.total + margin) / 2, away: (total.total - margin) / 2 };
+}
+
+const project = (tables: Tables, market: MarketTable, g: CbbGame) =>
   withHomeEdge(
-    blendWithMarket(predictGame(table, g.home.team.id, g.away.team.id, g.neutral), market, g.home.team.id, g.away.team.id, g.neutral),
+    blendWithMarket(efficiency(tables, g.home.team.id, g.away.team.id, g.neutral), market, g.home.team.id, g.away.team.id, g.neutral),
     g.home.team.id,
     g.neutral,
   );
@@ -509,14 +538,14 @@ export function runCbbModel(games: CbbGame[]): CbbModelRow[] {
       JSON.stringify([g.id, g.date, g.home.team.id, g.away.team.id, g.home.score, g.away.score, g.neutral, (g as { possessions?: number }).possessions, g.odds?.spread, g.odds?.total, g.open]),
     (before, dayGames) => {
       const at = Date.parse(dayGames[0].date);
-      const table = buildRatings(before, at);
+      const table = tablesFor(before, at);
       const market = buildMarketRatings(before, at);
       return dayGames.map((g) => project(table, market, g));
     },
     "",
   );
   for (const g of finals) rows.push(rowFor(g, preds.get(g.id)!));
-  const now = buildRatings(finals, Date.now());
+  const now = tablesFor(finals, Date.now());
   const marketNow = buildMarketRatings(finals, Date.now());
   for (const g of usable.filter((x) => x.status !== "final" || !hasScore(x))) rows.push(rowFor(g, project(now, marketNow, g)));
   return rows.sort((a, b) => a.game.date.localeCompare(b.game.date));
