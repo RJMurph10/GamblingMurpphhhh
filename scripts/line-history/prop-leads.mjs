@@ -1,0 +1,471 @@
+#!/usr/bin/env node
+/**
+ * Prop leads: rules that won in past seasons and are being tracked live before any becomes a ★ (research:
+ * project docs nfl-prop-leads-tuned, prop-leads-all-sports, tailored-props-research; Dec 25, 2026). Runs every
+ * hour after the upcoming boards are built. No odds requests: saved lines plus nflverse's free files.
+ *   in   nfl|nba/upcoming.json, the season's graded days (nfl/<season>/, nba/<season>/), nflverse stats,
+ *        snap counts, rosters, injuries and schedule, and the NBA schedule on the game-snapshots branch
+ *   out  leads/props.json { updated, liveFrom, picks: [Pick] }
+ * A pick is saved at the line and price when it first qualified and never changes; it's graded from the
+ * season's files. Nothing is added once a game has started.
+ *
+ *   node scripts/line-history/prop-leads.mjs --site props-site
+ *   node scripts/line-history/prop-leads.mjs --site props-site --replay   (this season's record, to check the rules)
+ */
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { gunzipSync } from "node:zlib";
+
+export const LIVE_FROM = "2026-12-26";
+const VERSE = "https://github.com/nflverse/nflverse-data/releases/download";
+const TEAM = { WSH: "WAS", LAR: "LA", JAC: "JAX" }; // ESPN → nflverse
+const team = (t) => TEAM[t] ?? t;
+export const norm = (s) =>
+  String(s ?? "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[^a-z ]/g, "")
+    .replace(/\b(jr|sr|ii|iii|iv|v)\b/g, "")
+    .replace(/ /g, "");
+const mean = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : NaN);
+
+/** CSV text → objects (quoted fields may hold commas). `keep` limits the columns read. */
+export function parseCsv(text, keep) {
+  const rows = [];
+  let row = [];
+  let cell = "";
+  let quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) {
+      if (c === '"' && text[i + 1] === '"') cell += text[++i];
+      else if (c === '"') quoted = false;
+      else cell += c;
+    } else if (c === '"') quoted = true;
+    else if (c === ",") {
+      row.push(cell);
+      cell = "";
+    } else if (c === "\n") {
+      row.push(cell.replace(/\r$/, ""));
+      rows.push(row);
+      row = [];
+      cell = "";
+    } else cell += c;
+  }
+  if (cell || row.length) rows.push([...row, cell]);
+  const head = rows.shift() ?? [];
+  const cols = head.map((h, i) => [h, i]).filter(([h]) => !keep || keep.includes(h));
+  return rows
+    .filter((r) => r.length > 1)
+    .map((r) => Object.fromEntries(cols.map(([h, i]) => [h, r[i] ?? ""])));
+}
+
+/* ------------------------------------------------ NFL ------------------------------------------------ */
+
+const OL = new Set(["T", "G", "C", "OL", "OT", "OG"]);
+const D_LINE = new Set(["DT", "NT", "DE", "DL"]);
+const FRONT = new Set([...D_LINE, "LB", "ILB", "MLB", "OLB", "EDGE"]);
+const WEST = new Set(["SEA", "SF", "LA", "LAC", "LV", "ARI"]);
+// the lightest third of defenses, 2024-26: snap-weighted pounds over their last 5 games
+const LIGHT_FRONT = 266.18;
+const LIGHT_LINE = 287.48;
+
+/** Lookups from nflverse's rows. Every one takes the week being bet and reads earlier weeks only. */
+export function nflContext({ games, snaps, stats, rosters, injuries, players }) {
+  const byPfr = new Map(players.filter((p) => p.pfr_id).map((p) => [p.pfr_id, p]));
+  const weightOf = new Map(players.map((p) => [p.gsis_id, Number(p.weight) || 0]));
+  const game = new Map(games.filter((g) => g.espn).map((g) => [String(parseInt(g.espn, 10)), g]));
+  const teamSnaps = new Map(); // team → week → rows
+  const playerWeeks = new Map(); // gsis → weeks with a snap row
+  for (const s of snaps) {
+    const wk = Number(s.week);
+    if (!teamSnaps.has(s.team)) teamSnaps.set(s.team, new Map());
+    const weeks = teamSnaps.get(s.team);
+    if (!weeks.has(wk)) weeks.set(wk, []);
+    const p = byPfr.get(s.pfr_player_id);
+    weeks.get(wk).push({ ...s, gsis: p?.gsis_id, weight: Number(p?.weight) || 0 });
+    if (p?.gsis_id) {
+      if (!playerWeeks.has(p.gsis_id)) playerWeeks.set(p.gsis_id, new Set());
+      playerWeeks.get(p.gsis_id).add(wk);
+    }
+  }
+  const statRows = new Map();
+  for (const s of stats) {
+    if (!statRows.has(s.player_id)) statRows.set(s.player_id, []);
+    statRows.get(s.player_id).push(s);
+  }
+  for (const rows of statRows.values()) rows.sort((a, b) => a.week - b.week);
+  const roster = new Map(); // "team|name" → rows by week
+  const status = new Map(); // gsis → latest roster row
+  for (const r of rosters) {
+    const k = `${r.team}|${norm(r.full_name)}`;
+    if (!roster.has(k)) roster.set(k, []);
+    roster.get(k).push(r);
+    const old = status.get(r.gsis_id);
+    if (!old || Number(r.week) >= Number(old.week)) status.set(r.gsis_id, r);
+  }
+  const outs = new Set(
+    injuries.filter((i) => i.report_status === "Out").map((i) => `${i.gsis_id}|${i.week}`),
+  );
+  const weeksBefore = (t, wk) =>
+    [...(teamSnaps.get(t)?.keys() ?? [])].filter((w) => w < wk).sort((a, b) => a - b);
+
+  return {
+    game: (id) => game.get(String(id)),
+    player(t, name, wk) {
+      const rows = (roster.get(`${t}|${norm(name)}`) ?? []).filter((r) => Number(r.week) <= wk);
+      const r = rows.sort((a, b) => a.week - b.week).at(-1);
+      return r && { id: r.gsis_id, pos: r.position, weight: weightOf.get(r.gsis_id) ?? 0 };
+    },
+    /** Team games since his last one; null when he hasn't played this season. */
+    missed(t, id, wk) {
+      const mine = playerWeeks.get(id);
+      const weeks = weeksBefore(t, wk);
+      if (!mine || !weeks.some((w) => mine.has(w))) return null;
+      let n = 0;
+      for (const w of weeks.reverse()) {
+        if (mine.has(w)) break;
+        n += 1;
+      }
+      return n;
+    },
+    targetShare: (id, wk) =>
+      mean(
+        (statRows.get(id) ?? []).filter((s) => s.week < wk).map((s) => Number(s.target_share) || 0),
+      ),
+    lastRecYards(id, wk) {
+      const s = (statRows.get(id) ?? []).filter((x) => x.week < wk).at(-1);
+      return s ? Number(s.receiving_yards) || 0 : null;
+    },
+    /** Snap-weighted pounds of a defense's front over its last 5 games (2+ needed). */
+    frontWeight(t, wk, lineOnly = false) {
+      const weeks = weeksBefore(t, wk).slice(-5);
+      if (weeks.length < 2) return NaN;
+      const rows = weeks
+        .flatMap((w) => teamSnaps.get(t).get(w))
+        .filter(
+          (s) => (lineOnly ? D_LINE : FRONT).has(s.position) && s.weight && Number(s.defense_snaps),
+        );
+      const n = rows.reduce((a, s) => a + Number(s.defense_snaps), 0);
+      return rows.reduce((a, s) => a + s.weight * Number(s.defense_snaps), 0) / n;
+    },
+    /** Offensive line starters (70%+ of snaps over the last 4 games) ruled out for this week. */
+    linemenOut(t, wk, live) {
+      const weeks = weeksBefore(t, wk).slice(-4);
+      if (weeks.length < 2) return [];
+      const share = new Map();
+      for (const w of weeks)
+        for (const s of teamSnaps.get(t).get(w))
+          if (OL.has(s.position) && s.gsis)
+            share.set(s.gsis, {
+              name: s.player,
+              pct: (share.get(s.gsis)?.pct ?? 0) + Number(s.offense_pct) / weeks.length,
+            });
+      return [...share]
+        .filter(([id, s]) => {
+          if (s.pct < 0.7) return false;
+          if (outs.has(`${id}|${wk}`)) return true;
+          // injured reserve isn't on the weekly report (ACT active, INA last week's inactives, DEV squad)
+          const r = live ? status.get(id) : undefined;
+          return Boolean(r && !["ACT", "INA", "DEV"].includes(r.status));
+        })
+        .map(([, s]) => s.name);
+    },
+  };
+}
+
+/** Whether a price is one the research graded. */
+const priced = (p, lo, hi) => p != null && Math.abs(p) >= 100 && p >= lo && p <= hi;
+
+/** The NFL leads one posted line fits: [lead, side, price, note][]. */
+export function nflLeads(g, [name, abbr, market, line, over, under], ctx, history, live = true) {
+  const s = ctx.game(g.id);
+  if (!s || line == null) return [];
+  const wk = Number(s.week);
+  const t = team(abbr);
+  const road = s.away_team === t;
+  if (!road && s.home_team !== t) return [];
+  const opp = road ? s.home_team : s.away_team;
+  const spread = s.spread_line === "" ? null : Number(s.spread_line) * (road ? -1 : 1); // + = favored
+  const p = ctx.player(t, name, wk);
+  const out = [];
+  const add = (lead, side, note, lo = -200, hi = 200) => {
+    const price = side === "under" ? under : over;
+    if (priced(price, lo, hi)) out.push([lead, side, price, note]);
+  };
+  if (market === "Tackles+Ast") {
+    const h = history?.(name, market, g.date) ?? [];
+    const proj = 0.6 * mean(h) + 0.4 * mean(h.slice(-10));
+    if (h.length >= 4 && 1 - proj / line >= 0.2)
+      add("tackles", "under", `Averages ${proj.toFixed(1)}`, -160, 150);
+  }
+  if (!p) return out;
+  const back = p.pos === "RB" || p.pos === "FB";
+  if (market === "Carries" && p.pos === "QB" && road && line >= 4) add("qb-carries", "under", "");
+  if (market === "Rush yds") {
+    if (p.pos === "QB" && line >= 30) add("running-qb", "under", "", -200, -100);
+    if (back && p.weight >= 225) {
+      const front = ctx.frontWeight(opp, wk);
+      if (front <= LIGHT_FRONT && ctx.frontWeight(opp, wk, true) <= LIGHT_LINE)
+        add("big-back", "under", `${p.weight} lb vs a light front`);
+    }
+    if (road && WEST.has(t) && Number(s.gametime.slice(0, 2)) <= 13) add("west-early", "under", "");
+  }
+  if (market === "Rush+Rec yds" && back) {
+    const names = ctx.linemenOut(t, wk, live);
+    if (names.length) add("line-out", "under", `Out: ${names.join(", ")}`);
+  }
+  if (market === "Receptions") {
+    const missed = ctx.missed(t, p.id, wk);
+    if ((missed === 1 || missed === 2) && ctx.targetShare(p.id, wk) < 0.2)
+      add("first-back", "under", `Missed ${missed} game${missed > 1 ? "s" : ""}`);
+    const last = ctx.lastRecYards(p.id, wk);
+    if ((p.pos === "WR" || p.pos === "TE") && last >= 100 && spread !== null && spread > -3)
+      add("after-100", "under", `${last} yards last game`);
+  }
+  if (market === "FGs made" && spread !== null && spread <= -3)
+    add("dog-kicker", "over", `Underdog of ${-spread}`);
+  return out;
+}
+
+/* ------------------------------------------------ NBA ------------------------------------------------ */
+
+const etDay = (iso) => {
+  const d = new Date(iso);
+  return d.toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+};
+const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86_400_000);
+
+/** The NBA leads one posted line fits. `teamDays(abbr)` = the days that team plays; `lastLine` = his last line. */
+export function nbaLeads(g, [name, abbr, market, line, , under], { teamDays, lastLine }) {
+  if (line == null || !priced(under, -160, 150)) return [];
+  const day = etDay(g.date);
+  if (market === "Blocks" && line >= 1.5 && teamDays(abbr).some((d) => daysBetween(d, day) === 1))
+    return [["b2b-blocks", "under", under, ""]];
+  if (market === "Reb+Ast" && g.away?.abbr === abbr) {
+    const was = lastLine(name, market, g.date);
+    if (was != null && line - was >= 1)
+      return [["line-jump", "under", under, `Line was ${was} last game`]];
+  }
+  return [];
+}
+
+/* ------------------------------------------------ Picks ----------------------------------------------- */
+
+const keyOf = (p) => `${p.lead}|${p.id}|${norm(p.player)}`;
+
+/** Adds the picks that qualify now to the saved ones; a saved pick keeps its first line and price. */
+export function addPicks({ prev, league, upcoming, leadsOf, now }) {
+  const picks = new Map((prev ?? []).map((p) => [keyOf(p), p]));
+  for (const g of upcoming ?? []) {
+    if (!(Date.parse(g.date) > now.getTime())) continue;
+    for (const row of g.props ?? [])
+      for (const [lead, side, price, note] of leadsOf(g, row)) {
+        const p = {
+          lead,
+          league,
+          id: String(g.id),
+          date: g.date,
+          game: g.name,
+          player: row[0],
+          team: row[1],
+          market: row[2],
+          side,
+          line: row[3],
+          price,
+          note,
+          at: now.toISOString(),
+        };
+        if (!picks.has(keyOf(p))) picks.set(keyOf(p), p);
+      }
+  }
+  return [...picks.values()];
+}
+
+const VOID_DAYS = 3;
+/** Grades picks from the season's finished games; a player with no result three days later is void. */
+export function gradePicks(picks, finished, now) {
+  return picks.map((p) => {
+    if (p.result) return p;
+    const g = finished.get(p.id);
+    const row = g?.props.find((r) => r[2] === p.market && norm(r[0]) === norm(p.player));
+    if (row && row[6] != null) {
+      const actual = row[6];
+      const won = p.side === "under" ? actual < p.line : actual > p.line;
+      return { ...p, actual, result: actual === p.line ? "push" : won ? "win" : "loss" };
+    }
+    const age = (now.getTime() - Date.parse(p.date)) / 86_400_000;
+    return age > VOID_DAYS ? { ...p, result: "void" } : p;
+  });
+}
+
+const readJson = (f, d) =>
+  readFile(f, "utf8").then(
+    (t) => JSON.parse(t),
+    () => d,
+  );
+async function seasonGames(dir) {
+  const files = (await readdir(dir).catch(() => [])).filter((f) => f.endsWith(".json")).sort();
+  const days = await Promise.all(files.map((f) => readJson(join(dir, f), [])));
+  return days.flat().sort((a, b) => a.date.localeCompare(b.date));
+}
+/** (player, market, before) → his earlier rows this season, oldest first. */
+export function historyOf(games) {
+  const rows = new Map();
+  for (const g of games)
+    for (const r of g.props ?? []) {
+      const k = `${norm(r[0])}|${r[2]}`;
+      if (!rows.has(k)) rows.set(k, []);
+      rows.get(k).push([g.date, r[3], r[6]]);
+    }
+  return (name, market, before) =>
+    (rows.get(`${norm(name)}|${market}`) ?? []).filter((r) => r[0] < before);
+}
+async function csv(url, keep) {
+  const res = await fetch(url, { headers: { "User-Agent": "gamblingnfl-prop-leads" } });
+  if (!res.ok) throw new Error(`${res.status} ${url}`);
+  const buf = Buffer.from(await res.arrayBuffer());
+  return parseCsv((url.endsWith(".gz") ? gunzipSync(buf) : buf).toString("utf8"), keep);
+}
+
+async function loadNfl(season) {
+  const f = (tag, file) => `${VERSE}/${tag}/${file}.csv.gz`;
+  const [games, snaps, stats, rosters, injuries, players] = await Promise.all([
+    csv("https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv", [
+      "season",
+      "week",
+      "espn",
+      "home_team",
+      "away_team",
+      "gametime",
+      "spread_line",
+    ]),
+    csv(f("snap_counts", `snap_counts_${season}`)),
+    csv(f("stats_player", `stats_player_week_${season}`), [
+      "player_id",
+      "week",
+      "receiving_yards",
+      "target_share",
+    ]),
+    csv(f("weekly_rosters", `roster_weekly_${season}`), [
+      "team",
+      "week",
+      "position",
+      "full_name",
+      "gsis_id",
+      "status",
+    ]),
+    csv(f("injuries", `injuries_${season}`), ["gsis_id", "week", "report_status"]),
+    csv(f("players", "players"), ["gsis_id", "pfr_id", "weight"]),
+  ]);
+  return nflContext({
+    games: games.filter((g) => Number(g.season) === season),
+    snaps,
+    stats,
+    rosters,
+    injuries,
+    players,
+  });
+}
+
+async function loadNba(finished) {
+  const res = await fetch(
+    "https://raw.githubusercontent.com/RJMurph10/GamblingMurpphhhh/game-snapshots/nba/schedule.json",
+  );
+  if (!res.ok) throw new Error(`NBA schedule ${res.status}`);
+  const j = await res.json();
+  const days = new Map();
+  for (const g of j.data?.games ?? j.data ?? j)
+    for (const side of [g.away, g.home]) {
+      if (!days.has(side.team.abbr)) days.set(side.team.abbr, []);
+      days.get(side.team.abbr).push(etDay(g.date));
+    }
+  const history = historyOf(finished);
+  return {
+    teamDays: (t) => days.get(t) ?? [],
+    lastLine: (name, market, before) => history(name, market, before).at(-1)?.[1] ?? null,
+  };
+}
+
+const payout = (o) => (o > 0 ? o / 100 : 100 / -o);
+function summary(picks) {
+  const by = new Map();
+  for (const p of picks) {
+    if (!["win", "loss"].includes(p.result)) continue;
+    const r = by.get(p.lead) ?? [0, 0, 0];
+    r[p.result === "win" ? 0 : 1] += 1;
+    r[2] += p.result === "win" ? payout(p.price) : -1;
+    by.set(p.lead, r);
+  }
+  return [...by].map(([k, [w, l, u]]) => `${k} ${w}-${l} ${u.toFixed(1)}u`).join(" | ");
+}
+
+async function main() {
+  const args = process.argv.slice(2);
+  const at = args.indexOf("--site");
+  const site = at >= 0 ? args[at + 1] : "props-site";
+  const replay = args.includes("--replay");
+  const now = new Date();
+  const month = now.getUTCMonth() + 1;
+  const nflSeason = month >= 8 ? now.getUTCFullYear() : now.getUTCFullYear() - 1;
+  const nbaSeason = `${nflSeason}-${String(nflSeason + 1).slice(2)}`;
+  const file = join(site, "leads", "props.json");
+  const saved = await readJson(file, null);
+  let picks = saved?.picks ?? [];
+
+  for (const league of ["nfl", "nba"]) {
+    const finished = await seasonGames(
+      join(site, league, league === "nfl" ? String(nflSeason) : nbaSeason),
+    );
+    const upcoming = await readJson(join(site, league, "upcoming.json"), []);
+    const games = replay ? finished : upcoming;
+    const clock = replay ? new Date(0) : now;
+    try {
+      let leadsOf = null;
+      if (games.some((g) => Date.parse(g.date) > clock.getTime() && g.props?.length)) {
+        if (league === "nfl") {
+          const ctx = await loadNfl(nflSeason);
+          const rows = historyOf(finished);
+          const results = (n, m, d) =>
+            rows(n, m, d)
+              .map((r) => r[2])
+              .filter((v) => v != null);
+          leadsOf = (g, row) => nflLeads(g, row, ctx, results, !replay);
+        } else {
+          const ctx = await loadNba(finished);
+          leadsOf = (g, row) => nbaLeads(g, row, ctx);
+        }
+      }
+      if (leadsOf)
+        picks = addPicks({
+          prev: replay && league === "nfl" ? [] : picks,
+          league,
+          upcoming: games,
+          leadsOf,
+          now: clock,
+        });
+    } catch (e) {
+      console.error(`${league}: no new picks this run (${e.message})`);
+    }
+    // one league's results never grade the other's picks: ESPN game ids are unique
+    picks = gradePicks(
+      picks,
+      new Map(finished.map((g) => [String(g.id), g])),
+      replay ? clock : now,
+    );
+  }
+  if (replay) {
+    console.log(summary(picks));
+    return;
+  }
+  picks.sort((a, b) => a.date.localeCompare(b.date) || a.player.localeCompare(b.player));
+  await mkdir(join(site, "leads"), { recursive: true });
+  await writeFile(file, JSON.stringify({ updated: now.toISOString(), liveFrom: LIVE_FROM, picks }));
+  console.log(`prop leads: ${picks.length} picks. ${summary(picks)}`);
+}
+
+if (process.argv[1]?.endsWith("prop-leads.mjs"))
+  main().catch((e) => {
+    console.error(e);
+    process.exit(1);
+  });
