@@ -400,6 +400,8 @@ export interface MlbSeasonGrade {
   avgLine: number | null;
   /** ★ unders: under chance at the opening total 8+ points over 50%, graded at the opener (−110). */
   stars: MlbRecord;
+  /** [game date, ★ units so far] after each graded ★ under, so a chart needs one replay, not one per day. */
+  starLine: [string, number][];
 }
 
 const win = (price: number | null | undefined) =>
@@ -428,6 +430,7 @@ export function gradeMlbSeason(
     avgRuns: null,
     avgLine: null,
     stars: blank(),
+    starLine: [],
   };
   let runs = 0;
   let lineSum = 0;
@@ -458,6 +461,7 @@ export function gradeMlbSeason(
             r.losses += 1;
             r.units -= 1;
           }
+          out.starLine.push([g.date, r.units]);
         }
       }
       out.games += 1;

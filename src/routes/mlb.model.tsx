@@ -87,7 +87,7 @@ function MlbModelPage() {
         items={items}
         loading={isLoading || wxLoading}
         empty={`No ★ bets on the board. A total becomes a ★ under when the model gives the under ${Math.round(UNDER_STAR_EDGE * 100)}+ points over 50% at the opening total.`}
-        footnote="★ unders: the site's run projection (team ratings, the probable starters' ERA, park) × game-day factors (first-pitch temperature, wind in/out at each park, day game after a night game), against the opening total. Replay of this rule at DraftKings' openers: 2024 +15.0u (+4.1%), 2025 +19.5u (+3.6%); against the closing total the edge is gone, so bet early."
+        footnote="★ unders: the site's run projection (team ratings, the probable starters' ERA, park) × game-day factors (first-pitch temperature, wind in/out at each park, day game after a night game), against the opening total. Replay of this rule at DraftKings' openers: 2024 +15.0u (+4.1%), 2025 +19.5u (+3.6%), 2026 181-162-20, +2.5u (recorded game weather, from Retrosheet); against the closing total the edge is gone, so bet early."
       />
       <LiveResults
         league="mlb"

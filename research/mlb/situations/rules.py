@@ -1,0 +1,34 @@
+import sys; sys.path.insert(0,'/tmp/nfl'); sys.path.insert(0,'/home/claude/hp'); import pandas as pd,numpy as np,itertools,warnings,re; warnings.filterwarnings('ignore'); from hoops import nm
+src=open('/tmp/nfl/w.py').read(); exec(src[src.index('import json'):src.index('def rep(')])
+b=pd.read_pickle('/home/claude/multi/mlb.pkl'); b['gid']=b.gid.astype(str); b['k']=b.pl.map(nm); b=b[b.pr.between(-200,170)&(b.act!=b.line)]; b['s']=b.s.astype(int); C=closed('mlb'); b=b.merge(C,on=['gid','k','mkt'],how='left'); b['cp']=np.where(b.side=='under',b.cu,b.co).astype(float)
+wc=np.where(b.act==b.cl,np.nan,np.where(b.side=='under',b.act<b.cl,b.act>b.cl)); b['pc']=np.where(b.cl.isna()|b.cp.isna()|(b.cp.abs()<100)|(b.cp.abs()>250),np.nan,np.where(np.isnan(wc),0,np.where(wc==1,pay(b.cp),-1)))
+SP,SB=pd.read_pickle('SP.pkl').drop(columns='y').rename(columns={'home':'at_home'}),pd.read_pickle('SB.pkl').drop(columns='y').rename(columns={'home':'at_home'}); PM=['Outs recorded','Pitcher strikeouts','Walks allowed','Hits allowed','Earned runs allowed']; HM=['Hits','Total bases','Hits+Runs+RBIs','Singles','Runs','RBIs','Walks']
+X=b[b.mkt.isin(PM)].merge(SP,on=['gid','k']); Y=b[b.mkt.isin(HM)].merge(SB,on=['gid','k'])
+for Q in(X,Y): Q['bigfav']=Q.wp>=.62; Q['bigdog']=Q.wp<=.38; Q['homefav']=(Q.wp>=.58)&(Q.ishome==True); Q['roaddog']=(Q.wp<=.42)&(Q.ishome==False); Q['tot_high']=Q.tot>=9.5; Q['tot_low']=Q.tot<=7.5; Q['line_up']=Q.lm>=1; Q['line_dn']=Q.lm<=-1; Q['avg_low']=Q.gapu>=.15; Q['avg_high']=Q.gapu<=-.15
+def rep(l,q,mn=60):
+    if len(q)<mn: return
+    a=q.groupby('gid').p.agg(['sum','size']); m=q.p.mean(); se=np.sqrt(((a['sum']-m*a['size'])**2).sum())/len(q); c=q[q.pc.notna()]
+    print(f"{l:58s} n{len(q):5d} {q.w.mean()*100:.1f}% need {q.be.mean()*100:.1f} {m*100:+.1f}% t{m/se:+.1f} |",' '.join(f'{s%100}:{v.p.mean()*100:+.0f}%({len(v)})' for s,v in q.groupby('s')),f'| close {c.pc.mean()*100:+.1f}% (same bets now {c.p.mean()*100:+.1f}%, n{len(c)})')
+H1=[('ps_layoff','Outs recorded','under'),('ps_layoff','Pitcher strikeouts','under'),('ps_second_back','Outs recorded','over'),('ps_100pit','Outs recorded','under'),('ps_short_last','Outs recorded','under'),('ps_10k','Pitcher strikeouts','under'),('ps_gem','Outs recorded','under'),('ps_blown','Outs recorded','under'),('ps_blown','Earned runs allowed','over'),('ps_4days','Outs recorded','under'),('ps_6plus','Pitcher strikeouts','over'),('ps_rematch','Pitcher strikeouts','under'),('ps_rematch','Hits allowed','over'),('ps_new','Outs recorded','under'),('ps_inefficient','Outs recorded','under'),('ps_efficient','Outs recorded','over'),('pen_tired','Outs recorded','over'),('pen_rested','Outs recorded','under'),('opp_walks','Outs recorded','under'),('opp_walks','Walks allowed','over'),('opp_lowwalk','Walks allowed','under'),('opp_lowk','Pitcher strikeouts','under'),('opp_highk','Pitcher strikeouts','over'),('coors','Pitcher strikeouts','under'),('coors','Hits allowed','over'),('sept','Outs recorded','under'),('april','Outs recorded','under'),('bigfav','Outs recorded','over'),('bigdog','Outs recorded','under'),('dan','Pitcher strikeouts','over')]
+H2=[('back_long','Hits','under'),('back_long','Hits+Runs+RBIs','under'),('back_short','Hits','under'),('three_hits','Hits','under'),('hr_last','Total bases','under'),('hr_two','Total bases','under'),('hitless3','Hits','over'),('hit_streak','Hits','under'),('dan','Hits','under'),('catcher_dan','Hits','under'),('early_west','Hits','under'),('home_after_trip','Hits','under'),('visitor_coors','Hits','over'),('coors_hangover','Hits','under'),('vs_newpitcher','Hits','over'),('vs_highk','Hits','under'),('vs_highk','Singles','under'),('vs_lowk','Singles','over'),('ironman','Hits','under'),('dh2','Hits','under'),('homefav','Hits','under'),('homefav','Total bases','under'),('homefav','Singles','under'),('homefav','Hits+Runs+RBIs','under'),('roaddog','Hits','over'),('former','Total bases','over'),('sept','Hits+Runs+RBIs','under'),('bigdog','Runs','under')]
+print('A) SITUATIONS, side chosen before looking'); 
+for Q,HH in((X,H1),(Y,H2)):
+    for f,m,s in HH: rep(f'{f} | {m} {s}',Q[Q[f]&(Q.mkt==m)&(Q.side==s)])
+print('\nB) TWO-FACTOR SCAN: found on 2024-25, judged on 2026'); R=[]
+for Q,F in((X,list(SP.columns[2:])),(Y,list(SB.columns[2:]))):
+    F=F+['bigfav','bigdog','homefav','roaddog','tot_high','tot_low','line_up','line_dn','avg_low','avg_high']
+    for (m,s),q in Q.groupby(['mkt','side']):
+        M={f:q[f].to_numpy(bool) for f in F}; lo=q.line.median(); M['line>=med']=(q.line>=lo).to_numpy(); M['line<med']=(q.line<lo).to_numpy(); M['plus']=(q.pr>=100).to_numpy(); M['minus']=(q.pr<100).to_numpy(); p=q.p.to_numpy(float); yr=q.s.to_numpy(); pc=q.pc.to_numpy(float); a=yr<2026
+        for f1,f2 in list(itertools.combinations(M,2))+[(f,f) for f in M]:
+            k=M[f1]&M[f2]; k1=k&a; k2=k&~a; n1,n2=k1.sum(),k2.sum()
+            if n1<100 or n2<50: continue
+            t=p[k1].mean()/p[k1].std()*n1**.5; R.append((m,s,f1,f2 if f2!=f1 else '',n1,p[k1].mean(),t,n2,p[k2].mean(),np.nanmean(pc[k]),p[k&(yr==2024)].mean() if (k&(yr==2024)).sum()>30 else np.nan,p[k&(yr==2025)].mean() if (k&(yr==2025)).sum()>30 else np.nan))
+R=pd.DataFrame(R,columns='mkt side f1 f2 n1 roi1 t1 n2 roi26 close r24 r25'.split()); R.to_pickle('SCAN.pkl'); print(len(R),'rules; all rules average 2026',round(np.average(R.roi26,weights=R.n2)*100,1))
+for t in(1.5,2,2.5,3): z=R[R.t1>t]; print(f't>{t}: {len(z)} rules, 2026 average {np.average(z.roi26,weights=z.n2)*100:+.1f}%, positive {(z.roi26>0).mean()*100:.0f}%, close {z.close.mean()*100:+.1f}%') if len(z) else None
+z=R[R.t1>2]; print(z.groupby(['mkt','side']).apply(lambda q:pd.Series(dict(rules=len(q),roi26=round(np.average(q.roi26,weights=q.n2)*100,1),pos=round((q.roi26>0).mean()*100),close=round(q.close.mean()*100,1)))).to_string())
+k=z[(z.r24>0)&(z.r25>0)&(z.roi26>.04)&(z.close>.02)].sort_values('t1',ascending=False); print(len(k)); print(k.head(25).round(3).to_string())
+print('\nC) OUTS RECORDED OVERS'); q=X[(X.mkt=='Outs recorded')&(X.side=='over')]; rep('all outs overs',q); rep('all outs unders',X[(X.mkt=='Outs recorded')&(X.side=='under')])
+for f in['ps_new','ps_100pit','ps_short_last','ps_blown','ps_gem','ps_inefficient','opp_walks','bigdog','ps_layoff','ps_4days','at_home','road','coors','sept','april','avg_low','avg_high']: rep('outs over | '+f,q[q[f]])
+q2=q.assign(trend=q[['ps_new','ps_100pit','ps_short_last','ps_blown','ps_gem','ps_inefficient']].any(axis=1)); rep('outs over | any scare (new, 100+, short, blown, gem, inefficient)',q2[q2.trend]); rep('outs over | none',q2[~q2.trend])
+for lo,hi in((0,14),(14,15.6),(15.6,16.6),(16.6,17.6),(17.6,30)): rep(f'outs over | line {lo}-{hi}',q[(q.line>lo)&(q.line<=hi)])
+for lo,hi in((-200,-131),(-130,-111),(-110,99),(100,170)): rep(f'outs over | price {lo} to {hi}',q[(q.pr>=lo)&(q.pr<=hi)])
