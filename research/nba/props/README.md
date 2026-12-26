@@ -25,6 +25,19 @@
 - Pts + ast: +3.8% on 229, uneven.
 - Whole card with rebound and assist unders, best bet per player: 4,892 bets, 57.2%, +7.8%; +196u, +60u, +124u.
 
+## Units and stars (owner decision, Dec 25, 2026)
+Every bet is 1 unit risked, always. Stars show how strong the bet is; they never change the stake.
+
+Proposed star levels (one bet per player, separate groups, backtest):
+
+| Edge | Stars | Bets | Hit | ROI | Units 24-25 | 25-26 | 26-27 |
+|---|---|---|---|---|---|---|---|
+| 5+ | 3 | 863 | 60.7 | +14.9% | +44 | +38 | +46 |
+| 3 to 5 | 2 | 1,236 | 57.6 | +7.8% | +28 | +33 | +36 |
+| 1 to 3 | 1 | 3,015 | 55.4 | +4.3% | +63 | +24 | +42 |
+
+Edge 2 to 3 alone was flat in 2025-26. A third star is new: the site rule today stops at two (positive every season). Owner has not confirmed the cutoffs yet.
+
 ## Limits
 Backtest at saved lines and prices, which may not be available when betting. It knew who sat out. No lines saved for shots attempted, 3s attempted or free throws made; field goals made only in 2024-25.
 
