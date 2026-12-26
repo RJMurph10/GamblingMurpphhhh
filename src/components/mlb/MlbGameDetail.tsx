@@ -670,9 +670,11 @@ function Markets({ game, games }: { game: MlbGame; games: MlbGame[] }) {
         <div className="px-3 pb-4 sm:px-4">
           <MarketTable rows={rows} />
           <p className="mt-3 text-[11px] text-mute">
-            Research: a fuller starter / bullpen / lineup / park model lost to the closing line in
-            every season from 2012 to 2025 (32,000 games), so treat these numbers as reference. Edge
-            = model chance − the book&apos;s no-vig chance.
+            The model chance is the run projection corrected for how often it has been right
+            (9,000 games, 2023 to 2026), so it sits close to the book&apos;s. A fuller starter /
+            bullpen / lineup / park model lost to the closing line in every season from 2012 to
+            2025, so treat these numbers as reference. Edge = model chance − the book&apos;s no-vig
+            chance.
           </p>
         </div>
       </Panel>
@@ -694,7 +696,10 @@ function ModelCard({
   // Fair prices only: the research found no edge against the closing line, so no picks are shown.
   const row = (m: MlbMarketRow["market"], side: MlbMarketRow["side"]) =>
     rows.find((r) => r.market === m && r.side === side);
-  const ml = p.pHome >= p.pAway ? row("Moneyline", "home") : row("Moneyline", "away");
+  // the same corrected win chance as the table below
+  const pHome = row("Moneyline", "home")?.pModel ?? p.pHome;
+  const pAway = 1 - pHome;
+  const ml = row("Moneyline", pHome >= pAway ? "home" : "away");
   const rl = row("Run line", "home");
   const over = row("Total", "over");
   return (
@@ -710,14 +715,14 @@ function ModelCard({
         <span className="text-right text-2xl">{p.homeRuns.toFixed(2)}</span>
       </div>
       <div className="mt-3 h-2 overflow-hidden rounded-full bg-panel2">
-        <div className="h-2 bg-acc" style={{ width: `${p.pAway * 100}%` }} />
+        <div className="h-2 bg-acc" style={{ width: `${pAway * 100}%` }} />
       </div>
       <div className="mt-1 flex justify-between font-mono text-[10px] uppercase tracking-wider text-mute">
         <span>
-          {game.away.team.abbr} {pct(p.pAway)}
+          {game.away.team.abbr} {pct(pAway)}
         </span>
         <span>
-          {game.home.team.abbr} {pct(p.pHome)}
+          {game.home.team.abbr} {pct(pHome)}
         </span>
       </div>
       <dl className="mt-4 space-y-2 text-sm">

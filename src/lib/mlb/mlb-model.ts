@@ -275,6 +275,36 @@ export const fairAmerican = (p: number): number | null =>
       ? Math.round((-100 * p) / (1 - p))
       : Math.round((100 * (1 - p)) / p);
 
+/**
+ * How much of the run projection's own opinion survives once it is checked against results: the chance
+ * shown is a logistic blend of the book's no-vig chance and the projection's, or the projection pulled
+ * toward 50% when there is no price. Fitted on 2023-2026 closing lines (9,000 games; run line 6,800) and
+ * tested on seasons it wasn't fitted on (claude/mlb-wnba-fix.md). Raw over/under chances were worse than
+ * a coin flip: sides shown at 60%+ won 54% (2,514 games). Blended log loss on 2026: totals 0.709 -> 0.693, run line
+ * 0.682 -> 0.677, moneyline 0.685 -> 0.679.
+ */
+const HONEST = {
+  Moneyline: { market: 0.87, model: 0.12, alone: 0.87 },
+  "Run line": { market: 0.96, model: 0.08, alone: 0.67 },
+  Total: { market: 1.03, model: 0.1, alone: 0.16 },
+} as const;
+
+const logit = (p: number) => {
+  const q = Math.min(0.99, Math.max(0.01, p));
+  return Math.log(q / (1 - q));
+};
+
+/** The projection's chance `raw`, corrected for how often such chances really come in. */
+export function honestChance(
+  market: keyof typeof HONEST,
+  raw: number,
+  noVig: number | null,
+): number {
+  const w = HONEST[market];
+  const x = noVig === null ? w.alone * logit(raw) : w.market * logit(noVig) + w.model * logit(raw);
+  return 1 / (1 + Math.exp(-x));
+}
+
 export interface MlbMarketRow {
   market: "Moneyline" | "Run line" | "Total";
   label: string;
@@ -282,6 +312,7 @@ export interface MlbMarketRow {
   line: string;
   side: "away" | "home" | "over" | "under";
   price: number | null;
+  /** The model's chance, corrected with `honestChance`. */
   pModel: number;
   fair: number | null;
   pMarket: number | null;
@@ -299,13 +330,15 @@ function pair(
   const ib = b.price != null ? implied(b.price) : null;
   return [a, b].map((r, i) => {
     const pMarket = both ? (i === 0 ? ia! / (ia! + ib!) : ib! / (ia! + ib!)) : null;
+    const pModel = honestChance(market, r.pModel, pMarket);
     return {
       ...r,
       market,
-      fair: fairAmerican(r.pModel),
+      pModel,
+      fair: fairAmerican(pModel),
       pMarket,
-      edge: pMarket === null ? null : r.pModel - pMarket,
-      ev: r.price == null ? null : r.pModel * (decimal(r.price) - 1) - (1 - r.pModel),
+      edge: pMarket === null ? null : pModel - pMarket,
+      ev: r.price == null ? null : pModel * (decimal(r.price) - 1) - (1 - pModel),
     };
   });
 }
