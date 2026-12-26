@@ -12,6 +12,7 @@ export const CFB_STADIUMS: Record<number, CfbStadium> = {
   8: [36.0681, -94.179, "America/Chicago"], // Arkansas
   9: [33.4264, -111.9325, "America/Phoenix"], // Arizona State
   12: [32.2288, -110.9489, "America/Phoenix"], // Arizona
+  16: [38.5569, -121.4233, "America/Los_Angeles"], // Sacramento State (FBS from 2026)
   21: [32.7844, -117.1228, "America/Los_Angeles"], // San Diego State
   23: [37.3197, -121.8683, "America/Los_Angeles"], // San José State
   24: [37.4346, -122.1611, "America/Los_Angeles"], // Stanford
@@ -124,6 +125,7 @@ export const CFB_STADIUMS: Record<number, CfbStadium> = {
   2433: [32.5308, -92.0661, "America/Chicago"], // UL Monroe
   2439: [36.0907, -115.1837, "America/Los_Angeles", 1], // UNLV
   2440: [39.5469, -119.8175, "America/Los_Angeles"], // Nevada
+  2449: [46.903, -96.7998, "America/Chicago", 1], // North Dakota State (FBS from 2026)
   2459: [41.934, -88.7778, "America/Chicago"], // Northern Illinois
   2483: [44.0583, -123.0685, "America/Los_Angeles"], // Oregon
   2509: [40.4352, -86.9187, "America/Indiana/Indianapolis"], // Purdue
