@@ -427,7 +427,7 @@ export function NhlModelBoard({
             {!slate.length ? (
               <p className="px-4 py-6 text-center font-mono text-xs text-mute">No upcoming games.</p>
             ) : (
-              <div className="overflow-x-auto">
+              <div className="relative overflow-x-auto">
                 <table className="w-full min-w-[760px] text-sm">
                   <thead>
                     <tr className="text-left font-mono text-[10px] uppercase tracking-wider text-faint">

@@ -162,7 +162,7 @@ function GameRow({ row, teams }: { row: CbaseRow; teams: Teams }) {
 
 function Table({ rows, teams, empty }: { rows: CbaseRow[]; teams: Teams; empty: string }) {
   return (
-    <div className="overflow-x-auto">
+    <div className="relative overflow-x-auto">
       <table className="w-full min-w-[760px] text-sm" style={{ tableLayout: "fixed" }}>
         <thead>
           <tr className="text-left font-mono text-[10px] uppercase tracking-wider text-faint">
