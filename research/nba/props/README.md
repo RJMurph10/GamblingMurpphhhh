@@ -39,6 +39,7 @@ Proposed star levels (one bet per player, separate groups, backtest):
 Edge 2 to 3 alone was flat in 2025-26. A third star is new: the site rule today stops at two (positive every season). Owner has not confirmed the cutoffs yet.
 
 ## Limits
+2025-26 lines cover Oct 21 to Dec 1 only, so that column is about six weeks, not a full season.
 Backtest at saved lines and prices, which may not be available when betting. It knew who sat out. No lines saved for shots attempted, 3s attempted or free throws made; field goals made only in 2024-25.
 
 ## Next

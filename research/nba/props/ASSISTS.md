@@ -15,8 +15,8 @@ Scripts: `research/nba/props` (`astm.py` model, `astbet.py` grading, `card.py` f
 | 1 to 3 | 1,982 | 53.7 | 52.7 | +2.0% | +23u | +1u | +14u |
 
 - Unders 2+: 1,873, 57.4%, +9.8% (+119u, -11u, +75u). Overs 2+: 1,421, 55.2%, +5.5% (+57u, +1u, +19u).
-- The first three-season-positive cutoff for assists alone is 5+.
-- 2025-26 has assist lines for Oct and Nov only (195 Oct bets -13u, 375 Nov bets +4u); in that season the model was slightly worse than the book's price (log loss 0.6936 vs 0.6911). Other two seasons it was better.
+- Only 5+ was clearly positive every season for assists alone; 1 to 3 was flat in 2025-26 and 3 to 5 lost.
+- 2025-26 has lines from Oct 21 to Dec 1 only (195 Oct bets -13u, 375 Nov bets +4u); in that season the model was slightly worse than the book's price (log loss 0.6936 vs 0.6911). Other two seasons it was better.
 - Combos with the new assist number: pts+reb+ast under 2+ 783, +8.0% (2 seasons, both positive); over 216, 61.6%, +15.1% (both positive); reb+ast under 3+ 833, 58.5%, +8.2% (this season only); pts+ast 2+ under 391, +5.5%, uneven.
 - Pockets, watch only: unders on 8+ point underdogs 361, 62.3%, +18.7% (+/+/+); overs on 8+ favorites 257, 59.9%, +14.8% (+/+/+); overs on lines 3.5 to 5.5 458, 58.5%, +13.4% (+/+/+). Weak: overs for bench players -1.9%, overs when nobody is out -1.2%.
 - By themselves these are not bets: favorite target out, hot or cold teammates, hot last 3 games.
@@ -29,10 +29,10 @@ Scripts: `research/nba/props` (`astm.py` model, `astbet.py` grading, `card.py` f
 | 1 | 1 to 3 | 4,406 | 55.0 | +3.5% | +84u | +34u | +38u |
 | All | 1+ | 8,996 | 56.6 | +6.8% | +287u | +110u | +212u |
 
-Before assists: 5,114 bets, +135u, +94u, +124u. Nobody missing, 3+: 1,711, +8.4%, all three seasons positive.
+That is roughly 45 bets a day this season, about 10 of them at 5+. Before assists: 5,114 bets, +135u, +94u, +124u. Nobody missing, 3+: 1,711, +8.4%, all three seasons positive.
 
 ## Limits
-Past lines and prices that may not be available when betting; the test knew who sat out. Season coverage is uneven (2025-26 is early season only).
+Past lines and prices that may not be available when betting; the test knew who sat out. Season coverage is uneven (2025-26 is Oct 21 to Dec 1 only; 2024-25 is thin in January).
 
 ## Next
 Daily job for the full card with 1-unit tracking by star level.
