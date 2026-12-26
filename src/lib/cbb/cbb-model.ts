@@ -33,7 +33,7 @@
  * who is on the roster, transfers included: spread picks 352-269 (56.7%) → 277-183 (60.2%) in 2023-24 to 2025-26.
  * Totals got slightly worse with it, so they keep last season's team ratings. Each team's own home edge was
  * dropped: with roster ratings it made the spread picks worse (58.8% → 57.6%, 2023-24 to 2026-27).
- * ★★ (all four seasons up, and both before and since 2025-26): totals 10+ off the opener 60-26 (69.8%), spreads 6+
+ * ★★ (all four seasons up, and both before and since 2025-26): totals 10+ off the opener or with an opening spread of 10.5 to 20, 184-92 (66.7%); spreads 6+
  * off an opening spread of 20 or less 90-37 (70.9%).
  */
 import { CBB_ROSTER_PRIOR } from "@/data/cbb/roster-priors";
@@ -80,7 +80,11 @@ export const CLOSE_SPREAD_PICK_MIN = 5;
 export const TOTAL_PICK_MIN = 4;
 /** ★ best bet: the model total this far from the opening total. */
 export const BEST_TOTAL_EDGE = 6;
-/** ★★: this far from the opening total. */
+/**
+ * ★★ totals: 10+ off the opener, or 6+ off with an opening spread over TOTAL_SWEET_FROM (10.5 to 20). No ★ when the
+ * opening spread is over CLOSE_SPREAD: blowouts, 42-48 since 2023-24.
+ */
+export const TOTAL_SWEET_FROM = 10;
 export const TOP_TOTAL_EDGE = 10;
 
 /** 2 = ★★, the strongest version of a rule. Strength only: every bet is 1 unit. */
@@ -470,7 +474,8 @@ export function rowFor(game: CbbGame, pred: Prediction): CbbModelRow {
   // 2023-26 vs 517-355 (59.3%) at home, and 22-25 in the 2026-27 replay through Dec 13.
   if (opener !== null && !game.nonDivisionI && blended && !game.neutral) {
     const edge = pred.total - opener;
-    if (Math.abs(edge) >= BEST_TOTAL_EDGE) {
+    const favoredBy = Math.abs(game.open?.spread ?? 0);
+    if (Math.abs(edge) >= BEST_TOTAL_EDGE && favoredBy <= CLOSE_SPREAD) {
       const pick = edge > 0 ? "over" : "under";
       const res = ouResult(game, opener);
       best = {
@@ -480,7 +485,7 @@ export function rowFor(game: CbbGame, pred: Prediction): CbbModelRow {
         result: res ? toResult(res === pick, res === "push") : null,
         rule: "edge",
         clv: moveToward(opener, game.odds?.total, pick === "over" ? 1 : -1),
-        stars: Math.abs(edge) >= TOP_TOTAL_EDGE ? 2 : 1,
+        stars: Math.abs(edge) >= TOP_TOTAL_EDGE || favoredBy > TOTAL_SWEET_FROM ? 2 : 1,
       };
     }
   }

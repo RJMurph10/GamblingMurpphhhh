@@ -253,8 +253,9 @@ function CbbDashboard() {
               <span className="font-semibold text-foreground">
                 Totals where the model is {BEST_TOTAL_EDGE}+ points off the opening total.
               </span>{" "}
-              Home-court games, once both teams have 3+ games. ★★ at {TOP_TOTAL_EDGE}+ points: 60-26 in
-              backtests since 2023-24. Bet them early: at the closing total they&apos;re about even.
+              Home-court games with an opening spread of {CLOSE_SPREAD} or less, once both teams have 3+ games. ★★ at{" "}
+              {TOP_TOTAL_EDGE}+ points off, or when the opening spread is 10.5 to {CLOSE_SPREAD}: 184-92 in backtests
+              since 2023-24. Bet them early.
             </p>
             <p className="mt-2 text-sm text-mute">
               <span className="font-semibold text-foreground">

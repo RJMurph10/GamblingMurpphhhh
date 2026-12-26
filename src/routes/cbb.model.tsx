@@ -31,13 +31,13 @@ export const Route = createFileRoute("/cbb/model")({
 });
 
 /**
- * Season, ★ wins, ★ losses, ★ units (totals 6+ pts off the opener in home-court games, graded at the opener).
- * All games, before the Dec 2026 home-court-only change: 178-131, 175-132, 298-205 (+123.8u).
+ * Season, ★ wins, ★ losses, ★ units (totals 6+ pts off the opener in home-court games with an opening spread of 20
+ * or less, graded at the opener; research/cbb/tune_roi_seasons.py). Any spread: 135-90, 125-95, 249-163.
  */
 const BEST: [string, number, number, number][] = [
-  ["2023-24", 144, 93, 37.9],
-  ["2024-25", 124, 98, 14.7],
-  ["2025-26", 249, 164, 62.4],
+  ["2023-24", 125, 80, 33.6],
+  ["2024-25", 117, 90, 16.4],
+  ["2025-26", 233, 145, 66.8],
 ];
 
 /** Season, ATS %, ATS picks, ATS units, O/U %, O/U picks, O/U units, model margin miss, line miss, model total miss, line total miss. */
@@ -186,8 +186,9 @@ function CbbModelPage() {
             </p>
             <p>
               <b>★★ the strongest picks (December 2026).</b> Each cutoff had to win both through 2024-25 and
-              since (2025-26 and 2026-27). Totals {TOP_TOTAL_EDGE}+ off the opener: <b>60-26 (69.8%)</b>, 32-14 since
-              2025-26. Spreads {SPREAD_PICK_MIN}+ off when the opening spread is {CLOSE_SPREAD} or less:{" "}
+              since (2025-26 and 2026-27). Totals {TOP_TOTAL_EDGE}+ off the opener, or 6+ off with an
+              opening spread of 10.5 to {CLOSE_SPREAD}: <b>184-92 (66.7%)</b>, 96-44 since 2025-26. Totals get no ★ when
+              the opening spread is over {CLOSE_SPREAD} (42-48). Spreads {SPREAD_PICK_MIN}+ off when the opening spread is {CLOSE_SPREAD} or less:{" "}
               <b>90-37 (70.9%)</b>, 32-15 since 2025-26. Both were up in all four seasons, but they&apos;re small samples, so
               expect less than 70%. Spreads of {CLOSE_SPREAD} or less are also a ★ from {CLOSE_SPREAD_PICK_MIN} points off
               (124-85). Every bet is 1 unit; stars show strength.
@@ -204,7 +205,7 @@ function CbbModelPage() {
         </Panel>
 
         <Panel padded={false}>
-          <PanelHeader title="★ Best bets by season" aside={<span className="label-mono">total {BEST_TOTAL_EDGE}+ pts off the opener · home court · 1u at −110</span>} />
+          <PanelHeader title="★ Best bets by season" aside={<span className="label-mono">total {BEST_TOTAL_EDGE}+ pts off the opener · home court · opening spread 20 or less · 1u at −110</span>} />
           <div className="overflow-x-auto">
             <table className="w-full min-w-[420px] text-sm">
               <thead>

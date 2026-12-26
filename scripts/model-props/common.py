@@ -99,10 +99,10 @@ def open_games(upcoming, now):
     return [g for g in upcoming or [] if when(g["date"]) - now > LAST_CALL]
 
 
-def save(target, picks, label, live_from, now, lines_read):
+def save(target, picks, label, live_from, now, lines_read, **extra):
     picks.sort(key=lambda p: (p["date"], -p["stars"], -p["edge"]))
     with open(target, "w") as f:
-        json.dump(dict(updated=stamp(now), season=label, liveFrom=live_from, picks=picks), f, separators=(",", ":"))
+        json.dump(dict(updated=stamp(now), season=label, liveFrom=live_from, picks=picks, **extra), f, separators=(",", ":"))
     done = [p for p in picks if p.get("result") in ("win", "loss")]
     units = sum(payout(p["price"]) if p["result"] == "win" else -1 for p in done)
     won = sum(p["result"] == "win" for p in done)

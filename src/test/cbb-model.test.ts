@@ -225,4 +225,10 @@ describe("★★ picks", () => {
     expect(at(10, 147, -10).best?.stars).toBe(1);
     expect(at(10, 150, -10).best?.stars).toBe(2);
   });
+
+  it("likes totals with an opening spread of 10.5 to 20 and skips bigger ones", () => {
+    expect(at(12, 147, -10.5).best?.stars).toBe(2);
+    expect(at(18, 147, -20).best?.stars).toBe(2);
+    expect(at(22, 152, -20.5).best).toBeNull();
+  });
 });

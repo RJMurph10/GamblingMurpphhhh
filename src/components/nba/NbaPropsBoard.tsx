@@ -1,10 +1,13 @@
 /** Player prop projections for one NBA game, plus DraftKings lines (when posted) with model edges. */
 import { useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Panel, PanelHeader } from "@/components/shared/booth";
 import { Chip, NbaLogo } from "@/components/nba/NbaBits";
 import { STAT_LABEL, STAT_SHORT, pct, statValue, type NbaGame, type NbaLogRow, type NbaGameRosterStat, type NbaPropOffer, type NbaStatKey } from "@/lib/nba/nba";
 import { NBA_RANGE_TARGET, buildRatings, evaluateProp, predictGame, projectStat, ratingRows, type StatProjection } from "@/lib/nba/nba-model";
+import { propKey } from "@/lib/shared/model-props";
+import { getModelProps } from "@/lib/shared/model-props.functions";
 import { isRebStar, rebProjection, rebTier, type RebSlatePick } from "@/lib/nba/nba-reb-stars";
 import { useNbaGameProps, useNbaGameRosterStats, useNbaPrior, useNbaRebSlate, useNbaRebStars, useNbaSchedule } from "@/lib/nba/use-nba";
 
@@ -84,6 +87,7 @@ export function NbaPropsBoard({
   const stats = useNbaGameRosterStats(game);
   const props = useNbaGameProps(game);
   const stars = useNbaRebStars();
+  const against = useAgainst();
   const projected = useProjections(game, stats.data);
   const [more, setMore] = useState(false);
   const [market, setMarket] = useState<NbaStatKey | "all">("all");
@@ -97,7 +101,7 @@ export function NbaPropsBoard({
       .map((o: NbaPropOffer) => {
         const p = byPlayer.get(o.playerId)?.proj[o.stat];
         const x = o.stat === "reb" ? stars.data?.inputs?.[o.playerId] : undefined;
-        const star = o.stat === "reb" && isRebStar(x, o.line, o.underOdds) ? rebProjection(x!) : null;
+        const star = o.stat === "reb" && isRebStar(x, o.line, o.underOdds) && !against.has(propKey(game.id, o.playerName)) ? rebProjection(x!) : null;
         return { o, p, e: p ? evaluateProp(o.line, p, o.overOdds, o.underOdds) : null, star };
       })
       .filter((x) => market === "all" || x.o.stat === market)
@@ -107,7 +111,7 @@ export function NbaPropsBoard({
           (b.e?.edge ?? -1) - (a.e?.edge ?? -1) ||
           (b.e?.prob ?? 0) - (a.e?.prob ?? 0),
       );
-  }, [props.data, byPlayer, market, stars.data]);
+  }, [props.data, byPlayer, market, stars.data, against, game.id]);
   const starCount = offers.filter((x) => x.star != null).length;
 
   const loading = stats.isLoading;
@@ -340,12 +344,27 @@ function SlatePick({ p }: { p: RebSlatePick }) {
   );
 }
 
+/** "gameId|name" of rebound unders the model props job says to skip. */
+function useAgainst(): Set<string> {
+  const q = useQuery({
+    queryKey: ["model-props", "nba"],
+    queryFn: () => getModelProps({ data: { league: "nba" } }),
+    staleTime: 10 * 60_000,
+    retry: 1,
+  });
+  return useMemo(() => new Set(q.data?.against ?? []), [q.data]);
+}
+
 /** This season's graded ★ rebound unders: today's picks, the record and the latest results. */
 export function NbaRebStarsRecord() {
   const stars = useNbaRebStars();
   const slate = useNbaRebSlate();
   // the picks as posted, until each game starts
-  const today = (slate.data?.picks ?? []).filter((p) => Date.parse(p.date) > Date.now());
+  const upcoming = (slate.data?.picks ?? []).filter((p) => Date.parse(p.date) > Date.now());
+  // our newer model says skip: those lost money as a group, so they come off the list
+  const against = useAgainst();
+  const today = upcoming.filter((p) => !against.has(propKey(p.id, p.player)));
+  const skipped = upcoming.filter((p) => against.has(propKey(p.id, p.player)));
   const f = stars.data;
   const [sw, sl, , su] = f?.strong ?? [0, 0, 0, 0];
   const [w, l, pu, units] = f?.record ?? [0, 0, 0, 0];
@@ -377,6 +396,11 @@ export function NbaRebStarsRecord() {
           </ul>
         </div>
       ) : null}
+      {skipped.length ? (
+        <p className="border-b border-line/10 px-4 py-3 font-mono text-[11px] text-faint">
+          Skipped, our newer model disagrees: {skipped.map((p) => `${p.player} u${p.line}`).join(", ")}
+        </p>
+      ) : null}
       <div className="space-y-2 px-4 py-3 text-sm text-mute">
         {sw + sl ? (
           <p className="font-mono text-[12px] text-foreground">
@@ -393,6 +417,11 @@ export function NbaRebStarsRecord() {
         <p>
           <span className="font-mono text-acc">★★</span> = the under is −110 or better: +8.0% on 3,208 bets, positive every
           season. The rest made +2.8%.
+        </p>
+        <p>
+          <span className="font-semibold text-foreground">Skipped picks.</span> When our newer minutes-based model gives the
+          under less than its price needs, there&apos;s no ★. Those went −1.6% on 2,212 bets since 2023-24; the rest of
+          the ★ picks it could rate made +8.5%. The season record above still counts every pick.
         </p>
         <p>
           <span className="font-semibold text-foreground">Bet these early.</span> Books move toward this side: the same picks did
