@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mlbMarketRows, mlbRatings, projectMlbGame } from "@/lib/mlb/mlb-model";
+import { honestChance, mlbMarketRows, mlbRatings, projectMlbGame } from "@/lib/mlb/mlb-model";
 import { parseEvent, parseOdds } from "@/lib/mlb/mlb.server";
 import {
   buildMlbStandings,
@@ -36,6 +36,24 @@ const game = (
   away: { team: team(away, away), score: as },
   home: { team: team(home, home), score: hs },
   ...extra,
+});
+
+describe("MLB chances shown", () => {
+  it("pulls an overconfident over/under back to what such picks really won", () => {
+    // raw 65%+ totals won about half the time, with the book near even
+    expect(honestChance("Total", 0.68, 0.5)).toBeGreaterThan(0.5);
+    expect(honestChance("Total", 0.68, 0.5)).toBeLessThan(0.54);
+    expect(honestChance("Total", 0.68, null)).toBeLessThan(0.56);
+  });
+  it("follows the book's price and keeps the two sides adding to 100%", () => {
+    for (const m of ["Moneyline", "Run line", "Total"] as const) {
+      const a = honestChance(m, 0.58, 0.61);
+      const b = honestChance(m, 0.42, 0.39);
+      expect(a + b).toBeCloseTo(1, 9);
+      expect(Math.abs(a - 0.61)).toBeLessThan(0.03);
+    }
+    expect(honestChance("Moneyline", 0.6, 0.5)).toBeGreaterThan(0.5);
+  });
 });
 
 describe("MLB model", () => {
