@@ -1,0 +1,1487 @@
+{
+ "id": "401910187",
+ "league": "nba",
+ "date": "2026-12-26T18:00Z",
+ "name": "POR @ WSH",
+ "away": {
+  "id": "22",
+  "abbr": "POR",
+  "name": "Portland Trail Blazers",
+  "score": 0
+ },
+ "home": {
+  "id": "27",
+  "abbr": "WSH",
+  "name": "Washington Wizards",
+  "score": 0
+ },
+ "neutral": false,
+ "venue": "Capital One Arena",
+ "seasonType": 2,
+ "state": "pre",
+ "lines": {
+  "open": {
+   "at": "2026-12-26T03:20:38.829Z",
+   "scoreboard": [
+    {
+     "provider": {
+      "id": "100",
+      "name": "DraftKings",
+      "priority": 1,
+      "displayName": "DraftKings"
+     },
+     "details": "POR -5.5",
+     "overUnder": 223.5,
+     "spread": 5.5,
+     "awayTeamOdds": {
+      "favorite": true,
+      "underdog": false,
+      "team": {
+       "id": "22",
+       "uid": "s:40~l:46~t:22",
+       "abbreviation": "POR",
+       "name": "Trail Blazers",
+       "displayName": "Portland Trail Blazers",
+       "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/por.png"
+      },
+      "favoriteAtOpen": true
+     },
+     "homeTeamOdds": {
+      "favorite": false,
+      "underdog": true,
+      "team": {
+       "id": "27",
+       "uid": "s:40~l:46~t:27",
+       "abbreviation": "WSH",
+       "name": "Wizards",
+       "displayName": "Washington Wizards",
+       "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/wsh.png"
+      },
+      "favoriteAtOpen": false
+     },
+     "moneyline": {
+      "displayName": "Moneyline",
+      "shortDisplayName": "ML",
+      "home": {
+       "close": {
+        "odds": "+186",
+        "link": {
+         "language": "en-US",
+         "rel": [
+          "home",
+          "desktop",
+          "bets",
+          "draftkings"
+         ],
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35242987%3Foutcomes%3D0ML87798181_1",
+         "text": "Home Bet",
+         "shortText": "Home Bet",
+         "isExternal": true,
+         "isPremium": false,
+         "tracking": {
+          "campaign": "betting-integrations",
+          "tags": {
+           "league": "nba",
+           "sport": "basketball",
+           "gameId": 401910187,
+           "betSide": "home",
+           "betType": "straight"
+          }
+         }
+        }
+       },
+       "open": {
+        "odds": "+175"
+       }
+      },
+      "away": {
+       "close": {
+        "odds": "-224",
+        "link": {
+         "language": "en-US",
+         "rel": [
+          "away",
+          "desktop",
+          "bets",
+          "draftkings"
+         ],
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35242987%3Foutcomes%3D0ML87798181_3",
+         "text": "Away Bet",
+         "shortText": "Away Bet",
+         "isExternal": true,
+         "isPremium": false,
+         "tracking": {
+          "campaign": "betting-integrations",
+          "tags": {
+           "league": "nba",
+           "sport": "basketball",
+           "gameId": 401910187,
+           "betSide": "away",
+           "betType": "straight"
+          }
+         }
+        }
+       },
+       "open": {
+        "odds": "-210"
+       }
+      }
+     },
+     "pointSpread": {
+      "displayName": "Spread",
+      "shortDisplayName": "Spread",
+      "home": {
+       "close": {
+        "line": "+5.5",
+        "odds": "-108",
+        "link": {
+         "language": "en-US",
+         "rel": [
+          "homeSpread",
+          "desktop",
+          "bets"
+         ],
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35242987%3Foutcomes%3D0HC87798181P550_1",
+         "text": "Home Point Spread",
+         "shortText": "Home Point Spread",
+         "isExternal": true,
+         "isPremium": false,
+         "tracking": {
+          "campaign": "betting-integrations",
+          "tags": {
+           "league": "nba",
+           "sport": "basketball",
+           "gameId": 401910187,
+           "betSide": "none",
+           "betType": "straight",
+           "betDetails": "Spread:WSH+5.5"
+          }
+         }
+        }
+       },
+       "open": {
+        "line": "+5.5",
+        "odds": "-114"
+       }
+      },
+      "away": {
+       "close": {
+        "line": "-5.5",
+        "odds": "-112",
+        "link": {
+         "language": "en-US",
+         "rel": [
+          "awaySpread",
+          "desktop",
+          "bets"
+         ],
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35242987%3Foutcomes%3D0HC87798181N550_3",
+         "text": "Away Point Spread",
+         "shortText": "Away Point Spread",
+         "isExternal": true,
+         "isPremium": false,
+         "tracking": {
+          "campaign": "betting-integrations",
+          "tags": {
+           "league": "nba",
+           "sport": "basketball",
+           "gameId": 401910187,
+           "betSide": "none",
+           "betType": "straight",
+           "betDetails": "Spread:POR-5.5"
+          }
+         }
+        }
+       },
+       "open": {
+        "line": "-5.5",
+        "odds": "-106"
+       }
+      }
+     },
+     "total": {
+      "displayName": "Total",
+      "shortDisplayName": "Total",
+      "over": {
+       "close": {
+        "line": "o223.5",
+        "odds": "-106",
+        "link": {
+         "language": "en-US",
+         "rel": [
+          "over",
+          "desktop",
+          "bets"
+         ],
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35242987%3Foutcomes%3D0OU87798181O22350_1",
+         "text": "Over Odds",
+         "shortText": "Over Odds",
+         "isExternal": true,
+         "isPremium": false,
+         "tracking": {
+          "campaign": "betting-integrations",
+          "tags": {
+           "league": "nba",
+           "sport": "basketball",
+           "gameId": 401910187,
+           "betSide": "over",
+           "betType": "straight",
+           "betDetails": "Over:223.5"
+          }
+         }
+        }
+       },
+       "open": {
+        "line": "o223.5",
+        "odds": "-110"
+       }
+      },
+      "under": {
+       "close": {
+        "line": "u223.5",
+        "odds": "-114",
+        "link": {
+         "language": "en-US",
+         "rel": [
+          "under",
+          "desktop",
+          "bets"
+         ],
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35242987%3Foutcomes%3D0OU87798181U22350_3",
+         "text": "Under Odds",
+         "shortText": "Under Odds",
+         "isExternal": true,
+         "isPremium": false,
+         "tracking": {
+          "campaign": "betting-integrations",
+          "tags": {
+           "league": "nba",
+           "sport": "basketball",
+           "gameId": 401910187,
+           "betSide": "under",
+           "betType": "straight",
+           "betDetails": "Under:223.5"
+          }
+         }
+        }
+       },
+       "open": {
+        "line": "u223.5",
+        "odds": "-110"
+       }
+      }
+     },
+     "link": {
+      "language": "en-US",
+      "rel": [
+       "game",
+       "desktop",
+       "bets"
+      ],
+      "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35242987",
+      "text": "See More Odds",
+      "shortText": "Game",
+      "isExternal": true,
+      "isPremium": false,
+      "tracking": {
+       "campaign": "betting-integrations",
+       "tags": {
+        "league": "nba",
+        "sport": "basketball",
+        "gameId": 401910187,
+        "betSide": "none",
+        "betType": "straight"
+       }
+      }
+     },
+     "header": {
+      "logo": {
+       "dark": "https://a.espncdn.com/i/espnbet/dark/espn-bet-square-off.svg",
+       "light": "https://a.espncdn.com/i/espnbet/espn-bet-square-off.svg",
+       "exclusivesLogoDark": "https://a.espncdn.com/i/espnbet/espn-bet-square-mint.svg",
+       "exclusivesLogoLight": "https://a.espncdn.com/i/espnbet/espn-bet-square-mint.svg"
+      },
+      "text": "Game Odds"
+     },
+     "showTeamLogos": true,
+     "footer": {
+      "disclaimer": "GAMBLING PROBLEM? CALL 1-800-GAMBLER or 1-800-MY-RESET, (800) 327-5050 or visit gamblinghelplinema.org (MA). Call 877-8-HOPENY/text HOPENY (467369) (NY). Call 888-789-7777/visit ccpg.org (CT), or visit www.mdgamblinghelp.org (MD), 1-800-981-0023 (PR). 21+ and present in most states. (18+ DC/KY/NH/PR/WY). Void in ONT. Eligibility restrictions apply. Terms: draftkings.com/sportsbook. On behalf of Boot Hill Casino (KS). Pass-thru of per wager tax may apply in IL."
+     }
+    }
+   ],
+   "books": [
+    {
+     "provider": {
+      "id": "100",
+      "name": "DraftKings",
+      "priority": 1
+     },
+     "details": "POR -5.5",
+     "overUnder": 223.5,
+     "spread": 5.5,
+     "overOdds": -110,
+     "underOdds": -110,
+     "awayTeamOdds": {
+      "favorite": true,
+      "underdog": false,
+      "moneyLine": -224,
+      "spreadOdds": -112,
+      "open": {
+       "favorite": true,
+       "pointSpread": {
+        "alternateDisplayValue": "-5.5",
+        "american": "-5.5"
+       },
+       "spread": {
+        "value": 1.94,
+        "displayValue": "50/53",
+        "alternateDisplayValue": "-106",
+        "decimal": 1.94,
+        "fraction": "50/53",
+        "american": "-106"
+       },
+       "moneyLine": {
+        "value": 1.47,
+        "displayValue": "10/21",
+        "alternateDisplayValue": "-210",
+        "decimal": 1.47,
+        "fraction": "10/21",
+        "american": "-210"
+       }
+      },
+      "current": {
+       "pointSpread": {
+        "alternateDisplayValue": "-5.5",
+        "american": "-5.5"
+       },
+       "spread": {
+        "value": 1.89,
+        "displayValue": "25/28",
+        "alternateDisplayValue": "-112",
+        "decimal": 1.89,
+        "fraction": "25/28",
+        "american": "-112"
+       },
+       "moneyLine": {
+        "value": 1.44,
+        "displayValue": "25/56",
+        "alternateDisplayValue": "-224",
+        "decimal": 1.44,
+        "fraction": "25/56",
+        "american": "-224"
+       }
+      },
+      "team": {
+       "id": "22"
+      }
+     },
+     "homeTeamOdds": {
+      "favorite": false,
+      "underdog": true,
+      "moneyLine": 186,
+      "spreadOdds": -108,
+      "open": {
+       "favorite": false,
+       "pointSpread": {
+        "alternateDisplayValue": "+5.5",
+        "american": "+5.5"
+       },
+       "spread": {
+        "value": 1.87,
+        "displayValue": "50/57",
+        "alternateDisplayValue": "-114",
+        "decimal": 1.87,
+        "fraction": "50/57",
+        "american": "-114"
+       },
+       "moneyLine": {
+        "value": 2.75,
+        "displayValue": "7/4",
+        "alternateDisplayValue": "+175",
+        "decimal": 2.75,
+        "fraction": "7/4",
+        "american": "+175"
+       }
+      },
+      "current": {
+       "pointSpread": {
+        "alternateDisplayValue": "+5.5",
+        "american": "+5.5"
+       },
+       "spread": {
+        "value": 1.92,
+        "displayValue": "25/27",
+        "alternateDisplayValue": "-108",
+        "decimal": 1.92,
+        "fraction": "25/27",
+        "american": "-108"
+       },
+       "moneyLine": {
+        "value": 2.86,
+        "displayValue": "93/50",
+        "alternateDisplayValue": "+186",
+        "decimal": 2.86,
+        "fraction": "93/50",
+        "american": "+186"
+       }
+      },
+      "team": {
+       "id": "27"
+      }
+     },
+     "moneylineWinner": false,
+     "spreadWinner": false,
+     "open": {
+      "over": {
+       "value": 1.9,
+       "displayValue": "10/11",
+       "alternateDisplayValue": "-110",
+       "decimal": 1.9,
+       "fraction": "10/11",
+       "american": "-110"
+      },
+      "under": {
+       "value": 1.9,
+       "displayValue": "10/11",
+       "alternateDisplayValue": "-110",
+       "decimal": 1.9,
+       "fraction": "10/11",
+       "american": "-110"
+      },
+      "total": {
+       "alternateDisplayValue": "223.5",
+       "american": "223.5"
+      }
+     },
+     "current": {
+      "over": {
+       "value": 1.9,
+       "displayValue": "10/11",
+       "alternateDisplayValue": "-110",
+       "decimal": 1.9,
+       "fraction": "10/11",
+       "american": "-110"
+      },
+      "under": {
+       "value": 1.9,
+       "displayValue": "10/11",
+       "alternateDisplayValue": "-110",
+       "decimal": 1.9,
+       "fraction": "10/11",
+       "american": "-110"
+      },
+      "total": {
+       "alternateDisplayValue": "223.5",
+       "american": "223.5"
+      }
+     }
+    }
+   ]
+  }
+ },
+ "props": {
+  "open": {
+   "at": "2026-12-26T03:20:38.829Z",
+   "provider": 100,
+   "count": 377,
+   "rows": [
+  {"a":"6583","t":"Total Points","ti":"1","op":[23.5,null,null],"cur":[23.5,null,null],"px":[-119,-118]},
+  {"a":"6583","t":"Total Points","ti":"1","op":[23.5,null,null],"cur":[23.5,null,null],"px":[-107,-108]},
+  {"a":"4277905","t":"Total Points","ti":"1","op":[16.5,null,null],"cur":[16.5,null,null],"px":[-117,-117]},
+  {"a":"4277905","t":"Total Points","ti":"1","op":[16.5,null,null],"cur":[16.5,null,null],"px":[-109,-109]},
+  {"a":"5142718","t":"Total Points","ti":"1","op":[18.5,null,null],"cur":[18.5,null,null],"px":[-101,-104]},
+  {"a":"5142718","t":"Total Points","ti":"1","op":[18.5,null,null],"cur":[18.5,null,null],"px":[-126,-123]},
+  {"a":"5160992","t":"Total Points","ti":"1","op":[9.5,null,null],"cur":[9.5,null,null],"px":[-122,-122]},
+  {"a":"5160992","t":"Total Points","ti":"1","op":[9.5,null,null],"cur":[9.5,null,null],"px":[-105,-105]},
+  {"a":"5174563","t":"Total Points","ti":"1","op":[14.5,null,null],"cur":[14.5,null,null],"px":[-115,-116]},
+  {"a":"5174563","t":"Total Points","ti":"1","op":[14.5,null,null],"cur":[14.5,null,null],"px":[-110,-110]},
+  {"a":"6583","t":"Total Assists","ti":"2","op":[2.5,null,null],"cur":[2.5,null,null],"px":[-107,-110]},
+  {"a":"6583","t":"Total Assists","ti":"2","op":[2.5,null,null],"cur":[2.5,null,null],"px":[-123,-120]},
+  {"a":"4277905","t":"Total Assists","ti":"2","op":[7.5,null,null],"cur":[7.5,null,null],"px":[-109,-109]},
+  {"a":"4277905","t":"Total Assists","ti":"2","op":[7.5,null,null],"cur":[7.5,null,null],"px":[-121,-121]},
+  {"a":"5142718","t":"Total Assists","ti":"2","op":[3.5,null,null],"cur":[2.5,null,null],"px":[-176,134]},
+  {"a":"5142718","t":"Total Assists","ti":"2","op":[3.5,null,null],"cur":[2.5,null,null],"px":[133,-177]},
+  {"a":"5160992","t":"Total Assists","ti":"2","op":[1.5,null,null],"cur":[1.5,null,null],"px":[101,101]},
+  {"a":"5160992","t":"Total Assists","ti":"2","op":[1.5,null,null],"cur":[1.5,null,null],"px":[-133,-133]},
+  {"a":"5174563","t":"Total Assists","ti":"2","op":[3.5,null,null],"cur":[3.5,null,null],"px":[-121,-123]},
+  {"a":"5174563","t":"Total Assists","ti":"2","op":[3.5,null,null],"cur":[3.5,null,null],"px":[-109,-107]},
+  {"a":"6583","t":"Total Rebounds","ti":"3","op":[10.5,null,null],"cur":[10.5,null,null],"px":[-131,-132]},
+  {"a":"6583","t":"Total Rebounds","ti":"3","op":[10.5,null,null],"cur":[10.5,null,null],"px":[100,100]},
+  {"a":"4277905","t":"Total Rebounds","ti":"3","op":[2.5,null,null],"cur":[2.5,null,null],"px":[-122,-122]},
+  {"a":"4277905","t":"Total Rebounds","ti":"3","op":[2.5,null,null],"cur":[2.5,null,null],"px":[-108,-108]},
+  {"a":"5142718","t":"Total Rebounds","ti":"3","op":[6.5,null,null],"cur":[6.5,null,null],"px":[-121,-125]},
+  {"a":"5142718","t":"Total Rebounds","ti":"3","op":[6.5,null,null],"cur":[6.5,null,null],"px":[-109,-105]},
+  {"a":"5160992","t":"Total Rebounds","ti":"3","op":[5.5,null,null],"cur":[5.5,null,null],"px":[-132,-131]},
+  {"a":"5160992","t":"Total Rebounds","ti":"3","op":[5.5,null,null],"cur":[5.5,null,null],"px":[100,100]},
+  {"a":"5174563","t":"Total Rebounds","ti":"3","op":[4.5,null,null],"cur":[4.5,null,null],"px":[-107,-111]},
+  {"a":"5174563","t":"Total Rebounds","ti":"3","op":[4.5,null,null],"cur":[4.5,null,null],"px":[-123,-119]},
+  {"a":"4277905","t":"Total 3-Point Field Goals","ti":"4","op":[1.5,null,null],"cur":[1.5,null,null],"px":[-187,-185]},
+  {"a":"4277905","t":"Total 3-Point Field Goals","ti":"4","op":[1.5,null,null],"cur":[1.5,null,null],"px":[141,139]},
+  {"a":"5142718","t":"Total 3-Point Field Goals","ti":"4","op":[0.5,null,null],"cur":[0.5,null,null],"px":[-232,-234]},
+  {"a":"5142718","t":"Total 3-Point Field Goals","ti":"4","op":[0.5,null,null],"cur":[0.5,null,null],"px":[173,175]},
+  {"a":"5160992","t":"Total 3-Point Field Goals","ti":"4","op":[0.5,null,null],"cur":[0.5,null,null],"px":[-229,-229]},
+  {"a":"5160992","t":"Total 3-Point Field Goals","ti":"4","op":[0.5,null,null],"cur":[0.5,null,null],"px":[171,171]},
+  {"a":"5174563","t":"Total 3-Point Field Goals","ti":"4","op":[1.5,null,null],"cur":[1.5,null,null],"px":[-187,-187]},
+  {"a":"5174563","t":"Total 3-Point Field Goals","ti":"4","op":[1.5,null,null],"cur":[1.5,null,null],"px":[141,141]},
+  {"a":"6583","t":"Total Points and Assists","ti":"87","op":[26.5,null,null],"cur":[26.5,null,null],"px":[-114,-112]},
+  {"a":"6583","t":"Total Points and Assists","ti":"87","op":[26.5,null,null],"cur":[26.5,null,null],"px":[-116,-117]},
+  {"a":"4277905","t":"Total Points and Assists","ti":"87","op":[24.5,null,null],"cur":[24.5,null,null],"px":[-111,-111]},
+  {"a":"4277905","t":"Total Points and Assists","ti":"87","op":[24.5,null,null],"cur":[24.5,null,null],"px":[-118,-118]},
+  {"a":"5142718","t":"Total Points and Assists","ti":"87","op":[21.5,null,null],"cur":[21.5,null,null],"px":[-106,-110]},
+  {"a":"5142718","t":"Total Points and Assists","ti":"87","op":[21.5,null,null],"cur":[21.5,null,null],"px":[-124,-119]},
+  {"a":"5160992","t":"Total Points and Assists","ti":"87","op":[11.5,null,null],"cur":[11.5,null,null],"px":[-106,-110]},
+  {"a":"5160992","t":"Total Points and Assists","ti":"87","op":[11.5,null,null],"cur":[11.5,null,null],"px":[-124,-119]},
+  {"a":"5174563","t":"Total Points and Assists","ti":"87","op":[18.5,null,null],"cur":[18.5,null,null],"px":[-114,-116]},
+  {"a":"5174563","t":"Total Points and Assists","ti":"87","op":[18.5,null,null],"cur":[18.5,null,null],"px":[-116,-113]},
+  {"a":"6583","t":"Total Points and Rebounds","ti":"88","op":[34.5,null,null],"cur":[34.5,null,null],"px":[-122,-122]},
+  {"a":"6583","t":"Total Points and Rebounds","ti":"88","op":[34.5,null,null],"cur":[34.5,null,null],"px":[-108,-108]},
+  {"a":"4277905","t":"Total Points and Rebounds","ti":"88","op":[19.5,null,null],"cur":[19.5,null,null],"px":[-113,-113]},
+  {"a":"4277905","t":"Total Points and Rebounds","ti":"88","op":[19.5,null,null],"cur":[19.5,null,null],"px":[-116,-116]},
+  {"a":"5142718","t":"Total Points and Rebounds","ti":"88","op":[24.5,null,null],"cur":[24.5,null,null],"px":[-126,-126]},
+  {"a":"5142718","t":"Total Points and Rebounds","ti":"88","op":[24.5,null,null],"cur":[24.5,null,null],"px":[-105,-105]},
+  {"a":"5160992","t":"Total Points and Rebounds","ti":"88","op":[15.5,null,null],"cur":[15.5,null,null],"px":[-123,-123]},
+  {"a":"5160992","t":"Total Points and Rebounds","ti":"88","op":[15.5,null,null],"cur":[15.5,null,null],"px":[-107,-107]},
+  {"a":"5174563","t":"Total Points and Rebounds","ti":"88","op":[19.5,null,null],"cur":[19.5,null,null],"px":[-107,-112]},
+  {"a":"5174563","t":"Total Points and Rebounds","ti":"88","op":[19.5,null,null],"cur":[19.5,null,null],"px":[-123,-118]},
+  {"a":"6583","t":"Total Assists and Rebounds","ti":"89","op":[13.5,null,null],"cur":[13.5,null,null],"px":[-113,-114]},
+  {"a":"6583","t":"Total Assists and Rebounds","ti":"89","op":[13.5,null,null],"cur":[13.5,null,null],"px":[-116,-115]},
+  {"a":"4277905","t":"Total Assists and Rebounds","ti":"89","op":[10.5,null,null],"cur":[10.5,null,null],"px":[100,100]},
+  {"a":"4277905","t":"Total Assists and Rebounds","ti":"89","op":[10.5,null,null],"cur":[10.5,null,null],"px":[-132,-132]},
+  {"a":"5142718","t":"Total Assists and Rebounds","ti":"89","op":[9.5,null,null],"cur":[9.5,null,null],"px":[-128,-133]},
+  {"a":"5142718","t":"Total Assists and Rebounds","ti":"89","op":[9.5,null,null],"cur":[9.5,null,null],"px":[-103,101]},
+  {"a":"5160992","t":"Total Assists and Rebounds","ti":"89","op":[7.5,null,null],"cur":[7.5,null,null],"px":[-105,-105]},
+  {"a":"5160992","t":"Total Assists and Rebounds","ti":"89","op":[7.5,null,null],"cur":[7.5,null,null],"px":[-125,-126]},
+  {"a":"5174563","t":"Total Assists and Rebounds","ti":"89","op":[8.5,null,null],"cur":[8.5,null,null],"px":[103,100]},
+  {"a":"5174563","t":"Total Assists and Rebounds","ti":"89","op":[8.5,null,null],"cur":[8.5,null,null],"px":[-135,-132]},
+  {"a":"6583","t":"Total Points, Rebounds, and Assists","ti":"90","op":[37.5,null,null],"cur":[37.5,null,null],"px":[-115,-116]},
+  {"a":"6583","t":"Total Points, Rebounds, and Assists","ti":"90","op":[37.5,null,null],"cur":[37.5,null,null],"px":[-115,-114]},
+  {"a":"4277905","t":"Total Points, Rebounds, and Assists","ti":"90","op":[27.5,null,null],"cur":[27.5,null,null],"px":[-107,-108]},
+  {"a":"4277905","t":"Total Points, Rebounds, and Assists","ti":"90","op":[27.5,null,null],"cur":[27.5,null,null],"px":[-123,-122]},
+  {"a":"5142718","t":"Total Points, Rebounds, and Assists","ti":"90","op":[28.5,null,null],"cur":[28.5,null,null],"px":[-106,-110]},
+  {"a":"5142718","t":"Total Points, Rebounds, and Assists","ti":"90","op":[28.5,null,null],"cur":[28.5,null,null],"px":[-124,-120]},
+  {"a":"5160992","t":"Total Points, Rebounds, and Assists","ti":"90","op":[17.5,null,null],"cur":[17.5,null,null],"px":[-111,-111]},
+  {"a":"5160992","t":"Total Points, Rebounds, and Assists","ti":"90","op":[17.5,null,null],"cur":[17.5,null,null],"px":[-118,-118]},
+  {"a":"5174563","t":"Total Points, Rebounds, and Assists","ti":"90","op":[23.5,null,null],"cur":[23.5,null,null],"px":[-106,-110]},
+  {"a":"5174563","t":"Total Points, Rebounds, and Assists","ti":"90","op":[23.5,null,null],"cur":[23.5,null,null],"px":[-124,-120]},
+  {"a":"6583","t":"To Record a Double Double","ti":"92","cur":[null,-201,null]},
+  {"a":"4277905","t":"To Record a Double Double","ti":"92","cur":[null,292,null]},
+  {"a":"5142718","t":"To Record a Double Double","ti":"92","cur":[null,378,null]},
+  {"a":"5160992","t":"To Record a Double Double","ti":"92","cur":[null,820,null]},
+  {"a":"5174563","t":"To Record a Double Double","ti":"92","cur":[null,1700,null]},
+  {"a":"6583","t":"Points Milestones","ti":"218","op":[25,null,null],"cur":[15,null,null],"px":[-1100,104]},
+  {"a":"6583","t":"Points Milestones","ti":"218","op":[25,null,null],"cur":[18,null,null],"px":[-459,104]},
+  {"a":"6583","t":"Points Milestones","ti":"218","op":[25,null,null],"cur":[20,null,null],"px":[-284,104]},
+  {"a":"6583","t":"Points Milestones","ti":"218","op":[25,null,null],"cur":[25,null,null],"px":[103,104]},
+  {"a":"6583","t":"Points Milestones","ti":"218","op":[25,null,null],"cur":[30,null,null],"px":[278,104]},
+  {"a":"6583","t":"Points Milestones","ti":"218","op":[25,null,null],"cur":[35,null,null],"px":[720,104]},
+  {"a":"6583","t":"Points Milestones","ti":"218","op":[25,null,null],"cur":[40,null,null],"px":[1740,104]},
+  {"a":"6583","t":"Points Milestones","ti":"218","op":[25,null,null],"cur":[24,null,null],"px":[-119,104]},
+  {"a":"4277905","t":"Points Milestones","ti":"218","op":[18,null,null],"cur":[10,null,null],"px":[-800,107]},
+  {"a":"4277905","t":"Points Milestones","ti":"218","op":[18,null,null],"cur":[12,null,null],"px":[-399,107]},
+  {"a":"4277905","t":"Points Milestones","ti":"218","op":[18,null,null],"cur":[15,null,null],"px":[-185,107]},
+  {"a":"4277905","t":"Points Milestones","ti":"218","op":[18,null,null],"cur":[18,null,null],"px":[107,107]},
+  {"a":"4277905","t":"Points Milestones","ti":"218","op":[18,null,null],"cur":[20,null,null],"px":[165,107]},
+  {"a":"4277905","t":"Points Milestones","ti":"218","op":[18,null,null],"cur":[25,null,null],"px":[459,107]},
+  {"a":"4277905","t":"Points Milestones","ti":"218","op":[18,null,null],"cur":[30,null,null],"px":[1220,107]},
+  {"a":"4277905","t":"Points Milestones","ti":"218","op":[18,null,null],"cur":[35,null,null],"px":[2600,107]},
+  {"a":"4277905","t":"Points Milestones","ti":"218","op":[18,null,null],"cur":[17,null,null],"px":[-117,107]},
+  {"a":"5142718","t":"Points Milestones","ti":"218","op":[19,null,null],"cur":[10,null,null],"px":[-1440,-104]},
+  {"a":"5142718","t":"Points Milestones","ti":"218","op":[19,null,null],"cur":[12,null,null],"px":[-650,-104]},
+  {"a":"5142718","t":"Points Milestones","ti":"218","op":[19,null,null],"cur":[15,null,null],"px":[-268,-104]},
+  {"a":"5142718","t":"Points Milestones","ti":"218","op":[19,null,null],"cur":[18,null,null],"px":[-128,-104]},
+  {"a":"5142718","t":"Points Milestones","ti":"218","op":[19,null,null],"cur":[20,null,null],"px":[123,-104]},
+  {"a":"5142718","t":"Points Milestones","ti":"218","op":[19,null,null],"cur":[25,null,null],"px":[357,-104]},
+  {"a":"5142718","t":"Points Milestones","ti":"218","op":[19,null,null],"cur":[30,null,null],"px":[990,-104]},
+  {"a":"5142718","t":"Points Milestones","ti":"218","op":[19,null,null],"cur":[35,null,null],"px":[2300,-104]},
+  {"a":"5142718","t":"Points Milestones","ti":"218","op":[19,null,null],"cur":[19,null,null],"px":[-101,-104]},
+  {"a":"5160992","t":"Points Milestones","ti":"218","op":[10,null,null],"cur":[6,null,null],"px":[-519,-122]},
+  {"a":"5160992","t":"Points Milestones","ti":"218","op":[10,null,null],"cur":[8,null,null],"px":[-231,-122]},
+  {"a":"5160992","t":"Points Milestones","ti":"218","op":[10,null,null],"cur":[10,null,null],"px":[-118,-122]},
+  {"a":"5160992","t":"Points Milestones","ti":"218","op":[10,null,null],"cur":[12,null,null],"px":[149,-122]},
+  {"a":"5160992","t":"Points Milestones","ti":"218","op":[10,null,null],"cur":[15,null,null],"px":[330,-122]},
+  {"a":"5160992","t":"Points Milestones","ti":"218","op":[10,null,null],"cur":[18,null,null],"px":[710,-122]},
+  {"a":"5160992","t":"Points Milestones","ti":"218","op":[10,null,null],"cur":[20,null,null],"px":[1120,-122]},
+  {"a":"5160992","t":"Points Milestones","ti":"218","op":[10,null,null],"cur":[25,null,null],"px":[2800,-122]},
+  {"a":"5174563","t":"Points Milestones","ti":"218","op":[15,null,null],"cur":[8,null,null],"px":[-890,-116]},
+  {"a":"5174563","t":"Points Milestones","ti":"218","op":[15,null,null],"cur":[10,null,null],"px":[-438,-116]},
+  {"a":"5174563","t":"Points Milestones","ti":"218","op":[15,null,null],"cur":[12,null,null],"px":[-247,-116]},
+  {"a":"5174563","t":"Points Milestones","ti":"218","op":[15,null,null],"cur":[15,null,null],"px":[-116,-116]},
+  {"a":"5174563","t":"Points Milestones","ti":"218","op":[15,null,null],"cur":[18,null,null],"px":[173,-116]},
+  {"a":"5174563","t":"Points Milestones","ti":"218","op":[15,null,null],"cur":[20,null,null],"px":[270,-116]},
+  {"a":"5174563","t":"Points Milestones","ti":"218","op":[15,null,null],"cur":[25,null,null],"px":[800,-116]},
+  {"a":"5174563","t":"Points Milestones","ti":"218","op":[15,null,null],"cur":[30,null,null],"px":[2000,-116]},
+  {"a":"6583","t":"Assists Milestones","ti":"219","op":[3,null,null],"cur":[3,null,null],"px":[-107,-110]},
+  {"a":"6583","t":"Assists Milestones","ti":"219","op":[3,null,null],"cur":[4,null,null],"px":[231,-110]},
+  {"a":"6583","t":"Assists Milestones","ti":"219","op":[3,null,null],"cur":[5,null,null],"px":[530,-110]},
+  {"a":"6583","t":"Assists Milestones","ti":"219","op":[3,null,null],"cur":[6,null,null],"px":[1140,-110]},
+  {"a":"6583","t":"Assists Milestones","ti":"219","op":[3,null,null],"cur":[7,null,null],"px":[2200,-110]},
+  {"a":"4277905","t":"Assists Milestones","ti":"219","op":[8,null,null],"cur":[4,null,null],"px":[-2200,-109]},
+  {"a":"4277905","t":"Assists Milestones","ti":"219","op":[8,null,null],"cur":[5,null,null],"px":[-750,-109]},
+  {"a":"4277905","t":"Assists Milestones","ti":"219","op":[8,null,null],"cur":[6,null,null],"px":[-353,-109]},
+  {"a":"4277905","t":"Assists Milestones","ti":"219","op":[8,null,null],"cur":[7,null,null],"px":[-187,-109]},
+  {"a":"4277905","t":"Assists Milestones","ti":"219","op":[8,null,null],"cur":[8,null,null],"px":[-107,-109]},
+  {"a":"4277905","t":"Assists Milestones","ti":"219","op":[8,null,null],"cur":[9,null,null],"px":[159,-109]},
+  {"a":"4277905","t":"Assists Milestones","ti":"219","op":[8,null,null],"cur":[10,null,null],"px":[264,-109]},
+  {"a":"4277905","t":"Assists Milestones","ti":"219","op":[8,null,null],"cur":[11,null,null],"px":[440,-109]},
+  {"a":"4277905","t":"Assists Milestones","ti":"219","op":[8,null,null],"cur":[12,null,null],"px":[720,-109]},
+  {"a":"4277905","t":"Assists Milestones","ti":"219","op":[8,null,null],"cur":[13,null,null],"px":[1160,-109]},
+  {"a":"4277905","t":"Assists Milestones","ti":"219","op":[8,null,null],"cur":[14,null,null],"px":[1760,-109]},
+  {"a":"4277905","t":"Assists Milestones","ti":"219","op":[8,null,null],"cur":[15,null,null],"px":[2500,-109]},
+  {"a":"5142718","t":"Assists Milestones","ti":"219","op":[4,null,null],"cur":[3,null,null],"px":[-173,134]},
+  {"a":"5142718","t":"Assists Milestones","ti":"219","op":[4,null,null],"cur":[4,null,null],"px":[139,134]},
+  {"a":"5142718","t":"Assists Milestones","ti":"219","op":[4,null,null],"cur":[5,null,null],"px":[307,134]},
+  {"a":"5142718","t":"Assists Milestones","ti":"219","op":[4,null,null],"cur":[6,null,null],"px":[650,134]},
+  {"a":"5142718","t":"Assists Milestones","ti":"219","op":[4,null,null],"cur":[7,null,null],"px":[1300,134]},
+  {"a":"5142718","t":"Assists Milestones","ti":"219","op":[4,null,null],"cur":[8,null,null],"px":[2200,134]},
+  {"a":"5160992","t":"Assists Milestones","ti":"219","op":[2,null,null],"cur":[2,null,null],"px":[102,101]},
+  {"a":"5160992","t":"Assists Milestones","ti":"219","op":[2,null,null],"cur":[3,null,null],"px":[312,101]},
+  {"a":"5160992","t":"Assists Milestones","ti":"219","op":[2,null,null],"cur":[4,null,null],"px":[830,101]},
+  {"a":"5160992","t":"Assists Milestones","ti":"219","op":[2,null,null],"cur":[5,null,null],"px":[1920,101]},
+  {"a":"5174563","t":"Assists Milestones","ti":"219","op":[4,null,null],"cur":[3,null,null],"px":[-290,-124]},
+  {"a":"5174563","t":"Assists Milestones","ti":"219","op":[4,null,null],"cur":[4,null,null],"px":[-121,-124]},
+  {"a":"5174563","t":"Assists Milestones","ti":"219","op":[4,null,null],"cur":[5,null,null],"px":[178,-124]},
+  {"a":"5174563","t":"Assists Milestones","ti":"219","op":[4,null,null],"cur":[6,null,null],"px":[362,-124]},
+  {"a":"5174563","t":"Assists Milestones","ti":"219","op":[4,null,null],"cur":[7,null,null],"px":[720,-124]},
+  {"a":"5174563","t":"Assists Milestones","ti":"219","op":[4,null,null],"cur":[8,null,null],"px":[1320,-124]},
+  {"a":"5174563","t":"Assists Milestones","ti":"219","op":[4,null,null],"cur":[9,null,null],"px":[2100,-124]},
+  {"a":"6583","t":"Rebounds Milestones","ti":"220","op":[12,null,null],"cur":[6,null,null],"px":[-2500,113]},
+  {"a":"6583","t":"Rebounds Milestones","ti":"220","op":[12,null,null],"cur":[7,null,null],"px":[-1060,113]},
+  {"a":"6583","t":"Rebounds Milestones","ti":"220","op":[12,null,null],"cur":[8,null,null],"px":[-552,113]},
+  {"a":"6583","t":"Rebounds Milestones","ti":"220","op":[12,null,null],"cur":[9,null,null],"px":[-324,113]},
+  {"a":"6583","t":"Rebounds Milestones","ti":"220","op":[12,null,null],"cur":[10,null,null],"px":[-203,113]},
+  {"a":"6583","t":"Rebounds Milestones","ti":"220","op":[12,null,null],"cur":[11,null,null],"px":[-132,113]},
+  {"a":"6583","t":"Rebounds Milestones","ti":"220","op":[12,null,null],"cur":[12,null,null],"px":[115,113]},
+  {"a":"6583","t":"Rebounds Milestones","ti":"220","op":[12,null,null],"cur":[13,null,null],"px":[170,113]},
+  {"a":"6583","t":"Rebounds Milestones","ti":"220","op":[12,null,null],"cur":[14,null,null],"px":[249,113]},
+  {"a":"6583","t":"Rebounds Milestones","ti":"220","op":[12,null,null],"cur":[15,null,null],"px":[363,113]},
+  {"a":"6583","t":"Rebounds Milestones","ti":"220","op":[12,null,null],"cur":[16,null,null],"px":[544,113]},
+  {"a":"6583","t":"Rebounds Milestones","ti":"220","op":[12,null,null],"cur":[17,null,null],"px":[790,113]},
+  {"a":"6583","t":"Rebounds Milestones","ti":"220","op":[12,null,null],"cur":[18,null,null],"px":[1100,113]},
+  {"a":"6583","t":"Rebounds Milestones","ti":"220","op":[12,null,null],"cur":[19,null,null],"px":[1560,113]},
+  {"a":"6583","t":"Rebounds Milestones","ti":"220","op":[12,null,null],"cur":[20,null,null],"px":[2100,113]},
+  {"a":"4277905","t":"Rebounds Milestones","ti":"220","op":[3,null,null],"cur":[3,null,null],"px":[-122,-123]},
+  {"a":"4277905","t":"Rebounds Milestones","ti":"220","op":[3,null,null],"cur":[4,null,null],"px":[197,-123]},
+  {"a":"4277905","t":"Rebounds Milestones","ti":"220","op":[3,null,null],"cur":[5,null,null],"px":[437,-123]},
+  {"a":"4277905","t":"Rebounds Milestones","ti":"220","op":[3,null,null],"cur":[6,null,null],"px":[910,-123]},
+  {"a":"4277905","t":"Rebounds Milestones","ti":"220","op":[3,null,null],"cur":[7,null,null],"px":[1700,-123]},
+  {"a":"4277905","t":"Rebounds Milestones","ti":"220","op":[3,null,null],"cur":[8,null,null],"px":[2700,-123]},
+  {"a":"5142718","t":"Rebounds Milestones","ti":"220","op":[7,null,null],"cur":[3,null,null],"px":[-4000,-125]},
+  {"a":"5142718","t":"Rebounds Milestones","ti":"220","op":[7,null,null],"cur":[4,null,null],"px":[-1020,-125]},
+  {"a":"5142718","t":"Rebounds Milestones","ti":"220","op":[7,null,null],"cur":[5,null,null],"px":[-435,-125]},
+  {"a":"5142718","t":"Rebounds Milestones","ti":"220","op":[7,null,null],"cur":[6,null,null],"px":[-220,-125]},
+  {"a":"5142718","t":"Rebounds Milestones","ti":"220","op":[7,null,null],"cur":[7,null,null],"px":[-122,-125]},
+  {"a":"5142718","t":"Rebounds Milestones","ti":"220","op":[7,null,null],"cur":[8,null,null],"px":[138,-125]},
+  {"a":"5142718","t":"Rebounds Milestones","ti":"220","op":[7,null,null],"cur":[9,null,null],"px":[227,-125]},
+  {"a":"5142718","t":"Rebounds Milestones","ti":"220","op":[7,null,null],"cur":[10,null,null],"px":[371,-125]},
+  {"a":"5142718","t":"Rebounds Milestones","ti":"220","op":[7,null,null],"cur":[11,null,null],"px":[620,-125]},
+  {"a":"5142718","t":"Rebounds Milestones","ti":"220","op":[7,null,null],"cur":[12,null,null],"px":[960,-125]},
+  {"a":"5142718","t":"Rebounds Milestones","ti":"220","op":[7,null,null],"cur":[13,null,null],"px":[1540,-125]},
+  {"a":"5142718","t":"Rebounds Milestones","ti":"220","op":[7,null,null],"cur":[14,null,null],"px":[2100,-125]},
+  {"a":"5142718","t":"Rebounds Milestones","ti":"220","op":[7,null,null],"cur":[15,null,null],"px":[2900,-125]},
+  {"a":"5160992","t":"Rebounds Milestones","ti":"220","op":[7,null,null],"cur":[3,null,null],"px":[-1560,131]},
+  {"a":"5160992","t":"Rebounds Milestones","ti":"220","op":[7,null,null],"cur":[4,null,null],"px":[-551,131]},
+  {"a":"5160992","t":"Rebounds Milestones","ti":"220","op":[7,null,null],"cur":[5,null,null],"px":[-252,131]},
+  {"a":"5160992","t":"Rebounds Milestones","ti":"220","op":[7,null,null],"cur":[6,null,null],"px":[-134,131]},
+  {"a":"5160992","t":"Rebounds Milestones","ti":"220","op":[7,null,null],"cur":[7,null,null],"px":[132,131]},
+  {"a":"5160992","t":"Rebounds Milestones","ti":"220","op":[7,null,null],"cur":[8,null,null],"px":[222,131]},
+  {"a":"5160992","t":"Rebounds Milestones","ti":"220","op":[7,null,null],"cur":[9,null,null],"px":[360,131]},
+  {"a":"5160992","t":"Rebounds Milestones","ti":"220","op":[7,null,null],"cur":[10,null,null],"px":[576,131]},
+  {"a":"5160992","t":"Rebounds Milestones","ti":"220","op":[7,null,null],"cur":[11,null,null],"px":[920,131]},
+  {"a":"5160992","t":"Rebounds Milestones","ti":"220","op":[7,null,null],"cur":[12,null,null],"px":[1400,131]},
+  {"a":"5160992","t":"Rebounds Milestones","ti":"220","op":[7,null,null],"cur":[13,null,null],"px":[2000,131]},
+  {"a":"5160992","t":"Rebounds Milestones","ti":"220","op":[7,null,null],"cur":[14,null,null],"px":[2700,131]},
+  {"a":"5174563","t":"Rebounds Milestones","ti":"220","op":[5,null,null],"cur":[3,null,null],"px":[-505,-111]},
+  {"a":"5174563","t":"Rebounds Milestones","ti":"220","op":[5,null,null],"cur":[4,null,null],"px":[-211,-111]},
+  {"a":"5174563","t":"Rebounds Milestones","ti":"220","op":[5,null,null],"cur":[5,null,null],"px":[-107,-111]},
+  {"a":"5174563","t":"Rebounds Milestones","ti":"220","op":[5,null,null],"cur":[6,null,null],"px":[175,-111]},
+  {"a":"5174563","t":"Rebounds Milestones","ti":"220","op":[5,null,null],"cur":[7,null,null],"px":[326,-111]},
+  {"a":"5174563","t":"Rebounds Milestones","ti":"220","op":[5,null,null],"cur":[8,null,null],"px":[592,-111]},
+  {"a":"5174563","t":"Rebounds Milestones","ti":"220","op":[5,null,null],"cur":[9,null,null],"px":[1040,-111]},
+  {"a":"5174563","t":"Rebounds Milestones","ti":"220","op":[5,null,null],"cur":[10,null,null],"px":[1720,-111]},
+  {"a":"5174563","t":"Rebounds Milestones","ti":"220","op":[5,null,null],"cur":[11,null,null],"px":[2600,-111]},
+  {"a":"6583","t":"3-Point Field Goals Milestones","ti":"221","op":[1,null,null],"cur":[1,null,null],"px":[107,106]},
+  {"a":"6583","t":"3-Point Field Goals Milestones","ti":"221","op":[1,null,null],"cur":[2,null,null],"px":[534,106]},
+  {"a":"6583","t":"3-Point Field Goals Milestones","ti":"221","op":[1,null,null],"cur":[3,null,null],"px":[1840,106]},
+  {"a":"4277905","t":"3-Point Field Goals Milestones","ti":"221","op":[3,null,null],"cur":[1,null,null],"px":[-840,148]},
+  {"a":"4277905","t":"3-Point Field Goals Milestones","ti":"221","op":[3,null,null],"cur":[2,null,null],"px":[-184,148]},
+  {"a":"4277905","t":"3-Point Field Goals Milestones","ti":"221","op":[3,null,null],"cur":[3,null,null],"px":[152,148]},
+  {"a":"4277905","t":"3-Point Field Goals Milestones","ti":"221","op":[3,null,null],"cur":[4,null,null],"px":[361,148]},
+  {"a":"4277905","t":"3-Point Field Goals Milestones","ti":"221","op":[3,null,null],"cur":[5,null,null],"px":[820,148]},
+  {"a":"4277905","t":"3-Point Field Goals Milestones","ti":"221","op":[3,null,null],"cur":[6,null,null],"px":[1680,148]},
+  {"a":"4277905","t":"3-Point Field Goals Milestones","ti":"221","op":[3,null,null],"cur":[7,null,null],"px":[2900,148]},
+  {"a":"5142718","t":"3-Point Field Goals Milestones","ti":"221","op":[2,null,null],"cur":[1,null,null],"px":[-234,189]},
+  {"a":"5142718","t":"3-Point Field Goals Milestones","ti":"221","op":[2,null,null],"cur":[2,null,null],"px":[183,189]},
+  {"a":"5142718","t":"3-Point Field Goals Milestones","ti":"221","op":[2,null,null],"cur":[3,null,null],"px":[600,189]},
+  {"a":"5142718","t":"3-Point Field Goals Milestones","ti":"221","op":[2,null,null],"cur":[4,null,null],"px":[1680,189]},
+  {"a":"5160992","t":"3-Point Field Goals Milestones","ti":"221","op":[2,null,null],"cur":[1,null,null],"px":[-230,190]},
+  {"a":"5160992","t":"3-Point Field Goals Milestones","ti":"221","op":[2,null,null],"cur":[2,null,null],"px":[193,190]},
+  {"a":"5160992","t":"3-Point Field Goals Milestones","ti":"221","op":[2,null,null],"cur":[3,null,null],"px":[630,190]},
+  {"a":"5160992","t":"3-Point Field Goals Milestones","ti":"221","op":[2,null,null],"cur":[4,null,null],"px":[1680,190]},
+  {"a":"5174563","t":"3-Point Field Goals Milestones","ti":"221","op":[3,null,null],"cur":[1,null,null],"px":[-890,151]},
+  {"a":"5174563","t":"3-Point Field Goals Milestones","ti":"221","op":[3,null,null],"cur":[2,null,null],"px":[-189,151]},
+  {"a":"5174563","t":"3-Point Field Goals Milestones","ti":"221","op":[3,null,null],"cur":[3,null,null],"px":[149,151]},
+  {"a":"5174563","t":"3-Point Field Goals Milestones","ti":"221","op":[3,null,null],"cur":[4,null,null],"px":[380,151]},
+  {"a":"5174563","t":"3-Point Field Goals Milestones","ti":"221","op":[3,null,null],"cur":[5,null,null],"px":[880,151]},
+  {"a":"5174563","t":"3-Point Field Goals Milestones","ti":"221","op":[3,null,null],"cur":[6,null,null],"px":[1900,151]},
+  {"a":"6583","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[38,null,null],"cur":[25,null,null],"px":[-1440,-116]},
+  {"a":"6583","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[38,null,null],"cur":[30,null,null],"px":[-481,-116]},
+  {"a":"6583","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[38,null,null],"cur":[35,null,null],"px":[-188,-116]},
+  {"a":"6583","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[38,null,null],"cur":[40,null,null],"px":[120,-116]},
+  {"a":"6583","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[38,null,null],"cur":[45,null,null],"px":[259,-116]},
+  {"a":"6583","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[38,null,null],"cur":[50,null,null],"px":[546,-116]},
+  {"a":"6583","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[38,null,null],"cur":[55,null,null],"px":[1140,-116]},
+  {"a":"6583","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[38,null,null],"cur":[60,null,null],"px":[2100,-116]},
+  {"a":"6583","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[38,null,null],"cur":[38,null,null],"px":[-115,-116]},
+  {"a":"4277905","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[28,null,null],"cur":[15,null,null],"px":[-3700,-108]},
+  {"a":"4277905","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[28,null,null],"cur":[20,null,null],"px":[-600,-108]},
+  {"a":"4277905","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[28,null,null],"cur":[25,null,null],"px":[-190,-108]},
+  {"a":"4277905","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[28,null,null],"cur":[30,null,null],"px":[135,-108]},
+  {"a":"4277905","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[28,null,null],"cur":[35,null,null],"px":[330,-108]},
+  {"a":"4277905","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[28,null,null],"cur":[40,null,null],"px":[770,-108]},
+  {"a":"4277905","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[28,null,null],"cur":[45,null,null],"px":[1700,-108]},
+  {"a":"4277905","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[28,null,null],"cur":[28,null,null],"px":[-107,-108]},
+  {"a":"5142718","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[30,null,null],"cur":[20,null,null],"px":[-770,109]},
+  {"a":"5142718","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[30,null,null],"cur":[25,null,null],"px":[-231,109]},
+  {"a":"5142718","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[30,null,null],"cur":[30,null,null],"px":[113,109]},
+  {"a":"5142718","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[30,null,null],"cur":[35,null,null],"px":[274,109]},
+  {"a":"5142718","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[30,null,null],"cur":[40,null,null],"px":[650,109]},
+  {"a":"5142718","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[30,null,null],"cur":[45,null,null],"px":[1400,109]},
+  {"a":"5142718","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[30,null,null],"cur":[50,null,null],"px":[2600,109]},
+  {"a":"5142718","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[30,null,null],"cur":[29,null,null],"px":[-107,109]},
+  {"a":"5160992","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[18,null,null],"cur":[10,null,null],"px":[-1260,-111]},
+  {"a":"5160992","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[18,null,null],"cur":[15,null,null],"px":[-228,-111]},
+  {"a":"5160992","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[18,null,null],"cur":[20,null,null],"px":[142,-111]},
+  {"a":"5160992","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[18,null,null],"cur":[25,null,null],"px":[405,-111]},
+  {"a":"5160992","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[18,null,null],"cur":[30,null,null],"px":[1040,-111]},
+  {"a":"5160992","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[18,null,null],"cur":[35,null,null],"px":[2100,-111]},
+  {"a":"5160992","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[18,null,null],"cur":[18,null,null],"px":[-109,-111]},
+  {"a":"5174563","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[24,null,null],"cur":[15,null,null],"px":[-830,-110]},
+  {"a":"5174563","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[24,null,null],"cur":[20,null,null],"px":[-237,-110]},
+  {"a":"5174563","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[24,null,null],"cur":[25,null,null],"px":[114,-110]},
+  {"a":"5174563","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[24,null,null],"cur":[30,null,null],"px":[288,-110]},
+  {"a":"5174563","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[24,null,null],"cur":[35,null,null],"px":[730,-110]},
+  {"a":"5174563","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[24,null,null],"cur":[40,null,null],"px":[1640,-110]},
+  {"a":"5174563","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[24,null,null],"cur":[24,null,null],"px":[-106,-110]},
+  {"a":"6583","t":"Points + Assists Milestones","ti":"226","op":[27,null,null],"cur":[15,null,null],"px":[-2800,-113]},
+  {"a":"6583","t":"Points + Assists Milestones","ti":"226","op":[27,null,null],"cur":[20,null,null],"px":[-528,-113]},
+  {"a":"6583","t":"Points + Assists Milestones","ti":"226","op":[27,null,null],"cur":[25,null,null],"px":[-170,-113]},
+  {"a":"6583","t":"Points + Assists Milestones","ti":"226","op":[27,null,null],"cur":[30,null,null],"px":[157,-113]},
+  {"a":"6583","t":"Points + Assists Milestones","ti":"226","op":[27,null,null],"cur":[35,null,null],"px":[413,-113]},
+  {"a":"6583","t":"Points + Assists Milestones","ti":"226","op":[27,null,null],"cur":[40,null,null],"px":[970,-113]},
+  {"a":"6583","t":"Points + Assists Milestones","ti":"226","op":[27,null,null],"cur":[45,null,null],"px":[2000,-113]},
+  {"a":"6583","t":"Points + Assists Milestones","ti":"226","op":[27,null,null],"cur":[27,null,null],"px":[-114,-113]},
+  {"a":"4277905","t":"Points + Assists Milestones","ti":"226","op":[25,null,null],"cur":[15,null,null],"px":[-1480,-111]},
+  {"a":"4277905","t":"Points + Assists Milestones","ti":"226","op":[25,null,null],"cur":[20,null,null],"px":[-328,-111]},
+  {"a":"4277905","t":"Points + Assists Milestones","ti":"226","op":[25,null,null],"cur":[25,null,null],"px":[-111,-111]},
+  {"a":"4277905","t":"Points + Assists Milestones","ti":"226","op":[25,null,null],"cur":[30,null,null],"px":[239,-111]},
+  {"a":"4277905","t":"Points + Assists Milestones","ti":"226","op":[25,null,null],"cur":[35,null,null],"px":[595,-111]},
+  {"a":"4277905","t":"Points + Assists Milestones","ti":"226","op":[25,null,null],"cur":[40,null,null],"px":[1400,-111]},
+  {"a":"4277905","t":"Points + Assists Milestones","ti":"226","op":[25,null,null],"cur":[45,null,null],"px":[2600,-111]},
+  {"a":"5142718","t":"Points + Assists Milestones","ti":"226","op":[22,null,null],"cur":[15,null,null],"px":[-640,-110]},
+  {"a":"5142718","t":"Points + Assists Milestones","ti":"226","op":[22,null,null],"cur":[20,null,null],"px":[-168,-110]},
+  {"a":"5142718","t":"Points + Assists Milestones","ti":"226","op":[22,null,null],"cur":[25,null,null],"px":[177,-110]},
+  {"a":"5142718","t":"Points + Assists Milestones","ti":"226","op":[22,null,null],"cur":[30,null,null],"px":[481,-110]},
+  {"a":"5142718","t":"Points + Assists Milestones","ti":"226","op":[22,null,null],"cur":[35,null,null],"px":[1200,-110]},
+  {"a":"5142718","t":"Points + Assists Milestones","ti":"226","op":[22,null,null],"cur":[40,null,null],"px":[2400,-110]},
+  {"a":"5142718","t":"Points + Assists Milestones","ti":"226","op":[22,null,null],"cur":[22,null,null],"px":[-108,-110]},
+  {"a":"5160992","t":"Points + Assists Milestones","ti":"226","op":[12,null,null],"cur":[5,null,null],"px":[-2100,-110]},
+  {"a":"5160992","t":"Points + Assists Milestones","ti":"226","op":[12,null,null],"cur":[10,null,null],"px":[-195,-110]},
+  {"a":"5160992","t":"Points + Assists Milestones","ti":"226","op":[12,null,null],"cur":[15,null,null],"px":[207,-110]},
+  {"a":"5160992","t":"Points + Assists Milestones","ti":"226","op":[12,null,null],"cur":[20,null,null],"px":[690,-110]},
+  {"a":"5160992","t":"Points + Assists Milestones","ti":"226","op":[12,null,null],"cur":[25,null,null],"px":[1860,-110]},
+  {"a":"5160992","t":"Points + Assists Milestones","ti":"226","op":[12,null,null],"cur":[12,null,null],"px":[-107,-110]},
+  {"a":"5174563","t":"Points + Assists Milestones","ti":"226","op":[20,null,null],"cur":[10,null,null],"px":[-1480,108]},
+  {"a":"5174563","t":"Points + Assists Milestones","ti":"226","op":[20,null,null],"cur":[15,null,null],"px":[-289,108]},
+  {"a":"5174563","t":"Points + Assists Milestones","ti":"226","op":[20,null,null],"cur":[20,null,null],"px":[111,108]},
+  {"a":"5174563","t":"Points + Assists Milestones","ti":"226","op":[20,null,null],"cur":[25,null,null],"px":[311,108]},
+  {"a":"5174563","t":"Points + Assists Milestones","ti":"226","op":[20,null,null],"cur":[30,null,null],"px":[860,108]},
+  {"a":"5174563","t":"Points + Assists Milestones","ti":"226","op":[20,null,null],"cur":[35,null,null],"px":[1960,108]},
+  {"a":"5174563","t":"Points + Assists Milestones","ti":"226","op":[20,null,null],"cur":[19,null,null],"px":[-114,108]},
+  {"a":"6583","t":"Points + Rebounds Milestones","ti":"227","op":[35,null,null],"cur":[20,null,null],"px":[-4100,-122]},
+  {"a":"6583","t":"Points + Rebounds Milestones","ti":"227","op":[35,null,null],"cur":[25,null,null],"px":[-840,-122]},
+  {"a":"6583","t":"Points + Rebounds Milestones","ti":"227","op":[35,null,null],"cur":[30,null,null],"px":[-288,-122]},
+  {"a":"6583","t":"Points + Rebounds Milestones","ti":"227","op":[35,null,null],"cur":[35,null,null],"px":[-123,-122]},
+  {"a":"6583","t":"Points + Rebounds Milestones","ti":"227","op":[35,null,null],"cur":[40,null,null],"px":[184,-122]},
+  {"a":"6583","t":"Points + Rebounds Milestones","ti":"227","op":[35,null,null],"cur":[45,null,null],"px":[400,-122]},
+  {"a":"6583","t":"Points + Rebounds Milestones","ti":"227","op":[35,null,null],"cur":[50,null,null],"px":[850,-122]},
+  {"a":"6583","t":"Points + Rebounds Milestones","ti":"227","op":[35,null,null],"cur":[55,null,null],"px":[1720,-122]},
+  {"a":"4277905","t":"Points + Rebounds Milestones","ti":"227","op":[20,null,null],"cur":[10,null,null],"px":[-2200,-114]},
+  {"a":"4277905","t":"Points + Rebounds Milestones","ti":"227","op":[20,null,null],"cur":[15,null,null],"px":[-356,-114]},
+  {"a":"4277905","t":"Points + Rebounds Milestones","ti":"227","op":[20,null,null],"cur":[20,null,null],"px":[-113,-114]},
+  {"a":"4277905","t":"Points + Rebounds Milestones","ti":"227","op":[20,null,null],"cur":[25,null,null],"px":[242,-114]},
+  {"a":"4277905","t":"Points + Rebounds Milestones","ti":"227","op":[20,null,null],"cur":[30,null,null],"px":[610,-114]},
+  {"a":"4277905","t":"Points + Rebounds Milestones","ti":"227","op":[20,null,null],"cur":[35,null,null],"px":[1440,-114]},
+  {"a":"5142718","t":"Points + Rebounds Milestones","ti":"227","op":[25,null,null],"cur":[15,null,null],"px":[-1600,-126]},
+  {"a":"5142718","t":"Points + Rebounds Milestones","ti":"227","op":[25,null,null],"cur":[20,null,null],"px":[-369,-126]},
+  {"a":"5142718","t":"Points + Rebounds Milestones","ti":"227","op":[25,null,null],"cur":[25,null,null],"px":[-124,-126]},
+  {"a":"5142718","t":"Points + Rebounds Milestones","ti":"227","op":[25,null,null],"cur":[30,null,null],"px":[205,-126]},
+  {"a":"5142718","t":"Points + Rebounds Milestones","ti":"227","op":[25,null,null],"cur":[35,null,null],"px":[501,-126]},
+  {"a":"5142718","t":"Points + Rebounds Milestones","ti":"227","op":[25,null,null],"cur":[40,null,null],"px":[1140,-126]},
+  {"a":"5142718","t":"Points + Rebounds Milestones","ti":"227","op":[25,null,null],"cur":[45,null,null],"px":[2200,-126]},
+  {"a":"5160992","t":"Points + Rebounds Milestones","ti":"227","op":[16,null,null],"cur":[10,null,null],"px":[-750,-124]},
+  {"a":"5160992","t":"Points + Rebounds Milestones","ti":"227","op":[16,null,null],"cur":[15,null,null],"px":[-154,-124]},
+  {"a":"5160992","t":"Points + Rebounds Milestones","ti":"227","op":[16,null,null],"cur":[20,null,null],"px":[202,-124]},
+  {"a":"5160992","t":"Points + Rebounds Milestones","ti":"227","op":[16,null,null],"cur":[25,null,null],"px":[595,-124]},
+  {"a":"5160992","t":"Points + Rebounds Milestones","ti":"227","op":[16,null,null],"cur":[30,null,null],"px":[1460,-124]},
+  {"a":"5160992","t":"Points + Rebounds Milestones","ti":"227","op":[16,null,null],"cur":[16,null,null],"px":[-121,-124]},
+  {"a":"5174563","t":"Points + Rebounds Milestones","ti":"227","op":[20,null,null],"cur":[10,null,null],"px":[-1760,-112]},
+  {"a":"5174563","t":"Points + Rebounds Milestones","ti":"227","op":[20,null,null],"cur":[15,null,null],"px":[-338,-112]},
+  {"a":"5174563","t":"Points + Rebounds Milestones","ti":"227","op":[20,null,null],"cur":[20,null,null],"px":[-107,-112]},
+  {"a":"5174563","t":"Points + Rebounds Milestones","ti":"227","op":[20,null,null],"cur":[25,null,null],"px":[249,-112]},
+  {"a":"5174563","t":"Points + Rebounds Milestones","ti":"227","op":[20,null,null],"cur":[30,null,null],"px":[660,-112]},
+  {"a":"5174563","t":"Points + Rebounds Milestones","ti":"227","op":[20,null,null],"cur":[35,null,null],"px":[1520,-112]},
+  {"a":"6583","t":"Rebounds + Assists Milestones","ti":"327","op":[14,null,null],"cur":[8,null,null],"px":[-2500,-115]},
+  {"a":"6583","t":"Rebounds + Assists Milestones","ti":"327","op":[14,null,null],"cur":[10,null,null],"px":[-600,-115]},
+  {"a":"6583","t":"Rebounds + Assists Milestones","ti":"327","op":[14,null,null],"cur":[12,null,null],"px":[-240,-115]},
+  {"a":"6583","t":"Rebounds + Assists Milestones","ti":"327","op":[14,null,null],"cur":[15,null,null],"px":[125,-115]},
+  {"a":"6583","t":"Rebounds + Assists Milestones","ti":"327","op":[14,null,null],"cur":[18,null,null],"px":[350,-115]},
+  {"a":"6583","t":"Rebounds + Assists Milestones","ti":"327","op":[14,null,null],"cur":[20,null,null],"px":[650,-115]},
+  {"a":"6583","t":"Rebounds + Assists Milestones","ti":"327","op":[14,null,null],"cur":[22,null,null],"px":[1200,-115]},
+  {"a":"6583","t":"Rebounds + Assists Milestones","ti":"327","op":[14,null,null],"cur":[25,null,null],"px":[2500,-115]},
+  {"a":"6583","t":"Rebounds + Assists Milestones","ti":"327","op":[14,null,null],"cur":[14,null,null],"px":[-115,-115]},
+  {"a":"4277905","t":"Rebounds + Assists Milestones","ti":"327","op":[11,null,null],"cur":[8,null,null],"px":[-425,100]},
+  {"a":"4277905","t":"Rebounds + Assists Milestones","ti":"327","op":[11,null,null],"cur":[10,null,null],"px":[-155,100]},
+  {"a":"4277905","t":"Rebounds + Assists Milestones","ti":"327","op":[11,null,null],"cur":[12,null,null],"px":[155,100]},
+  {"a":"4277905","t":"Rebounds + Assists Milestones","ti":"327","op":[11,null,null],"cur":[15,null,null],"px":[500,100]},
+  {"a":"4277905","t":"Rebounds + Assists Milestones","ti":"327","op":[11,null,null],"cur":[18,null,null],"px":[1600,100]},
+  {"a":"4277905","t":"Rebounds + Assists Milestones","ti":"327","op":[11,null,null],"cur":[11,null,null],"px":[100,100]},
+  {"a":"5142718","t":"Rebounds + Assists Milestones","ti":"327","op":[10,null,null],"cur":[5,null,null],"px":[-4000,-135]},
+  {"a":"5142718","t":"Rebounds + Assists Milestones","ti":"327","op":[10,null,null],"cur":[8,null,null],"px":[-350,-135]},
+  {"a":"5142718","t":"Rebounds + Assists Milestones","ti":"327","op":[10,null,null],"cur":[10,null,null],"px":[-135,-135]},
+  {"a":"5142718","t":"Rebounds + Assists Milestones","ti":"327","op":[10,null,null],"cur":[12,null,null],"px":[175,-135]},
+  {"a":"5142718","t":"Rebounds + Assists Milestones","ti":"327","op":[10,null,null],"cur":[15,null,null],"px":[600,-135]},
+  {"a":"5142718","t":"Rebounds + Assists Milestones","ti":"327","op":[10,null,null],"cur":[18,null,null],"px":[1600,-135]},
+  {"a":"5160992","t":"Rebounds + Assists Milestones","ti":"327","op":[8,null,null],"cur":[5,null,null],"px":[-650,-105]},
+  {"a":"5160992","t":"Rebounds + Assists Milestones","ti":"327","op":[8,null,null],"cur":[8,null,null],"px":[-105,-105]},
+  {"a":"5160992","t":"Rebounds + Assists Milestones","ti":"327","op":[8,null,null],"cur":[10,null,null],"px":[235,-105]},
+  {"a":"5160992","t":"Rebounds + Assists Milestones","ti":"327","op":[8,null,null],"cur":[12,null,null],"px":[550,-105]},
+  {"a":"5160992","t":"Rebounds + Assists Milestones","ti":"327","op":[8,null,null],"cur":[15,null,null],"px":[1600,-105]},
+  {"a":"5174563","t":"Rebounds + Assists Milestones","ti":"327","op":[9,null,null],"cur":[5,null,null],"px":[-1000,100]},
+  {"a":"5174563","t":"Rebounds + Assists Milestones","ti":"327","op":[9,null,null],"cur":[8,null,null],"px":[-160,100]},
+  {"a":"5174563","t":"Rebounds + Assists Milestones","ti":"327","op":[9,null,null],"cur":[9,null,null],"px":[100,100]},
+  {"a":"5174563","t":"Rebounds + Assists Milestones","ti":"327","op":[9,null,null],"cur":[10,null,null],"px":[165,100]},
+  {"a":"5174563","t":"Rebounds + Assists Milestones","ti":"327","op":[9,null,null],"cur":[12,null,null],"px":[390,100]},
+  {"a":"5174563","t":"Rebounds + Assists Milestones","ti":"327","op":[9,null,null],"cur":[15,null,null],"px":[1300,100]}
+ ],
+   "sample": [
+    {
+     "competition": {
+      "id": "401910187"
+     },
+     "athlete": {
+      "id": "6583"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "1",
+      "name": "Total Points"
+     },
+     "odds": {
+      "american": {
+       "value": "-119",
+       "open": "-118"
+      },
+      "decimal": {
+       "value": "1.84",
+       "open": "1.84"
+      },
+      "fraction": {
+       "value": "100/119",
+       "open": "50/59"
+      },
+      "total": {
+       "value": "23.5",
+       "open": "23.5"
+      }
+     },
+     "lastUpdated": "2026-12-26T05:48Z",
+     "current": {
+      "target": {
+       "value": 23.5,
+       "displayValue": "23.5"
+      }
+     },
+     "open": {
+      "target": {
+       "value": 23.5,
+       "displayValue": "23.5"
+      }
+     }
+    },
+    {
+     "competition": {
+      "id": "401910187"
+     },
+     "athlete": {
+      "id": "6583"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "1",
+      "name": "Total Points"
+     },
+     "odds": {
+      "american": {
+       "value": "-107",
+       "open": "-108"
+      },
+      "decimal": {
+       "value": "1.93",
+       "open": "1.92"
+      },
+      "fraction": {
+       "value": "100/107",
+       "open": "25/27"
+      },
+      "total": {
+       "value": "23.5",
+       "open": "23.5"
+      }
+     },
+     "lastUpdated": "2026-12-26T05:48Z",
+     "current": {
+      "target": {
+       "value": 23.5,
+       "displayValue": "23.5"
+      }
+     },
+     "open": {
+      "target": {
+       "value": 23.5,
+       "displayValue": "23.5"
+      }
+     }
+    }
+   ]
+  },
+  "latest": {
+   "at": "2026-12-26T03:20:38.829Z",
+   "count": 377,
+   "rows": [
+  {"a":"6583","t":"Total Points","ti":"1","op":[23.5,null,null],"cur":[23.5,null,null],"px":[-119,-118]},
+  {"a":"6583","t":"Total Points","ti":"1","op":[23.5,null,null],"cur":[23.5,null,null],"px":[-107,-108]},
+  {"a":"4277905","t":"Total Points","ti":"1","op":[16.5,null,null],"cur":[16.5,null,null],"px":[-117,-117]},
+  {"a":"4277905","t":"Total Points","ti":"1","op":[16.5,null,null],"cur":[16.5,null,null],"px":[-109,-109]},
+  {"a":"5142718","t":"Total Points","ti":"1","op":[18.5,null,null],"cur":[18.5,null,null],"px":[-101,-104]},
+  {"a":"5142718","t":"Total Points","ti":"1","op":[18.5,null,null],"cur":[18.5,null,null],"px":[-126,-123]},
+  {"a":"5160992","t":"Total Points","ti":"1","op":[9.5,null,null],"cur":[9.5,null,null],"px":[-122,-122]},
+  {"a":"5160992","t":"Total Points","ti":"1","op":[9.5,null,null],"cur":[9.5,null,null],"px":[-105,-105]},
+  {"a":"5174563","t":"Total Points","ti":"1","op":[14.5,null,null],"cur":[14.5,null,null],"px":[-115,-116]},
+  {"a":"5174563","t":"Total Points","ti":"1","op":[14.5,null,null],"cur":[14.5,null,null],"px":[-110,-110]},
+  {"a":"6583","t":"Total Assists","ti":"2","op":[2.5,null,null],"cur":[2.5,null,null],"px":[-107,-110]},
+  {"a":"6583","t":"Total Assists","ti":"2","op":[2.5,null,null],"cur":[2.5,null,null],"px":[-123,-120]},
+  {"a":"4277905","t":"Total Assists","ti":"2","op":[7.5,null,null],"cur":[7.5,null,null],"px":[-109,-109]},
+  {"a":"4277905","t":"Total Assists","ti":"2","op":[7.5,null,null],"cur":[7.5,null,null],"px":[-121,-121]},
+  {"a":"5142718","t":"Total Assists","ti":"2","op":[3.5,null,null],"cur":[2.5,null,null],"px":[-176,134]},
+  {"a":"5142718","t":"Total Assists","ti":"2","op":[3.5,null,null],"cur":[2.5,null,null],"px":[133,-177]},
+  {"a":"5160992","t":"Total Assists","ti":"2","op":[1.5,null,null],"cur":[1.5,null,null],"px":[101,101]},
+  {"a":"5160992","t":"Total Assists","ti":"2","op":[1.5,null,null],"cur":[1.5,null,null],"px":[-133,-133]},
+  {"a":"5174563","t":"Total Assists","ti":"2","op":[3.5,null,null],"cur":[3.5,null,null],"px":[-121,-123]},
+  {"a":"5174563","t":"Total Assists","ti":"2","op":[3.5,null,null],"cur":[3.5,null,null],"px":[-109,-107]},
+  {"a":"6583","t":"Total Rebounds","ti":"3","op":[10.5,null,null],"cur":[10.5,null,null],"px":[-131,-132]},
+  {"a":"6583","t":"Total Rebounds","ti":"3","op":[10.5,null,null],"cur":[10.5,null,null],"px":[100,100]},
+  {"a":"4277905","t":"Total Rebounds","ti":"3","op":[2.5,null,null],"cur":[2.5,null,null],"px":[-122,-122]},
+  {"a":"4277905","t":"Total Rebounds","ti":"3","op":[2.5,null,null],"cur":[2.5,null,null],"px":[-108,-108]},
+  {"a":"5142718","t":"Total Rebounds","ti":"3","op":[6.5,null,null],"cur":[6.5,null,null],"px":[-121,-125]},
+  {"a":"5142718","t":"Total Rebounds","ti":"3","op":[6.5,null,null],"cur":[6.5,null,null],"px":[-109,-105]},
+  {"a":"5160992","t":"Total Rebounds","ti":"3","op":[5.5,null,null],"cur":[5.5,null,null],"px":[-132,-131]},
+  {"a":"5160992","t":"Total Rebounds","ti":"3","op":[5.5,null,null],"cur":[5.5,null,null],"px":[100,100]},
+  {"a":"5174563","t":"Total Rebounds","ti":"3","op":[4.5,null,null],"cur":[4.5,null,null],"px":[-107,-111]},
+  {"a":"5174563","t":"Total Rebounds","ti":"3","op":[4.5,null,null],"cur":[4.5,null,null],"px":[-123,-119]},
+  {"a":"4277905","t":"Total 3-Point Field Goals","ti":"4","op":[1.5,null,null],"cur":[1.5,null,null],"px":[-187,-185]},
+  {"a":"4277905","t":"Total 3-Point Field Goals","ti":"4","op":[1.5,null,null],"cur":[1.5,null,null],"px":[141,139]},
+  {"a":"5142718","t":"Total 3-Point Field Goals","ti":"4","op":[0.5,null,null],"cur":[0.5,null,null],"px":[-232,-234]},
+  {"a":"5142718","t":"Total 3-Point Field Goals","ti":"4","op":[0.5,null,null],"cur":[0.5,null,null],"px":[173,175]},
+  {"a":"5160992","t":"Total 3-Point Field Goals","ti":"4","op":[0.5,null,null],"cur":[0.5,null,null],"px":[-229,-229]},
+  {"a":"5160992","t":"Total 3-Point Field Goals","ti":"4","op":[0.5,null,null],"cur":[0.5,null,null],"px":[171,171]},
+  {"a":"5174563","t":"Total 3-Point Field Goals","ti":"4","op":[1.5,null,null],"cur":[1.5,null,null],"px":[-187,-187]},
+  {"a":"5174563","t":"Total 3-Point Field Goals","ti":"4","op":[1.5,null,null],"cur":[1.5,null,null],"px":[141,141]},
+  {"a":"6583","t":"Total Points and Assists","ti":"87","op":[26.5,null,null],"cur":[26.5,null,null],"px":[-114,-112]},
+  {"a":"6583","t":"Total Points and Assists","ti":"87","op":[26.5,null,null],"cur":[26.5,null,null],"px":[-116,-117]},
+  {"a":"4277905","t":"Total Points and Assists","ti":"87","op":[24.5,null,null],"cur":[24.5,null,null],"px":[-111,-111]},
+  {"a":"4277905","t":"Total Points and Assists","ti":"87","op":[24.5,null,null],"cur":[24.5,null,null],"px":[-118,-118]},
+  {"a":"5142718","t":"Total Points and Assists","ti":"87","op":[21.5,null,null],"cur":[21.5,null,null],"px":[-106,-110]},
+  {"a":"5142718","t":"Total Points and Assists","ti":"87","op":[21.5,null,null],"cur":[21.5,null,null],"px":[-124,-119]},
+  {"a":"5160992","t":"Total Points and Assists","ti":"87","op":[11.5,null,null],"cur":[11.5,null,null],"px":[-106,-110]},
+  {"a":"5160992","t":"Total Points and Assists","ti":"87","op":[11.5,null,null],"cur":[11.5,null,null],"px":[-124,-119]},
+  {"a":"5174563","t":"Total Points and Assists","ti":"87","op":[18.5,null,null],"cur":[18.5,null,null],"px":[-114,-116]},
+  {"a":"5174563","t":"Total Points and Assists","ti":"87","op":[18.5,null,null],"cur":[18.5,null,null],"px":[-116,-113]},
+  {"a":"6583","t":"Total Points and Rebounds","ti":"88","op":[34.5,null,null],"cur":[34.5,null,null],"px":[-122,-122]},
+  {"a":"6583","t":"Total Points and Rebounds","ti":"88","op":[34.5,null,null],"cur":[34.5,null,null],"px":[-108,-108]},
+  {"a":"4277905","t":"Total Points and Rebounds","ti":"88","op":[19.5,null,null],"cur":[19.5,null,null],"px":[-113,-113]},
+  {"a":"4277905","t":"Total Points and Rebounds","ti":"88","op":[19.5,null,null],"cur":[19.5,null,null],"px":[-116,-116]},
+  {"a":"5142718","t":"Total Points and Rebounds","ti":"88","op":[24.5,null,null],"cur":[24.5,null,null],"px":[-126,-126]},
+  {"a":"5142718","t":"Total Points and Rebounds","ti":"88","op":[24.5,null,null],"cur":[24.5,null,null],"px":[-105,-105]},
+  {"a":"5160992","t":"Total Points and Rebounds","ti":"88","op":[15.5,null,null],"cur":[15.5,null,null],"px":[-123,-123]},
+  {"a":"5160992","t":"Total Points and Rebounds","ti":"88","op":[15.5,null,null],"cur":[15.5,null,null],"px":[-107,-107]},
+  {"a":"5174563","t":"Total Points and Rebounds","ti":"88","op":[19.5,null,null],"cur":[19.5,null,null],"px":[-107,-112]},
+  {"a":"5174563","t":"Total Points and Rebounds","ti":"88","op":[19.5,null,null],"cur":[19.5,null,null],"px":[-123,-118]},
+  {"a":"6583","t":"Total Assists and Rebounds","ti":"89","op":[13.5,null,null],"cur":[13.5,null,null],"px":[-113,-114]},
+  {"a":"6583","t":"Total Assists and Rebounds","ti":"89","op":[13.5,null,null],"cur":[13.5,null,null],"px":[-116,-115]},
+  {"a":"4277905","t":"Total Assists and Rebounds","ti":"89","op":[10.5,null,null],"cur":[10.5,null,null],"px":[100,100]},
+  {"a":"4277905","t":"Total Assists and Rebounds","ti":"89","op":[10.5,null,null],"cur":[10.5,null,null],"px":[-132,-132]},
+  {"a":"5142718","t":"Total Assists and Rebounds","ti":"89","op":[9.5,null,null],"cur":[9.5,null,null],"px":[-128,-133]},
+  {"a":"5142718","t":"Total Assists and Rebounds","ti":"89","op":[9.5,null,null],"cur":[9.5,null,null],"px":[-103,101]},
+  {"a":"5160992","t":"Total Assists and Rebounds","ti":"89","op":[7.5,null,null],"cur":[7.5,null,null],"px":[-105,-105]},
+  {"a":"5160992","t":"Total Assists and Rebounds","ti":"89","op":[7.5,null,null],"cur":[7.5,null,null],"px":[-125,-126]},
+  {"a":"5174563","t":"Total Assists and Rebounds","ti":"89","op":[8.5,null,null],"cur":[8.5,null,null],"px":[103,100]},
+  {"a":"5174563","t":"Total Assists and Rebounds","ti":"89","op":[8.5,null,null],"cur":[8.5,null,null],"px":[-135,-132]},
+  {"a":"6583","t":"Total Points, Rebounds, and Assists","ti":"90","op":[37.5,null,null],"cur":[37.5,null,null],"px":[-115,-116]},
+  {"a":"6583","t":"Total Points, Rebounds, and Assists","ti":"90","op":[37.5,null,null],"cur":[37.5,null,null],"px":[-115,-114]},
+  {"a":"4277905","t":"Total Points, Rebounds, and Assists","ti":"90","op":[27.5,null,null],"cur":[27.5,null,null],"px":[-107,-108]},
+  {"a":"4277905","t":"Total Points, Rebounds, and Assists","ti":"90","op":[27.5,null,null],"cur":[27.5,null,null],"px":[-123,-122]},
+  {"a":"5142718","t":"Total Points, Rebounds, and Assists","ti":"90","op":[28.5,null,null],"cur":[28.5,null,null],"px":[-106,-110]},
+  {"a":"5142718","t":"Total Points, Rebounds, and Assists","ti":"90","op":[28.5,null,null],"cur":[28.5,null,null],"px":[-124,-120]},
+  {"a":"5160992","t":"Total Points, Rebounds, and Assists","ti":"90","op":[17.5,null,null],"cur":[17.5,null,null],"px":[-111,-111]},
+  {"a":"5160992","t":"Total Points, Rebounds, and Assists","ti":"90","op":[17.5,null,null],"cur":[17.5,null,null],"px":[-118,-118]},
+  {"a":"5174563","t":"Total Points, Rebounds, and Assists","ti":"90","op":[23.5,null,null],"cur":[23.5,null,null],"px":[-106,-110]},
+  {"a":"5174563","t":"Total Points, Rebounds, and Assists","ti":"90","op":[23.5,null,null],"cur":[23.5,null,null],"px":[-124,-120]},
+  {"a":"6583","t":"To Record a Double Double","ti":"92","cur":[null,-201,null]},
+  {"a":"4277905","t":"To Record a Double Double","ti":"92","cur":[null,292,null]},
+  {"a":"5142718","t":"To Record a Double Double","ti":"92","cur":[null,378,null]},
+  {"a":"5160992","t":"To Record a Double Double","ti":"92","cur":[null,820,null]},
+  {"a":"5174563","t":"To Record a Double Double","ti":"92","cur":[null,1700,null]},
+  {"a":"6583","t":"Points Milestones","ti":"218","op":[25,null,null],"cur":[15,null,null],"px":[-1100,104]},
+  {"a":"6583","t":"Points Milestones","ti":"218","op":[25,null,null],"cur":[18,null,null],"px":[-459,104]},
+  {"a":"6583","t":"Points Milestones","ti":"218","op":[25,null,null],"cur":[20,null,null],"px":[-284,104]},
+  {"a":"6583","t":"Points Milestones","ti":"218","op":[25,null,null],"cur":[25,null,null],"px":[103,104]},
+  {"a":"6583","t":"Points Milestones","ti":"218","op":[25,null,null],"cur":[30,null,null],"px":[278,104]},
+  {"a":"6583","t":"Points Milestones","ti":"218","op":[25,null,null],"cur":[35,null,null],"px":[720,104]},
+  {"a":"6583","t":"Points Milestones","ti":"218","op":[25,null,null],"cur":[40,null,null],"px":[1740,104]},
+  {"a":"6583","t":"Points Milestones","ti":"218","op":[25,null,null],"cur":[24,null,null],"px":[-119,104]},
+  {"a":"4277905","t":"Points Milestones","ti":"218","op":[18,null,null],"cur":[10,null,null],"px":[-800,107]},
+  {"a":"4277905","t":"Points Milestones","ti":"218","op":[18,null,null],"cur":[12,null,null],"px":[-399,107]},
+  {"a":"4277905","t":"Points Milestones","ti":"218","op":[18,null,null],"cur":[15,null,null],"px":[-185,107]},
+  {"a":"4277905","t":"Points Milestones","ti":"218","op":[18,null,null],"cur":[18,null,null],"px":[107,107]},
+  {"a":"4277905","t":"Points Milestones","ti":"218","op":[18,null,null],"cur":[20,null,null],"px":[165,107]},
+  {"a":"4277905","t":"Points Milestones","ti":"218","op":[18,null,null],"cur":[25,null,null],"px":[459,107]},
+  {"a":"4277905","t":"Points Milestones","ti":"218","op":[18,null,null],"cur":[30,null,null],"px":[1220,107]},
+  {"a":"4277905","t":"Points Milestones","ti":"218","op":[18,null,null],"cur":[35,null,null],"px":[2600,107]},
+  {"a":"4277905","t":"Points Milestones","ti":"218","op":[18,null,null],"cur":[17,null,null],"px":[-117,107]},
+  {"a":"5142718","t":"Points Milestones","ti":"218","op":[19,null,null],"cur":[10,null,null],"px":[-1440,-104]},
+  {"a":"5142718","t":"Points Milestones","ti":"218","op":[19,null,null],"cur":[12,null,null],"px":[-650,-104]},
+  {"a":"5142718","t":"Points Milestones","ti":"218","op":[19,null,null],"cur":[15,null,null],"px":[-268,-104]},
+  {"a":"5142718","t":"Points Milestones","ti":"218","op":[19,null,null],"cur":[18,null,null],"px":[-128,-104]},
+  {"a":"5142718","t":"Points Milestones","ti":"218","op":[19,null,null],"cur":[20,null,null],"px":[123,-104]},
+  {"a":"5142718","t":"Points Milestones","ti":"218","op":[19,null,null],"cur":[25,null,null],"px":[357,-104]},
+  {"a":"5142718","t":"Points Milestones","ti":"218","op":[19,null,null],"cur":[30,null,null],"px":[990,-104]},
+  {"a":"5142718","t":"Points Milestones","ti":"218","op":[19,null,null],"cur":[35,null,null],"px":[2300,-104]},
+  {"a":"5142718","t":"Points Milestones","ti":"218","op":[19,null,null],"cur":[19,null,null],"px":[-101,-104]},
+  {"a":"5160992","t":"Points Milestones","ti":"218","op":[10,null,null],"cur":[6,null,null],"px":[-519,-122]},
+  {"a":"5160992","t":"Points Milestones","ti":"218","op":[10,null,null],"cur":[8,null,null],"px":[-231,-122]},
+  {"a":"5160992","t":"Points Milestones","ti":"218","op":[10,null,null],"cur":[10,null,null],"px":[-118,-122]},
+  {"a":"5160992","t":"Points Milestones","ti":"218","op":[10,null,null],"cur":[12,null,null],"px":[149,-122]},
+  {"a":"5160992","t":"Points Milestones","ti":"218","op":[10,null,null],"cur":[15,null,null],"px":[330,-122]},
+  {"a":"5160992","t":"Points Milestones","ti":"218","op":[10,null,null],"cur":[18,null,null],"px":[710,-122]},
+  {"a":"5160992","t":"Points Milestones","ti":"218","op":[10,null,null],"cur":[20,null,null],"px":[1120,-122]},
+  {"a":"5160992","t":"Points Milestones","ti":"218","op":[10,null,null],"cur":[25,null,null],"px":[2800,-122]},
+  {"a":"5174563","t":"Points Milestones","ti":"218","op":[15,null,null],"cur":[8,null,null],"px":[-890,-116]},
+  {"a":"5174563","t":"Points Milestones","ti":"218","op":[15,null,null],"cur":[10,null,null],"px":[-438,-116]},
+  {"a":"5174563","t":"Points Milestones","ti":"218","op":[15,null,null],"cur":[12,null,null],"px":[-247,-116]},
+  {"a":"5174563","t":"Points Milestones","ti":"218","op":[15,null,null],"cur":[15,null,null],"px":[-116,-116]},
+  {"a":"5174563","t":"Points Milestones","ti":"218","op":[15,null,null],"cur":[18,null,null],"px":[173,-116]},
+  {"a":"5174563","t":"Points Milestones","ti":"218","op":[15,null,null],"cur":[20,null,null],"px":[270,-116]},
+  {"a":"5174563","t":"Points Milestones","ti":"218","op":[15,null,null],"cur":[25,null,null],"px":[800,-116]},
+  {"a":"5174563","t":"Points Milestones","ti":"218","op":[15,null,null],"cur":[30,null,null],"px":[2000,-116]},
+  {"a":"6583","t":"Assists Milestones","ti":"219","op":[3,null,null],"cur":[3,null,null],"px":[-107,-110]},
+  {"a":"6583","t":"Assists Milestones","ti":"219","op":[3,null,null],"cur":[4,null,null],"px":[231,-110]},
+  {"a":"6583","t":"Assists Milestones","ti":"219","op":[3,null,null],"cur":[5,null,null],"px":[530,-110]},
+  {"a":"6583","t":"Assists Milestones","ti":"219","op":[3,null,null],"cur":[6,null,null],"px":[1140,-110]},
+  {"a":"6583","t":"Assists Milestones","ti":"219","op":[3,null,null],"cur":[7,null,null],"px":[2200,-110]},
+  {"a":"4277905","t":"Assists Milestones","ti":"219","op":[8,null,null],"cur":[4,null,null],"px":[-2200,-109]},
+  {"a":"4277905","t":"Assists Milestones","ti":"219","op":[8,null,null],"cur":[5,null,null],"px":[-750,-109]},
+  {"a":"4277905","t":"Assists Milestones","ti":"219","op":[8,null,null],"cur":[6,null,null],"px":[-353,-109]},
+  {"a":"4277905","t":"Assists Milestones","ti":"219","op":[8,null,null],"cur":[7,null,null],"px":[-187,-109]},
+  {"a":"4277905","t":"Assists Milestones","ti":"219","op":[8,null,null],"cur":[8,null,null],"px":[-107,-109]},
+  {"a":"4277905","t":"Assists Milestones","ti":"219","op":[8,null,null],"cur":[9,null,null],"px":[159,-109]},
+  {"a":"4277905","t":"Assists Milestones","ti":"219","op":[8,null,null],"cur":[10,null,null],"px":[264,-109]},
+  {"a":"4277905","t":"Assists Milestones","ti":"219","op":[8,null,null],"cur":[11,null,null],"px":[440,-109]},
+  {"a":"4277905","t":"Assists Milestones","ti":"219","op":[8,null,null],"cur":[12,null,null],"px":[720,-109]},
+  {"a":"4277905","t":"Assists Milestones","ti":"219","op":[8,null,null],"cur":[13,null,null],"px":[1160,-109]},
+  {"a":"4277905","t":"Assists Milestones","ti":"219","op":[8,null,null],"cur":[14,null,null],"px":[1760,-109]},
+  {"a":"4277905","t":"Assists Milestones","ti":"219","op":[8,null,null],"cur":[15,null,null],"px":[2500,-109]},
+  {"a":"5142718","t":"Assists Milestones","ti":"219","op":[4,null,null],"cur":[3,null,null],"px":[-173,134]},
+  {"a":"5142718","t":"Assists Milestones","ti":"219","op":[4,null,null],"cur":[4,null,null],"px":[139,134]},
+  {"a":"5142718","t":"Assists Milestones","ti":"219","op":[4,null,null],"cur":[5,null,null],"px":[307,134]},
+  {"a":"5142718","t":"Assists Milestones","ti":"219","op":[4,null,null],"cur":[6,null,null],"px":[650,134]},
+  {"a":"5142718","t":"Assists Milestones","ti":"219","op":[4,null,null],"cur":[7,null,null],"px":[1300,134]},
+  {"a":"5142718","t":"Assists Milestones","ti":"219","op":[4,null,null],"cur":[8,null,null],"px":[2200,134]},
+  {"a":"5160992","t":"Assists Milestones","ti":"219","op":[2,null,null],"cur":[2,null,null],"px":[102,101]},
+  {"a":"5160992","t":"Assists Milestones","ti":"219","op":[2,null,null],"cur":[3,null,null],"px":[312,101]},
+  {"a":"5160992","t":"Assists Milestones","ti":"219","op":[2,null,null],"cur":[4,null,null],"px":[830,101]},
+  {"a":"5160992","t":"Assists Milestones","ti":"219","op":[2,null,null],"cur":[5,null,null],"px":[1920,101]},
+  {"a":"5174563","t":"Assists Milestones","ti":"219","op":[4,null,null],"cur":[3,null,null],"px":[-290,-124]},
+  {"a":"5174563","t":"Assists Milestones","ti":"219","op":[4,null,null],"cur":[4,null,null],"px":[-121,-124]},
+  {"a":"5174563","t":"Assists Milestones","ti":"219","op":[4,null,null],"cur":[5,null,null],"px":[178,-124]},
+  {"a":"5174563","t":"Assists Milestones","ti":"219","op":[4,null,null],"cur":[6,null,null],"px":[362,-124]},
+  {"a":"5174563","t":"Assists Milestones","ti":"219","op":[4,null,null],"cur":[7,null,null],"px":[720,-124]},
+  {"a":"5174563","t":"Assists Milestones","ti":"219","op":[4,null,null],"cur":[8,null,null],"px":[1320,-124]},
+  {"a":"5174563","t":"Assists Milestones","ti":"219","op":[4,null,null],"cur":[9,null,null],"px":[2100,-124]},
+  {"a":"6583","t":"Rebounds Milestones","ti":"220","op":[12,null,null],"cur":[6,null,null],"px":[-2500,113]},
+  {"a":"6583","t":"Rebounds Milestones","ti":"220","op":[12,null,null],"cur":[7,null,null],"px":[-1060,113]},
+  {"a":"6583","t":"Rebounds Milestones","ti":"220","op":[12,null,null],"cur":[8,null,null],"px":[-552,113]},
+  {"a":"6583","t":"Rebounds Milestones","ti":"220","op":[12,null,null],"cur":[9,null,null],"px":[-324,113]},
+  {"a":"6583","t":"Rebounds Milestones","ti":"220","op":[12,null,null],"cur":[10,null,null],"px":[-203,113]},
+  {"a":"6583","t":"Rebounds Milestones","ti":"220","op":[12,null,null],"cur":[11,null,null],"px":[-132,113]},
+  {"a":"6583","t":"Rebounds Milestones","ti":"220","op":[12,null,null],"cur":[12,null,null],"px":[115,113]},
+  {"a":"6583","t":"Rebounds Milestones","ti":"220","op":[12,null,null],"cur":[13,null,null],"px":[170,113]},
+  {"a":"6583","t":"Rebounds Milestones","ti":"220","op":[12,null,null],"cur":[14,null,null],"px":[249,113]},
+  {"a":"6583","t":"Rebounds Milestones","ti":"220","op":[12,null,null],"cur":[15,null,null],"px":[363,113]},
+  {"a":"6583","t":"Rebounds Milestones","ti":"220","op":[12,null,null],"cur":[16,null,null],"px":[544,113]},
+  {"a":"6583","t":"Rebounds Milestones","ti":"220","op":[12,null,null],"cur":[17,null,null],"px":[790,113]},
+  {"a":"6583","t":"Rebounds Milestones","ti":"220","op":[12,null,null],"cur":[18,null,null],"px":[1100,113]},
+  {"a":"6583","t":"Rebounds Milestones","ti":"220","op":[12,null,null],"cur":[19,null,null],"px":[1560,113]},
+  {"a":"6583","t":"Rebounds Milestones","ti":"220","op":[12,null,null],"cur":[20,null,null],"px":[2100,113]},
+  {"a":"4277905","t":"Rebounds Milestones","ti":"220","op":[3,null,null],"cur":[3,null,null],"px":[-122,-123]},
+  {"a":"4277905","t":"Rebounds Milestones","ti":"220","op":[3,null,null],"cur":[4,null,null],"px":[197,-123]},
+  {"a":"4277905","t":"Rebounds Milestones","ti":"220","op":[3,null,null],"cur":[5,null,null],"px":[437,-123]},
+  {"a":"4277905","t":"Rebounds Milestones","ti":"220","op":[3,null,null],"cur":[6,null,null],"px":[910,-123]},
+  {"a":"4277905","t":"Rebounds Milestones","ti":"220","op":[3,null,null],"cur":[7,null,null],"px":[1700,-123]},
+  {"a":"4277905","t":"Rebounds Milestones","ti":"220","op":[3,null,null],"cur":[8,null,null],"px":[2700,-123]},
+  {"a":"5142718","t":"Rebounds Milestones","ti":"220","op":[7,null,null],"cur":[3,null,null],"px":[-4000,-125]},
+  {"a":"5142718","t":"Rebounds Milestones","ti":"220","op":[7,null,null],"cur":[4,null,null],"px":[-1020,-125]},
+  {"a":"5142718","t":"Rebounds Milestones","ti":"220","op":[7,null,null],"cur":[5,null,null],"px":[-435,-125]},
+  {"a":"5142718","t":"Rebounds Milestones","ti":"220","op":[7,null,null],"cur":[6,null,null],"px":[-220,-125]},
+  {"a":"5142718","t":"Rebounds Milestones","ti":"220","op":[7,null,null],"cur":[7,null,null],"px":[-122,-125]},
+  {"a":"5142718","t":"Rebounds Milestones","ti":"220","op":[7,null,null],"cur":[8,null,null],"px":[138,-125]},
+  {"a":"5142718","t":"Rebounds Milestones","ti":"220","op":[7,null,null],"cur":[9,null,null],"px":[227,-125]},
+  {"a":"5142718","t":"Rebounds Milestones","ti":"220","op":[7,null,null],"cur":[10,null,null],"px":[371,-125]},
+  {"a":"5142718","t":"Rebounds Milestones","ti":"220","op":[7,null,null],"cur":[11,null,null],"px":[620,-125]},
+  {"a":"5142718","t":"Rebounds Milestones","ti":"220","op":[7,null,null],"cur":[12,null,null],"px":[960,-125]},
+  {"a":"5142718","t":"Rebounds Milestones","ti":"220","op":[7,null,null],"cur":[13,null,null],"px":[1540,-125]},
+  {"a":"5142718","t":"Rebounds Milestones","ti":"220","op":[7,null,null],"cur":[14,null,null],"px":[2100,-125]},
+  {"a":"5142718","t":"Rebounds Milestones","ti":"220","op":[7,null,null],"cur":[15,null,null],"px":[2900,-125]},
+  {"a":"5160992","t":"Rebounds Milestones","ti":"220","op":[7,null,null],"cur":[3,null,null],"px":[-1560,131]},
+  {"a":"5160992","t":"Rebounds Milestones","ti":"220","op":[7,null,null],"cur":[4,null,null],"px":[-551,131]},
+  {"a":"5160992","t":"Rebounds Milestones","ti":"220","op":[7,null,null],"cur":[5,null,null],"px":[-252,131]},
+  {"a":"5160992","t":"Rebounds Milestones","ti":"220","op":[7,null,null],"cur":[6,null,null],"px":[-134,131]},
+  {"a":"5160992","t":"Rebounds Milestones","ti":"220","op":[7,null,null],"cur":[7,null,null],"px":[132,131]},
+  {"a":"5160992","t":"Rebounds Milestones","ti":"220","op":[7,null,null],"cur":[8,null,null],"px":[222,131]},
+  {"a":"5160992","t":"Rebounds Milestones","ti":"220","op":[7,null,null],"cur":[9,null,null],"px":[360,131]},
+  {"a":"5160992","t":"Rebounds Milestones","ti":"220","op":[7,null,null],"cur":[10,null,null],"px":[576,131]},
+  {"a":"5160992","t":"Rebounds Milestones","ti":"220","op":[7,null,null],"cur":[11,null,null],"px":[920,131]},
+  {"a":"5160992","t":"Rebounds Milestones","ti":"220","op":[7,null,null],"cur":[12,null,null],"px":[1400,131]},
+  {"a":"5160992","t":"Rebounds Milestones","ti":"220","op":[7,null,null],"cur":[13,null,null],"px":[2000,131]},
+  {"a":"5160992","t":"Rebounds Milestones","ti":"220","op":[7,null,null],"cur":[14,null,null],"px":[2700,131]},
+  {"a":"5174563","t":"Rebounds Milestones","ti":"220","op":[5,null,null],"cur":[3,null,null],"px":[-505,-111]},
+  {"a":"5174563","t":"Rebounds Milestones","ti":"220","op":[5,null,null],"cur":[4,null,null],"px":[-211,-111]},
+  {"a":"5174563","t":"Rebounds Milestones","ti":"220","op":[5,null,null],"cur":[5,null,null],"px":[-107,-111]},
+  {"a":"5174563","t":"Rebounds Milestones","ti":"220","op":[5,null,null],"cur":[6,null,null],"px":[175,-111]},
+  {"a":"5174563","t":"Rebounds Milestones","ti":"220","op":[5,null,null],"cur":[7,null,null],"px":[326,-111]},
+  {"a":"5174563","t":"Rebounds Milestones","ti":"220","op":[5,null,null],"cur":[8,null,null],"px":[592,-111]},
+  {"a":"5174563","t":"Rebounds Milestones","ti":"220","op":[5,null,null],"cur":[9,null,null],"px":[1040,-111]},
+  {"a":"5174563","t":"Rebounds Milestones","ti":"220","op":[5,null,null],"cur":[10,null,null],"px":[1720,-111]},
+  {"a":"5174563","t":"Rebounds Milestones","ti":"220","op":[5,null,null],"cur":[11,null,null],"px":[2600,-111]},
+  {"a":"6583","t":"3-Point Field Goals Milestones","ti":"221","op":[1,null,null],"cur":[1,null,null],"px":[107,106]},
+  {"a":"6583","t":"3-Point Field Goals Milestones","ti":"221","op":[1,null,null],"cur":[2,null,null],"px":[534,106]},
+  {"a":"6583","t":"3-Point Field Goals Milestones","ti":"221","op":[1,null,null],"cur":[3,null,null],"px":[1840,106]},
+  {"a":"4277905","t":"3-Point Field Goals Milestones","ti":"221","op":[3,null,null],"cur":[1,null,null],"px":[-840,148]},
+  {"a":"4277905","t":"3-Point Field Goals Milestones","ti":"221","op":[3,null,null],"cur":[2,null,null],"px":[-184,148]},
+  {"a":"4277905","t":"3-Point Field Goals Milestones","ti":"221","op":[3,null,null],"cur":[3,null,null],"px":[152,148]},
+  {"a":"4277905","t":"3-Point Field Goals Milestones","ti":"221","op":[3,null,null],"cur":[4,null,null],"px":[361,148]},
+  {"a":"4277905","t":"3-Point Field Goals Milestones","ti":"221","op":[3,null,null],"cur":[5,null,null],"px":[820,148]},
+  {"a":"4277905","t":"3-Point Field Goals Milestones","ti":"221","op":[3,null,null],"cur":[6,null,null],"px":[1680,148]},
+  {"a":"4277905","t":"3-Point Field Goals Milestones","ti":"221","op":[3,null,null],"cur":[7,null,null],"px":[2900,148]},
+  {"a":"5142718","t":"3-Point Field Goals Milestones","ti":"221","op":[2,null,null],"cur":[1,null,null],"px":[-234,189]},
+  {"a":"5142718","t":"3-Point Field Goals Milestones","ti":"221","op":[2,null,null],"cur":[2,null,null],"px":[183,189]},
+  {"a":"5142718","t":"3-Point Field Goals Milestones","ti":"221","op":[2,null,null],"cur":[3,null,null],"px":[600,189]},
+  {"a":"5142718","t":"3-Point Field Goals Milestones","ti":"221","op":[2,null,null],"cur":[4,null,null],"px":[1680,189]},
+  {"a":"5160992","t":"3-Point Field Goals Milestones","ti":"221","op":[2,null,null],"cur":[1,null,null],"px":[-230,190]},
+  {"a":"5160992","t":"3-Point Field Goals Milestones","ti":"221","op":[2,null,null],"cur":[2,null,null],"px":[193,190]},
+  {"a":"5160992","t":"3-Point Field Goals Milestones","ti":"221","op":[2,null,null],"cur":[3,null,null],"px":[630,190]},
+  {"a":"5160992","t":"3-Point Field Goals Milestones","ti":"221","op":[2,null,null],"cur":[4,null,null],"px":[1680,190]},
+  {"a":"5174563","t":"3-Point Field Goals Milestones","ti":"221","op":[3,null,null],"cur":[1,null,null],"px":[-890,151]},
+  {"a":"5174563","t":"3-Point Field Goals Milestones","ti":"221","op":[3,null,null],"cur":[2,null,null],"px":[-189,151]},
+  {"a":"5174563","t":"3-Point Field Goals Milestones","ti":"221","op":[3,null,null],"cur":[3,null,null],"px":[149,151]},
+  {"a":"5174563","t":"3-Point Field Goals Milestones","ti":"221","op":[3,null,null],"cur":[4,null,null],"px":[380,151]},
+  {"a":"5174563","t":"3-Point Field Goals Milestones","ti":"221","op":[3,null,null],"cur":[5,null,null],"px":[880,151]},
+  {"a":"5174563","t":"3-Point Field Goals Milestones","ti":"221","op":[3,null,null],"cur":[6,null,null],"px":[1900,151]},
+  {"a":"6583","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[38,null,null],"cur":[25,null,null],"px":[-1440,-116]},
+  {"a":"6583","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[38,null,null],"cur":[30,null,null],"px":[-481,-116]},
+  {"a":"6583","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[38,null,null],"cur":[35,null,null],"px":[-188,-116]},
+  {"a":"6583","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[38,null,null],"cur":[40,null,null],"px":[120,-116]},
+  {"a":"6583","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[38,null,null],"cur":[45,null,null],"px":[259,-116]},
+  {"a":"6583","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[38,null,null],"cur":[50,null,null],"px":[546,-116]},
+  {"a":"6583","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[38,null,null],"cur":[55,null,null],"px":[1140,-116]},
+  {"a":"6583","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[38,null,null],"cur":[60,null,null],"px":[2100,-116]},
+  {"a":"6583","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[38,null,null],"cur":[38,null,null],"px":[-115,-116]},
+  {"a":"4277905","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[28,null,null],"cur":[15,null,null],"px":[-3700,-108]},
+  {"a":"4277905","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[28,null,null],"cur":[20,null,null],"px":[-600,-108]},
+  {"a":"4277905","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[28,null,null],"cur":[25,null,null],"px":[-190,-108]},
+  {"a":"4277905","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[28,null,null],"cur":[30,null,null],"px":[135,-108]},
+  {"a":"4277905","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[28,null,null],"cur":[35,null,null],"px":[330,-108]},
+  {"a":"4277905","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[28,null,null],"cur":[40,null,null],"px":[770,-108]},
+  {"a":"4277905","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[28,null,null],"cur":[45,null,null],"px":[1700,-108]},
+  {"a":"4277905","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[28,null,null],"cur":[28,null,null],"px":[-107,-108]},
+  {"a":"5142718","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[30,null,null],"cur":[20,null,null],"px":[-770,109]},
+  {"a":"5142718","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[30,null,null],"cur":[25,null,null],"px":[-231,109]},
+  {"a":"5142718","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[30,null,null],"cur":[30,null,null],"px":[113,109]},
+  {"a":"5142718","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[30,null,null],"cur":[35,null,null],"px":[274,109]},
+  {"a":"5142718","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[30,null,null],"cur":[40,null,null],"px":[650,109]},
+  {"a":"5142718","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[30,null,null],"cur":[45,null,null],"px":[1400,109]},
+  {"a":"5142718","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[30,null,null],"cur":[50,null,null],"px":[2600,109]},
+  {"a":"5142718","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[30,null,null],"cur":[29,null,null],"px":[-107,109]},
+  {"a":"5160992","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[18,null,null],"cur":[10,null,null],"px":[-1260,-111]},
+  {"a":"5160992","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[18,null,null],"cur":[15,null,null],"px":[-228,-111]},
+  {"a":"5160992","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[18,null,null],"cur":[20,null,null],"px":[142,-111]},
+  {"a":"5160992","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[18,null,null],"cur":[25,null,null],"px":[405,-111]},
+  {"a":"5160992","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[18,null,null],"cur":[30,null,null],"px":[1040,-111]},
+  {"a":"5160992","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[18,null,null],"cur":[35,null,null],"px":[2100,-111]},
+  {"a":"5160992","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[18,null,null],"cur":[18,null,null],"px":[-109,-111]},
+  {"a":"5174563","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[24,null,null],"cur":[15,null,null],"px":[-830,-110]},
+  {"a":"5174563","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[24,null,null],"cur":[20,null,null],"px":[-237,-110]},
+  {"a":"5174563","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[24,null,null],"cur":[25,null,null],"px":[114,-110]},
+  {"a":"5174563","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[24,null,null],"cur":[30,null,null],"px":[288,-110]},
+  {"a":"5174563","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[24,null,null],"cur":[35,null,null],"px":[730,-110]},
+  {"a":"5174563","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[24,null,null],"cur":[40,null,null],"px":[1640,-110]},
+  {"a":"5174563","t":"Points + Assists + Rebounds Milestones","ti":"225","op":[24,null,null],"cur":[24,null,null],"px":[-106,-110]},
+  {"a":"6583","t":"Points + Assists Milestones","ti":"226","op":[27,null,null],"cur":[15,null,null],"px":[-2800,-113]},
+  {"a":"6583","t":"Points + Assists Milestones","ti":"226","op":[27,null,null],"cur":[20,null,null],"px":[-528,-113]},
+  {"a":"6583","t":"Points + Assists Milestones","ti":"226","op":[27,null,null],"cur":[25,null,null],"px":[-170,-113]},
+  {"a":"6583","t":"Points + Assists Milestones","ti":"226","op":[27,null,null],"cur":[30,null,null],"px":[157,-113]},
+  {"a":"6583","t":"Points + Assists Milestones","ti":"226","op":[27,null,null],"cur":[35,null,null],"px":[413,-113]},
+  {"a":"6583","t":"Points + Assists Milestones","ti":"226","op":[27,null,null],"cur":[40,null,null],"px":[970,-113]},
+  {"a":"6583","t":"Points + Assists Milestones","ti":"226","op":[27,null,null],"cur":[45,null,null],"px":[2000,-113]},
+  {"a":"6583","t":"Points + Assists Milestones","ti":"226","op":[27,null,null],"cur":[27,null,null],"px":[-114,-113]},
+  {"a":"4277905","t":"Points + Assists Milestones","ti":"226","op":[25,null,null],"cur":[15,null,null],"px":[-1480,-111]},
+  {"a":"4277905","t":"Points + Assists Milestones","ti":"226","op":[25,null,null],"cur":[20,null,null],"px":[-328,-111]},
+  {"a":"4277905","t":"Points + Assists Milestones","ti":"226","op":[25,null,null],"cur":[25,null,null],"px":[-111,-111]},
+  {"a":"4277905","t":"Points + Assists Milestones","ti":"226","op":[25,null,null],"cur":[30,null,null],"px":[239,-111]},
+  {"a":"4277905","t":"Points + Assists Milestones","ti":"226","op":[25,null,null],"cur":[35,null,null],"px":[595,-111]},
+  {"a":"4277905","t":"Points + Assists Milestones","ti":"226","op":[25,null,null],"cur":[40,null,null],"px":[1400,-111]},
+  {"a":"4277905","t":"Points + Assists Milestones","ti":"226","op":[25,null,null],"cur":[45,null,null],"px":[2600,-111]},
+  {"a":"5142718","t":"Points + Assists Milestones","ti":"226","op":[22,null,null],"cur":[15,null,null],"px":[-640,-110]},
+  {"a":"5142718","t":"Points + Assists Milestones","ti":"226","op":[22,null,null],"cur":[20,null,null],"px":[-168,-110]},
+  {"a":"5142718","t":"Points + Assists Milestones","ti":"226","op":[22,null,null],"cur":[25,null,null],"px":[177,-110]},
+  {"a":"5142718","t":"Points + Assists Milestones","ti":"226","op":[22,null,null],"cur":[30,null,null],"px":[481,-110]},
+  {"a":"5142718","t":"Points + Assists Milestones","ti":"226","op":[22,null,null],"cur":[35,null,null],"px":[1200,-110]},
+  {"a":"5142718","t":"Points + Assists Milestones","ti":"226","op":[22,null,null],"cur":[40,null,null],"px":[2400,-110]},
+  {"a":"5142718","t":"Points + Assists Milestones","ti":"226","op":[22,null,null],"cur":[22,null,null],"px":[-108,-110]},
+  {"a":"5160992","t":"Points + Assists Milestones","ti":"226","op":[12,null,null],"cur":[5,null,null],"px":[-2100,-110]},
+  {"a":"5160992","t":"Points + Assists Milestones","ti":"226","op":[12,null,null],"cur":[10,null,null],"px":[-195,-110]},
+  {"a":"5160992","t":"Points + Assists Milestones","ti":"226","op":[12,null,null],"cur":[15,null,null],"px":[207,-110]},
+  {"a":"5160992","t":"Points + Assists Milestones","ti":"226","op":[12,null,null],"cur":[20,null,null],"px":[690,-110]},
+  {"a":"5160992","t":"Points + Assists Milestones","ti":"226","op":[12,null,null],"cur":[25,null,null],"px":[1860,-110]},
+  {"a":"5160992","t":"Points + Assists Milestones","ti":"226","op":[12,null,null],"cur":[12,null,null],"px":[-107,-110]},
+  {"a":"5174563","t":"Points + Assists Milestones","ti":"226","op":[20,null,null],"cur":[10,null,null],"px":[-1480,108]},
+  {"a":"5174563","t":"Points + Assists Milestones","ti":"226","op":[20,null,null],"cur":[15,null,null],"px":[-289,108]},
+  {"a":"5174563","t":"Points + Assists Milestones","ti":"226","op":[20,null,null],"cur":[20,null,null],"px":[111,108]},
+  {"a":"5174563","t":"Points + Assists Milestones","ti":"226","op":[20,null,null],"cur":[25,null,null],"px":[311,108]},
+  {"a":"5174563","t":"Points + Assists Milestones","ti":"226","op":[20,null,null],"cur":[30,null,null],"px":[860,108]},
+  {"a":"5174563","t":"Points + Assists Milestones","ti":"226","op":[20,null,null],"cur":[35,null,null],"px":[1960,108]},
+  {"a":"5174563","t":"Points + Assists Milestones","ti":"226","op":[20,null,null],"cur":[19,null,null],"px":[-114,108]},
+  {"a":"6583","t":"Points + Rebounds Milestones","ti":"227","op":[35,null,null],"cur":[20,null,null],"px":[-4100,-122]},
+  {"a":"6583","t":"Points + Rebounds Milestones","ti":"227","op":[35,null,null],"cur":[25,null,null],"px":[-840,-122]},
+  {"a":"6583","t":"Points + Rebounds Milestones","ti":"227","op":[35,null,null],"cur":[30,null,null],"px":[-288,-122]},
+  {"a":"6583","t":"Points + Rebounds Milestones","ti":"227","op":[35,null,null],"cur":[35,null,null],"px":[-123,-122]},
+  {"a":"6583","t":"Points + Rebounds Milestones","ti":"227","op":[35,null,null],"cur":[40,null,null],"px":[184,-122]},
+  {"a":"6583","t":"Points + Rebounds Milestones","ti":"227","op":[35,null,null],"cur":[45,null,null],"px":[400,-122]},
+  {"a":"6583","t":"Points + Rebounds Milestones","ti":"227","op":[35,null,null],"cur":[50,null,null],"px":[850,-122]},
+  {"a":"6583","t":"Points + Rebounds Milestones","ti":"227","op":[35,null,null],"cur":[55,null,null],"px":[1720,-122]},
+  {"a":"4277905","t":"Points + Rebounds Milestones","ti":"227","op":[20,null,null],"cur":[10,null,null],"px":[-2200,-114]},
+  {"a":"4277905","t":"Points + Rebounds Milestones","ti":"227","op":[20,null,null],"cur":[15,null,null],"px":[-356,-114]},
+  {"a":"4277905","t":"Points + Rebounds Milestones","ti":"227","op":[20,null,null],"cur":[20,null,null],"px":[-113,-114]},
+  {"a":"4277905","t":"Points + Rebounds Milestones","ti":"227","op":[20,null,null],"cur":[25,null,null],"px":[242,-114]},
+  {"a":"4277905","t":"Points + Rebounds Milestones","ti":"227","op":[20,null,null],"cur":[30,null,null],"px":[610,-114]},
+  {"a":"4277905","t":"Points + Rebounds Milestones","ti":"227","op":[20,null,null],"cur":[35,null,null],"px":[1440,-114]},
+  {"a":"5142718","t":"Points + Rebounds Milestones","ti":"227","op":[25,null,null],"cur":[15,null,null],"px":[-1600,-126]},
+  {"a":"5142718","t":"Points + Rebounds Milestones","ti":"227","op":[25,null,null],"cur":[20,null,null],"px":[-369,-126]},
+  {"a":"5142718","t":"Points + Rebounds Milestones","ti":"227","op":[25,null,null],"cur":[25,null,null],"px":[-124,-126]},
+  {"a":"5142718","t":"Points + Rebounds Milestones","ti":"227","op":[25,null,null],"cur":[30,null,null],"px":[205,-126]},
+  {"a":"5142718","t":"Points + Rebounds Milestones","ti":"227","op":[25,null,null],"cur":[35,null,null],"px":[501,-126]},
+  {"a":"5142718","t":"Points + Rebounds Milestones","ti":"227","op":[25,null,null],"cur":[40,null,null],"px":[1140,-126]},
+  {"a":"5142718","t":"Points + Rebounds Milestones","ti":"227","op":[25,null,null],"cur":[45,null,null],"px":[2200,-126]},
+  {"a":"5160992","t":"Points + Rebounds Milestones","ti":"227","op":[16,null,null],"cur":[10,null,null],"px":[-750,-124]},
+  {"a":"5160992","t":"Points + Rebounds Milestones","ti":"227","op":[16,null,null],"cur":[15,null,null],"px":[-154,-124]},
+  {"a":"5160992","t":"Points + Rebounds Milestones","ti":"227","op":[16,null,null],"cur":[20,null,null],"px":[202,-124]},
+  {"a":"5160992","t":"Points + Rebounds Milestones","ti":"227","op":[16,null,null],"cur":[25,null,null],"px":[595,-124]},
+  {"a":"5160992","t":"Points + Rebounds Milestones","ti":"227","op":[16,null,null],"cur":[30,null,null],"px":[1460,-124]},
+  {"a":"5160992","t":"Points + Rebounds Milestones","ti":"227","op":[16,null,null],"cur":[16,null,null],"px":[-121,-124]},
+  {"a":"5174563","t":"Points + Rebounds Milestones","ti":"227","op":[20,null,null],"cur":[10,null,null],"px":[-1760,-112]},
+  {"a":"5174563","t":"Points + Rebounds Milestones","ti":"227","op":[20,null,null],"cur":[15,null,null],"px":[-338,-112]},
+  {"a":"5174563","t":"Points + Rebounds Milestones","ti":"227","op":[20,null,null],"cur":[20,null,null],"px":[-107,-112]},
+  {"a":"5174563","t":"Points + Rebounds Milestones","ti":"227","op":[20,null,null],"cur":[25,null,null],"px":[249,-112]},
+  {"a":"5174563","t":"Points + Rebounds Milestones","ti":"227","op":[20,null,null],"cur":[30,null,null],"px":[660,-112]},
+  {"a":"5174563","t":"Points + Rebounds Milestones","ti":"227","op":[20,null,null],"cur":[35,null,null],"px":[1520,-112]},
+  {"a":"6583","t":"Rebounds + Assists Milestones","ti":"327","op":[14,null,null],"cur":[8,null,null],"px":[-2500,-115]},
+  {"a":"6583","t":"Rebounds + Assists Milestones","ti":"327","op":[14,null,null],"cur":[10,null,null],"px":[-600,-115]},
+  {"a":"6583","t":"Rebounds + Assists Milestones","ti":"327","op":[14,null,null],"cur":[12,null,null],"px":[-240,-115]},
+  {"a":"6583","t":"Rebounds + Assists Milestones","ti":"327","op":[14,null,null],"cur":[15,null,null],"px":[125,-115]},
+  {"a":"6583","t":"Rebounds + Assists Milestones","ti":"327","op":[14,null,null],"cur":[18,null,null],"px":[350,-115]},
+  {"a":"6583","t":"Rebounds + Assists Milestones","ti":"327","op":[14,null,null],"cur":[20,null,null],"px":[650,-115]},
+  {"a":"6583","t":"Rebounds + Assists Milestones","ti":"327","op":[14,null,null],"cur":[22,null,null],"px":[1200,-115]},
+  {"a":"6583","t":"Rebounds + Assists Milestones","ti":"327","op":[14,null,null],"cur":[25,null,null],"px":[2500,-115]},
+  {"a":"6583","t":"Rebounds + Assists Milestones","ti":"327","op":[14,null,null],"cur":[14,null,null],"px":[-115,-115]},
+  {"a":"4277905","t":"Rebounds + Assists Milestones","ti":"327","op":[11,null,null],"cur":[8,null,null],"px":[-425,100]},
+  {"a":"4277905","t":"Rebounds + Assists Milestones","ti":"327","op":[11,null,null],"cur":[10,null,null],"px":[-155,100]},
+  {"a":"4277905","t":"Rebounds + Assists Milestones","ti":"327","op":[11,null,null],"cur":[12,null,null],"px":[155,100]},
+  {"a":"4277905","t":"Rebounds + Assists Milestones","ti":"327","op":[11,null,null],"cur":[15,null,null],"px":[500,100]},
+  {"a":"4277905","t":"Rebounds + Assists Milestones","ti":"327","op":[11,null,null],"cur":[18,null,null],"px":[1600,100]},
+  {"a":"4277905","t":"Rebounds + Assists Milestones","ti":"327","op":[11,null,null],"cur":[11,null,null],"px":[100,100]},
+  {"a":"5142718","t":"Rebounds + Assists Milestones","ti":"327","op":[10,null,null],"cur":[5,null,null],"px":[-4000,-135]},
+  {"a":"5142718","t":"Rebounds + Assists Milestones","ti":"327","op":[10,null,null],"cur":[8,null,null],"px":[-350,-135]},
+  {"a":"5142718","t":"Rebounds + Assists Milestones","ti":"327","op":[10,null,null],"cur":[10,null,null],"px":[-135,-135]},
+  {"a":"5142718","t":"Rebounds + Assists Milestones","ti":"327","op":[10,null,null],"cur":[12,null,null],"px":[175,-135]},
+  {"a":"5142718","t":"Rebounds + Assists Milestones","ti":"327","op":[10,null,null],"cur":[15,null,null],"px":[600,-135]},
+  {"a":"5142718","t":"Rebounds + Assists Milestones","ti":"327","op":[10,null,null],"cur":[18,null,null],"px":[1600,-135]},
+  {"a":"5160992","t":"Rebounds + Assists Milestones","ti":"327","op":[8,null,null],"cur":[5,null,null],"px":[-650,-105]},
+  {"a":"5160992","t":"Rebounds + Assists Milestones","ti":"327","op":[8,null,null],"cur":[8,null,null],"px":[-105,-105]},
+  {"a":"5160992","t":"Rebounds + Assists Milestones","ti":"327","op":[8,null,null],"cur":[10,null,null],"px":[235,-105]},
+  {"a":"5160992","t":"Rebounds + Assists Milestones","ti":"327","op":[8,null,null],"cur":[12,null,null],"px":[550,-105]},
+  {"a":"5160992","t":"Rebounds + Assists Milestones","ti":"327","op":[8,null,null],"cur":[15,null,null],"px":[1600,-105]},
+  {"a":"5174563","t":"Rebounds + Assists Milestones","ti":"327","op":[9,null,null],"cur":[5,null,null],"px":[-1000,100]},
+  {"a":"5174563","t":"Rebounds + Assists Milestones","ti":"327","op":[9,null,null],"cur":[8,null,null],"px":[-160,100]},
+  {"a":"5174563","t":"Rebounds + Assists Milestones","ti":"327","op":[9,null,null],"cur":[9,null,null],"px":[100,100]},
+  {"a":"5174563","t":"Rebounds + Assists Milestones","ti":"327","op":[9,null,null],"cur":[10,null,null],"px":[165,100]},
+  {"a":"5174563","t":"Rebounds + Assists Milestones","ti":"327","op":[9,null,null],"cur":[12,null,null],"px":[390,100]},
+  {"a":"5174563","t":"Rebounds + Assists Milestones","ti":"327","op":[9,null,null],"cur":[15,null,null],"px":[1300,100]}
+ ]
+  }
+ },
+ "names": {
+  "3995": [
+   "Jrue Holiday",
+   "POR"
+  ],
+  "6583": [
+   "Anthony Davis",
+   "WSH"
+  ],
+  "6606": [
+   "Damian Lillard",
+   "POR"
+  ],
+  "6609": [
+   "Khris Middleton",
+   "WSH"
+  ],
+  "2581184": [
+   "Anthony Gill",
+   "WSH"
+  ],
+  "4066211": [
+   "Robert Williams III",
+   "POR"
+  ],
+  "4066399": [
+   "Micah Potter",
+   "POR"
+  ],
+  "4277905": [
+   "Trae Young",
+   "WSH"
+  ],
+  "4278129": [
+   "Deandre Ayton",
+   "WSH"
+  ],
+  "4279888": [
+   "Ja Morant",
+   "POR"
+  ],
+  "4431736": [
+   "Toumani Camara",
+   "POR"
+  ],
+  "4432819": [
+   "Tre Mann",
+   "WSH"
+  ],
+  "4432907": [
+   "Justin Champagnie",
+   "WSH"
+  ],
+  "4578893": [
+   "Vit Krejci",
+   "POR"
+  ],
+  "4592435": [
+   "Branden Carlson",
+   "POR"
+  ],
+  "4593043": [
+   "John Tonje",
+   "POR"
+  ],
+  "4606840": [
+   "Jamir Watkins",
+   "WSH"
+  ],
+  "4683021": [
+   "Deni Avdija",
+   "POR"
+  ],
+  "4683678": [
+   "Scoot Henderson",
+   "POR"
+  ],
+  "4703889": [
+   "Jayson Kent",
+   "POR"
+  ],
+  "4706557": [
+   "Chris Youngblood",
+   "POR"
+  ],
+  "4845374": [
+   "Bub Carrington",
+   "WSH"
+  ],
+  "4914336": [
+   "Shaedon Sharpe",
+   "POR"
+  ],
+  "4997537": [
+   "Tristan Vukcevic",
+   "WSH"
+  ],
+  "5081727": [
+   "Sidy Cissoko",
+   "POR"
+  ],
+  "5104155": [
+   "Bilal Coulibaly",
+   "WSH"
+  ],
+  "5105565": [
+   "Donovan Clingan",
+   "POR"
+  ],
+  "5105841": [
+   "Felix Okpara",
+   "WSH"
+  ],
+  "5106708": [
+   "John Ukomadu",
+   "WSH"
+  ],
+  "5142718": [
+   "AJ Dybantsa",
+   "WSH"
+  ],
+  "5144126": [
+   "Will Riley",
+   "WSH"
+  ],
+  "5160992": [
+   "Alex Sarr",
+   "WSH"
+  ],
+  "5174563": [
+   "Kyshawn George",
+   "WSH"
+  ],
+  "5217746": [
+   "Yang Hansen",
+   "POR"
+  ],
+  "5238230": [
+   "Tre Johnson",
+   "WSH"
+  ]
+ }
+}
