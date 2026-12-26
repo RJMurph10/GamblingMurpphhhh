@@ -57,6 +57,7 @@ export function parseSpread(
 ): [code: string, points: string] | null {
   const m = String(text ?? "")
     .trim()
-    .match(/^([A-Za-z][A-Za-z0-9&.']*)\s*([+-]?\d+(?:\.\d+)?)/);
+    // Miami (Ohio) is "M-OH": a hyphen counts when a letter follows it
+    .match(/^([A-Za-z][A-Za-z0-9&.']*(?:-[A-Za-z][A-Za-z0-9&.']*)*)\s*([+-]?\d+(?:\.\d+)?)/);
   return m ? [m[1], m[2]] : null;
 }

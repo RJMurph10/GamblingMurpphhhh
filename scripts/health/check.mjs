@@ -418,6 +418,57 @@ await Promise.all([
   checkSite(),
 ]);
 
+// ---------------------------------------------------------------- picks nobody would notice are missing
+/** The saved schedules, read the way the ★ rules read them. All three of these went wrong in fall 2026. */
+async function checkRules() {
+  const saved = async (league) => {
+    const r = await getJson(
+      `https://raw.githubusercontent.com/${REPO}/game-snapshots/${league}/schedule.json`,
+    );
+    const d = r.json?.data ?? r.json;
+    return Array.isArray(d) ? d : (d?.games ?? []);
+  };
+  // a game with a betting line is almost never against a school outside Division I
+  for (const [league, name] of [
+    ["cbb", "Men's college basketball"],
+    ["wcbb", "Women's college basketball"],
+  ]) {
+    if (
+      !due(
+        WINTER.filter((m) => m < 5 || m > 10),
+        24 * 14,
+      )
+    )
+      continue;
+    const lined = (await saved(league)).filter((g) => g.open?.total != null);
+    const out = lined.filter((g) => g.nonDivisionI);
+    const share = lined.length ? out.length / lined.length : 0;
+    add(
+      "Rules",
+      `rules:${league}:d1`,
+      `${name}: every team recognized`,
+      share > 0.05 ? "fail" : "ok",
+      `${out.length} of ${lined.length} games with a line are marked non-Division I and get no ★`,
+    );
+  }
+  if (due(FOOTBALL, 24 * 14)) {
+    const games = (await saved("cfb")).filter((g) => !g.fcs && /[-+]?\d/.test(g.spread ?? ""));
+    const lost = games.filter((g) => {
+      const code = String(g.spread).split(" ")[0].toUpperCase();
+      const refs = (g.teamRefs ?? []).map((t) => String(t.abbr).toUpperCase());
+      return refs.length > 0 && !/^(EVEN|PK|PICK)/.test(code) && !refs.includes(code);
+    });
+    add(
+      "Rules",
+      "rules:cfb:spreads",
+      "College football: every spread readable",
+      lost.length > games.length * 0.02 ? "fail" : "ok",
+      `${lost.length} of ${games.length} spreads name a team that isn't in the game`,
+    );
+  }
+}
+await checkRules().catch((e) => add("Rules", "rules", "Rule checks", "warn", String(e)));
+
 const path = join(SITE, "health", "status.json");
 let prev = { checks: [] };
 try {

@@ -25,10 +25,11 @@ const TONE: Record<HealthStatus, string> = {
   fail: "bg-loss/10 text-loss ring-loss/25",
 };
 const LABEL: Record<HealthStatus, string> = { ok: "OK", warn: "Check", fail: "Broken" };
-const GROUPS = ["Jobs", "Data", "Feeds", "Quotas", "Site"];
+const GROUPS = ["Jobs", "Data", "Rules", "Feeds", "Quotas", "Site"];
 const BLURB: Record<string, string> = {
   Jobs: "Scheduled GitHub jobs: did the last run succeed, and has one succeeded recently enough for the season?",
   Data: "The files the site reads: when each last changed.",
+  Rules: "Are ★ rules quietly skipping games (teams or spreads the site can't read)?",
   Feeds: "Outside sources: do they still answer in the shape our code expects?",
   Quotas: "Paid and free API allowances.",
   Site: "The published website.",

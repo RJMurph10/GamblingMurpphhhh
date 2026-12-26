@@ -38,3 +38,11 @@ describe("spread favorite", () => {
     expect(spreadFavorite(parsed![0], uk, tamu)).toBe(tamu);
   });
 });
+
+describe("codes with a hyphen", () => {
+  it("reads Miami (Ohio), M-OH", () => {
+    expect(parseSpread("M-OH -2.5")).toEqual(["M-OH", "-2.5"]);
+    expect(parseSpread("LAC -3")).toEqual(["LAC", "-3"]);
+    expect(parseSpread("BUF-3")).toEqual(["BUF", "-3"]);
+  });
+});
