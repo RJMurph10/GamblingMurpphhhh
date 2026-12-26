@@ -208,3 +208,27 @@ describe("total picks at the opener", () => {
     expect(rowFor({ ...g, open: undefined }, pred).total).toMatchObject({ pick: "under", line: 146, result: "win" });
   });
 });
+
+describe("★★ picks", () => {
+  const g = (spread: number, total = 140) => game("9", "a", "b", null, null, "2027-01-08T00:00Z", { open: { spread, total }, odds: { spread, total, mlHome: null, mlAway: null } });
+  const at = (margin: number, total: number, spread: number) =>
+    rowFor(g(spread), { home: 0, away: 0, margin, total, possessions: 70, homeWinProb: 0.5 });
+
+  it("stars spreads by edge and by how big the opening spread is", () => {
+    expect(at(4.5, 140, -10).spread).toMatchObject({ pick: "away", stars: 1 }); // 5.5 off a 10-point spread
+    expect(at(3, 140, -10).spread?.stars).toBe(2);
+    expect(at(24.5, 140, -30).spread).toBeNull(); // 5.5 off a 30-point spread
+    expect(at(22, 140, -30).spread?.stars).toBe(1);
+  });
+
+  it("gives totals ★★ at 10+ points off the opener", () => {
+    expect(at(10, 147, -10).best?.stars).toBe(1);
+    expect(at(10, 150, -10).best?.stars).toBe(2);
+  });
+
+  it("likes totals with an opening spread of 10.5 to 20 and skips bigger ones", () => {
+    expect(at(12, 147, -10.5).best?.stars).toBe(2);
+    expect(at(18, 147, -20).best?.stars).toBe(2);
+    expect(at(22, 152, -20.5).best).toBeNull();
+  });
+});

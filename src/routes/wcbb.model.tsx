@@ -19,11 +19,11 @@ export const Route = createFileRoute("/wcbb/model")({
   component: WcbbModelPage,
 });
 
-/** Season, ★ wins, ★ losses, ★ units (blended totals 4+ pts off the opener, graded at the opener). */
+/** Season, ★ wins, ★ losses, ★ units (blended totals 4+ pts off the opener, graded at the opener; roster ratings). */
 const BEST: [string, number, number, number][] = [
-  ["2023-24", 163, 127, 21.2],
-  ["2024-25", 209, 139, 51.0],
-  ["2025-26", 128, 95, 21.4],
+  ["2023-24", 185, 130, 38.2],
+  ["2024-25", 207, 138, 50.2],
+  ["2025-26", 132, 95, 25.0],
 ];
 
 /** Season, ATS %, ATS picks, ATS units, O/U %, O/U picks, O/U units, model margin miss, line miss, model total miss, line total miss. */
@@ -32,6 +32,25 @@ const BACKTEST: [string, number, number, number, number, number, number, number,
   ["2023-24", 55.1, 1751, 89.4, 57.0, 1115, 97.3, 10.38, 10.27, 13.01, 13.07],
   ["2024-25", 49.9, 696, -33.5, 56.4, 346, 26.3, 10.22, 9.69, 12.7, 12.64],
   ["2025-26", 53.7, 592, 15.1, 51.4, 317, -5.8, 10.54, 9.87, 12.48, 12.29],
+];
+
+/** The other two ★ rules: season, wins, losses. Short-handed at the closing spread, tournament unders at the closing total. */
+const MORE_STARS: { name: string; note: string; seasons: [string, number, number][] }[] = [
+  {
+    name: "★ Short-handed: against the spread",
+    note: "Bet against the team missing 35+ more minutes a game of regulars than its opponent, on spreads of 14 or less, unless our ratings are 4+ points the other way. A regular averages 15+ minutes; missing means the player also sat out the last game, so it's known before the line opens. At the prices actually saved it made +124u (+21% ROI). Most of it came before 2024-25, when more games had lines.",
+    seasons: [["2021-22", 67, 21], ["2022-23", 179, 107], ["2023-24", 92, 49], ["2024-25", 22, 18], ["2025-26", 16, 8], ["2026-27 to Dec 23", 7, 4]],
+  },
+  {
+    name: "★★ Short-handed and our ratings agree",
+    note: "The same bet when the ratings alone also like the healthier team against the line. +93u at saved prices (+30% ROI), up every season, but only 38 bets since 2024-25. Stars show strength; every bet is 1 unit.",
+    seasons: [["2021-22", 38, 11], ["2022-23", 95, 45], ["2023-24", 58, 28], ["2024-25", 15, 6], ["2025-26", 9, 3], ["2026-27 to Dec 23", 3, 2]],
+  },
+  {
+    name: "★ Conference tournament unders",
+    note: "Under in March conference tournament games at neutral sites. NCAA tournament games don't show it (89-91). ★★ when the model's total is under the line too: 245-150 (62.0%), up every season.",
+    seasons: [["2021-22", 110, 78], ["2022-23", 142, 98], ["2023-24", 123, 85], ["2024-25", 93, 68], ["2025-26", 54, 36]],
+  },
 ];
 
 const u = (n: number) => `${n > 0 ? "+" : ""}${n.toFixed(1)}u`;
@@ -68,14 +87,13 @@ function WcbbModelPage() {
               <b>Totals against the opening line: an edge.</b> The projection is a 50/50 blend of the efficiency
               model and the market&apos;s own view of each team (ratings fit to earlier games&apos; closing lines).
               Once both teams have 3+ games, when that total is {BEST_TOTAL_EDGE}+ points from the opening total the
-              pick went <b>163-127, 209-139 and 128-95</b> in the three seasons ESPN has openers for (2023-24 to
-              2025-26): 500-361, 58.1%, +94 units. Break-even is 52.4%. At 3+ points it was 749-573 (56.7%), every
-              season positive too. Against the <i>closing</i> total the same blended picks hit about 52%, so bet early.
+              pick went <b>185-130, 207-138 and 132-95</b> in the three seasons ESPN has openers for (2023-24 to
+              2025-26): 524-363, 59.1%, +113 units. Break-even is 52.4%. Bet early: the opener is the better number.
               Those are the ★ best bets, and every total pick (2+ points off) is graded at the opener as well.
             </p>
             <p>
-              <b>Spreads: no steady edge.</b> 4+ points off the opening spread went 55%, 48% and 53%: not every season,
-              so not a ★.
+              <b>Model spreads: no steady edge.</b> 4+ points off the opening spread wasn&apos;t positive every season, so
+              it&apos;s not a ★. Betting against <b>short-handed teams</b> is: see the ★ rules below.
             </p>
             <p>
               <b>Fewer games have lines.</b> ESPN shows lines for about half of women&apos;s games in 2023-24 and only
@@ -110,12 +128,34 @@ function WcbbModelPage() {
             </table>
           </div>
           <p className="px-4 py-3 text-sm text-mute">
-            Honest caveats: three seasons and 861 bets, positive every season and at every edge size from 2 to 8
-            points, so it isn&apos;t one lucky setting. Openers can come with low limits or move fast. No ★ picks in
+            Honest caveats: these are backtests, three seasons and 887 bets, positive every season. Openers can come with low limits or move fast. No ★ picks in
             the first week or so of the season (the market view needs games). The site grades every ★ pick this
             season at its opening total.
           </p>
         </Panel>
+
+        {MORE_STARS.map((r) => {
+          const w = r.seasons.reduce((a, s) => a + s[1], 0);
+          const l = r.seasons.reduce((a, s) => a + s[2], 0);
+          return (
+            <Panel key={r.name} padded={false}>
+              <PanelHeader title={r.name} aside={<span className="label-mono">backtest · 1u at −110</span>} />
+              <table className="w-full text-sm">
+                <tbody className="divide-y divide-line/5 font-mono text-xs">
+                  {[...r.seasons, ["All", w, l] as [string, number, number]].map(([s, a, b]) => (
+                    <tr key={s} className={s === "All" ? "font-semibold" : ""}>
+                      <td className="px-4 py-2">{s}</td>
+                      <td className="px-2 py-2 text-right">{a}-{b}</td>
+                      <td className={`px-2 py-2 text-right ${(a / (a + b)) * 100 >= BREAK_EVEN ? "text-win" : "text-loss"}`}>{((a / (a + b)) * 100).toFixed(1)}%</td>
+                      <td className={`px-4 py-2 text-right ${a / 1.1 - b > 0 ? "text-win" : "text-loss"}`}>{u(a / 1.1 - b)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <p className="px-4 py-3 text-sm text-mute">{r.note}</p>
+            </Panel>
+          );
+        })}
 
         <Panel>
           <h2 className="font-disp text-xl font-semibold uppercase tracking-tight">How it works</h2>
@@ -130,8 +170,9 @@ function WcbbModelPage() {
               played and where.
             </li>
             <li>
-              Ratings <b>start from last season</b> (75% kept, 70% of tempo, worth five games of evidence) and then
-              follow this season, with a game&apos;s weight halving every 30 days so recent form counts more.
+              Ratings <b>start from the roster</b>: what each returning player and transfer did last season and for how
+              good a team (worth five games of evidence). That cut the preseason miss by 14–25% compared with using last
+              season&apos;s team. Then they follow this season, with a game&apos;s weight halving every 30 days so recent form counts more.
             </li>
             <li>
               <b>Home court is worth 4 points per 100 possessions</b> (about 2.8 points a game), nothing at neutral

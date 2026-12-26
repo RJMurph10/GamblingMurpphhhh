@@ -6,7 +6,8 @@ the season's saved results. Reads saved files and sportsdataverse's free box sco
   python nba.py --site props-site --data line-history/data --cache boxes
   in   <site>/nba/upcoming.json, <site>/nba/<season>/*.json, <data>/nba/<season>/*.json (opening spread and total),
        <data>/injuries/nba/*.json
-  out  <site>/nba/model-props.json
+  out  <site>/nba/model-props.json (picks, and `against`: rebound unders this model says to skip, which the props
+       page takes off the older ★ rebound list; those lost 34 units over 2,212 bets, 2023-24 to 2026-27)
 """
 import argparse
 import glob
@@ -115,6 +116,7 @@ def main():
     target = os.path.join(a.site, "nba", "model-props.json")
     saved = read(target, {}) or {}
     picks = saved.get("picks", []) if saved.get("season") == label else []
+    against = []  # rebound lines where our chance of the under is below what its price needs
     rows = list(board_rows(read(os.path.join(a.site, "nba", "upcoming.json"), []), now))
     if rows:
         weights = read(os.path.join(HERE, "nba_weights.json"))
@@ -150,6 +152,8 @@ def main():
             mu = float(getattr(r, f"proj_{market}"))
             f = float(under_chance(mu, line, over, under, 0.8 * r.ms / r.em, weights[market]))
             edge = f - float(chance_of(under))
+            if market == "Rebounds" and edge < 0:
+                against.append(f"{g['id']}|{e.norm(name)}")
             if edge <= MIN_EDGE or (str(g["id"]), e.norm(name), market) in have:
                 continue
             picks.append(dict(id=str(g["id"]), date=g["date"], game=g["name"], player=name, team=team, market=market,
@@ -157,7 +161,7 @@ def main():
                               edge=round(edge, 3), stars=0 if market not in BETS else 2 if edge > STAR2 else 1,
                               worst=worst_price(f, MIN_EDGE, LOW), at=stamp(now)))
     grade(picks, a.site, "nba", label, now)
-    save(target, picks, label, LIVE_FROM, now, len(rows))
+    save(target, picks, label, LIVE_FROM, now, len(rows), against=sorted(set(against)))
 
 
 if __name__ == "__main__":

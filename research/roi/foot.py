@@ -1,0 +1,14 @@
+exec(open('/home/claude/roi/tune.py').read()); import subprocess,os; c=lambda s,b,l:pd.cut(s,b,labels=l).astype(str); os.chdir('/home/claude/roi/fb')
+d=pd.read_csv('football.csv'); g=d[(d.league=='cfb')&d.home_pts.notna()].copy(); g['date']=g.kickoff; g['open']=g.total_open; g['so']=g.spread_open; g.to_csv('cfb_games.csv',index=False)
+r=subprocess.run(['python3','/home/claude/nbaprops/research/football/scripts/cfb_totals_open.py'],capture_output=True,text=True); print(r.stdout[-900:],r.stderr[-600:])
+p=pd.read_csv('preds.csv'); p=p[p.open.notna()&p.m_blend.notna()&(p.week>=3)&(p.season>=2018)]; e=p.m_blend-p.open; q=p[e.abs()>=4].copy(); e=e[q.index]; v=np.sign(e)*(q.tot-q.open); q['p']=np.where(v>0,1/1.1,np.where(v<0,-1.,0)); q['gid']=q.game_id; q['s']=q.season.astype(str)
+q['edge']=c(e.abs(),[3.9,5,6,8,99],['4-5','5-6','6-8','8+']); q['side']=np.where(e>0,'over','under'); q['spread']=c(q.spread_close.abs() if q.spread_open.isna().all() else q.spread_open.abs(),[-1,7,14,24,90],['0-7','7.5-14','14.5-24','24+']); q['tl']=c(q.open,[0,48,55,62,200],['<48','48-55','55-62','62+']); q['wk']=c(q.week,[0,5,9,30],['wk 3-5','wk 6-9','wk 10+']); q['both']=(np.sign(q.m_8-q.open)==np.sign(q.m_mkt-q.open)).astype(str)
+go('CFB totals 4+ off the opener',q,['edge','side','spread','tl','wk','both'],sorted(q.s.unique()),3,60)
+n=d[(d.league=='nfl')&d.home_pts.notna()].copy(); n['gid']=n.game_id
+def bets(x,v): x=x.copy(); x['p']=np.where(v>0,1/1.1,np.where(v<0,-1.,0)); x['yr']=x.season; x['s']=pd.cut(x.season,[1998,2003,2008,2013,2018,2022,2030],labels=['A99-03','B04-08','C09-13','D14-18','E19-22','F23-25']).astype(str); return x
+O=['A99-03','B04-08','C09-13','D14-18','E19-22','F23-25']
+def common(x): x['tl']=c(x.total_close,[0,40,44,48,90],['<=40','40.5-44','44.5-48','48.5+']); x['wk']=c(x.week,[0,6,12,30],['wk1-6','wk7-12','wk13+']); x['div']=x.div_game.astype(str); return x
+exec(open('/home/claude/roi/tune.py').read().replace('len(tr)<300','len(tr)<100'))
+w=n[(n.wind>=10)&n.total_close.notna()]; w=common(bets(w,w.total_close-w.pts)); w['wd']=c(w.wind,[0,12,15,19,90],['10-12','13-15','16-19','20+']); w['sp']=c(w.spread_close.abs(),[-1,3,7,40],['0-3','3.5-7','7.5+']); w['cold']=c(w.temp,[-50,32,50,120],['<=32','33-50','50+']); go('NFL wind unders 10+ mph',w,['wd','tl','wk','div','sp','cold'],O,3,60)
+h=n[(n.spread_close>=7)&~(n.away_last_margin<=-28)]; h=common(bets(h,h.margin+h.spread_close)); h['sp']=c(h.spread_close,[6.9,7.1,9.6,60],['7','7.5-9.5','10+']); h['last']=np.where(h.home_last_margin<=-14,'lost by 14+','no'); go('NFL home underdogs 7+',h,['sp','tl','wk','div','last'],O,3,40)
+b=n[(n.away_last_margin<=-28)&~(n.spread_close>=7)]; b=common(bets(b,-(b.margin+b.spread_close))); b['sp']=np.where(b.spread_close<0,np.where(b.spread_close<=-7,'dog 7+','dog <7'),'fav'); go('NFL road bounce-back',b,['sp','tl','wk','div'],O,3,30)

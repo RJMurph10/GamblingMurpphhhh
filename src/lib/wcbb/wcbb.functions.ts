@@ -6,6 +6,7 @@ import {
   fetchFinalPoll,
   fetchPastTeamSeason,
 } from "@/lib/shared/college-hoops-history.server";
+import type { WcbbOutFile } from "./wcbb-out";
 import { espnSeasonOf, type ApPoll } from "@/lib/shared/college-polls";
 import {
   fetchWcbbGameDetail,
@@ -22,6 +23,20 @@ export const getWcbbSchedule = createServerFn({ method: "GET" }).handler(async (
     // only the live games' days from ESPN; the rest from the saved copy
     live: (busy) => fetchWcbbDays(etDays(busy)),
   }),
+);
+
+/** Regulars each team is missing, for the ★ short-handed pick; null until the job has run. */
+export const getWcbbOut = createServerFn({ method: "GET" }).handler(
+  async (): Promise<WcbbOutFile | null> => {
+    try {
+      const res = await fetch(
+        "https://raw.githubusercontent.com/RJMurph10/gamblingnfl/props-site/wcbb/out.json",
+      );
+      return res.ok ? ((await res.json()) as WcbbOutFile) : null;
+    } catch {
+      return null;
+    }
+  },
 );
 
 /** AP Top 25 (team id → rank). */

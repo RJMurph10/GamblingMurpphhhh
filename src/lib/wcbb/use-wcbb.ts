@@ -4,8 +4,9 @@ import type { WcbbGameDetail } from "./wcbb";
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { withPollRanks } from "@/lib/shared/college-polls";
-import { getWcbbGameDetail, getWcbbFinalRank, getWcbbPastTeamSeason, getWcbbPolls, getWcbbRankings, getWcbbTeamSchedule, getWcbbRoster, getWcbbSchedule } from "./wcbb.functions";
+import { getWcbbGameDetail, getWcbbFinalRank, getWcbbOut, getWcbbPastTeamSeason, getWcbbPolls, getWcbbRankings, getWcbbTeamSchedule, getWcbbRoster, getWcbbSchedule } from "./wcbb.functions";
 import type { WcbbConference, WcbbGame, WcbbSchedule, WcbbTeamRef } from "./wcbb";
+import { withOut } from "./wcbb-out";
 import { runWcbbModel, type WcbbModelRow } from "./wcbb-model";
 
 const EMPTY: WcbbSchedule = { season: "", games: [], teams: [], conferences: [], updated: null };
@@ -27,18 +28,19 @@ export function useWcbbSchedule(refetchMs: number | false = 60_000) {
   const data: WcbbSchedule = query.data ?? EMPTY;
   const rankings = useWcbbRankings();
   const polls = useWcbbPolls(data.season);
+  const out = useQuery({ queryKey: ["wcbb-out"], queryFn: () => getWcbbOut(), staleTime: 30 * 60_000, retry: 1 });
   // AP ranks on every game: the poll of the week a finished game was played, and the live poll for
   // games not yet final (so a new poll shows at once and a team that drops out loses its number)
   const games: WcbbGame[] = useMemo(
-    () => withPollRanks(data.games, polls.data, rankings.data),
-    [data.games, polls.data, rankings.data],
+    () => withOut(withPollRanks(data.games, polls.data, rankings.data), out.data),
+    [data.games, polls.data, rankings.data, out.data],
   );
   const teams = useMemo(() => new Map<string, WcbbTeamRef>(data.teams.map((t) => [t.id, t])), [data.teams]);
   const conferences = useMemo(
     () => new Map<string, WcbbConference>(data.conferences.map((c) => [c.id, c])),
     [data.conferences],
   );
-  return { ...query, season: data.season, games, teams, conferences, updated: data.updated, rankings: rankings.data ?? {} };
+  return { ...query, isLoading: query.isLoading || out.isLoading, season: data.season, games, teams, conferences, updated: data.updated, rankings: rankings.data ?? {} };
 }
 
 export function useWcbbRankings() {

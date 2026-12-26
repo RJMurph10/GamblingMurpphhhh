@@ -369,6 +369,20 @@ function mergeOdds(live: WcbbOdds | undefined, stored: WcbbOdds | undefined): Wc
   return out;
 }
 
+/**
+ * Division I conferences ESPN's list leaves out (it stops alphabetically after the SEC). Without them their
+ * teams counted as non-Division I: no ★ picks and a quarter weight in the ratings.
+ */
+export const MISSING_D1: WcbbConference[] = [
+  { id: "24", name: "Southern Conference", short: "SoCon" },
+  { id: "25", name: "Southland Conference", short: "Southland" },
+  { id: "26", name: "Southwestern Athletic Conference", short: "SWAC" },
+  { id: "47", name: "Summit League", short: "Summit" },
+  { id: "27", name: "Sun Belt Conference", short: "Sun Belt" },
+  { id: "29", name: "West Coast Conference", short: "WCC" },
+  { id: "30", name: "Western Athletic Conference", short: "WAC" },
+];
+
 /** Division I conferences and their teams, straight from ESPN (cached for 12 hours). */
 function loadConferences(): Promise<{ conferences: WcbbConference[]; teams: WcbbTeamRef[] }> {
   return cached("conferences", 12 * HOUR, async () => {
@@ -404,9 +418,10 @@ async function loadSchedule(): Promise<WcbbSchedule> {
     const fromFile = teamFromFile(id, t);
     teams.set(id, known ? { ...fromFile, ...known, confId: known.confId || fromFile.confId } : fromFile);
   }
-  const conferences: WcbbConference[] = groups.conferences.length
+  const listed: WcbbConference[] = groups.conferences.length
     ? groups.conferences
     : Object.entries(file?.conferences ?? {}).map(([id, [name, short]]) => ({ id, name, short }));
+  const conferences: WcbbConference[] = [...listed, ...MISSING_D1.filter((c) => !listed.some((l) => l.id === c.id))];
 
   const byId = new Map<string, WcbbGame>();
   for (const row of file?.games ?? []) byId.set(row[0], gameFromRow(row, teams));

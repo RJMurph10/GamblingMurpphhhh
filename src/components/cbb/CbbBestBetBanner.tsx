@@ -13,6 +13,7 @@ export interface CbbBestBet {
   /** "Over 134.5", or the team and its line. */
   bet: { text: string; team?: CbbModelRow["game"]["home"]["team"] };
   why: string;
+  stars: 1 | 2;
   result: PickResult | null;
 }
 
@@ -32,6 +33,7 @@ export function cbbBestBets(row: CbbModelRow | null | undefined): CbbBestBet[] {
         b.rule === "conf"
           ? `${UNDER_CONFERENCES[row.game.home.team.confId] ?? "Conference"} conference game: the under · closing total`
           : `Model total ${one(row.pred.total)} vs the opener · bet at the opener`,
+      stars: b.stars,
       result: b.result,
     });
   }
@@ -43,6 +45,7 @@ export function cbbBestBets(row: CbbModelRow | null | undefined): CbbBestBet[] {
       key: "spread",
       bet: { text: `${side.team.abbr} ${signed(line)}`, team: side.team },
       why: `Model has ${side.team.abbr} ${one(s.edge)} pts better than the opening spread · bet at the opener`,
+      stars: s.stars,
       result: s.result,
     });
   }
@@ -60,7 +63,7 @@ export function CbbBestBetBanner({ row }: { row: CbbModelRow | null | undefined 
       {picks.map((p) => (
         <div key={p.key} className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
           <span className="font-mono text-[11px] uppercase tracking-wider text-acc">
-            ★ Best bet
+            {"★".repeat(p.stars)} Best bet
           </span>
           <span className="inline-flex items-center gap-1.5 font-mono font-semibold">
             {p.bet.team ? <CbbLogo team={p.bet.team} className="size-4" /> : null}

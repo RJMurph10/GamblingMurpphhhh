@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 import nba as run
 import common
 
+assert [common.norm(x) for x in ("Nikola Jokić", "Derrick Jones Jr.", "Karl-Anthony Towns")] == ["nikolajokic", "derrickjones", "karlanthonytowns"]
 w = {"spread": 0.3, "weights": [0, 0.8, 0.3]}
 low, high = (float(common.under_chance(mu, 6.5, -110, -110, 0.2, w)) for mu in (4.5, 8.5))
 assert low > 0.5 > high  # a projection under the line makes the under likelier

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { withStarProps } from "@/components/home/HomeModelProbes";
-import { modelPropsRecord, type ModelPropPick } from "@/lib/shared/model-props";
+import { modelPropsRecord, propKey, type ModelPropPick } from "@/lib/shared/model-props";
 
 const pick = (price: number, result?: ModelPropPick["result"]): ModelPropPick => ({
   id: "1",
@@ -54,5 +54,13 @@ describe("★ props on the home page", () => {
   });
   it("changes nothing before any pick is graded", () => {
     expect(withStarProps(base, points, [pick(100)])).toEqual({ rec: base, points });
+  });
+});
+
+describe("the rebound skip list", () => {
+  it("writes a player's key the way the job does", () => {
+    expect(propKey("401", "Nikola Jokić")).toBe("401|nikolajokic");
+    expect(propKey("401", "Derrick Jones Jr.")).toBe("401|derrickjones");
+    expect(propKey("401", "Karl-Anthony Towns")).toBe("401|karlanthonytowns");
   });
 });

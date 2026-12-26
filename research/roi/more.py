@@ -1,0 +1,9 @@
+exec(open('/home/claude/roi/tune.py').read().replace('len(tr)<300','len(tr)<200')); c=lambda s,b,l:pd.cut(s,b,labels=l).astype(str)
+d=pd.read_csv('nbat/open.csv'); d=d[d.line_total.notna()&d.to_edge.notna()&(d.to_pick!='')]; d=d[d.to_edge>=5].copy(); v=np.where(d.to_result=='win',1/1.1,np.where(d.to_result=='loss',-1.,0)); d['p']=v; d=d[d.to_result.notna()]; d['gid']=d.date+d.home; d['s']=d.season.astype(str); d['edge']=c(d.to_edge,[4.9,6,8,10,99],['5-6','6-8','8-10','10+']); d['side']=d.to_pick; d['spread']=c(d.line_spread.abs(),[-1,4,8,12,40],['0-4','4.5-8','8.5-12','12.5+']); mo=pd.to_datetime(d.date).dt.month; d['mon']=np.where(mo.isin([10,11]),'Oct-Nov',np.where(mo.isin([12,1]),'Dec-Jan',np.where(mo.isin([2,3]),'Feb-Mar','Apr+'))); d['tl']=pd.qcut(d.groupby('s').line_total.rank(pct=True),3,labels=['low','mid','high']).astype(str)
+O=sorted(d.s.unique()); print(O); go('NBA totals 5+ off the opener (2007-2021 books)',d,['edge','side','spread','mon','tl'],O,max(3,len(O)-6),150)
+for n,m,ed,first,mn in(('Shots','Shots on goal',.03,1,60),('Blocked','Blocked shots',.01,1,120)):
+    z=pd.read_pickle(f'nhl_{n}.pkl'); print(n,list(z.columns)[:40]) if n=='Shots' else None; z=z[(z.side=='under')&(z.e>ed)].copy()
+    if 'gid' not in z: z['gid']=z.g
+    z['edge']=c(z.e,[0,.03,.05,.08,1],['1-3','3-5','5-8','8+']); z['price']=c(z.u,[-1000,-140,-115,100.5,1000],['-140 or worse','-139..-115','-114..-100','plus']); z['ln']=z.line.astype(str); z['toi']=c(z.em,[0,15,18,21,40],['<15','15-18','18-21','21+']); z['gt']=z.tot.astype(str); z['wn']=c(z.wp,[0,.42,.5,.58,1],['big dog','dog','fav','big fav'])
+    if 'home' in z and 'tm' in z: z['ha']=(z.home==z.tm).astype(str)
+    go('NHL '+m,z,[k for k in('edge','price','ln','toi','gt','wn','ha') if k in z],[s for s in('2023-24','2024-25','2025-26','2026-27') if (z.s==s).sum()>30],1,mn)

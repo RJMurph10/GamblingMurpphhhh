@@ -29,6 +29,8 @@ export type ModelPropsFile = {
   season: string;
   liveFrom: string;
   picks: ModelPropPick[];
+  /** NBA: "gameId|name" of rebound unders the model says to skip (propKey) */
+  against?: string[];
 };
 export type ModelPropsRecord = { wins: number; losses: number; pushes: number; units: number };
 
@@ -78,6 +80,15 @@ export const MODEL_PROPS: Record<
       "Tracking, not ★ yet: shots lines only go back two seasons, and blocked shots skip 2024-25 (bad lines). Expect less live than the backtest.",
   },
 };
+
+/** "gameId|name" the way scripts/model-props writes it. */
+export const propKey = (gameId: string, player: string) =>
+  `${gameId}|${player
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[^a-z ]/g, "")
+    .replace(/\b(jr|sr|ii|iii|iv|v)\b/g, "")
+    .replace(/ /g, "")}`;
 
 const payout = (price: number) => (price > 0 ? price / 100 : 100 / -price);
 

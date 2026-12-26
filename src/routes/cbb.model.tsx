@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageTitle, Panel, PanelHeader } from "@/components/shared/booth";
 import { CbbLogo } from "@/components/cbb/CbbBits";
-import { BEST_TOTAL_EDGE, TOTAL_PICK_MIN, buildRatings, ratingRows, type CbbModelRow } from "@/lib/cbb/cbb-model";
+import { BEST_TOTAL_EDGE, CLOSE_SPREAD, CLOSE_SPREAD_PICK_MIN, SPREAD_PICK_MIN, TOP_TOTAL_EDGE, TOTAL_PICK_MIN, buildRatings, ratingRows, type CbbModelRow } from "@/lib/cbb/cbb-model";
 import { BestBetsNow, type BestBetItem } from "@/components/shared/BestBetsNow";
 import { LiveResults } from "@/components/shared/LiveResults";
 import type { LivePick } from "@/lib/shared/live-results";
@@ -12,7 +12,7 @@ import { useCbbModel, useCbbSchedule } from "@/lib/cbb/use-cbb";
 const CBB_GROUPS = [
   { label: "★ All (totals and spreads)", test: (p: LivePick) => p.best },
   { label: "★ Totals (6+ off the opener, home court)", test: (p: LivePick) => p.best && p.market === "total" },
-  { label: "★ Spreads (6+ off the opener)", test: (p: LivePick) => p.best && p.market === "spread" },
+  { label: "★ Spreads (off the opener)", test: (p: LivePick) => p.best && p.market === "spread" },
   { label: "★ Unders", test: (p: LivePick) => p.best && p.pick.startsWith("Under") },
 ];
 
@@ -31,13 +31,13 @@ export const Route = createFileRoute("/cbb/model")({
 });
 
 /**
- * Season, ★ wins, ★ losses, ★ units (totals 6+ pts off the opener in home-court games, graded at the opener).
- * All games, before the Dec 2026 home-court-only change: 178-131, 175-132, 298-205 (+123.8u).
+ * Season, ★ wins, ★ losses, ★ units (totals 6+ pts off the opener in home-court games with an opening spread of 20
+ * or less, graded at the opener; research/cbb/tune_roi_seasons.py). Any spread: 135-90, 125-95, 249-163.
  */
 const BEST: [string, number, number, number][] = [
-  ["2023-24", 144, 93, 37.9],
-  ["2024-25", 124, 98, 14.7],
-  ["2025-26", 249, 164, 62.4],
+  ["2023-24", 125, 80, 33.6],
+  ["2024-25", 117, 90, 16.4],
+  ["2025-26", 233, 145, 66.8],
 ];
 
 /** Season, ATS %, ATS picks, ATS units, O/U %, O/U picks, O/U units, model margin miss, line miss, model total miss, line total miss. */
@@ -68,13 +68,42 @@ const u = (n: number) => `${n > 0 ? "+" : ""}${n.toFixed(1)}u`;
 const BREAK_EVEN = 52.4;
 
 /** Conference tier for the ★ list (research/cbb/tiers.py): power 6, high-mid, low-major, or mixed. */
-const POWER6 = new Set(["2", "4", "7", "8", "23", "21"]);
-const HIGH_MID = new Set(["3", "44", "29", "62", "18"]);
+const POWER6 = new Set(["2", "4", "7", "8", "23", "21", "acc", "bige", "big10", "big12", "sec", "pac12"]);
+const HIGH_MID = new Set(["3", "44", "29", "62", "18", "atl10", "mwest", "American", "mvc"]);
 const tierOf = (c: string) => (POWER6.has(c) ? "Power 6" : HIGH_MID.has(c) ? "Mid-major" : c ? "Low-major" : "");
 function gameTier(r: CbbModelRow): string {
   const h = tierOf(r.game.home.team.confId);
   const a = tierOf(r.game.away.team.confId);
   return h && h === a ? h : "Non-conf mix";
+}
+
+/** ★ spreads, from the picked side: its opening number, its number now and the number our margin gives it. */
+function spreadItems(rows: CbbModelRow[]): BestBetItem[] {
+  return rows
+    .filter((r) => r.spread && r.game.status === "scheduled" && !r.game.nonDivisionI)
+    .map((r) => {
+      const s = r.spread!;
+      const side = s.pick === "home" ? 1 : -1;
+      const now = r.game.odds?.spread ?? null;
+      const need = Math.abs(s.line) <= CLOSE_SPREAD ? CLOSE_SPREAD_PICK_MIN : SPREAD_PICK_MIN;
+      return {
+        id: `${r.game.id}-s`,
+        matchup: `${r.game.away.team.abbr} @ ${r.game.home.team.abbr}`,
+        when: r.game.date,
+        pick: r.game[s.pick].team.abbr,
+        open: side * s.line,
+        now: now === null ? null : side * now,
+        model: Math.round(-side * r.pred.margin * 10) / 10,
+        dir: -1 as const,
+        bestEdge: need,
+        minEdge: need - 2,
+        timing: "now" as const,
+        note: gameTier(r),
+        spread: true,
+        stars: s.stars,
+        shop: { home: r.game.home.team.name, away: r.game.away.team.name, market: "spread" as const, side: s.pick },
+      };
+    });
 }
 
 function bestBetItems(rows: CbbModelRow[]): BestBetItem[] {
@@ -96,6 +125,7 @@ function bestBetItems(rows: CbbModelRow[]): BestBetItem[] {
         bestEdge: edge ? BEST_TOTAL_EDGE : undefined,
         minEdge: edge ? TOTAL_PICK_MIN : undefined,
         timing: edge ? ("now" as const) : null,
+        stars: b.stars,
         note: edge ? gameTier(r) : "conference under (closing total)",
         shop: {
           home: r.game.home.team.name,
@@ -110,7 +140,7 @@ function bestBetItems(rows: CbbModelRow[]): BestBetItem[] {
 function CbbModelPage() {
   const { games, teams, conferences, rankings, isLoading } = useCbbSchedule(60_000);
   const modelRows = useCbbModel(games);
-  const betItems = useMemo(() => bestBetItems(modelRows), [modelRows]);
+  const betItems = useMemo(() => [...bestBetItems(modelRows), ...spreadItems(modelRows)], [modelRows]);
   const [q, setQ] = useState("");
   const [all, setAll] = useState(false);
   const ratings = useMemo(() => {
@@ -130,7 +160,7 @@ function CbbModelPage() {
         league="cbb"
         items={betItems}
         loading={isLoading}
-        empty={`No ★ bets on the board. A total becomes a ★ when the model is ${BEST_TOTAL_EDGE}+ points off the opening total; openers usually post the day before.`}
+        empty={`No ★ bets on the board. A game becomes a ★ when the model is ${BEST_TOTAL_EDGE}+ points off the opening total or ${CLOSE_SPREAD_PICK_MIN}+ off the opening spread; openers usually post the day before.`}
         footnote={`Status compares the model with the total now: Still good = ${BEST_TOTAL_EDGE}+ points of edge left, Partly gone = ${TOTAL_PICK_MIN}-${BEST_TOTAL_EDGE}, Gone = less. 2023-26 ★ by tier: Power 6 65%, Mid-major 60%, Low-major 57.5%, Non-conf mix 54%.`}
       />
       <LiveResults
@@ -182,18 +212,30 @@ function CbbModelPage() {
               dashboard&apos;s spread pick from November 2026, graded at the opener. It was found by splitting the data,
               so its live record had to hold up before it became a ★. It did: <b>132-102 (56.4%, +18u)</b> in 2026-27 through
               Dec 13, with the line moving toward the pick 148 times and away 49, so since December 2026 the spread pick
-              is a ★ too. Every 6+ pick has been on the underdog. The model also
-              adds each team&apos;s own home edge (how much it has beaten the closing spread at home in past seasons):
-              the market gives every team about the same home court, but some buildings are worth more and some less.
-              With it the rule went <b>60-36, 128-95 and 142-98 (59.0%)</b>; with the early-season weighting below,{" "}
-              <b>72-50, 145-105 and 150-101 (59.0%)</b>, more picks at the same rate. Returning minutes (roster turnover) was
-              tested too and didn&apos;t help: the openers already know who left.
+              is a ★ too. Every 6+ pick has been on the underdog.
+            </p>
+            <p>
+              <b>★★ the strongest picks (December 2026).</b> Each cutoff had to win both through 2024-25 and
+              since (2025-26 and 2026-27). Totals {TOP_TOTAL_EDGE}+ off the opener, or 6+ off with an
+              opening spread of 10.5 to {CLOSE_SPREAD}: <b>184-92 (66.7%)</b>, 96-44 since 2025-26. Totals get no ★ when
+              the opening spread is over {CLOSE_SPREAD} (42-48). Spreads {SPREAD_PICK_MIN}+ off when the opening spread is {CLOSE_SPREAD} or less:{" "}
+              <b>90-37 (70.9%)</b>, 32-15 since 2025-26. Both were up in all four seasons, but they&apos;re small samples, so
+              expect less than 70%. Spreads of {CLOSE_SPREAD} or less are also a ★ from {CLOSE_SPREAD_PICK_MIN} points off
+              (124-85). Every bet is 1 unit; stars show strength.
+            </p>
+            <p>
+              <b>Rosters (December 2026).</b> The projected margin now starts from who is on each team, transfers included:
+              what every returning player and transfer did last season and how good his team was. It missed final ratings
+              by 10–22% less than last season&apos;s team ratings since 2022-23. In backtests, spread
+              picks went from 56.7% (352-269) to <b>60.2% (277-183)</b> over 2023-24 to 2025-26. Totals were slightly worse
+              with it, so they still start from last season&apos;s team. The old
+              add-on for each team&apos;s own home edge was dropped: with roster ratings it made the spread picks worse.
             </p>
           </div>
         </Panel>
 
         <Panel padded={false}>
-          <PanelHeader title="★ Best bets by season" aside={<span className="label-mono">total {BEST_TOTAL_EDGE}+ pts off the opener · home court · 1u at −110</span>} />
+          <PanelHeader title="★ Best bets by season" aside={<span className="label-mono">total {BEST_TOTAL_EDGE}+ pts off the opener · home court · opening spread 20 or less · 1u at −110</span>} />
           <div className="overflow-x-auto">
             <table className="w-full min-w-[420px] text-sm">
               <thead>

@@ -625,7 +625,7 @@ function ModelCard({ row }: { row: NbaModelRow }) {
         </div>
         <div className="flex justify-between gap-3">
           <dt className="text-mute">
-            {row.spread ? <span className="text-acc">★ </span> : null}Spread
+            {row.spread ? <span className="text-acc">{"★".repeat(row.spread.stars)} </span> : null}Spread
           </dt>
           <dd className={`font-mono ${result(row.spread?.result)}`}>
             {row.spread
@@ -635,7 +635,7 @@ function ModelCard({ row }: { row: NbaModelRow }) {
         </div>
         <div className="flex justify-between gap-3">
           <dt className="text-mute">
-            <span className="text-acc">★</span> Best bet
+            <span className="text-acc">{"★".repeat(row.best?.stars ?? 1)}</span> Best bet
           </dt>
           <dd className={`font-mono ${result(row.best?.result)}`}>
             {row.best

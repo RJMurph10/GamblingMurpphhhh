@@ -27,7 +27,7 @@ describe("college basketball best bet on the game page", () => {
   it("lists the total ★ with the model total", () => {
     const b = cbbBestBets(
       row({
-        best: { pick: "over", line: 134.5, edge: 6.7, result: null, rule: "edge", clv: null },
+        best: { pick: "over", line: 134.5, edge: 6.7, result: null, rule: "edge", clv: null, stars: 1 },
       }),
     );
     expect(b).toHaveLength(1);
@@ -38,8 +38,8 @@ describe("college basketball best bet on the game page", () => {
   it("gives the spread ★ from the picked side, and a conference under", () => {
     const b = cbbBestBets(
       row({
-        spread: { pick: "away", line: -8.5, edge: 6.2, result: "win", clv: null },
-        best: { pick: "under", line: 130, edge: 0, result: null, rule: "conf", clv: null },
+        spread: { pick: "away", line: -8.5, edge: 6.2, result: "win", clv: null, stars: 1 },
+        best: { pick: "under", line: 130, edge: 0, result: null, rule: "conf", clv: null, stars: 1 },
       }),
     );
     expect(b.map((x) => x.bet.text)).toEqual(["Under 130", "ULM +8.5"]);
@@ -52,7 +52,7 @@ describe("college basketball best bet on the game page", () => {
     render(
       <CbbBestBetBanner
         row={row({
-          best: { pick: "over", line: 134.5, edge: 7, result: null, rule: "edge", clv: null },
+          best: { pick: "over", line: 134.5, edge: 7, result: null, rule: "edge", clv: null, stars: 1 },
         })}
       />,
     );
