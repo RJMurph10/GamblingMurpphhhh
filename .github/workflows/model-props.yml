@@ -5,7 +5,7 @@ name: Model props
 
 on:
   schedule:
-    - cron: "37 * * 1-6,10-12 *" # hourly, 20 minutes after the line-history job
+    - cron: "37 * * 1-6,10-12 *" # backup: Line history starts this job right after it saves new lines
   workflow_dispatch: {}
 
 permissions:
