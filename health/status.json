@@ -1,5 +1,5 @@
 {
- "checkedAt": "2026-12-25T22:12:58.663Z",
+ "checkedAt": "2026-12-26T02:39:32.375Z",
  "summary": {
   "ok": 32,
   "warn": 4,
@@ -11,7 +11,7 @@
    "id": "data:props-site/period-lines/nhl",
    "name": "NHL period lines",
    "status": "fail",
-   "detail": "updated 7.9 days ago (expected within 26 h)",
+   "detail": "updated 8.0 days ago (expected within 26 h)",
    "since": "2026-12-19T07:00:24.795Z"
   },
   {
@@ -19,7 +19,7 @@
    "id": "data:props-site/cbase",
    "name": "College baseball season file",
    "status": "ok",
-   "detail": "updated 42.7 days ago · off season",
+   "detail": "updated 42.9 days ago · off season",
    "since": "2026-11-13T09:24:01.166Z"
   },
   {
@@ -27,7 +27,7 @@
    "id": "data:line-history/",
    "name": "Line history branch",
    "status": "ok",
-   "detail": "updated 54 min ago",
+   "detail": "updated 2.5 h ago",
    "since": "2026-12-16T01:36:20.262Z"
   },
   {
@@ -35,7 +35,7 @@
    "id": "data:props-site/mlb/upcoming.json",
    "name": "MLB upcoming props",
    "status": "ok",
-   "detail": "updated 54.8 days ago · off season",
+   "detail": "updated 54.9 days ago · off season",
    "since": "2026-11-13T09:24:01.166Z"
   },
   {
@@ -43,7 +43,7 @@
    "id": "data:props-site/picks/nba",
    "name": "NBA / CBB opener picks",
    "status": "ok",
-   "detail": "updated 15 min ago",
+   "detail": "updated 1.4 h ago",
    "since": "2026-11-13T16:45:57.424Z"
   },
   {
@@ -51,7 +51,7 @@
    "id": "data:props-site/nba/upcoming.json",
    "name": "NBA upcoming props",
    "status": "ok",
-   "detail": "updated 53 min ago",
+   "detail": "updated 2.5 h ago",
    "since": "2026-12-10T10:51:38.994Z"
   },
   {
@@ -59,7 +59,7 @@
    "id": "data:props-site/nfl/upcoming.json",
    "name": "NFL upcoming props",
    "status": "ok",
-   "detail": "updated 53 min ago",
+   "detail": "updated 2.5 h ago",
    "since": "2026-11-13T09:24:01.166Z"
   },
   {
@@ -67,7 +67,7 @@
    "id": "data:props-site/nhl/upcoming.json",
    "name": "NHL upcoming props",
    "status": "ok",
-   "detail": "updated 2.3 h ago",
+   "detail": "updated 2.5 h ago",
    "since": "2026-12-25T09:33:10.161Z"
   },
   {
@@ -115,7 +115,7 @@
    "id": "feed:espn:basketball/nba",
    "name": "ESPN NBA scoreboard",
    "status": "ok",
-   "detail": "5 games today, odds on 3 of 3 upcoming",
+   "detail": "5 games today, odds on 1 of 1 upcoming",
    "since": "2026-11-13T09:24:01.166Z"
   },
   {
@@ -123,7 +123,7 @@
    "id": "feed:espn:football/nfl",
    "name": "ESPN NFL scoreboard",
    "status": "ok",
-   "detail": "16 games today, odds on 13 of 13 upcoming",
+   "detail": "16 games today, odds on 12 of 12 upcoming",
    "since": "2026-11-13T09:24:01.166Z"
   },
   {
@@ -171,7 +171,7 @@
    "id": "job:cbase-season.yml",
    "name": "College baseball season",
    "status": "ok",
-   "detail": "last success 42.7 days ago · off season",
+   "detail": "last success 42.9 days ago · off season",
    "since": "2026-11-13T09:24:01.166Z"
   },
   {
@@ -179,7 +179,7 @@
    "id": "job:extra-lines.yml",
    "name": "Extra game lines (SportsGameOdds / Odds API)",
    "status": "ok",
-   "detail": "last success 1.7 h ago",
+   "detail": "last success 2 min ago",
    "since": "2026-11-13T09:24:01.166Z"
   },
   {
@@ -187,7 +187,7 @@
    "id": "job:football-picks.yml",
    "name": "Football picks (live results)",
    "status": "ok",
-   "detail": "last success 3.4 h ago",
+   "detail": "last success 1.4 h ago",
    "since": "2026-12-12T11:32:14.107Z"
   },
   {
@@ -195,7 +195,7 @@
    "id": "job:line-history.yml",
    "name": "Line history (hourly lines, every league)",
    "status": "ok",
-   "detail": "last success 53 min ago",
+   "detail": "last success 2.5 h ago",
    "since": "2026-12-16T01:36:20.262Z"
   },
   {
@@ -203,7 +203,7 @@
    "id": "job:nba-picks.yml",
    "name": "NBA / CBB picks at the opener",
    "status": "ok",
-   "detail": "last success 2.0 h ago",
+   "detail": "last success 6.4 h ago",
    "since": "2026-12-14T08:19:08.965Z"
   },
   {
@@ -211,7 +211,7 @@
    "id": "job:nba-lines.yml",
    "name": "NBA game lines",
    "status": "ok",
-   "detail": "last success 4.0 days ago",
+   "detail": "last success 4.2 days ago",
    "since": "2026-11-13T09:24:01.166Z"
   },
   {
@@ -219,7 +219,7 @@
    "id": "job:nfl-openers.yml",
    "name": "NFL opening lines",
    "status": "ok",
-   "detail": "last success 3.1 days ago",
+   "detail": "last success 3.3 days ago",
    "since": "2026-11-13T09:24:01.166Z"
   },
   {
@@ -227,7 +227,7 @@
    "id": "job:odds-api-nfl.yml",
    "name": "NFL prop prices (Odds API)",
    "status": "ok",
-   "detail": "last success 21.5 h ago",
+   "detail": "last success 26.0 h ago",
    "since": "2026-12-11T21:29:38.361Z"
   },
   {
@@ -235,7 +235,7 @@
    "id": "job:sgo-nfl-props.yml",
    "name": "NFL prop prices (SportsGameOdds)",
    "status": "ok",
-   "detail": "last success 1.3 h ago",
+   "detail": "last success 5.8 h ago",
    "since": "2026-12-24T00:55:51.832Z"
   },
   {
@@ -243,7 +243,7 @@
    "id": "job:nfl-qb-stars.yml",
    "name": "NFL QB ★ props",
    "status": "ok",
-   "detail": "last success 38 min ago",
+   "detail": "last success 5.1 h ago",
    "since": "2026-11-13T09:24:01.166Z"
   },
   {
@@ -251,7 +251,7 @@
    "id": "job:nhl-periods.yml",
    "name": "NHL period history",
    "status": "ok",
-   "detail": "last success 3.2 h ago",
+   "detail": "last success 7.6 h ago",
    "since": "2026-11-13T09:24:01.166Z"
   },
   {
@@ -259,7 +259,7 @@
    "id": "job:period-lines.yml",
    "name": "NHL period lines",
    "status": "ok",
-   "detail": "last success 50 min ago",
+   "detail": "last success 19 min ago",
    "since": "2026-12-25T22:12:58.663Z"
   },
   {
@@ -267,7 +267,7 @@
    "id": "job:props-daily.yml",
    "name": "Props daily (prop boards, grading)",
    "status": "ok",
-   "detail": "last success 2.8 h ago",
+   "detail": "last success 7.2 h ago",
    "since": "2026-12-23T06:36:04.157Z"
   },
   {
@@ -275,7 +275,7 @@
    "id": "job:qb-watch.yml",
    "name": "QB watch (injury news)",
    "status": "ok",
-   "detail": "last success 1.5 h ago",
+   "detail": "last success 2.0 h ago",
    "since": "2026-12-21T23:16:38.272Z"
   },
   {
