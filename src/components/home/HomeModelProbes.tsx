@@ -1,6 +1,6 @@
 /**
  * Each league's ★ best-bets record for the home page, worked out exactly as that league's dashboard does
- * ("Model edge · ★ best bets"): the same data hooks, the same model and the same grading. One small
+ * ("Model edge · ★ best bets"), plus the NBA's live ★ prop picks: the same data hooks, the same model and the same grading. One small
  * invisible component per league; the home page mounts them one after another (so it doesn't ask for
  * every league's season at once) and each reports its record and a units-over-time line.
  */
@@ -27,6 +27,8 @@ import { useMlbPastWeather, useMlbSchedule } from "@/lib/mlb/use-mlb";
 import { getLivePicks } from "@/lib/shared/live-results.functions";
 import { liveRecord } from "@/lib/shared/live-results";
 import type { HomeModel } from "@/lib/shared/home-models";
+import { getModelProps } from "@/lib/shared/model-props.functions";
+import { modelPropsRecord, type ModelPropPick } from "@/lib/shared/model-props";
 
 type Rec = { wins: number; losses: number; pushes: number; units: number };
 type Report = (m: HomeModel | null) => void;
@@ -155,18 +157,52 @@ export function CfbProbe({ report }: { report: Report }) {
   return null;
 }
 
+/** A record with a league's live ★ prop picks added, day by day (tracked picks without a star don't count). */
+export function withStarProps(
+  r: Rec,
+  points: [number, number][],
+  picks: ModelPropPick[],
+): { rec: Rec; points: [number, number][] } {
+  const stars = picks.filter((p) => p.stars > 0 && p.result && p.result !== "void");
+  if (!stars.length) return { rec: r, points };
+  const add = modelPropsRecord(stars);
+  const at = (t: number) =>
+    modelPropsRecord(stars.filter((p) => Date.parse(p.date) + 3 * 3_600_000 <= t)).units;
+  const base = points.length ? points : [];
+  const last = base.length ? base[base.length - 1] : [Date.now(), 0];
+  return {
+    rec: {
+      wins: r.wins + add.wins,
+      losses: r.losses + add.losses,
+      pushes: r.pushes + add.pushes,
+      units: r.units + add.units,
+    },
+    points: [
+      ...base.slice(0, -1).map(([t, u]) => [t, u + at(t)] as [number, number]),
+      [last[0], last[1] + add.units],
+    ],
+  };
+}
+
 export function NbaProbe({ report }: { report: Report }) {
   const { games, isLoading } = useNbaSchedule(false);
   const rows = useNbaModelRows(games);
-  const ready = !isLoading && games.length > 0;
+  const props = useQuery({
+    queryKey: ["model-props", "nba"],
+    queryFn: () => getModelProps({ data: { league: "nba" } }),
+    staleTime: 5 * 60_000,
+    retry: 1,
+  });
+  const ready = !isLoading && games.length > 0 && !props.isLoading;
   const value = useMemo(() => {
     if (!ready) return null;
     const dates = games.filter((g) => g.status === "final").map((g) => g.date);
     const pts = dayCutoffs(dates).map(
       (d) => [d.getTime(), summarizeNba(rows, "bets", d).overall.units] as [number, number],
     );
-    return model("nba", summarizeNba(rows, "bets").overall, pts, seasonOf(dates));
-  }, [ready, games, rows]);
+    const all = withStarProps(summarizeNba(rows, "bets").overall, pts, props.data?.picks ?? []);
+    return model("nba", all.rec, all.points, seasonOf(dates));
+  }, [ready, games, rows, props.data]);
   useReport(ready, value, report);
   return null;
 }
@@ -221,11 +257,11 @@ export function MlbProbe({ report }: { report: Report }) {
   const ready = !isLoading && games.length > 0 && past.ready;
   const value = useMemo(() => {
     if (!ready) return null;
+    // one replay for the record and its chart: a replay per day took phones longer than the page waits
+    const { stars, starLine } = gradeMlbSeason(games, undefined, past.weather);
+    const pts = starLine.map(([d, u]) => [Date.parse(d), u] as [number, number]);
     const dates = games.filter((g) => g.status === "final").map((g) => g.date);
-    const pts = dayCutoffs(dates).map(
-      (d) => [d.getTime(), gradeMlbSeason(games, d, past.weather).stars.units] as [number, number],
-    );
-    return model("mlb", gradeMlbSeason(games, undefined, past.weather).stars, pts, seasonOf(dates));
+    return model("mlb", stars, pts, seasonOf(dates));
   }, [ready, games, past.weather]);
   useReport(ready, value, report);
   return null;

@@ -3,6 +3,7 @@
  * Weather Service hourly forecast (about a week ahead). Feeds the game-day run factors (game-day.ts).
  * Domes and retractable roofs are skipped (treated as closed). Cached an hour per park.
  */
+import { storedWeather } from "./openers.server";
 import { MLB_PARKS } from "@/data/mlb/parks";
 import { parseWindMph } from "../shared/angle-weather.server";
 import type { GameWeather } from "./game-day";
@@ -155,6 +156,11 @@ export async function fetchMlbPastWeather(
   for (const [id, date, home] of games) {
     const t = home.toUpperCase();
     if (MLB_PARKS[t]?.roof !== "open") continue;
+    const saved = storedWeather(id);
+    if (saved) {
+      out[id] = saved;
+      continue;
+    }
     byTeam.set(t, [...(byTeam.get(t) ?? []), [id, date]]);
   }
   const lastDay = new Date(Date.now() - 6 * 24 * HOUR).toISOString().slice(0, 10);

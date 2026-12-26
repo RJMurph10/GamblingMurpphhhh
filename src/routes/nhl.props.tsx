@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageTitle } from "@/components/shared/booth";
+import { ModelPropsPanel } from "@/components/shared/ModelPropsPanel";
 import { NhlPropsBoard } from "@/components/nhl/NhlPropsBoard";
 import { NhlSlate } from "@/components/nhl/NhlSlate";
 import { useNhlSchedule } from "@/lib/nhl/use-nhl";
@@ -34,6 +35,9 @@ function NhlPropsPage() {
           </Link>
         }
       />
+      <div className="mb-4">
+        <ModelPropsPanel league="nhl" />
+      </div>
       <NhlSlate
         games={games}
         isLoading={isLoading}
