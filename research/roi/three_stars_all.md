@@ -17,13 +17,16 @@ Owner: "Can we check every other sport as well like nba mlb wnba etc", lacrosse 
 - **College football quarterbacks:** 2024 and 2025 had no prices. Counted at -150 instead of the assumed -114 they still made +19% and +13%. One bet per player per game: 130-71. Receiver props stay ★★ (345-246, +8.5%).
 - **Lacrosse home dogs:** the only one of the four basic sides that won in 2023 and 2024, then won again in 2025 and 2026. All four seasons had been looked at before, so 2027 is the first true test.
 
+## Out of season, ★★★ now (owner, December 26: out-of-season rules get their stars if they qualify)
+- **WNBA rebound and rebounds + assists unders:** 345-234, +14.0% (95% range +6.4% to +21.7%), up in all three seasons, with settings that came from the NBA only, so every bet is new to it. 2024 starts in August. Its daily job has to be built before May.
+- **WNBA teams on a 6+ game losing streak:** 104-68 since 2018, +15.4% (range +1.5% to +29.4%), up in each of the last five (66-43); 68-49, +12.8u on seasons not used to find it. It clears the bar narrowly: +6.9% at the opener, and 5+ or 7+ games are less steady.
+
 ## Close, and what each needs
-- **WNBA rebound and rebounds + assists unders:** 345-234, +14.0%, up in all three seasons, with settings that came from the NBA only, so every bet is new to it. ★★★ once a daily job posts the picks; build before May. 2024 starts in August.
-- **WNBA teams on a 6+ game losing streak:** 104-68 since 2018 (+15.4%), up in each of the last five; 68-49 on seasons not used to find it. +6.9% at the opener, and 5+ or 7+ games are less steady. Not on the site.
 - **MLB wasteful starter on the road, hits allowed under:** 254-169, +12.7%, up in all three. It came out of a scan of thousands of rules and this season's part is weaker (+7.7%), so it needs 50 live bets first. Not on the site.
 - **College lacrosse stacked under:** 210-113, +21%, up all four, but built on those four seasons. ★★ until it's ahead on 50 bets in 2027; then ★★★ by itself.
 - **PLL:** home underdogs 23-9, faceoff edge 20-5, heat overs 14-5. Too few games: about 40 with lines a season.
-- **NHL:** nothing. Blocked shots cuts lost 3.0% on this season; shots unders (290-222) need a third season. **NLL:** 1.5 seasons of lines.
+- **NHL:** nothing. Blocked shots cuts lost 3.0% on this season; shots unders (290-222) need a third season.
+- **NLL road underdogs, spread:** 46 more games from 2025-26 were read from betonlacrosse.com previews on December 26 (props-site `nll/lines-2025-26.json`). Road dogs 45-31, 26-12, 19-11 and 2-0 so far this season: 92-54, +19.5u, +13.4%. Bets with no saved price count at -125, the average of the 124 real ones; at -150 it's +9.4%. The 95% range still includes a loss (-0.8% to +27.5%), and only 32 bets are new since the lean was found. Tracked. Home dogs 58-46, about even.
 - **WNBA totals:** 164-105, ★★; every season was used to choose it, so it needs 50 new bets.
 
 ## No better version found

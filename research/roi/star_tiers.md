@@ -29,6 +29,8 @@ Every bet is 1 unit; stars show strength only. The numbers and the rule live in 
 | NBA blocks unders on a back-to-back, line 1.5+ or plus money | 630-513 | +13.5% | 5 of 5 |
 | College football quarterback props under | 212-95 | +23.2% | 3 of 3 |
 | College lacrosse home underdogs | 544-346 | +13.1% | 4 of 4 |
+| WNBA rebound and rebounds + assists unders (picks from May) | 345-234 | +14.0% | 3 of 3 |
+| WNBA team on a 6+ game losing streak, spread (picks from May) | 66-43 (104-68 since 2018) | +15.6% (+15.4%) | 5 of 5 |
 
 Details: `nfl_three_stars.md`, `three_stars_all.md`.
 

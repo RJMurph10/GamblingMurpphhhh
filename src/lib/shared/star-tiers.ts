@@ -669,8 +669,7 @@ export const TIER_RULES = {
     up: 3,
     of: 3,
     unseen: [579, 81.1],
-    tracked: true,
-    needs: "its daily job, before the season starts in May",
+    note: "Off season. Picks start in May",
   },
   "wnba-streak": {
     league: "WNBA",
@@ -682,8 +681,19 @@ export const TIER_RULES = {
     of: 5,
     unseen: [118, 12.8],
     full: { won: 104, lost: 68, units: 26.5, since: 2018 },
+    note: "Off season. Picks start in May. Graded at the closing spread: +6.9% at the opener",
+  },
+  "nll-road-dog": {
+    league: "NLL",
+    name: "Road underdog, against the spread",
+    won: 92,
+    lost: 54,
+    units: 19.5,
+    up: 4,
+    of: 4,
+    unseen: [32, 5.6],
     tracked: true,
-    needs: "to go on the site, before the season starts in May",
+    needs: "a regrade at real prices: about half its lines had none",
   },
   "mlb-hits": {
     league: "MLB",
@@ -694,7 +704,7 @@ export const TIER_RULES = {
     up: 3,
     of: 3,
     tracked: true,
-    needs: "to go on the site, before Opening Day",
+    needs: "50 bets on new games, from Opening Day",
   },
 } satisfies Record<string, TierRule>;
 

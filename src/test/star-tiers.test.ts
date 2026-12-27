@@ -55,8 +55,11 @@ describe("stars from a rule's record", () => {
     expect(trackedStars("lead-qb-carries", [50, -4])).toBe(0);
     // the back-to-back blocks rule passed on 91 bets it hadn't seen
     expect(trackedStars("lead-b2b-blocks")).toBe(3);
-    // passes on paper, but nothing posts its picks yet
-    expect(trackedStars("wnba-reb")).toBe(0);
+    // out of season, but it passes: every bet was new to it
+    expect(trackedStars("wnba-reb")).toBe(3);
+    // needs more than bets: no stars while that's open
+    expect(starsFrom(rule({ tracked: true, needs: "a regrade" }))).toBe(0);
+    expect(trackedStars("mlb-hits", [300, 40])).toBe(0);
     // two seasons aren't enough, however well it does live
     expect(trackedStars("nhl-shots", [300, 40])).toBe(0);
   });
@@ -81,6 +84,8 @@ describe("stars from a rule's record", () => {
       "wcbb-short-strong",
       "wcbb-total",
       "wcbb-tourney-strong",
+      "wnba-reb",
+      "wnba-streak",
     ]);
     expect(starsOf("cfb-prop-rec")).toBe(2);
     expect(starsOf("nhl-blocks")).toBe(2);
