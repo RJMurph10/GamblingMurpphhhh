@@ -3,7 +3,13 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageTitle, Panel, PanelHeader } from "@/components/shared/booth";
 import { WnbaLogo } from "@/components/wnba/WnbaBits";
 import { BEST_TOTAL_EDGE, buildRatings, ratingRows } from "@/lib/wnba/wnba-model";
-import { useWnbaSchedule } from "@/lib/wnba/use-wnba";
+import { useWnbaModel, useWnbaSchedule } from "@/lib/wnba/use-wnba";
+
+import { ModelBoxes, ModelDetails, ModelTabs, sideLogos } from "@/components/shared/ModelTabs";
+import { PropTeam } from "@/components/shared/PropTeam";
+import { useBackfillPropPicks } from "@/components/shared/use-prop-picks";
+import { hoopsLines, hoopsRef } from "@/lib/shared/model-tabs";
+import { backfillLinePicks, gameFinder } from "@/lib/shared/prop-picks";
 
 export const Route = createFileRoute("/wnba/model")({
   head: () => ({
@@ -43,6 +49,14 @@ const BREAK_EVEN = 52.4;
 
 function WnbaModelPage() {
   const { games, teams, conferences, isLoading } = useWnbaSchedule(60_000);
+  const rows = useWnbaModel(games);
+  const refs = useMemo(() => games.map(hoopsRef), [games]);
+  const props = useBackfillPropPicks("wnba", refs);
+  const picks = useMemo(
+    () => [...hoopsLines(rows, "wnba"), ...backfillLinePicks(props.season, gameFinder(refs), ["wnba-streak"])],
+    [rows, refs, props.season],
+  );
+  const logo = useMemo(() => sideLogos(games, (t) => <WnbaLogo team={t} className="size-4" />), [games]);
   const [q, setQ] = useState("");
   const [all, setAll] = useState(false);
   const ratings = useMemo(() => {
@@ -58,6 +72,22 @@ function WnbaModelPage() {
   return (
     <>
       <PageTitle eyebrow="WNBA" title="Model" />
+      <ModelBoxes picks={picks} />
+      <ModelTabs
+        props={{
+          sport: "basketball",
+          picks: props.picks,
+          loading: props.loading,
+          team: (abbr) => <PropTeam league="wnba" abbr={abbr} />,
+        }}
+        lines={{
+          picks,
+          loading: isLoading,
+          to: "/wnba/games/$gameId",
+          logo,
+          more: (
+            <>
+            <ModelDetails title="How the model works, past seasons">
       <div className="space-y-6">
         <Panel>
           <h2 className="font-disp text-xl font-semibold uppercase tracking-tight">The short version</h2>
@@ -256,6 +286,11 @@ function WnbaModelPage() {
           </p>
         </Panel>
       </div>
+            </ModelDetails>
+            </>
+          ),
+        }}
+      />
     </>
   );
 }

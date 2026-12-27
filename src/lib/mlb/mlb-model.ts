@@ -437,8 +437,79 @@ export interface MlbSeasonGrade {
   starLine: [string, number][];
 }
 
+/** One call the replay made (result null: the game hasn't been played). */
+export interface MlbCall {
+  game: MlbGame;
+  market: "moneyline" | "runLine" | "total" | "star";
+  side: "home" | "away" | "over" | "under";
+  line: number | null;
+  price: number | null;
+  /** The model's chance of the side. */
+  chance: number;
+  result: "win" | "loss" | "push" | null;
+  units: number;
+}
+
 const win = (price: number | null | undefined) =>
   price == null ? 100 / 110 : price < 0 ? 100 / -price : price / 100;
+
+/** The moneyline, run line and total calls on one game, by the same rules gradeMlbSeason counts. */
+function callsOf(g: MlbGame, p: MlbProjection, each: (c: MlbCall) => void) {
+  const o = g.odds!;
+  const done = isDone(g);
+  const margin = done ? (g.home.score as number) - (g.away.score as number) : 0;
+  const runs = done ? (g.home.score as number) + (g.away.score as number) : 0;
+  const call = (
+    c: Omit<MlbCall, "game" | "result" | "units">,
+    /** Above 0 won, below 0 lost. */
+    v: number,
+  ) => {
+    const result = !done ? null : v > 0 ? "win" : v < 0 ? "loss" : "push";
+    const units = result === "win" ? win(c.price) : result === "loss" ? -1 : 0;
+    each({ game: g, ...c, result, units });
+  };
+  if (o.mlHome != null && o.mlAway != null) {
+    const home = p.pHome >= 0.5;
+    call(
+      {
+        market: "moneyline",
+        side: home ? "home" : "away",
+        line: null,
+        price: home ? o.mlHome : o.mlAway,
+        chance: home ? p.pHome : 1 - p.pHome,
+      },
+      home ? margin : -margin,
+    );
+  }
+  const rl = runLinePrices(o);
+  if (o.spread != null && o.spread !== 0 && rl) {
+    const chance = p.pHomeCover(o.spread);
+    const home = chance >= 0.5;
+    call(
+      {
+        market: "runLine",
+        side: home ? "home" : "away",
+        line: home ? o.spread : -o.spread,
+        price: (home ? rl.home : rl.away) ?? null,
+        chance: home ? chance : 1 - chance,
+      },
+      home ? margin + o.spread : -margin - o.spread,
+    );
+  }
+  if (o.total != null) {
+    const over = p.pOver(o.total) >= 0.5;
+    call(
+      {
+        market: "total",
+        side: over ? "over" : "under",
+        line: o.total,
+        price: (over ? o.overOdds : o.underOdds) ?? null,
+        chance: over ? p.pOver(o.total) : 1 - p.pOver(o.total),
+      },
+      over ? runs - o.total : o.total - runs,
+    );
+  }
+}
 
 /**
  * Every finished game this season, each projected only from the games before it, graded against
@@ -450,6 +521,8 @@ export function gradeMlbSeason(
   before?: Date,
   /** First-pitch weather for finished games (game-day factors); day-after-night always applies. */
   weather: Record<string, GameWeather | null> = {},
+  /** Every call it makes, for the model page; with it, unplayed games with lines get calls too. */
+  each?: (c: MlbCall) => void,
 ): MlbSeasonGrade {
   const done = games.filter(isDone).sort((a, b) => a.date.localeCompare(b.date));
   const dan = dayAfterNight(games);
@@ -486,6 +559,16 @@ export function gradeMlbSeason(
         if (1 - q.pOver(open) - 0.5 >= UNDER_STAR_EDGE) {
           const t = a + h;
           const r = out.stars;
+          each?.({
+            game: g,
+            market: "star",
+            side: "under",
+            line: open,
+            price: null,
+            chance: 1 - q.pOver(open),
+            result: t === open ? "push" : t < open ? "win" : "loss",
+            units: t === open ? 0 : t < open ? 100 / 110 : -1,
+          });
           if (t === open) r.pushes += 1;
           else if (t < open) {
             r.wins += 1;
@@ -499,6 +582,7 @@ export function gradeMlbSeason(
       }
       out.games += 1;
       runs += a + h;
+      if (each) callsOf(g, p, each);
       if (o.mlHome != null && o.mlAway != null) {
         const home = p.pHome >= 0.5;
         const won = home ? h > a : a > h;
@@ -547,6 +631,15 @@ export function gradeMlbSeason(
   }
   out.avgRuns = out.games ? runs / out.games : null;
   out.avgLine = lineN ? lineSum / lineN : null;
+  if (each && acc.games >= 150) {
+    const ratings = acc.snapshot();
+    for (const g of games) {
+      if (isDone(g) || g.status === "postponed" || !g.odds) continue;
+      const gd = gameDayFactor(g, weather[g.id], dan.get(g.id));
+      const starters = g.starters ? startersFor(g, book) : undefined;
+      callsOf(g, projectMlbGame(g, ratings, starters, gd), each);
+    }
+  }
   return out;
 }
 

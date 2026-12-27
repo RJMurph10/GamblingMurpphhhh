@@ -3,6 +3,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Panel } from "@/components/shared/booth";
 import { ModelBoard } from "@/components/shared/ModelBoard";
+import { ModelDetails } from "@/components/shared/ModelTabs";
+import { PropTeam } from "@/components/shared/PropTeam";
+import { useNflPropPicks } from "@/components/shared/use-prop-picks";
+import { footballRef } from "@/lib/shared/model-tabs";
 import type { Game } from "@/data/shared/games";
 import { getLiveSchedule, getPriorSeasonResults } from "@/lib/shared/espn.functions";
 import { MODEL_SETTINGS } from "@/lib/shared/game-model";
@@ -10,7 +14,6 @@ import { getNflHistory } from "@/lib/shared/history.functions";
 import { useKickoffForecasts, WatchList } from "@/components/nfl/WatchList";
 import { PropsFindingsPanel } from "@/components/nfl/PropsFindingsPanel";
 import { RushUndersPanel } from "@/components/nfl/RushUndersPanel";
-import { PropLeadsPanel } from "@/components/shared/PropLeadsPanel";
 import { WeatherUndersPanel } from "@/components/nfl/WeatherUndersPanel";
 import { AltLaddersPanel } from "@/components/nfl/AltLaddersPanel";
 import { NextManUpPanel } from "@/components/shared/NextManUpPanel";
@@ -142,6 +145,9 @@ function ModelPage() {
     return open.length ? Math.min(...open) : null;
   }, [rows]);
 
+  const refs = useMemo(() => games.map(footballRef), [games]);
+  const propPicks = useNflPropPicks(refs);
+
   return (
     <ModelBoard
       rows={rows}
@@ -242,15 +248,39 @@ function ModelPage() {
               </li>
             </ul>
           </Panel>
-          <QbStarsPanel />
-          <WeatherUndersPanel />
-          <PropLeadsPanel league="nfl" />
-          <RushUndersPanel />
-          <AltLaddersPanel />
-          <NextManUpPanel />
-          <PropsFindingsPanel />
         </>
       }
+      props={{
+        sport: "football",
+        picks: propPicks.picks,
+        loading: propPicks.loading,
+        team: (abbr) => <PropTeam league="nfl" abbr={abbr} />,
+        extra: {
+          passing: (
+            <ModelDetails title="Passing rules: how they work, past seasons">
+              <QbStarsPanel />
+              <WeatherUndersPanel />
+            </ModelDetails>
+          ),
+          rushing: (
+            <ModelDetails title="Rushing rule: how it works, past seasons">
+              <RushUndersPanel />
+            </ModelDetails>
+          ),
+          receiving: (
+            <ModelDetails title="Receiving rules: how they work, past seasons">
+              <WeatherUndersPanel />
+              <NextManUpPanel />
+            </ModelDetails>
+          ),
+        },
+        more: (
+          <ModelDetails title="Props research and alternate lines">
+            <PropsFindingsPanel />
+            <AltLaddersPanel />
+          </ModelDetails>
+        ),
+      }}
     />
   );
 }

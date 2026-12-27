@@ -1,0 +1,531 @@
+/**
+ * The model pages' Props tab: every player-prop pick a sport has (proven rules, prop leads and tracked ones), in
+ * one shape and sorted into the sport's stat groups. Picks from before a rule went live are backtests.
+ */
+import { NEXT_MAN_UP_OUT, type NextManUpFile } from "@/lib/nfl/next-man-up";
+import { isQbStar, QB_STAR_EDGE, type QbStarsFile } from "@/lib/nfl/qb-stars";
+import { isTailored, type RushUndersFile } from "@/lib/nfl/rush-unders";
+import { weatherText, type WeatherUndersFile } from "@/lib/nfl/weather-unders";
+import { isRebStrong, type RebSlatePick, type RebStarPick } from "@/lib/nba/nba-reb-stars";
+import type { PropUndersFile } from "@/lib/cfb/prop-unders";
+import type { BackfillPick } from "./backfill";
+import { cfbPropStars, leadStars } from "./game-bets";
+import { modelPropStars, propKey, type ModelPropPick } from "./model-props";
+import { payout, tally, type GameRef, type LinePick, type Result, type Tally } from "./model-tabs";
+import type { LeadPick } from "./prop-leads";
+import {
+  starsLive,
+  starsOf,
+  TIER_RULES,
+  trackedStars,
+  type StarCount,
+  type TierRuleId,
+} from "./star-tiers";
+
+export interface PropPick {
+  key: string;
+  /** ESPN's game id, when the file has it. */
+  gameId?: string;
+  when: string;
+  /** "WSH @ MIN". */
+  game: string;
+  player: string;
+  team: string;
+  market: string;
+  side: "over" | "under";
+  line: number;
+  price: number | null;
+  stars: StarCount;
+  rule?: string;
+  ruleName?: string;
+  note?: string;
+  result: Result | "void" | null;
+  units: number;
+  actual?: number;
+  backtest?: boolean;
+  tracked?: boolean;
+}
+
+export type PropSport = "football" | "basketball" | "hockey" | "baseball";
+export interface PropGroup {
+  id: string;
+  name: string;
+}
+/** The tabs, in order, and which stat goes where (the first match wins, in `test` order). */
+const GROUPS: Record<PropSport, { tabs: PropGroup[]; test: [string, RegExp][] }> = {
+  football: {
+    tabs: [
+      { id: "passing", name: "Passing" },
+      { id: "rushing", name: "Rushing" },
+      { id: "receiving", name: "Receiving" },
+      { id: "kicking", name: "Kicking" },
+      { id: "defense", name: "Defense" },
+    ],
+    test: [
+      ["passing", /pass|completion|interceptions thrown/i],
+      ["defense", /tackle|sack|interception/i],
+      ["rushing", /rush|carries/i],
+      ["kicking", /\bfg|kick|field goal|extra point|\bxp/i],
+      ["receiving", /rec|target/i],
+    ],
+  },
+  basketball: {
+    tabs: [
+      { id: "points", name: "Points" },
+      { id: "rebounds", name: "Rebounds" },
+      { id: "assists", name: "Assists" },
+      { id: "threes", name: "Threes" },
+      { id: "defense", name: "Defense" },
+      { id: "combos", name: "Combos" },
+    ],
+    test: [
+      ["defense", /block|steal/i],
+      ["combos", /\+/],
+      ["threes", /3-?p|three/i],
+      ["rebounds", /reb/i],
+      ["assists", /ast|assist/i],
+      ["points", /point|pts/i],
+    ],
+  },
+  hockey: {
+    tabs: [
+      { id: "shots", name: "Shots" },
+      { id: "scoring", name: "Scoring" },
+      { id: "defense", name: "Defense" },
+      { id: "goalies", name: "Goalies" },
+    ],
+    test: [
+      ["goalies", /save|goals against/i],
+      ["defense", /block|hits/i],
+      ["shots", /shot/i],
+      ["scoring", /goal|assist|point/i],
+    ],
+  },
+  baseball: {
+    tabs: [
+      { id: "pitching", name: "Pitching" },
+      { id: "hitting", name: "Hitting" },
+    ],
+    test: [
+      ["pitching", /allowed|strikeout|pitch|outs|earned/i],
+      ["hitting", /./],
+    ],
+  },
+};
+export const propGroups = (sport: PropSport) => GROUPS[sport].tabs;
+export const groupOf = (sport: PropSport, market: string) =>
+  GROUPS[sport].test.find(([, re]) => re.test(market))?.[0] ?? null;
+
+const teamsOf = (game: string) =>
+  game
+    .split(/\s+(?:@|vs\.?)\s+/i)
+    .map((t) => t.toUpperCase())
+    .sort()
+    .join(" ");
+/** Fills in the game a pick is on: by id, else by its two teams within half a day. */
+export function gameFinder(games: GameRef[]) {
+  const byId = new Map(games.map((g) => [g.id.replace(/^espn-/, ""), g]));
+  const byTeams = new Map<string, GameRef[]>();
+  for (const g of games) {
+    const k = teamsOf(`${g.away} @ ${g.home}`);
+    byTeams.set(k, [...(byTeams.get(k) ?? []), g]);
+  }
+  return (p: { gameId?: string; game?: string; when?: string }): GameRef | undefined => {
+    if (p.gameId) return byId.get(p.gameId.replace(/^espn-/, ""));
+    const t = Date.parse(p.when ?? "");
+    return byTeams
+      .get(teamsOf(p.game ?? ""))
+      ?.find((g) => Math.abs(Date.parse(g.when) - t) < 12 * 3_600_000);
+  };
+}
+
+/** The day the QB overs and the NBA rebound unders went on the site; earlier games this season are a replay. */
+const STARS_FROM = "2026-11-05";
+
+type Draft = Omit<PropPick, "units" | "key"> & { key?: string };
+function pick(d: Draft): PropPick {
+  const units = d.result === "win" ? payout(d.price ?? -110) : d.result === "loss" ? -1 : 0;
+  return {
+    ...d,
+    units,
+    tracked: !d.stars,
+    key: d.key ?? `${d.rule ?? d.ruleName}|${d.when}|${propKey(d.game, d.player)}|${d.market}`,
+  };
+}
+/** A graded pick wins over the same player's upcoming row, which stays in the file until the next run. */
+function firstOf(picks: PropPick[]): PropPick[] {
+  const seen = new Set<string>();
+  return picks.filter((p) => {
+    const k = `${p.rule}|${teamsOf(p.game)}|${p.when.slice(0, 10)}|${propKey("", p.player)}|${p.market}`;
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+}
+
+export function leadPropPicks(picks: LeadPick[], league: "nfl" | "nba"): PropPick[] {
+  const mine = picks.filter((p) => p.league === league);
+  return mine.map((p) =>
+    pick({
+      gameId: p.id,
+      when: p.date,
+      game: p.game,
+      player: p.player,
+      team: p.team,
+      market: p.market,
+      side: p.side,
+      line: p.line,
+      price: p.price,
+      stars: leadStars(mine, p.lead),
+      rule: `lead-${p.lead}`,
+      note: p.note || undefined,
+      result: p.result ?? null,
+      actual: p.actual,
+    }),
+  );
+}
+
+export function nflPropPicks(f: {
+  qb?: QbStarsFile | null;
+  weather?: WeatherUndersFile | null;
+  rush?: RushUndersFile | null;
+  next?: NextManUpFile | null;
+}): PropPick[] {
+  const live = (r: readonly number[] | undefined): [number, number] | undefined =>
+    r ? [r[0] + r[1], r[3]] : undefined;
+  const stars = {
+    "nfl-weather-wr": starsLive("nfl-weather-wr", live(f.weather?.record?.wr.live)),
+    "nfl-weather-qb": trackedStars("nfl-weather-qb", live(f.weather?.record?.qb.live)),
+    "nfl-rush": trackedStars("nfl-rush", live(f.rush?.record?.strong.live)),
+    "nfl-next-man": trackedStars("nfl-next-man", live(f.next?.record?.all.live)),
+  };
+  const out: PropPick[] = [];
+  const add = (
+    rule: string,
+    s: StarCount,
+    row: readonly [string, string, string, string, ...unknown[]],
+    side: "over" | "under",
+    market: string,
+    line: number,
+    price: number | null,
+    rest: {
+      result?: Result;
+      actual?: number;
+      note?: string;
+      since?: string;
+      ruleName?: string;
+    } = {},
+  ) =>
+    out.push(
+      pick({
+        when: row[0],
+        game: row[1],
+        player: row[2],
+        team: row[3],
+        market,
+        side,
+        line,
+        price,
+        stars: s,
+        rule: rest.ruleName ? undefined : rule,
+        ruleName: rest.ruleName,
+        note: rest.note,
+        result: rest.result ?? null,
+        actual: rest.actual,
+        backtest: rest.since ? row[0].slice(0, 10) < rest.since : undefined,
+      }),
+    );
+  const q = f.qb;
+  // picks posted under the old 8% bar keep the ★ they had
+  const qbStars = (edge: number): StarCount => (edge >= QB_STAR_EDGE ? starsOf("nfl-qb-over") : 1);
+  for (const p of q?.picks ?? [])
+    add("nfl-qb-over", qbStars(p[6] / p[4] - 1), p, "over", "Pass yds", p[4], p[5], {
+      result: p[8],
+      actual: p[7],
+      note: `projected ${Math.round(p[6])}`,
+      since: STARS_FROM,
+      ruleName:
+        p[6] / p[4] - 1 >= QB_STAR_EDGE
+          ? undefined
+          : "QB passing yards over, old 8% rule (dropped)",
+    });
+  const starts = q?.rule.minStarts ?? 3;
+  for (const u of q?.upcoming ?? [])
+    if (isQbStar(u[0], u[7]) && (u[8] ?? starts) >= starts)
+      add("nfl-qb-over", qbStars(u[7]), u, "over", "Pass yds", u[4], u[5], {
+        note: `projected ${Math.round(u[6])}`,
+      });
+  const w = f.weather;
+  const wx = (kind: "wr" | "qb") =>
+    kind === "wr"
+      ? (["nfl-weather-wr", "Rec yds"] as const)
+      : (["nfl-weather-qb", "Pass yds"] as const);
+  for (const p of w?.picks ?? []) {
+    const [rule, market] = wx(p[4]);
+    add(rule, stars[rule], p, "under", market, p[5], p[6], {
+      result: p[8],
+      actual: p[7],
+      note: weatherText(p[9], w?.rule),
+      since: w?.liveFrom,
+    });
+  }
+  for (const u of w?.upcoming ?? []) {
+    const [rule, market] = wx(u[4]);
+    add(rule, stars[rule], u, "under", market, u[5], u[6], { note: weatherText(u[8], w?.rule) });
+  }
+  for (const p of f.rush?.picks ?? [])
+    if (isTailored(p[8]))
+      add("nfl-rush", stars["nfl-rush"], p, "under", "Rush yds", p[4], p[5], {
+        result: p[7],
+        actual: p[6],
+        since: f.rush?.liveFrom,
+      });
+  for (const u of f.rush?.upcoming ?? [])
+    if (isTailored(u[7])) add("nfl-rush", stars["nfl-rush"], u, "under", "Rush yds", u[4], u[5]);
+  for (const p of f.next?.picks ?? [])
+    add("nfl-next-man", stars["nfl-next-man"], p, "under", "Rec yds", p[6], p[7], {
+      result: p[9],
+      actual: p[8],
+      note: `${p[4]} out`,
+      since: f.next?.liveFrom,
+    });
+  for (const u of f.next?.upcoming ?? [])
+    if (NEXT_MAN_UP_OUT.has(u[5]))
+      add("nfl-next-man", stars["nfl-next-man"], u, "under", "Rec yds", u[7], u[8], {
+        note: `${u[4]} ${u[5].toLowerCase()}`,
+      });
+  return firstOf(out);
+}
+
+export function modelPropPicks(picks: ModelPropPick[], league: "nba" | "nhl"): PropPick[] {
+  return picks.map((p) => {
+    const rule =
+      league === "nhl"
+        ? p.market === "Blocked shots"
+          ? "nhl-blocks"
+          : "nhl-shots"
+        : p.stars === 2
+          ? "nba-prop-strong"
+          : p.stars === 1
+            ? "nba-prop"
+            : undefined;
+    return pick({
+      gameId: p.id,
+      when: p.date,
+      game: p.game,
+      player: p.player,
+      team: p.team,
+      market: p.market,
+      side: p.side,
+      line: p.line,
+      price: p.price,
+      stars: modelPropStars(league, p),
+      rule,
+      ruleName: rule ? undefined : `${p.market} under, tracked`,
+      note: `projected ${p.proj.toFixed(1)}`,
+      result: p.result ?? null,
+      actual: p.actual,
+    });
+  });
+}
+
+/** ★ NBA rebound unders. `against`: game|player keys the newer model says to skip. */
+export function reboundPicks(
+  graded: RebStarPick[],
+  slate: RebSlatePick[],
+  against: ReadonlySet<string>,
+): PropPick[] {
+  const rule = (line: number, proj: number): TierRuleId =>
+    isRebStrong(line, proj) ? "nba-reb-strong" : "nba-reb";
+  const done = new Set(graded.map((p) => propKey(p[1], p[3])));
+  return [
+    ...graded
+      .filter((p) => !against.has(propKey(p[1], p[3])))
+      .map((p) =>
+        pick({
+          gameId: p[1],
+          when: p[0],
+          game: p[2],
+          player: p[3],
+          team: p[4],
+          market: "Rebounds",
+          side: "under",
+          line: p[5],
+          price: p[6],
+          stars: starsOf(rule(p[5], p[7])),
+          rule: rule(p[5], p[7]),
+          note: `projected ${p[7].toFixed(1)}`,
+          result: p[9],
+          actual: p[8],
+          backtest: p[0].slice(0, 10) < STARS_FROM,
+        }),
+      ),
+    ...slate
+      .filter((p) => !done.has(propKey(p.id, p.player)) && !against.has(propKey(p.id, p.player)))
+      .map((p) =>
+        pick({
+          gameId: p.id,
+          when: p.date,
+          game: p.game,
+          player: p.player,
+          team: p.team,
+          market: "Rebounds",
+          side: "under",
+          line: p.first.line,
+          price: p.first.under,
+          stars: starsOf(rule(p.first.line, p.proj)),
+          rule: rule(p.first.line, p.proj),
+          note: `projected ${p.proj.toFixed(1)}`,
+          result: null,
+        }),
+      ),
+  ];
+}
+
+export function cfbPropPicks(f: PropUndersFile): PropPick[] {
+  const rule = (market: string) => (/^rec/i.test(market) ? "cfb-prop-rec" : "cfb-prop-pass");
+  const have = new Set(f.posted.map((p) => `${propKey(p.id, p.player)}|${p.market}`));
+  return [
+    ...f.posted.map((p) =>
+      pick({
+        gameId: p.id,
+        when: p.date,
+        game: p.game,
+        player: p.player,
+        team: p.team,
+        market: p.market,
+        side: "under",
+        line: p.first.line,
+        price: p.first.under,
+        stars: cfbPropStars(p.market),
+        rule: rule(p.market),
+        note: `averages ${p.avg}`,
+        result: p.result ?? null,
+        actual: p.actual ?? undefined,
+      }),
+    ),
+    ...f.picks
+      .filter((p) => !have.has(`${propKey(p[1], p[3])}|${p[5]}`))
+      .map((p) =>
+        pick({
+          gameId: p[1],
+          when: p[0],
+          game: p[2],
+          player: p[3],
+          team: p[4],
+          market: p[5],
+          side: "under",
+          line: p[6],
+          price: p[7],
+          stars: cfbPropStars(p[5]),
+          rule: rule(p[5]),
+          note: `averaged ${p[8]}`,
+          result: p[10],
+          actual: p[9],
+          backtest: true,
+        }),
+      ),
+  ];
+}
+
+/** The season's backfilled prop picks, leaving out any that were really posted (`have`). */
+export function backfillPropPicks(
+  games: Record<string, BackfillPick[]>,
+  find: (p: { gameId?: string }) => GameRef | undefined,
+  have: PropPick[],
+): PropPick[] {
+  const posted = new Set(
+    have.flatMap((p) => {
+      const id = p.gameId ?? find({ ...p })?.id.replace(/^espn-/, "");
+      return id ? [`${propKey(id, p.player)}|${p.market}`] : [];
+    }),
+  );
+  return Object.entries(games).flatMap(([id, picks]) => {
+    const g = find({ gameId: id });
+    if (!g) return [];
+    return picks
+      .filter((p) => p[1] && p[0] in TIER_RULES && !posted.has(`${propKey(id, p[1])}|${p[3]}`))
+      .map(([rule, player, team, market, side, line, price, actual, result, note]) =>
+        pick({
+          gameId: id,
+          when: g.when,
+          game: `${g.away} @ ${g.home}`,
+          player,
+          team,
+          market,
+          side: side as "over" | "under",
+          line,
+          price,
+          stars: trackedStars(rule as TierRuleId),
+          rule,
+          note: note ? note[0].toLowerCase() + note.slice(1) : undefined,
+          result,
+          actual: actual ?? undefined,
+          backtest: true,
+        }),
+      );
+  });
+}
+
+/** Backfilled picks on the game itself (the WNBA losing-streak spread), for the Lines tab. */
+export function backfillLinePicks(
+  games: Record<string, BackfillPick[]>,
+  find: (p: { gameId?: string }) => GameRef | undefined,
+  rules: string[],
+): LinePick[] {
+  return Object.entries(games).flatMap(([id, picks]) => {
+    const g = find({ gameId: id });
+    if (!g) return [];
+    return picks
+      .filter((p) => !p[1] && rules.includes(p[0]))
+      .map(([rule, , team, market, side, line, price, , result]) => ({
+        key: `bf-${id}-${rule}`,
+        game: g,
+        market: market === "total" ? ("total" as const) : ("spread" as const),
+        side:
+          market === "total"
+            ? (side as "over" | "under")
+            : team === g.home
+              ? ("home" as const)
+              : ("away" as const),
+        line,
+        price,
+        stars: trackedStars(rule as TierRuleId),
+        rule,
+        every: false,
+        result,
+        units: result === "win" ? payout(price ?? -110) : result === "loss" ? -1 : 0,
+        priced: true,
+        backtest: true,
+      }));
+  });
+}
+
+/** One bet a prop: two rules on the same prop count once, a posted pick before a backtest. */
+export function propTally(picks: PropPick[]): Tally {
+  const by = new Map<string, PropPick>();
+  for (const p of picks) {
+    if (!p.result || p.result === "void") continue;
+    const k = `${p.when.slice(0, 13)}|${propKey("", p.player)}|${p.market}|${p.side}`;
+    const had = by.get(k);
+    if (!had || (had.backtest && !p.backtest)) by.set(k, p);
+  }
+  return tally([...by.values()]);
+}
+
+/** What the graded picks have in common: overs and unders, home and road players. */
+export function propsInCommon(picks: PropPick[]): { name: string; t: Tally }[] {
+  const away = (p: PropPick) => p.game.split(/\s+@\s+/)[0]?.toUpperCase() === p.team.toUpperCase();
+  const at = (p: PropPick) => / @ /.test(p.game);
+  const kinds: [string, (p: PropPick) => boolean][] = [
+    ["Overs", (p) => p.side === "over"],
+    ["Unders", (p) => p.side === "under"],
+    ["Home players", (p) => at(p) && !away(p)],
+    ["Road players", (p) => at(p) && away(p)],
+  ];
+  const markets = [...new Set(picks.map((p) => p.market))];
+  if (markets.length > 1) for (const m of markets) kinds.push([m, (p) => p.market === m]);
+  return kinds
+    .map(([name, test]) => ({ name, t: propTally(picks.filter(test)) }))
+    .filter((x) => x.t.w + x.t.l > 0);
+}

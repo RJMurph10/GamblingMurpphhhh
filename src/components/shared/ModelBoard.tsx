@@ -3,9 +3,8 @@
  * week's calls, graded picks), shared by the NFL and college model pages.
  */
 
-import { isStrongWind } from "@/lib/nfl/wind-stars";
-import { starsOf, TIER_RULES, type TierRuleId } from "@/lib/shared/star-tiers";
-import { useMemo, useState, type ReactNode } from "react";
+import { starsOf } from "@/lib/shared/star-tiers";
+import { useMemo, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   MatchupLink,
@@ -16,7 +15,9 @@ import {
   TeamLogo,
 } from "@/components/shared/booth";
 import { BetTiming, type BetTimingKind } from "@/components/shared/BetTiming";
-import { BestBetsNow, type BestBetItem } from "@/components/shared/BestBetsNow";
+import type { BestBetItem } from "@/components/shared/BestBetsNow";
+import { ModelDetails, ModelTabs, type PropsTab } from "@/components/shared/ModelTabs";
+import { footballLines, footballRule } from "@/lib/shared/model-tabs";
 import { gameScore, type Game } from "@/data/shared/games";
 import { teamById } from "@/data/shared/teams";
 import { homeLine } from "@/lib/shared/season-pulse";
@@ -87,9 +88,6 @@ function PickLabel({ pick, game }: { pick: ModelPick; game: Game }) {
 const edgeText = (pick: ModelPick) =>
   pick.market === "moneyline" ? `+${(pick.edge * 100).toFixed(1)}%` : `${one(pick.edge)} pts`;
 
-const resultClass = (r: ModelPick["result"]) =>
-  r === "win" ? "text-win" : r === "loss" ? "text-loss" : "text-mute";
-
 function recordText(r: MarketRecord) {
   return `${r.wins}-${r.losses}${r.pushes ? `-${r.pushes}` : ""}`;
 }
@@ -116,23 +114,6 @@ function Matchup({ game }: { game: Game }) {
 function HomeLogo({ game }: { game: Game }) {
   const home = teamById(game.homeTeamId);
   return home ? <TeamLogo team={home} className="size-4" /> : null;
-}
-
-/** Finals exactly like the dashboard's Recent games: score [logo] @ [logo] score. */
-function FinalMatchup({ game }: { game: Game }) {
-  const away = teamById(game.awayTeamId);
-  const home = teamById(game.homeTeamId);
-  if (!away || !home) return null;
-  const score = gameScore(game);
-  return (
-    <MatchupLink
-      game={game}
-      away={away}
-      home={home}
-      awayScore={score.away}
-      homeScore={score.home}
-    />
-  );
 }
 
 function PickChip({ pick, game }: { pick: ModelPick; game: Game }) {
@@ -170,9 +151,8 @@ function PickChip({ pick, game }: { pick: ModelPick; game: Game }) {
 
 /** A football ★ pick's stars, from its rule's record. */
 function pickStars(p: ModelPick, g: Game): 1 | 2 | 3 {
-  if (p.reason === "wind" && isStrongWind(p.wind, g.kickoffIso)) return starsOf("nfl-wind-strong");
-  const id = [`nfl-${p.reason}`, `cfb-${p.reason}`].find((x) => x in TIER_RULES);
-  return id ? starsOf(id as TierRuleId) : 1;
+  const rule = footballRule(p, g);
+  return rule ? starsOf(rule) : 1;
 }
 
 /** Upcoming ★ picks for the "Best bets now" list. */
@@ -467,6 +447,7 @@ export function ModelBoard({
   extraTop,
   watchList,
   howItWorks,
+  props,
 }: {
   rows: GameModelRow[];
   loading: boolean;
@@ -480,6 +461,8 @@ export function ModelBoard({
   extraTop?: ReactNode;
   watchList?: ReactNode;
   howItWorks: ReactNode;
+  /** The Props tab. */
+  props: PropsTab;
 }) {
   // Every game's call (winner, spread side, over/under), and the best bets on their own.
   const summary = useMemo(() => summarizeModel(rows, "predictions"), [rows]);
@@ -488,11 +471,6 @@ export function ModelBoard({
     () => [...rows].reverse().find((r) => r.calibration)?.calibration,
     [rows],
   );
-  const [market, setMarket] = useState<Market | "all">("all");
-  const [showAll, setShowAll] = useState(false);
-  const [scope, setScope] = useState<"predictions" | "bets">("predictions");
-  const GRADED_PAGE = 40;
-
   // Upcoming slate: the next week that still has games to play.
   const nextWeek = useMemo(() => {
     const open = rows.filter((r) => r.game.status !== "final").map((r) => r.game.week);
@@ -502,18 +480,9 @@ export function ModelBoard({
     .filter((r) => r.game.week === nextWeek && r.game.status !== "final")
     .sort((a, b) => (a.game.kickoffIso ?? "").localeCompare(b.game.kickoffIso ?? ""));
 
-  const graded: { pick: ModelPick; row: GameModelRow }[] = rows
-    .flatMap((row) =>
-      (scope === "bets" ? row.picks : row.predictions)
-        .filter((p) => p.result !== "pending")
-        .map((pick) => ({ pick, row })),
-    )
-    .filter(({ pick }) => market === "all" || pick.market === market)
-    .sort(
-      (a, b) =>
-        b.pick.week - a.pick.week ||
-        (b.row.game.kickoffIso ?? "").localeCompare(a.row.game.kickoffIso ?? ""),
-    );
+  const lines = useMemo(() => footballLines(rows), [rows]);
+  const logos = useMemo(() => new Map(rows.map((r) => [r.game.id, r.game])), [rows]);
+  const college = rows.some((r) => r.game.homeTeamId.startsWith("cfb-"));
 
   const o = summary.overall;
   const CARD_LABEL: Record<Market, string> = {
@@ -587,307 +556,208 @@ export function ModelBoard({
             />
           </div>
 
-          <BestBetsNow
-            items={bestBetItems(rows)}
-            league={rows.some((r) => r.game.homeTeamId.startsWith("cfb-")) ? undefined : "nfl"}
-            empty="No ★ best bets on the board for upcoming games yet."
-            footnote="Wind unders: bet early (they won 56% at the opening total vs 54% at the close, 2023-26). The spread rules: bet near kickoff (58% at the closing line vs 54% at the opener), so Status says Wait. The bet shows the line available now; Opened is where it started."
-          />
+          <ModelTabs
+            props={props}
+            lines={{
+              picks: lines,
+              posted: true,
+              days: 8,
+              to: gameRoute(rows[0].game.id),
+              logo: (g, side) => {
+                const game = logos.get(g.id);
+                const team = game && teamById(side === "home" ? game.homeTeamId : game.awayTeamId);
+                return team ? <TeamLogo team={team} className="size-4" /> : null;
+              },
+              bestBets: {
+                items: bestBetItems(rows),
+                league: college ? undefined : "nfl",
+                footnote:
+                  "Wind unders: bet early (they won 56% at the opening total vs 54% at the close, 2023-26). The spread rules: bet near kickoff (58% at the closing line vs 54% at the opener), so Status says Wait. The bet shows the line available now; Opened is where it started.",
+              },
+              more: (
+                <>
+                  {extraTop}
 
-          {latestCalibration ? (
-            <Panel>
-              <h2 className="font-disp text-lg font-semibold uppercase tracking-tight">
-                What the model has learned
-              </h2>
-              <p className="mt-1 text-sm text-mute">
-                From {latestCalibration.samples} graded games ({calibrationSource}). It starts from
-                the betting line and only moves off it as far as its own track record says it
-                should.
-              </p>
-              <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
-                <div>
-                  <p className="label-mono">Trust vs market · spreads</p>
-                  <p className="mt-1 font-mono text-xl tabular-nums">
-                    {Math.round(latestCalibration.spreadWeight * 100)}%
-                  </p>
-                </div>
-                <div>
-                  <p className="label-mono">Trust vs market · totals</p>
-                  <p className="mt-1 font-mono text-xl tabular-nums">
-                    {Math.round(latestCalibration.totalWeight * 100)}%
-                  </p>
-                </div>
-                <div>
-                  <p className="label-mono">Scoring vs totals</p>
-                  <p className="mt-1 font-mono text-xl tabular-nums">
-                    {latestCalibration.totalBias > 0 ? "+" : ""}
-                    {latestCalibration.totalBias.toFixed(1)} pts
-                  </p>
-                </div>
-              </div>
-              <p className="mt-2 text-[11px] text-faint">
-                0% trust = the model&apos;s disagreements haven&apos;t predicted results yet, so it
-                stays on the betting line. The number rises only if its disagreements keep beating
-                the closing line.
-              </p>
-            </Panel>
-          ) : null}
+                  <Panel padded={false}>
+                    <PanelHeader
+                      title="Track record by season"
+                      aside={
+                        <span className="font-mono text-[10px] uppercase tracking-wider text-mute">
+                          {trackRecordAside}
+                        </span>
+                      }
+                    />
+                    <TrackRecord seasons={trackRecord} />
+                    <p className="px-4 pb-3 pt-2 text-[11px] text-faint">{trackRecordNote}</p>
+                  </Panel>
 
-          {extraTop}
+                  {watchList ? (
+                    <ModelDetails title="Watch list: angles being tracked">
+                      {watchList}
+                    </ModelDetails>
+                  ) : null}
 
-          <Panel padded={false}>
-            <PanelHeader
-              title="Track record by season"
-              aside={
-                <span className="font-mono text-[10px] uppercase tracking-wider text-mute">
-                  {trackRecordAside}
-                </span>
-              }
-            />
-            <TrackRecord seasons={trackRecord} />
-            <p className="px-4 pb-3 pt-2 text-[11px] text-faint">{trackRecordNote}</p>
-          </Panel>
+                  <Panel padded={false}>
+                    <PanelHeader
+                      title="Units by week"
+                      aside={
+                        <span className="font-mono text-[10px] uppercase tracking-wider text-mute">
+                          Running total above
+                        </span>
+                      }
+                    />
+                    <UnitsByWeek data={summary.unitsByWeek} />
+                  </Panel>
 
-          {watchList}
-
-          <Panel padded={false}>
-            <PanelHeader
-              title="Units by week"
-              aside={
-                <span className="font-mono text-[10px] uppercase tracking-wider text-mute">
-                  Running total above
-                </span>
-              }
-            />
-            <UnitsByWeek data={summary.unitsByWeek} />
-          </Panel>
-
-          <Panel padded={false}>
-            <PanelHeader
-              title={nextWeek ? `Week ${nextWeek} picks` : "Upcoming picks"}
-              aside={
-                <span className="font-mono text-[10px] uppercase tracking-wider text-mute">
-                  Lines update until kickoff
-                </span>
-              }
-            />
-            {slate.length === 0 ? (
-              <p className="px-4 py-6 text-center font-mono text-xs text-mute">
-                No upcoming games.
-              </p>
-            ) : (
-              <div className="relative overflow-x-auto">
-                <table className="w-full min-w-[760px] text-sm">
-                  <thead>
-                    <tr className="text-left font-mono text-[10px] uppercase tracking-wider text-faint">
-                      <th className="px-4 py-2 font-normal">Matchup</th>
-                      <th className="px-2 py-2 font-normal">Kickoff</th>
-                      <th
-                        className="px-2 py-2 text-right font-normal"
-                        title="Home line: model vs market"
-                      >
-                        Spread (home)
-                      </th>
-                      <th className="px-2 py-2 text-right font-normal">Total</th>
-                      <th className="px-2 py-2 text-right font-normal">Home win</th>
-                      <th className="px-4 py-2 font-normal">Picks</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-line/5">
-                    {slate.map((row) => (
-                      <tr key={row.game.id} className="hover:bg-line/5">
-                        <td className="px-4 py-2.5">
-                          <Matchup game={row.game} />
-                        </td>
-                        <td
-                          suppressHydrationWarning
-                          className="px-2 py-2.5 font-mono text-[11px] text-mute"
-                        >
-                          {row.game.status === "live"
-                            ? "Live"
-                            : row.game.kickoffIso
-                              ? new Date(row.game.kickoffIso).toLocaleString("en-US", {
-                                  weekday: "short",
-                                  hour: "numeric",
-                                  minute: "2-digit",
-                                })
-                              : "TBD"}
-                        </td>
-                        <td className="px-2 py-2.5 text-right font-mono tabular-nums">
-                          <span className="inline-flex items-center gap-1 align-middle">
-                            <HomeLogo game={row.game} />
-                            {row.prediction
-                              ? lineText(Math.round(row.prediction.homeLine * 2) / 2)
-                              : "—"}
-                          </span>
-                          <span className="ml-1 text-[11px] text-faint">
-                            mkt {row.marketHomeLine === null ? "—" : lineText(row.marketHomeLine)}
-                          </span>
-                        </td>
-                        <td className="px-2 py-2.5 text-right font-mono tabular-nums">
-                          {row.prediction ? one(row.prediction.total) : "—"}
-                          <span className="ml-1 text-[11px] text-faint">
-                            mkt {row.marketTotal ?? "—"}
-                          </span>
-                        </td>
-                        <td className="px-2 py-2.5 text-right font-mono tabular-nums text-mute">
-                          {row.prediction
-                            ? `${Math.round(row.prediction.homeWinProb * 100)}%`
-                            : "—"}
-                        </td>
-                        <td className="px-4 py-2.5">
-                          {row.skipped ? (
-                            <span className="text-[11px] text-faint">{row.skipped}</span>
-                          ) : (
-                            <>
-                              <div className="flex flex-wrap gap-1.5">
-                                {row.predictions.map((p) => (
-                                  <PickChip key={p.market} pick={p} game={row.game} />
-                                ))}
-                              </div>
-                              <RowNotes row={row} />
-                            </>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </Panel>
-
-          <Panel padded={false}>
-            <PanelHeader
-              title="Graded picks"
-              aside={
-                <div className="flex flex-wrap gap-1" role="group" aria-label="Filter graded picks">
-                  {(
-                    [
-                      ["predictions", "Every game"],
-                      ["bets", "★ Best bets"],
-                    ] as const
-                  ).map(([key, label]) => (
-                    <button
-                      key={key}
-                      type="button"
-                      aria-pressed={scope === key}
-                      onClick={() => setScope(key)}
-                      className={`rounded-md px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider ring-1 ${
-                        scope === key
-                          ? "bg-acc/10 text-acc ring-acc/25"
-                          : "bg-panel2 text-mute ring-line/10 hover:text-acc"
-                      }`}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                  <span className="mx-1 w-px self-stretch bg-line/10" aria-hidden />
-                  {(
-                    [
-                      "all",
-                      "spread",
-                      "total",
-                      ...(bets.byMarket["team-total"].wins + bets.byMarket["team-total"].losses >
-                        0 || rows.some((r) => r.picks.some((p) => p.market === "team-total"))
-                        ? (["team-total"] as const)
-                        : []),
-                      "moneyline",
-                    ] as const
-                  ).map((m) => (
-                    <button
-                      key={m}
-                      type="button"
-                      aria-pressed={market === m}
-                      onClick={() => setMarket(m)}
-                      className={`rounded-md px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider ring-1 ${
-                        market === m
-                          ? "bg-acc/10 text-acc ring-acc/25"
-                          : "bg-panel2 text-mute ring-line/10 hover:text-acc"
-                      }`}
-                    >
-                      {m === "all" ? "All" : MARKET_LABEL[m]}
-                    </button>
-                  ))}
-                </div>
-              }
-            />
-            {graded.length === 0 ? (
-              <p className="px-4 py-6 text-center font-mono text-xs text-mute">
-                No graded picks yet.
-              </p>
-            ) : (
-              <>
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-[680px] text-sm">
-                    <thead>
-                      <tr className="text-left font-mono text-[10px] uppercase tracking-wider text-faint">
-                        <th className="px-4 py-2 font-normal">Wk</th>
-                        <th className="px-2 py-2 text-center font-normal">Final</th>
-                        <th className="px-2 py-2 font-normal">Pick</th>
-                        <th className="px-2 py-2 text-right font-normal">Odds</th>
-                        <th className="px-2 py-2 text-right font-normal">Edge</th>
-                        <th className="px-2 py-2 text-right font-normal">Result</th>
-                        <th className="px-4 py-2 text-right font-normal">Units</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-line/5">
-                      {(showAll ? graded : graded.slice(0, GRADED_PAGE)).map(({ pick, row }) => (
-                        <tr key={`${row.game.id}-${pick.market}`} className="hover:bg-line/5">
-                          <td className="px-4 py-2.5 font-mono text-mute">{pick.week}</td>
-                          <td className="px-2 py-2.5 text-center">
-                            <FinalMatchup game={row.game} />
-                          </td>
-                          <td className="px-2 py-2.5 font-mono">
-                            <span className="mr-1.5 text-[9px] uppercase tracking-wider text-faint">
-                              {MARKET_LABEL[pick.market]}
-                            </span>
-                            <PickLabel pick={pick} game={row.game} />
-                            {pick.best ? (
-                              <span
-                                className="ml-1.5 text-acc"
-                                title="Best bet"
-                                aria-label="Best bet"
-                              >
-                                ★
-                              </span>
-                            ) : null}
-                          </td>
-                          <td className="px-2 py-2.5 text-right font-mono tabular-nums text-mute">
-                            {oddsText(pick.odds)}
-                          </td>
-                          <td className="px-2 py-2.5 text-right font-mono tabular-nums text-mute">
-                            {edgeText(pick)}
-                          </td>
-                          <td
-                            className={`px-2 py-2.5 text-right font-mono text-[11px] uppercase tracking-wider ${resultClass(pick.result)}`}
-                          >
-                            {pick.result}
-                          </td>
-                          <td
-                            className={`px-4 py-2.5 text-right font-mono tabular-nums ${resultClass(pick.result)}`}
-                          >
-                            {unitsText(pick.units)}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-                {graded.length > GRADED_PAGE ? (
-                  <button
-                    type="button"
-                    onClick={() => setShowAll((v) => !v)}
-                    className="block w-full border-t border-line/10 px-4 py-2.5 text-center font-mono text-[11px] uppercase tracking-wider text-acc hover:bg-line/5"
+                  <ModelDetails
+                    title={
+                      nextWeek ? `Week ${nextWeek}: the model's numbers` : "The model's numbers"
+                    }
                   >
-                    {showAll ? "Show latest 40" : `Show all ${graded.length} graded picks`}
-                  </button>
-                ) : null}
-              </>
-            )}
-          </Panel>
+                    <Panel padded={false}>
+                      <PanelHeader
+                        title={nextWeek ? `Week ${nextWeek} picks` : "Upcoming picks"}
+                        aside={
+                          <span className="font-mono text-[10px] uppercase tracking-wider text-mute">
+                            Lines update until kickoff
+                          </span>
+                        }
+                      />
+                      {slate.length === 0 ? (
+                        <p className="px-4 py-6 text-center font-mono text-xs text-mute">
+                          No upcoming games.
+                        </p>
+                      ) : (
+                        <div className="relative overflow-x-auto">
+                          <table className="w-full min-w-[760px] text-sm">
+                            <thead>
+                              <tr className="text-left font-mono text-[10px] uppercase tracking-wider text-faint">
+                                <th className="px-4 py-2 font-normal">Matchup</th>
+                                <th className="px-2 py-2 font-normal">Kickoff</th>
+                                <th
+                                  className="px-2 py-2 text-right font-normal"
+                                  title="Home line: model vs market"
+                                >
+                                  Spread (home)
+                                </th>
+                                <th className="px-2 py-2 text-right font-normal">Total</th>
+                                <th className="px-2 py-2 text-right font-normal">Home win</th>
+                                <th className="px-4 py-2 font-normal">Picks</th>
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-line/5">
+                              {slate.map((row) => (
+                                <tr key={row.game.id} className="hover:bg-line/5">
+                                  <td className="px-4 py-2.5">
+                                    <Matchup game={row.game} />
+                                  </td>
+                                  <td
+                                    suppressHydrationWarning
+                                    className="px-2 py-2.5 font-mono text-[11px] text-mute"
+                                  >
+                                    {row.game.status === "live"
+                                      ? "Live"
+                                      : row.game.kickoffIso
+                                        ? new Date(row.game.kickoffIso).toLocaleString("en-US", {
+                                            weekday: "short",
+                                            hour: "numeric",
+                                            minute: "2-digit",
+                                          })
+                                        : "TBD"}
+                                  </td>
+                                  <td className="px-2 py-2.5 text-right font-mono tabular-nums">
+                                    <span className="inline-flex items-center gap-1 align-middle">
+                                      <HomeLogo game={row.game} />
+                                      {row.prediction
+                                        ? lineText(Math.round(row.prediction.homeLine * 2) / 2)
+                                        : "—"}
+                                    </span>
+                                    <span className="ml-1 text-[11px] text-faint">
+                                      mkt{" "}
+                                      {row.marketHomeLine === null
+                                        ? "—"
+                                        : lineText(row.marketHomeLine)}
+                                    </span>
+                                  </td>
+                                  <td className="px-2 py-2.5 text-right font-mono tabular-nums">
+                                    {row.prediction ? one(row.prediction.total) : "—"}
+                                    <span className="ml-1 text-[11px] text-faint">
+                                      mkt {row.marketTotal ?? "—"}
+                                    </span>
+                                  </td>
+                                  <td className="px-2 py-2.5 text-right font-mono tabular-nums text-mute">
+                                    {row.prediction
+                                      ? `${Math.round(row.prediction.homeWinProb * 100)}%`
+                                      : "—"}
+                                  </td>
+                                  <td className="px-4 py-2.5">
+                                    {row.skipped ? (
+                                      <span className="text-[11px] text-faint">{row.skipped}</span>
+                                    ) : (
+                                      <>
+                                        <div className="flex flex-wrap gap-1.5">
+                                          {row.predictions.map((p) => (
+                                            <PickChip key={p.market} pick={p} game={row.game} />
+                                          ))}
+                                        </div>
+                                        <RowNotes row={row} />
+                                      </>
+                                    )}
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      )}
+                    </Panel>
+                  </ModelDetails>
 
-          {howItWorks}
+                  <ModelDetails title="How the model works">
+                    {latestCalibration ? (
+                      <Panel>
+                        <h2 className="font-disp text-lg font-semibold uppercase tracking-tight">
+                          What the model has learned
+                        </h2>
+                        <p className="mt-1 text-sm text-mute">
+                          From {latestCalibration.samples} graded games ({calibrationSource}). It
+                          starts from the betting line and only moves off it as far as its own track
+                          record says it should.
+                        </p>
+                        <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                          <div>
+                            <p className="label-mono">Trust vs market · spreads</p>
+                            <p className="mt-1 font-mono text-xl tabular-nums">
+                              {Math.round(latestCalibration.spreadWeight * 100)}%
+                            </p>
+                          </div>
+                          <div>
+                            <p className="label-mono">Trust vs market · totals</p>
+                            <p className="mt-1 font-mono text-xl tabular-nums">
+                              {Math.round(latestCalibration.totalWeight * 100)}%
+                            </p>
+                          </div>
+                          <div>
+                            <p className="label-mono">Scoring vs totals</p>
+                            <p className="mt-1 font-mono text-xl tabular-nums">
+                              {latestCalibration.totalBias > 0 ? "+" : ""}
+                              {latestCalibration.totalBias.toFixed(1)} pts
+                            </p>
+                          </div>
+                        </div>
+                        <p className="mt-2 text-[11px] text-faint">
+                          0% trust = the model&apos;s disagreements haven&apos;t predicted results
+                          yet, so it stays on the betting line. The number rises only if its
+                          disagreements keep beating the closing line.
+                        </p>
+                      </Panel>
+                    ) : null}
+                    {howItWorks}
+                  </ModelDetails>
+                </>
+              ),
+            }}
+          />
         </div>
       )}
     </>

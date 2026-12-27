@@ -3,7 +3,10 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageTitle, Panel, PanelHeader } from "@/components/shared/booth";
 import { WcbbLogo } from "@/components/wcbb/WcbbBits";
 import { BEST_TOTAL_EDGE, buildRatings, ratingRows } from "@/lib/wcbb/wcbb-model";
-import { useWcbbSchedule } from "@/lib/wcbb/use-wcbb";
+import { useWcbbModel, useWcbbSchedule } from "@/lib/wcbb/use-wcbb";
+
+import { ModelBoxes, ModelDetails, ModelTabs, sideLogos } from "@/components/shared/ModelTabs";
+import { hoopsLines } from "@/lib/shared/model-tabs";
 
 export const Route = createFileRoute("/wcbb/model")({
   head: () => ({
@@ -58,6 +61,9 @@ const BREAK_EVEN = 52.4;
 
 function WcbbModelPage() {
   const { games, teams, conferences, rankings, isLoading } = useWcbbSchedule(60_000);
+  const rows = useWcbbModel(games);
+  const picks = useMemo(() => hoopsLines(rows, "wcbb"), [rows]);
+  const logo = useMemo(() => sideLogos(games, (t) => <WcbbLogo team={t} className="size-4" />), [games]);
   const [q, setQ] = useState("");
   const [all, setAll] = useState(false);
   const ratings = useMemo(() => {
@@ -73,6 +79,21 @@ function WcbbModelPage() {
   return (
     <>
       <PageTitle eyebrow="Women's college basketball" title="Model" />
+      <ModelBoxes picks={picks} />
+      <ModelTabs
+        props={{
+          sport: "basketball",
+          picks: [],
+          none: "No player-prop picks in women's college basketball yet: we don't have prop lines saved to test.",
+        }}
+        lines={{
+          picks,
+          loading: isLoading,
+          to: "/wcbb/games/$gameId",
+          logo,
+          more: (
+            <>
+            <ModelDetails title="How the model works, past seasons">
       <div className="space-y-6">
         <Panel>
           <h2 className="font-disp text-xl font-semibold uppercase tracking-tight">The short version</h2>
@@ -291,6 +312,11 @@ function WcbbModelPage() {
           </p>
         </Panel>
       </div>
+            </ModelDetails>
+            </>
+          ),
+        }}
+      />
     </>
   );
 }
