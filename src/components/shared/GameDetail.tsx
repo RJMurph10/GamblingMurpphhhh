@@ -42,8 +42,8 @@ import {
 } from "@/lib/shared/league-links";
 import { CFB_RULES, cfbBestBets, type CfbPick } from "@/lib/cfb/cfb-model";
 import type { GameBet } from "@/lib/shared/game-bets";
-import { GameBestBets, useLeadBets } from "@/components/shared/GameBestBets";
-import { useNflBets } from "@/components/nfl/use-nfl-bets";
+import { GameBestBets, useCfbPropBets, useLeadBets } from "@/components/shared/GameBestBets";
+import { useNflBets, useNflPropBets } from "@/components/nfl/use-nfl-bets";
 import { useCfbPriorSeason, useCfbSchedule } from "@/lib/cfb/use-cfb";
 import { getGameWeather, getLiveGame, getTeamSeasonAverages } from "@/lib/shared/espn.functions";
 import { showGameStatistics } from "@/lib/shared/game-visibility";
@@ -649,6 +649,8 @@ export function GameDetail({ gameId }: { gameId: string }) {
   // NFL ★ best bets (the live log plus any rule firing now) and the prop leads being tracked
   const nflBets = useNflBets(gameId, game?.status === "scheduled", !college);
   const nflLeads = useLeadBets("nfl", gameId.replace(/^espn-/, ""), !college);
+  const nflProps = useNflPropBets(game, !college);
+  const cfbProps = useCfbPropBets(gameId.replace(/^cfb-/, ""), college);
 
   // Hooks must run on every render, so this sits above the loading / missing-game early returns.
   const lastPlay = game?.playByPlay?.[0]?.text;
@@ -1003,7 +1005,9 @@ export function GameDetail({ gameId }: { gameId: string }) {
       </Panel>
 
       <GameBestBets
-        bets={college ? cfbGameBets(cfbPicks) : [...nflBets, ...nflLeads]}
+        bets={
+          college ? [...cfbGameBets(cfbPicks), ...cfbProps] : [...nflBets, ...nflProps, ...nflLeads]
+        }
         logo={(abbr) => {
           const t = [away, home].find((x) => x?.abbr === abbr);
           return t ? <TeamLogo team={t} className="size-4 shrink-0" /> : null;

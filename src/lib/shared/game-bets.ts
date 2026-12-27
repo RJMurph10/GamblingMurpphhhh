@@ -6,6 +6,7 @@
 import { LEADS, type LeadPick } from "./prop-leads";
 import type { LivePick } from "./live-results";
 import { propKey, type ModelPropPick } from "./model-props";
+import type { PostedUnder } from "@/lib/cfb/prop-unders";
 import { rebTier, type RebSlatePick, type RebStarPick } from "@/lib/nba/nba-reb-stars";
 
 export interface GameBet {
@@ -21,6 +22,8 @@ export interface GameBet {
   /** The page that explains the rule. */
   to: string;
   result: "win" | "loss" | "push" | "void" | null;
+  /** Player props: so two rules on the same prop show once (mergeProps). */
+  prop?: { player: string; market: string; side: "over" | "under" };
 }
 
 export const american = (n: number) => (n > 0 ? `+${n}` : `−${-n}`);
@@ -28,14 +31,44 @@ export const american = (n: number) => (n > 0 ? `+${n}` : `−${-n}`);
 const order = (b: GameBet) => (b.stars ? 2 - b.stars : b.label === "Prop lead" ? 2 : 3);
 export const sortBets = (bets: GameBet[]) => [...bets].sort((a, b) => order(a) - order(b));
 
+/**
+ * One line per player prop. Two rules on the same side share it, with both reasons; when they're on opposite
+ * sides the stronger one wins. Equal strength on opposite sides shows neither.
+ */
+export function mergeProps(bets: GameBet[]): GameBet[] {
+  const out: GameBet[] = [];
+  const at = new Map<string, number>();
+  const cancelled = new Set<string>();
+  for (const b of sortBets(bets)) {
+    if (!b.prop) {
+      out.push(b);
+      continue;
+    }
+    const key = propKey(b.prop.market, b.prop.player);
+    const i = at.get(key);
+    if (i === undefined) {
+      at.set(key, out.length);
+      out.push(b);
+      continue;
+    }
+    const kept = out[i];
+    if (kept.prop!.side === b.prop.side) out[i] = { ...kept, why: `${kept.why} · also: ${b.why}` };
+    else if (kept.stars === b.stars) cancelled.add(kept.key);
+  }
+  return out.filter((b) => !cancelled.has(b.key));
+}
+
 const UNITS: Record<string, string> = {
+  "Pass yds": "passing yards",
+  "Pass TDs": "passing touchdowns",
+  "Rec yds": "receiving yards",
   "Reb+Ast": "rebounds + assists",
   "FGs made": "field goals made",
   "Rush yds": "rushing yards",
   "Rush+Rec yds": "rushing + receiving yards",
   "Tackles+Ast": "tackles + assists",
 };
-const propText = (p: {
+export const propText = (p: {
   player: string;
   side: string;
   line: number;
@@ -43,6 +76,15 @@ const propText = (p: {
   price?: number | null;
 }) =>
   `${p.player} ${p.side} ${p.line} ${UNITS[p.market] ?? p.market.toLowerCase()}${p.price ? ` (${american(p.price)})` : ""}`;
+
+/** Before the game: a posted pick whose line has moved out of range. (Every pick stops being live at the start.) */
+function gone(
+  p: { live: boolean; date: string; line: number; under: number | null },
+  what: string,
+): string {
+  if (p.live || !(Date.parse(p.date) > Date.now())) return "";
+  return ` · now ${p.line}${p.under ? ` (${american(p.under)})` : ""}, no longer ${what}`;
+}
 
 /** Prop leads on one game. */
 export function leadBets(picks: LeadPick[], league: "nfl" | "nba", gameId: string): GameBet[] {
@@ -56,6 +98,23 @@ export function leadBets(picks: LeadPick[], league: "nfl" | "nba", gameId: strin
       team: p.team,
       why: [LEADS.find((l) => l.key === p.lead)?.name, p.note].filter(Boolean).join(" · "),
       to: league === "nfl" ? "/model" : "/nba/props",
+      result: p.result ?? null,
+      prop: { player: p.player, market: p.market, side: p.side },
+    }));
+}
+
+/** Tracked college football prop unders on one game, at the line and price first posted. */
+export function cfbPropBets(posted: PostedUnder[], gameId: string): GameBet[] {
+  return posted
+    .filter((p) => p.id === gameId)
+    .map((p) => ({
+      key: `cfb-prop-${p.market}-${p.player}`,
+      stars: 0,
+      label: "Tracked",
+      text: propText({ ...p, side: "under", line: p.first.line, price: p.first.under }),
+      team: p.team,
+      why: `Averages ${p.avg} in ${p.games} games, 20%+ below the line${gone(p, "a pick")}`,
+      to: "/cfb/model",
       result: p.result ?? null,
     }));
 }
@@ -116,17 +175,7 @@ export function reboundBets(
     return done.filter((p) => !skip(p[3])).map((p) => bet(p[3], p[4], p[5], p[6], p[7], p[9]));
   return slate
     .filter((p) => p.id === gameId && !skip(p.player))
-    .map((p) =>
-      bet(
-        p.player,
-        p.team,
-        p.first.line,
-        p.first.under,
-        p.proj,
-        null,
-        p.live ? "" : ` · now ${p.line}${p.under ? ` (${american(p.under)})` : ""}, no longer a ★`,
-      ),
-    );
+    .map((p) => bet(p.player, p.team, p.first.line, p.first.under, p.proj, null, gone(p, "a ★")));
 }
 
 /** Why a logged football or MLB pick is a ★, by its rule. */

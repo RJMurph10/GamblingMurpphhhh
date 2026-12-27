@@ -12,6 +12,12 @@ import type { Game } from "@/data/shared/games";
 import { runModel, type ModelPick } from "@/lib/shared/game-model";
 import { getLiveSchedule } from "@/lib/shared/espn.functions";
 import type { GameBet } from "@/lib/shared/game-bets";
+import { nflPropBets } from "@/lib/nfl/prop-bets";
+import { nflSeasonOf } from "@/lib/nfl/prop-seasons";
+import { getQbStars } from "@/lib/nfl/qb-stars.functions";
+import { getWeatherUnders } from "@/lib/nfl/weather-unders.functions";
+import { getRushUnders } from "@/lib/nfl/rush-unders.functions";
+import { getNextManUp } from "@/lib/nfl/next-man-up.functions";
 
 const WHY: Partial<Record<NonNullable<ModelPick["reason"]>, string>> = {
   underdog: "Home underdog getting 7+",
@@ -76,4 +82,39 @@ export function useNflBets(gameId: string, scheduled: boolean, enabled: boolean)
     const have = new Set(logged.map((b) => b.key));
     return [...logged, ...now.filter((b) => !have.has(b.key))];
   }, [logged, now]);
+}
+
+/** The NFL player-prop rules on one game, ★ and tracked (the same files the model page's panels show). */
+export function useNflPropBets(game: Game | null | undefined, enabled: boolean): GameBet[] {
+  const kickoff = game?.kickoffIso ?? "";
+  const season = nflSeasonOf(kickoff ? new Date(kickoff) : undefined);
+  const on = { staleTime: 15 * 60_000, retry: 1, enabled: enabled && Boolean(kickoff) };
+  const arg = { data: { season } };
+  const qb = useQuery({
+    ...on,
+    queryKey: ["nfl-qb-stars", season],
+    queryFn: () => getQbStars(arg),
+  }).data;
+  const weather = useQuery({
+    ...on,
+    queryKey: ["nfl-weather-unders", season],
+    queryFn: () => getWeatherUnders(arg),
+  }).data;
+  const rush = useQuery({
+    ...on,
+    queryKey: ["nfl-rush-unders", season],
+    queryFn: () => getRushUnders(arg),
+  }).data;
+  const next = useQuery({
+    ...on,
+    queryKey: ["nfl-next-man-up", season],
+    queryFn: () => getNextManUp(arg),
+  }).data;
+  const name = game
+    ? `${teamById(game.awayTeamId)?.abbr} @ ${teamById(game.homeTeamId)?.abbr}`
+    : "";
+  return useMemo(
+    () => (enabled && kickoff ? nflPropBets({ qb, weather, rush, next }, name, kickoff) : []),
+    [enabled, kickoff, name, qb, weather, rush, next],
+  );
 }

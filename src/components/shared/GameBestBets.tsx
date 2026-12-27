@@ -3,12 +3,14 @@ import { useMemo, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import {
+  cfbPropBets,
   leadBets,
   loggedBets,
   modelPropBets,
-  sortBets,
+  mergeProps,
   type GameBet,
 } from "@/lib/shared/game-bets";
+import { getCfbPropUnders } from "@/lib/cfb/cfb.functions";
 import { getLivePicks } from "@/lib/shared/live-results.functions";
 import { getModelProps } from "@/lib/shared/model-props.functions";
 import { getPropLeads } from "@/lib/shared/prop-leads.functions";
@@ -27,6 +29,21 @@ export function useLeadBets(league: "nfl" | "nba", gameId: string, enabled = tru
   return useMemo(
     () => (enabled && q.data ? leadBets(q.data.picks, league, gameId) : NONE),
     [enabled, q.data, league, gameId],
+  );
+}
+
+/** Tracked college football prop unders on this game. */
+export function useCfbPropBets(gameId: string, enabled: boolean): GameBet[] {
+  const q = useQuery({
+    queryKey: ["cfb-prop-unders"],
+    queryFn: () => getCfbPropUnders(),
+    staleTime: 5 * 60_000,
+    retry: 1,
+    enabled,
+  });
+  return useMemo(
+    () => (enabled && q.data ? cfbPropBets(q.data.posted, gameId) : NONE),
+    [enabled, q.data, gameId],
   );
 }
 
@@ -66,6 +83,7 @@ export function useLoggedBets(
   );
 }
 
+/** Every ★ always shows; leads and tracked picks fill the card up to this many, the rest behind a button. */
 const SHOWN = 4;
 
 export function GameBestBets({
@@ -78,13 +96,14 @@ export function GameBestBets({
 }) {
   const [all, setAll] = useState(false);
   if (!bets.length) return null;
-  const list = sortBets(bets);
+  const list = mergeProps(bets);
+  const shown = Math.max(SHOWN, list.filter((b) => b.stars).length);
   return (
     <section
       className="mb-4 mt-4 space-y-3 rounded-xl border border-acc/30 bg-acc/5 px-4 py-3"
       aria-label="Best bets"
     >
-      {(all ? list : list.slice(0, SHOWN)).map((b) => (
+      {(all ? list : list.slice(0, shown)).map((b) => (
         <div key={b.key} className="text-sm">
           <div className="flex items-start gap-x-3">
             <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
@@ -120,7 +139,7 @@ export function GameBestBets({
           </p>
         </div>
       ))}
-      {list.length > SHOWN ? (
+      {list.length > shown ? (
         <button
           type="button"
           onClick={() => setAll((v) => !v)}

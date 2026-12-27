@@ -14,6 +14,8 @@ import {
   sortBets,
   type GameBet,
 } from "@/lib/shared/game-bets";
+import { nflPropBets } from "@/lib/nfl/prop-bets";
+import { mergeProps } from "@/lib/shared/game-bets";
 import { withSavedLine } from "@/lib/cbb/cbb.server";
 
 const log = (over: object) =>
@@ -155,5 +157,58 @@ describe("college lines from the line saver", () => {
     });
     expect(got.open).toEqual({ spread: -16.5, total: 154.5 });
     expect(got.odds).toMatchObject({ spread: -17, total: 155, overOdds: -106 });
+  });
+});
+
+describe("NFL player props on a game page", () => {
+  const at = "2026-12-25T18:00Z";
+  const files = {
+    qb: {
+      rule: { edge: 0.08, minStarts: 3 },
+      picks: [],
+      upcoming: [
+        [at, "GB VS CHI", "Caleb Williams", "CHI", 220, -110, 242, 0.1, 30],
+        [at, "GB VS CHI", "Jordan Love", "GB", 250, -110, 255, 0.02, 40],
+        [at, "GB VS CHI", "New Guy", "GB", 150, -110, 200, 0.33, 1],
+        ["2026-11-01T18:00Z", "GB @ CHI", "Old Game", "CHI", 200, -110, 230, 0.15, 30],
+      ],
+    },
+    weather: {
+      rule: { bigPlay: 0.18, line: 40, rainMm: 1, windMph: 15 },
+      picks: [
+        [at, "GB @ CHI", "Rome Odunze", "CHI", "wr", 61.5, -110, 40, "win", [0, 16], 0.2, true],
+      ],
+      upcoming: [
+        [at, "GB @ CHI", "Rome Odunze", "CHI", "wr", 61.5, -110, 61.5, [0, 16], 0.2],
+        [at, "GB @ CHI", "Caleb Williams", "CHI", "qb", 220, -110, 220, [0, 16], null],
+      ],
+    },
+  } as never;
+
+  it("lists every ★, once each, for this game only (neutral sites too)", () => {
+    const got = nflPropBets(files, "GB @ CHI", at);
+    expect(got.filter((b) => b.stars).map((b) => [b.text, b.result])).toEqual([
+      ["Caleb Williams over 220 passing yards (−110)", null],
+      ["Rome Odunze under 61.5 receiving yards (−110)", "win"],
+    ]);
+  });
+
+  it("keeps the stronger side when two rules clash, and joins rules that agree", () => {
+    const got = mergeProps(nflPropBets(files, "GB @ CHI", at));
+    expect(got.map((b) => b.text)).not.toContain("Caleb Williams under 220 passing yards (−110)");
+    const lead = (key: string, why: string, side: "over" | "under"): GameBet => ({
+      key,
+      stars: 0,
+      label: "Tracked",
+      text: "x",
+      why,
+      to: "/model",
+      result: null,
+      prop: { player: "A", market: "Rush yds", side },
+    });
+    expect(mergeProps([lead("a", "one", "under"), lead("b", "two", "under")])[0].why).toBe(
+      "one · also: two",
+    );
+    expect(mergeProps([lead("a", "one", "under"), lead("b", "two", "over")])).toEqual([]);
   });
 });
