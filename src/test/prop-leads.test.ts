@@ -47,6 +47,11 @@ const ctx = job.nflContext({
       target_share: "0.1",
     })),
     { player_id: "star", week: "4", receiving_yards: "130", target_share: "0.3" },
+    { player_id: "qb", week: "2", carries: "4", attempts: "30" },
+    { player_id: "qb", week: "3", carries: "6", attempts: "25" },
+    // left early: not counted. Week 5 is the game being bet
+    { player_id: "qb", week: "4", carries: "0", attempts: "3" },
+    { player_id: "qb", week: "5", carries: "20", attempts: "30" },
   ],
   rosters: [
     ["qb", "QB", "Run Passer Jr."],
@@ -75,6 +80,7 @@ const leads = (row: unknown[]) => job.nflLeads(g, row, ctx).map((l: unknown[]) =
 describe("NFL prop leads", () => {
   it("finds each rule from earlier weeks only", () => {
     expect(leads(["Run Passer", "WSH", "Carries", 4.5, -110, -110])).toEqual(["qb-carries"]);
+    expect(leads(["Run Passer", "WSH", "Carries", 5.5, -110, -110])).toEqual(["qb-carries-other"]);
     expect(leads(["Run Passer", "WSH", "Carries", 3.5, -110, -110])).toEqual([]);
     expect(leads(["Run Passer", "WSH", "Rush yds", 34.5, -110, -110])).toEqual(["running-qb"]);
     expect(leads(["Run Passer", "WSH", "Rush yds", 34.5, -130, 105])).toEqual([]);

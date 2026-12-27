@@ -133,6 +133,11 @@ export function nflContext({ games, snaps, stats, rosters, injuries, players }) 
       mean(
         (statRows.get(id) ?? []).filter((s) => s.week < wk).map((s) => Number(s.target_share) || 0),
       ),
+    /** Average carries this season in the games he quarterbacked (10+ passes); null before the first. */
+    qbCarries(id, wk) {
+      const mine = (statRows.get(id) ?? []).filter((s) => s.week < wk && Number(s.attempts) >= 10);
+      return mine.length ? mean(mine.map((s) => Number(s.carries) || 0)) : null;
+    },
     lastRecYards(id, wk) {
       const s = (statRows.get(id) ?? []).filter((x) => x.week < wk).at(-1);
       return s ? Number(s.receiving_yards) || 0 : null;
@@ -201,7 +206,13 @@ export function nflLeads(g, [name, abbr, market, line, over, under], ctx, histor
   }
   if (!p) return out;
   const back = p.pos === "RB" || p.pos === "FB";
-  if (market === "Carries" && p.pos === "QB" && road && line >= 4) add("qb-carries", "under", "");
+  if (market === "Carries" && p.pos === "QB" && road && line >= 4) {
+    // split on Dec 26, 2026: line at or below his average 85-33 (+36.7%), the rest 52-35 (+5.5%)
+    const avg = ctx.qbCarries(p.id, wk);
+    const strong = avg != null && line <= avg;
+    const note = avg == null ? "" : `Averages ${avg.toFixed(1)}`;
+    add(strong ? "qb-carries" : "qb-carries-other", "under", note);
+  }
   if (market === "Rush yds") {
     if (p.pos === "QB" && line >= 30) add("running-qb", "under", "", -200, -100);
     if (back && p.weight >= 225) {
@@ -241,7 +252,11 @@ export function nbaLeads(g, [name, abbr, market, line, , under], { teamDays, las
   if (line == null || !priced(under, -160, 150)) return [];
   const day = etDay(g.date);
   // line 1.5+, or any line at plus money (added Dec 26, 2026: 630-513, +13.5%, up every season since 2022-23)
-  if (market === "Blocks" && (line >= 1.5 || under >= 100) && teamDays(abbr).some((d) => daysBetween(d, day) === 1))
+  if (
+    market === "Blocks" &&
+    (line >= 1.5 || under >= 100) &&
+    teamDays(abbr).some((d) => daysBetween(d, day) === 1)
+  )
     return [["b2b-blocks", "under", under, ""]];
   if (market === "Reb+Ast" && g.away?.abbr === abbr) {
     const was = lastLine(name, market, g.date);
@@ -253,7 +268,8 @@ export function nbaLeads(g, [name, abbr, market, line, , under], { teamDays, las
 
 /* ------------------------------------------------ Picks ----------------------------------------------- */
 
-const keyOf = (p) => `${p.lead}|${p.id}|${norm(p.player)}`;
+// the two halves of the carries rule are one bet: a line that moves past his average doesn't add a second pick
+const keyOf = (p) => `${p.lead.replace(/-other$/, "")}|${p.id}|${norm(p.player)}`;
 
 /** Adds the picks that qualify now to the saved ones; a saved pick keeps its first line and price. */
 export function addPicks({ prev, league, upcoming, leadsOf, now }) {
@@ -347,6 +363,8 @@ async function loadNfl(season) {
       "week",
       "receiving_yards",
       "target_share",
+      "carries",
+      "attempts",
     ]),
     csv(f("weekly_rosters", `roster_weekly_${season}`), [
       "team",

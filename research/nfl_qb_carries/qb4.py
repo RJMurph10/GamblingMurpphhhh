@@ -1,0 +1,10 @@
+exec(open('qb2.py').read().split("if __name__")[0])
+g=pd.read_csv('games.csv')
+R=c[~c.ishome].copy(); avg=R.line<=R.a_car; sw=R.rest<=5; leg=R.leg4==True; ni=R.injNow==False; na=R.a_car.isna()
+print('no average (first game etc)',st(R[na]))
+S={'avg':avg,'short week':sw,'leg4':leg,'avg | short':avg|sw,'avg | short | leg':avg|sw|leg,'avg & no injury':avg&ni,'avg & injury':avg&(R.injNow==True),'avg & leg':avg&leg,'avg & short':avg&sw,'not avg & short':~avg&sw,'not avg & leg':~avg&leg,'not avg & no inj, not short':~avg&~sw&ni,'rest of avg':~avg,'rest of avg|short':~(avg|sw)}
+for k,m in S.items(): print(f'{k:28}',st(R[m]),'|| 24-25',round(100*R[m&(R.season<2026)].p.mean(),1),'26',round(100*R[m&(R.season==2026)].p.mean(),1))
+for t in(-1.5,-1,-.5,0,.5,1,1.5): print('avg - line >=',t,st(R[R.a_car-R.line>=t]))
+for t in(1,2,3,4,6): print('games before >=',t,st(R[avg&(R.n>=t)]))
+A=R[avg]; w=(A.p>0).sum(); l=(A.p<0).sum(); by={i:x.p.values for i,x in A.groupby('gsis_id')}; rng=np.random.default_rng(2)
+B=[np.concatenate([by[i] for i in rng.choice(list(by),len(by))]).mean() for _ in range(4000)]; print('QBs',len(by),'95%',np.percentile(B,[2.5,97.5]).round(3)); print(A.groupby('pl').p.agg(['size','sum']).sort_values('sum',ascending=False).round(1).head(8)); top=A.groupby('pl').p.sum().sort_values().index[-5:]; print('without 5 best',st(A[~A.pl.isin(top)])); print('one more carry on each (line-1)',(A.act<A.line-1).mean().round(3)); print('at -30c worse price', round(100*np.where(A.p>0,A.p*.8,A.p).mean(),1))

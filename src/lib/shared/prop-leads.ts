@@ -43,8 +43,15 @@ export const LEADS: Lead[] = [
   {
     key: "qb-carries",
     league: "nfl",
-    name: "Road QB carries under, line 4+",
-    past: [137, 68, 23.5],
+    name: "Road QB carries under, line 4+ and no higher than his average",
+    past: [85, 33, 36.7],
+    seasons: "2024–26",
+  },
+  {
+    key: "qb-carries-other",
+    league: "nfl",
+    name: "Other road QB carries unders, line 4+",
+    past: [52, 35, 5.5],
     seasons: "2024–26",
   },
   {
