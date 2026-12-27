@@ -42,7 +42,7 @@ import {
   useNbaSchedule,
 } from "@/lib/nba/use-nba";
 import { nbaStat } from "@/lib/shared/bet-progress";
-import { GameBestBets, useLeadBets, useModelPropBets } from "@/components/shared/GameBestBets";
+import { GameBestBets, useLeadBets, useModelPropBets, useWithBackfill } from "@/components/shared/GameBestBets";
 import { reboundBets, type GameBet } from "@/lib/shared/game-bets";
 
 type GameTab = "gamecast" | "stats" | "markets" | "props" | "information";
@@ -114,7 +114,12 @@ export function NbaGameDetailView({ gameId }: { gameId: string }) {
     const table = buildRatings(before, prior);
     return rowFor(game, predictGame(table, game.home.team.id, game.away.team.id));
   }, [modelRow, game, schedule.games, prior]);
-  const bets = useNbaBets(gameId, modelRow);
+  const bets = useWithBackfill(
+    "nba",
+    gameId,
+    game?.status === "final",
+    useNbaBets(gameId, modelRow),
+  );
 
   if (!game) {
     return (

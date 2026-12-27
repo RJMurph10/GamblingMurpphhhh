@@ -3,7 +3,7 @@
  * during games), then Gamecast / Stats / Markets / Props / Information tabs.
  */
 import { starsOf } from "@/lib/shared/star-tiers";
-import { GameBestBets } from "@/components/shared/GameBestBets";
+import { GameBestBets, useWithBackfill } from "@/components/shared/GameBestBets";
 import type { GameBet } from "@/lib/shared/game-bets";
 import { BookLogo } from "@/components/shared/BookLogo";
 import { ClosedPropLines, UpcomingPropLines } from "@/components/shared/GamePropsTab";
@@ -81,6 +81,26 @@ export function WnbaGameDetailView({ gameId }: { gameId: string }) {
 
   const rows = useWnbaModel(schedule.games);
   const row: NbaModelRow | null = useMemo(() => rows.find((r) => r.game.id === gameId) ?? null, [rows, gameId]);
+  const totals = useMemo<GameBet[]>(
+    () =>
+      row?.best
+        ? [
+            {
+              key: "total",
+              stars: starsOf("wnba-total"),
+              label: "Best bet",
+              text: `${row.best.pick === "over" ? "Over" : "Under"} ${row.best.line}`,
+              why: `Model total ${row.pred.total.toFixed(1)} vs the opener · bet at the opener`,
+              to: "/wnba/model",
+              result: row.best.result,
+              // the rule was built after the 2026 season
+              backtest: row.game.date < "2027",
+            },
+          ]
+        : [],
+    [row],
+  );
+  const bets = useWithBackfill("wnba", gameId, game?.status === "final", totals);
 
   if (!game) {
     return (
@@ -100,21 +120,6 @@ export function WnbaGameDetailView({ gameId }: { gameId: string }) {
     );
   }
 
-  const bets: GameBet[] = [
-    ...(row?.best
-      ? [
-          {
-            key: "total",
-            stars: starsOf("wnba-total"),
-            label: "Best bet" as const,
-            text: `${row.best.pick === "over" ? "Over" : "Under"} ${row.best.line}`,
-            why: `Model total ${row.pred.total.toFixed(1)} vs the opener · bet at the opener`,
-            to: "/wnba/model",
-            result: row.best.result,
-          },
-        ]
-      : []),
-  ];
   const started = game.status !== "scheduled";
   const tabs: [GameTab, string][] = [
     ["gamecast", "Gamecast"],
@@ -128,6 +133,7 @@ export function WnbaGameDetailView({ gameId }: { gameId: string }) {
       <Header game={game} plays={data?.plays ?? []} />
       <GameBestBets
         bets={bets}
+        status={game.status}
         logo={(abbr) => {
           const t = [game.away.team, game.home.team].find((x) => x.abbr === abbr);
           return t ? <NbaLogo team={t} className="size-4 shrink-0" /> : null;

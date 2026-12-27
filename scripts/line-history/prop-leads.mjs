@@ -10,7 +10,8 @@
  * season's files. Nothing is added once a game has started.
  *
  *   node scripts/line-history/prop-leads.mjs --site props-site
- *   node scripts/line-history/prop-leads.mjs --site props-site --replay   (this season's record, to check the rules)
+ *   node scripts/line-history/prop-leads.mjs --site props-site --replay [--out picks.json]   (this season's record,
+ *     to check the rules)
  */
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -512,6 +513,9 @@ async function main() {
   }
   if (replay) {
     console.log(summary(picks));
+    // for the finished games' cards (research/backfill): what today's rules would have picked
+    const out = args.indexOf("--out");
+    if (out >= 0) await writeFile(args[out + 1], JSON.stringify(picks));
     return;
   }
   picks.sort((a, b) => a.date.localeCompare(b.date) || a.player.localeCompare(b.player));

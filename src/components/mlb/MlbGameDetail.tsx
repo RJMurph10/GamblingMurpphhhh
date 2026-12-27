@@ -3,7 +3,7 @@
  * diamond during games), then Gamecast, Stats, Markets and Information tabs.
  */
 import { starsOf } from "@/lib/shared/star-tiers";
-import { GameBestBets, useLoggedBets } from "@/components/shared/GameBestBets";
+import { GameBestBets, useLoggedBets, useWithBackfill } from "@/components/shared/GameBestBets";
 import type { GameBet } from "@/lib/shared/game-bets";
 import { mlbTotalStars } from "@/lib/mlb/mlb-model";
 import { BookLogo } from "@/components/shared/BookLogo";
@@ -80,7 +80,12 @@ export function MlbGameDetailView({ gameId }: { gameId: string }) {
   const started0 = game ? game.status === "live" || game.status === "final" : false;
   const [tab, setTab] = useState<GameTab | null>(null);
   const activeTab: GameTab = tab ?? (started0 ? "gamecast" : "markets");
-  const bets = useMlbBets(gameId, games, scheduled);
+  const bets = useWithBackfill(
+    "mlb",
+    gameId,
+    game?.status === "final",
+    useMlbBets(gameId, games, scheduled),
+  );
   useEffect(() => {
     if (game?.status === "live" && tab === "information") setTab("gamecast");
   }, [game?.status, tab]);
@@ -112,7 +117,7 @@ export function MlbGameDetailView({ gameId }: { gameId: string }) {
   return (
     <>
       {game.status === "live" ? <MlbLiveScoreboard game={game} /> : <Header game={game} />}
-      <GameBestBets bets={bets} />
+      <GameBestBets bets={bets} status={game.status} />
       {/* one column per tab (Props joined later: five didn't fit four columns and wrapped) */}
       <nav
         className={`grid border-b border-line/15 ${["grid-cols-3", "grid-cols-4", "grid-cols-5"][Math.min(Math.max(tabs.length, 3), 5) - 3]}`}

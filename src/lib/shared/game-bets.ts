@@ -9,7 +9,7 @@ import type { TrackedProp } from "./bet-progress";
 import type { LivePick } from "./live-results";
 import { modelPropStars, propKey, type ModelPropPick } from "./model-props";
 import { starsOf, TIER_RULES, trackedStars, type StarCount, type TierRuleId } from "./star-tiers";
-import type { PostedUnder } from "@/lib/cfb/prop-unders";
+import type { PostedUnder, UndersPick } from "@/lib/cfb/prop-unders";
 import { isRebStrong, type RebSlatePick, type RebStarPick } from "@/lib/nba/nba-reb-stars";
 
 export interface GameBet {
@@ -29,6 +29,10 @@ export interface GameBet {
   prop?: { player: string; market: string; side: "over" | "under" };
   /** Player props: what to follow in the box score while the game is on. */
   track?: TrackedProp;
+  /** Worked out afterward by today's rules, not posted before the game. */
+  backtest?: boolean;
+  /** The final number, when the page has no box score to read it from. */
+  actual?: number;
 }
 
 export const american = (n: number) => (n > 0 ? `+${n}` : `−${-n}`);
@@ -139,6 +143,32 @@ export function cfbPropBets(posted: PostedUnder[], gameId: string): GameBet[] {
       to: "/cfb/model",
       result: p.result ?? null,
       track: { player: p.player, market: p.market, side: "under", line: p.first.line },
+    }));
+}
+
+/** The same rule on finished games from before its picks were posted. */
+export function cfbPastPropBets(
+  picks: UndersPick[],
+  posted: PostedUnder[],
+  gameId: string,
+): GameBet[] {
+  const have = new Set(
+    posted.filter((p) => p.id === gameId).map((p) => propKey(p.market, p.player)),
+  );
+  return picks
+    .filter((p) => p[1] === gameId && !have.has(propKey(p[5], p[3])))
+    .map(([, , , player, team, market, line, price, avg, actual, result]) => ({
+      key: `cfb-past-${market}-${player}`,
+      stars: cfbPropStars(market),
+      label: "Best bet",
+      text: propText({ player, side: "under", line, market, price }),
+      team,
+      why: `Averaged ${avg}, 20%+ below the line`,
+      to: "/cfb/model",
+      result,
+      backtest: true,
+      actual,
+      track: { player, market, side: "under", line },
     }));
 }
 
