@@ -253,7 +253,7 @@ function CbbDashboard() {
               <span className="font-semibold text-foreground">
                 Totals where the model is {BEST_TOTAL_EDGE}+ points off the opening total.
               </span>{" "}
-              Home-court games with an opening spread of {CLOSE_SPREAD} or less, once both teams have 3+ games. ★★ at{" "}
+              Home-court games with an opening spread of {CLOSE_SPREAD} or less, once both teams have 3+ games. ★★★ at{" "}
               {TOP_TOTAL_EDGE}+ points off, or when the opening spread is 10.5 to {CLOSE_SPREAD}: 184-92 in backtests
               since 2023-24. Bet them early.
             </p>
@@ -261,8 +261,8 @@ function CbbDashboard() {
               <span className="font-semibold text-foreground">
                 Spreads {CLOSE_SPREAD_PICK_MIN}+ points off the opener
               </span>{" "}
-              ({SPREAD_PICK_MIN}+ when the opening spread is over {CLOSE_SPREAD}). ★★ at {SPREAD_PICK_MIN}+ on
-              spreads of {CLOSE_SPREAD} or less: 90-37 in backtests.
+              ({SPREAD_PICK_MIN}+ when the opening spread is over {CLOSE_SPREAD}). ★★★ at {SPREAD_PICK_MIN}+ on
+              spreads of {CLOSE_SPREAD} or less: 90-37 in backtests. The rest are ★★.
             </p>
             <p className="mt-2 text-sm text-mute">
               <span className="font-semibold text-foreground">MAAC conference unders.</span> 56.0%

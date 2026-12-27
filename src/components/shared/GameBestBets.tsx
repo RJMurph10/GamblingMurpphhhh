@@ -153,6 +153,9 @@ export function GameBestBets({
           Prop leads and tracked picks won in past seasons but aren&apos;t proven live yet.
         </p>
       ) : null}
+      <Link to="/stars" className="font-mono text-[11px] text-mute hover:text-acc">
+        What the stars mean →
+      </Link>
     </section>
   );
 }

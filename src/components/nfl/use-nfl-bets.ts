@@ -3,6 +3,7 @@
  * now but hasn't been logged yet. The ★ rules read the line, the forecast and last week's scores, not the
  * ratings, so this skips the past-season replays the model page runs.
  */
+import { starsOf, type TierRuleId } from "@/lib/shared/star-tiers";
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useKickoffForecasts } from "@/components/nfl/WatchList";
@@ -39,7 +40,7 @@ export function nflRuleBets(game: Game, picks: ModelPick[]): GameBet[] {
       const line = p.line!;
       return {
         key: p.market,
-        stars: 1,
+        stars: p.reason ? starsOf(`nfl-${p.reason}` as TierRuleId) : 1,
         label: "Best bet",
         text:
           p.market === "total"

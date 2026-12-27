@@ -2,6 +2,8 @@
  * Model props from scripts/model-props (hourly job), one unit each: NBA rebound and block unders, NHL shots and
  * blocked shots unders. Every pick keeps the DraftKings line and price from when it first qualified.
  */
+import { starsOf, type StarCount } from "./star-tiers";
+
 export type ModelPropPick = {
   id: string;
   date: string;
@@ -16,7 +18,7 @@ export type ModelPropPick = {
   proj: number;
   chance: number;
   edge: number;
-  /** NBA: 2 = edge over 3 points, 1 = 1 to 3 points. 0 = tracked, not starred */
+  /** NBA edge size as the job saves it: 2 = over 3 points, 1 = 1 to 3. Shown stars: modelPropStars */
   stars: 0 | 1 | 2;
   /** the worst price that still leaves a 1-point edge */
   worst: number;
@@ -51,8 +53,18 @@ export const MODEL_PROPS: Record<
 > = {
   nba: {
     groups: [
-      { stars: "★★", label: "edge 3+", test: (p) => p.stars === 2, past: [59.2, 11.6, 3483] },
-      { stars: "★", label: "edge 1 to 3", test: (p) => p.stars === 1, past: [55.8, 5.0, 5797] },
+      {
+        stars: "★".repeat(starsOf("nba-prop-strong")),
+        label: "edge 3+",
+        test: (p) => p.stars === 2,
+        past: [59.2, 11.6, 3483],
+      },
+      {
+        stars: "★".repeat(starsOf("nba-prop")),
+        label: "edge 1 to 3",
+        test: (p) => p.stars === 1,
+        past: [55.8, 5.0, 5797],
+      },
     ],
     about:
       "Rebound and block unders, saved at the DraftKings line and price when each first qualified. Stars show the size of the edge; every bet is 1 unit. Bet early: the edge was gone by the last hour before tip.",
@@ -68,7 +80,7 @@ export const MODEL_PROPS: Record<
         past: [56.6, 11.4, 512],
       },
       {
-        stars: "",
+        stars: "★".repeat(starsOf("nhl-blocks")),
         label: "Blocked shots, edge 1+",
         test: (p) => p.market === "Blocked shots",
         past: [59.6, 4.4, 1430],
@@ -77,9 +89,18 @@ export const MODEL_PROPS: Record<
     about:
       "Shots on goal and blocked shots unders from projected ice time, shot rate and opponent, saved at the DraftKings line and price when each first qualified. 1 unit each. Take shots early; blocked shots held up closer to the game.",
     caution:
-      "Tracking, not ★ yet: shots lines only go back two seasons, and blocked shots skip 2024-25 (bad lines). Expect less live than the backtest.",
+      "Shots are tracked, not ★ yet: their lines only go back two seasons. Blocked shots were up in all three seasons with good lines (2024-25 is left out: its saved lines are wrong). Expect less live than the backtest.",
   },
 };
+
+/** A pick's stars, from its rule's record (star-tiers.ts). */
+export function modelPropStars(
+  league: ModelPropsLeague,
+  p: Pick<ModelPropPick, "market" | "stars">,
+): StarCount {
+  if (league === "nhl") return p.market === "Blocked shots" ? starsOf("nhl-blocks") : 0;
+  return p.stars === 2 ? starsOf("nba-prop-strong") : p.stars === 1 ? starsOf("nba-prop") : 0;
+}
 
 /** "gameId|name" the way scripts/model-props writes it. */
 export const propKey = (gameId: string, player: string) =>

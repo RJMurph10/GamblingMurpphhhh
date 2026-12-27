@@ -2,6 +2,7 @@
  * One WNBA game, laid out like the NBA game page: header (the live court card
  * during games), then Gamecast / Stats / Markets / Props / Information tabs.
  */
+import { starsOf } from "@/lib/shared/star-tiers";
 import { GameBestBets } from "@/components/shared/GameBestBets";
 import type { GameBet } from "@/lib/shared/game-bets";
 import { BookLogo } from "@/components/shared/BookLogo";
@@ -104,7 +105,7 @@ export function WnbaGameDetailView({ gameId }: { gameId: string }) {
       ? [
           {
             key: "total",
-            stars: 1 as const,
+            stars: starsOf("wnba-total"),
             label: "Best bet" as const,
             text: `${row.best.pick === "over" ? "Over" : "Under"} ${row.best.line}`,
             why: `Model total ${row.pred.total.toFixed(1)} vs the opener · bet at the opener`,

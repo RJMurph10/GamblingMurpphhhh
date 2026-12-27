@@ -207,7 +207,7 @@ describe("short-handed ★ and tournament unders", () => {
     const [, g] = withOut([final, next], file(50));
     expect(g.out).toEqual({ away: 0, home: 50 });
     const r = pick(g);
-    expect(r.short).toMatchObject({ pick: "away", minutes: 50, result: null, stars: 2 });
+    expect(r.short).toMatchObject({ pick: "away", minutes: 50, result: null, stars: 3 });
     // no pick on a spread over 14, or when the ratings are 4+ points the other way
     const big = { ...g, odds: { ...odds, spread: -14.5 } };
     expect(pick(big).short).toBeNull();
@@ -231,7 +231,7 @@ describe("short-handed ★ and tournament unders", () => {
     const g = { ...next, date: "2027-03-08T18:00Z", neutral: true, conference: true };
     expect(pick(g).best).toMatchObject({ pick: "under", line: 130, rule: "tourney" });
     const p = predictGame(buildRatings([]), "a", "b", true);
-    expect(rowFor(g, { ...p, total: 125 }).best?.stars).toBe(2);
+    expect(rowFor(g, { ...p, total: 125 }).best?.stars).toBe(3);
     expect(rowFor(g, { ...p, total: 132 }).best?.stars).toBe(1);
     expect(pick({ ...g, conference: false }).best).toBeNull();
     expect(pick({ ...g, date: "2027-02-08T18:00Z" }).best).toBeNull();

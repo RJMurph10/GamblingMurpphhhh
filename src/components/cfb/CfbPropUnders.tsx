@@ -1,4 +1,4 @@
-/** The tracked college prop unders: what's posted for the coming games, the record and the latest results. */
+/** The ★★ college prop unders: what's posted for the coming games, the record and the latest results. */
 import { useQuery } from "@tanstack/react-query";
 import { Panel, PanelHeader } from "@/components/shared/booth";
 import { getCfbPropUnders } from "@/lib/cfb/cfb.functions";
@@ -65,7 +65,7 @@ export function CfbPropUnders() {
   return (
     <Panel padded={false}>
       <PanelHeader
-        title="Prop unders · tracked"
+        title="★★ Prop unders"
         aside={
           <span className="label-mono">
             {played
@@ -102,9 +102,10 @@ export function CfbPropUnders() {
           {roi == null ? "" : ` · ROI ${roi > 0 ? "+" : ""}${roi.toFixed(1)}%`}
         </p>
         <p className="font-mono text-[10px] text-faint">
-          Tracked, not a ★ yet: 2024 and 2025 made money too, but at assumed −114 prices. The replay
-          starts Oct 23 and has a gap Nov 9–19. A quarterback who just took over can show up here
-          because his average is from backup minutes; look before you bet those.
+          ★★ since Dec 26, 2026: up in all three seasons, and 2026 is one the rule never saw when it
+          was chosen. 2024 and 2025 were graded at an assumed −114 price, so it can&apos;t be ★★★.
+          The replay starts Oct 23 and has a gap Nov 9–19. A quarterback who just took over can show
+          up here because his average is from backup minutes; look before you bet those.
         </p>
       </div>
       {recent.length ? (

@@ -51,11 +51,11 @@ describe("picks on a game page", () => {
       "401873145",
     );
     expect(got).toHaveLength(1);
-    expect(got[0]).toMatchObject({ text: "IND +7.5", team: "IND", stars: 1, label: "Best bet" });
+    expect(got[0]).toMatchObject({ text: "IND +7.5", team: "IND", stars: 2, label: "Best bet" });
     expect(got[0].why).toBe("Home underdog getting 7+ · line now +9.5");
   });
 
-  it("never stars a prop lead or an NHL pick", () => {
+  it("never stars an unproven prop lead or an NHL moneyline", () => {
     const lead = leadBets(
       [
         {
@@ -129,7 +129,7 @@ describe("picks on a game page", () => {
   });
 
   it("puts ★★ first, shows four, and says leads aren't proven", () => {
-    const b = (key: string, stars: 0 | 1 | 2): GameBet => ({
+    const b = (key: string, stars: 0 | 1 | 2 | 3): GameBet => ({
       key,
       stars,
       label: stars ? "Best bet" : "Prop lead",

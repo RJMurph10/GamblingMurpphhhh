@@ -29,8 +29,8 @@ interface Saved {
   model: number;
   edge: number;
   best: boolean;
-  /** 2 = ★★, the strongest version of the rule (every bet is still 1 unit). */
-  stars?: 1 | 2;
+  /** 3 = the strongest rules (every bet is still 1 unit). */
+  stars?: 1 | 2 | 3;
   firstSeen: string;
   latest: number | null;
   latestAt: string;

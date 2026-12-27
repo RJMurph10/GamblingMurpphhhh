@@ -42,13 +42,13 @@ const MORE_STARS: { name: string; note: string; seasons: [string, number, number
     seasons: [["2021-22", 67, 21], ["2022-23", 179, 107], ["2023-24", 92, 49], ["2024-25", 22, 18], ["2025-26", 16, 8], ["2026-27 to Dec 23", 7, 4]],
   },
   {
-    name: "★★ Short-handed and our ratings agree",
+    name: "★★★ Short-handed and our ratings agree",
     note: "The same bet when the ratings alone also like the healthier team against the line. +93u at saved prices (+30% ROI), up every season, but only 38 bets since 2024-25. Stars show strength; every bet is 1 unit.",
     seasons: [["2021-22", 38, 11], ["2022-23", 95, 45], ["2023-24", 58, 28], ["2024-25", 15, 6], ["2025-26", 9, 3], ["2026-27 to Dec 23", 3, 2]],
   },
   {
     name: "★ Conference tournament unders",
-    note: "Under in March conference tournament games at neutral sites. NCAA tournament games don't show it (89-91). ★★ when the model's total is under the line too: 245-150 (62.0%), up every season.",
+    note: "Under in March conference tournament games at neutral sites. NCAA tournament games don't show it (89-91). ★★★ when the model's total is under the line too: 245-150 (62.0%), up every season.",
     seasons: [["2021-22", 110, 78], ["2022-23", 142, 98], ["2023-24", 123, 85], ["2024-25", 93, 68], ["2025-26", 54, 36]],
   },
 ];

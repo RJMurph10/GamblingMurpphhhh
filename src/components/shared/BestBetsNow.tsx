@@ -34,8 +34,8 @@ export interface BestBetItem {
   note?: string;
   /** Spread picks show a sign. */
   spread?: boolean;
-  /** ★★ picks (strength only; every bet is 1 unit). */
-  stars?: 1 | 2;
+  /** Strength only; every bet is 1 unit. */
+  stars?: 1 | 2 | 3;
   /** Line shopping: full team names and the side, to find the best number at every book. */
   shop?: ShopRequest;
 }

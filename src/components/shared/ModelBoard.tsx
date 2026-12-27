@@ -3,6 +3,7 @@
  * week's calls, graded picks), shared by the NFL and college model pages.
  */
 
+import { starsOf, TIER_RULES, type TierRuleId } from "@/lib/shared/star-tiers";
 import { useMemo, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import {
@@ -151,7 +152,7 @@ function PickChip({ pick, game }: { pick: ModelPick; game: Game }) {
         pick.best ? "bg-acc/10 text-acc ring-acc/25" : "bg-panel2 text-mute ring-line/10"
       }`}
     >
-      {pick.best ? <span aria-label="Best bet">★</span> : null}
+      {pick.best ? <span aria-label="Best bet">{"★".repeat(pickStars(pick))}</span> : null}
       <span
         className={`text-[9px] uppercase tracking-wider ${pick.best ? "text-acc/70" : "text-faint"}`}
       >
@@ -164,6 +165,12 @@ function PickChip({ pick, game }: { pick: ModelPick; game: Game }) {
       ) : null}
     </span>
   );
+}
+
+/** A football ★ pick's stars, from its rule's record. */
+function pickStars(p: ModelPick): 1 | 2 | 3 {
+  const id = [`nfl-${p.reason}`, `cfb-${p.reason}`].find((x) => x in TIER_RULES);
+  return id ? starsOf(id as TierRuleId) : 1;
 }
 
 /** Upcoming ★ picks for the "Best bets now" list. */
@@ -224,6 +231,7 @@ function bestBetItems(rows: GameModelRow[]): BestBetItem[] {
                 ? REASON_TEXT[p.reason]
                 : undefined,
         spread,
+        stars: pickStars(p),
         shop:
           !teamTotal &&
           homeTeam &&

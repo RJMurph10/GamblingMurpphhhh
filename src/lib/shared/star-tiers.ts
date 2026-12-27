@@ -1,0 +1,656 @@
+/**
+ * How many stars every rule gets, worked out from its record. Stars show strength only: every bet is 1 unit.
+ *
+ *   ★    up in all but one of the last five seasons (at least three)
+ *   ★★   up in every one of them
+ *   ★★★  ★★, plus 100+ bets, a 10%+ return, a range of results (95%) that stays above break-even, and a profit
+ *        on bets the rule had never seen when it was chosen
+ *
+ * A tracked rule becomes a ★ when it has the seasons and a profit on 50+ bets it hadn't seen (LIVE_BETS).
+ * Records: December 26, 2026, one unit a bet, saved prices for props and -110 for most spreads and totals.
+ * Research: research/roi/star_tiers.md. Regrade there, then change the numbers here; nothing else sets a tier.
+ */
+export type StarCount = 0 | 1 | 2 | 3;
+
+export interface TierRule {
+  league: string;
+  name: string;
+  /** Over the last five seasons (or since the lines or the rule began). */
+  won: number;
+  lost: number;
+  units: number;
+  /** Winning seasons, of the seasons counted. */
+  up: number;
+  of: number;
+  /** Bets the rule hadn't seen when it was chosen, and the profit on them. */
+  unseen?: [bets: number, units: number];
+  /** Being tracked: no stars until it passes on unseen bets. */
+  tracked?: true;
+  /** Never above this, and why. */
+  cap?: [stars: 1 | 2, why: string];
+  /** A ★ even though the seasons above fall short, and why. */
+  keep?: string;
+  /** What else a tracked rule needs besides more bets. It can't become a ★ by itself while this is set. */
+  needs?: string;
+}
+
+export const LIVE_BETS = 50;
+export const TOP_BETS = 100;
+export const TOP_RETURN = 0.1;
+
+export const TIER_RULES = {
+  // NFL
+  "nfl-wind": {
+    league: "NFL",
+    name: "Under in 10+ mph wind",
+    won: 147,
+    lost: 110,
+    units: 23.6,
+    up: 4,
+    of: 5,
+    unseen: [257, 23.6],
+  },
+  "nfl-underdog": {
+    league: "NFL",
+    name: "Home underdog getting 7+",
+    won: 58,
+    lost: 35,
+    units: 17.8,
+    up: 5,
+    of: 5,
+  },
+  "nfl-bounce": {
+    league: "NFL",
+    name: "Road team off a 28+ point loss",
+    won: 19,
+    lost: 14,
+    units: 3.2,
+    up: 2,
+    of: 5,
+    keep: "Down in 3 of the last 5 seasons",
+  },
+  "nfl-linc": {
+    league: "NFL",
+    name: "Calm night at the Linc, over",
+    won: 5,
+    lost: 4,
+    units: 0.5,
+    up: 2,
+    of: 4,
+    keep: "Down in 2 of the last 4 seasons",
+  },
+  "nfl-rest": {
+    league: "NFL",
+    name: "Week 18 resting quarterback, over",
+    won: 1,
+    lost: 1,
+    units: -0.1,
+    up: 1,
+    of: 2,
+    keep: "Only 2 bets in the last 4 seasons",
+  },
+  "nfl-qb-over": {
+    league: "NFL",
+    name: "QB passing yards over",
+    won: 168,
+    lost: 119,
+    units: 13.9,
+    up: 3,
+    of: 3,
+    unseen: [77, 2.4],
+  },
+  "nfl-weather-wr": {
+    league: "NFL",
+    name: "Big-play receiver under in bad weather",
+    won: 79,
+    lost: 31,
+    units: 37.7,
+    up: 3,
+    of: 3,
+    unseen: [22, 0.6],
+    cap: [2, "Only 22 bets since it was chosen"],
+  },
+  "nfl-weather-qb": {
+    league: "NFL",
+    name: "Quarterback under in 15+ mph wind",
+    won: 46,
+    lost: 20,
+    units: 20,
+    up: 3,
+    of: 3,
+    unseen: [21, 3.4],
+    tracked: true,
+  },
+  "nfl-rush": {
+    league: "NFL",
+    name: "Rushing under, 35.5 to 49.5 line",
+    won: 116,
+    lost: 87,
+    units: 31.9,
+    up: 3,
+    of: 3,
+    unseen: [38, 5.8],
+    tracked: true,
+  },
+  "nfl-next-man": {
+    league: "NFL",
+    name: "Next man up receiving under",
+    won: 49,
+    lost: 30,
+    units: 12.6,
+    up: 3,
+    of: 3,
+    unseen: [14, 4.9],
+    tracked: true,
+    needs: "a full regrade: the 2012 to 2023 seasons disagree",
+  },
+  "lead-qb-carries": {
+    league: "NFL",
+    name: "Road QB carries under",
+    won: 137,
+    lost: 68,
+    units: 48.2,
+    up: 3,
+    of: 3,
+    tracked: true,
+  },
+  "lead-first-back": {
+    league: "NFL",
+    name: "First game back, receptions under",
+    won: 83,
+    lost: 52,
+    units: 26.4,
+    up: 3,
+    of: 3,
+    tracked: true,
+  },
+  "lead-big-back": {
+    league: "NFL",
+    name: "Big back vs a light front, rushing under",
+    won: 53,
+    lost: 30,
+    units: 15.9,
+    up: 3,
+    of: 3,
+    tracked: true,
+  },
+  "lead-west-early": {
+    league: "NFL",
+    name: "West team, early road game, rushing under",
+    won: 74,
+    lost: 49,
+    units: 17.3,
+    up: 3,
+    of: 3,
+    tracked: true,
+  },
+  "lead-after-100": {
+    league: "NFL",
+    name: "100+ yards last game, receptions under",
+    won: 147,
+    lost: 91,
+    units: 31.8,
+    up: 3,
+    of: 3,
+    tracked: true,
+  },
+  "lead-running-qb": {
+    league: "NFL",
+    name: "Running QB rushing under",
+    won: 97,
+    lost: 59,
+    units: 19.3,
+    up: 3,
+    of: 3,
+    tracked: true,
+  },
+  "lead-tackles": {
+    league: "NFL",
+    name: "Tackles + assists under",
+    won: 122,
+    lost: 76,
+    units: 23.6,
+    up: 2,
+    of: 3,
+    tracked: true,
+  },
+  "lead-line-out": {
+    league: "NFL",
+    name: "O-line starter out, running back under",
+    won: 229,
+    lost: 161,
+    units: 35.1,
+    up: 3,
+    of: 3,
+    tracked: true,
+  },
+  "lead-dog-kicker": {
+    league: "NFL",
+    name: "Underdog's kicker, field goals over",
+    won: 206,
+    lost: 175,
+    units: 28.1,
+    up: 3,
+    of: 3,
+    tracked: true,
+  },
+  // College football
+  "cfb-early": {
+    league: "College football",
+    name: "Early-season unders",
+    won: 263,
+    lost: 204,
+    units: 35.1,
+    up: 4,
+    of: 5,
+    unseen: [84, -1.9],
+  },
+  "cfb-rivalry": {
+    league: "College football",
+    name: "Road team in a rivalry game",
+    won: 135,
+    lost: 104,
+    units: 18.8,
+    up: 5,
+    of: 5,
+    unseen: [45, 0.8],
+  },
+  "cfb-bounce": {
+    league: "College football",
+    name: "Road bounce-back",
+    won: 169,
+    lost: 121,
+    units: 32.6,
+    up: 4,
+    of: 5,
+    unseen: [290, 32.6],
+  },
+  "cfb-open-total": {
+    league: "College football",
+    name: "Total 4+ off the opener",
+    won: 410,
+    lost: 302,
+    units: 70.7,
+    up: 5,
+    of: 5,
+    unseen: [126, 7.6],
+  },
+  "cfb-academy": {
+    league: "College football",
+    name: "Service academy unders",
+    won: 10,
+    lost: 5,
+    units: 4,
+    up: 4,
+    of: 5,
+  },
+  "cfb-travel": {
+    league: "College football",
+    name: "Cross-country trips",
+    won: 35,
+    lost: 14,
+    units: 17.9,
+    up: 5,
+    of: 5,
+    unseen: [11, 0.5],
+  },
+  "cfb-heisman": {
+    league: "College football",
+    name: "Heisman contender's last game",
+    won: 31,
+    lost: 3,
+    units: 25.2,
+    up: 3,
+    of: 3,
+    unseen: [10, 9.1],
+  },
+  "cfb-snow-wind": {
+    league: "College football",
+    name: "Snow + wind unders",
+    won: 8,
+    lost: 4,
+    units: 3.3,
+    up: 0,
+    of: 0,
+    cap: [1, "1 or 2 games a season"],
+    keep: "Too few games to judge by season",
+  },
+  "cfb-bowl-cold": {
+    league: "College football",
+    name: "Bowl: warm team at a cold site",
+    won: 22,
+    lost: 3,
+    units: 17,
+    up: 0,
+    of: 0,
+    unseen: [3, 0.8],
+    cap: [1, "About 3 games a season"],
+    keep: "Too few games to judge by season",
+  },
+  "cfb-bowl-title-loser": {
+    league: "College football",
+    name: "Bowl: fade a title-game loser",
+    won: 12,
+    lost: 3,
+    units: 7.9,
+    up: 0,
+    of: 0,
+    unseen: [2, -0.1],
+    cap: [1, "About 2 games a season"],
+    keep: "Too few games to judge by season",
+  },
+  "cfb-prop-unders": {
+    league: "College football",
+    name: "Player average 20%+ below the line, under",
+    won: 617,
+    lost: 364,
+    units: 172,
+    up: 3,
+    of: 3,
+    unseen: [502, 67.6],
+    tracked: true,
+    cap: [2, "2024 and 2025 were graded at an assumed price"],
+  },
+  // NBA
+  "nba-total": {
+    league: "NBA",
+    name: "Total 8+ off the opener",
+    won: 358,
+    lost: 260,
+    units: 65.5,
+    up: 4,
+    of: 4,
+    unseen: [618, 65.5],
+  },
+  "nba-prop-strong": {
+    league: "NBA",
+    name: "Rebound and block unders, edge 3+",
+    won: 2061,
+    lost: 1422,
+    units: 404.5,
+    up: 4,
+    of: 4,
+    unseen: [318, 37],
+  },
+  "nba-prop": {
+    league: "NBA",
+    name: "Rebound and block unders, edge 1 to 3",
+    won: 3233,
+    lost: 2564,
+    units: 292,
+    up: 4,
+    of: 4,
+    unseen: [432, 44],
+  },
+  "nba-reb-strong": {
+    league: "NBA",
+    name: "Rebound unders at −110 or better",
+    won: 1517,
+    lost: 1339,
+    units: 247.9,
+    up: 5,
+    of: 5,
+    unseen: [98, 0.1],
+  },
+  "nba-reb": {
+    league: "NBA",
+    name: "Other rebound unders",
+    won: 2805,
+    lost: 1859,
+    units: 222.3,
+    up: 4,
+    of: 5,
+    unseen: [229, 2.3],
+  },
+  "lead-b2b-blocks": {
+    league: "NBA",
+    name: "Blocks under on a back-to-back",
+    won: 293,
+    lost: 166,
+    units: 96.5,
+    up: 5,
+    of: 5,
+    unseen: [43, 12.5],
+    tracked: true,
+  },
+  "lead-line-jump": {
+    league: "NBA",
+    name: "Rebounds + assists under after a line jump",
+    won: 1168,
+    lost: 837,
+    units: 135.7,
+    up: 2,
+    of: 2,
+    tracked: true,
+    needs: "a third season of lines",
+  },
+  // NHL
+  "nhl-blocks": {
+    league: "NHL",
+    name: "Blocked shots unders",
+    won: 852,
+    lost: 578,
+    units: 62.8,
+    up: 3,
+    of: 3,
+    unseen: [277, 7],
+    tracked: true,
+  },
+  "nhl-shots": {
+    league: "NHL",
+    name: "Shots on goal unders",
+    won: 290,
+    lost: 222,
+    units: 58.4,
+    up: 2,
+    of: 2,
+    unseen: [211, 31],
+    tracked: true,
+    needs: "a third season of lines",
+  },
+  // Men's college basketball
+  "cbb-total-strong": {
+    league: "Men's college",
+    name: "Total 10+ off, or a 10.5 to 20 spread",
+    won: 184,
+    lost: 92,
+    units: 75.3,
+    up: 4,
+    of: 4,
+    unseen: [115, 16.7],
+  },
+  "cbb-total": {
+    league: "Men's college",
+    name: "Other totals 6+ off the opener",
+    won: 359,
+    lost: 269,
+    units: 57.4,
+    up: 2,
+    of: 4,
+    keep: "Part of the 6+ rule, which is up in all 4 seasons",
+  },
+  "cbb-spread-strong": {
+    league: "Men's college",
+    name: "Spread 6+ off, line 20 or less",
+    won: 90,
+    lost: 37,
+    units: 44.8,
+    up: 4,
+    of: 4,
+    unseen: [286, 30.9],
+  },
+  "cbb-spread": {
+    league: "Men's college",
+    name: "Other spreads",
+    won: 447,
+    lost: 337,
+    units: 69.4,
+    up: 4,
+    of: 4,
+    unseen: [286, 30.9],
+  },
+  // Women's college basketball
+  "wcbb-total": {
+    league: "Women's college",
+    name: "Total 4+ off the opener",
+    won: 578,
+    lost: 403,
+    units: 122.5,
+    up: 4,
+    of: 4,
+    unseen: [94, 9.1],
+  },
+  "wcbb-short-strong": {
+    league: "Women's college",
+    name: "Short-handed opponent, ratings agree",
+    won: 180,
+    lost: 84,
+    units: 70,
+    up: 5,
+    of: 5,
+    unseen: [265, 49],
+  },
+  "wcbb-short": {
+    league: "Women's college",
+    name: "Other short-handed opponents",
+    won: 136,
+    lost: 102,
+    units: 14.7,
+    up: 4,
+    of: 5,
+    unseen: [265, 49],
+  },
+  "wcbb-tourney-strong": {
+    league: "Women's college",
+    name: "Conference tournament under, model agrees",
+    won: 245,
+    lost: 150,
+    units: 66.6,
+    up: 5,
+    of: 5,
+    unseen: [459, 49.6],
+  },
+  "wcbb-tourney": {
+    league: "Women's college",
+    name: "Other conference tournament unders",
+    won: 277,
+    lost: 215,
+    units: 31.5,
+    up: 4,
+    of: 5,
+    unseen: [459, 49.6],
+  },
+  // Out of season
+  "wnba-total": {
+    league: "WNBA",
+    name: "Total 3+ off the opener",
+    won: 164,
+    lost: 105,
+    units: 44.1,
+    up: 3,
+    of: 3,
+  },
+  "mlb-under": {
+    league: "MLB",
+    name: "Under 8%+ at the opener",
+    won: 496,
+    lost: 411,
+    units: 34.5,
+    up: 2,
+    of: 2,
+    keep: "Two seasons tested; checked again in April",
+    cap: [1, "Two seasons tested"],
+  },
+} satisfies Record<string, TierRule>;
+
+export type TierRuleId = keyof typeof TIER_RULES;
+
+export interface TierRecord {
+  won: number;
+  lost: number;
+  units: number;
+  up: number;
+  of: number;
+}
+
+export const returnOf = (r: Pick<TierRecord, "won" | "lost" | "units">) =>
+  r.won + r.lost ? r.units / (r.won + r.lost) : 0;
+
+/** True when the 95% range of the return stays above break-even. */
+export function clearOfLuck(r: Pick<TierRecord, "won" | "lost" | "units">): boolean {
+  const n = r.won + r.lost;
+  if (!r.won || !r.lost) return n >= TOP_BETS && r.units > 0;
+  const win = (r.units + r.lost) / r.won;
+  const mean = r.units / n;
+  const variance = (r.won * win * win + r.lost) / n - mean * mean;
+  return mean - 1.96 * Math.sqrt(variance / n) > 0;
+}
+
+/** Stars from the seasons alone: 0 (falls short), 1 (all but one up) or 2 (every one up). */
+export function seasonStars(r: TierRecord): 0 | 1 | 2 {
+  if (r.of < 3 || r.units <= 0 || r.up < r.of - 1) return 0;
+  return r.up === r.of ? 2 : 1;
+}
+
+/** The extra star on top of ★★. */
+export const isTop = (r: TierRecord) =>
+  seasonStars(r) === 2 && r.won + r.lost >= TOP_BETS && returnOf(r) >= TOP_RETURN && clearOfLuck(r);
+
+const passedUnseen = (u: TierRule["unseen"]) => !!u && u[0] >= LIVE_BETS && u[1] > 0;
+
+/** A rule's stars from its record. 0 = still tracked. */
+export function starsFrom(r: TierRule): StarCount {
+  if (r.tracked && !passedUnseen(r.unseen)) return 0;
+  const base = seasonStars(r);
+  if (!base) return r.keep ? 1 : 0;
+  const stars: StarCount = isTop(r) && r.unseen && r.unseen[1] > 0 ? 3 : base;
+  return r.cap && stars > r.cap[0] ? r.cap[0] : stars;
+}
+
+const STARS = Object.fromEntries(
+  Object.entries(TIER_RULES).map(([id, r]) => [id, starsFrom(r)]),
+) as Record<TierRuleId, StarCount>;
+
+/** Stars for a rule that's already a best bet. */
+export const starsOf = (id: TierRuleId): 1 | 2 | 3 => (STARS[id] || 1) as 1 | 2 | 3;
+
+/**
+ * Tracked rule: its unseen bets so far. The prop leads file starts on December 26, 2026, so its picks add to the
+ * table's; the other files count every live pick, so theirs replace the table's.
+ */
+export function trackedProgress(id: TierRuleId, live?: [bets: number, units: number]) {
+  const r: TierRule = TIER_RULES[id];
+  const base = r.unseen ?? [0, 0];
+  const [bets, units] = !live
+    ? base
+    : id.startsWith("lead-")
+      ? [base[0] + live[0], base[1] + live[1]]
+      : live[0] >= base[0]
+        ? live
+        : base;
+  return { bets, units, ready: !r.needs && seasonStars(r) > 0 && bets >= LIVE_BETS && units > 0 };
+}
+
+/**
+ * A tracked rule's stars now. It turns into a ★ by itself once it passes on live picks; more than one waits for
+ * a full regrade.
+ */
+export function trackedStars(id: TierRuleId, live?: [bets: number, units: number]): StarCount {
+  return STARS[id] || (trackedProgress(id, live).ready ? 1 : 0);
+}
+
+/** Record by season ([won, lost, pushed, units]) of a rule graded in a data file (PLL, college lacrosse). */
+export function recordOf(by: Record<string, [number, number, number, number]>): TierRecord {
+  const seasons = Object.keys(by)
+    .sort()
+    .slice(-5)
+    .map((s) => by[s]);
+  const sum = (i: 0 | 1 | 3) => seasons.reduce((t, x) => t + x[i], 0);
+  return {
+    won: sum(0),
+    lost: sum(1),
+    units: sum(3),
+    up: seasons.filter((x) => x[3] > 0).length,
+    of: seasons.length,
+  };
+}

@@ -192,13 +192,13 @@ function WcbbDashboard() {
               <span className="font-semibold text-foreground">
                 Totals where the model is {BEST_TOTAL_EDGE}+ points off the opening total.
               </span>{" "}
-              58.7%, 60.0% and 58.1% in past-season tests (break-even 52.4%), once both teams have 3+ games. Bet them
+              ★★★. 58.7%, 60.0% and 58.1% in past-season tests (break-even 52.4%), once both teams have 3+ games. Bet them
               early.
             </p>
             <p className="mt-2 text-sm text-mute">
               <span className="font-semibold text-foreground">Spreads against a short-handed team:</span> it&apos;s
               missing {SHORT_MINUTES}+ more minutes of regulars than its opponent. Spreads of {SHORT_MAX_SPREAD} or less. 383-207
-              (64.9%) in backtests; ★★ when our ratings agree: 218-95 (69.6%).
+              (64.9%) in backtests; ★★★ when our ratings agree: 218-95 (69.6%).
             </p>
             <div className="mt-3 divide-y divide-line/5 rounded-lg border border-line/10">
               {betLines.length ? (

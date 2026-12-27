@@ -2,6 +2,7 @@
  * One NBA game, laid out like the NFL game page: header, then Gamecast / Stats / Markets / Props /
  * Information tabs.
  */
+import { starsOf } from "@/lib/shared/star-tiers";
 import { BookLogo } from "@/components/shared/BookLogo";
 import { NbaPropsBoard } from "@/components/nba/NbaPropsBoard";
 import { NbaPregamePanel } from "@/components/nba/NbaPregamePanel";
@@ -57,7 +58,7 @@ function useNbaBets(gameId: string, row: NbaModelRow | undefined): GameBet[] {
       ? [
           {
             key: "total",
-            stars: 1,
+            stars: starsOf("nba-total"),
             label: "Best bet",
             text: `${t.pick === "over" ? "Over" : "Under"} ${t.line}`,
             why: `Model total ${row!.pred.total.toFixed(1)} vs the opener · bet at the opener`,

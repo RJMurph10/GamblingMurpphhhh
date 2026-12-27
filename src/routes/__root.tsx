@@ -389,6 +389,10 @@ function SiteFooter() {
           ? ""
           : " and nflverse"}{" "}
         · for research, not betting advice ·{" "}
+        <Link to="/stars" className="text-acc hover:underline">
+          How stars work
+        </Link>{" "}
+        ·{" "}
         <Link to="/status" className="text-acc hover:underline">
           Status
         </Link>

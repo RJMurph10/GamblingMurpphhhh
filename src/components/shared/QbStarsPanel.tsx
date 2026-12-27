@@ -36,7 +36,7 @@ export function QbStarsPanel() {
   return (
     <Panel padded={false}>
       <PanelHeader
-        title="★ QB passing-yards overs"
+        title="★★ QB passing-yards overs"
         aside={
           <div className="flex flex-wrap items-center gap-2">
             <SeasonTabs season={season} onChange={setSeason} />

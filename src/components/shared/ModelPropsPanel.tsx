@@ -6,6 +6,7 @@ import { PropTeam } from "@/components/shared/PropTeam";
 import {
   MODEL_PROPS,
   modelPropsRecord,
+  modelPropStars,
   type ModelPropPick,
   type ModelPropsLeague,
   type ModelPropsRecord,
@@ -32,8 +33,10 @@ function PickRow({ p, league }: { p: ModelPropPick; league: ModelPropsLeague }) 
         <p className="flex items-center gap-1.5 text-sm">
           <PropTeam league={league} abbr={p.team} />
           <span className="truncate">{p.player}</span>
-          {p.stars ? (
-            <span className="shrink-0 font-mono text-[11px] text-acc">{starsOf(p.stars)}</span>
+          {modelPropStars(league, p) ? (
+            <span className="shrink-0 font-mono text-[11px] text-acc">
+              {starsOf(modelPropStars(league, p))}
+            </span>
           ) : null}
         </p>
         <p className="mt-0.5 text-[11px] text-mute">

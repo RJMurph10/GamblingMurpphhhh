@@ -33,9 +33,10 @@
  * who is on the roster, transfers included: spread picks 352-269 (56.7%) → 277-183 (60.2%) in 2023-24 to 2025-26.
  * Totals got slightly worse with it, so they keep last season's team ratings. Each team's own home edge was
  * dropped: with roster ratings it made the spread picks worse (58.8% → 57.6%, 2023-24 to 2026-27).
- * ★★ (all four seasons up, and both before and since 2025-26): totals 10+ off the opener or with an opening spread of 10.5 to 20, 184-92 (66.7%); spreads 6+
+ * ★★★ (all four seasons up, and both before and since 2025-26): totals 10+ off the opener or with an opening spread of 10.5 to 20, 184-92 (66.7%); spreads 6+
  * off an opening spread of 20 or less 90-37 (70.9%).
  */
+import { starsOf } from "@/lib/shared/star-tiers";
 import { CBB_ROSTER_PRIOR } from "@/data/cbb/roster-priors";
 import { walkForward } from "../shared/walk-cache";
 import { CBB_PRIOR, CBB_PRIOR_EFF, CBB_PRIOR_TEMPO } from "@/data/cbb/prior-ratings";
@@ -81,14 +82,14 @@ export const TOTAL_PICK_MIN = 4;
 /** ★ best bet: the model total this far from the opening total. */
 export const BEST_TOTAL_EDGE = 6;
 /**
- * ★★ totals: 10+ off the opener, or 6+ off with an opening spread over TOTAL_SWEET_FROM (10.5 to 20). No ★ when the
+ * ★★★ totals: 10+ off the opener, or 6+ off with an opening spread over TOTAL_SWEET_FROM (10.5 to 20). No ★ when the
  * opening spread is over CLOSE_SPREAD: blowouts, 42-48 since 2023-24.
  */
 export const TOTAL_SWEET_FROM = 10;
 export const TOP_TOTAL_EDGE = 10;
 
-/** 2 = ★★, the strongest version of a rule. Strength only: every bet is 1 unit. */
-export type Stars = 1 | 2;
+/** Strength only: every bet is 1 unit. Set by each rule's record in src/lib/shared/star-tiers.ts. */
+export type Stars = 1 | 2 | 3;
 /** ★ conference unders: ESPN conference ids (its list uses "Metro" for the MAAC since late 2026) whose conference games go under (graded at the closing total). */
 export const UNDER_CONFERENCES: Record<string, string> = { "13": "MAAC", Metro: "MAAC" };
 /**
@@ -445,7 +446,7 @@ export function rowFor(game: CbbGame, pred: Prediction): CbbModelRow {
         edge: Math.abs(edge),
         result: res ? toResult(res === pick, res === "push") : null,
         clv: moveToward(game.open?.spread, game.odds?.spread, pick === "home" ? -1 : 1),
-        stars: close && Math.abs(edge) >= SPREAD_PICK_MIN ? 2 : 1,
+        stars: starsOf(close && Math.abs(edge) >= SPREAD_PICK_MIN ? "cbb-spread-strong" : "cbb-spread"),
       };
     }
   }
@@ -485,7 +486,11 @@ export function rowFor(game: CbbGame, pred: Prediction): CbbModelRow {
         result: res ? toResult(res === pick, res === "push") : null,
         rule: "edge",
         clv: moveToward(opener, game.odds?.total, pick === "over" ? 1 : -1),
-        stars: Math.abs(edge) >= TOP_TOTAL_EDGE || favoredBy > TOTAL_SWEET_FROM ? 2 : 1,
+        stars: starsOf(
+          Math.abs(edge) >= TOP_TOTAL_EDGE || favoredBy > TOTAL_SWEET_FROM
+            ? "cbb-total-strong"
+            : "cbb-total",
+        ),
       };
     }
   }
