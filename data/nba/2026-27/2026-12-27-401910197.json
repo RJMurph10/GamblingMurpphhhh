@@ -478,5 +478,267 @@
    ]
   }
  },
- "props": {}
+ "props": {
+  "open": {
+   "at": "2026-12-27T08:53:52.595Z",
+   "provider": 100,
+   "count": 6,
+   "rows": [
+  {"a":null,"tm":"14","t":"Team Total Points","ti":"98","op":[114.5,null,null],"cur":[114.5,null,null],"px":[-112,-112]},
+  {"a":null,"tm":"14","t":"Team Total Points","ti":"98","op":[114.5,null,null],"cur":[114.5,null,null],"px":[-108,-108]},
+  {"a":null,"tm":"30","t":"Team Total Points","ti":"98","op":[104.5,null,null],"cur":[104.5,null,null],"px":[-112,-112]},
+  {"a":null,"tm":"30","t":"Team Total Points","ti":"98","op":[104.5,null,null],"cur":[104.5,null,null],"px":[-108,-108]},
+  {"a":null,"t":"Will There Be Overtime?","ti":"153","cur":[null,1800,null]},
+  {"a":null,"t":"Will There Be Overtime?","ti":"153","cur":[null,-4000,null]}
+ ],
+   "sample": [
+    {
+     "competition": {
+      "id": "401910197"
+     },
+     "team": {
+      "id": "14"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "98",
+      "name": "Team Total Points"
+     },
+     "odds": {
+      "american": {
+       "value": "-112",
+       "open": "-112"
+      },
+      "decimal": {
+       "value": "1.89",
+       "open": "1.89"
+      },
+      "fraction": {
+       "value": "25/28",
+       "open": "25/28"
+      },
+      "total": {
+       "value": "114.5",
+       "open": "114.5"
+      }
+     },
+     "lastUpdated": "2026-12-27T10:36Z",
+     "current": {
+      "target": {
+       "value": 114.5,
+       "displayValue": "114.5"
+      }
+     },
+     "open": {
+      "target": {
+       "value": 114.5,
+       "displayValue": "114.5"
+      }
+     }
+    },
+    {
+     "competition": {
+      "id": "401910197"
+     },
+     "team": {
+      "id": "14"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "98",
+      "name": "Team Total Points"
+     },
+     "odds": {
+      "american": {
+       "value": "-108",
+       "open": "-108"
+      },
+      "decimal": {
+       "value": "1.92",
+       "open": "1.92"
+      },
+      "fraction": {
+       "value": "25/27",
+       "open": "25/27"
+      },
+      "total": {
+       "value": "114.5",
+       "open": "114.5"
+      }
+     },
+     "lastUpdated": "2026-12-27T10:36Z",
+     "current": {
+      "target": {
+       "value": 114.5,
+       "displayValue": "114.5"
+      }
+     },
+     "open": {
+      "target": {
+       "value": 114.5,
+       "displayValue": "114.5"
+      }
+     }
+    }
+   ]
+  },
+  "latest": {
+   "at": "2026-12-27T08:53:52.595Z",
+   "count": 6,
+   "rows": [
+  {"a":null,"tm":"14","t":"Team Total Points","ti":"98","op":[114.5,null,null],"cur":[114.5,null,null],"px":[-112,-112]},
+  {"a":null,"tm":"14","t":"Team Total Points","ti":"98","op":[114.5,null,null],"cur":[114.5,null,null],"px":[-108,-108]},
+  {"a":null,"tm":"30","t":"Team Total Points","ti":"98","op":[104.5,null,null],"cur":[104.5,null,null],"px":[-112,-112]},
+  {"a":null,"tm":"30","t":"Team Total Points","ti":"98","op":[104.5,null,null],"cur":[104.5,null,null],"px":[-108,-108]},
+  {"a":null,"t":"Will There Be Overtime?","ti":"153","cur":[null,1800,null]},
+  {"a":null,"t":"Will There Be Overtime?","ti":"153","cur":[null,-4000,null]}
+ ]
+  }
+ },
+ "names": {
+  "6475": [
+   "Klay Thompson",
+   "MIA"
+  ],
+  "2528210": [
+   "Tim Hardaway Jr.",
+   "MIA"
+  ],
+  "2583632": [
+   "Royce O'Neale",
+   "CHA"
+  ],
+  "3032977": [
+   "Giannis Antetokounmpo",
+   "MIA"
+  ],
+  "3032979": [
+   "Dennis Schroder",
+   "CHA"
+  ],
+  "3059319": [
+   "Andrew Wiggins",
+   "MIA"
+  ],
+  "3064482": [
+   "Bobby Portis",
+   "MIA"
+  ],
+  "3135045": [
+   "Grayson Allen",
+   "CHA"
+  ],
+  "3899664": [
+   "Simone Fontecchio",
+   "MIA"
+  ],
+  "4066218": [
+   "Grant Williams",
+   "CHA"
+  ],
+  "4066261": [
+   "Bam Adebayo",
+   "MIA"
+  ],
+  "4066993": [
+   "Dru Smith",
+   "MIA"
+  ],
+  "4278053": [
+   "Davion Mitchell",
+   "MIA"
+  ],
+  "4278076": [
+   "Nick Richards",
+   "MIA"
+  ],
+  "4395651": [
+   "Coby White",
+   "CHA"
+  ],
+  "4396971": [
+   "Naz Reid",
+   "CHA"
+  ],
+  "4431772": [
+   "Myron Gardner",
+   "MIA"
+  ],
+  "4431786": [
+   "Keshad Johnson",
+   "MIA"
+  ],
+  "4433249": [
+   "Moussa Diabate",
+   "CHA"
+  ],
+  "4433287": [
+   "Brandon Miller",
+   "CHA"
+  ],
+  "4576060": [
+   "Ryan Kalkbrenner",
+   "CHA"
+  ],
+  "4601025": [
+   "Pelle Larsson",
+   "MIA"
+  ],
+  "4602025": [
+   "Sion James",
+   "CHA"
+  ],
+  "4684269": [
+   "Kylan Boswell",
+   "CHA"
+  ],
+  "4700818": [
+   "Vladislav Goldin",
+   "MIA"
+  ],
+  "4701225": [
+   "PJ Hall",
+   "CHA"
+  ],
+  "4837356": [
+   "Tre Donaldson",
+   "MIA"
+  ],
+  "4997528": [
+   "Nikola Jovic",
+   "MIA"
+  ],
+  "5060701": [
+   "Christian Anderson",
+   "CHA"
+  ],
+  "5061575": [
+   "Kon Knueppel",
+   "CHA"
+  ],
+  "5107157": [
+   "Ryan Conwell",
+   "MIA"
+  ],
+  "5176517": [
+   "Michael Ajayi",
+   "CHA"
+  ],
+  "5211176": [
+   "Tidjane Salaun",
+   "CHA"
+  ],
+  "5239590": [
+   "Liam McNeeley",
+   "CHA"
+  ],
+  "5281370": [
+   "Hannes Steinbach",
+   "CHA"
+  ]
+ }
 }
