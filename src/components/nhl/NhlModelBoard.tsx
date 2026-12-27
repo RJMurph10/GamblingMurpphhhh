@@ -3,10 +3,15 @@
  * learned, track record by season, watch list, units by week, the next slate's picks, graded picks and
  * how it works.
  */
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Link } from "@tanstack/react-router";
-import { PageTitle, Panel, PanelHeader, StatCard } from "@/components/shared/booth";
-import { ModelPropsPanel } from "@/components/shared/ModelPropsPanel";
+import { PageTitle, Panel, PanelHeader } from "@/components/shared/booth";
+import { useQuery } from "@tanstack/react-query";
+import { ModelBoxes, ModelDetails, ModelTabs, sideLogos } from "@/components/shared/ModelTabs";
+import { PropTeam } from "@/components/shared/PropTeam";
+import { useNhlPropPicks } from "@/components/shared/use-prop-picks";
+import { getLivePicks } from "@/lib/shared/live-results.functions";
+import { hoopsRef, nhlLines } from "@/lib/shared/model-tabs";
 import { LiveResults } from "@/components/shared/LiveResults";
 import type { LivePick } from "@/lib/shared/live-results";
 
@@ -34,7 +39,6 @@ import {
   watchHits,
   type NhlMarket,
   type NhlPick,
-  type NhlPickRow,
   type NhlRecordU,
 } from "@/lib/nhl/nhl-picks";
 
@@ -252,9 +256,16 @@ export function NhlModelBoard({
   const rows = useMemo(() => buildNhlPickRows(games, inputs), [games, inputs]);
   const s = useMemo(() => summarizeNhlPicks(rows), [rows]);
   const cmp = useMemo(() => compareNhlModels(games, (g) => projectGame(g, games), inputs), [games, inputs]);
-  const [market, setMarket] = useState<NhlMarket | "all">("all");
-  const [scope, setScope] = useState<"every" | "tracked">("every");
-  const [showAll, setShowAll] = useState(false);
+  const log = useQuery({
+    queryKey: ["live-picks", "nhl"],
+    queryFn: () => getLivePicks({ data: { league: "nhl" } }),
+    staleTime: 10 * 60_000,
+    retry: 1,
+  }).data;
+  const picks = useMemo(() => nhlLines(rows, log ?? []), [rows, log]);
+  const refs = useMemo(() => games.map(hoopsRef), [games]);
+  const props = useNhlPropPicks(refs);
+  const logo = useMemo(() => sideLogos(games, (team) => <NhlLogo team={team} className="size-4" />), [games]);
 
   // next slate: the first Eastern day with games still to play
   const nextDay = useMemo(() => {
@@ -263,29 +274,7 @@ export function NhlModelBoard({
   }, [rows]);
   const slate = rows.filter((r) => r.game.status !== "final" && etDayKey(r.game.date) === nextDay);
 
-  const graded: { pick: NhlPick; row: NhlPickRow }[] = rows
-    .flatMap((row) =>
-      (scope === "tracked" ? (row.trackedPick ? [row.trackedPick] : []) : row.picks)
-        .filter((p) => p.result !== "pending")
-        .map((pick) => ({ pick, row })),
-    )
-    .filter(({ pick }) => market === "all" || pick.market === market)
-    .sort((a, b) => b.row.game.date.localeCompare(a.row.game.date));
-
-  const card = (m: NhlMarket, label: string) => {
-    const r = s.byMarket[m];
-    return (
-      <StatCard
-        key={m}
-        label={label}
-        value={recText(r)}
-        note={`${r.winPct === null ? "—" : `${one(r.winPct)}%`} · ${unitsText(r.units)}`}
-        tone={r.units > 0 ? "win" : r.units < 0 ? "loss" : "mute"}
-      />
-    );
-  };
   const t = s.tracked;
-  const moved = t.movedToward + t.movedAgainst;
   const c = NHL_MODEL_PARAMS.coefficients;
   const pctEffect = (b: number) => `${b > 0 ? "+" : ""}${((Math.exp(b) - 1) * 100).toFixed(1)}%`;
 
@@ -302,72 +291,34 @@ export function NhlModelBoard({
         </Panel>
       ) : (
         <div className="space-y-6">
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-            <StatCard
-              label="Units · every game"
-              value={unitsText(s.overall.units)}
-              note={s.overall.roi === null ? "No priced picks graded yet" : `ROI ${s.overall.roi > 0 ? "+" : ""}${one(s.overall.roi)}% · ${s.overall.priced} priced`}
-              tone={s.overall.units > 0 ? "win" : s.overall.units < 0 ? "loss" : "mute"}
-            />
-            {card("moneyline", "Winner · every game")}
-            {card("puckLine", "Puck line")}
-            {card("total", "Over / under")}
-            <StatCard
-              label={`◆ Tracked edges · ${Math.round(TRACK_EDGE * 100)}+ pts`}
-              value={t.wins + t.losses ? recText(t) : "—"}
-              note={
-                t.wins + t.losses
-                  ? `${unitsText(t.units)} at the opening price${moved ? ` · line moved our way ${Math.round((t.movedToward / moved) * 100)}%` : ""}`
-                  : "Needs ESPN opening lines"
-              }
-              tone={t.units > 0 ? "win" : t.units < 0 ? "loss" : "mute"}
-            />
-          </div>
-
+          <ModelBoxes picks={picks} spreadName="Puck line" />
+          <ModelTabs
+            props={{
+              sport: "hockey",
+              picks: props.picks,
+              loading: props.loading,
+              team: (abbr) => <PropTeam league="nhl" abbr={abbr} />,
+            }}
+            lines={{
+              picks,
+              spreadName: "Puck line",
+              posted: true,
+          to: "/nhl/games/$gameId",
+              logo,
+              extra: {
+                moneyline: (
+                  <ModelDetails title="Watch list: angles being tracked">
+                    <WatchList games={games} />
+                  </ModelDetails>
+                ),
+              },
+              more: (
+                <>
           <LiveResults
             league="nhl"
             groups={NHL_LIVE_GROUPS}
             footnote={`★ = the model's side when its win chance beats the no-vig opening moneyline by more than ${Math.round(TRACK_EDGE * 100)} points (2009-26 walk-forward: +148u on 2,437 bets, +6.1%; the close moved toward the pick 74% of the time). Logged by the picks job 4 times a day the first time it appears, graded at the price then; 1u per pick. Beat the close: points of no-vig win chance the closing price moved toward the pick.`}
           />
-
-          <ModelPropsPanel league="nhl" />
-
-          <Panel>
-            <h2 className="font-disp text-lg font-semibold uppercase tracking-tight">What the model has learned</h2>
-            <p className="mt-1 text-sm text-mute">
-              Fitted on every regular-season game from 2008-09 to {NHL_MODEL_PARAMS.fittedThrough} and checked walk-forward. This season so far,
-              graded from earlier games only ({cmp.games} games):
-            </p>
-            <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div>
-                <p className="label-mono">Log loss · new model</p>
-                <p className="mt-1 font-mono text-xl tabular-nums">{cmp.v2.logLoss === null ? "—" : cmp.v2.logLoss.toFixed(3)}</p>
-                <p className="text-[11px] text-faint">
-                  old model {cmp.v1.logLoss === null ? "—" : cmp.v1.logLoss.toFixed(3)}
-                  {cmp.book.logLoss !== null ? ` · closing line ${cmp.book.logLoss.toFixed(3)}` : ""}
-                </p>
-              </div>
-              <div>
-                <p className="label-mono">Back-to-back</p>
-                <p className="mt-1 font-mono text-xl tabular-nums">{pctEffect(c.attBackToBack)}</p>
-                <p className="text-[11px] text-faint">goals scored · {pctEffect(c.defBackToBack)} allowed</p>
-              </div>
-              <div>
-                <p className="label-mono">Home ice</p>
-                <p className="mt-1 font-mono text-xl tabular-nums">{pctEffect(c.home)}</p>
-                <p className="text-[11px] text-faint">goals for the home team</p>
-              </div>
-              <div>
-                <p className="label-mono">Goalie · 1% better save rate</p>
-                <p className="mt-1 font-mono text-xl tabular-nums">{pctEffect(c.defGoalie * Math.log(1.01))}</p>
-                <p className="text-[11px] text-faint">goals allowed</p>
-              </div>
-            </div>
-            <p className="mt-2 text-[11px] text-faint">
-              Log loss scores the win probabilities (lower is better; 0.693 = always saying 50%). Tested features that added nothing were left
-              out: expected goals beyond shot counts, high-danger chances, special teams, travel and time zones.
-            </p>
-          </Panel>
 
           <Panel padded={false}>
             <PanelHeader title="Track record by season" aside={<span className="label-mono">Same model · walk-forward · real prices</span>} />
@@ -415,13 +366,12 @@ export function NhlModelBoard({
             </p>
           </Panel>
 
-          <WatchList games={games} />
-
           <Panel padded={false}>
             <PanelHeader title="Units by week" aside={<span className="label-mono">Running total above</span>} />
             <UnitsByWeek data={s.unitsByWeek} />
           </Panel>
 
+          <ModelDetails title="The model's numbers for the next slate">
           <Panel padded={false}>
             <PanelHeader
               title={nextDay ? `${etShortLabel(nextDay)} picks` : "Upcoming picks"}
@@ -516,105 +466,45 @@ export function NhlModelBoard({
               </div>
             )}
           </Panel>
+          </ModelDetails>
 
-          <Panel padded={false}>
-            <PanelHeader
-              title="Graded picks"
-              aside={
-                <div className="flex flex-wrap gap-1" role="group" aria-label="Filter graded picks">
-                  {(
-                    [
-                      ["every", "Every game"],
-                      ["tracked", "◆ Tracked"],
-                    ] as const
-                  ).map(([key, label]) => (
-                    <button
-                      key={key}
-                      type="button"
-                      aria-pressed={scope === key}
-                      onClick={() => setScope(key)}
-                      className={`rounded-md px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider ring-1 ${
-                        scope === key ? "bg-acc/10 text-acc ring-acc/25" : "bg-panel2 text-mute ring-line/10 hover:text-acc"
-                      }`}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                  <span className="mx-1 w-px self-stretch bg-line/10" aria-hidden />
-                  {(["all", "moneyline", "puckLine", "total"] as const).map((m) => (
-                    <button
-                      key={m}
-                      type="button"
-                      aria-pressed={market === m}
-                      onClick={() => setMarket(m)}
-                      className={`rounded-md px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider ring-1 ${
-                        market === m ? "bg-acc/10 text-acc ring-acc/25" : "bg-panel2 text-mute ring-line/10 hover:text-acc"
-                      }`}
-                    >
-                      {m === "all" ? "All" : MARKET_LABEL[m]}
-                    </button>
-                  ))}
-                </div>
-              }
-            />
-            {!graded.length ? (
-              <p className="px-4 py-6 text-center font-mono text-xs text-mute">No graded picks yet.</p>
-            ) : (
-              <>
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-[680px] text-sm">
-                    <thead>
-                      <tr className="text-left font-mono text-[10px] uppercase tracking-wider text-faint">
-                        <th className="px-4 py-2 font-normal">Wk</th>
-                        <th className="px-2 py-2 text-center font-normal">Final</th>
-                        <th className="px-2 py-2 font-normal">Pick</th>
-                        <th className="px-2 py-2 text-right font-normal">Odds</th>
-                        <th className="px-2 py-2 text-right font-normal">Model</th>
-                        <th className="px-2 py-2 text-right font-normal">Result</th>
-                        <th className="px-4 py-2 text-right font-normal">Units</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-line/5">
-                      {(showAll ? graded : graded.slice(0, 40)).map(({ pick, row }) => (
-                        <tr key={`${row.game.id}-${pick.market}-${pick.tracked}`} className="hover:bg-line/5">
-                          <td className="px-4 py-2.5 font-mono text-mute">{row.week}</td>
-                          <td className="px-2 py-2.5 text-center">
-                            <Matchup game={row.game} scores />
-                          </td>
-                          <td className="px-2 py-2.5 font-mono">
-                            <span className="mr-1.5 text-[9px] uppercase tracking-wider text-faint">
-                              {pick.tracked ? "Open ML" : MARKET_LABEL[pick.market]}
-                            </span>
-                            {pick.label}
-                            {pick.market === "moneyline" ? " ML" : ""}
-                            {pick.tracked ? <span className="ml-1.5 text-acc">◆</span> : null}
-                          </td>
-                          <td className="px-2 py-2.5 text-right font-mono tabular-nums text-mute">{oddsText(pick.odds)}</td>
-                          <td className="px-2 py-2.5 text-right font-mono tabular-nums text-mute">{Math.round(pick.prob * 100)}%</td>
-                          <td className={`px-2 py-2.5 text-right font-mono text-[11px] uppercase tracking-wider ${resultClass(pick.result)}`}>
-                            {pick.result}
-                          </td>
-                          <td className={`px-4 py-2.5 text-right font-mono tabular-nums ${resultClass(pick.result)}`}>
-                            {pick.odds === null ? "no price" : unitsText(pick.units)}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-                {graded.length > 40 ? (
-                  <button
-                    type="button"
-                    onClick={() => setShowAll((v) => !v)}
-                    className="block w-full border-t border-line/10 px-4 py-2.5 text-center font-mono text-[11px] uppercase tracking-wider text-acc hover:bg-line/5"
-                  >
-                    {showAll ? "Show latest 40" : `Show all ${graded.length} graded picks`}
-                  </button>
-                ) : null}
-              </>
-            )}
+          <ModelDetails title="How the model works">
+          <Panel>
+            <h2 className="font-disp text-lg font-semibold uppercase tracking-tight">What the model has learned</h2>
+            <p className="mt-1 text-sm text-mute">
+              Fitted on every regular-season game from 2008-09 to {NHL_MODEL_PARAMS.fittedThrough} and checked walk-forward. This season so far,
+              graded from earlier games only ({cmp.games} games):
+            </p>
+            <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div>
+                <p className="label-mono">Log loss · new model</p>
+                <p className="mt-1 font-mono text-xl tabular-nums">{cmp.v2.logLoss === null ? "—" : cmp.v2.logLoss.toFixed(3)}</p>
+                <p className="text-[11px] text-faint">
+                  old model {cmp.v1.logLoss === null ? "—" : cmp.v1.logLoss.toFixed(3)}
+                  {cmp.book.logLoss !== null ? ` · closing line ${cmp.book.logLoss.toFixed(3)}` : ""}
+                </p>
+              </div>
+              <div>
+                <p className="label-mono">Back-to-back</p>
+                <p className="mt-1 font-mono text-xl tabular-nums">{pctEffect(c.attBackToBack)}</p>
+                <p className="text-[11px] text-faint">goals scored · {pctEffect(c.defBackToBack)} allowed</p>
+              </div>
+              <div>
+                <p className="label-mono">Home ice</p>
+                <p className="mt-1 font-mono text-xl tabular-nums">{pctEffect(c.home)}</p>
+                <p className="text-[11px] text-faint">goals for the home team</p>
+              </div>
+              <div>
+                <p className="label-mono">Goalie · 1% better save rate</p>
+                <p className="mt-1 font-mono text-xl tabular-nums">{pctEffect(c.defGoalie * Math.log(1.01))}</p>
+                <p className="text-[11px] text-faint">goals allowed</p>
+              </div>
+            </div>
+            <p className="mt-2 text-[11px] text-faint">
+              Log loss scores the win probabilities (lower is better; 0.693 = always saying 50%). Tested features that added nothing were left
+              out: expected goals beyond shot counts, high-danger chances, special teams, travel and time zones.
+            </p>
           </Panel>
-
           <Panel>
             <h2 className="font-disp text-lg font-semibold uppercase tracking-tight">How the model works</h2>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-mute">
@@ -643,6 +533,11 @@ export function NhlModelBoard({
               <li>Not modeled: injuries and confirmed starting goalies. Past results don&apos;t guarantee future ones.</li>
             </ul>
           </Panel>
+          </ModelDetails>
+                </>
+              ),
+            }}
+          />
         </div>
       )}
     </>

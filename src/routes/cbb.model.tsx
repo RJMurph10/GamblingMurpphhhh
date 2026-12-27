@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageTitle, Panel, PanelHeader } from "@/components/shared/booth";
 import { CbbLogo } from "@/components/cbb/CbbBits";
 import { BEST_TOTAL_EDGE, CLOSE_SPREAD, CLOSE_SPREAD_PICK_MIN, SPREAD_PICK_MIN, TOP_TOTAL_EDGE, TOTAL_PICK_MIN, buildRatings, ratingRows, type CbbModelRow } from "@/lib/cbb/cbb-model";
-import { BestBetsNow, type BestBetItem } from "@/components/shared/BestBetsNow";
+import type { BestBetItem } from "@/components/shared/BestBetsNow";
 import { LiveResults } from "@/components/shared/LiveResults";
 import type { LivePick } from "@/lib/shared/live-results";
 import { useCbbModel, useCbbSchedule } from "@/lib/cbb/use-cbb";
@@ -15,6 +15,9 @@ const CBB_GROUPS = [
   { label: "★ Spreads (off the opener)", test: (p: LivePick) => p.best && p.market === "spread" },
   { label: "★ Unders", test: (p: LivePick) => p.best && p.pick.startsWith("Under") },
 ];
+
+import { ModelBoxes, ModelDetails, ModelTabs, sideLogos } from "@/components/shared/ModelTabs";
+import { hoopsLines } from "@/lib/shared/model-tabs";
 
 export const Route = createFileRoute("/cbb/model")({
   head: () => ({
@@ -140,6 +143,8 @@ function bestBetItems(rows: CbbModelRow[]): BestBetItem[] {
 function CbbModelPage() {
   const { games, teams, conferences, rankings, isLoading } = useCbbSchedule(60_000);
   const modelRows = useCbbModel(games);
+  const picks = useMemo(() => hoopsLines(modelRows, "cbb"), [modelRows]);
+  const logo = useMemo(() => sideLogos(games, (t) => <CbbLogo team={t} className="size-4" />), [games]);
   const betItems = useMemo(() => [...bestBetItems(modelRows), ...spreadItems(modelRows)], [modelRows]);
   const [q, setQ] = useState("");
   const [all, setAll] = useState(false);
@@ -156,18 +161,28 @@ function CbbModelPage() {
   return (
     <>
       <PageTitle eyebrow="Men's college basketball" title="Model" />
-      <BestBetsNow
-        league="cbb"
-        items={betItems}
-        loading={isLoading}
-        empty={`No ★ bets on the board. A game becomes a ★ when the model is ${BEST_TOTAL_EDGE}+ points off the opening total or ${CLOSE_SPREAD_PICK_MIN}+ off the opening spread; openers usually post the day before.`}
-        footnote={`Status compares the model with the total now: Still good = ${BEST_TOTAL_EDGE}+ points of edge left, Partly gone = ${TOTAL_PICK_MIN}-${BEST_TOTAL_EDGE}, Gone = less. 2023-26 ★ by tier: Power 6 65%, Mid-major 60%, Low-major 57.5%, Non-conf mix 54%.`}
-      />
+      <ModelBoxes picks={picks} />
+      <ModelTabs
+        props={{
+          sport: "basketball",
+          picks: [],
+          none: "No player-prop picks in men's college basketball yet: no prop rule has proven itself here.",
+        }}
+        lines={{
+          picks,
+          loading: isLoading,
+          posted: true,
+          to: "/cbb/games/$gameId",
+          logo,
+          bestBets: { items: betItems, league: "cbb", footnote: `Status compares the model with the total now: Still good = ${BEST_TOTAL_EDGE}+ points of edge left, Partly gone = ${TOTAL_PICK_MIN}-${BEST_TOTAL_EDGE}, Gone = less. 2023-26 ★ by tier: Power 6 65%, Mid-major 60%, Low-major 57.5%, Non-conf mix 54%.` },
+          more: (
+            <>
       <LiveResults
         league="cbb"
         groups={CBB_GROUPS}
         footnote="Recorded by the picks job (4 times a day) the first time a ★ appears, at that opening-day line; flat 1u at −110. Beat the close: share of picks posted at a better number than ESPN's closing total, and the average points. ▲/▼ on a pick = points better / worse than the close."
       />
+            <ModelDetails title="How the model works, past seasons">
       <div className="space-y-6">
         <Panel>
           <h2 className="font-disp text-xl font-semibold uppercase tracking-tight">The short version</h2>
@@ -446,6 +461,11 @@ function CbbModelPage() {
           </p>
         </Panel>
       </div>
+            </ModelDetails>
+            </>
+          ),
+        }}
+      />
     </>
   );
 }

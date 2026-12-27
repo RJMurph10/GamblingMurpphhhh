@@ -1,22 +1,18 @@
 import { starsOf } from "@/lib/shared/star-tiers";
-import { useMemo, useState } from "react";
-import { BestBetsNow } from "@/components/shared/BestBetsNow";
+import { useMemo } from "react";
 import { LiveResults } from "@/components/shared/LiveResults";
 import type { LivePick } from "@/lib/shared/live-results";
 import { BetTiming } from "@/components/shared/BetTiming";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { PageTitle, Panel, PanelHeader, StatCard } from "@/components/shared/booth";
-import { Chip, EmptyPanel, NbaLogo } from "@/components/nba/NbaBits";
+import { PageTitle, Panel, PanelHeader } from "@/components/shared/booth";
+import { EmptyPanel, NbaLogo } from "@/components/nba/NbaBits";
 import { etDayKey, etDayLabel, hasScore, pct, spreadText, type NbaTeamRef } from "@/lib/nba/nba";
 import {
   buildRatings,
   ratingRows,
-  summarizeNba,
-  unitsText,
   type NbaModelRow,
   TOTAL_BEST_MIN,
   TOTAL_PICK_MIN,
-  type Record3,
 } from "@/lib/nba/nba-model";
 import { useNbaModelRows, useNbaPrior, useNbaSchedule, useNbaStandings } from "@/lib/nba/use-nba";
 
@@ -27,6 +23,11 @@ const NBA_GROUPS = [
   { label: "Watch: line steam (book 1+ off, game day)", test: (p: LivePick) => p.tag === "steam" },
   { label: "Model spreads (no proven edge)", test: (p: LivePick) => p.market === "spread" && p.tag !== "steam" },
 ];
+
+import { ModelBoxes, ModelDetails, ModelTabs, sideLogos } from "@/components/shared/ModelTabs";
+import { PropTeam } from "@/components/shared/PropTeam";
+import { useNbaPropPicks } from "@/components/shared/use-prop-picks";
+import { hoopsLines, hoopsRef } from "@/lib/shared/model-tabs";
 
 export const Route = createFileRoute("/nba/model")({
   head: () => ({
@@ -41,7 +42,6 @@ export const Route = createFileRoute("/nba/model")({
   component: NbaModelPage,
 });
 
-const rec = (r: Record3) => `${r.wins}-${r.losses}${r.pushes ? `-${r.pushes}` : ""}`;
 const resultClass = (r: string | null | undefined) => (r === "win" ? "text-win" : r === "loss" ? "text-loss" : "text-mute");
 
 /** Line move toward the pick since the opener: green when the market agreed, red when it moved away. */
@@ -147,10 +147,10 @@ function NbaModelPage() {
   const prior = useNbaPrior();
   const standings = useNbaStandings();
   const rows = useNbaModelRows(games);
-  const [scope, setScope] = useState<"bets" | "predictions">("bets");
-  const [historyLimit, setHistoryLimit] = useState(25);
-
-  const summary = useMemo(() => summarizeNba(rows, scope), [rows, scope]);
+  const picks = useMemo(() => hoopsLines(rows, "nba"), [rows]);
+  const refs = useMemo(() => games.map(hoopsRef), [games]);
+  const props = useNbaPropPicks(refs);
+  const logo = useMemo(() => sideLogos(games, (t) => <NbaLogo team={t} className="size-4" />), [games]);
   const upcoming = useMemo(() => rows.filter((r) => r.game.status !== "final").filter((r) => etDayKey(r.game.date) >= etDayKey(new Date()) || r.game.status === "live"), [rows]);
   const upcomingDays = useMemo(() => {
     const map = new Map<string, NbaModelRow[]>();
@@ -160,11 +160,6 @@ function NbaModelPage() {
     }
     return [...map.entries()].sort(([a], [b]) => a.localeCompare(b)).slice(0, 4);
   }, [upcoming]);
-  const history = useMemo(
-    () => rows.filter((r) => r.game.status === "final").sort((a, b) => b.game.date.localeCompare(a.game.date)),
-    [rows],
-  );
-
   const power = useMemo(() => {
     const finals = games.filter((g) => g.status === "final" && g.part !== "pre" && hasScore(g));
     const teamsById = new Map<string, NbaTeamRef>();
@@ -178,39 +173,29 @@ function NbaModelPage() {
       .filter((r): r is typeof r & { team: NbaTeamRef } => Boolean(r.team));
   }, [games, prior, standings.rows]);
 
-  const label = scope === "bets" ? "★ best bets" : "every pick";
   return (
     <>
       <PageTitle
         eyebrow="Model · spreads vs. closing lines · totals vs. opening totals"
         title="Model"
-        aside={
-          <div className="flex gap-2">
-            <Chip active={scope === "bets"} onClick={() => setScope("bets")}>★ Best bets</Chip>
-            <Chip active={scope === "predictions"} onClick={() => setScope("predictions")}>Every pick</Chip>
-          </div>
-        }
       />
-      <div className="mb-3 grid grid-cols-2 gap-3 lg:grid-cols-5">
-        <StatCard label={`Units · ${label}`} value={unitsText(summary.overall.units)} note={summary.overall.roi === null ? "Nothing graded yet" : `${rec(summary.overall)} · ROI ${summary.overall.roi > 0 ? "+" : ""}${summary.overall.roi.toFixed(1)}%`} tone={summary.overall.units > 0 ? "win" : summary.overall.units < 0 ? "loss" : "mute"} />
-        <StatCard label="Spread (ATS)" value={summary.spread.winPct === null ? "—" : summary.spread.winPct.toFixed(1)} unit={summary.spread.winPct === null ? undefined : "%"} note={`${rec(summary.spread)} · ${unitsText(summary.spread.units)}`} />
-        <StatCard label="Totals (O/U)" value={summary.total.winPct === null ? "—" : summary.total.winPct.toFixed(1)} unit={summary.total.winPct === null ? undefined : "%"} note={`${rec(summary.total)} · ${unitsText(summary.total.units)}`} />
-        <StatCard
-          label="Line moved our way"
-          value={summary.clv.beat === null ? "—" : summary.clv.beat.toFixed(0)}
-          unit={summary.clv.beat === null ? undefined : "%"}
-          note={
-            summary.clv.picks
-              ? `of ${summary.clv.picks} graded picks · avg ${summary.clv.avg! > 0 ? "+" : ""}${summary.clv.avg!.toFixed(1)} pts · against us ${summary.clv.lost!.toFixed(0)}%`
-              : "Needs opening lines (saved from now on)"
-          }
-          tone={summary.clv.beat === null ? "mute" : summary.clv.beat > (summary.clv.lost ?? 0) ? "win" : "loss"}
-        />
-        <StatCard label="Straight-up winners" value={scope === "predictions" ? (summary.moneyline.winPct === null ? "—" : summary.moneyline.winPct.toFixed(1)) : "—"} unit={scope === "predictions" && summary.moneyline.winPct !== null ? "%" : undefined} note={scope === "predictions" ? `${rec(summary.moneyline)} picking winners` : "switch to Every pick"} />
-      </div>
-      <BestBetsNow
-        league="nba"
-        items={rows
+      <ModelBoxes picks={picks} />
+      <ModelTabs
+        props={{
+          sport: "basketball",
+          picks: props.picks,
+          loading: props.loading,
+          team: (abbr) => <PropTeam league="nba" abbr={abbr} />,
+        }}
+        lines={{
+          picks,
+          loading: isLoading,
+          posted: true,
+          to: "/nba/games/$gameId",
+          logo,
+          bestBets: {
+            league: "nba",
+            items: rows
           .filter((r) => r.game.status === "scheduled" && r.total?.best)
           .map((r) => ({
             id: r.game.id,
@@ -234,15 +219,17 @@ function NbaModelPage() {
             note: r.adjust?.why.length
               ? `${r.adjust.why.join(", ")}: ${r.adjust.points > 0 ? "+" : ""}${r.adjust.points} pts`
               : undefined,
-          }))}
-        empty={`No ★ totals on the board. A total becomes a ★ when the model is ${TOTAL_BEST_MIN}+ points off the opening total; openers usually post the night before.`}
-        footnote={`Stars: when a 20+ ppg scorer is listed Out on ESPN's injury report, the projected total drops about 0.09 per point he scores (a 25 ppg star ≈ −2.3); in 2023-26 the opener missed most of that and the line closed only half of it, so bet as soon as the news posts. Status compares the model with the line now: Still good = still ${TOTAL_BEST_MIN}+ points of edge, Partly gone = ${TOTAL_PICK_MIN}-${TOTAL_BEST_MIN}, Gone = less (the line has moved toward the model). The bet shows the total available now; the site grades these at the opener.`}
-      />
+          })),
+            footnote: `Stars: when a 20+ ppg scorer is listed Out on ESPN's injury report, the projected total drops about 0.09 per point he scores (a 25 ppg star ≈ −2.3); in 2023-26 the opener missed most of that and the line closed only half of it, so bet as soon as the news posts. Status compares the model with the line now: Still good = still ${TOTAL_BEST_MIN}+ points of edge, Partly gone = ${TOTAL_PICK_MIN}-${TOTAL_BEST_MIN}, Gone = less (the line has moved toward the model). The bet shows the total available now; the site grades these at the opener.`,
+          },
+          more: (
+            <>
       <LiveResults
         league="nba"
         groups={NBA_GROUPS}
         footnote="Recorded by the picks job (4 times a day) the first time a pick appears, at that line; flat 1u at −110. Beat the close: share of picks posted at a better number than ESPN's closing line, and the average points. ▲/▼ on a pick = points better / worse than the close."
       />
+      <ModelDetails title="The model's numbers, power ratings and how it works">
       <p className="mb-6 font-mono text-[10px] uppercase tracking-wider text-faint">
         Line moved our way (closing-line value): how often the line moved toward the pick between the opener and tip-off. Beating the close is the quickest sign a model has a real edge, long before the win-loss record can tell · ▲/▼ on a pick = points moved toward / away from it · Totals: a pick when the model is {`≥`}5 pts off the opening total (★ {`≥`}8), graded at the opener, since the edge is in betting early: in 2023-25 these hit 54-58% at the open but about 50% at the close, as the line moves toward the model · spreads: a pick at 1+ pt off, never a ★ (they lost money in 4 of the last 5 seasons at every edge size) · flat 1u at -110 · every finished game is predicted using only games before its day · preseason excluded
       </p>
@@ -259,15 +246,6 @@ function NbaModelPage() {
           ) : (
             <EmptyPanel>{isLoading ? "Loading games from ESPN…" : "No upcoming games to pick yet."}</EmptyPanel>
           )}
-          <Panel padded={false}>
-            <PanelHeader title="Graded picks" aside={<span className="label-mono">{history.length} games</span>} />
-            <PicksTable rows={history.slice(0, historyLimit)} empty="No games have finished yet." graded />
-            {history.length > historyLimit ? (
-              <button onClick={() => setHistoryLimit((n) => n + 40)} className="w-full px-4 py-3 font-mono text-[11px] uppercase tracking-wider text-acc hover:bg-line/5">
-                Show more ({history.length - historyLimit} remaining)
-              </button>
-            ) : null}
-          </Panel>
         </div>
 
         <aside className="min-w-0 lg:col-span-4">
@@ -314,6 +292,11 @@ function NbaModelPage() {
           </Panel>
         </aside>
       </div>
+      </ModelDetails>
+            </>
+          ),
+        }}
+      />
     </>
   );
 }

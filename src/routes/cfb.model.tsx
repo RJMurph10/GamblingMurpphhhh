@@ -15,6 +15,10 @@ import {
 } from "@/lib/cfb/cfb-model";
 import { MODEL_SETTINGS, summarizeModel, unitsText, type MarketRecord } from "@/lib/shared/game-model";
 import { useCfbPriorSeason, useCfbSchedule } from "@/lib/cfb/use-cfb";
+import { PropTeam } from "@/components/shared/PropTeam";
+import { useCfbPropPicks } from "@/components/shared/use-prop-picks";
+import { TeamLogo } from "@/components/shared/booth";
+import { teamById } from "@/data/shared/teams";
 import { LiveResults } from "@/components/shared/LiveResults";
 import type { LivePick } from "@/lib/shared/live-results";
 
@@ -76,6 +80,14 @@ function CfbModel() {
   const { games, isLoading } = useCfbSchedule(60_000);
   const priorSeason = useCfbPriorSeason();
   const rows = useMemo(() => runCfbModel(games, priorSeason), [games, priorSeason]);
+  const propPicks = useCfbPropPicks();
+  const byAbbr = useMemo(() => {
+    const ids = new Set(games.flatMap((g) => [g.awayTeamId, g.homeTeamId]));
+    return new Map([...ids].flatMap((id) => {
+      const t = teamById(id);
+      return t ? [[t.abbr, t] as const] : [];
+    }));
+  }, [games]);
   const trackRecord: TrackSeason[] = useMemo(
     () => [
       { label: `${SEASON} so far`, rows },
@@ -207,6 +219,15 @@ function CfbModel() {
         </Panel>
         </>
       }
+      props={{
+        sport: "football",
+        picks: propPicks.picks,
+        loading: propPicks.loading,
+        team: (abbr) => {
+          const t = byAbbr.get(abbr);
+          return t ? <TeamLogo team={t} className="size-4" /> : <PropTeam league="cfb" abbr={abbr} />;
+        },
+      }}
     />
   );
 }

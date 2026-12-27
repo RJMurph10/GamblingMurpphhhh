@@ -28,7 +28,7 @@ import { getLivePicks } from "@/lib/shared/live-results.functions";
 import { liveRecord } from "@/lib/shared/live-results";
 import type { HomeModel } from "@/lib/shared/home-models";
 import { getModelProps } from "@/lib/shared/model-props.functions";
-import { modelPropsRecord, type ModelPropPick } from "@/lib/shared/model-props";
+import { modelPropsRecord, modelPropStars, type ModelPropPick } from "@/lib/shared/model-props";
 
 type Rec = { wins: number; losses: number; pushes: number; units: number };
 type Report = (m: HomeModel | null) => void;
@@ -267,14 +267,20 @@ export function MlbProbe({ report }: { report: Report }) {
   return null;
 }
 
-/** The NHL dashboard's ★ best bets are the logged moneyline picks, graded at the logged price. */
+/** The NHL's posted picks: the logged moneylines at the logged price, plus its live ★ props (blocked shots unders). */
 export function NhlProbe({ report }: { report: Report }) {
   const q = useQuery({
     queryKey: ["live-picks", "nhl"],
     queryFn: () => getLivePicks({ data: { league: "nhl" } }),
     staleTime: 10 * 60_000,
   });
-  const ready = !q.isLoading;
+  const props = useQuery({
+    queryKey: ["model-props", "nhl"],
+    queryFn: () => getModelProps({ data: { league: "nhl" } }),
+    staleTime: 5 * 60_000,
+    retry: 1,
+  });
+  const ready = !q.isLoading && !props.isLoading;
   const value = useMemo(() => {
     const picks = (q.data ?? []).filter((p) => p.market === "moneyline" && p.best);
     const days = [...new Set(picks.filter((p) => p.result).map((p) => p.day))].sort();
@@ -285,8 +291,16 @@ export function NhlProbe({ report }: { report: Report }) {
           number,
         ],
     );
-    return model("nhl", liveRecord(picks), pts, seasonOf(days));
-  }, [q.data]);
+    // the file has no stars for the NHL: its rules' own do
+    const all = withStarProps(
+      liveRecord(picks),
+      pts,
+      (props.data?.picks ?? [])
+        .filter((p) => modelPropStars("nhl", p) > 0)
+        .map((p) => ({ ...p, stars: 1 })),
+    );
+    return model("nhl", all.rec, all.points, seasonOf(days));
+  }, [q.data, props.data]);
   useReport(ready, value, report);
   return null;
 }
