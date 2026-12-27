@@ -152,8 +152,8 @@ function StarsPage() {
             <ul className="divide-y divide-line/5">
               {list.map(({ id, r }) => (
                 <Rule key={id} r={r}>
-                  {r.keep || r.cap ? (
-                    <p className="mt-0.5 text-[11px] text-mute">{r.keep ?? r.cap?.[1]}</p>
+                  {r.keep || r.cap || r.note ? (
+                    <p className="mt-0.5 text-[11px] text-mute">{r.keep ?? r.cap?.[1] ?? r.note}</p>
                   ) : null}
                 </Rule>
               ))}
@@ -195,10 +195,6 @@ function StarsPage() {
           ))}
         </ul>
       </Panel>
-      <p className="mt-4 font-mono text-[10px] text-faint">
-        PLL and college lacrosse rules set their own ★ and ★★ from their records on their model
-        pages.
-      </p>
     </>
   );
 }

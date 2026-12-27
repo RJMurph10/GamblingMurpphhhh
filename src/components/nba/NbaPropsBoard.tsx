@@ -1,4 +1,5 @@
 /** Player prop projections for one NBA game, plus DraftKings lines (when posted) with model edges. */
+import { starsOf } from "@/lib/shared/star-tiers";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -8,7 +9,7 @@ import { STAT_LABEL, STAT_SHORT, pct, statValue, type NbaGame, type NbaLogRow, t
 import { NBA_RANGE_TARGET, buildRatings, evaluateProp, predictGame, projectStat, ratingRows, type StatProjection } from "@/lib/nba/nba-model";
 import { propKey } from "@/lib/shared/model-props";
 import { getModelProps } from "@/lib/shared/model-props.functions";
-import { isRebStar, rebProjection, rebTier, type RebSlatePick } from "@/lib/nba/nba-reb-stars";
+import { isRebStar, isRebStrong, rebProjection, type RebSlatePick } from "@/lib/nba/nba-reb-stars";
 import { useNbaGameProps, useNbaGameRosterStats, useNbaPrior, useNbaRebSlate, useNbaRebStars, useNbaSchedule } from "@/lib/nba/use-nba";
 
 const BOARD_STATS: NbaStatKey[] = ["pts", "reb", "ast", "fg3m", "pra"];
@@ -188,7 +189,7 @@ export function NbaPropsBoard({
                             className="mr-1 font-mono text-acc"
                             title={`★ Rebound under: projection ${star.toFixed(1)} is 10%+ below the line (season + last-10 rebounds per minute × recent minutes)`}
                           >
-                            {rebTier(Number(o.underOdds))} Under
+                            {rebStars(o.line, star)} Under
                           </span>
                         ) : null}
                         {o.market}
@@ -210,7 +211,7 @@ export function NbaPropsBoard({
             </div>
             <p className="px-4 py-3 font-mono text-[10px] uppercase tracking-wider text-faint">
               Edge = model chance of the lean minus the price&apos;s implied chance (vig not removed). ★ = rebound under: research
-              projection 10%+ below the line, 8+ games, under priced −160 or better (★★ = −110 or better). A research tool, not betting advice.
+              projection 10%+ below the line, 8+ games, under priced −160 or better (★★★ = line 4.5 or 5.5, or 30%+ below). A research tool, not betting advice.
             </p>
           </>
         ) : (
@@ -309,6 +310,10 @@ export function NbaPropsBoard({
 
 const price = (o: number | null) => (o == null ? "—" : o > 0 ? `+${o}` : `−${-o}`);
 
+/** "★★★" for the strong rebound unders, else "★". */
+const rebStars = (line: number, proj: number) =>
+  "★".repeat(starsOf(isRebStrong(line, proj) ? "nba-reb-strong" : "nba-reb"));
+
 /** One of today's ★ picks: the line and price when it first qualified, what it is now, and the best book. */
 function SlatePick({ p }: { p: RebSlatePick }) {
   const moved = p.line !== p.first.line || p.under !== p.first.under;
@@ -316,7 +321,7 @@ function SlatePick({ p }: { p: RebSlatePick }) {
     <li className="flex items-start justify-between gap-3 px-4 py-2.5">
       <div className="min-w-0">
         <p className="text-sm">
-          <span className="mr-1 font-mono text-acc">{rebTier(p.first.under)}</span>
+          <span className="mr-1 font-mono text-acc">{rebStars(p.first.line, p.proj)}</span>
           <Link to="/nba/players/$playerId" params={{ playerId: p.playerId }} className="font-medium hover:text-acc">{p.player}</Link>
           <span className="ml-2 font-mono text-[10px] text-faint">{p.team}</span>
         </p>
@@ -366,7 +371,15 @@ export function NbaRebStarsRecord() {
   const today = upcoming.filter((p) => !against.has(propKey(p.id, p.player)));
   const skipped = upcoming.filter((p) => against.has(propKey(p.id, p.player)));
   const f = stars.data;
-  const [sw, sl, , su] = f?.strong ?? [0, 0, 0, 0];
+  // the strong ones this season, at the price each was graded at
+  const strong = (f?.picks ?? []).filter((p) => isRebStrong(p[5], p[7]));
+  const sw = strong.filter((p) => p[9] === "win").length;
+  const sl = strong.filter((p) => p[9] === "loss").length;
+  const su = strong.reduce((t, p) => {
+    if (p[9] !== "win") return p[9] === "loss" ? t - 1 : t;
+    const o = p[6] ?? -110;
+    return t + (o > 0 ? o / 100 : 100 / -o);
+  }, 0);
   const [w, l, pu, units] = f?.record ?? [0, 0, 0, 0];
   const roi = w + l ? (units / (w + l)) * 100 : null;
   const recent = (f?.picks ?? []).slice(-8).reverse();
@@ -404,7 +417,7 @@ export function NbaRebStarsRecord() {
       <div className="space-y-2 px-4 py-3 text-sm text-mute">
         {sw + sl ? (
           <p className="font-mono text-[12px] text-foreground">
-            ★★ this season: {sw}-{sl} · {su > 0 ? "+" : ""}
+            ★★★ this season: {sw}-{sl} · {su > 0 ? "+" : ""}
             {su.toFixed(2)}u
           </p>
         ) : null}
@@ -415,8 +428,8 @@ export function NbaRebStarsRecord() {
           since 2022-23, positive every season.
         </p>
         <p>
-          <span className="font-mono text-acc">★★</span> = the under is −110 or better: +8.0% on 3,208 bets, positive every
-          season. The rest made +2.8%.
+          <span className="font-mono text-acc">★★★</span> = the line is 4.5 or 5.5, or the projection is 30%+ below it:
+          2,452-1,623 (+10.6%), positive every season. The rest are close to even: 1,870-1,575 (+1.1%).
         </p>
         <p>
           <span className="font-semibold text-foreground">Skipped picks.</span> When our newer minutes-based model gives the

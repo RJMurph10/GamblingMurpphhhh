@@ -1,4 +1,5 @@
 /** The ★★ college prop unders: what's posted for the coming games, the record and the latest results. */
+import { cfbPropStars } from "@/lib/shared/game-bets";
 import { useQuery } from "@tanstack/react-query";
 import { Panel, PanelHeader } from "@/components/shared/booth";
 import { getCfbPropUnders } from "@/lib/cfb/cfb.functions";
@@ -16,6 +17,7 @@ function Upcoming({ p }: { p: PostedUnder }) {
     <li className="flex items-start justify-between gap-3 px-4 py-2.5">
       <div className="min-w-0">
         <p className="text-sm">
+          <span className="mr-1 font-mono text-acc">{"★".repeat(cfbPropStars(p.market))}</span>
           <span className="font-medium">{p.player}</span>
           <span className="ml-2 font-mono text-[10px] text-faint">{p.team}</span>
         </p>
@@ -65,7 +67,7 @@ export function CfbPropUnders() {
   return (
     <Panel padded={false}>
       <PanelHeader
-        title="★★ Prop unders"
+        title="★★★ Prop unders"
         aside={
           <span className="label-mono">
             {played
@@ -102,10 +104,11 @@ export function CfbPropUnders() {
           {roi == null ? "" : ` · ROI ${roi > 0 ? "+" : ""}${roi.toFixed(1)}%`}
         </p>
         <p className="font-mono text-[10px] text-faint">
-          ★★ since Dec 26, 2026: up in all three seasons, and 2026 is one the rule never saw when it
-          was chosen. 2024 and 2025 were graded at an assumed −114 price, so it can&apos;t be ★★★.
-          The replay starts Oct 23 and has a gap Nov 9–19. A quarterback who just took over can show
-          up here because his average is from backup minutes; look before you bet those.
+          ★★★ on quarterback props: 212-95 since 2024 (+23%, counting 2024 and 2025 at a harsh −150
+          because they had no prices). ★★ on receiver props: 345-246 (+8.5%). Both were up in all
+          three seasons, and 2026 is one the rule never saw when it was chosen. The replay starts
+          Oct 23 and has a gap Nov 9–19. A quarterback who just took over can show up here because
+          his average is from backup minutes; look before you bet those.
         </p>
       </div>
       {recent.length ? (

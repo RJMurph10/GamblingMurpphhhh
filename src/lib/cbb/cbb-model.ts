@@ -87,6 +87,12 @@ export const BEST_TOTAL_EDGE = 6;
  */
 export const TOTAL_SWEET_FROM = 10;
 export const TOP_TOTAL_EDGE = 10;
+/**
+ * Totals 6 to 10 off the opener in a non-conference game with a spread of 10 or less stopped being a ★ on this date:
+ * 133-124 (-3.1u), down in both halves of the test. Earlier ones stay in the record as posted. In conference games
+ * the same totals are 226-145 (+16.3%), up every season.
+ */
+export const WEAK_TOTALS_UNTIL = "2026-12-27T10:00Z";
 
 /** Strength only: every bet is 1 unit. Set by each rule's record in src/lib/shared/star-tiers.ts. */
 export type Stars = 1 | 2 | 3;
@@ -476,7 +482,13 @@ export function rowFor(game: CbbGame, pred: Prediction): CbbModelRow {
   if (opener !== null && !game.nonDivisionI && blended && !game.neutral) {
     const edge = pred.total - opener;
     const favoredBy = Math.abs(game.open?.spread ?? 0);
-    if (Math.abs(edge) >= BEST_TOTAL_EDGE && favoredBy <= CLOSE_SPREAD) {
+    const strong =
+      Math.abs(edge) >= TOP_TOTAL_EDGE || favoredBy > TOTAL_SWEET_FROM || Boolean(game.conference);
+    if (
+      Math.abs(edge) >= BEST_TOTAL_EDGE &&
+      favoredBy <= CLOSE_SPREAD &&
+      (strong || game.date < WEAK_TOTALS_UNTIL)
+    ) {
       const pick = edge > 0 ? "over" : "under";
       const res = ouResult(game, opener);
       best = {
@@ -486,11 +498,7 @@ export function rowFor(game: CbbGame, pred: Prediction): CbbModelRow {
         result: res ? toResult(res === pick, res === "push") : null,
         rule: "edge",
         clv: moveToward(opener, game.odds?.total, pick === "over" ? 1 : -1),
-        stars: starsOf(
-          Math.abs(edge) >= TOP_TOTAL_EDGE || favoredBy > TOTAL_SWEET_FROM
-            ? "cbb-total-strong"
-            : "cbb-total",
-        ),
+        stars: strong ? starsOf("cbb-total-strong") : 1,
       };
     }
   }

@@ -53,9 +53,10 @@ describe("stars from a rule's record", () => {
     expect(trackedStars("lead-qb-carries")).toBe(0);
     expect(trackedStars("lead-qb-carries", [50, 4])).toBe(1);
     expect(trackedStars("lead-qb-carries", [50, -4])).toBe(0);
-    // the back-to-back blocks rule already has 43 unseen bets
-    expect(trackedStars("lead-b2b-blocks", [6, 1])).toBe(0);
-    expect(trackedStars("lead-b2b-blocks", [7, 1])).toBe(1);
+    // the back-to-back blocks rule passed on 91 bets it hadn't seen
+    expect(trackedStars("lead-b2b-blocks")).toBe(3);
+    // passes on paper, but nothing posts its picks yet
+    expect(trackedStars("wnba-reb")).toBe(0);
     // two seasons aren't enough, however well it does live
     expect(trackedStars("nhl-shots", [300, 40])).toBe(0);
   });
@@ -69,7 +70,11 @@ describe("stars from a rule's record", () => {
     expect(at(3)).toEqual([
       "cbb-spread-strong",
       "cbb-total-strong",
+      "cfb-prop-pass",
+      "clax-home-dog",
+      "lead-b2b-blocks",
       "nba-prop-strong",
+      "nba-reb-strong",
       "nba-total",
       "nfl-qb-over",
       "nfl-wind-strong",
@@ -77,7 +82,7 @@ describe("stars from a rule's record", () => {
       "wcbb-total",
       "wcbb-tourney-strong",
     ]);
-    expect(starsOf("cfb-prop-unders")).toBe(2);
+    expect(starsOf("cfb-prop-rec")).toBe(2);
     expect(starsOf("nhl-blocks")).toBe(2);
     expect(starsOf("nfl-underdog")).toBe(2);
     expect(starsOf("nfl-wind")).toBe(1);

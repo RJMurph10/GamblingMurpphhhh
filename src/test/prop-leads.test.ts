@@ -105,6 +105,7 @@ describe("NBA prop leads", () => {
   it("needs a back-to-back, a road game and a playable price", () => {
     expect(of(["Center", "CLE", "Blocks", 1.5, 100, -120])).toEqual(["b2b-blocks"]);
     expect(of(["Center", "CLE", "Blocks", 0.5, 100, -120])).toEqual([]);
+    expect(of(["Center", "CLE", "Blocks", 0.5, -140, 110])).toEqual(["b2b-blocks"]);
     expect(of(["Center", "CLE", "Blocks", 1.5, 150, -190])).toEqual([]);
     expect(of(["Wing", "WSH", "Reb+Ast", 9.5, -110, -110])).toEqual(["line-jump"]);
     expect(of(["Wing", "CLE", "Reb+Ast", 9.5, -110, -110])).toEqual([]);

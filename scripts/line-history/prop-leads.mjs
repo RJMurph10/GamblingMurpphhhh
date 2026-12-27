@@ -240,7 +240,8 @@ const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86_40
 export function nbaLeads(g, [name, abbr, market, line, , under], { teamDays, lastLine }) {
   if (line == null || !priced(under, -160, 150)) return [];
   const day = etDay(g.date);
-  if (market === "Blocks" && line >= 1.5 && teamDays(abbr).some((d) => daysBetween(d, day) === 1))
+  // line 1.5+, or any line at plus money (added Dec 26, 2026: 630-513, +13.5%, up every season since 2022-23)
+  if (market === "Blocks" && (line >= 1.5 || under >= 100) && teamDays(abbr).some((d) => daysBetween(d, day) === 1))
     return [["b2b-blocks", "under", under, ""]];
   if (market === "Reb+Ast" && g.away?.abbr === abbr) {
     const was = lastLine(name, market, g.date);

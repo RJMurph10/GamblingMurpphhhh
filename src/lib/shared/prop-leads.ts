@@ -106,8 +106,8 @@ export const LEADS: Lead[] = [
   {
     key: "b2b-blocks",
     league: "nba",
-    name: "Blocks under, line 1.5+, second night of a back-to-back",
-    past: [293, 166, 21.0],
+    name: "Blocks under on the second night of a back-to-back, line 1.5+ or plus money",
+    past: [630, 513, 13.5],
     seasons: "2022–26",
   },
   {

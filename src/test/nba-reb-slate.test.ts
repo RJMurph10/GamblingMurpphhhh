@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { rebTier } from "@/lib/nba/nba-reb-stars";
+import { isRebStrong } from "@/lib/nba/nba-reb-stars";
 // @ts-expect-error plain JS module without types
 import { bestUnder, slateOf } from "../../scripts/line-history/nba-reb-slate.mjs";
 // @ts-expect-error plain JS module without types
@@ -66,8 +66,15 @@ describe("today's ★ rebound unders", () => {
     expect(bestUnder("José Center Jr.", date, { games: [game("2026-12-25T00:00Z")] })).toBeNull();
   });
 
-  it("splits the record by tier the same way on the site and in the job", () => {
-    for (const o of [120, -110, -111, -160]) expect(rebTier(o)).toBe(builder.rebTier(o));
+  it("marks the strong unders by line and by how far below it the projection is", () => {
+    expect(isRebStrong(4.5, 4)).toBe(true);
+    expect(isRebStrong(5.5, 4.9)).toBe(true);
+    expect(isRebStrong(9.5, 6.5)).toBe(true);
+    expect(isRebStrong(9.5, 8)).toBe(false);
+    expect(isRebStrong(3.5, 3)).toBe(false);
+  });
+
+  it("adds up a record at each price", () => {
     const p = (o: number, r: string) => [date, "1", "g", "p", "t", 7.5, o, 6, 5, r];
     expect(
       builder.rebRecord([p(-110, "win"), p(120, "win"), p(-150, "loss"), p(-110, "push")]),
