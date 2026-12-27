@@ -5,6 +5,7 @@
  */
 import { isStrongWind } from "@/lib/nfl/wind-stars";
 import { LEADS, leadRecord, type LeadPick } from "./prop-leads";
+import type { TrackedProp } from "./bet-progress";
 import type { LivePick } from "./live-results";
 import { modelPropStars, propKey, type ModelPropPick } from "./model-props";
 import { starsOf, TIER_RULES, trackedStars, type StarCount, type TierRuleId } from "./star-tiers";
@@ -26,6 +27,8 @@ export interface GameBet {
   result: "win" | "loss" | "push" | "void" | null;
   /** Player props: so two rules on the same prop show once (mergeProps). */
   prop?: { player: string; market: string; side: "over" | "under" };
+  /** Player props: what to follow in the box score while the game is on. */
+  track?: TrackedProp;
 }
 
 export const american = (n: number) => (n > 0 ? `+${n}` : `−${-n}`);
@@ -114,6 +117,7 @@ export function leadBets(picks: LeadPick[], league: "nfl" | "nba", gameId: strin
       to: league === "nfl" ? "/model" : "/nba/props",
       result: p.result ?? null,
       prop: { player: p.player, market: p.market, side: p.side },
+      track: { player: p.player, market: p.market, side: p.side, line: p.line },
     }));
 }
 
@@ -134,6 +138,7 @@ export function cfbPropBets(posted: PostedUnder[], gameId: string): GameBet[] {
       why: `Averages ${p.avg} in ${p.games} games, 20%+ below the line${gone(p, "a pick")}`,
       to: "/cfb/model",
       result: p.result ?? null,
+      track: { player: p.player, market: p.market, side: "under", line: p.first.line },
     }));
 }
 
@@ -155,6 +160,7 @@ export function modelPropBets(
       why: `Projected ${p.proj.toFixed(1)} · ${(100 * p.edge).toFixed(1)} pts better than the price needs`,
       to: league === "nba" ? "/nba/props" : "/nhl/props",
       result: p.result ?? null,
+      track: { player: p.player, market: p.market, side: p.side, line: p.line },
     }));
 }
 
@@ -188,6 +194,7 @@ export function reboundBets(
     why: `Projected ${proj.toFixed(1)}, 10%+ below the line${gone}`,
     to: "/nba/props",
     result,
+    track: { player, market: "Rebounds", side: "under", line },
   });
   const done = graded.filter((p) => p[1] === gameId);
   if (done.length)

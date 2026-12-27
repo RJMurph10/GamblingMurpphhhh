@@ -159,7 +159,7 @@ export function UpcomingGames({ games: all }: { games: Game[] }) {
 
 /** Live games table; renders nothing when no game is in progress. */
 export function LiveGamesPanel({ games: live }: { games: Game[] }) {
-  // Hide the Down column when every live game is at halftime.
+  // Hide the Down column when every live game is at halftime: the table then fits a phone without scrolling.
   const showLiveDownColumn = live.some((g) => !/half/i.test(g.clock ?? ""));
   return (
     <>
@@ -179,16 +179,35 @@ export function LiveGamesPanel({ games: live }: { games: Game[] }) {
             }
           />
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[560px] text-sm" style={{ tableLayout: "fixed" }}>
+            <table
+              className={`w-full text-sm ${showLiveDownColumn ? "min-w-[560px]" : "min-w-[320px]"}`}
+              style={{ tableLayout: "fixed" }}
+            >
               <thead>
                 <tr className="text-left font-mono text-[10px] uppercase tracking-wider text-faint">
-                  <th className="w-[14%] px-4 py-2 font-normal">Game Clock</th>
+                  <th
+                    className={`px-4 py-2 font-normal ${showLiveDownColumn ? "w-[14%]" : "w-[25%]"}`}
+                  >
+                    {showLiveDownColumn ? "Game Clock" : "Clock"}
+                  </th>
                   {showLiveDownColumn ? (
                     <th className="w-[28%] px-2 py-2 font-normal">Down</th>
                   ) : null}
-                  <th className="w-[26%] px-2 py-2 text-center font-normal">Matchup</th>
-                  <th className="w-[16%] px-2 py-2 text-right font-normal">Spread</th>
-                  <th className="w-[16%] px-4 py-2 text-right font-normal">Total</th>
+                  <th
+                    className={`px-2 py-2 text-center font-normal ${showLiveDownColumn ? "w-[26%]" : "w-[35%]"}`}
+                  >
+                    Matchup
+                  </th>
+                  <th
+                    className={`px-2 py-2 text-right font-normal ${showLiveDownColumn ? "w-[16%]" : "w-[21%]"}`}
+                  >
+                    Spread
+                  </th>
+                  <th
+                    className={`px-4 py-2 text-right font-normal ${showLiveDownColumn ? "w-[16%]" : "w-[19%]"}`}
+                  >
+                    Total
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line/5">

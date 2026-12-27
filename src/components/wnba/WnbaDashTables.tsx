@@ -8,35 +8,40 @@ import { Panel, PanelHeader } from "@/components/shared/booth";
 import { UpcomingByDay } from "@/components/shared/UpcomingByDay";
 import { WnbaLogo } from "@/components/wnba/WnbaBits";
 import { atsResult, hasScore, ouResult, statusText, type WnbaGame, type WnbaSide } from "@/lib/wnba/wnba";
+import { shortClock } from "@/lib/shared/live-clock";
 import type { WnbaModelRow } from "@/lib/wnba/wnba-model";
 
 function RankedLogo({ side, small }: { side: WnbaSide; small?: boolean }) {
   return <WnbaLogo team={side.team} className={small ? "size-4" : "size-5"} />;
 }
 
-const Ball = () => (
-  <span aria-label="Possession" title="Possession" className="text-sm leading-none">
+const Ball = ({ small }: { small?: boolean }) => (
+  <span
+    aria-label="Possession"
+    title="Possession"
+    className={small ? "text-[10px] leading-none" : "text-sm leading-none"}
+  >
     🏀
   </span>
 );
 
 /** `compact`: the NFL recent-games size (smaller logos, narrower scores) so it fits a phone. */
-function Matchup({ game, compact }: { game: WnbaGame; compact?: boolean }) {
+function Matchup({ game, compact, tight }: { game: WnbaGame; compact?: boolean; /** live rows on a phone: 3-digit scores and the ball have to fit */ tight?: boolean }) {
   const started = game.status !== "scheduled" && hasScore(game);
   const ball = game.status === "live" ? game.possessionTeamId : undefined;
   return (
     <Link
       to="/wnba/games/$gameId"
       params={{ gameId: game.id }}
-      className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-1.5 font-mono font-semibold tabular-nums hover:text-acc"
+      className={`grid w-full grid-cols-[1fr_auto_1fr] items-center ${tight ? "gap-1" : "gap-1.5"} font-mono font-semibold tabular-nums hover:text-acc`}
       title={`${game.away.team.name} at ${game.home.team.name}`}
     >
       <span className="flex justify-end">
-        <span className="relative inline-flex items-center gap-1.5">
+        <span className={`relative inline-flex items-center ${tight ? "gap-1" : "gap-1.5"}`}>
           {/* possession floats outside the score, like the football row's ball, so nothing shifts */}
           {ball === game.away.team.id ? (
-            <span className="absolute right-full top-1/2 mr-1 -translate-y-1/2">
-              <Ball />
+            <span className="absolute right-full top-1/2 mr-0.5 -translate-y-1/2">
+              <Ball small={tight} />
             </span>
           ) : null}
           <span className={`${compact ? "w-6" : "w-7"} text-right`}>{started ? game.away.score : ""}</span>
@@ -45,12 +50,12 @@ function Matchup({ game, compact }: { game: WnbaGame; compact?: boolean }) {
       </span>
       <span className="text-center font-sans font-normal text-mute">@</span>
       <span className="flex justify-start">
-        <span className="relative inline-flex items-center gap-1.5">
+        <span className={`relative inline-flex items-center ${tight ? "gap-1" : "gap-1.5"}`}>
           <RankedLogo side={game.home} small={compact} />
           <span className={`${compact ? "w-6" : "w-7"} text-left`}>{started ? game.home.score : ""}</span>
           {ball === game.home.team.id ? (
-            <span className="absolute left-full top-1/2 ml-1 -translate-y-1/2">
-              <Ball />
+            <span className="absolute left-full top-1/2 ml-0.5 -translate-y-1/2">
+              <Ball small={tight} />
             </span>
           ) : null}
         </span>
@@ -153,13 +158,13 @@ export function WnbaLiveGames({ games, model }: { games: WnbaGame[]; model?: Map
         aside={<span className="font-mono text-[10px] uppercase tracking-wider text-mute">{games.length} in progress</span>}
       />
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[560px] text-sm" style={{ tableLayout: "fixed" }}>
+        <table className="w-full min-w-[352px] text-sm" style={{ tableLayout: "fixed" }}>
           <thead>
             <tr className="text-left font-mono text-[10px] uppercase tracking-wider text-faint">
-              <th className="w-[22%] px-4 py-2 font-normal">Game clock</th>
-              <th className="w-[38%] px-2 py-2 text-center font-normal">Matchup</th>
-              <th className="w-[20%] px-2 py-2 text-right font-normal">Spread</th>
-              <th className="w-[20%] px-4 py-2 text-right font-normal">Total</th>
+              <th className="w-[21%] py-2 pl-4 pr-1 font-normal">Clock</th>
+              <th className="w-[44%] px-1 py-2 text-center font-normal">Matchup</th>
+              <th className="w-[18%] px-1 py-2 text-right font-normal">Spread</th>
+              <th className="w-[17%] py-2 pl-1 pr-4 text-right font-normal">Total</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line/5">
@@ -167,16 +172,16 @@ export function WnbaLiveGames({ games, model }: { games: WnbaGame[]; model?: Map
               const cls = resultClasses(g);
               return (
                 <tr key={g.id} className="hover:bg-line/5">
-                  <td className="whitespace-nowrap px-4 py-2.5 font-mono text-mute">{statusText(g)}</td>
-                  <td className="px-2 py-2.5 text-center">
-                    <Matchup game={g} />
+                  <td className="whitespace-nowrap py-2.5 pl-4 pr-1 font-mono text-[12px] text-mute">{shortClock(statusText(g))}</td>
+                  <td className="px-1 py-2.5 text-center">
+                    <Matchup game={g} tight />
                   </td>
-                  <td className={`whitespace-nowrap px-2 py-2.5 text-right font-mono tabular-nums ${cls.spread}`}>
+                  <td className={`whitespace-nowrap px-1 py-2.5 text-right font-mono text-[13px] tabular-nums ${cls.spread}`}>
                     <div className="flex items-center justify-end">
                       <Spread game={g} />
                     </div>
                   </td>
-                  <td className={`whitespace-nowrap px-4 py-2.5 text-right font-mono tabular-nums ${cls.total}`}>
+                  <td className={`whitespace-nowrap py-2.5 pl-1 pr-4 text-right font-mono text-[13px] tabular-nums ${cls.total}`}>
                     {g.odds?.total ?? "—"}
                   </td>
                 </tr>

@@ -2,6 +2,7 @@
  * The NHL game page, laid out like the NFL and NBA game pages: a scoreboard (with the live rink
  * during games), then Gamecast, Stats, Markets, Props and Information tabs.
  */
+import { nhlStat } from "@/lib/shared/bet-progress";
 import { GameBestBets, useLoggedBets, useModelPropBets } from "@/components/shared/GameBestBets";
 import { EspnGameLines } from "@/components/shared/GameLinesPanel";
 import { MarketsViewTabs } from "@/components/shared/MarketsViewTabs";
@@ -95,6 +96,8 @@ export function NhlGameDetailView({ gameId }: { gameId: string }) {
       )}
       <GameBestBets
         bets={[...logged, ...propBets]}
+        status={game.status}
+        stat={nhlStat(data?.box ?? [])}
         logo={(abbr) => {
           const t = [game.away.team, game.home.team].find((x) => x.abbr === abbr);
           return t ? <NhlLogo team={t} className="size-4 shrink-0" /> : null;

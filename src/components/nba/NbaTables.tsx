@@ -1,4 +1,5 @@
 /** NBA dashboard game tables (live, upcoming by day, recent): same layout as the NFL/CFB ones. */
+import { shortClock } from "@/lib/shared/live-clock";
 import { useMemo } from "react";
 import { Link } from "@tanstack/react-router";
 import { Panel, PanelHeader } from "@/components/shared/booth";
@@ -52,30 +53,30 @@ export function NbaSpread({ game }: { game: NbaGame }) {
   );
 }
 
-export function NbaMatchup({ game, compact }: { game: NbaGame; compact?: boolean }) {
+export function NbaMatchup({ game, compact, tight }: { game: NbaGame; compact?: boolean; /** live rows on a phone: 3-digit scores and the ball have to fit */ tight?: boolean }) {
   const shown = game.status !== "scheduled";
   return (
     <Link
       to="/nba/games/$gameId"
       params={{ gameId: game.id }}
-      className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-1.5 font-mono font-semibold tabular-nums hover:text-acc"
+      className={`grid w-full grid-cols-[1fr_auto_1fr] items-center ${tight ? "gap-1" : "gap-1.5"} font-mono font-semibold tabular-nums hover:text-acc`}
     >
       <span className="flex justify-end">
-        <span className="inline-flex items-center gap-1.5">
+        <span className={`relative inline-flex items-center ${tight ? "gap-1" : "gap-1.5"}`}>
           {game.status === "live" && game.possessionTeamId === game.away.team.id ? (
-            <span aria-label="Possession" title="Possession" className="text-sm leading-none">🏀</span>
+            <span aria-label="Possession" title="Possession" className={tight ? "absolute right-full top-1/2 mr-0.5 -translate-y-1/2 text-[10px] leading-none" : "text-sm leading-none"}>🏀</span>
           ) : null}
-          <span className={`${compact ? "w-7" : "w-8"} text-right`}>{shown ? (game.away.score ?? "") : ""}</span>
+          <span className={`${compact || tight ? "w-7" : "w-8"} text-right`}>{shown ? (game.away.score ?? "") : ""}</span>
           <NbaLogo team={game.away.team} className={compact ? "size-4" : "size-5"} />
         </span>
       </span>
       <span className="text-center font-sans font-normal text-mute">@</span>
       <span className="flex justify-start">
-        <span className="relative inline-flex items-center gap-1.5">
+        <span className={`relative inline-flex items-center ${tight ? "gap-1" : "gap-1.5"}`}>
           <NbaLogo team={game.home.team} className={compact ? "size-4" : "size-5"} />
-          <span className={`${compact ? "w-7" : "w-8"} text-left`}>{shown ? (game.home.score ?? "") : ""}</span>
+          <span className={`${compact || tight ? "w-7" : "w-8"} text-left`}>{shown ? (game.home.score ?? "") : ""}</span>
           {game.status === "live" && game.possessionTeamId === game.home.team.id ? (
-            <span aria-label="Possession" title="Possession" className="text-sm leading-none">🏀</span>
+            <span aria-label="Possession" title="Possession" className={tight ? "absolute left-full top-1/2 ml-0.5 -translate-y-1/2 text-[10px] leading-none" : "text-sm leading-none"}>🏀</span>
           ) : null}
         </span>
       </span>
@@ -131,24 +132,24 @@ export function NbaLivePanel({ games }: { games: NbaGame[] }) {
         aside={<span className="font-mono text-[10px] uppercase tracking-wider text-mute">{games.length} in progress</span>}
       />
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[680px] text-sm" style={{ tableLayout: "fixed" }}>
+        <table className="w-full min-w-[352px] text-sm" style={{ tableLayout: "fixed" }}>
           <thead>
             <tr className="text-left font-mono text-[10px] uppercase tracking-wider text-faint">
-              <th className="w-[19%] px-4 py-2 font-normal">Game Clock</th>
-              <th className="w-[36%] px-2 py-2 text-center font-normal">Matchup</th>
-              <th className="w-[22%] px-2 py-2 text-right font-normal">Spread</th>
-              <th className="w-[23%] px-4 py-2 text-right font-normal">Total</th>
+              <th className="w-[21%] py-2 pl-4 pr-1 font-normal">Clock</th>
+              <th className="w-[44%] px-1 py-2 text-center font-normal">Matchup</th>
+              <th className="w-[18%] px-1 py-2 text-right font-normal">Spread</th>
+              <th className="w-[17%] py-2 pl-1 pr-4 text-right font-normal">Total</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line/5">
             {games.map((g) => (
               <tr key={g.id} className="hover:bg-line/5">
-                <td suppressHydrationWarning className="whitespace-nowrap px-4 py-2.5 font-mono text-mute">{statusText(g).replace("LIVE · ", "")}</td>
-                <td className="px-2 py-2.5 text-center"><NbaMatchup game={g} /></td>
-                <td className={`whitespace-nowrap px-2 py-2.5 text-right font-mono tabular-nums ${marketClasses(g).spread}`}>
+                <td suppressHydrationWarning className="whitespace-nowrap py-2.5 pl-4 pr-1 font-mono text-[12px] text-mute">{shortClock(statusText(g))}</td>
+                <td className="px-1 py-2.5 text-center"><NbaMatchup game={g} tight /></td>
+                <td className={`whitespace-nowrap px-1 py-2.5 text-right font-mono text-[13px] tabular-nums ${marketClasses(g).spread}`}>
                   <div className="flex items-center justify-end"><NbaSpread game={g} /></div>
                 </td>
-                <td className={`whitespace-nowrap px-4 py-2.5 text-right font-mono tabular-nums ${marketClasses(g).total}`}>{g.odds?.total ?? "—"}</td>
+                <td className={`whitespace-nowrap py-2.5 pl-1 pr-4 text-right font-mono text-[13px] tabular-nums ${marketClasses(g).total}`}>{g.odds?.total ?? "—"}</td>
               </tr>
             ))}
           </tbody>

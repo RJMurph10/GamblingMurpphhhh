@@ -10,6 +10,7 @@ import {
   mergeProps,
   type GameBet,
 } from "@/lib/shared/game-bets";
+import { progressOf, type Progress, type StatNow } from "@/lib/shared/bet-progress";
 import { getCfbPropUnders } from "@/lib/cfb/cfb.functions";
 import { getLivePicks } from "@/lib/shared/live-results.functions";
 import { getModelProps } from "@/lib/shared/model-props.functions";
@@ -83,14 +84,44 @@ export function useLoggedBets(
   );
 }
 
+/** A prop's number so far against its line. */
+function PropProgress({ p, over, live }: { p: Progress; over: boolean; live: boolean }) {
+  const text = !p.past ? "text-foreground" : over ? "text-win" : "text-loss";
+  const bar = !p.past ? "bg-acc" : over ? "bg-win" : "bg-loss";
+  return (
+    <div className="mt-1.5">
+      <p className={`flex items-center gap-1.5 font-mono text-[12px] tabular-nums ${text}`}>
+        {live ? (
+          <span className="size-1.5 shrink-0 animate-pulse rounded-full bg-win" aria-label="Live" />
+        ) : null}
+        {p.text}
+      </p>
+      {live ? (
+        <div className="mt-1 h-1 max-w-60 overflow-hidden rounded-full bg-line/10" aria-hidden>
+          <div
+            className={`h-full rounded-full ${bar}`}
+            style={{ width: `${Math.round(100 * p.share)}%` }}
+          />
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 /** Every ★ always shows; leads and tracked picks fill the card up to this many, the rest behind a button. */
 const SHOWN = 4;
 
 export function GameBestBets({
   bets,
   logo,
+  status,
+  stat,
 }: {
   bets: GameBet[];
+  /** The game's status, with `stat`: props show where they stand while it's live, and the final number after. */
+  status?: string;
+  /** A player's number so far, from the page's box score. */
+  stat?: StatNow;
   /** A team's logo by abbreviation. */
   logo?: (abbr: string) => ReactNode;
 }) {
@@ -103,42 +134,52 @@ export function GameBestBets({
       className="mb-4 mt-4 space-y-3 rounded-xl border border-acc/30 bg-acc/5 px-4 py-3"
       aria-label="Best bets"
     >
-      {(all ? list : list.slice(0, shown)).map((b) => (
-        <div key={b.key} className="text-sm">
-          <div className="flex items-start gap-x-3">
-            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
-              <span
-                className={`font-mono text-[11px] uppercase tracking-wider ${b.stars ? "text-acc" : "text-mute"}`}
-              >
-                {b.stars ? `${"★".repeat(b.stars)} ` : ""}
-                {b.label}
-              </span>
-              <span className="inline-flex min-w-0 items-center gap-1.5 font-mono font-semibold">
-                {b.team && logo ? logo(b.team) : null}
-                {b.text}
-              </span>
+      {(all ? list : list.slice(0, shown)).map((b) => {
+        const on = status === "live" || status === "final";
+        const p =
+          on && stat && b.track ? progressOf(b.track, stat(b.track), status === "final") : null;
+        // the saved result comes hours later; until then the box score's
+        const result = b.result ?? p?.result ?? null;
+        return (
+          <div key={b.key} className="text-sm">
+            <div className="flex items-start gap-x-3">
+              <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
+                <span
+                  className={`font-mono text-[11px] uppercase tracking-wider ${b.stars ? "text-acc" : "text-mute"}`}
+                >
+                  {b.stars ? `${"★".repeat(b.stars)} ` : ""}
+                  {b.label}
+                </span>
+                <span className="inline-flex min-w-0 items-center gap-1.5 font-mono font-semibold">
+                  {b.team && logo ? logo(b.team) : null}
+                  {b.text}
+                </span>
+              </div>
+              {result ? (
+                <span
+                  className={`shrink-0 font-mono text-[11px] uppercase leading-5 ${
+                    result === "win" ? "text-win" : result === "loss" ? "text-loss" : "text-mute"
+                  }`}
+                >
+                  {result}
+                </span>
+              ) : null}
             </div>
-            {b.result ? (
-              <span
-                className={`shrink-0 font-mono text-[11px] uppercase leading-5 ${
-                  b.result === "win" ? "text-win" : b.result === "loss" ? "text-loss" : "text-mute"
-                }`}
-              >
-                {b.result}
-              </span>
+            {p && b.track ? (
+              <PropProgress p={p} over={b.track.side === "over"} live={status === "live"} />
             ) : null}
+            <p className="mt-0.5 text-mute">
+              {b.why}{" "}
+              <Link
+                to={b.to as "/model"}
+                className="whitespace-nowrap font-mono text-[11px] text-acc hover:underline"
+              >
+                Why →
+              </Link>
+            </p>
           </div>
-          <p className="mt-0.5 text-mute">
-            {b.why}{" "}
-            <Link
-              to={b.to as "/model"}
-              className="whitespace-nowrap font-mono text-[11px] text-acc hover:underline"
-            >
-              Why →
-            </Link>
-          </p>
-        </div>
-      ))}
+        );
+      })}
       {list.length > shown ? (
         <button
           type="button"
