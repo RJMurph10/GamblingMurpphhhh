@@ -521,10 +521,17 @@
    ]
   },
   "latest": {
-   "at": "2026-12-27T18:16:36.950Z",
-   "count": 1,
+   "at": "2026-12-27T21:37:30.567Z",
+   "count": 8,
    "rows": [
-  {"a":null,"t":"Will There Be Overtime?","ti":"153","cur":[null,250,null]}
+  {"a":null,"tm":"30","t":"1st Period Moneyline","ti":"139","cur":[null,165,null]},
+  {"a":null,"tm":"37","t":"1st Period Moneyline","ti":"139","cur":[null,195,null]},
+  {"a":null,"t":"1st Period Moneyline","ti":"139","cur":[null,180,null]},
+  {"a":null,"tm":"30","t":"1st Period Spread","ti":"140","op":[-0.5,null,null],"cur":[-0.5,null,null],"px":[160,160]},
+  {"a":null,"tm":"37","t":"1st Period Spread","ti":"140","op":[0.5,null,null],"cur":[0.5,null,null],"px":[-210,-210]},
+  {"a":null,"t":"1st Period Total Goals","ti":"141","op":[1.5,null,null],"cur":[1.5,null,null],"px":[-130,-130]},
+  {"a":null,"t":"1st Period Total Goals","ti":"141","op":[1.5,null,null],"cur":[1.5,null,null],"px":[100,100]},
+  {"a":null,"t":"Will There Be Overtime?","ti":"153","cur":[null,260,null]}
  ]
   }
  },
