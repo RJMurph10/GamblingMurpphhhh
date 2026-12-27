@@ -2,6 +2,7 @@
  * The GamblingCLAX model on the site: the game page's model card (model total vs the line and any ★
  * picks) and the dashboard's record of each ★ rule by season.
  */
+import { GameBestBets } from "@/components/shared/GameBestBets";
 import { Panel, PanelHeader } from "@/components/shared/booth";
 import { ModelPulseCards } from "@/components/shared/ModelPulse";
 import type { ClaxGame } from "@/lib/clax/clax";
@@ -34,6 +35,26 @@ function pickText(game: ClaxGame, p: ClaxPick) {
 function resultText(r: number | null) {
   if (r == null) return null;
   return r === 1 ? "Won" : r === 0 ? "Lost" : "Push";
+}
+
+/** The ★ picks on a college lacrosse game, under the score. */
+export function ClaxBestBets({ game }: { game: ClaxGame }) {
+  const picks = claxModelFor(game, useClaxModel().data)?.picks ?? [];
+  return (
+    <GameBestBets
+      bets={picks
+        .filter((p) => p[5] !== "lean")
+        .map((p, i) => ({
+          key: `${p[0]}-${i}`,
+          stars: p[5] === "★★" ? 2 : 1,
+          label: "Best bet",
+          text: pickText(game, p),
+          why: RULES[p[0]]?.what ?? "",
+          to: "/clax/model",
+          result: p[4] === 1 ? "win" : p[4] === 0 ? "loss" : p[4] === 0.5 ? "push" : null,
+        }))}
+    />
+  );
 }
 
 /** The model card on a game's Markets tab. */

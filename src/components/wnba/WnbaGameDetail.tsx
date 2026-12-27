@@ -2,6 +2,8 @@
  * One WNBA game, laid out like the NBA game page: header (the live court card
  * during games), then Gamecast / Stats / Markets / Props / Information tabs.
  */
+import { GameBestBets } from "@/components/shared/GameBestBets";
+import type { GameBet } from "@/lib/shared/game-bets";
 import { BookLogo } from "@/components/shared/BookLogo";
 import { ClosedPropLines, UpcomingPropLines } from "@/components/shared/GamePropsTab";
 import { EspnGameLines } from "@/components/shared/GameLinesPanel";
@@ -97,6 +99,21 @@ export function WnbaGameDetailView({ gameId }: { gameId: string }) {
     );
   }
 
+  const bets: GameBet[] = [
+    ...(row?.best
+      ? [
+          {
+            key: "total",
+            stars: 1 as const,
+            label: "Best bet" as const,
+            text: `${row.best.pick === "over" ? "Over" : "Under"} ${row.best.line}`,
+            why: `Model total ${row.pred.total.toFixed(1)} vs the opener · bet at the opener`,
+            to: "/wnba/model",
+            result: row.best.result,
+          },
+        ]
+      : []),
+  ];
   const started = game.status !== "scheduled";
   const tabs: [GameTab, string][] = [
     ["gamecast", "Gamecast"],
@@ -108,6 +125,13 @@ export function WnbaGameDetailView({ gameId }: { gameId: string }) {
   return (
     <>
       <Header game={game} plays={data?.plays ?? []} />
+      <GameBestBets
+        bets={bets}
+        logo={(abbr) => {
+          const t = [game.away.team, game.home.team].find((x) => x.abbr === abbr);
+          return t ? <NbaLogo team={t} className="size-4 shrink-0" /> : null;
+        }}
+      />
       <nav
         className={`grid border-b border-line/15 ${tabs.length === 4 ? "grid-cols-4" : "grid-cols-5"}`}
         aria-label="Game details tabs"

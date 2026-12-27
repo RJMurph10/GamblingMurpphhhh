@@ -317,7 +317,34 @@ function fetchDay(day: Date): Promise<WcbbGame[]> {
  * (src/lib/shared/snapshots.server.ts), so the rest of the schedule doesn't wait on ESPN.
  */
 export async function fetchWcbbDays(days: Date[]): Promise<WcbbGame[]> {
-  return (await Promise.all(days.map((d) => fetchDay(d)))).flat();
+  const [file, ...games] = await Promise.all([
+    loadSeasonFile(wcbbSeasonLabel()),
+    ...days.map((d) => fetchDay(d)),
+  ]);
+  return games.flat().map((g) => withSavedLine(g, file));
+}
+
+/** The line saver's opener and last pregame line on a game: the ★ picks need the opener, which ESPN's scoreboard lacks. */
+export function withSavedLine(
+  g: WcbbGame,
+  file: Pick<SeasonFile, "opens" | "lines"> | null | undefined,
+): WcbbGame {
+  const o = file?.opens?.[g.id];
+  const l = file?.lines?.[g.id];
+  const out = { ...g };
+  if (o && !g.open) out.open = { spread: o[0] ?? null, total: o[1] ?? null };
+  if (l)
+    out.odds = mergeOdds(g.odds, {
+      spread: l[0] ?? null,
+      total: l[1] ?? null,
+      mlHome: l[2] ?? null,
+      mlAway: l[3] ?? null,
+      spreadOddsHome: l[4] ?? null,
+      spreadOddsAway: l[5] ?? null,
+      overOdds: l[6] ?? null,
+      underOdds: l[7] ?? null,
+    });
+  return out;
 }
 
 /** Each game's last pregame line seen on the scoreboard (this server's memory). */

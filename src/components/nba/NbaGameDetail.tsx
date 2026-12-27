@@ -32,9 +32,49 @@ import {
 import { predictGame, buildRatings, rowFor, type NbaModelRow } from "@/lib/nba/nba-model";
 import { withLiveDetail } from "@/lib/shared/live-sync";
 import { NBA_RULES } from "@/lib/nba/nba-live";
-import { useNbaGameDetail, useNbaPrior, useNbaSchedule } from "@/lib/nba/use-nba";
+import {
+  useNbaGameDetail,
+  useNbaModelRows,
+  useNbaPrior,
+  useNbaRebSlate,
+  useNbaRebStars,
+  useNbaSchedule,
+} from "@/lib/nba/use-nba";
+import { GameBestBets, useLeadBets, useModelPropBets } from "@/components/shared/GameBestBets";
+import { reboundBets, type GameBet } from "@/lib/shared/game-bets";
 
 type GameTab = "gamecast" | "stats" | "markets" | "props" | "information";
+
+/** Everything we'd bet or track on this game: the ★ total, ★ rebound and block unders, and prop leads. */
+function useNbaBets(gameId: string, row: NbaModelRow | undefined): GameBet[] {
+  const { bets: props, against } = useModelPropBets("nba", gameId);
+  const leads = useLeadBets("nba", gameId);
+  const slate = useNbaRebSlate();
+  const stars = useNbaRebStars();
+  return useMemo(() => {
+    const t = row?.total?.best ? row.total : null;
+    const total: GameBet[] = t
+      ? [
+          {
+            key: "total",
+            stars: 1,
+            label: "Best bet",
+            text: `${t.pick === "over" ? "Over" : "Under"} ${t.line}`,
+            why: `Model total ${row!.pred.total.toFixed(1)} vs the opener · bet at the opener`,
+            to: "/nba/model",
+            result: t.result,
+          },
+        ]
+      : [];
+    const have = new Set(props.map((p) => p.key));
+    return [
+      ...total,
+      ...props,
+      ...reboundBets(gameId, slate.data?.picks ?? [], stars.data?.picks ?? [], against, have),
+      ...leads,
+    ];
+  }, [row, props, against, leads, slate.data, stars.data, gameId]);
+}
 
 export function NbaGameDetailView({ gameId }: { gameId: string }) {
   const schedule = useNbaSchedule(false);
@@ -56,7 +96,10 @@ export function NbaGameDetailView({ gameId }: { gameId: string }) {
   const [marketsView, setMarketsView] = useState<"model" | "lines">("model");
   const activeTab: GameTab = tab ?? (started0 ? "gamecast" : "markets");
 
+  // the model page's own row, so a ★ here is the same ★ there; one worked out alone when the schedule lacks the game
+  const modelRow = useNbaModelRows(schedule.games).find((r) => r.game.id === gameId);
   const row: NbaModelRow | null = useMemo(() => {
+    if (modelRow) return modelRow;
     if (!game || game.part === "pre") return null;
     const before = schedule.games.filter(
       (g) =>
@@ -68,7 +111,8 @@ export function NbaGameDetailView({ gameId }: { gameId: string }) {
     );
     const table = buildRatings(before, prior);
     return rowFor(game, predictGame(table, game.home.team.id, game.away.team.id));
-  }, [game, schedule.games, prior]);
+  }, [modelRow, game, schedule.games, prior]);
+  const bets = useNbaBets(gameId, modelRow);
 
   if (!game) {
     return (
@@ -102,6 +146,13 @@ export function NbaGameDetailView({ gameId }: { gameId: string }) {
   return (
     <>
       <Header game={game} plays={data?.plays ?? []} box={data?.box ?? []} />
+      <GameBestBets
+        bets={bets}
+        logo={(abbr) => {
+          const t = [game.away.team, game.home.team].find((x) => x.abbr === abbr);
+          return t ? <NbaLogo team={t} className="size-4 shrink-0" /> : null;
+        }}
+      />
       <nav
         className={`grid border-b border-line/15 ${tabs.length === 4 ? "grid-cols-4" : "grid-cols-5"}`}
         aria-label="Game details tabs"

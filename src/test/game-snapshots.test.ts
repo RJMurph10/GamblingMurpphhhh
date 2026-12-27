@@ -65,13 +65,60 @@ describe("scheduleFirst", () => {
     { id: "2", status: "scheduled", date: minutes(180) },
   ];
 
-  it("uses a quiet saved copy without calling ESPN, even an hour or two old", async () => {
-    serve({ "nba/schedule.json": { savedAt: minutes(-100), data: quiet } });
+  it("uses a quiet, recent saved copy without calling ESPN", async () => {
+    serve({ "nba/schedule.json": { savedAt: minutes(-15), data: quiet } });
     const espn = vi.fn(async () => "espn");
     const live = vi.fn(async () => []);
     expect(await scheduleFirst("nba", espn, { live })).toEqual(quiet);
     expect(espn).not.toHaveBeenCalled();
     expect(live).not.toHaveBeenCalled();
+  });
+
+  it("adds lines posted since the copy was saved, asking ESPN once every 10 minutes", async () => {
+    const copy = [
+      { id: "1", status: "final", date: minutes(-300) },
+      { id: "2", status: "scheduled", date: minutes(180), home: { team: { confId: "acc" } } },
+      { id: "3", status: "scheduled", date: minutes(60 * 50), spread: "KC -3", total: 44 },
+      { id: "4", status: "scheduled", date: minutes(60 * 24 * 5) },
+    ];
+    serve({ "cbb/schedule.json": { savedAt: minutes(-100), data: copy } });
+    const live = vi.fn(async (games: { id?: string }[]) => {
+      expect(games.map((g) => g.id)).toEqual(["2", "3"]);
+      return [
+        {
+          id: "2",
+          status: "scheduled",
+          date: minutes(200),
+          home: { team: { confId: "2" } },
+          odds: { spread: -16.5, total: 154.5 },
+          open: { total: 153 },
+        },
+        // ESPN shows no line right now: the copy's stays
+        { id: "3", status: "scheduled", date: minutes(60 * 50), spread: "—", total: 0 },
+      ];
+    });
+    const want = [
+      copy[0],
+      {
+        ...copy[1],
+        date: minutes(200),
+        odds: { spread: -16.5, total: 154.5 },
+        open: { total: 153 },
+      },
+      copy[2],
+      copy[3],
+    ];
+    expect(await scheduleFirst("cbb", async () => null as unknown, { live })).toEqual(want);
+    expect(await scheduleFirst("cbb", async () => null as unknown, { live })).toEqual(want);
+    expect(live).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the copy when ESPN can't give the upcoming games", async () => {
+    serve({ "nba/schedule.json": { savedAt: minutes(-100), data: quiet } });
+    const live = vi.fn(async () => {
+      throw new Error("ESPN 503");
+    });
+    expect(await scheduleFirst("nba", async () => "espn", { live })).toEqual(quiet);
   });
 
   it("refreshes only the live games from ESPN and lays them over the copy", async () => {

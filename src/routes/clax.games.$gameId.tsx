@@ -15,7 +15,7 @@ import { ProbabilityGraph, type ProbabilityKey } from "@/components/shared/Proba
 import { buildClaxProbabilities, CLAX_CLOCK, claxLine } from "@/lib/clax/clax-probabilities";
 import { useMatchupColors } from "@/lib/shared/team-color";
 import { claxGoals, useClaxGameFile, type ClaxGoal, type ClaxPlay } from "@/lib/clax/clax-pbp";
-import { ClaxModelCard } from "@/components/clax/ClaxModel";
+import { ClaxBestBets, ClaxModelCard } from "@/components/clax/ClaxModel";
 import { ClaxBoxScores, ClaxPlayByPlay, ClaxTeamStats } from "@/components/clax/ClaxGameStats";
 
 /** The NFL game page's tabs; Stats and Props wait for data the NCAA doesn't publish. */
@@ -166,6 +166,7 @@ function ClaxGamePage() {
         </div>
       </Panel>
 
+      <ClaxBestBets game={game} />
       <nav className="mb-6 grid grid-cols-5 border-b border-line/15" aria-label="Game details tabs">
         {TABS.map(([key, label]) => (
           <button

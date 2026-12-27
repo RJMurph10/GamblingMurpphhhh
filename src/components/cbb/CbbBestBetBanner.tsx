@@ -4,7 +4,7 @@
  * model's total 6+ points off the opener (or a conference under), and the spread pick 6+ points off
  * the opening spread (both home-court games only; see src/lib/cbb/cbb-model.ts).
  */
-import { Link } from "@tanstack/react-router";
+import { GameBestBets } from "@/components/shared/GameBestBets";
 import { CbbLogo } from "@/components/cbb/CbbBits";
 import { UNDER_CONFERENCES, type CbbModelRow, type PickResult } from "@/lib/cbb/cbb-model";
 
@@ -53,37 +53,23 @@ export function cbbBestBets(row: CbbModelRow | null | undefined): CbbBestBet[] {
 }
 
 export function CbbBestBetBanner({ row }: { row: CbbModelRow | null | undefined }) {
-  const picks = cbbBestBets(row);
-  if (!picks.length) return null;
+  const sides = row ? [row.game.home.team, row.game.away.team] : [];
   return (
-    <section
-      className="mt-4 space-y-2 rounded-xl border border-acc/30 bg-acc/5 px-4 py-3"
-      aria-label="Best bet"
-    >
-      {picks.map((p) => (
-        <div key={p.key} className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-          <span className="font-mono text-[11px] uppercase tracking-wider text-acc">
-            {"★".repeat(p.stars)} Best bet
-          </span>
-          <span className="inline-flex items-center gap-1.5 font-mono font-semibold">
-            {p.bet.team ? <CbbLogo team={p.bet.team} className="size-4" /> : null}
-            {p.bet.text}
-          </span>
-          <span className="text-mute">{p.why}</span>
-          <Link to="/cbb/model" className="font-mono text-[11px] text-acc hover:underline">
-            Why →
-          </Link>
-          {p.result ? (
-            <span
-              className={`ml-auto font-mono text-[11px] uppercase ${
-                p.result === "win" ? "text-win" : p.result === "loss" ? "text-loss" : "text-mute"
-              }`}
-            >
-              {p.result}
-            </span>
-          ) : null}
-        </div>
-      ))}
-    </section>
+    <GameBestBets
+      bets={cbbBestBets(row).map((p) => ({
+        key: p.key,
+        stars: p.stars,
+        label: "Best bet",
+        text: p.bet.text,
+        team: p.bet.team?.abbr,
+        why: p.why,
+        to: "/cbb/model",
+        result: p.result,
+      }))}
+      logo={(abbr) => {
+        const t = sides.find((x) => x.abbr === abbr);
+        return t ? <CbbLogo team={t} className="size-4 shrink-0" /> : null;
+      }}
+    />
   );
 }
