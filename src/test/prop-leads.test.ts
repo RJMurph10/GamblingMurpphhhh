@@ -105,7 +105,7 @@ describe("NFL prop leads", () => {
   it("skips the 100-yard rule for a 3+ point underdog, and takes his kicker's over", () => {
     const row = ["Star Wideout", "WSH", "Receptions", 6.5, -110, -110];
     expect(leads(row)).toEqual([]);
-    expect(leads(["Any Kicker", "WSH", "FGs made", 1.5, -105, -125])).toEqual([]);
+    expect(leads(["Any Kicker", "WSH", "FGs made", 1.5, -105, -125])).toEqual(["dog-kicker"]);
   });
   it("waits for a price", () => {
     expect(leads(["Run Passer", "WSH", "Carries", 4.5, null, null])).toEqual([]);
