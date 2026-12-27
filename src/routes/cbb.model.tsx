@@ -144,7 +144,7 @@ function CbbModelPage() {
   const { games, teams, conferences, rankings, isLoading } = useCbbSchedule(60_000);
   const modelRows = useCbbModel(games);
   const picks = useMemo(() => hoopsLines(modelRows, "cbb"), [modelRows]);
-  const logo = useMemo(() => sideLogos(games, (t) => <CbbLogo team={t} className="size-4" />), [games]);
+  const logo = useMemo(() => sideLogos(games, (t) => <CbbLogo team={t} className="size-5" />), [games]);
   const betItems = useMemo(() => [...bestBetItems(modelRows), ...spreadItems(modelRows)], [modelRows]);
   const [q, setQ] = useState("");
   const [all, setAll] = useState(false);
@@ -169,6 +169,7 @@ function CbbModelPage() {
           none: "No player-prop picks in men's college basketball yet: no prop rule has proven itself here.",
         }}
         lines={{
+          league: "cbb",
           picks,
           loading: isLoading,
           posted: true,

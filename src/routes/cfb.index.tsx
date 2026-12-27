@@ -8,6 +8,9 @@ import { runCfbModel } from "@/lib/cfb/cfb-model";
 import { summarizeModel, unitsText } from "@/lib/shared/game-model";
 import { buildSeasonPulse, changeTone, weekChangeText } from "@/lib/shared/season-pulse";
 import { useCfbPriorSeason, useCfbSchedule, useCfbTop25 } from "@/lib/cfb/use-cfb";
+import { BestBetsCard, BestBetsNote } from "@/components/shared/BestBetsCard";
+import { useCfbPropPicks } from "@/components/shared/use-prop-picks";
+import { seasonBest } from "@/lib/shared/season-best";
 
 export const Route = createFileRoute("/cfb/")({
   head: () => ({
@@ -51,6 +54,19 @@ function CfbDashboard() {
   // Accuracy cards grade every game; the units card follows the best bets (what it would bet).
   const model = useMemo(() => summarizeModel(modelRows, "predictions"), [modelRows]);
   const bets = useMemo(() => summarizeModel(modelRows, "bets"), [modelRows]);
+  const props = useCfbPropPicks();
+  const best = useMemo(
+    () =>
+      seasonBest(
+        bets.overall,
+        props.picks,
+        bets.previous && {
+          lines: bets.previous.overall,
+          at: new Date(Date.now() - 7 * 86_400_000),
+        },
+      ),
+    [bets, props.picks],
+  );
   const prev = model.previous;
   const pctChange = (now: number | null, before: number | null | undefined) =>
     now !== null && before !== null && before !== undefined
@@ -60,9 +76,6 @@ function CfbDashboard() {
   const winChange = pctChange(winner.winPct, prev?.byMarket.moneyline.winPct);
   const coverChange = pctChange(model.byMarket.spread.winPct, prev?.byMarket.spread.winPct);
   const totalChange = pctChange(model.byMarket.total.winPct, prev?.byMarket.total.winPct);
-  const unitsChange = bets.previous
-    ? Math.round((bets.overall.units - bets.previous.overall.units) * 100) / 100
-    : null;
   const fmt = (v: number | null) => (v === null ? "—" : v.toFixed(1));
   const rec = (r: { wins: number; losses: number; pushes: number }) =>
     `${r.wins}-${r.losses}${r.pushes ? `-${r.pushes}` : ""}`;
@@ -115,25 +128,13 @@ function CfbDashboard() {
             }
             tone={changeTone(coverChange)}
           />
-          <StatCard
-            label="Model edge · ★ best bets"
-            value={unitsText(bets.overall.units)}
-            note={
-              scheduleLoading
-                ? "Loading…"
-                : note(
-                    unitsChange === null
-                      ? undefined
-                      : `${unitsChange > 0 ? "▲" : unitsChange < 0 ? "▼" : "—"} ${Math.abs(unitsChange).toFixed(2)}u wk/wk`,
-                    bets.overall.roi === null
-                      ? "No best bets graded yet"
-                      : `${rec(bets.overall)} · ROI ${bets.overall.roi > 0 ? "+" : ""}${bets.overall.roi.toFixed(1)}%`,
-                    `every game ${unitsText(model.overall.units)}`,
-                  )
-            }
-            tone={bets.overall.units > 0 ? "win" : bets.overall.units < 0 ? "loss" : "mute"}
+          <BestBetsCard
+            best={best}
+            every={model.overall.units}
+            loading={scheduleLoading || props.loading}
           />
         </div>
+        <BestBetsNote best={best} loading={scheduleLoading || props.loading} />
         {pulse.throughWeek !== null ? (
           <p className="mt-2 font-mono text-[10px] uppercase tracking-wider text-faint">
             Through week {pulse.throughWeek} · flat 1u per pick at closing ESPN odds ·{" "}

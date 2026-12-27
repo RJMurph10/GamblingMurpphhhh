@@ -1,3 +1,4 @@
+import { TeamIcon } from "@/components/shared/TeamText";
 import { useMemo, useState } from "react";
 import { BookLogo } from "@/components/shared/BookLogo";
 import { useQueries } from "@tanstack/react-query";
@@ -250,11 +251,15 @@ function PllMarkets({
         : " No play-by-play for this game, so it's drawn at each quarter break."
       : "");
   const fav =
-    line?.spread == null
-      ? null
-      : line.spread <= 0
-        ? `${home.abbr} ${spreadText(line.spread)}`
-        : `${away.abbr} ${spreadText(-line.spread)}`;
+    line?.spread == null ? null : line.spread <= 0 ? (
+      <>
+        <TeamIcon team={home} /> {spreadText(line.spread)}
+      </>
+    ) : (
+      <>
+        <TeamIcon team={away} /> {spreadText(-line.spread)}
+      </>
+    );
   return (
     <section className="space-y-6">
       <div
@@ -296,7 +301,7 @@ function PllMarkets({
               <div className="mt-1">
                 ML:{" "}
                 <span className="font-mono font-semibold text-foreground">
-                  {away.abbr} {americanText(line?.mlAway)} / {home.abbr}{" "}
+                  <TeamIcon team={away} /> {americanText(line?.mlAway)} / <TeamIcon team={home} />{" "}
                   {americanText(line?.mlHome)}
                 </span>
               </div>

@@ -116,6 +116,9 @@ export const teamByAbbr = (abbr: string): Team | undefined =>
     ? extraTeams.get(abbr)
     : teams.find((t) => t.abbr.toLowerCase() === abbr.toLowerCase());
 
+/** A site team (NFL, college football), as opposed to another league's team. */
+export const isTeam = (t: object): t is Team => "city" in t && "record" in t;
+
 /** True for college team ids ("cfb-…"). */
 export const isCollegeId = (id: string) => id.startsWith("cfb-");
 

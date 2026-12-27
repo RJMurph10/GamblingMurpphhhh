@@ -3,6 +3,7 @@
  * graded on every qualifying game; one joins the best bets only if it keeps winning on new games.
  */
 
+import { TeamIcon } from "@/components/shared/TeamText";
 import { useMemo } from "react";
 import { useQueries } from "@tanstack/react-query";
 import { MatchupLink, Panel, PanelHeader, TeamLogo } from "@/components/shared/booth";
@@ -96,7 +97,7 @@ function HitRow({ hit }: { hit: CfbWatchHit }) {
         ) : (
           <>
             <TeamLogo team={home} className="size-4" />
-            {home.abbr} {line}
+            <TeamIcon team={home} /> {line}
           </>
         )}
       </span>

@@ -1,3 +1,4 @@
+import { TeamIcon } from "@/components/shared/TeamText";
 import { useMemo, useState } from "react";
 import { FlagBadge, LinesBoard, OddsCell } from "@/components/shared/LinesBoard";
 import { keyOf, offersOf, type BoardCtx, type BoardTeam } from "@/lib/shared/lines-board";
@@ -180,9 +181,12 @@ export function AllLines({
   const score = (p: string) => {
     const h = periodPoints(hq, p);
     const a = periodPoints(aq, p);
-    return started && h != null && a != null
-      ? `${done(p) ? "" : "So far: "}${away.abbr} ${a} – ${home.abbr} ${h}`
-      : null;
+    return started && h != null && a != null ? (
+      <>
+        {done(p) ? "" : "So far: "}
+        <TeamIcon team={away} /> {a} – <TeamIcon team={home} /> {h}
+      </>
+    ) : null;
   };
   const bookCount = game
     ? new Set([...game.books.map((b) => b.key), ...game.mk.flatMap((r) => Object.keys(r[4]))]).size
@@ -260,9 +264,10 @@ export function AllLines({
         <>
           {score("game") ? (
             <p className="px-4 pt-3 font-mono text-[11px] text-mute">
-              {status === "final" ? "Final" : "Live"}: {away.abbr} {periodPoints(aq, "game") ?? ""}
+              {status === "final" ? "Final" : "Live"}: <TeamIcon team={away} />{" "}
+              {periodPoints(aq, "game") ?? ""}
               {" – "}
-              {home.abbr} {periodPoints(hq, "game") ?? ""}
+              <TeamIcon team={home} /> {periodPoints(hq, "game") ?? ""}
             </p>
           ) : null}
           <LinesBoard rows={inPeriod("game")} ctx={ctx} />

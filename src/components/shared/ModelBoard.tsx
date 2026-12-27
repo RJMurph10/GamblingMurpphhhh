@@ -75,7 +75,7 @@ function PickLabel({ pick, game }: { pick: ModelPick; game: Game }) {
   return (
     <span className="inline-flex items-center gap-1" title={`${team.city} ${team.name}`}>
       <TeamLogo team={team} className="size-4" />
-      <span className="sr-only">{team.abbr} </span>
+
       {pick.market === "spread"
         ? lineText(pick.line ?? 0)
         : pick.market === "team-total"
@@ -559,6 +559,7 @@ export function ModelBoard({
           <ModelTabs
             props={props}
             lines={{
+              league: college ? "cfb" : "nfl",
               picks: lines,
               posted: true,
               days: 8,
@@ -566,7 +567,7 @@ export function ModelBoard({
               logo: (g, side) => {
                 const game = logos.get(g.id);
                 const team = game && teamById(side === "home" ? game.homeTeamId : game.awayTeamId);
-                return team ? <TeamLogo team={team} className="size-4" /> : null;
+                return team ? <TeamLogo team={team} className="size-5" /> : null;
               },
               bestBets: {
                 items: bestBetItems(rows),

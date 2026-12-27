@@ -3,6 +3,7 @@
  * dot by each logo (one a game), the clock with a badge (power play and its time left, end of a
  * period, timeout), the latest goal on the rink, the last play and shots on goal.
  */
+import { TeamIcon } from "@/components/shared/TeamText";
 import { Link } from "@tanstack/react-router";
 import { NhlLogo } from "@/components/nhl/NhlBits";
 import { Panel, TimeoutDots } from "@/components/shared/booth";
@@ -183,11 +184,11 @@ export function NhlLiveScoreboard({ game, plays }: { game: NhlGame; plays: NhlPl
             <span className="shrink-0 tracking-wider text-mute">
               SOG{" "}
               <span className="font-semibold" style={{ color: awayColor }}>
-                {away.team.abbr} {sog.awayTotal}
+                <TeamIcon team={away.team} /> {sog.awayTotal}
               </span>{" "}
               ·{" "}
               <span className="font-semibold" style={{ color: homeColor }}>
-                {home.team.abbr} {sog.homeTotal}
+                <TeamIcon team={home.team} /> {sog.homeTotal}
               </span>
             </span>
           ) : null}

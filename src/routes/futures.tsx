@@ -200,7 +200,6 @@ function FuturesPage() {
                                     className="flex items-center gap-2 text-sm font-semibold"
                                   >
                                     <TeamLogo team={team} className="size-5" />
-                                    {team.abbr}
                                   </Link>
                                 </td>
                                 <td className="px-2 py-1.5 text-right font-mono text-[11px] text-mute">
@@ -238,7 +237,6 @@ function FuturesPage() {
                   <div key={r.id} className="flex items-center gap-2 px-3 py-2 font-mono text-[11px]">
                     <span className="w-4 text-faint">{i + 1}</span>
                     <TeamLogo team={team} className="size-5" />
-                    <span className="flex-1 font-semibold text-foreground">{team.abbr}</span>
                     <span className="w-12 text-right">{pctText(r.superBowl)}</span>
                     <span className="w-14 text-right text-mute">{fairOdds(r.superBowl)}</span>
                   </div>

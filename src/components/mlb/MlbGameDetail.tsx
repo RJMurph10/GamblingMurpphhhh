@@ -2,12 +2,13 @@
  * The MLB game page, laid out like the NFL, NBA and NHL game pages: a scoreboard (with the live
  * diamond during games), then Gamecast, Stats, Markets and Information tabs.
  */
+import { TeamIcon } from "@/components/shared/TeamText";
 import { starsOf } from "@/lib/shared/star-tiers";
 import { GameBestBets, useLoggedBets, useWithBackfill } from "@/components/shared/GameBestBets";
 import type { GameBet } from "@/lib/shared/game-bets";
 import { mlbTotalStars } from "@/lib/mlb/mlb-model";
 import { BookLogo } from "@/components/shared/BookLogo";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { MlbEmpty, MlbLogo } from "@/components/mlb/MlbBits";
 import { MlbLiveScoreboard } from "@/components/mlb/MlbLiveDiamond";
@@ -390,7 +391,6 @@ function LineScore({ game }: { game: MlbGame }) {
               <td className="py-2 text-left font-medium">
                 <span className="inline-flex items-center gap-2">
                   <MlbLogo team={s.team} className="size-5" />
-                  {s.team.abbr}
                 </span>
               </td>
               {Array.from({ length: n }, (_, i) => (
@@ -412,8 +412,8 @@ function LineScore({ game }: { game: MlbGame }) {
       </table>
       {firstFive(game.away) !== null && firstFive(game.home) !== null ? (
         <p className="mt-2 font-mono text-[11px] text-mute">
-          First 5 innings: {game.away.team.abbr} {firstFive(game.away)} – {firstFive(game.home)}{" "}
-          {game.home.team.abbr}
+          First 5 innings: <TeamIcon team={game.away.team} /> {firstFive(game.away)} – {firstFive(game.home)}{" "}
+          <TeamIcon team={game.home.team} />
         </p>
       ) : null}
     </div>
@@ -566,7 +566,6 @@ function BoxScore({
             className={`inline-flex items-center gap-2 rounded-full px-3 py-1 font-mono text-[11px] uppercase tracking-wider ring-1 ${teamId === t.id ? "bg-acc/10 text-acc ring-acc/25" : "bg-panel2 text-mute ring-line/10 hover:text-acc"}`}
           >
             <MlbLogo team={t} className="size-4" />
-            {t.abbr}
           </button>
         ))}
       </div>
@@ -656,9 +655,9 @@ function TeamStats({
     <table className="w-full text-sm">
       <thead>
         <tr className="font-mono text-[10px] uppercase tracking-wider text-faint">
-          <th className="pb-2 text-left font-normal">{game.away.team.abbr}</th>
+          <th className="pb-2 text-left font-normal"><TeamIcon team={game.away.team} /></th>
           <th className="pb-2 font-normal" />
-          <th className="pb-2 text-right font-normal">{game.home.team.abbr}</th>
+          <th className="pb-2 text-right font-normal"><TeamIcon team={game.home.team} /></th>
         </tr>
       </thead>
       <tbody className="divide-y divide-line/5">
@@ -753,10 +752,10 @@ function ModelCard({
       </div>
       <div className="mt-1 flex justify-between font-mono text-[10px] uppercase tracking-wider text-mute">
         <span>
-          {game.away.team.abbr} {pct(pAway)}
+          <TeamIcon team={game.away.team} /> {pct(pAway)}
         </span>
         <span>
-          {game.home.team.abbr} {pct(pHome)}
+          <TeamIcon team={game.home.team} /> {pct(pHome)}
         </span>
       </div>
       <dl className="mt-4 space-y-2 text-sm">
@@ -782,8 +781,8 @@ function ModelCard({
         <div className="flex justify-between gap-3">
           <dt className="text-mute">First 5 innings</dt>
           <dd className="text-right font-mono">
-            {p.f5.awayRuns.toFixed(1)}–{p.f5.homeRuns.toFixed(1)} · {game.away.team.abbr}{" "}
-            {pct(p.f5.pAway)} / tie {pct(p.f5.pTie)} / {game.home.team.abbr} {pct(p.f5.pHome)}
+            {p.f5.awayRuns.toFixed(1)}–{p.f5.homeRuns.toFixed(1)} · <TeamIcon team={game.away.team} />{" "}
+            {pct(p.f5.pAway)} / tie {pct(p.f5.pTie)} / <TeamIcon team={game.home.team} /> {pct(p.f5.pHome)}
           </dd>
         </div>
       </dl>
@@ -807,9 +806,9 @@ function LinesCard({ game }: { game: MlbGame }) {
       ? (() => {
           const m = h - a + (o.spread as number);
           return m > 0
-            ? `${game.home.team.abbr} covered`
+            ? <><TeamIcon team={game.home.team} /> covered</>
             : m < 0
-              ? `${game.away.team.abbr} covered`
+              ? <><TeamIcon team={game.away.team} /> covered</>
               : "push";
         })()
       : null;
@@ -844,15 +843,15 @@ function LinesCard({ game }: { game: MlbGame }) {
       {o ? (
         <dl className="space-y-2 text-sm">
           <div className="flex justify-between gap-3">
-            <dt className="text-mute">{game.away.team.abbr} moneyline</dt>
+            <dt className="text-mute"><TeamIcon team={game.away.team} /> moneyline</dt>
             <dd className="font-mono">{moved(o.open?.mlAway, o.mlAway, americanText)}</dd>
           </div>
           <div className="flex justify-between gap-3">
-            <dt className="text-mute">{game.home.team.abbr} moneyline</dt>
+            <dt className="text-mute"><TeamIcon team={game.home.team} /> moneyline</dt>
             <dd className="font-mono">{moved(o.open?.mlHome, o.mlHome, americanText)}</dd>
           </div>
           <div className="flex justify-between gap-3">
-            <dt className="text-mute">Run line ({game.home.team.abbr})</dt>
+            <dt className="text-mute">Run line (<TeamIcon team={game.home.team} />)</dt>
             <dd className="font-mono">
               {lineText(o.spread)}
               {o.spreadOddsHome != null ? ` (${americanText(o.spreadOddsHome)})` : ""}
@@ -949,13 +948,13 @@ function GameInfo({ game }: { game: MlbGame }) {
         minute: "2-digit",
       })
     : "";
-  const rows: [string, string | undefined][] = [
+  const rows: [ReactNode, string | undefined][] = [
     ["First pitch", when || undefined],
     ["Ballpark", game.venue],
     ["TV", game.broadcast],
     ["Weather", game.weather],
-    [`${game.away.team.abbr} starter`, pitcherLine(game.away.probable)],
-    [`${game.home.team.abbr} starter`, pitcherLine(game.home.probable)],
+    [<><TeamIcon team={game.away.team} /> starter</>, pitcherLine(game.away.probable)],
+    [<><TeamIcon team={game.home.team} /> starter</>, pitcherLine(game.home.probable)],
     [
       "Game",
       [game.part === "post" ? "Postseason" : "Regular season", game.note]
@@ -969,8 +968,8 @@ function GameInfo({ game }: { game: MlbGame }) {
       <dl className="mt-3 space-y-2 text-sm">
         {rows
           .filter(([, v]) => v)
-          .map(([k, v]) => (
-            <div key={k} className="flex justify-between gap-3">
+          .map(([k, v], i) => (
+            <div key={i} className="flex justify-between gap-3">
               <dt className="text-mute">{k}</dt>
               <dd className="text-right font-mono" suppressHydrationWarning>
                 {v}

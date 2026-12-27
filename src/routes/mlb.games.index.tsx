@@ -128,13 +128,11 @@ function Row({ game }: { game: MlbGame }) {
         </span>
         <span className="flex min-w-0 flex-1 items-center gap-2">
           <MlbLogo team={game.away.team} className="size-5" />
-          <span className="font-medium">{game.away.team.abbr}</span>
           <span className="font-mono tabular-nums">
             {final || game.status === "live" ? game.away.score : ""}
           </span>
           <span className="text-faint">@</span>
           <MlbLogo team={game.home.team} className="size-5" />
-          <span className="font-medium">{game.home.team.abbr}</span>
           <span className="font-mono tabular-nums">
             {final || game.status === "live" ? game.home.score : ""}
           </span>

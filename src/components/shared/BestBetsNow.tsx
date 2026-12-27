@@ -4,6 +4,8 @@
  * Status for bet-now picks backed by a model number: "Still good" while the edge at the current line is
  * still at the ★ size, "Partly gone" while it's at least the everyday pick size, "Gone" below that.
  */
+import { type LogoLeague } from "@/lib/shared/team-logos";
+import { MatchupText, PickText } from "@/components/shared/TeamText";
 import { BookLogo } from "@/components/shared/BookLogo";
 import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -14,7 +16,8 @@ import { BetTiming, type BetTimingKind } from "@/components/shared/BetTiming";
 
 export interface BestBetItem {
   id: string;
-  matchup: ReactNode;
+  /** "KC @ LAC". */
+  matchup: string;
   /** Kickoff / tip ISO time. */
   when: string;
   /** "Under", "Over", or a team abbreviation (spread picks). */
@@ -67,6 +70,7 @@ export function BestBetsNow({
   empty,
   footnote,
   league,
+  teams,
 }: {
   items: BestBetItem[];
   loading?: boolean;
@@ -74,6 +78,8 @@ export function BestBetsNow({
   footnote?: ReactNode;
   /** Line shopping across books (NFL, NBA, college basketball). */
   league?: ShopLeague;
+  /** The sport, for its team logos. */
+  teams: LogoLeague;
 }) {
   const shop = useQuery({
     queryKey: ["best-lines", league],
@@ -125,7 +131,9 @@ export function BestBetsNow({
                 return (
                   <tr key={b.id} className="hover:bg-line/5">
                     <td className="px-4 py-2">
-                      <div className="font-mono text-xs">{b.matchup}</div>
+                      <div className="font-mono text-xs">
+                        <MatchupText league={teams} text={b.matchup} />
+                      </div>
                       <div className="font-mono text-[10px] text-faint" suppressHydrationWarning>
                         {whenText(b.when)}
                         {b.note ? ` · ${b.note}` : ""}
@@ -133,7 +141,7 @@ export function BestBetsNow({
                     </td>
                     <td className="whitespace-nowrap px-2 py-2 font-mono text-sm font-semibold text-foreground">
                       <span className="mr-1 text-acc">{"★".repeat(b.stars ?? 1)}</span>
-                      {b.pick} {fmt(line, b.spread)}
+                      <PickText league={teams} text={`${b.pick} ${fmt(line, b.spread)}`} />
                     </td>
                     {league ? (
                       <td className="whitespace-nowrap px-2 py-2 font-mono text-[11px]">

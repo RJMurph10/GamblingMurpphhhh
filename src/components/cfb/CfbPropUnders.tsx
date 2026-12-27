@@ -1,4 +1,5 @@
 /** The ★★ college prop unders: what's posted for the coming games, the record and the latest results. */
+import { AbbrLogo, MatchupText } from "@/components/shared/TeamText";
 import { cfbPropStars } from "@/lib/shared/game-bets";
 import { useQuery } from "@tanstack/react-query";
 import { Panel, PanelHeader } from "@/components/shared/booth";
@@ -19,10 +20,10 @@ function Upcoming({ p }: { p: PostedUnder }) {
         <p className="text-sm">
           <span className="mr-1 font-mono text-acc">{"★".repeat(cfbPropStars(p.market))}</span>
           <span className="font-medium">{p.player}</span>
-          <span className="ml-2 font-mono text-[10px] text-faint">{p.team}</span>
+          <AbbrLogo league="cfb" abbr={p.team} className="ml-2 size-4" />
         </p>
         <p className="mt-0.5 font-mono text-[10px] text-faint" suppressHydrationWarning>
-          {p.game} ·{" "}
+          <MatchupText league="cfb" text={p.game} className="size-4" /> ·{" "}
           {new Date(p.date).toLocaleString([], {
             weekday: "short",
             hour: "numeric",

@@ -1,4 +1,5 @@
 /** Every book's latest lines for one game, best price per side highlighted, graded once the game is final. */
+import { TeamIcon } from "@/components/shared/TeamText";
 import { BookLogo } from "@/components/shared/BookLogo";
 import { Panel, PanelHeader } from "@/components/shared/booth";
 import { NllCaptureBadge } from "@/components/nll/NllBits";
@@ -88,12 +89,20 @@ export function NllBookLines({
             <thead>
               <tr className="text-right font-mono text-[10px] uppercase tracking-wider text-faint">
                 <th className="px-4 py-1.5 text-left font-normal">Book</th>
-                <th className="px-2 py-1.5 font-normal">{a?.abbr} spread</th>
-                <th className="px-2 py-1.5 font-normal">{h?.abbr} spread</th>
+                <th className="px-2 py-1.5 font-normal">
+                  <TeamIcon team={a} /> spread
+                </th>
+                <th className="px-2 py-1.5 font-normal">
+                  <TeamIcon team={h} /> spread
+                </th>
                 <th className="px-2 py-1.5 font-normal">Over</th>
                 <th className="px-2 py-1.5 font-normal">Under</th>
-                <th className="px-2 py-1.5 font-normal">{a?.abbr} ML</th>
-                <th className="px-4 py-1.5 font-normal">{h?.abbr} ML</th>
+                <th className="px-2 py-1.5 font-normal">
+                  <TeamIcon team={a} /> ML
+                </th>
+                <th className="px-4 py-1.5 font-normal">
+                  <TeamIcon team={h} /> ML
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line/5">

@@ -122,10 +122,8 @@ export function ClaxTeamStats({ game, file }: { game: ClaxGame; file: ClaxGameFi
       <div className="flex items-center justify-between border-b border-line/10 px-4 py-2 font-mono text-[11px] uppercase tracking-wider text-mute">
         <span className="flex items-center gap-2">
           <ClaxRankedLogo side={game.away} className="size-5" />
-          {game.away.team.abbr}
         </span>
         <span className="flex items-center gap-2">
-          {game.home.team.abbr}
           <ClaxRankedLogo side={game.home} className="size-5" />
         </span>
       </div>

@@ -1,4 +1,5 @@
 /** MLB data hooks for the /mlb pages. */
+import { rememberLogos } from "@/lib/shared/team-logos";
 import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -104,6 +105,7 @@ export function useMlbSchedule(refetchMs: number | false = 60_000) {
   );
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const games = useMemo(() => withLines(raw), [raw, v]);
+  useMemo(() => rememberLogos("mlb", games), [games]);
   /** Finished games whose closing lines are still being loaded. */
   const linesLoading = useSyncExternalStore(
     subscribe,

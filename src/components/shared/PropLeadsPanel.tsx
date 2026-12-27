@@ -1,4 +1,5 @@
 /** Tracked prop leads for one league: who fits now, then each lead's live record beside its past seasons. */
+import { MatchupText } from "@/components/shared/TeamText";
 import { leadStars } from "@/lib/shared/game-bets";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -36,7 +37,8 @@ function PickRow({ p }: { p: LeadPick }) {
         </p>
         <p className="mt-0.5 text-[11px] text-mute">{nameOf(p.lead)}</p>
         <p className="font-mono text-[10px] text-faint">
-          {p.game} · <span suppressHydrationWarning>{when(p.date)}</span>
+          <MatchupText league={p.league} text={p.game} className="size-4" /> ·{" "}
+          <span suppressHydrationWarning>{when(p.date)}</span>
           {p.note ? ` · ${p.note}` : ""}
         </p>
       </div>

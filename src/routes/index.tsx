@@ -435,9 +435,9 @@ function HomePage() {
         )}
         <p className="mt-2 font-mono text-[10px] text-faint">
           One season per league (the latest), never seasons added together. Each league&apos;s
-          record is its dashboard&apos;s &ldquo;Model edge · ★ best bets&rdquo;; the NBA and NHL add
-          their live ★ prop picks, MLB is its ★ unders, and college lacrosse and the PLL count their
-          ★ and ★★ picks. 1 unit a pick.
+          record is its dashboard&apos;s &ldquo;Model edge · ★ best bets&rdquo;: ★ picks on games
+          and ★ player props, with games from before a rule went live filled in at the lines saved
+          then (backtest). College lacrosse and the PLL count their ★ and ★★ picks. 1 unit a pick.
         </p>
         <div className="mt-4">
           <Ticker models={shown ?? []} />

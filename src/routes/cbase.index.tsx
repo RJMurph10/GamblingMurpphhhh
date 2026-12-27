@@ -96,7 +96,8 @@ function CbaseDashboard() {
   const { ml, rl } = data.record;
   const tot = data.record.tot ?? { w: 0, l: 0, u: 0 };
   const winRate = winShare(stats.winner.right, stats.winner.wrong);
-  const clvRate = stats.clv.picks ? (stats.clv.ours / stats.clv.picks) * 100 : null;
+  // no rule has earned a ★ here, so the units card follows the watch picks
+  const watchAll = { w: ml.w + rl.w + tot.w, l: ml.l + rl.l + tot.l, u: ml.u + rl.u + tot.u };
   const through = stats.through
     ? new Date(`${stats.through}T12:00:00Z`).toLocaleDateString([], {
         month: "short",
@@ -109,7 +110,7 @@ function CbaseDashboard() {
     <>
       <section className="mb-6">
         <PageTitle eyebrow={`Home dashboard · ${data.season} D-I season`} title="Season Pulse" />
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <StatCard
             label="Win rate · model"
             value={fmt(winRate)}
@@ -129,36 +130,17 @@ function CbaseDashboard() {
             tone={tot.u > 0 ? "win" : tot.u < 0 ? "loss" : "mute"}
           />
           <StatCard
-            label="Run lines · watch picks"
+            label="Run line % · watch picks"
             value={fmt(winShare(rl.w, rl.l))}
             unit={rl.w + rl.l ? "%" : undefined}
             note={recText(rl)}
             tone={rl.u > 0 ? "win" : rl.u < 0 ? "loss" : "mute"}
           />
           <StatCard
-            label="Moneylines · line moved our way"
-            value={fmt(clvRate)}
-            unit={clvRate === null ? undefined : "%"}
-            note={
-              stats.clv.picks
-                ? `of ${stats.clv.picks} watch moneylines · against us ${((stats.clv.against / stats.clv.picks) * 100).toFixed(0)}%`
-                : "Needs games with an opening and closing price"
-            }
-            tone={
-              clvRate === null
-                ? "mute"
-                : stats.clv.ours > stats.clv.against
-                  ? "win"
-                  : stats.clv.ours < stats.clv.against
-                    ? "loss"
-                    : "mute"
-            }
-          />
-          <StatCard
-            label="Model edge · watch moneylines"
-            value={unitsText(ml.u)}
-            note={note(recText(ml), `every watch pick ${unitsText(ml.u + rl.u + tot.u)}`)}
-            tone={ml.u > 0 ? "win" : ml.u < 0 ? "loss" : "mute"}
+            label="Model edge · watch picks"
+            value={unitsText(watchAll.u)}
+            note={note(recText(watchAll), `moneylines ${ml.w}-${ml.l}, ${unitsText(ml.u)}`)}
+            tone={watchAll.u > 0 ? "win" : watchAll.u < 0 ? "loss" : "mute"}
           />
         </div>
         <p className="mt-2 font-mono text-[10px] uppercase tracking-wider text-faint">

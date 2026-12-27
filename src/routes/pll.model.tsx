@@ -88,12 +88,13 @@ function PllModelPage() {
           none: "No player props in the PLL yet.",
         }}
         lines={{
+          league: "pll",
           picks,
           loading: q.isLoading || seasonQ.isLoading,
           to: "/pll/games/$gameId",
           logo: (g, side) => {
             const id = byId.get(g.id)?.[side].teamId;
-            return id ? <PllLogo team={teamOf(season, id)} className="size-4" /> : null;
+            return id ? <PllLogo team={teamOf(season, id)} className="size-5" /> : null;
           },
           more: (
             <>

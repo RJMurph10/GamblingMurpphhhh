@@ -83,10 +83,7 @@ function NllGamePage() {
         team={teamOf(season, side.teamId)}
         className="size-10 transition-transform group-hover:scale-105 sm:size-14"
       />
-      <span className="font-mono text-xs text-mute group-hover:text-acc">
-        {teamOf(season, side.teamId)?.abbr}
-        {side.record ? ` · ${side.record}` : ""}
-      </span>
+      <span className="font-mono text-xs text-mute group-hover:text-acc">{side.record ?? ""}</span>
     </Link>
   );
   const score = (n: number | null, won: boolean) => (

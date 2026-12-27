@@ -1,4 +1,5 @@
 /** Player prop projections for one NBA game, plus DraftKings lines (when posted) with model edges. */
+import { AbbrLogo, MatchupText } from "@/components/shared/TeamText";
 import { starsOf } from "@/lib/shared/star-tiers";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -323,10 +324,10 @@ function SlatePick({ p }: { p: RebSlatePick }) {
         <p className="text-sm">
           <span className="mr-1 font-mono text-acc">{rebStars(p.first.line, p.proj)}</span>
           <Link to="/nba/players/$playerId" params={{ playerId: p.playerId }} className="font-medium hover:text-acc">{p.player}</Link>
-          <span className="ml-2 font-mono text-[10px] text-faint">{p.team}</span>
+          <AbbrLogo league="nba" abbr={p.team} className="ml-2 size-4" />
         </p>
         <p className="mt-0.5 font-mono text-[10px] text-faint" suppressHydrationWarning>
-          {p.game} · {new Date(p.date).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })} · proj {p.proj.toFixed(1)}
+          <MatchupText league="nba" text={p.game} className="size-4" /> · {new Date(p.date).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })} · proj {p.proj.toFixed(1)}
         </p>
       </div>
       <div className="shrink-0 text-right font-mono text-[12px] tabular-nums">

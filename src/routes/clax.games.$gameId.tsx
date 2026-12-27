@@ -1,3 +1,4 @@
+import { TeamIcon } from "@/components/shared/TeamText";
 import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageTitle, Panel, PanelHeader } from "@/components/shared/booth";
@@ -415,9 +416,6 @@ function ClaxGameLines({ game }: { game: ClaxGame }) {
                     <span className="block truncate font-disp text-[11px] font-semibold uppercase leading-tight sm:text-sm">
                       {r.side.team.short || r.side.team.name}
                     </span>
-                    <span className="block font-mono text-[10px] text-faint">
-                      {r.side.team.abbr}
-                    </span>
                   </span>
                 </span>
                 {cell(r.spread, r.sp)}
@@ -476,15 +474,24 @@ function ClaxProbabilities({ game, plays }: { game: ClaxGame; plays: ClaxPlay[] 
     spread == null
       ? null
       : spread <= 0
-        ? `${home.abbr} ${spread === 0 ? "PK" : spread}`
-        : `${away.abbr} -${spread}`;
+        ? { team: home, text: spread === 0 ? "PK" : String(spread) }
+        : { team: away, text: `-${spread}` };
   return (
     <Panel>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <h2 className="font-disp text-xl font-semibold uppercase tracking-tight">Probabilities</h2>
         <div className="text-right text-xs text-mute">
           <div>
-            Spread: <span className="font-mono font-semibold text-foreground">{fav ?? "—"}</span>
+            Spread:{" "}
+            <span className="font-mono font-semibold text-foreground">
+              {fav ? (
+                <>
+                  <TeamIcon team={fav.team} /> {fav.text}
+                </>
+              ) : (
+                "—"
+              )}
+            </span>
           </div>
           <div className="mt-1">
             Total:{" "}

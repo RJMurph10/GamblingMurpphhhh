@@ -3,6 +3,7 @@
  * NFL / college game page and the NBA game page. Moved out of GameDetail.tsx; the football
  * behaviour is unchanged (FOOTBALL_CLOCK is the default).
  */
+import { TeamIcon } from "@/components/shared/TeamText";
 import { useId, useRef, useState, type ReactNode } from "react";
 import type { GameProbabilityPoint } from "@/data/shared/games";
 
@@ -393,11 +394,11 @@ export function ProbabilityGraph<T extends { abbr: string; color: string }>({
               <div className="flex gap-4 text-center font-mono">
                 <div>
                   <p className="font-semibold">{selected.awayScore ?? "—"}</p>
-                  <p className="text-xs text-mute">{away.abbr}</p>
+                  <p className="text-xs text-mute"><TeamIcon team={away} /></p>
                 </div>
                 <div>
                   <p className="font-semibold">{selected.homeScore ?? "—"}</p>
-                  <p className="text-xs text-mute">{home.abbr}</p>
+                  <p className="text-xs text-mute"><TeamIcon team={home} /></p>
                 </div>
               </div>
             </div>

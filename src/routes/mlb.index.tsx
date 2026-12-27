@@ -1,21 +1,21 @@
 import { useMemo } from "react";
 import { showUpcoming } from "@/lib/shared/season-window";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { PageTitle, Panel, PanelHeader } from "@/components/shared/booth";
+import { PageTitle, Panel, PanelHeader, StatCard } from "@/components/shared/booth";
 import { MlbLogo } from "@/components/mlb/MlbBits";
 import { MlbGamesTable, MlbRecentGames, MlbUpcomingGames } from "@/components/mlb/MlbGamesTable";
 import { buildMlbStandings, etDayKey, hasScore, isWrigleyBestBet, localTip } from "@/lib/mlb/mlb";
-import { gradeMlbSeason, mlbTotalStars, winPct } from "@/lib/mlb/mlb-model";
+import { gradeMlbSeason, mlbTotalStars, winPct, type MlbRecord } from "@/lib/mlb/mlb-model";
 import {
   useMlbPastWeather,
   useMlbSchedule,
   useMlbWeather,
   useWrigleyWind,
 } from "@/lib/mlb/use-mlb";
-import { addTallies, EveryGame, propRuleCard, tallyOf, UnitCards } from "@/components/shared/UnitCards";
+import { BestBetsCard, BestBetsNote } from "@/components/shared/BestBetsCard";
 import { useBackfillPropPicks } from "@/components/shared/use-prop-picks";
 import { hoopsRef } from "@/lib/shared/model-tabs";
-import { starsOf } from "@/lib/shared/star-tiers";
+import { seasonBest } from "@/lib/shared/season-best";
 
 export const Route = createFileRoute("/mlb/")({
   head: () => ({
@@ -31,12 +31,15 @@ export const Route = createFileRoute("/mlb/")({
   component: MlbDashboard,
 });
 
-const NONE = { wins: 0, losses: 0, pushes: 0, units: 0 };
+const rec = (r: MlbRecord) => `${r.wins}-${r.losses}${r.pushes ? `-${r.pushes}` : ""}`;
 const fmt = (v: number | null) => (v === null ? "—" : v.toFixed(1));
+const note = (...parts: (string | undefined | false | null)[]) => parts.filter(Boolean).join(" · ");
 const change = (now: number | null, before: number | null) =>
   now !== null && before !== null ? Math.round((now - before) * 10) / 10 : null;
 const changeText = (c: number | null) =>
   c === null ? undefined : `${c > 0 ? "▲" : c < 0 ? "▼" : "—"} ${Math.abs(c).toFixed(1)} wk/wk`;
+const tone = (c: number | null): "win" | "loss" | "mute" =>
+  c === null || c === 0 ? "mute" : c > 0 ? "win" : "loss";
 
 function MlbDashboard() {
   const { games, isLoading, isError, error, linesLoading } = useMlbSchedule(60_000);
@@ -87,14 +90,16 @@ function MlbDashboard() {
   );
 
   const loading = isLoading || !past.ready ? "Loading…" : undefined;
-  const week = (m: "moneyline" | "runLine" | "total") =>
-    hasPrev ? changeText(change(winPct(grade[m]), winPct(prev[m]))) : undefined;
+  const mlC = hasPrev ? change(winPct(grade.moneyline), winPct(prev.moneyline)) : null;
+  const totC = hasPrev ? change(winPct(grade.total), winPct(prev.total)) : null;
+  const rlC = hasPrev ? change(winPct(grade.runLine), winPct(prev.runLine)) : null;
+  const all = grade.moneyline.units + grade.runLine.units + grade.total.units;
   const refs = useMemo(() => games.map(hoopsRef), [games]);
   const props = useBackfillPropPicks("mlb", refs);
-  // the under rule went live after the 2026 season, so that season is a backtest
-  const backtest = !games.some((g) => g.status === "final" && g.date >= "2027");
-  const underRec = tallyOf(grade.stars);
-  const hits = propRuleCard("Starter hits allowed unders", "mlb-hits", props.picks);
+  const best = useMemo(
+    () => seasonBest(grade.stars, props.picks, hasPrev ? { lines: prev.stars, at: weekAgo } : null),
+    [grade, prev, hasPrev, props.picks, weekAgo],
+  );
   const seasonOver = !live.length && !upcoming.length && recent.length > 0;
   // offseason: no Upcoming panel until a week before Opening Day
   const inSeason = showUpcoming(games.map((g) => ({ when: g.date, status: g.status })));
@@ -106,49 +111,62 @@ function MlbDashboard() {
           eyebrow={games.length ? "Home dashboard · live MLB schedule" : "Home dashboard"}
           title="Season Pulse"
         />
-        <UnitCards
-          loading={!!loading || props.loading}
-          cards={[
-            {
-              name: "Unders at the opener",
-              stars: starsOf("mlb-under"),
-              [backtest ? "backtest" : "posted"]: underRec,
-              extra: unders.length ? `${unders.length} upcoming` : undefined,
-            },
-            hits,
-            {
-              name: "Both rules",
-              backtest: addTallies(backtest ? underRec : tallyOf(NONE), hits.backtest!),
-              posted: addTallies(backtest ? tallyOf(NONE) : underRec, hits.posted!),
-            },
-            {
-              name: "Every game · not bets",
-              posted: [grade.moneyline, grade.runLine, grade.total].map(tallyOf).reduce(addTallies),
-            },
-          ]}
-        />
-        <EveryGame
-          loading={!!loading}
-          rows={[
-            { name: "Winners", rec: grade.moneyline, week: week("moneyline") },
-            { name: "Run line", rec: grade.runLine, week: week("runLine") },
-            { name: "Total", rec: grade.total, week: week("total") },
-          ]}
-          note={`${grade.games} games, 1 unit each at ESPN's closing odds, projected from earlier games only. The closing line already prices pitchers, parks and weather.${
-            grade.avgRuns !== null && grade.avgLine !== null
-              ? ` Games average ${fmt(grade.avgRuns)} runs against a line of ${fmt(grade.avgLine)}.`
-              : ""
-          }`}
-        />
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <StatCard
+            label="Win rate · model"
+            value={fmt(winPct(grade.moneyline))}
+            unit={winPct(grade.moneyline) === null ? undefined : "%"}
+            note={
+              loading ??
+              note(
+                changeText(mlC),
+                `${rec(grade.moneyline)} picking winners`,
+              )
+            }
+            tone={tone(mlC)}
+          />
+          <StatCard
+            label="Totals · model"
+            value={fmt(winPct(grade.total))}
+            unit={winPct(grade.total) === null ? undefined : "%"}
+            note={
+              loading ??
+              note(
+                changeText(totC),
+                `${rec(grade.total)} O/U`,
+                grade.avgRuns !== null &&
+                  grade.avgLine !== null &&
+                  `games avg ${grade.avgRuns.toFixed(1)} vs line ${grade.avgLine.toFixed(1)}`,
+              )
+            }
+            tone={tone(totC)}
+          />
+          <StatCard
+            label="Run line % · model"
+            value={fmt(winPct(grade.runLine))}
+            unit={winPct(grade.runLine) === null ? undefined : "%"}
+            note={
+              loading ??
+              (grade.runLine.wins + grade.runLine.losses
+                ? note(
+                    changeText(rlC),
+                    `${rec(grade.runLine)} on the run line`,
+                  )
+                : "graded only with real run-line prices · none from ESPN yet")
+            }
+            tone={tone(rlC)}
+          />
+          <BestBetsCard best={best} every={all} loading={!!loading || props.loading} />
+        </div>
+        <BestBetsNote best={best} loading={!!loading || props.loading} />
         <p className="mt-2 font-mono text-[10px] uppercase tracking-wider text-faint">
           {linesLoading ? (
             <span className="text-acc">Loading closing lines · {linesLoading} games left · </span>
           ) : null}
-          Flat 1u a pick · {backtest ? "both rules went live after the season, so their records are backtests · " : ""}
-          unders: the projection with first-pitch weather is 8%+ under the opening total, graded at the opener (−110)
-          · hits allowed: starters on the road who use a lot of pitches ·{" "}
+          {grade.games} games graded · flat 1u per pick at the closing ESPN odds · ★ unders at the opening
+          total, filled in after the season (backtest) · picks made from earlier games only ·{" "}
           <Link to="/mlb/model" className="text-acc">
-            Model →
+            Model picks →
           </Link>
         </p>
       </section>

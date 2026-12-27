@@ -3,6 +3,7 @@
  * with a status badge (timeout, end of a quarter), the latest made basket on the court, the last play
  * and any scoring run. College court markings: a 12-foot lane and the 22-foot-1¾ three-point line.
  */
+import { TeamIcon } from "@/components/shared/TeamText";
 import { Link } from "@tanstack/react-router";
 import { WcbbLogo } from "@/components/wcbb/WcbbBits";
 import { Panel } from "@/components/shared/booth";
@@ -220,7 +221,7 @@ export function WcbbLiveScoreboard({ game, plays }: { game: WcbbGame; plays: Wcb
               className="shrink-0 font-semibold uppercase tracking-wider"
               style={{ color: run.teamId === away.team.id ? awayColor : homeColor }}
             >
-              {runTeam.abbr} {run.points}-0 run
+              <TeamIcon team={runTeam} /> {run.points}-0 run
             </span>
           ) : null}
         </div>

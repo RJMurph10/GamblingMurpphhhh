@@ -1,4 +1,5 @@
 /** NBA data hooks for the /nba pages. */
+import { rememberLogos } from "@/lib/shared/team-logos";
 import { gamePollMs } from "@/lib/shared/live-sync";
 import type { NbaGameDetail } from "./nba";
 import { useMemo } from "react";
@@ -48,6 +49,7 @@ export function useNbaSchedule(refetchMs: number | false = 60_000, enabled = tru
     () => (Array.isArray(query.data) ? query.data : []),
     [query.data],
   );
+  useMemo(() => rememberLogos("nba", games), [games]);
   return { ...query, games };
 }
 

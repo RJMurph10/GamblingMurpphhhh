@@ -1,3 +1,4 @@
+import { TeamIcon } from "@/components/shared/TeamText";
 import { Fragment, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -442,8 +443,9 @@ export function GamePropAnalysis({ game, away, home }: { game: Game; away: Team;
                     {league === "cfb"
                       ? "The model projects each stat from recent form and this opponent\u2019s defense"
                       : "The model projects each stat from recent form, this opponent\u2019s defense and the expected game script"}
-                    , using only games before this one ({away.abbr} {scanned[awayKey] ?? 0} games,{" "}
-                    {home.abbr} {scanned[homeKey] ?? 0} games played).{" "}
+                    , using only games before this one (<TeamIcon team={away} />{" "}
+                    {scanned[awayKey] ?? 0} games, <TeamIcon team={home} /> {scanned[homeKey] ?? 0}{" "}
+                    games played).{" "}
                     {projectionsQuery.isLoading ? (
                       "Loading projections\u2026"
                     ) : projectionsQuery.data?.accuracy.overall.n ? (

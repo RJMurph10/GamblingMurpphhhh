@@ -1,4 +1,5 @@
 /** NHL data hooks for the /nhl page. */
+import { rememberLogos } from "@/lib/shared/team-logos";
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getNhlGameDetail, getNhlGameProps, getNhlPlayerIndex, getNhlSchedule } from "./nhl.functions";
@@ -20,6 +21,7 @@ export function useNhlSchedule(refetchMs: number | false = 60_000) {
     retry: 1,
   });
   const games: NhlGame[] = useMemo(() => (Array.isArray(query.data) ? query.data : []), [query.data]);
+  useMemo(() => rememberLogos("nhl", games), [games]);
   return { ...query, games };
 }
 
