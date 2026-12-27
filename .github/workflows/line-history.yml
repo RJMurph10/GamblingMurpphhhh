@@ -157,6 +157,8 @@ jobs:
       - env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          # the site's saved schedules, so new lines reach the pages (their own 15-minute schedule runs hours apart)
+          gh workflow run game-snapshots.yml --repo "${{ github.repository }}" --ref main || echo "could not start game-snapshots.yml"
           m=$(date -u +%-m)
           case " 7 8 9 " in *" $m "*) echo "off season"; exit 0;; esac
           for w in model-props.yml nba-picks.yml; do

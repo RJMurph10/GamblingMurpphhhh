@@ -2,6 +2,8 @@
  * One women's college basketball game, laid out like the NBA game page: header (the live court card
  * during games), then Gamecast / Stats / Markets / Information tabs.
  */
+import { GameBestBets } from "@/components/shared/GameBestBets";
+import type { GameBet } from "@/lib/shared/game-bets";
 import { ConferenceTourneyBanner } from "@/components/shared/ConferenceTourneyBanner";
 import { EspnGameLines } from "@/components/shared/GameLinesPanel";
 import { MarketsViewTabs } from "@/components/shared/MarketsViewTabs";
@@ -95,6 +97,38 @@ export function WcbbGameDetailView({ gameId }: { gameId: string }) {
     );
   }
 
+  const bets: GameBet[] = [
+    ...(row?.best
+      ? [
+          {
+            key: "total",
+            stars: row.best.stars,
+            label: "Best bet" as const,
+            text: `${row.best.pick === "over" ? "Over" : "Under"} ${row.best.line}`,
+            why: 
+              row.best.rule === "tourney"
+                ? "Conference tournament under"
+                : `Model total ${row.pred.total.toFixed(1)} vs the opener · bet at the opener`,
+            to: "/wcbb/model",
+            result: row.best.result,
+          },
+        ]
+      : []),
+    ...(row?.short
+      ? [
+          {
+            key: "short",
+            stars: row.short.stars,
+            label: "Best bet" as const,
+            text: shortText(row),
+            team: game[row.short.pick].team.abbr,
+            why: `${game[row.short.pick === "home" ? "away" : "home"].team.abbr} missing ${row.short.minutes} more minutes of regulars`,
+            to: "/wcbb/model",
+            result: row.short.result,
+          },
+        ]
+      : []),
+  ];
   const started = game.status !== "scheduled";
   const tabs: [GameTab, string][] = [
     ["gamecast", "Gamecast"],
@@ -105,6 +139,13 @@ export function WcbbGameDetailView({ gameId }: { gameId: string }) {
   return (
     <>
       <Header game={game} plays={data?.plays ?? []} />
+      <GameBestBets
+        bets={bets}
+        logo={(abbr) => {
+          const t = [game.away.team, game.home.team].find((x) => x.abbr === abbr);
+          return t ? <NbaLogo team={t} className="size-4 shrink-0" /> : null;
+        }}
+      />
       <nav
         className={`grid border-b border-line/15 ${tabs.length === 3 ? "grid-cols-3" : "grid-cols-4"}`}
         aria-label="Game details tabs"

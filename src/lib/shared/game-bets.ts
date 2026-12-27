@@ -1,0 +1,221 @@
+/**
+ * The picks shown under the score on every league's game page: ★ best bets first, then prop leads and tracked
+ * picks, which aren't proven and never carry a ★. Each league maps its own picks to a GameBet here or beside
+ * its model; src/components/shared/GameBestBets.tsx draws them.
+ */
+import { LEADS, type LeadPick } from "./prop-leads";
+import type { LivePick } from "./live-results";
+import { propKey, type ModelPropPick } from "./model-props";
+import type { PostedUnder } from "@/lib/cfb/prop-unders";
+import { rebTier, type RebSlatePick, type RebStarPick } from "@/lib/nba/nba-reb-stars";
+
+export interface GameBet {
+  key: string;
+  /** 0 = not proven: a prop lead or a tracked pick. */
+  stars: 0 | 1 | 2;
+  label: "Best bet" | "Prop lead" | "Tracked";
+  /** "Under 41.5", "IND +7.5", "Jayden Daniels under 4.5 carries (+114)". */
+  text: string;
+  /** The team whose logo goes beside the bet. */
+  team?: string;
+  why: string;
+  /** The page that explains the rule. */
+  to: string;
+  result: "win" | "loss" | "push" | "void" | null;
+  /** Player props: so two rules on the same prop show once (mergeProps). */
+  prop?: { player: string; market: string; side: "over" | "under" };
+}
+
+export const american = (n: number) => (n > 0 ? `+${n}` : `−${-n}`);
+
+const order = (b: GameBet) => (b.stars ? 2 - b.stars : b.label === "Prop lead" ? 2 : 3);
+export const sortBets = (bets: GameBet[]) => [...bets].sort((a, b) => order(a) - order(b));
+
+/**
+ * One line per player prop. Two rules on the same side share it, with both reasons; when they're on opposite
+ * sides the stronger one wins. Equal strength on opposite sides shows neither.
+ */
+export function mergeProps(bets: GameBet[]): GameBet[] {
+  const out: GameBet[] = [];
+  const at = new Map<string, number>();
+  const cancelled = new Set<string>();
+  for (const b of sortBets(bets)) {
+    if (!b.prop) {
+      out.push(b);
+      continue;
+    }
+    const key = propKey(b.prop.market, b.prop.player);
+    const i = at.get(key);
+    if (i === undefined) {
+      at.set(key, out.length);
+      out.push(b);
+      continue;
+    }
+    const kept = out[i];
+    if (kept.prop!.side === b.prop.side) out[i] = { ...kept, why: `${kept.why} · also: ${b.why}` };
+    else if (kept.stars === b.stars) cancelled.add(kept.key);
+  }
+  return out.filter((b) => !cancelled.has(b.key));
+}
+
+const UNITS: Record<string, string> = {
+  "Pass yds": "passing yards",
+  "Pass TDs": "passing touchdowns",
+  "Rec yds": "receiving yards",
+  "Reb+Ast": "rebounds + assists",
+  "FGs made": "field goals made",
+  "Rush yds": "rushing yards",
+  "Rush+Rec yds": "rushing + receiving yards",
+  "Tackles+Ast": "tackles + assists",
+};
+export const propText = (p: {
+  player: string;
+  side: string;
+  line: number;
+  market: string;
+  price?: number | null;
+}) =>
+  `${p.player} ${p.side} ${p.line} ${UNITS[p.market] ?? p.market.toLowerCase()}${p.price ? ` (${american(p.price)})` : ""}`;
+
+/** Before the game: a posted pick whose line has moved out of range. (Every pick stops being live at the start.) */
+function gone(
+  p: { live: boolean; date: string; line: number; under: number | null },
+  what: string,
+): string {
+  if (p.live || !(Date.parse(p.date) > Date.now())) return "";
+  return ` · now ${p.line}${p.under ? ` (${american(p.under)})` : ""}, no longer ${what}`;
+}
+
+/** Prop leads on one game. */
+export function leadBets(picks: LeadPick[], league: "nfl" | "nba", gameId: string): GameBet[] {
+  return picks
+    .filter((p) => p.league === league && p.id === gameId)
+    .map((p) => ({
+      key: `lead-${p.lead}-${p.player}`,
+      stars: 0,
+      label: "Prop lead",
+      text: propText(p),
+      team: p.team,
+      why: [LEADS.find((l) => l.key === p.lead)?.name, p.note].filter(Boolean).join(" · "),
+      to: league === "nfl" ? "/model" : "/nba/props",
+      result: p.result ?? null,
+      prop: { player: p.player, market: p.market, side: p.side },
+    }));
+}
+
+/** Tracked college football prop unders on one game, at the line and price first posted. */
+export function cfbPropBets(posted: PostedUnder[], gameId: string): GameBet[] {
+  return posted
+    .filter((p) => p.id === gameId)
+    .map((p) => ({
+      key: `cfb-prop-${p.market}-${p.player}`,
+      stars: 0,
+      label: "Tracked",
+      text: propText({ ...p, side: "under", line: p.first.line, price: p.first.under }),
+      team: p.team,
+      why: `Averages ${p.avg} in ${p.games} games, 20%+ below the line${gone(p, "a pick")}`,
+      to: "/cfb/model",
+      result: p.result ?? null,
+    }));
+}
+
+/** Model props on one game: NBA ones are ★, NHL ones are tracked. */
+export function modelPropBets(
+  picks: ModelPropPick[],
+  league: "nba" | "nhl",
+  gameId: string,
+): GameBet[] {
+  return picks
+    .filter((p) => p.id === gameId)
+    .map((p) => ({
+      key: `prop-${p.market}-${propKey(p.id, p.player)}`,
+      stars: p.stars,
+      label: p.stars ? "Best bet" : "Tracked",
+      text: propText(p),
+      team: p.team,
+      why: `Projected ${p.proj.toFixed(1)} · ${(100 * p.edge).toFixed(1)} pts better than the price needs`,
+      to: league === "nba" ? "/nba/props" : "/nhl/props",
+      result: p.result ?? null,
+    }));
+}
+
+/**
+ * ★ rebound unders on one game: the graded picks once it's over, today's slate before that. Players the newer
+ * model says to skip are left out, and one it also picked shows once (`have`: that game's model prop keys).
+ */
+export function reboundBets(
+  gameId: string,
+  slate: RebSlatePick[],
+  graded: RebStarPick[],
+  against: ReadonlySet<string>,
+  have: ReadonlySet<string>,
+): GameBet[] {
+  const skip = (player: string) =>
+    against.has(propKey(gameId, player)) || have.has(`prop-Rebounds-${propKey(gameId, player)}`);
+  const bet = (
+    player: string,
+    team: string,
+    line: number,
+    price: number | null,
+    proj: number,
+    result: GameBet["result"],
+    gone = "",
+  ): GameBet => ({
+    key: `reb-${player}`,
+    stars: rebTier(price) === "★★" ? 2 : 1,
+    label: "Best bet",
+    text: propText({ player, side: "under", line, market: "Rebounds", price }),
+    team,
+    why: `Projected ${proj.toFixed(1)}, 10%+ below the line${gone}`,
+    to: "/nba/props",
+    result,
+  });
+  const done = graded.filter((p) => p[1] === gameId);
+  if (done.length)
+    return done.filter((p) => !skip(p[3])).map((p) => bet(p[3], p[4], p[5], p[6], p[7], p[9]));
+  return slate
+    .filter((p) => p.id === gameId && !skip(p.player))
+    .map((p) => bet(p.player, p.team, p.first.line, p.first.under, p.proj, null, gone(p, "a ★")));
+}
+
+/** Why a logged football or MLB pick is a ★, by its rule. */
+const TAGS: Record<string, string> = {
+  underdog: "Home underdog getting 7+",
+  bounce: "Road team off a 28+ point loss",
+  wind: "Under in 10+ mph wind",
+  linc: "Calm night at the Linc: the over",
+  rest: "Week 18: a playoff team rests its quarterback",
+};
+
+/** Picks from a league's live log on one game, at the line first posted. Dropped picks don't show. */
+export function loggedBets(
+  picks: LivePick[],
+  league: "nfl" | "nhl" | "mlb",
+  gameId: string,
+): GameBet[] {
+  return picks
+    .filter((p) => p.best && !p.dropped && p.id.startsWith(`${gameId}-`))
+    .map((p) => {
+      const nhl = league === "nhl";
+      return {
+        key: p.market,
+        // NHL moneylines beat the opener in past seasons but aren't proven against DraftKings
+        stars: nhl ? 0 : 1,
+        label: nhl ? "Tracked" : "Best bet",
+        text: `${p.pick}${nhl && p.price ? ` (${american(p.price)})` : ""}`,
+        team: p.market === "total" ? undefined : p.pick.split(" ")[0],
+        why: [
+          (p.tag && TAGS[p.tag]) ||
+            (nhl ? "Model beats the opening price" : "Model under at the opener"),
+          p.note,
+          p.latest !== null && p.latest !== p.line && !p.result && p.market !== "moneyline"
+            ? `line now ${p.market === "spread" && p.latest > 0 ? "+" : ""}${p.latest}`
+            : "",
+        ]
+          .filter(Boolean)
+          .join(" · "),
+        to: league === "nfl" ? "/model" : `/${league}/model`,
+        result: p.result,
+      };
+    });
+}

@@ -1,6 +1,7 @@
 /**
  * The GamblingPLL model on the site: the game page's model card and the dashboard's record by season.
  */
+import { GameBestBets } from "@/components/shared/GameBestBets";
 import { Panel, PanelHeader } from "@/components/shared/booth";
 import { ModelPulseCards } from "@/components/shared/ModelPulse";
 import type { PllGame, PllTeam } from "@/lib/pll/pll";
@@ -25,6 +26,34 @@ function pickText(p: PllPick, away?: PllTeam, home?: PllTeam) {
     return `${side === "over" ? "Over" : "Under"} ${line}${price(pr)}`;
   const t = side === "home" ? home : away;
   return `${t?.short ?? (side === "home" ? "Home" : "Away")} moneyline${price(pr)}`;
+}
+
+/** The ★ picks on a PLL game, under the score. */
+export function PllBestBets({
+  game,
+  away,
+  home,
+}: {
+  game: PllGame;
+  away?: PllTeam;
+  home?: PllTeam;
+}) {
+  const picks = usePllModel().data?.games[game.id]?.[2] ?? [];
+  return (
+    <GameBestBets
+      bets={picks
+        .filter((p) => p[5] !== "lean")
+        .map((p, i) => ({
+          key: `${p[0]}-${i}`,
+          stars: p[5] === "★★" ? 2 : 1,
+          label: "Best bet",
+          text: pickText(p, away, home),
+          why: PLL_RULES[p[0]]?.what ?? "",
+          to: "/pll/model",
+          result: p[4] === 1 ? "win" : p[4] === 0 ? "loss" : p[4] === 0.5 ? "push" : null,
+        }))}
+    />
+  );
 }
 
 /** The model card on a PLL game page. */

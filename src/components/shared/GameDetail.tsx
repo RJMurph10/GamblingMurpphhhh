@@ -41,6 +41,9 @@ import {
   useLeague,
 } from "@/lib/shared/league-links";
 import { CFB_RULES, cfbBestBets, type CfbPick } from "@/lib/cfb/cfb-model";
+import type { GameBet } from "@/lib/shared/game-bets";
+import { GameBestBets, useCfbPropBets, useLeadBets } from "@/components/shared/GameBestBets";
+import { useNflBets, useNflPropBets } from "@/components/nfl/use-nfl-bets";
 import { useCfbPriorSeason, useCfbSchedule } from "@/lib/cfb/use-cfb";
 import { getGameWeather, getLiveGame, getTeamSeasonAverages } from "@/lib/shared/espn.functions";
 import { showGameStatistics } from "@/lib/shared/game-visibility";
@@ -643,6 +646,12 @@ export function GameDetail({ gameId }: { gameId: string }) {
     [college, cfbSchedule.games, cfbPrior, gameId],
   );
 
+  // NFL ★ best bets (the live log plus any rule firing now) and the prop leads being tracked
+  const nflBets = useNflBets(gameId, game?.status === "scheduled", !college);
+  const nflLeads = useLeadBets("nfl", gameId.replace(/^espn-/, ""), !college);
+  const nflProps = useNflPropBets(game, !college);
+  const cfbProps = useCfbPropBets(gameId.replace(/^cfb-/, ""), college);
+
   // Hooks must run on every render, so this sits above the loading / missing-game early returns.
   const lastPlay = game?.playByPlay?.[0]?.text;
   const runningClock = useRunningGameClock({
@@ -995,7 +1004,15 @@ export function GameDetail({ gameId }: { gameId: string }) {
         />
       </Panel>
 
-      {cfbPicks.length ? <CfbBestBetBanner picks={cfbPicks} /> : null}
+      <GameBestBets
+        bets={
+          college ? [...cfbGameBets(cfbPicks), ...cfbProps] : [...nflBets, ...nflProps, ...nflLeads]
+        }
+        logo={(abbr) => {
+          const t = [away, home].find((x) => x?.abbr === abbr);
+          return t ? <TeamLogo team={t} className="size-4 shrink-0" /> : null;
+        }}
+      />
 
       {game.status === "live" ? <PlayByPlay plays={game.playByPlay ?? []} /> : null}
 
@@ -1875,63 +1892,39 @@ function GameLocation({ game }: { game: Game }) {
 
 /** The Markets tab's two views: the model (or live probabilities) and every book's lines. */
 /** College ★ best bets on this game, with the rule behind each and its result once final. */
-function CfbBestBetBanner({ picks }: { picks: CfbPick[] }) {
-  return (
-    <section className="mt-4 rounded-xl border border-acc/30 bg-acc/5 px-4 py-3">
-      {picks.map((p) => {
-        const team = teamById(p.side === "home" ? p.game.homeTeamId : p.game.awayTeamId);
-        const rule = CFB_RULES.find((r) => r.id === p.rule);
-        const line = p.line === 0 ? "PK" : p.line > 0 ? `+${p.line}` : String(p.line);
-        return (
-          <div
-            key={`${p.rule}-${p.market}`}
-            className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm"
-          >
-            <span className="font-mono text-[11px] uppercase tracking-wider text-acc">
-              ★ Best bet
-            </span>
-            <span className="inline-flex items-center gap-1.5 font-mono font-semibold">
-              {p.market === "total" ? (
-                `${p.side === "over" ? "Over" : "Under"} ${p.line}`
-              ) : p.market === "team-total" ? (
-                <>
-                  {team ? <TeamLogo team={team} className="size-4" /> : null}
-                  {team?.abbr} team total over {p.line}
-                </>
-              ) : (
-                <>
-                  {team ? <TeamLogo team={team} className="size-4" /> : null}
-                  {team?.abbr} {line}
-                </>
-              )}
-            </span>
-            <span className="text-mute">
-              {rule?.title}
-              {p.lastLoss ? ` · lost by ${Math.abs(p.lastLoss.margin)} last game` : ""}
-              {p.miles ? ` · visitor traveled ${p.miles.toLocaleString()} mi` : ""}
-              {p.model !== undefined ? ` · model ${p.model} · bet at the opener` : ""}
-              {p.heisman ? ` · ${p.heisman}` : ""}
-              {p.rule === "rivalry" && p.open !== undefined
-                ? p.moved !== undefined && p.moved >= 0.5
-                  ? ` · opened ${p.open > 0 ? "+" : ""}${p.open}, moved ${p.moved} toward the home team: add at this number`
-                  : ` · opened ${p.open > 0 ? "+" : ""}${p.open} · add if the home team takes money`
-                : ""}
-            </span>
-            <Link to="/cfb/model" className="font-mono text-[11px] text-acc hover:underline">
-              Why →
-            </Link>
-            <span
-              className={`ml-auto font-mono text-[11px] uppercase ${
-                p.result === "win" ? "text-win" : p.result === "loss" ? "text-loss" : "text-mute"
-              }`}
-            >
-              {p.result === "pending" ? "" : p.result}
-            </span>
-          </div>
-        );
-      })}
-    </section>
-  );
+function cfbGameBets(picks: CfbPick[]): GameBet[] {
+  return picks.map((p) => {
+    const team = teamById(p.side === "home" ? p.game.homeTeamId : p.game.awayTeamId);
+    const line = p.line === 0 ? "PK" : p.line > 0 ? `+${p.line}` : String(p.line);
+    return {
+      key: `${p.rule}-${p.market}`,
+      stars: 1,
+      label: "Best bet",
+      text:
+        p.market === "total"
+          ? `${p.side === "over" ? "Over" : "Under"} ${p.line}`
+          : p.market === "team-total"
+            ? `${team?.abbr} team total over ${p.line}`
+            : `${team?.abbr} ${line}`,
+      team: p.market === "total" ? undefined : team?.abbr,
+      why: [
+        CFB_RULES.find((r) => r.id === p.rule)?.title,
+        p.lastLoss ? `lost by ${Math.abs(p.lastLoss.margin)} last game` : "",
+        p.miles ? `visitor traveled ${p.miles.toLocaleString()} mi` : "",
+        p.model !== undefined ? `model ${p.model} · bet at the opener` : "",
+        p.heisman,
+        p.rule === "rivalry" && p.open !== undefined
+          ? p.moved !== undefined && p.moved >= 0.5
+            ? `opened ${p.open > 0 ? "+" : ""}${p.open}, moved ${p.moved} toward the home team: add at this number`
+            : `opened ${p.open > 0 ? "+" : ""}${p.open} · add if the home team takes money`
+          : "",
+      ]
+        .filter(Boolean)
+        .join(" · "),
+      to: "/cfb/model",
+      result: p.result === "win" || p.result === "loss" || p.result === "push" ? p.result : null,
+    };
+  });
 }
 
 /**

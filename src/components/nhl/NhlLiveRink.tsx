@@ -147,13 +147,16 @@ export function NhlLiveScoreboard({ game, plays }: { game: NhlGame; plays: NhlPl
               {badge.text}
             </span>
           ) : null}
-          <span
-            className="flex items-center gap-1.5 font-mono text-xs font-semibold tracking-wider text-win sm:text-sm"
-            suppressHydrationWarning
-          >
-            <span className="size-2 animate-pulse rounded-full bg-win" />
-            {clockText}
-          </span>
+          {/* on a break the badge already says "End of 1st" */}
+          {onBreak && badge ? null : (
+            <span
+              className="flex items-center gap-1.5 font-mono text-xs font-semibold tracking-wider text-win sm:text-sm"
+              suppressHydrationWarning
+            >
+              <span className="size-2 animate-pulse rounded-full bg-win" />
+              {clockText}
+            </span>
+          )}
         </div>
         {side(home, 1)}
       </div>

@@ -2,6 +2,9 @@
  * The MLB game page, laid out like the NFL, NBA and NHL game pages: a scoreboard (with the live
  * diamond during games), then Gamecast, Stats, Markets and Information tabs.
  */
+import { GameBestBets, useLoggedBets } from "@/components/shared/GameBestBets";
+import type { GameBet } from "@/lib/shared/game-bets";
+import { mlbTotalStars } from "@/lib/mlb/mlb-model";
 import { BookLogo } from "@/components/shared/BookLogo";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
@@ -35,6 +38,29 @@ type GameTab = "gamecast" | "stats" | "markets" | "props" | "information";
 const pct = (p: number | null | undefined, digits = 0) =>
   p == null ? "—" : `${(p * 100).toFixed(digits)}%`;
 
+/** The ★ under: the live log's (at the line first posted), or one that qualifies now and isn't logged yet. */
+function useMlbBets(gameId: string, games: MlbGame[], game: MlbGame | undefined): GameBet[] {
+  const logged = useLoggedBets("mlb", gameId);
+  const one = useMemo(() => (game?.status === "scheduled" ? [game] : []), [game]);
+  const { weather } = useMlbWeather(one);
+  return useMemo(() => {
+    if (logged.length || !one.length) return logged;
+    const s = mlbTotalStars(games, weather).find((x) => x.game.id === gameId);
+    if (!s) return logged;
+    return [
+      {
+        key: "total",
+        stars: 1,
+        label: "Best bet",
+        text: `Under ${s.open}`,
+        why: [`Model gives the under ${Math.round(100 * s.pUnder)}% at the opener`, ...s.why].join(" · "),
+        to: "/mlb/model",
+        result: null,
+      },
+    ];
+  }, [logged, one, games, weather, gameId]);
+}
+
 export function MlbGameDetailView({ gameId }: { gameId: string }) {
   const { games, isLoading } = useMlbSchedule(30_000);
   const scheduled = games.find((g) => g.id === gameId);
@@ -53,6 +79,7 @@ export function MlbGameDetailView({ gameId }: { gameId: string }) {
   const started0 = game ? game.status === "live" || game.status === "final" : false;
   const [tab, setTab] = useState<GameTab | null>(null);
   const activeTab: GameTab = tab ?? (started0 ? "gamecast" : "markets");
+  const bets = useMlbBets(gameId, games, scheduled);
   useEffect(() => {
     if (game?.status === "live" && tab === "information") setTab("gamecast");
   }, [game?.status, tab]);
@@ -84,6 +111,7 @@ export function MlbGameDetailView({ gameId }: { gameId: string }) {
   return (
     <>
       {game.status === "live" ? <MlbLiveScoreboard game={game} /> : <Header game={game} />}
+      <GameBestBets bets={bets} />
       {/* one column per tab (Props joined later: five didn't fit four columns and wrapped) */}
       <nav
         className={`grid border-b border-line/15 ${["grid-cols-3", "grid-cols-4", "grid-cols-5"][Math.min(Math.max(tabs.length, 3), 5) - 3]}`}

@@ -2,10 +2,11 @@
  * The NHL game page, laid out like the NFL and NBA game pages: a scoreboard (with the live rink
  * during games), then Gamecast, Stats, Markets, Props and Information tabs.
  */
+import { GameBestBets, useLoggedBets, useModelPropBets } from "@/components/shared/GameBestBets";
 import { EspnGameLines } from "@/components/shared/GameLinesPanel";
 import { MarketsViewTabs } from "@/components/shared/MarketsViewTabs";
 import { BookLogo } from "@/components/shared/BookLogo";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ClosedPropLines } from "@/components/shared/GamePropsTab";
 import { NhlEmpty, NhlLogo } from "@/components/nhl/NhlBits";
@@ -58,9 +59,9 @@ export function NhlGameDetailView({ gameId }: { gameId: string }) {
   const started0 = game ? game.status === "live" || game.status === "final" : false;
   const [tab, setTab] = useState<GameTab | null>(null);
   const activeTab: GameTab = tab ?? (started0 ? "gamecast" : "markets");
-  useEffect(() => {
-    if (game?.status === "live" && tab === "information") setTab("gamecast");
-  }, [game?.status, tab]);
+  // tracked, not ★: moneylines against the opener, and shots / blocked shots unders
+  const logged = useLoggedBets("nhl", gameId);
+  const { bets: propBets } = useModelPropBets("nhl", gameId);
 
   if (!game) {
     return (
@@ -82,7 +83,7 @@ export function NhlGameDetailView({ gameId }: { gameId: string }) {
     ["stats", "Stats"],
     ["markets", "Markets"],
     ["props", "Props"],
-    ...(game.status !== "live" ? ([["information", "Information"]] as [GameTab, string][]) : []),
+    ["information", "Information"],
   ];
 
   return (
@@ -92,8 +93,15 @@ export function NhlGameDetailView({ gameId }: { gameId: string }) {
       ) : (
         <Header game={game} />
       )}
+      <GameBestBets
+        bets={[...logged, ...propBets]}
+        logo={(abbr) => {
+          const t = [game.away.team, game.home.team].find((x) => x.abbr === abbr);
+          return t ? <NhlLogo team={t} className="size-4 shrink-0" /> : null;
+        }}
+      />
       <nav
-        className={`grid border-b border-line/15 ${tabs.length === 4 ? "grid-cols-4" : "grid-cols-5"}`}
+        className="grid grid-cols-5 border-b border-line/15"
         aria-label="Game details tabs"
       >
         {tabs.map(([key, label]) => (
@@ -190,7 +198,7 @@ export function NhlGameDetailView({ gameId }: { gameId: string }) {
         </div>
       ) : null}
 
-      {activeTab === "information" && game.status !== "live" ? (
+      {activeTab === "information" ? (
         <div className="mt-6 grid gap-6 lg:grid-cols-2">
           <GameInfo game={game} />
           {data?.injuries.length ? (

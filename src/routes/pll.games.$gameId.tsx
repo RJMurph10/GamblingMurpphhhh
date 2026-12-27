@@ -14,7 +14,7 @@ import { pbpQuarters } from "@/lib/pll/play-by-play";
 import { buildPllProbabilities, PLL_CLOCK } from "@/lib/pll/pll-probabilities";
 import { usePllWeather } from "@/lib/pll/weather";
 import { weatherText } from "@/lib/clax/clax";
-import { PllModelCard } from "@/components/pll/PllModel";
+import { PllBestBets, PllModelCard } from "@/components/pll/PllModel";
 import { ProbabilityGraph, type ProbabilityKey } from "@/components/shared/ProbabilityGraph";
 import {
   americanText,
@@ -104,6 +104,7 @@ function PllGamePage() {
     <div className="space-y-6">
       <ScoreBox game={game} season={season} lines={linesQ.data} />
 
+      <PllBestBets game={game} away={away} home={home} />
       <nav
         className={`grid ${started ? "grid-cols-5" : "grid-cols-4"} border-b border-line/15`}
         aria-label="Game tabs"

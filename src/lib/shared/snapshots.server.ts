@@ -8,9 +8,11 @@
  *
  * The site reads those first:
  * - a finished game: the saved copy, with no ESPN call at all;
- * - a schedule: the saved copy, with only its live games (and games that should have started but aren't
+ * - a schedule: the saved copy, with its live games (and games that should have started but aren't
  *   final in the copy) refreshed from ESPN's scoreboard for their day or week, then laid over the copy.
- *   Upcoming and finished games never wait on ESPN. If ESPN is slow or fails, the copy is shown as it is.
+ *   When the copy is over 20 minutes old, the next three days' games are refreshed too (every 10 minutes),
+ *   because GitHub often runs the job hours apart and new betting lines would be missing until it did.
+ *   Finished games never wait on ESPN. If ESPN is slow or fails, the copy is shown as it is.
  *   A copy more than 6 hours old (the job stopped) is replaced by a full ESPN load.
  * - anything not saved (live and upcoming game pages, a game finished minutes ago): ESPN, as before.
  * Every miss falls back to ESPN, so nothing breaks when the branch is empty or unreachable.
@@ -71,6 +73,7 @@ export async function readSnapshot<T>(
 /** Forget what's in memory (tests). */
 export function clearSnapshotMemory() {
   memory.clear();
+  upcoming.clear();
 }
 
 export interface GameLike {
@@ -106,6 +109,15 @@ export function busyGames<G extends GameLike>(games: readonly G[], now = Date.no
     if (g.status === "final" || g.status === "postponed" || g.status === "canceled") return false;
     const start = Date.parse(g.kickoffIso ?? g.date ?? "");
     return Number.isFinite(start) && start - now < 20 * 60_000 && now - start < 8 * 3_600_000;
+  });
+}
+
+/** Games starting between 20 minutes and three days from now: the ones whose betting lines are being posted. */
+export function soonGames<G extends GameLike>(games: readonly G[], now = Date.now()): G[] {
+  return games.filter((g) => {
+    if (g.status !== "scheduled") return false;
+    const wait = Date.parse(g.kickoffIso ?? g.date ?? "") - now;
+    return wait >= 20 * 60_000 && wait < 72 * 3_600_000;
   });
 }
 
@@ -222,6 +234,65 @@ function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
   });
 }
 
+/** A copy older than this gets its upcoming games (new lines, time changes) from ESPN as well. */
+const LINES_STALE = 20 * 60_000;
+const UPCOMING_TTL = 10 * 60_000;
+/** After a failure, how long before asking ESPN for the upcoming games again. */
+const UPCOMING_RETRY = 60_000;
+const upcoming = new Map<string, { at: number; games: GameLike[] }>();
+
+/**
+ * What a refreshed upcoming game may change on the copy: its start and its lines. The rest (team conferences,
+ * colors) was filled in by the full loader. A missing line (football's "—" and 0) never replaces a known one.
+ */
+const LINE_FIELDS = [
+  "date",
+  "kickoffIso",
+  "time",
+  "week",
+  "odds",
+  "open",
+  "spread",
+  "total",
+] as const;
+function lineFields(g: GameLike): GameLike {
+  const from = g as Record<string, unknown>;
+  const out: Record<string, unknown> = { id: g.id };
+  for (const k of LINE_FIELDS) {
+    const v = from[k];
+    if (v === undefined || v === null || v === "" || v === "—" || (k === "total" && v === 0))
+      continue;
+    out[k] = v;
+  }
+  return out as GameLike;
+}
+
+/** The upcoming games as ESPN has them now, asked for at most every 10 minutes; the last answer if ESPN fails. */
+async function freshUpcoming(
+  key: string,
+  games: readonly GameLike[],
+  load: (games: GameLike[]) => Promise<GameLike[]>,
+): Promise<GameLike[]> {
+  const soon = soonGames(games);
+  if (!soon.length) return [];
+  const hit = upcoming.get(key);
+  const ids = new Set(soon.map((g) => g.id));
+  // a game that has started since is left to the live refresh
+  const keep = (list: GameLike[]) =>
+    list.filter((g) => ids.has(g.id) && g.status === "scheduled").map(lineFields);
+  if (hit && Date.now() - hit.at < UPCOMING_TTL) return keep(hit.games);
+  try {
+    const fresh = await withTimeout(load(soon), ESPN_WAIT);
+    upcoming.set(key, { at: Date.now(), games: fresh });
+    return keep(fresh);
+  } catch (e) {
+    console.error(`${key}: ESPN upcoming games failed or slow, showing the saved copy's`, e);
+    const last = hit?.games ?? [];
+    upcoming.set(key, { at: Date.now() - UPCOMING_TTL + UPCOMING_RETRY, games: last });
+    return keep(last);
+  }
+}
+
 export interface ScheduleOptions {
   /** The saved copy's file name (default "schedule"): a college football week, an NLL season. */
   name?: string;
@@ -233,8 +304,8 @@ export interface ScheduleOptions {
 }
 
 /**
- * A schedule: the saved copy, with its live games refreshed from ESPN and laid over it. Upcoming and
- * finished games come from the copy; ESPN is only asked about the games in progress.
+ * A schedule: the saved copy, with its live games refreshed from ESPN and laid over it. Finished
+ * games come from the copy; upcoming ones too, unless the copy is over 20 minutes old (freshUpcoming).
  */
 export async function scheduleFirst<T>(
   league: SnapshotLeague,
@@ -254,16 +325,21 @@ export async function scheduleFirst<T>(
       .then((fresh) => fillFromCopy(fresh, snap.data))
       .catch(fallback("schedule"));
   const busy = busyGames(gamesOf(snap.data));
-  if (!busy.length) return snap.data;
+  const old = Date.now() - Date.parse(snap.savedAt) > LINES_STALE;
+  const soon =
+    old && opts.live ? freshUpcoming(`${league} ${name}`, gamesOf(snap.data), opts.live) : null;
+  if (!busy.length) return soon ? overlayGames(snap.data, await soon) : snap.data;
   if (!opts.live)
     return withTimeout(load(), ESPN_WAIT)
       .then((fresh) => fillFromCopy(fresh, snap.data))
       .catch(fallback("schedule"));
   try {
     const fresh = await withTimeout(opts.live(busy), ESPN_WAIT);
-    return overlayGames(snap.data, fresh);
+    // the live games last, so theirs is the final word on a game in both
+    return overlayGames(soon ? overlayGames(snap.data, await soon) : snap.data, fresh);
   } catch (e) {
-    return fallback("live games")(e);
+    const copy = fallback("live games")(e);
+    return soon ? overlayGames(copy, await soon) : copy;
   }
 }
 
