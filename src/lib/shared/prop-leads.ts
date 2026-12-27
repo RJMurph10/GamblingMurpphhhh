@@ -43,15 +43,22 @@ export const LEADS: Lead[] = [
   {
     key: "qb-carries",
     league: "nfl",
-    name: "Road QB carries under, line 4+",
-    past: [137, 68, 23.5],
+    name: "Road QB carries under, line 4+ and no higher than his average",
+    past: [85, 33, 36.7],
+    seasons: "2024–26",
+  },
+  {
+    key: "qb-carries-other",
+    league: "nfl",
+    name: "Other road QB carries unders, line 4+",
+    past: [52, 35, 5.5],
     seasons: "2024–26",
   },
   {
     key: "first-back",
     league: "nfl",
-    name: "First game back, receptions under",
-    past: [83, 52, 19.6],
+    name: "First game back, receptions under, -130 or better",
+    past: [57, 29, 38.1],
     seasons: "2024–26",
   },
   {
@@ -78,8 +85,15 @@ export const LEADS: Lead[] = [
   {
     key: "running-qb",
     league: "nfl",
-    name: "Running QB rush yards under, line 30+",
-    past: [97, 59, 12.4],
+    name: "Road running QB, rush yards under, line 30+",
+    past: [53, 25, 23.4],
+    seasons: "2024–26",
+  },
+  {
+    key: "running-qb-other",
+    league: "nfl",
+    name: "Home running QB, rush yards under, line 30+",
+    past: [44, 34, 1.5],
     seasons: "2024–26",
   },
   {
@@ -93,21 +107,21 @@ export const LEADS: Lead[] = [
     key: "line-out",
     league: "nfl",
     name: "O-line starter out, RB rush + receiving yards under",
-    past: [229, 161, 9.0],
+    past: [164, 107, 12.6],
     seasons: "2024–26",
   },
   {
     key: "dog-kicker",
     league: "nfl",
-    name: "3+ point underdog's kicker, field goals over",
-    past: [206, 175, 7.4],
+    name: "3+ underdog's kicker, field goals over, -130 or better",
+    past: [179, 138, 13.8],
     seasons: "2024–26",
   },
   {
     key: "b2b-blocks",
     league: "nba",
-    name: "Blocks under, line 1.5+, second night of a back-to-back",
-    past: [293, 166, 21.0],
+    name: "Blocks under on the second night of a back-to-back, line 1.5+ or plus money",
+    past: [630, 513, 13.5],
     seasons: "2022–26",
   },
   {
@@ -116,6 +130,20 @@ export const LEADS: Lead[] = [
     name: "Rebounds + assists under, line up 1+ since his last game, on the road",
     past: [1168, 837, 6.8],
     seasons: "2024–26",
+  },
+  {
+    key: "long-absence",
+    league: "nba",
+    name: "First game back after missing 6+, rebounds under, on the road",
+    past: [72, 38, 25.7],
+    seasons: "2022–26",
+  },
+  {
+    key: "long-absence-other",
+    league: "nba",
+    name: "First game back after missing 6+, rebounds under, at home",
+    past: [85, 74, 1.2],
+    seasons: "2022–26",
   },
 ];
 

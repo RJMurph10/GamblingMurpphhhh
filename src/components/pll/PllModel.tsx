@@ -1,6 +1,7 @@
 /**
  * The GamblingPLL model on the site: the game page's model card and the dashboard's record by season.
  */
+import { starsOf, TIER_RULES, type TierRuleId } from "@/lib/shared/star-tiers";
 import { GameBestBets } from "@/components/shared/GameBestBets";
 import { Panel, PanelHeader } from "@/components/shared/booth";
 import { ModelPulseCards } from "@/components/shared/ModelPulse";
@@ -28,6 +29,11 @@ function pickText(p: PllPick, away?: PllTeam, home?: PllTeam) {
   return `${t?.short ?? (side === "home" ? "Home" : "Away")} moneyline${price(pr)}`;
 }
 
+const pllStars = (rule: string, tier: string) => {
+  const id = `pll-${rule}`;
+  return id in TIER_RULES ? starsOf(id as TierRuleId) : tier === "★★" ? 2 : 1;
+};
+
 /** The ★ picks on a PLL game, under the score. */
 export function PllBestBets({
   game,
@@ -45,7 +51,7 @@ export function PllBestBets({
         .filter((p) => p[5] !== "lean")
         .map((p, i) => ({
           key: `${p[0]}-${i}`,
-          stars: p[5] === "★★" ? 2 : 1,
+          stars: pllStars(p[0], p[5]),
           label: "Best bet",
           text: pickText(p, away, home),
           why: PLL_RULES[p[0]]?.what ?? "",

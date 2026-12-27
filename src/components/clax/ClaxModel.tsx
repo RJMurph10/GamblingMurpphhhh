@@ -2,6 +2,7 @@
  * The GamblingCLAX model on the site: the game page's model card (model total vs the line and any ★
  * picks) and the dashboard's record of each ★ rule by season.
  */
+import { starsLive, TIER_RULES, type TierRuleId } from "@/lib/shared/star-tiers";
 import { GameBestBets } from "@/components/shared/GameBestBets";
 import { Panel, PanelHeader } from "@/components/shared/booth";
 import { ModelPulseCards } from "@/components/shared/ModelPulse";
@@ -37,16 +38,30 @@ function resultText(r: number | null) {
   return r === 1 ? "Won" : r === 0 ? "Lost" : "Push";
 }
 
+/** A rule's stars; its 2027 season on counts as new bets, the last thing some rules need for ★★★. */
+function claxStars(rule: string, tier: string, record: ClaxModelFile["record"] | undefined) {
+  const id = `clax-${rule}`;
+  if (!(id in TIER_RULES)) return tier === "★★" ? 2 : 1;
+  const since = Object.entries(record?.[rule as ClaxRule] ?? {}).filter(([s]) => s >= "2027");
+  const live = since.reduce<[number, number]>(
+    (t, [, r]) => [t[0] + r[0] + r[1], t[1] + r[3]],
+    [0, 0],
+  );
+  return starsLive(id as TierRuleId, live[0] ? live : undefined);
+}
+
 /** The ★ picks on a college lacrosse game, under the score. */
 export function ClaxBestBets({ game }: { game: ClaxGame }) {
-  const picks = claxModelFor(game, useClaxModel().data)?.picks ?? [];
+  const file = useClaxModel().data;
+  const picks = claxModelFor(game, file)?.picks ?? [];
+  const record = file?.record;
   return (
     <GameBestBets
       bets={picks
         .filter((p) => p[5] !== "lean")
         .map((p, i) => ({
           key: `${p[0]}-${i}`,
-          stars: p[5] === "★★" ? 2 : 1,
+          stars: claxStars(p[0], p[5], record),
           label: "Best bet",
           text: pickText(game, p),
           why: RULES[p[0]]?.what ?? "",

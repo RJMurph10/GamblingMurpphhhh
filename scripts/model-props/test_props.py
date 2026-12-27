@@ -18,6 +18,13 @@ assert common.season_of(now) == (2027, "2026-27")
 assert run.opener({"lines": {"open": {"scoreboard": [{"spread": 6.5, "overUnder": 220.5}]}}}) == (-6.5, 220.5)
 old = dict(id="9", date="2026-12-20T00:00Z", player="A", market="Rebounds", line=5.5, price=-110)
 assert common.grade([old], "/nowhere", "nba", "2026-27", now)[0]["result"] == "void"
+import pandas as pd  # noqa: E402
+
+box = pd.DataFrame([(d, t, a) for d, t, a in [(1, "BOS", 1), (1, "BOS", 2), (2, "BOS", 1), (3, "BOS", 1), (4, "BOS", 1), (4, "NY", 3)]],
+                   columns=["d", "team_abbreviation", "aid"])
+box = box.assign(season=2027, dt=pd.to_datetime("2026-11-01") + pd.to_timedelta(box.d, "D"), game_id=box.d, gid=box.d.astype(str),
+                 athlete_display_name="P" + box.aid.astype(str))
+assert run.away(box, 2027) == {"BOS": {"through": "2026-11-05", "missed": {"P2": 3}}, "NY": {"through": "2026-11-05", "missed": {}}}
 print("ok")
 import nhl_engine  # noqa: E402
 

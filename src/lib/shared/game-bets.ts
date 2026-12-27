@@ -9,7 +9,7 @@ import type { LivePick } from "./live-results";
 import { modelPropStars, propKey, type ModelPropPick } from "./model-props";
 import { starsOf, TIER_RULES, trackedStars, type StarCount, type TierRuleId } from "./star-tiers";
 import type { PostedUnder } from "@/lib/cfb/prop-unders";
-import { rebTier, type RebSlatePick, type RebStarPick } from "@/lib/nba/nba-reb-stars";
+import { isRebStrong, type RebSlatePick, type RebStarPick } from "@/lib/nba/nba-reb-stars";
 
 export interface GameBet {
   key: string;
@@ -117,13 +117,17 @@ export function leadBets(picks: LeadPick[], league: "nfl" | "nba", gameId: strin
     }));
 }
 
+/** Receptions and receiving yards are the weaker half of the college prop unders. */
+export const cfbPropStars = (market: string) =>
+  starsOf(/^rec/i.test(market) ? "cfb-prop-rec" : "cfb-prop-pass");
+
 /** College football prop unders on one game, at the line and price first posted. */
 export function cfbPropBets(posted: PostedUnder[], gameId: string): GameBet[] {
   return posted
     .filter((p) => p.id === gameId)
     .map((p) => ({
       key: `cfb-prop-${p.market}-${p.player}`,
-      stars: starsOf("cfb-prop-unders"),
+      stars: cfbPropStars(p.market),
       label: "Best bet",
       text: propText({ ...p, side: "under", line: p.first.line, price: p.first.under }),
       team: p.team,
@@ -177,7 +181,7 @@ export function reboundBets(
     gone = "",
   ): GameBet => ({
     key: `reb-${player}`,
-    stars: starsOf(rebTier(price) === "★★" ? "nba-reb-strong" : "nba-reb"),
+    stars: starsOf(isRebStrong(line, proj) ? "nba-reb-strong" : "nba-reb"),
     label: "Best bet",
     text: propText({ player, side: "under", line, market: "Rebounds", price }),
     team,

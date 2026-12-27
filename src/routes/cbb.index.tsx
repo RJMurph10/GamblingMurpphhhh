@@ -253,9 +253,9 @@ function CbbDashboard() {
               <span className="font-semibold text-foreground">
                 Totals where the model is {BEST_TOTAL_EDGE}+ points off the opening total.
               </span>{" "}
-              Home-court games with an opening spread of {CLOSE_SPREAD} or less, once both teams have 3+ games. ★★★ at{" "}
-              {TOP_TOTAL_EDGE}+ points off, or when the opening spread is 10.5 to {CLOSE_SPREAD}: 184-92 in backtests
-              since 2023-24. Bet them early.
+              Home-court games with an opening spread of {CLOSE_SPREAD} or less, once both teams have 3+ games: any conference
+              game, or {TOP_TOTAL_EDGE}+ points off, or an opening spread of 10.5 to {CLOSE_SPREAD}. All ★★★: 410-237
+              in backtests since 2023-24. Other non-conference totals (133-124) stopped counting Dec 27, 2026. Bet them early.
             </p>
             <p className="mt-2 text-sm text-mute">
               <span className="font-semibold text-foreground">

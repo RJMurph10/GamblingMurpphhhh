@@ -47,12 +47,18 @@ const ctx = job.nflContext({
       target_share: "0.1",
     })),
     { player_id: "star", week: "4", receiving_yards: "130", target_share: "0.3" },
+    { player_id: "qb", week: "2", carries: "4", attempts: "30" },
+    { player_id: "qb", week: "3", carries: "6", attempts: "25" },
+    // left early: not counted. Week 5 is the game being bet
+    { player_id: "qb", week: "4", carries: "0", attempts: "3" },
+    { player_id: "qb", week: "5", carries: "20", attempts: "30" },
   ],
   rosters: [
     ["qb", "QB", "Run Passer Jr."],
     ["rb", "RB", "Big Back"],
     ["slot", "WR", "Slot Guy"],
     ["star", "WR", "Star Wideout"],
+    ["k", "K", "Any Kicker"],
   ].map(([gsis_id, position, full_name]) => ({
     gsis_id,
     position,
@@ -75,17 +81,31 @@ const leads = (row: unknown[]) => job.nflLeads(g, row, ctx).map((l: unknown[]) =
 describe("NFL prop leads", () => {
   it("finds each rule from earlier weeks only", () => {
     expect(leads(["Run Passer", "WSH", "Carries", 4.5, -110, -110])).toEqual(["qb-carries"]);
+    expect(leads(["Run Passer", "WSH", "Carries", 5.5, -110, -110])).toEqual(["qb-carries-other"]);
     expect(leads(["Run Passer", "WSH", "Carries", 3.5, -110, -110])).toEqual([]);
     expect(leads(["Run Passer", "WSH", "Rush yds", 34.5, -110, -110])).toEqual(["running-qb"]);
     expect(leads(["Run Passer", "WSH", "Rush yds", 34.5, -130, 105])).toEqual([]);
     expect(leads(["Big Back", "WSH", "Rush yds", 60.5, -110, -110])).toEqual(["big-back"]);
     expect(leads(["Big Back", "WSH", "Rush+Rec yds", 80.5, -110, -110])).toEqual(["line-out"]);
     expect(leads(["Slot Guy", "WSH", "Receptions", 2.5, -110, -110])).toEqual(["first-back"]);
+    // the cuts of December 26, 2026
+    expect(leads(["Slot Guy", "WSH", "Receptions", 2.5, 105, -135])).toEqual([]);
+    const home = (row: unknown[]) =>
+      job
+        .nflLeads({ id: "7", date: "2026-10-04T17:00Z", name: "SEA @ NYG" }, row, homeCtx)
+        .map((l: unknown[]) => l[0]);
+    const homeCtx = {
+      ...ctx,
+      game: () => ({ ...ctx.game("7"), home_team: "WAS", spread_line: "-4", home_rest: "7" }),
+    };
+    expect(home(["Run Passer", "WSH", "Rush yds", 34.5, -110, -110])).toEqual(["running-qb-other"]);
+    expect(home(["Any Kicker", "WSH", "FGs made", 1.5, -125, 100])).toEqual(["dog-kicker"]);
+    expect(home(["Any Kicker", "WSH", "FGs made", 1.5, -140, 110])).toEqual([]);
   });
   it("skips the 100-yard rule for a 3+ point underdog, and takes his kicker's over", () => {
     const row = ["Star Wideout", "WSH", "Receptions", 6.5, -110, -110];
     expect(leads(row)).toEqual([]);
-    expect(leads(["Any Kicker", "WSH", "FGs made", 1.5, -105, -125])).toEqual([]);
+    expect(leads(["Any Kicker", "WSH", "FGs made", 1.5, -105, -125])).toEqual(["dog-kicker"]);
   });
   it("waits for a price", () => {
     expect(leads(["Run Passer", "WSH", "Carries", 4.5, null, null])).toEqual([]);
@@ -105,9 +125,33 @@ describe("NBA prop leads", () => {
   it("needs a back-to-back, a road game and a playable price", () => {
     expect(of(["Center", "CLE", "Blocks", 1.5, 100, -120])).toEqual(["b2b-blocks"]);
     expect(of(["Center", "CLE", "Blocks", 0.5, 100, -120])).toEqual([]);
+    expect(of(["Center", "CLE", "Blocks", 0.5, -140, 110])).toEqual(["b2b-blocks"]);
     expect(of(["Center", "CLE", "Blocks", 1.5, 150, -190])).toEqual([]);
     expect(of(["Wing", "WSH", "Reb+Ast", 9.5, -110, -110])).toEqual(["line-jump"]);
     expect(of(["Wing", "CLE", "Reb+Ast", 9.5, -110, -110])).toEqual([]);
+  });
+});
+
+describe("NBA players back from a long absence", () => {
+  const days = () => ["2026-12-20", "2026-12-24", "2026-12-27"];
+  const file = (through: string) => ({
+    teams: { WSH: { through, missed: { "Big Man Jr.": 7, Wing: 4 } } },
+  });
+  const of = (through: string, name: string, away = "WSH") =>
+    job
+      .nbaLeads(
+        { id: "1", date: "2026-12-27T23:00Z", name: "", away: { abbr: away }, home: { abbr: "X" } },
+        [name, "WSH", "Rebounds", 6.5, -110, -110],
+        { teamDays: days, lastLine: () => null, missed: job.missedOf(file(through), days) },
+      )
+      .map((l: unknown[]) => l[0]);
+  it("takes his rebounds under after 6+ missed games, road and home apart", () => {
+    expect(of("2026-12-24", "Big Man")).toEqual(["long-absence"]);
+    expect(of("2026-12-24", "Big Man", "CLE")).toEqual(["long-absence-other"]);
+    expect(of("2026-12-24", "Wing")).toEqual([]);
+  });
+  it("waits when the box scores are a game behind: he may already be back", () => {
+    expect(of("2026-12-20", "Big Man")).toEqual([]);
   });
 });
 

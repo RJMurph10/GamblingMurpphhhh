@@ -1,4 +1,5 @@
 /** Tracked prop leads for one league: who fits now, then each lead's live record beside its past seasons. */
+import { leadStars } from "@/lib/shared/game-bets";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Panel, PanelHeader } from "@/components/shared/booth";
@@ -76,9 +77,10 @@ export function PropLeadsPanel({ league }: { league: LeadLeague }) {
         aside={<span className="label-mono">Live: {recordText(leadRecord(mine))}</span>}
       />
       <p className="px-4 py-3 text-sm text-mute">
-        Rules that won in past seasons, now tracked live. They aren&apos;t proven picks: the rules
-        were chosen on the same seasons they won, so expect less from here. Each pick keeps the
-        DraftKings line and price from when it first qualified.
+        Rules that won in past seasons, now tracked live. Ones with stars also won on bets they had
+        never seen. The rest aren&apos;t proven picks: they were chosen on the same seasons they
+        won, so expect less from here. Each pick keeps the DraftKings line and price from when it
+        first qualified.
       </p>
 
       <p className="label-mono border-t border-line/10 px-4 pt-3">Who fits now</p>
@@ -109,7 +111,14 @@ export function PropLeadsPanel({ league }: { league: LeadLeague }) {
               const played = r.wins + r.losses + r.pushes > 0;
               return (
                 <tr key={l.key}>
-                  <td className="px-4 py-2 text-[13px] leading-snug">{l.name}</td>
+                  <td className="px-4 py-2 text-[13px] leading-snug">
+                    {leadStars(mine, l.key) ? (
+                      <span className="mr-1 font-mono text-acc">
+                        {"★".repeat(leadStars(mine, l.key))}
+                      </span>
+                    ) : null}
+                    {l.name}
+                  </td>
                   <td className="whitespace-nowrap px-2 py-2 text-right font-mono text-[11px]">
                     {played ? (
                       <>

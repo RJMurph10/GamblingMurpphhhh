@@ -6,7 +6,7 @@
  *
  * Projection = (0.6 × season rebounds per minute + 0.4 × last-10 rebounds per minute) × recent minutes
  * (exponentially weighted, half-life 5 games), from this season's games only. ★ when it's 10%+ below the
- * line, he has 8+ games, and the under is priced −160 or better. ★★ = the under is −110 or better.
+ * line, he has 8+ games, and the under is priced −160 or better. Strong ones: isRebStrong.
  *
  * Every regular-season opening line 2022-23 to Dec 21, 2026: 9,673 bets, +4.5%; ★★ 3,208 bets, +8.0%; the rest
  * 6,465, +2.8%. ★ overall and ★★ were both positive in all five seasons.
@@ -20,7 +20,18 @@ export const REB_STAR_STRONG_PRICE = -110;
 export type RebInputs = [number, number | null, number, number];
 
 /** [date, gameId, game, player, team, opening line, under price, projection, rebounds, result] */
-export type RebStarPick = [string, string, string, string, string, number, number | null, number, number, "win" | "loss" | "push"];
+export type RebStarPick = [
+  string,
+  string,
+  string,
+  string,
+  string,
+  number,
+  number | null,
+  number,
+  number,
+  "win" | "loss" | "push",
+];
 
 export interface RebStarsFile {
   season: string;
@@ -58,14 +69,23 @@ export interface RebSlateFile {
   picks: RebSlatePick[];
 }
 
-/** ★★ when the under is −110 or better, else ★. */
-export const rebTier = (under: number | null | undefined) =>
-  under != null && under >= REB_STAR_STRONG_PRICE ? "★★" : "★";
+/**
+ * The strong rebound unders: a line of 4.5 or 5.5, or a projection 30%+ below the line. Each was the best cut on
+ * 2022-23 and 2023-24, and both held in every season since: 2,452-1,623 (+10.6%) in all. The rest are 1,870-1,575
+ * (+1.1%). They replaced the price of −110 as the strong tier on December 26, 2026 (research/roi/three_stars_all.md).
+ */
+export const REB_STRONG_GAP = 0.3;
+export const isRebStrong = (line: number, proj: number) =>
+  line === 4.5 || line === 5.5 || (line - proj) / Math.max(1, line) >= REB_STRONG_GAP;
 
 export const rebProjection = (x: RebInputs) => (0.6 * x[0] + 0.4 * (x[1] ?? x[0])) * x[2];
 
 /** ★ for a rebounds line: projection 10%+ below it, 8+ games, under priced −160 or better. */
-export function isRebStar(x: RebInputs | undefined, line: number, under?: string | number | null): boolean {
+export function isRebStar(
+  x: RebInputs | undefined,
+  line: number,
+  under?: string | number | null,
+): boolean {
   const price = Number(under);
   if (!x || x[3] < REB_STAR_MIN_GAMES || !(line > 0)) return false;
   if (!Number.isFinite(price) || price === 0 || price < REB_STAR_WORST_PRICE) return false;

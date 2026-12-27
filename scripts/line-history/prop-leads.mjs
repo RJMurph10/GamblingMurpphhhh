@@ -133,6 +133,11 @@ export function nflContext({ games, snaps, stats, rosters, injuries, players }) 
       mean(
         (statRows.get(id) ?? []).filter((s) => s.week < wk).map((s) => Number(s.target_share) || 0),
       ),
+    /** Average carries this season in the games he quarterbacked (10+ passes); null before the first. */
+    qbCarries(id, wk) {
+      const mine = (statRows.get(id) ?? []).filter((s) => s.week < wk && Number(s.attempts) >= 10);
+      return mine.length ? mean(mine.map((s) => Number(s.carries) || 0)) : null;
+    },
     lastRecYards(id, wk) {
       const s = (statRows.get(id) ?? []).filter((x) => x.week < wk).at(-1);
       return s ? Number(s.receiving_yards) || 0 : null;
@@ -177,7 +182,13 @@ export function nflContext({ games, snaps, stats, rosters, injuries, players }) 
 /** Whether a price is one the research graded. */
 const priced = (p, lo, hi) => p != null && Math.abs(p) >= 100 && p >= lo && p <= hi;
 
-/** The NFL leads one posted line fits: [lead, side, price, note][]. */
+/**
+ * The NFL leads one posted line fits: [lead, side, price, note][].
+ *
+ * Cut on Dec 26, 2026, each one a slice that lost or broke even in 2024-26 (research/roi/prop_leads_cuts.md):
+ *   first-back   prices worse than -130 (26-23, -6.4u)
+ *   dog-kicker   prices worse than -130, and games on 5 days' rest or less (27-37, -15.7u)
+ */
 export function nflLeads(g, [name, abbr, market, line, over, under], ctx, history, live = true) {
   const s = ctx.game(g.id);
   if (!s || line == null) return [];
@@ -201,9 +212,17 @@ export function nflLeads(g, [name, abbr, market, line, over, under], ctx, histor
   }
   if (!p) return out;
   const back = p.pos === "RB" || p.pos === "FB";
-  if (market === "Carries" && p.pos === "QB" && road && line >= 4) add("qb-carries", "under", "");
+  if (market === "Carries" && p.pos === "QB" && road && line >= 4) {
+    // split on Dec 26, 2026: line at or below his average 85-33 (+36.7%), the rest 52-35 (+5.5%)
+    const avg = ctx.qbCarries(p.id, wk);
+    const strong = avg != null && line <= avg;
+    const note = avg == null ? "" : `Averages ${avg.toFixed(1)}`;
+    add(strong ? "qb-carries" : "qb-carries-other", "under", note);
+  }
   if (market === "Rush yds") {
-    if (p.pos === "QB" && line >= 30) add("running-qb", "under", "", -200, -100);
+    // split on Dec 26, 2026: road 53-25 (+23.4%), home 44-34 (+1.5%)
+    if (p.pos === "QB" && line >= 30)
+      add(road ? "running-qb" : "running-qb-other", "under", "", -200, -100);
     if (back && p.weight >= 225) {
       const front = ctx.frontWeight(opp, wk);
       if (front <= LIGHT_FRONT && ctx.frontWeight(opp, wk, true) <= LIGHT_LINE)
@@ -218,13 +237,14 @@ export function nflLeads(g, [name, abbr, market, line, over, under], ctx, histor
   if (market === "Receptions") {
     const missed = ctx.missed(t, p.id, wk);
     if ((missed === 1 || missed === 2) && ctx.targetShare(p.id, wk) < 0.2)
-      add("first-back", "under", `Missed ${missed} game${missed > 1 ? "s" : ""}`);
+      add("first-back", "under", `Missed ${missed} game${missed > 1 ? "s" : ""}`, -130);
     const last = ctx.lastRecYards(p.id, wk);
     if ((p.pos === "WR" || p.pos === "TE") && last >= 100 && spread !== null && spread > -3)
       add("after-100", "under", `${last} yards last game`);
   }
-  if (market === "FGs made" && spread !== null && spread <= -3)
-    add("dog-kicker", "over", `Underdog of ${-spread}`);
+  const rest = Number(road ? s.away_rest : s.home_rest);
+  if (market === "FGs made" && spread !== null && spread <= -3 && !(rest <= 5))
+    add("dog-kicker", "over", `Underdog of ${-spread}`, -130);
   return out;
 }
 
@@ -237,11 +257,24 @@ const etDay = (iso) => {
 const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86_400_000);
 
 /** The NBA leads one posted line fits. `teamDays(abbr)` = the days that team plays; `lastLine` = his last line. */
-export function nbaLeads(g, [name, abbr, market, line, , under], { teamDays, lastLine }) {
+export function nbaLeads(g, [name, abbr, market, line, , under], { teamDays, lastLine, missed }) {
   if (line == null || !priced(under, -160, 150)) return [];
   const day = etDay(g.date);
-  if (market === "Blocks" && line >= 1.5 && teamDays(abbr).some((d) => daysBetween(d, day) === 1))
+  // line 1.5+, or any line at plus money (added Dec 26, 2026: 630-513, +13.5%, up every season since 2022-23)
+  if (
+    market === "Blocks" &&
+    (line >= 1.5 || under >= 100) &&
+    teamDays(abbr).some((d) => daysBetween(d, day) === 1)
+  )
     return [["b2b-blocks", "under", under, ""]];
+  // first game back after missing 6+ of his team's games (added Dec 26, 2026: road 72-38, +25.7%; home 85-74, +1.2%)
+  if (market === "Rebounds") {
+    const gone = missed?.(abbr, name, day) ?? 0;
+    if (gone >= 6) {
+      const lead = g.away?.abbr === abbr ? "long-absence" : "long-absence-other";
+      return [[lead, "under", under, `Missed ${gone} games`]];
+    }
+  }
   if (market === "Reb+Ast" && g.away?.abbr === abbr) {
     const was = lastLine(name, market, g.date);
     if (was != null && line - was >= 1)
@@ -252,7 +285,8 @@ export function nbaLeads(g, [name, abbr, market, line, , under], { teamDays, las
 
 /* ------------------------------------------------ Picks ----------------------------------------------- */
 
-const keyOf = (p) => `${p.lead}|${p.id}|${norm(p.player)}`;
+// the two halves of the carries rule are one bet: a line that moves past his average doesn't add a second pick
+const keyOf = (p) => `${p.lead.replace(/-other$/, "")}|${p.id}|${norm(p.player)}`;
 
 /** Adds the picks that qualify now to the saved ones; a saved pick keeps its first line and price. */
 export function addPicks({ prev, league, upcoming, leadsOf, now }) {
@@ -339,6 +373,8 @@ async function loadNfl(season) {
       "away_team",
       "gametime",
       "spread_line",
+      "home_rest",
+      "away_rest",
     ]),
     csv(f("snap_counts", `snap_counts_${season}`)),
     csv(f("stats_player", `stats_player_week_${season}`), [
@@ -346,6 +382,8 @@ async function loadNfl(season) {
       "week",
       "receiving_yards",
       "target_share",
+      "carries",
+      "attempts",
     ]),
     csv(f("weekly_rosters", `roster_weekly_${season}`), [
       "team",
@@ -368,7 +406,21 @@ async function loadNfl(season) {
   });
 }
 
-async function loadNba(finished) {
+/** (team, player, game day) → team games in a row he has missed, from nba/away.json; 0 when that file is a game behind. */
+export function missedOf(file, teamDays) {
+  return (abbr, name, day) => {
+    const t = file?.teams?.[abbr];
+    const before = teamDays(abbr)
+      .filter((d) => d < day)
+      .sort()
+      .at(-1);
+    if (!t || t.through !== before) return 0;
+    const hit = Object.entries(t.missed).find(([k]) => norm(k) === norm(name));
+    return hit ? hit[1] : 0;
+  };
+}
+
+async function loadNba(finished, away) {
   const res = await fetch(
     "https://raw.githubusercontent.com/RJMurph10/GamblingMurpphhhh/game-snapshots/nba/schedule.json",
   );
@@ -381,8 +433,10 @@ async function loadNba(finished) {
       days.get(side.team.abbr).push(etDay(g.date));
     }
   const history = historyOf(finished);
+  const teamDays = (t) => days.get(t) ?? [];
   return {
-    teamDays: (t) => days.get(t) ?? [],
+    teamDays,
+    missed: missedOf(away, teamDays),
     lastLine: (name, market, before) => history(name, market, before).at(-1)?.[1] ?? null,
   };
 }
@@ -432,7 +486,9 @@ async function main() {
               .filter((v) => v != null);
           leadsOf = (g, row) => nflLeads(g, row, ctx, results, !replay);
         } else {
-          const ctx = await loadNba(finished);
+          // replaying past games can't use today's absences
+          const away = replay ? null : await readJson(join(site, "nba", "away.json"), null);
+          const ctx = await loadNba(finished, away);
           leadsOf = (g, row) => nbaLeads(g, row, ctx);
         }
       }

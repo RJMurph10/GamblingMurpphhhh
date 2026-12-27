@@ -211,8 +211,8 @@ describe("total picks at the opener", () => {
 
 describe("stars by strength", () => {
   const g = (spread: number, total = 140) => game("9", "a", "b", null, null, "2027-01-08T00:00Z", { open: { spread, total }, odds: { spread, total, mlHome: null, mlAway: null } });
-  const at = (margin: number, total: number, spread: number) =>
-    rowFor(g(spread), { home: 0, away: 0, margin, total, possessions: 70, homeWinProb: 0.5 });
+  const at = (margin: number, total: number, spread: number, over: object = {}) =>
+    rowFor({ ...g(spread), conference: false, ...over }, { home: 0, away: 0, margin, total, possessions: 70, homeWinProb: 0.5 });
 
   it("stars spreads by edge and by how big the opening spread is", () => {
     expect(at(4.5, 140, -10).spread).toMatchObject({ pick: "away", stars: 2 }); // 5.5 off a 10-point spread
@@ -222,7 +222,10 @@ describe("stars by strength", () => {
   });
 
   it("gives totals ★★★ at 10+ points off the opener", () => {
-    expect(at(10, 147, -10).best?.stars).toBe(1);
+    // 7 off with a small spread: only in a conference game since December 27, 2026
+    expect(at(10, 147, -10).best).toBeNull();
+    expect(at(10, 147, -10, { conference: true }).best?.stars).toBe(3);
+    expect(at(10, 147, -10, { date: "2026-12-20T00:00Z" }).best?.stars).toBe(1);
     expect(at(10, 150, -10).best?.stars).toBe(3);
   });
 
