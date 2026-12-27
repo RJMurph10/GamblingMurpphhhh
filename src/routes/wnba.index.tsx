@@ -1,3 +1,4 @@
+import { TeamIcon } from "@/components/shared/TeamText";
 import { useMemo } from "react";
 import { showUpcoming } from "@/lib/shared/season-window";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -8,6 +9,11 @@ import { buildWnbaStandings, hasScore, recordText } from "@/lib/wnba/wnba";
 import { BEST_TOTAL_EDGE, gradeWnbaSeason, unitsText, winPct, type WnbaRecord } from "@/lib/wnba/wnba-model";
 import { changeTone, weekChangeText } from "@/lib/shared/season-pulse";
 import { useWnbaModel, useWnbaSchedule } from "@/lib/wnba/use-wnba";
+import { BestBetsCard, BestBetsNote } from "@/components/shared/BestBetsCard";
+import { useBackfillPropPicks } from "@/components/shared/use-prop-picks";
+import { backfillLinePicks, gameFinder } from "@/lib/shared/prop-picks";
+import { hoopsRef, tally } from "@/lib/shared/model-tabs";
+import { addTallies, recOf, seasonBest, tallyOf } from "@/lib/shared/season-best";
 
 export const Route = createFileRoute("/wnba/")({
   head: () => ({
@@ -46,6 +52,15 @@ function WnbaDashboard() {
   const grade = useMemo(() => gradeWnbaSeason(rows), [rows]);
   const prev = useMemo(() => gradeWnbaSeason(rows, weekAgo), [rows, weekAgo]);
   const hasPrev = prev.moneyline.wins + prev.moneyline.losses > 0;
+  const refs = useMemo(() => games.map(hoopsRef), [games]);
+  const props = useBackfillPropPicks("wnba", refs);
+  const best = useMemo(
+    () => {
+      const streak = tally(backfillLinePicks(props.season, gameFinder(refs), ["wnba-streak"]));
+      return seasonBest(recOf(addTallies(tallyOf(grade.best), streak)), props.picks);
+    },
+    [grade, props.season, props.picks, refs],
+  );
 
   const live = useMemo(() => games.filter((g) => g.status === "live"), [games]);
   const finals = useMemo(
@@ -78,9 +93,6 @@ function WnbaDashboard() {
   const totalChange = hasPrev ? pctChange(winPct(grade.total), winPct(prev.total)) : null;
   const coverChange = hasPrev ? pctChange(winPct(grade.spread), winPct(prev.spread)) : null;
   const every = grade.moneyline.units + grade.spread.units + grade.total.units;
-  const bestStakes = grade.best.wins + grade.best.losses + grade.best.pushes;
-  const bestRoi = bestStakes ? (grade.best.units / bestStakes) * 100 : null;
-  const bestChange = hasPrev ? Math.round((grade.best.units - prev.best.units) * 100) / 100 : null;
   const loading = isLoading ? "Loading…" : undefined;
   const through = finals[0]
     ? new Date(finals[0].date).toLocaleDateString([], { month: "short", day: "numeric" })
@@ -124,24 +136,9 @@ function WnbaDashboard() {
             note={loading ?? note(weekChangeText(coverChange, " pts"), grade.games ? `${rec(grade.spread)} ATS` : "No games graded yet")}
             tone={changeTone(coverChange)}
           />
-          <StatCard
-            label="Model edge · ★ best bets"
-            value={unitsText(grade.best.units)}
-            note={
-              loading ??
-              note(
-                hasPrev && bestChange !== null
-                  ? `${bestChange > 0 ? "▲" : bestChange < 0 ? "▼" : "—"} ${Math.abs(bestChange).toFixed(2)}u wk/wk`
-                  : undefined,
-                grade.best.wins + grade.best.losses
-                  ? `${rec(grade.best)} · ROI ${bestRoi! > 0 ? "+" : ""}${bestRoi!.toFixed(1)}%`
-                  : "No best bets graded yet",
-                grade.games ? `every pick ${unitsText(every)}` : undefined,
-              )
-            }
-            tone={grade.best.units > 0 ? "win" : grade.best.units < 0 ? "loss" : "mute"}
-          />
+          <BestBetsCard best={best} every={every} loading={isLoading || props.loading} />
         </div>
+        <BestBetsNote best={best} loading={isLoading || props.loading} />
         <p className="mt-2 font-mono text-[10px] uppercase tracking-wider text-faint">
           {grade.games} games graded{through ? ` through ${through}` : ""} · flat 1u per pick at -110, totals and ★ at the opening total · picks made before tip-off from earlier games only ·{" "}
           <Link to="/wnba/model" className="text-acc">
@@ -192,7 +189,7 @@ function WnbaDashboard() {
                   >
                     <span className="text-acc">★</span>
                     <span className="min-w-0 flex-1 truncate" suppressHydrationWarning>
-                      {r.game.away.team.abbr} @ {r.game.home.team.abbr} ·{" "}
+                      <TeamIcon team={r.game.away.team} /> @ <TeamIcon team={r.game.home.team} /> ·{" "}
                       {r.game.status === "live"
                         ? "live"
                         : new Date(r.game.date).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" })}

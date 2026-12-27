@@ -3,6 +3,7 @@
  * bet then), graded at that line. The replay cards show how the model would have done; this shows how
  * the picks actually did, and whether the line kept moving their way.
  */
+import { MatchupText, PickText } from "@/components/shared/TeamText";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Panel, PanelHeader } from "@/components/shared/booth";
@@ -111,15 +112,17 @@ export function LiveResults({
                 >
                   {p.result === "win" ? "W" : p.result === "loss" ? "L" : "P"}
                 </span>
-                <span className="w-24 shrink-0 text-faint">{p.day.slice(5)}</span>
-                <span className="min-w-0 flex-1 truncate">{p.game}</span>
-                <span className="text-foreground">
+                <span className="w-10 shrink-0 text-faint">{p.day.slice(5)}</span>
+                <span className="min-w-0 flex-1">
+                  <MatchupText league={league} text={p.game} />
+                </span>
+                <span className="inline-flex shrink-0 items-center whitespace-nowrap text-foreground">
                   {p.best ? (
                     <span className="mr-1 text-acc">★</span>
                   ) : p.tag ? (
                     <span className="mr-1 text-faint">◦</span>
                   ) : null}
-                  {p.pick}
+                  <PickText league={league} text={p.pick} />
                   {p.market === "moneyline" && p.price != null ? (
                     <span className="ml-1 text-mute">{p.price > 0 ? `+${p.price}` : p.price}</span>
                   ) : null}

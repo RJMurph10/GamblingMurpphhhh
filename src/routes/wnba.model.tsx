@@ -56,7 +56,7 @@ function WnbaModelPage() {
     () => [...hoopsLines(rows, "wnba"), ...backfillLinePicks(props.season, gameFinder(refs), ["wnba-streak"])],
     [rows, refs, props.season],
   );
-  const logo = useMemo(() => sideLogos(games, (t) => <WnbaLogo team={t} className="size-4" />), [games]);
+  const logo = useMemo(() => sideLogos(games, (t) => <WnbaLogo team={t} className="size-5" />), [games]);
   const [q, setQ] = useState("");
   const [all, setAll] = useState(false);
   const ratings = useMemo(() => {
@@ -81,6 +81,7 @@ function WnbaModelPage() {
           team: (abbr) => <PropTeam league="wnba" abbr={abbr} />,
         }}
         lines={{
+          league: "wnba",
           picks,
           loading: isLoading,
           to: "/wnba/games/$gameId",

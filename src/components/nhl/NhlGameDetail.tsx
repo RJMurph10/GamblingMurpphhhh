@@ -2,6 +2,7 @@
  * The NHL game page, laid out like the NFL and NBA game pages: a scoreboard (with the live rink
  * during games), then Gamecast, Stats, Markets, Props and Information tabs.
  */
+import { TeamIcon } from "@/components/shared/TeamText";
 import { nhlStat, missingFrom } from "@/lib/shared/bet-progress";
 import { GameBestBets, useLoggedBets, useModelPropBets, useWithBackfill } from "@/components/shared/GameBestBets";
 import { EspnGameLines } from "@/components/shared/GameLinesPanel";
@@ -609,7 +610,6 @@ function BoxScore({
             className={`inline-flex items-center gap-2 rounded-full px-3 py-1 font-mono text-[11px] uppercase tracking-wider ring-1 ${teamId === t.id ? "bg-acc/10 text-acc ring-acc/25" : "bg-panel2 text-mute ring-line/10 hover:text-acc"}`}
           >
             <NhlLogo team={t} className="size-4" />
-            {t.abbr}
           </button>
         ))}
       </div>
@@ -698,13 +698,11 @@ function TeamStats({
           <th className="pb-2 text-left font-normal">
             <span className="inline-flex items-center gap-2">
               <NhlLogo team={game.away.team} className="size-5" />
-              {game.away.team.abbr}
             </span>
           </th>
           <th className="pb-2 font-normal" />
           <th className="pb-2 text-right font-normal">
             <span className="inline-flex items-center gap-2">
-              {game.home.team.abbr}
               <NhlLogo team={game.home.team} className="size-5" />
             </span>
           </th>
@@ -892,11 +890,11 @@ function ModelCard({ game, p, rows }: { game: NhlGame; p: NhlV2Projection; rows:
       </div>
       <div className="mt-1 flex justify-between font-mono text-[10px] uppercase tracking-wider text-mute">
         <span>
-          {game.away.team.abbr} {pct(p.pAway)}
+          <TeamIcon team={game.away.team} /> {pct(p.pAway)}
         </span>
         <span>{pct(p.pOvertime)} OT/SO</span>
         <span>
-          {game.home.team.abbr} {pct(p.pHome)}
+          <TeamIcon team={game.home.team} /> {pct(p.pHome)}
         </span>
       </div>
       <dl className="mt-4 space-y-2 text-sm">
@@ -937,9 +935,9 @@ function LinesCard({ game }: { game: NhlGame }) {
       ? (() => {
           const m = h - a + (o.spread as number);
           return m > 0
-            ? `${game.home.team.abbr} covered`
+            ? <><TeamIcon team={game.home.team} /> covered</>
             : m < 0
-              ? `${game.away.team.abbr} covered`
+              ? <><TeamIcon team={game.away.team} /> covered</>
               : "push";
         })()
       : null;
@@ -991,11 +989,11 @@ function LinesCard({ game }: { game: NhlGame }) {
             </dd>
           </div>
           <div className="flex justify-between gap-3">
-            <dt className="text-mute">{game.away.team.abbr} moneyline</dt>
+            <dt className="text-mute"><TeamIcon team={game.away.team} /> moneyline</dt>
             <dd className="font-mono">{moved(o.open?.mlAway, o.mlAway, americanText)}</dd>
           </div>
           <div className="flex justify-between gap-3">
-            <dt className="text-mute">{game.home.team.abbr} moneyline</dt>
+            <dt className="text-mute"><TeamIcon team={game.home.team} /> moneyline</dt>
             <dd className="font-mono">{moved(o.open?.mlHome, o.mlHome, americanText)}</dd>
           </div>
         </dl>

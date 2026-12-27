@@ -3,6 +3,7 @@
  * badge (timeout, end of a quarter), the latest made basket on the court, the last play and any
  * scoring run. WNBA court markings: a 16-foot lane and the 22-foot-1¾ three-point line (22 ft in the corners).
  */
+import { TeamIcon } from "@/components/shared/TeamText";
 import { Link } from "@tanstack/react-router";
 import { WnbaLogo } from "@/components/wnba/WnbaBits";
 import { Panel } from "@/components/shared/booth";
@@ -219,7 +220,7 @@ export function WnbaLiveScoreboard({ game, plays }: { game: WnbaGame; plays: Wnb
               className="shrink-0 font-semibold uppercase tracking-wider"
               style={{ color: run.teamId === away.team.id ? awayColor : homeColor }}
             >
-              {runTeam.abbr} {run.points}-0 run
+              <TeamIcon team={runTeam} /> {run.points}-0 run
             </span>
           ) : null}
         </div>

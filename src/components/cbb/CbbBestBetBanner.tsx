@@ -44,7 +44,7 @@ export function cbbBestBets(row: CbbModelRow | null | undefined): CbbBestBet[] {
     out.push({
       key: "spread",
       bet: { text: `${side.team.abbr} ${signed(line)}`, team: side.team },
-      why: `Model has ${side.team.abbr} ${one(s.edge)} pts better than the opening spread · bet at the opener`,
+      why: `Model has them ${one(s.edge)} pts better than the opening spread · bet at the opener`,
       stars: s.stars,
       result: s.result,
     });

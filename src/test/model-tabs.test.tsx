@@ -270,7 +270,12 @@ describe("ModelTabs", () => {
   });
   it("switches between Lines and Props and their groups; says so when a sport has no props", () => {
     // the pick rows link with the router, so the lines here stay empty
-    const lines = { picks: [], to: "/nba/games/$gameId", more: <p>how it works</p> };
+    const lines = {
+      league: "nba" as const,
+      picks: [],
+      to: "/nba/games/$gameId",
+      more: <p>how it works</p>,
+    };
     const { unmount } = render(
       <ModelTabs
         lines={lines}

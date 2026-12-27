@@ -1,4 +1,6 @@
 /** The selected NHL game: result/status, the model's projection, market comparison and line movement. */
+import type { ReactNode } from "react";
+import { TeamIcon } from "@/components/shared/TeamText";
 import { useMemo } from "react";
 import { Panel, PanelHeader } from "@/components/shared/booth";
 import { NhlLogo } from "@/components/nhl/NhlBits";
@@ -35,7 +37,7 @@ function Side({ game, side }: { game: NhlGame; side: "away" | "home" }) {
   );
 }
 
-function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
+function Stat({ label, value, sub }: { label: string; value: string; sub?: ReactNode }) {
   return (
     <div className="rounded-lg border border-line/10 bg-panel2/20 px-3 py-2">
       <p className="label-mono">{label}</p>
@@ -46,17 +48,17 @@ function Stat({ label, value, sub }: { label: string; value: string; sub?: strin
 }
 
 function ModelSummary({ game, p }: { game: NhlGame; p: NhlProjection }) {
-  const A = game.away.team.abbr;
-  const H = game.home.team.abbr;
+  const A = <TeamIcon team={game.away.team} className="size-4" />;
+  const H = <TeamIcon team={game.home.team} className="size-4" />;
   return (
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-      <Stat label="Projected goals" value={`${p.awayGoals.toFixed(2)} – ${p.homeGoals.toFixed(2)}`} sub={`${A} – ${H}, 60 minutes`} />
+      <Stat label="Projected goals" value={`${p.awayGoals.toFixed(2)} – ${p.homeGoals.toFixed(2)}`} sub={<>{A} – {H}, 60 minutes</>} />
       <Stat label="Projected total" value={p.expTotal.toFixed(2)} sub="includes any overtime goal" />
-      <Stat label="Win probability" value={`${pct(p.pAway, 0)} – ${pct(p.pHome, 0)}`} sub={`${A} – ${H}, overtime included`} />
+      <Stat label="Win probability" value={`${pct(p.pAway, 0)} – ${pct(p.pHome, 0)}`} sub={<>{A} – {H}, overtime included</>} />
       <Stat
         label="Decided in regulation"
         value={pct(1 - p.pOvertime, 0)}
-        sub={`${pct(p.pAwayReg, 0)} ${A} · ${pct(p.pHomeReg, 0)} ${H} · ${pct(p.pOvertime, 0)} OT/SO`}
+        sub={<>{pct(p.pAwayReg, 0)} {A} · {pct(p.pHomeReg, 0)} {H} · {pct(p.pOvertime, 0)} OT/SO</>}
       />
     </div>
   );
@@ -111,14 +113,14 @@ function MarketTable({ rows }: { rows: NhlMarketRow[] }) {
 
 function Movement({ game }: { game: NhlGame }) {
   const o = game.odds;
-  const rows: { label: string; open: string; now: string }[] = [];
+  const rows: { key: string; label: ReactNode; open: string; now: string }[] = [];
   if (o?.open) {
-    const A = game.away.team.abbr;
-    const H = game.home.team.abbr;
-    if (o.open.mlAway != null) rows.push({ label: `${A} moneyline`, open: americanText(o.open.mlAway), now: americanText(o.mlAway) });
-    if (o.open.mlHome != null) rows.push({ label: `${H} moneyline`, open: americanText(o.open.mlHome), now: americanText(o.mlHome) });
-    if (o.open.spread != null) rows.push({ label: `${H} puck line`, open: lineText(o.open.spread), now: lineText(o.spread) });
-    if (o.open.total != null) rows.push({ label: "Total", open: lineText(o.open.total, false), now: lineText(o.total, false) });
+    const A = <TeamIcon team={game.away.team} className="size-4" />;
+    const H = <TeamIcon team={game.home.team} className="size-4" />;
+    if (o.open.mlAway != null) rows.push({ key: "A moneyline", label: <>{A} moneyline</>, open: americanText(o.open.mlAway), now: americanText(o.mlAway) });
+    if (o.open.mlHome != null) rows.push({ key: "H moneyline", label: <>{H} moneyline</>, open: americanText(o.open.mlHome), now: americanText(o.mlHome) });
+    if (o.open.spread != null) rows.push({ key: "H puck line", label: <>{H} puck line</>, open: lineText(o.open.spread), now: lineText(o.spread) });
+    if (o.open.total != null) rows.push({ key: "Total", label: "Total", open: lineText(o.open.total, false), now: lineText(o.total, false) });
   }
   if (!rows.length) {
     return (
@@ -138,7 +140,7 @@ function Movement({ game }: { game: NhlGame }) {
       </thead>
       <tbody className="divide-y divide-line/5">
         {rows.map((r) => (
-          <tr key={r.label}>
+          <tr key={r.key}>
             <td className="px-1 py-1.5">{r.label}</td>
             <td className="px-2 py-1.5 text-right font-mono tabular-nums text-mute">{r.open}</td>
             <td className="px-2 py-1.5 text-right font-mono tabular-nums">{r.now}</td>
@@ -151,8 +153,8 @@ function Movement({ game }: { game: NhlGame }) {
 
 function Factors({ game, p }: { game: NhlGame; p: NhlV2Projection }) {
   const f = p.features;
-  const A = game.away.team.abbr;
-  const H = game.home.team.abbr;
+  const A = <TeamIcon team={game.away.team} className="size-4" />;
+  const H = <TeamIcon team={game.home.team} className="size-4" />;
   const rest = (s: NhlV2Projection["features"]["home"]) => (s.b2b ? "back-to-back" : s.rest3 ? "3+ days off" : "normal rest");
   const goalie = (s: NhlV2Projection["features"]["home"]) =>
     s.goalie ? `${s.goalie} (${s.sv >= 1 ? "+" : ""}${((s.sv - 1) * 100).toFixed(1)}% vs avg saves)` : "starter unknown";
@@ -256,7 +258,7 @@ export function NhlGameBoard({ game, games, embedded = false }: { game: NhlGame;
                   <b>Ratings.</b> Each team&apos;s regulation goals for and against and its shots on goal for and against, per game.
                   This season so far is blended with 15 games of last season (pulled a third of the way to league average) and 5
                   games of league average, so the model works from opening night ({projection.samples.league} league games so
-                  far; {game.away.team.abbr} {projection.samples.away}, {game.home.team.abbr} {projection.samples.home}).
+                  far; <TeamIcon team={game.away.team} /> {projection.samples.away}, <TeamIcon team={game.home.team} /> {projection.samples.home}).
                 </p>
                 <p>
                   <b>Goalies and rest.</b> The opponent&apos;s expected starter (most starts this season) counts through his save %

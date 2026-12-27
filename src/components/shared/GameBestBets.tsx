@@ -201,7 +201,9 @@ export function GameBestBets({
                 ) : null}
                 <span className="inline-flex min-w-0 items-center gap-1.5 font-mono font-semibold">
                   {b.team && logo ? logo(b.team) : null}
-                  {b.text}
+                  {b.team && logo && b.text.startsWith(`${b.team} `)
+                    ? b.text.slice(b.team.length + 1)
+                    : b.text}
                 </span>
               </div>
               {result ? (

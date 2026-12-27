@@ -77,7 +77,7 @@ function MlbModelPage() {
   const refs = useMemo(() => games.map(hoopsRef), [games]);
   const props = useBackfillPropPicks("mlb", refs);
   const logo = useMemo(
-    () => sideLogos(games, (t) => <MlbLogo team={t} className="size-4" />),
+    () => sideLogos(games, (t) => <MlbLogo team={t} className="size-5" />),
     [games],
   );
   const items: BestBetItem[] = useMemo(
@@ -111,6 +111,7 @@ function MlbModelPage() {
           team: (abbr) => <PropTeam league="mlb" abbr={abbr} />,
         }}
         lines={{
+          league: "mlb",
           picks,
           loading: isLoading || wxLoading || !past.ready,
           posted: true,

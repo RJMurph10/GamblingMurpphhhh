@@ -5,6 +5,7 @@
  * (a shot with its shooter and assist or block, a free throw at the line, a rebound off its miss);
  * the five players each team has on the floor; the last play and any scoring run.
  */
+import { TeamIcon } from "@/components/shared/TeamText";
 import { Link } from "@tanstack/react-router";
 import { NbaLogo } from "@/components/nba/NbaBits";
 import { Panel, TimeoutDots } from "@/components/shared/booth";
@@ -357,7 +358,7 @@ export function NbaLiveScoreboard({
               className="shrink-0 font-semibold uppercase tracking-wider"
               style={{ color: run.teamId === away.team.id ? awayColor : homeColor }}
             >
-              {runTeam.abbr} {run.points}-0 run
+              <TeamIcon team={runTeam} /> {run.points}-0 run
             </span>
           ) : null}
         </div>

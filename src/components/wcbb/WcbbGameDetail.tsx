@@ -2,6 +2,7 @@
  * One women's college basketball game, laid out like the NBA game page: header (the live court card
  * during games), then Gamecast / Stats / Markets / Information tabs.
  */
+import { AbbrLogo, TeamIcon } from "@/components/shared/TeamText";
 import { GameBestBets } from "@/components/shared/GameBestBets";
 import type { GameBet } from "@/lib/shared/game-bets";
 import { ConferenceTourneyBanner } from "@/components/shared/ConferenceTourneyBanner";
@@ -570,13 +571,13 @@ function ModelCard({ row }: { row: NbaModelRow }) {
         <div className="h-2 bg-acc" style={{ width: `${(1 - pred.homeWinProb) * 100}%` }} />
       </div>
       <div className="mt-1 flex justify-between font-mono text-[10px] uppercase tracking-wider text-mute">
-        <span>{game.away.team.abbr} {pct(1 - pred.homeWinProb, 0)}</span>
-        <span>{game.home.team.abbr} {pct(pred.homeWinProb, 0)}</span>
+        <span><TeamIcon team={game.away.team} /> {pct(1 - pred.homeWinProb, 0)}</span>
+        <span><TeamIcon team={game.home.team} /> {pct(pred.homeWinProb, 0)}</span>
       </div>
       <dl className="mt-4 space-y-2 text-sm">
         <div className="flex justify-between gap-3">
           <dt className="text-mute">Winner</dt>
-          <dd className={`font-mono ${result(row.moneyline.result)}`}>{fav.abbr} by {Math.abs(pred.margin).toFixed(1)}{row.moneyline.result ? ` · ${row.moneyline.result}` : ""}</dd>
+          <dd className={`font-mono ${result(row.moneyline.result)}`}><TeamIcon team={fav} /> by {Math.abs(pred.margin).toFixed(1)}{row.moneyline.result ? ` · ${row.moneyline.result}` : ""}</dd>
         </div>
         <div className="flex justify-between gap-3">
           <dt className="text-mute">Spread</dt>
@@ -637,8 +638,8 @@ function LinesCard({ game }: { game: NbaGame }) {
           {game.open ? (
             <div className="flex justify-between"><dt className="text-mute">Opened</dt><dd className="font-mono">{game.open.spread != null ? spreadText(game, game.open.spread) : "—"} · O/U {game.open.total ?? "—"}</dd></div>
           ) : null}
-          <div className="flex justify-between"><dt className="text-mute">{game.away.team.abbr} moneyline</dt><dd className="font-mono">{o.mlAway ?? "—"}</dd></div>
-          <div className="flex justify-between"><dt className="text-mute">{game.home.team.abbr} moneyline</dt><dd className="font-mono">{o.mlHome ?? "—"}</dd></div>
+          <div className="flex justify-between"><dt className="text-mute"><TeamIcon team={game.away.team} /> moneyline</dt><dd className="font-mono">{o.mlAway ?? "—"}</dd></div>
+          <div className="flex justify-between"><dt className="text-mute"><TeamIcon team={game.home.team} /> moneyline</dt><dd className="font-mono">{o.mlHome ?? "—"}</dd></div>
         </dl>
       ) : (
         <p className="font-mono text-xs text-mute">No lines posted yet.</p>
@@ -665,7 +666,7 @@ function BoxScore({ detail, started, loading }: { detail?: NbaGameDetail; starte
             aria-pressed={i === side}
             className={`rounded-full px-3 py-1 font-mono text-[11px] uppercase tracking-wider ring-1 ${i === side ? "bg-acc/10 text-acc ring-acc/25" : "bg-panel2 text-mute ring-line/10 hover:text-acc"}`}
           >
-            {x.abbr}
+            <AbbrLogo league="wcbb" abbr={x.abbr} />
           </button>
         ))}
       </div>
@@ -739,9 +740,9 @@ function TeamStats({ game, detail, started }: { game: NbaGame; detail?: NbaGameD
   return (
     <div className="space-y-3 text-sm">
       <div className="grid grid-cols-[1fr_auto_1fr] items-center font-mono text-[10px] uppercase tracking-wider text-mute">
-        <span className="flex items-center gap-2"><NbaLogo team={game.away.team} className="size-6" />{game.away.team.abbr}</span>
+        <span className="flex items-center gap-2"><NbaLogo team={game.away.team} className="size-6" /></span>
         <span />
-        <span className="flex items-center justify-end gap-2">{game.home.team.abbr}<NbaLogo team={game.home.team} className="size-6" /></span>
+        <span className="flex items-center justify-end gap-2"><NbaLogo team={game.home.team} className="size-6" /></span>
       </div>
       {rows.map((r) => {
         const a = asNumber(r.away);
@@ -825,7 +826,7 @@ function WinProb({ game, detail }: { game: NbaGame; detail?: NbaGameDetail }) {
   return (
     <div>
       <div className="mb-2 flex justify-between font-mono text-[10px] uppercase tracking-wider text-mute">
-        <span>{game.home.team.abbr} win probability</span>
+        <span><TeamIcon team={game.home.team} /> win probability</span>
         <span className="text-acc">{pct(last, 0)} now</span>
       </div>
       <svg viewBox={`0 0 ${W} ${H}`} className="h-40 w-full rounded-lg bg-panel2" preserveAspectRatio="none" role="img" aria-label="Win probability chart">

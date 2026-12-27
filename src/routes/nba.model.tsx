@@ -119,10 +119,8 @@ function PicksTable({ rows, empty, graded }: { rows: NbaModelRow[]; empty: strin
               <td className="px-4 py-2.5">
                 <Link to="/nba/games/$gameId" params={{ gameId: row.game.id }} className="inline-flex items-center gap-2 hover:text-acc">
                   <NbaLogo team={row.game.away.team} className="size-5" />
-                  <span className="font-medium">{row.game.away.team.abbr}</span>
                   <span className="text-faint">@</span>
                   <NbaLogo team={row.game.home.team} className="size-5" />
-                  <span className="font-medium">{row.game.home.team.abbr}</span>
                 </Link>
               </td>
               <td className="px-2 py-2.5 font-mono text-[12px] tabular-nums text-mute">
@@ -150,7 +148,7 @@ function NbaModelPage() {
   const picks = useMemo(() => hoopsLines(rows, "nba"), [rows]);
   const refs = useMemo(() => games.map(hoopsRef), [games]);
   const props = useNbaPropPicks(refs);
-  const logo = useMemo(() => sideLogos(games, (t) => <NbaLogo team={t} className="size-4" />), [games]);
+  const logo = useMemo(() => sideLogos(games, (t) => <NbaLogo team={t} className="size-5" />), [games]);
   const upcoming = useMemo(() => rows.filter((r) => r.game.status !== "final").filter((r) => etDayKey(r.game.date) >= etDayKey(new Date()) || r.game.status === "live"), [rows]);
   const upcomingDays = useMemo(() => {
     const map = new Map<string, NbaModelRow[]>();
@@ -188,6 +186,7 @@ function NbaModelPage() {
           team: (abbr) => <PropTeam league="nba" abbr={abbr} />,
         }}
         lines={{
+          league: "nba",
           picks,
           loading: isLoading,
           posted: true,
@@ -270,7 +269,6 @@ function NbaModelPage() {
                         <td className="px-2 py-2">
                           <Link to="/nba/teams/$teamId" params={{ teamId: r.teamId }} className="inline-flex items-center gap-2 hover:text-acc">
                             <NbaLogo team={r.team} className="size-5" />
-                            <span className="font-medium">{r.team.abbr}</span>
                           </Link>
                         </td>
                         <td className="px-2 py-2 text-right font-mono text-[12px] tabular-nums text-mute">{r.offense.toFixed(1)}</td>

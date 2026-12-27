@@ -75,7 +75,7 @@ function ClaxModelPage() {
     [games, f],
   );
   const logo = useMemo(
-    () => sideLogos(games, (t) => <CbbLogo team={t} className="size-4" />),
+    () => sideLogos(games, (t) => <CbbLogo team={t} className="size-5" />),
     [games],
   );
   return (
@@ -89,6 +89,7 @@ function ClaxModelPage() {
           none: "No player props in college lacrosse yet.",
         }}
         lines={{
+          league: "clax",
           picks,
           loading: q.isLoading || shown.isLoading,
           to: "/clax/games/$gameId",

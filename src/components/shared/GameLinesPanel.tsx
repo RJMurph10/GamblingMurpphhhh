@@ -1,3 +1,4 @@
+import { TeamIcon } from "@/components/shared/TeamText";
 import { useMemo, useState } from "react";
 import { Panel, PanelHeader } from "@/components/shared/booth";
 import { LinesBoard } from "@/components/shared/LinesBoard";
@@ -112,9 +113,12 @@ export function GameLinesPanel({
   const score = (p: string) => {
     const h = periodPoints(hq, p);
     const a = periodPoints(aq, p);
-    return byPeriod && started && h != null && a != null
-      ? `${done(p) ? "" : "So far: "}${away.abbr} ${a} – ${home.abbr} ${h}`
-      : null;
+    return byPeriod && started && h != null && a != null ? (
+      <>
+        {done(p) ? "" : "So far: "}
+        <TeamIcon team={away} /> {a} – <TeamIcon team={home} /> {h}
+      </>
+    ) : null;
   };
   let body: React.ReactNode = null;
   if (cur === "tt") {
@@ -184,7 +188,7 @@ export function GameLinesPanel({
         <>
           {final ? (
             <p className="px-4 pt-3 font-mono text-[11px] text-mute">
-              Final: {away.abbr} {awayScore} – {home.abbr} {homeScore}
+              Final: <TeamIcon team={away} /> {awayScore} – <TeamIcon team={home} /> {homeScore}
             </p>
           ) : null}
           <LinesBoard rows={rows} ctx={ctx} />

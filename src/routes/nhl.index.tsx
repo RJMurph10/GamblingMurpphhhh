@@ -4,15 +4,16 @@ import { getLivePicks } from "@/lib/shared/live-results.functions";
 import { liveRecord } from "@/lib/shared/live-results";
 import { showUpcoming } from "@/lib/shared/season-window";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { PageTitle, Panel, PanelHeader } from "@/components/shared/booth";
+import { PageTitle, Panel, PanelHeader, StatCard } from "@/components/shared/booth";
 import { NhlLogo } from "@/components/nhl/NhlBits";
 import { NhlLivePanel, NhlRecentGames, NhlUpcomingGames } from "@/components/nhl/NhlTables";
 import { buildStandings, hasScore, teamsFromGames } from "@/lib/nhl/nhl";
 import { gradeNhlSeason, type NhlBetRecord } from "@/lib/nhl/nhl-model-v2";
 import { useNhlModelInputs, useNhlSchedule } from "@/lib/nhl/use-nhl";
-import { addTallies, EveryGame, propRuleCard, tallyOf, UnitCards } from "@/components/shared/UnitCards";
+import { BestBetsCard, BestBetsNote } from "@/components/shared/BestBetsCard";
 import { useNhlPropPicks } from "@/components/shared/use-prop-picks";
 import { hoopsRef } from "@/lib/shared/model-tabs";
+import { seasonBest } from "@/lib/shared/season-best";
 
 export const Route = createFileRoute("/nhl/")({
   head: () => ({
@@ -28,11 +29,15 @@ export const Route = createFileRoute("/nhl/")({
   component: NhlDashboard,
 });
 
+const rec = (r: { wins: number; losses: number; pushes: number }) =>
+  `${r.wins}-${r.losses}${r.pushes ? `-${r.pushes}` : ""}`;
 const fmt = (v: number | null) => (v === null ? "—" : v.toFixed(1));
+const note = (...parts: (string | undefined | false)[]) => parts.filter(Boolean).join(" · ");
 const change = (now: number | null, before: number | null | undefined) =>
   now !== null && before !== null && before !== undefined ? Math.round((now - before) * 10) / 10 : null;
 const changeText = (c: number | null) =>
   c === null ? undefined : `${c > 0 ? "▲" : c < 0 ? "▼" : "—"} ${Math.abs(c).toFixed(1)} pts wk/wk`;
+const tone = (c: number | null): "win" | "loss" | "mute" => (c === null || c === 0 ? "mute" : c > 0 ? "win" : "loss");
 
 function NhlDashboard() {
   const { games, isLoading, isError, error } = useNhlSchedule(60_000);
@@ -54,11 +59,13 @@ function NhlDashboard() {
   const weekAgo = useMemo(() => new Date(Date.now() - 7 * 24 * 3_600_000), []);
   const grade = useMemo(() => gradeNhlSeason(games, inputs), [games, inputs]);
   const gradePrev = useMemo(() => gradeNhlSeason(games, inputs, weekAgo), [games, inputs, weekAgo]);
+  const hasPrev = gradePrev.games > 0;
   const pct = (r: NhlBetRecord) => (r.wins + r.losses ? (100 * r.wins) / (r.wins + r.losses) : null);
-  const hasPrev = gradePrev.games > 0 && gradePrev.games !== grade.games;
-  const week = (m: "moneyline" | "puckLine" | "total") =>
-    hasPrev ? changeText(change(pct(grade[m]), pct(gradePrev[m]))) : undefined;
-  // the logged moneyline picks (model vs the no-vig opening price), graded at the logged price
+  const mlChange = hasPrev ? change(pct(grade.moneyline), pct(gradePrev.moneyline)) : null;
+  const totChange = hasPrev ? change(pct(grade.total), pct(gradePrev.total)) : null;
+  const plChange = hasPrev ? change(pct(grade.puckLine), pct(gradePrev.puckLine)) : null;
+  const every = grade.moneyline.units + grade.puckLine.units + grade.total.units;
+  // ★ best bets: the logged picks (model vs the no-vig opening moneyline), graded at the logged price
   const liveQ = useQuery({
     queryKey: ["live-picks", "nhl"],
     queryFn: () => getLivePicks({ data: { league: "nhl" } }),
@@ -69,8 +76,22 @@ function NhlDashboard() {
     () => liveRecord((liveQ.data ?? []).filter((p) => p.market === "moneyline" && p.best)),
     [liveQ.data],
   );
+  const starPrev = useMemo(
+    () =>
+      liveRecord(
+        (liveQ.data ?? []).filter(
+          (p) => p.market === "moneyline" && p.best && Date.parse(p.tip) < weekAgo.getTime(),
+        ),
+      ),
+    [liveQ.data, weekAgo],
+  );
   const refs = useMemo(() => games.map(hoopsRef), [games]);
   const props = useNhlPropPicks(refs);
+  const best = useMemo(
+    () => seasonBest(star, props.picks, { lines: starPrev, at: weekAgo }),
+    [star, starPrev, props.picks, weekAgo],
+  );
+  const loading = isLoading ? "Loading…" : undefined;
 
   const standings = useMemo(() => buildStandings(games), [games]);
   const teams = useMemo(() => teamsFromGames(games), [games]);
@@ -84,34 +105,57 @@ function NhlDashboard() {
           eyebrow={games.length ? "Home dashboard · live NHL schedule" : "Home dashboard"}
           title="Season Pulse"
         />
-        <UnitCards
-          loading={isLoading || props.loading || liveQ.isLoading}
-          cards={[
-            propRuleCard("Blocked shots unders", "nhl-blocks", props.picks),
-            propRuleCard("Shots on goal unders", "nhl-shots", props.picks),
-            { name: "Moneyline vs the opener", posted: tallyOf(star), extra: "posted since Dec 17" },
-            {
-              name: "Every game · not bets",
-              posted: [grade.moneyline, grade.puckLine, grade.total].map(tallyOf).reduce(addTallies),
-            },
-          ]}
-        />
-        <EveryGame
-          loading={isLoading}
-          rows={[
-            { name: "Winners", rec: grade.moneyline, week: week("moneyline") },
-            { name: "Puck line", rec: grade.puckLine, week: week("puckLine") },
-            { name: "Total", rec: grade.total, week: week("total") },
-          ]}
-          note={`${grade.games} games, 1 unit each at ESPN's closing odds, projected from earlier games only.${
-            grade.avgGoals !== null && grade.avgLine !== null
-              ? ` Games average ${fmt(grade.avgGoals)} goals against a line of ${fmt(grade.avgLine)}.`
-              : ""
-          }`}
-        />
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <StatCard
+            label="Win rate · model"
+            value={fmt(pct(grade.moneyline))}
+            unit={pct(grade.moneyline) === null ? undefined : "%"}
+            note={
+              loading ??
+              note(
+                changeText(mlChange),
+                `${rec(grade.moneyline)} picking winners`,
+              )
+            }
+            tone={tone(mlChange)}
+          />
+          <StatCard
+            label="Totals · model"
+            value={fmt(pct(grade.total))}
+            unit={pct(grade.total) === null ? undefined : "%"}
+            note={
+              loading ??
+              note(
+                changeText(totChange),
+                `${rec(grade.total)} O/U`,
+                grade.avgGoals !== null &&
+                  grade.avgLine !== null &&
+                  `games avg ${grade.avgGoals.toFixed(1)} vs line ${grade.avgLine.toFixed(1)}`,
+              )
+            }
+            tone={tone(totChange)}
+          />
+          <StatCard
+            label="Puck line % · model"
+            value={fmt(pct(grade.puckLine))}
+            unit={pct(grade.puckLine) === null ? undefined : "%"}
+            note={
+              loading ??
+              (grade.puckLine.wins + grade.puckLine.losses
+                ? note(changeText(plChange), `${rec(grade.puckLine)} on the puck line`)
+                : "graded only with real puck-line prices · none from ESPN yet")
+            }
+            tone={tone(plChange)}
+          />
+          <BestBetsCard
+            best={best}
+            every={every}
+            loading={isLoading || props.loading || liveQ.isLoading}
+          />
+        </div>
+        <BestBetsNote best={best} loading={isLoading || props.loading} />
         <p className="mt-2 font-mono text-[10px] uppercase tracking-wider text-faint">
-          Flat 1u a pick · backtest = what the rule would have picked this season before it went live Dec 26, at the
-          prices saved then ·{" "}
+          {grade.games} games graded · flat 1u per pick at the closing ESPN odds · each game projected from earlier games only ·{" "}
           <Link to="/nhl/model" className="text-acc">
             Model →
           </Link>

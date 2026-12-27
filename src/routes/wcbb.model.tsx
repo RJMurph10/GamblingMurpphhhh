@@ -63,7 +63,7 @@ function WcbbModelPage() {
   const { games, teams, conferences, rankings, isLoading } = useWcbbSchedule(60_000);
   const rows = useWcbbModel(games);
   const picks = useMemo(() => hoopsLines(rows, "wcbb"), [rows]);
-  const logo = useMemo(() => sideLogos(games, (t) => <WcbbLogo team={t} className="size-4" />), [games]);
+  const logo = useMemo(() => sideLogos(games, (t) => <WcbbLogo team={t} className="size-5" />), [games]);
   const [q, setQ] = useState("");
   const [all, setAll] = useState(false);
   const ratings = useMemo(() => {
@@ -87,6 +87,7 @@ function WcbbModelPage() {
           none: "No player-prop picks in women's college basketball yet: we don't have prop lines saved to test.",
         }}
         lines={{
+          league: "wcbb",
           picks,
           loading: isLoading,
           to: "/wcbb/games/$gameId",

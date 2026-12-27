@@ -1,4 +1,5 @@
 /** Women's college basketball data hooks for the /wcbb pages. */
+import { rememberLogos } from "@/lib/shared/team-logos";
 import { gamePollMs } from "@/lib/shared/live-sync";
 import type { WcbbGameDetail } from "./wcbb";
 import { useMemo } from "react";
@@ -35,6 +36,7 @@ export function useWcbbSchedule(refetchMs: number | false = 60_000) {
     () => withOut(withPollRanks(data.games, polls.data, rankings.data), out.data),
     [data.games, polls.data, rankings.data, out.data],
   );
+  useMemo(() => rememberLogos("wcbb", games), [games]);
   const teams = useMemo(() => new Map<string, WcbbTeamRef>(data.teams.map((t) => [t.id, t])), [data.teams]);
   const conferences = useMemo(
     () => new Map<string, WcbbConference>(data.conferences.map((c) => [c.id, c])),

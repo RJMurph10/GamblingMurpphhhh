@@ -4,6 +4,7 @@
  * donut), and how likely every final margin and total is around the spread and the total (bars,
  * alternate lines). Presentational only.
  */
+import { TeamIcon } from "@/components/shared/TeamText";
 import { BookLogo } from "@/components/shared/BookLogo";
 import { useState, type ReactNode } from "react";
 import { Panel, PredictorDonut } from "@/components/shared/booth";
@@ -74,19 +75,25 @@ export function PregameMarketsPanel({
             <div>
               Spread:{" "}
               <span className="font-mono font-semibold text-foreground">
-                {homeLine == null
-                  ? "—"
-                  : homeLine <= 0
-                    ? `${home.abbr} ${signed(homeLine)}`
-                    : `${away.abbr} ${signed(-homeLine)}`}
+                {homeLine == null ? (
+                  "—"
+                ) : homeLine <= 0 ? (
+                  <>
+                    <TeamIcon team={home} /> {signed(homeLine)}
+                  </>
+                ) : (
+                  <>
+                    <TeamIcon team={away} /> {signed(-homeLine)}
+                  </>
+                )}
               </span>
             </div>
             {view.homeMoneyline != null || view.awayMoneyline != null ? (
               <div className="mt-1">
                 ML:{" "}
                 <span className="font-mono font-semibold text-foreground">
-                  {away.abbr} {americanText(view.awayMoneyline)} / {home.abbr}{" "}
-                  {americanText(view.homeMoneyline)}
+                  <TeamIcon team={away} /> {americanText(view.awayMoneyline)} /{" "}
+                  <TeamIcon team={home} /> {americanText(view.homeMoneyline)}
                 </span>
               </div>
             ) : null}
@@ -349,7 +356,15 @@ function OutcomeChart({
         ) : null}
         <div className="mt-1 flex justify-between font-mono text-[10px] uppercase tracking-wider text-faint">
           <span>{resultText(kind, lo, away, home)}</span>
-          <span>{isMargin ? `${home.abbr} ${signed(homeLine)}` : `Total ${line}`}</span>
+          <span>
+            {isMargin ? (
+              <>
+                <TeamIcon team={home} /> {signed(homeLine)}
+              </>
+            ) : (
+              `Total ${line}`
+            )}
+          </span>
           <span>{resultText(kind, hi, away, home)}</span>
         </div>
       </div>
@@ -359,14 +374,32 @@ function OutcomeChart({
         <thead className="text-mute">
           <tr>
             <th className="py-1 text-left font-normal">
-              {isMargin ? `${home.abbr} line` : "Total"}
+              {isMargin ? (
+                <>
+                  <TeamIcon team={home} /> line
+                </>
+              ) : (
+                "Total"
+              )}
             </th>
             <th className="py-1 text-right font-normal">
-              {isMargin ? `${home.abbr} covers` : "Over"}
+              {isMargin ? (
+                <>
+                  <TeamIcon team={home} /> covers
+                </>
+              ) : (
+                "Over"
+              )}
             </th>
             {altPush ? <th className="py-1 text-right font-normal">Push</th> : null}
             <th className="py-1 text-right font-normal">
-              {isMargin ? `${away.abbr} covers` : "Under"}
+              {isMargin ? (
+                <>
+                  <TeamIcon team={away} /> covers
+                </>
+              ) : (
+                "Under"
+              )}
             </th>
           </tr>
         </thead>

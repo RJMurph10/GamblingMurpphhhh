@@ -263,12 +263,10 @@ export function DraftKingsPropsBoard({ game, away, home }: DraftKingsPropsBoardP
               ) : filter === "away" ? (
                 <>
                   <TeamLogo team={away} className="size-5" />
-                  <span>{away.abbr}</span>
                 </>
               ) : (
                 <>
                   <TeamLogo team={home} className="size-5" />
-                  <span>{home.abbr}</span>
                 </>
               )}
             </button>

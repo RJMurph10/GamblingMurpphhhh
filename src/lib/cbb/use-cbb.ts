@@ -1,4 +1,5 @@
 /** Men's college basketball data hooks for the /cbb pages. */
+import { rememberLogos } from "@/lib/shared/team-logos";
 import { gamePollMs } from "@/lib/shared/live-sync";
 import type { CbbGameDetail } from "./cbb";
 import { useMemo } from "react";
@@ -43,6 +44,7 @@ export function useCbbSchedule(refetchMs: number | false = 60_000) {
     () => withPollRanks(data.games, polls.data, rankings.data),
     [data.games, polls.data, rankings.data],
   );
+  useMemo(() => rememberLogos("cbb", games), [games]);
   const teams = useMemo(
     () => new Map<string, CbbTeamRef>(data.teams.map((t) => [t.id, t])),
     [data.teams],

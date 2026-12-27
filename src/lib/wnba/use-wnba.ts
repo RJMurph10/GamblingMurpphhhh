@@ -1,4 +1,5 @@
 /** WNBA data hooks for the /wnba pages. */
+import { rememberLogos } from "@/lib/shared/team-logos";
 import { gamePollMs } from "@/lib/shared/live-sync";
 import type { WnbaGameDetail } from "./wnba";
 import { useMemo } from "react";
@@ -31,6 +32,7 @@ export function useWnbaSchedule(refetchMs: number | false = 60_000) {
   });
   const data: WnbaSchedule = query.data ?? EMPTY;
   const games = data.games;
+  useMemo(() => rememberLogos("wnba", games), [games]);
   const teams = useMemo(
     () => new Map<string, WnbaTeamRef>(data.teams.map((t) => [t.id, t])),
     [data.teams],

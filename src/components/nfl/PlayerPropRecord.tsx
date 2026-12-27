@@ -7,6 +7,7 @@
  * (scripts/nfl/build-player-props.mjs, rebuilt daily with the prop history). Tapping a box ranks every
  * player that season by units on it, like the team pages' rankings.
  */
+import { AbbrLogo } from "@/components/shared/TeamText";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Panel, PanelHeader } from "@/components/shared/booth";
@@ -232,7 +233,7 @@ function PropRanking({
                 {i + 1}
               </span>
               <span className="min-w-0 flex-1 truncate">
-                {r.name} <span className="font-mono text-[10px] text-faint">{r.team}</span>
+                {r.name} <AbbrLogo league="nfl" abbr={r.team} className="size-4" />
               </span>
               <span className="shrink-0 font-mono text-xs tabular-nums text-mute">{r.rec}</span>
               <span

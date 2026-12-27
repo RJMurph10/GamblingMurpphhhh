@@ -1,4 +1,5 @@
 /** A league's model props: who qualifies now, then each group's live record beside its backtest, 1 unit a bet. */
+import { MatchupText } from "@/components/shared/TeamText";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Panel, PanelHeader } from "@/components/shared/booth";
@@ -44,7 +45,8 @@ function PickRow({ p, league }: { p: ModelPropPick; league: ModelPropsLeague }) 
           {signed(p.edge * 100)}
         </p>
         <p className="font-mono text-[10px] text-faint">
-          {p.game} · <span suppressHydrationWarning>{when(p.date)}</span>
+          <MatchupText league={league} text={p.game} className="size-4" /> ·{" "}
+          <span suppressHydrationWarning>{when(p.date)}</span>
         </p>
       </div>
       <div className="shrink-0 text-right">

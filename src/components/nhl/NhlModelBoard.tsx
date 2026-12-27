@@ -3,6 +3,7 @@
  * learned, track record by season, watch list, units by week, the next slate's picks, graded picks and
  * how it works.
  */
+import { TeamIcon } from "@/components/shared/TeamText";
 import { useMemo } from "react";
 import { Link } from "@tanstack/react-router";
 import { PageTitle, Panel, PanelHeader } from "@/components/shared/booth";
@@ -265,7 +266,7 @@ export function NhlModelBoard({
   const picks = useMemo(() => nhlLines(rows, log ?? []), [rows, log]);
   const refs = useMemo(() => games.map(hoopsRef), [games]);
   const props = useNhlPropPicks(refs);
-  const logo = useMemo(() => sideLogos(games, (team) => <NhlLogo team={team} className="size-4" />), [games]);
+  const logo = useMemo(() => sideLogos(games, (team) => <NhlLogo team={team} className="size-5" />), [games]);
 
   // next slate: the first Eastern day with games still to play
   const nextDay = useMemo(() => {
@@ -300,6 +301,7 @@ export function NhlModelBoard({
               team: (abbr) => <PropTeam league="nhl" abbr={abbr} />,
             }}
             lines={{
+          league: "nhl",
               picks,
               spreadName: "Puck line",
               posted: true,
@@ -431,7 +433,7 @@ export function NhlModelBoard({
                                     <li className="flex items-baseline gap-1.5">
                                       <span className="font-mono text-[9px] uppercase tracking-wider text-faint">G</span>
                                       <span className="text-mute">
-                                        {row.game.away.team.abbr} {f.away.goalie ?? "starter unknown"} · {row.game.home.team.abbr}{" "}
+                                        <TeamIcon team={row.game.away.team} /> {f.away.goalie ?? "starter unknown"} · <TeamIcon team={row.game.home.team} />{" "}
                                         {f.home.goalie ?? "starter unknown"}
                                       </span>
                                     </li>
@@ -440,9 +442,7 @@ export function NhlModelBoard({
                                     <li className="flex items-baseline gap-1.5">
                                       <span className="font-mono text-[9px] uppercase tracking-wider text-faint">REST</span>
                                       <span className="text-mute">
-                                        {[f.away.b2b && `${row.game.away.team.abbr} on a back-to-back`, f.home.b2b && `${row.game.home.team.abbr} on a back-to-back`]
-                                          .filter(Boolean)
-                                          .join(" · ")}
+                                        {f.away.b2b ? <TeamIcon team={row.game.away.team} /> : null} {f.home.b2b ? <TeamIcon team={row.game.home.team} /> : null} on a back-to-back
                                       </span>
                                     </li>
                                   ) : null}
@@ -450,7 +450,7 @@ export function NhlModelBoard({
                                     <li className="flex items-baseline gap-1.5">
                                       <span className="font-mono text-[9px] uppercase tracking-wider text-faint">LINE</span>
                                       <span className="text-mute">
-                                        {row.game.home.team.abbr} opened {oddsText(o.open.mlHome)} → now {oddsText(o.mlHome)}
+                                        <TeamIcon team={row.game.home.team} /> opened {oddsText(o.open.mlHome)} → now {oddsText(o.mlHome)}
                                       </span>
                                     </li>
                                   ) : null}

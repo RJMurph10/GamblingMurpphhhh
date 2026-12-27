@@ -7,6 +7,7 @@ import { useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { BestBetsNow, type BestBetItem } from "@/components/shared/BestBetsNow";
 import { Panel, PanelHeader, StatCard } from "@/components/shared/booth";
+import { splitMatchup, type LogoLeague } from "@/lib/shared/team-logos";
 import type { ShopLeague } from "@/lib/shared/best-lines";
 import {
   bestPicks,
@@ -26,6 +27,7 @@ import {
 } from "@/lib/shared/model-tabs";
 import {
   groupOf,
+  mergePropPicks,
   propGroups,
   propsInCommon,
   propTally,
@@ -213,14 +215,23 @@ function ResultText({ r, units, priced }: { r: string; units: number; priced: bo
   );
 }
 
-function pickText(p: LinePick) {
-  if (p.side === "over" || p.side === "under")
-    return `${p.side === "over" ? "Over" : "Under"} ${p.line}`;
-  const team = p.side === "home" ? p.game.home : p.game.away;
-  return p.market === "moneyline" ? `${team} ML` : `${team} ${signed(p.line ?? 0)}`;
-}
-
 type Logo = (g: GameRef, side: "away" | "home") => ReactNode;
+
+/** The pick with its team's logo: "[logo] +7.5", "[logo] ML", "Over 44.5". */
+function PickName({ p, logo }: { p: LinePick; logo?: Logo }) {
+  if (p.side === "over" || p.side === "under")
+    return (
+      <>
+        {p.side === "over" ? "Over" : "Under"} {p.line}
+      </>
+    );
+  return (
+    <>
+      {logo?.(p.game, p.side) ?? p.game[p.side]}
+      {p.market === "moneyline" ? "ML" : signed(p.line ?? 0)}
+    </>
+  );
+}
 
 function LineRow({ p, to, logo }: { p: LinePick; to: string; logo?: Logo }) {
   const g = p.game;
@@ -235,7 +246,7 @@ function LineRow({ p, to, logo }: { p: LinePick; to: string; logo?: Logo }) {
         <div className="min-w-0 flex-1">
           <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 font-mono text-sm font-semibold">
             {p.stars ? <span className="text-acc">{starText(p.stars)}</span> : null}
-            {pickText(p)}
+            <PickName p={p} logo={logo} />
             {p.price !== null ? (
               <span className="text-xs font-normal text-mute">{odds(p.price)}</span>
             ) : null}
@@ -243,12 +254,10 @@ function LineRow({ p, to, logo }: { p: LinePick; to: string; logo?: Logo }) {
             {p.backtest ? <Chip>Backtest</Chip> : null}
           </p>
           <p className="mt-1 flex items-center gap-1.5 font-mono text-[11px] text-mute">
-            {logo?.(g, "away")}
-            {g.away}
+            {logo?.(g, "away") ?? g.away}
             {s ? <span className="tabular-nums text-foreground">{s[0]}</span> : null}
             <span className="text-faint">@</span>
-            {logo?.(g, "home")}
-            {g.home}
+            {logo?.(g, "home") ?? g.home}
             {s ? <span className="tabular-nums text-foreground">{s[1]}</span> : null}
           </p>
         </div>
@@ -279,6 +288,16 @@ const STAT_UNITS: Record<string, string> = {
 };
 const statName = (m: string) => STAT_UNITS[m] ?? m.toLowerCase();
 
+function Matchup({ text, team }: { text: string; team?: (abbr: string) => ReactNode }) {
+  const m = team ? splitMatchup(text) : null;
+  if (!m) return <>{text}</>;
+  return (
+    <span className="inline-flex items-center gap-1">
+      {team!(m[0])} {m[1]} {team!(m[2])}
+    </span>
+  );
+}
+
 function PropRow({ p, team }: { p: PropPick; team?: (abbr: string) => ReactNode }) {
   return (
     <li className="flex items-start gap-3 px-4 py-2.5">
@@ -294,8 +313,8 @@ function PropRow({ p, team }: { p: PropPick; team?: (abbr: string) => ReactNode 
           {p.side === "over" ? "Over" : "Under"} {p.line} {statName(p.market)}
           {p.price !== null ? <span className="ml-1 text-mute">{odds(p.price)}</span> : null}
         </p>
-        <p className="mt-0.5 font-mono text-[10px] text-faint">
-          {p.game}
+        <p className="mt-1 flex flex-wrap items-center gap-x-1 font-mono text-[10px] text-faint">
+          <Matchup text={p.game} team={team} />
           {p.note ? ` · ${p.note}` : ""}
         </p>
       </div>
@@ -353,6 +372,8 @@ function PickList<T extends { key: string }>({
 }
 
 export interface LinesTab {
+  /** The sport, for logos in pick text. */
+  league: LogoLeague;
   picks: LinePick[];
   /** "Puck line", "Run line". */
   spreadName?: string;
@@ -454,6 +475,7 @@ function LinesView(o: LinesTab) {
       {upcoming.length ? (
         <BestBetsNow
           league={o.bestBets?.league}
+          teams={o.league}
           items={upcoming}
           empty=""
           footnote={o.bestBets?.footnote}
@@ -493,7 +515,8 @@ function PropsView(o: PropsTab) {
     );
   const group = chosen ?? groups.find((g) => count(g.id))?.id ?? groups[0].id;
   const name = groups.find((g) => g.id === group)!.name;
-  const mine = o.picks.filter((p) => groupOf(o.sport, p.market) === group);
+  const raw = o.picks.filter((p) => groupOf(o.sport, p.market) === group);
+  const mine = mergePropPicks(raw);
   const live = mine.filter((p) => !p.backtest);
   const back = mine.filter((p) => p.backtest);
   const { next, done } = splitPicks(mine, (p) => p.when, 8);
@@ -538,7 +561,7 @@ function PropsView(o: PropsTab) {
                 </ul>
               </>
             ) : null}
-            <Rules rows={ruleRows(mine)} />
+            <Rules rows={ruleRows(raw)} />
             {back.length ? (
               <p className="border-t border-line/10 px-4 py-3 text-[11px] text-faint">
                 Backtest: what a rule would have picked before it went live. Overs, unders and home

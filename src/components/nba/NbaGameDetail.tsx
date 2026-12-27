@@ -2,6 +2,7 @@
  * One NBA game, laid out like the NFL game page: header, then Gamecast / Stats / Markets / Props /
  * Information tabs.
  */
+import { AbbrLogo, TeamIcon } from "@/components/shared/TeamText";
 import { starsOf } from "@/lib/shared/star-tiers";
 import { BookLogo } from "@/components/shared/BookLogo";
 import { NbaPropsBoard } from "@/components/nba/NbaPropsBoard";
@@ -752,17 +753,17 @@ function ModelCard({ row }: { row: NbaModelRow }) {
       </div>
       <div className="mt-1 flex justify-between font-mono text-[10px] uppercase tracking-wider text-mute">
         <span>
-          {game.away.team.abbr} {pct(1 - pred.homeWinProb, 0)}
+          <TeamIcon team={game.away.team} /> {pct(1 - pred.homeWinProb, 0)}
         </span>
         <span>
-          {game.home.team.abbr} {pct(pred.homeWinProb, 0)}
+          <TeamIcon team={game.home.team} /> {pct(pred.homeWinProb, 0)}
         </span>
       </div>
       <dl className="mt-4 space-y-2 text-sm">
         <div className="flex justify-between gap-3">
           <dt className="text-mute">Winner</dt>
           <dd className={`font-mono ${result(row.moneyline.result)}`}>
-            {fav.abbr} by {Math.abs(pred.margin).toFixed(1)}
+            <TeamIcon team={fav} /> by {Math.abs(pred.margin).toFixed(1)}
             {row.moneyline.result ? ` · ${row.moneyline.result}` : ""}
           </dd>
         </div>
@@ -823,11 +824,11 @@ function LinesCard({ game }: { game: NbaGame }) {
             </dd>
           </div>
           <div className="flex justify-between">
-            <dt className="text-mute">{game.away.team.abbr} moneyline</dt>
+            <dt className="text-mute"><TeamIcon team={game.away.team} /> moneyline</dt>
             <dd className="font-mono">{o.mlAway ?? "—"}</dd>
           </div>
           <div className="flex justify-between">
-            <dt className="text-mute">{game.home.team.abbr} moneyline</dt>
+            <dt className="text-mute"><TeamIcon team={game.home.team} /> moneyline</dt>
             <dd className="font-mono">{o.mlHome ?? "—"}</dd>
           </div>
         </dl>
@@ -873,7 +874,7 @@ function BoxScore({
             aria-pressed={i === side}
             className={`rounded-full px-3 py-1 font-mono text-[11px] uppercase tracking-wider ring-1 ${i === side ? "bg-acc/10 text-acc ring-acc/25" : "bg-panel2 text-mute ring-line/10 hover:text-acc"}`}
           >
-            {x.abbr}
+            <AbbrLogo league="nba" abbr={x.abbr} />
           </button>
         ))}
       </div>
@@ -984,11 +985,9 @@ function TeamStats({
       <div className="grid grid-cols-[1fr_auto_1fr] items-center font-mono text-[10px] uppercase tracking-wider text-mute">
         <span className="flex items-center gap-2">
           <NbaLogo team={game.away.team} className="size-6" />
-          {game.away.team.abbr}
         </span>
         <span />
         <span className="flex items-center justify-end gap-2">
-          {game.home.team.abbr}
           <NbaLogo team={game.home.team} className="size-6" />
         </span>
       </div>

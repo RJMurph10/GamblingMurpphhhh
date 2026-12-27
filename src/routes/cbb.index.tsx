@@ -1,3 +1,4 @@
+import { TeamIcon } from "@/components/shared/TeamText";
 import { useMemo } from "react";
 import { showUpcoming } from "@/lib/shared/season-window";
 import { BetTiming } from "@/components/shared/BetTiming";
@@ -280,7 +281,7 @@ function CbbDashboard() {
                   >
                     <span className="text-acc">{"★".repeat(stars)}</span>
                     <span className="min-w-0 flex-1 truncate" suppressHydrationWarning>
-                      {r.game.away.team.abbr} @ {r.game.home.team.abbr} ·{" "}
+                      <TeamIcon team={r.game.away.team} /> @ <TeamIcon team={r.game.home.team} /> ·{" "}
                       {r.game.status === "live"
                         ? "live"
                         : new Date(r.game.date).toLocaleString([], {

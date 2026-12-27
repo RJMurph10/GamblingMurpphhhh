@@ -27,10 +27,25 @@ import { useMlbPastWeather, useMlbSchedule } from "@/lib/mlb/use-mlb";
 import { getLivePicks } from "@/lib/shared/live-results.functions";
 import { liveRecord } from "@/lib/shared/live-results";
 import type { HomeModel } from "@/lib/shared/home-models";
-import { getModelProps } from "@/lib/shared/model-props.functions";
-import { modelPropsRecord, modelPropStars, type ModelPropPick } from "@/lib/shared/model-props";
+import { useNhlSchedule } from "@/lib/nhl/use-nhl";
+import {
+  useBackfillPropPicks,
+  useCfbPropPicks,
+  useNbaPropPicks,
+  useNflPropPicks,
+  useNhlPropPicks,
+} from "@/components/shared/use-prop-picks";
+import { footballRef, hoopsRef, tally } from "@/lib/shared/model-tabs";
+import { backfillLinePicks, gameFinder, type PropPick } from "@/lib/shared/prop-picks";
+import {
+  addPropPoints,
+  addTallies,
+  recOf,
+  seasonBest,
+  tallyOf,
+  type Rec,
+} from "@/lib/shared/season-best";
 
-type Rec = { wins: number; losses: number; pushes: number; units: number };
 type Report = (m: HomeModel | null) => void;
 
 /** The days from the first finished game to today, for a units-over-time line (one point a day). */
@@ -120,7 +135,9 @@ export function NflProbe({ report }: { report: Report }) {
   useEffect(() => {
     void pastRunsReady().then(() => setRunsReady(true));
   }, []);
-  const ready = runsReady && Boolean(live.data && prior.data && hist.data);
+  const refs = useMemo(() => source.map(footballRef), [source]);
+  const props = useNflPropPicks(refs);
+  const ready = runsReady && !props.loading && Boolean(live.data && prior.data && hist.data);
   const value = useMemo(() => {
     if (!ready) return null;
     const { games, currentSeason, upcoming, qbRows } = readHistory(hist.data);
@@ -137,8 +154,14 @@ export function NflProbe({ report }: { report: Report }) {
       { qbRows },
     );
     const bets = summarizeModel(rows, "bets");
-    return model("nfl", bets.overall, weekPoints(bets.unitsByWeek, source), String(currentSeason));
-  }, [ready, source, prior.data, hist.data, forecasts]);
+    return withProps(
+      "nfl",
+      bets.overall,
+      weekPoints(bets.unitsByWeek, source),
+      props.picks,
+      String(currentSeason),
+    );
+  }, [ready, source, prior.data, hist.data, forecasts, props.picks]);
   useReport(ready, value, report);
   return null;
 }
@@ -146,63 +169,49 @@ export function NflProbe({ report }: { report: Report }) {
 export function CfbProbe({ report }: { report: Report }) {
   const { games, isLoading } = useCfbSchedule(false);
   const prior = useCfbPriorSeason();
-  const ready = !isLoading && games.length > 0;
+  const props = useCfbPropPicks();
+  const ready = !isLoading && games.length > 0 && !props.loading;
   const value = useMemo(() => {
     if (!ready) return null;
     const bets = summarizeModel(runCfbModel(games, prior), "bets");
     const dates = games.map((g) => g.kickoffIso ?? "").filter(Boolean);
-    return model("cfb", bets.overall, weekPoints(bets.unitsByWeek, games), seasonOf(dates));
-  }, [ready, games, prior]);
+    return withProps(
+      "cfb",
+      bets.overall,
+      weekPoints(bets.unitsByWeek, games),
+      props.picks,
+      seasonOf(dates),
+    );
+  }, [ready, games, prior, props.picks]);
   useReport(ready, value, report);
   return null;
 }
 
-/** A record with a league's live ★ prop picks added, day by day (tracked picks without a star don't count). */
-export function withStarProps(
-  r: Rec,
-  points: [number, number][],
-  picks: ModelPropPick[],
-): { rec: Rec; points: [number, number][] } {
-  const stars = picks.filter((p) => p.stars > 0 && p.result && p.result !== "void");
-  if (!stars.length) return { rec: r, points };
-  const add = modelPropsRecord(stars);
-  const at = (t: number) =>
-    modelPropsRecord(stars.filter((p) => Date.parse(p.date) + 3 * 3_600_000 <= t)).units;
-  const base = points.length ? points : [];
-  const last = base.length ? base[base.length - 1] : [Date.now(), 0];
-  return {
-    rec: {
-      wins: r.wins + add.wins,
-      losses: r.losses + add.losses,
-      pushes: r.pushes + add.pushes,
-      units: r.units + add.units,
-    },
-    points: [
-      ...base.slice(0, -1).map(([t, u]) => [t, u + at(t)] as [number, number]),
-      [last[0], last[1] + add.units],
-    ],
-  };
+/** The league's ★ record with its ★ props, the same way its dashboard counts it. */
+function withProps(
+  league: string,
+  lines: Rec,
+  pts: [number, number][],
+  picks: PropPick[],
+  span: string,
+) {
+  return model(league, recOf(seasonBest(lines, picks).all), addPropPoints(pts, picks), span);
 }
 
 export function NbaProbe({ report }: { report: Report }) {
   const { games, isLoading } = useNbaSchedule(false);
   const rows = useNbaModelRows(games);
-  const props = useQuery({
-    queryKey: ["model-props", "nba"],
-    queryFn: () => getModelProps({ data: { league: "nba" } }),
-    staleTime: 5 * 60_000,
-    retry: 1,
-  });
-  const ready = !isLoading && games.length > 0 && !props.isLoading;
+  const refs = useMemo(() => games.map(hoopsRef), [games]);
+  const props = useNbaPropPicks(refs);
+  const ready = !isLoading && games.length > 0 && !props.loading;
   const value = useMemo(() => {
     if (!ready) return null;
     const dates = games.filter((g) => g.status === "final").map((g) => g.date);
     const pts = dayCutoffs(dates).map(
       (d) => [d.getTime(), summarizeNba(rows, "bets", d).overall.units] as [number, number],
     );
-    const all = withStarProps(summarizeNba(rows, "bets").overall, pts, props.data?.picks ?? []);
-    return model("nba", all.rec, all.points, seasonOf(dates));
-  }, [ready, games, rows, props.data]);
+    return withProps("nba", summarizeNba(rows, "bets").overall, pts, props.picks, seasonOf(dates));
+  }, [ready, games, rows, props.picks]);
   useReport(ready, value, report);
   return null;
 }
@@ -238,7 +247,20 @@ export function CbbProbe({ report }: { report: Report }) {
 export function WnbaProbe({ report }: { report: Report }) {
   const { games, isLoading } = useWnbaSchedule(false);
   const rows = useWnbaModel(games);
-  const { ready, value } = useGraded("wnba", games, rows, isLoading, gradeWnbaSeason);
+  const refs = useMemo(() => games.map(hoopsRef), [games]);
+  const props = useBackfillPropPicks("wnba", refs);
+  const ready = !isLoading && games.length > 0 && !props.loading;
+  const value = useMemo(() => {
+    if (!ready) return null;
+    const dates = games.filter((g) => g.status === "final").map((g) => g.date);
+    const streak = backfillLinePicks(props.season, gameFinder(refs), ["wnba-streak"]);
+    const upTo = (d: Date) => tally(streak.filter((p) => Date.parse(p.game.when) < d.getTime()));
+    const pts = dayCutoffs(dates).map(
+      (d) => [d.getTime(), gradeWnbaSeason(rows, d).best.units + upTo(d).u] as [number, number],
+    );
+    const lines = recOf(addTallies(tallyOf(gradeWnbaSeason(rows).best), tally(streak)));
+    return withProps("wnba", lines, pts, props.picks, seasonOf(dates));
+  }, [ready, games, rows, refs, props.season, props.picks]);
   useReport(ready, value, report);
   return null;
 }
@@ -267,20 +289,17 @@ export function MlbProbe({ report }: { report: Report }) {
   return null;
 }
 
-/** The NHL's posted picks: the logged moneylines at the logged price, plus its live ★ props (blocked shots unders). */
+/** The NHL: the logged moneylines at the logged price, plus its ★ props (blocked shots unders). */
 export function NhlProbe({ report }: { report: Report }) {
   const q = useQuery({
     queryKey: ["live-picks", "nhl"],
     queryFn: () => getLivePicks({ data: { league: "nhl" } }),
     staleTime: 10 * 60_000,
   });
-  const props = useQuery({
-    queryKey: ["model-props", "nhl"],
-    queryFn: () => getModelProps({ data: { league: "nhl" } }),
-    staleTime: 5 * 60_000,
-    retry: 1,
-  });
-  const ready = !q.isLoading && !props.isLoading;
+  const { games, isLoading } = useNhlSchedule(false);
+  const refs = useMemo(() => games.map(hoopsRef), [games]);
+  const props = useNhlPropPicks(refs);
+  const ready = !q.isLoading && !isLoading && !props.loading;
   const value = useMemo(() => {
     const picks = (q.data ?? []).filter((p) => p.market === "moneyline" && p.best);
     const days = [...new Set(picks.filter((p) => p.result).map((p) => p.day))].sort();
@@ -291,16 +310,9 @@ export function NhlProbe({ report }: { report: Report }) {
           number,
         ],
     );
-    // the file has no stars for the NHL: its rules' own do
-    const all = withStarProps(
-      liveRecord(picks),
-      pts,
-      (props.data?.picks ?? [])
-        .filter((p) => modelPropStars("nhl", p) > 0)
-        .map((p) => ({ ...p, stars: 1 })),
-    );
-    return model("nhl", all.rec, all.points, seasonOf(days));
-  }, [q.data, props.data]);
+    const dates = games.filter((g) => g.status === "final").map((g) => g.date);
+    return withProps("nhl", liveRecord(picks), pts, props.picks, seasonOf(dates));
+  }, [q.data, props.picks, games]);
   useReport(ready, value, report);
   return null;
 }

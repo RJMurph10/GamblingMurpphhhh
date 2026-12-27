@@ -7,6 +7,10 @@ import { NbaLivePanel, NbaRecentGames, NbaUpcomingGames } from "@/components/nba
 import { hasScore, isRatedGame } from "@/lib/nba/nba";
 import { summarizeNba, unitsText } from "@/lib/nba/nba-model";
 import { useNbaModelRows, useNbaPlayerIndex, useNbaSchedule, useNbaStandings, useNbaTeams } from "@/lib/nba/use-nba";
+import { BestBetsCard, BestBetsNote } from "@/components/shared/BestBetsCard";
+import { useNbaPropPicks } from "@/components/shared/use-prop-picks";
+import { hoopsRef } from "@/lib/shared/model-tabs";
+import { seasonBest } from "@/lib/shared/season-best";
 
 export const Route = createFileRoute("/nba/")({
   head: () => ({
@@ -56,6 +60,12 @@ function NbaDashboard() {
   const allPrev = useMemo(() => summarizeNba(rows, "predictions", weekAgo), [rows, weekAgo]);
   const bets = useMemo(() => summarizeNba(rows, "bets"), [rows]);
   const betsPrev = useMemo(() => summarizeNba(rows, "bets", weekAgo), [rows, weekAgo]);
+  const refs = useMemo(() => games.map(hoopsRef), [games]);
+  const props = useNbaPropPicks(refs);
+  const best = useMemo(
+    () => seasonBest(bets.overall, props.picks, { lines: betsPrev.overall, at: weekAgo }),
+    [bets, betsPrev, props.picks, weekAgo],
+  );
   const hasPrev = allPrev.moneyline.wins + allPrev.moneyline.losses > 0;
 
   const played = games.filter((g) => g.status === "final" && isRatedGame(g) && hasScore(g));
@@ -68,7 +78,6 @@ function NbaDashboard() {
   const mlChange = hasPrev ? change(all.moneyline.winPct, allPrev.moneyline.winPct) : null;
   const spreadChange = hasPrev ? change(all.spread.winPct, allPrev.spread.winPct) : null;
   const totalChange = hasPrev ? change(all.total.winPct, allPrev.total.winPct) : null;
-  const unitsChange = hasPrev ? Math.round((bets.overall.units - betsPrev.overall.units) * 100) / 100 : null;
   const loading = isLoading ? "Loading…" : undefined;
 
   // Player leaders: points per game, ignoring players with only a handful of games.
@@ -116,22 +125,9 @@ function NbaDashboard() {
             note={loading ?? note(changeText(spreadChange), `${rec(all.spread)} ATS`)}
             tone={tone(spreadChange)}
           />
-          <StatCard
-            label="Model edge · ★ best bets"
-            value={unitsText(bets.overall.units)}
-            note={
-              loading ??
-              note(
-                unitsChange !== null && `${unitsChange > 0 ? "▲" : unitsChange < 0 ? "▼" : "—"} ${Math.abs(unitsChange).toFixed(2)}u wk/wk`,
-                bets.overall.roi === null
-                  ? "No best bets graded yet"
-                  : `${rec(bets.overall)} · ROI ${bets.overall.roi > 0 ? "+" : ""}${bets.overall.roi.toFixed(1)}%`,
-                `every pick ${unitsText(all.overall.units)}`,
-              )
-            }
-            tone={bets.overall.units > 0 ? "win" : bets.overall.units < 0 ? "loss" : "mute"}
-          />
+          <BestBetsCard best={best} every={all.overall.units} loading={isLoading || props.loading} />
         </div>
+        <BestBetsNote best={best} loading={isLoading || props.loading} />
         <p className="mt-2 font-mono text-[10px] uppercase tracking-wider text-faint">
           {played.length} games graded · flat 1u per pick at -110 · picks made before tip-off from earlier games only ·{" "}
           <Link to="/nba/model" className="text-acc">

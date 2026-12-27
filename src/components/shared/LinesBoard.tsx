@@ -118,7 +118,6 @@ export function LinesBoard({ rows, ctx }: { rows: MarketRow[]; ctx: BoardCtx }) 
                 <div className="truncate font-disp text-sm font-semibold uppercase tracking-tight">
                   {t.name}
                 </div>
-                <div className="font-mono text-[10px] text-faint">{t.abbr}</div>
               </div>
             </div>,
             <OddsCell
@@ -142,7 +141,7 @@ export function LinesBoard({ rows, ctx }: { rows: MarketRow[]; ctx: BoardCtx }) 
       <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[10px] text-faint">
         {openSpLine != null && openSpLine !== sp.main ? (
           <span>
-            Spread opened {ctx.home.abbr} {sign(openSpLine)}
+            Spread opened {ctx.home.logo("size-4 inline-block align-middle")} {sign(openSpLine)}
           </span>
         ) : null}
         {openTotLine != null && openTotLine !== tot.main ? (
@@ -150,9 +149,10 @@ export function LinesBoard({ rows, ctx }: { rows: MarketRow[]; ctx: BoardCtx }) 
         ) : null}
         {three.offers.some(Boolean) ? (
           <span>
-            3-way (tie wins): {ctx.away.abbr}{" "}
+            3-way (tie wins): {ctx.away.logo("size-4 inline-block align-middle")}{" "}
             {three.offers[0] ? fmtOdds(three.offers[0].price) : "—"} · Tie{" "}
-            {three.offers[2] ? fmtOdds(three.offers[2].price) : "—"} · {ctx.home.abbr}{" "}
+            {three.offers[2] ? fmtOdds(three.offers[2].price) : "—"} ·{" "}
+            {ctx.home.logo("size-4 inline-block align-middle")}{" "}
             {three.offers[1] ? fmtOdds(three.offers[1].price) : "—"}
           </span>
         ) : null}

@@ -188,7 +188,6 @@ export function MlbLiveScoreboard({ game }: { game: MlbGame }) {
                 <td className="py-0.5 text-left">
                   <span className="inline-flex items-center gap-1.5">
                     <MlbLogo team={x.team} className="size-4" />
-                    {x.team.abbr}
                   </span>
                 </td>
                 <td className="font-semibold tabular-nums">{x.score ?? 0}</td>

@@ -107,13 +107,14 @@ function CbaseModelPage() {
           none: "No player-prop picks in college baseball yet: we don't have prop lines saved to test.",
         }}
         lines={{
+          league: "cbase",
           picks,
           loading: isLoading,
           to: "/cbase/games/$gameId",
           logo: (g, side) => {
             const key = teams.get(g.id)?.[side];
             const team = key ? data?.teams[key] : undefined;
-            return team ? <CbaseLogo team={team} className="size-4" /> : null;
+            return team ? <CbaseLogo team={team} className="size-5" /> : null;
           },
           spreadName: "Run line",
           more: (

@@ -236,10 +236,11 @@ export function nflPropPicks(f: {
       }),
     );
   const q = f.qb;
-  // picks posted under the old 8% bar keep the ★ they had
-  const qbStars = (edge: number): StarCount => (edge >= QB_STAR_EDGE ? starsOf("nfl-qb-over") : 1);
+  // picks posted under the old 8% bar keep the ★ they had; today's rule wouldn't fill them in
+  const qbStars = (edge: number, day: string): StarCount =>
+    edge >= QB_STAR_EDGE ? starsOf("nfl-qb-over") : day < STARS_FROM ? 0 : 1;
   for (const p of q?.picks ?? [])
-    add("nfl-qb-over", qbStars(p[6] / p[4] - 1), p, "over", "Pass yds", p[4], p[5], {
+    add("nfl-qb-over", qbStars(p[6] / p[4] - 1, p[0]), p, "over", "Pass yds", p[4], p[5], {
       result: p[8],
       actual: p[7],
       note: `projected ${Math.round(p[6])}`,
@@ -252,7 +253,7 @@ export function nflPropPicks(f: {
   const starts = q?.rule.minStarts ?? 3;
   for (const u of q?.upcoming ?? [])
     if (isQbStar(u[0], u[7]) && (u[8] ?? starts) >= starts)
-      add("nfl-qb-over", qbStars(u[7]), u, "over", "Pass yds", u[4], u[5], {
+      add("nfl-qb-over", qbStars(u[7], u[0]), u, "over", "Pass yds", u[4], u[5], {
         note: `projected ${Math.round(u[6])}`,
       });
   const w = f.weather;
@@ -501,16 +502,31 @@ export function backfillLinePicks(
   });
 }
 
-/** One bet a prop: two rules on the same prop count once, a posted pick before a backtest. */
+const betKey = (p: PropPick) =>
+  `${p.when.slice(0, 13)}|${propKey("", p.player)}|${p.market}|${p.side}`;
+/**
+ * One row a bet: when two rules pick the same prop it shows once, with both reasons. A posted pick comes
+ * before a backtest, then the one with more stars.
+ */
+export function mergePropPicks(picks: PropPick[]): PropPick[] {
+  const by = new Map<string, PropPick[]>();
+  for (const p of picks) by.set(betKey(p), [...(by.get(betKey(p)) ?? []), p]);
+  return [...by.values()].map((same) => {
+    if (same.length === 1) return same[0];
+    const [main] = [...same].sort(
+      (a, b) =>
+        Number(!!a.backtest) - Number(!!b.backtest) ||
+        Number(b.result === "win" || b.result === "loss") -
+          Number(a.result === "win" || a.result === "loss") ||
+        b.stars - a.stars,
+    );
+    const notes = [main, ...same].flatMap((p) => (p.note ? [p.note] : []));
+    return { ...main, note: [...new Set(notes)].join(" · ") || undefined };
+  });
+}
+/** A record that counts each bet once. */
 export function propTally(picks: PropPick[]): Tally {
-  const by = new Map<string, PropPick>();
-  for (const p of picks) {
-    if (!p.result || p.result === "void") continue;
-    const k = `${p.when.slice(0, 13)}|${propKey("", p.player)}|${p.market}|${p.side}`;
-    const had = by.get(k);
-    if (!had || (had.backtest && !p.backtest)) by.set(k, p);
-  }
-  return tally([...by.values()]);
+  return tally(mergePropPicks(picks.filter((p) => p.result && p.result !== "void")));
 }
 
 /** What the graded picks have in common: overs and unders, home and road players. */

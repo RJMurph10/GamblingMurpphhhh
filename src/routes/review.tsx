@@ -1,3 +1,5 @@
+import { type LogoLeague } from "@/lib/shared/team-logos";
+import { MatchupText } from "@/components/shared/TeamText";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -123,6 +125,19 @@ function TrialRow({ t }: { t: Trial }) {
   );
 }
 
+/** A rule's sport, for the logos: "nfl-wind" says it; a prop lead has its own table row. */
+const LEAGUE_ID: Record<string, LogoLeague> = {
+  NFL: "nfl",
+  NBA: "nba",
+  NHL: "nhl",
+  MLB: "mlb",
+  WNBA: "wnba",
+};
+function leagueOf(rule: string): LogoLeague {
+  const name = (TIER_RULES as Record<string, TierRule>)[rule]?.league ?? "";
+  return LEAGUE_ID[name] ?? (rule.split("-")[0] as LogoLeague);
+}
+
 function Picks({ title, list }: { title: string; list: ReviewPick[] }) {
   const [all, setAll] = useState(false);
   return (
@@ -136,7 +151,8 @@ function Picks({ title, list }: { title: string; list: ReviewPick[] }) {
               <span className="text-foreground">{reasonLabel(p.reason)}</span> · {p.story}
             </p>
             <p className="mt-0.5 font-mono text-[10px] text-faint">
-              {day(p.date)} · {p.game}
+              {day(p.date)} ·{" "}
+              <MatchupText league={leagueOf(p.rule)} text={p.game} className="size-4" />
             </p>
           </li>
         ))}
