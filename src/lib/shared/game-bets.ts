@@ -6,7 +6,7 @@
 import { isStrongWind } from "@/lib/nfl/wind-stars";
 import { LEADS, leadRecord, type LeadPick } from "./prop-leads";
 import type { TrackedProp } from "./bet-progress";
-import type { LivePick } from "./live-results";
+import { liveRecord, type LivePick } from "./live-results";
 import { modelPropStars, propKey, type ModelPropPick } from "./model-props";
 import { starsOf, TIER_RULES, trackedStars, type StarCount, type TierRuleId } from "./star-tiers";
 import type { PostedUnder, UndersPick } from "@/lib/cfb/prop-unders";
@@ -253,35 +253,59 @@ const loggedStars = (league: "nfl" | "nhl" | "mlb", p: LivePick) => {
   return id in TIER_RULES ? starsOf(id as TierRuleId) : 1;
 };
 
+/** NHL: the rested home team's stars now. None until it's ahead on enough live picks. */
+export function restStars(picks: LivePick[]): StarCount {
+  const r = liveRecord(picks.filter((p) => p.tag === "rested"));
+  return trackedStars("nhl-rest", [r.wins + r.losses, r.units]);
+}
+
+/**
+ * NHL: one moneyline a game. The rest rule and the model on the same team share a line; on opposite teams the
+ * model's pick shows, which has the better record.
+ */
+function oneMoneyline(list: LivePick[]): { p: LivePick; also: boolean }[] {
+  const star = list.find((p) => p.tag !== "rested");
+  const rest = list.find((p) => p.tag === "rested");
+  if (star && rest)
+    return list.filter((p) => p !== rest).map((p) => ({ p, also: p.pick === rest.pick }));
+  return list.map((p) => ({ p, also: false }));
+}
+const REST_WHY = "Rested home team vs a team on a back-to-back";
+
 /** Picks from a league's live log on one game, at the line first posted. Dropped picks don't show. */
 export function loggedBets(
   picks: LivePick[],
   league: "nfl" | "nhl" | "mlb",
   gameId: string,
 ): GameBet[] {
-  return picks
-    .filter((p) => p.best && !p.dropped && p.id.startsWith(`${gameId}-`))
-    .map((p) => {
-      const nhl = league === "nhl";
-      return {
-        key: p.market,
-        // NHL moneylines beat the opener in past seasons but aren't proven against DraftKings
-        stars: nhl ? 0 : loggedStars(league, p),
-        label: nhl ? "Tracked" : "Best bet",
-        text: `${p.pick}${nhl && p.price ? ` (${american(p.price)})` : ""}`,
-        team: p.market === "total" ? undefined : p.pick.split(" ")[0],
-        why: [
-          (p.tag && TAGS[p.tag]) ||
-            (nhl ? "Model beats the opening price" : "Model under at the opener"),
-          p.note,
-          p.latest !== null && p.latest !== p.line && !p.result && p.market !== "moneyline"
-            ? `line now ${p.market === "spread" && p.latest > 0 ? "+" : ""}${p.latest}`
-            : "",
-        ]
-          .filter(Boolean)
-          .join(" · "),
-        to: league === "nfl" ? "/model" : `/${league}/model`,
-        result: p.result,
-      };
-    });
+  const list = picks.filter(
+    (p) => (p.best || p.tag === "rested") && !p.dropped && p.id.startsWith(`${gameId}-`),
+  );
+  const nhl = league === "nhl";
+  const rest = nhl ? restStars(picks) : 0;
+  return (nhl ? oneMoneyline(list) : list.map((p) => ({ p, also: false }))).map(({ p, also }) => {
+    const byRest = nhl && p.tag === "rested";
+    const stars = nhl ? (byRest || also ? rest : 0) : loggedStars(league, p);
+    return {
+      key: p.market,
+      // NHL moneylines beat the opener in past seasons but aren't proven against DraftKings
+      stars,
+      label: stars ? "Best bet" : "Tracked",
+      text: `${p.pick}${nhl && p.price ? ` (${american(p.price)})` : ""}`,
+      team: p.market === "total" ? undefined : p.pick.split(" ")[0],
+      why: [
+        (p.tag && TAGS[p.tag]) ||
+          (byRest ? REST_WHY : nhl ? "Model beats the opening price" : "Model under at the opener"),
+        also ? `also: ${REST_WHY.toLowerCase()}` : "",
+        p.note,
+        p.latest !== null && p.latest !== p.line && !p.result && p.market !== "moneyline"
+          ? `line now ${p.market === "spread" && p.latest > 0 ? "+" : ""}${p.latest}`
+          : "",
+      ]
+        .filter(Boolean)
+        .join(" · "),
+      to: league === "nfl" ? "/model" : `/${league}/model`,
+      result: p.result,
+    };
+  });
 }

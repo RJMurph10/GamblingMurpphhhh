@@ -87,6 +87,35 @@ describe("picks on a game page", () => {
     ).toMatchObject({ stars: 0, label: "Tracked", text: "BOS (+120)" });
   });
 
+  it("shows one NHL moneyline a game, and the rest rule only earns a ★ on live picks", () => {
+    const ml = (over: object) =>
+      log({ market: "moneyline", price: -140, pick: "BOS ML", tag: "star", ...over });
+    const rest = (over: object = {}) =>
+      ml({ id: "401873145-rest", tag: "rested", best: false, ...over });
+    const bets = (...p: never[]) => loggedBets(p, "nhl", "401873145");
+    expect(bets(rest())).toMatchObject([
+      {
+        stars: 0,
+        label: "Tracked",
+        text: "BOS ML (−140)",
+        why: "Rested home team vs a team on a back-to-back",
+      },
+    ]);
+    // the same team twice is one bet; on opposite teams the model's pick shows
+    const same = bets(ml({}), rest());
+    expect(same).toHaveLength(1);
+    expect(same[0].why).toMatch(/also: rested home team/);
+    expect(bets(ml({ pick: "NYR ML" }), rest()).map((b) => b.text)).toEqual(["NYR ML (−140)"]);
+    // 50 live picks and ahead: a ★. Ahead on fewer, or behind: still tracked
+    const past = (n: number, won: number) =>
+      Array.from({ length: n }, (_, i) =>
+        rest({ id: `${i}-rest`, result: i < won ? "win" : "loss", units: i < won ? 0.71 : -1 }),
+      );
+    expect(bets(rest(), ...past(50, 32))[0]).toMatchObject({ stars: 1, label: "Best bet" });
+    expect(bets(rest(), ...past(49, 32))[0].stars).toBe(0);
+    expect(bets(rest(), ...past(50, 26))[0].stars).toBe(0);
+  });
+
   it("drops rebound unders the newer model is against, and shows one it also picked once", () => {
     const slate = (player: string) =>
       ({

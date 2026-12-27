@@ -1,6 +1,7 @@
 /**
  * How many stars every rule gets, worked out from its record. Stars show strength only: every bet is 1 unit.
  *
+ *   Every star needs a winning record as well as a profit (owner, December 26, 2026).
  *   ★    up in all but one of the last five seasons (at least three)
  *   ★★   up in every one of them
  *   ★★★  ★★, plus 100+ bets on record, a 10%+ return, a range of results (95%) that stays above break-even, and a
@@ -502,6 +503,18 @@ export const TIER_RULES = {
     unseen: [277, 7],
     tracked: true,
   },
+  "nhl-rest": {
+    league: "NHL",
+    name: "Rested home team vs a team on a back-to-back, moneyline",
+    won: 523,
+    lost: 338,
+    units: 29.8,
+    up: 4,
+    of: 5,
+    tracked: true,
+    cap: [1, "+3.1% at the opener since 2011-12, and only +1.2% at the close"],
+    note: "Opening prices, except 2022-23 (closing). Bet it early",
+  },
   "nhl-shots": {
     league: "NHL",
     name: "Shots on goal unders",
@@ -575,6 +588,16 @@ export const TIER_RULES = {
     up: 4,
     of: 5,
     unseen: [265, 49],
+  },
+  "wcbb-short-ml": {
+    league: "Women's college",
+    name: "Short-handed opponent, ratings agree, moneyline -250 to +150",
+    won: 86,
+    lost: 36,
+    units: 39.8,
+    up: 5,
+    of: 5,
+    note: "2021-22 to 2025-26. No bets yet this season",
   },
   "wcbb-tourney-strong": {
     league: "Women's college",
@@ -773,7 +796,7 @@ export function clearOfLuck(r: Pick<TierRecord, "won" | "lost" | "units">): bool
 
 /** Stars from the seasons alone: 0 (falls short), 1 (all but one up) or 2 (every one up). */
 export function seasonStars(r: TierRecord): 0 | 1 | 2 {
-  if (r.of < 3 || r.units <= 0 || r.up < r.of - 1) return 0;
+  if (r.of < 3 || r.units <= 0 || r.won <= r.lost || r.up < r.of - 1) return 0;
   return r.up === r.of ? 2 : 1;
 }
 

@@ -31,7 +31,7 @@ import {
   type WcbbGameDetail,
   type WcbbPlay,
 } from "@/lib/wcbb/wcbb";
-import { shortText, type WcbbModelRow } from "@/lib/wcbb/wcbb-model";
+import { shortMlText, shortText, type WcbbModelRow } from "@/lib/wcbb/wcbb-model";
 import { withLiveDetail, TEN_MINUTE_QUARTERS } from "@/lib/shared/live-sync";
 import { useWcbbGameDetail, useWcbbModel, useWcbbSchedule } from "@/lib/wcbb/use-wcbb";
 
@@ -125,6 +125,21 @@ export function WcbbGameDetailView({ gameId }: { gameId: string }) {
             why: `${game[row.short.pick === "home" ? "away" : "home"].team.abbr} missing ${row.short.minutes} more minutes of regulars`,
             to: "/wcbb/model",
             result: row.short.result,
+          },
+        ]
+      : []),
+    ...(row?.shortMl
+      ? [
+          {
+            key: "short-ml",
+            stars: row.shortMl.stars,
+            label: "Best bet" as const,
+            text: shortMlText(row),
+            team: game[row.shortMl.pick].team.abbr,
+            why: "To win outright against a short-handed team, and the ratings agree",
+            to: "/wcbb/model",
+            result: row.shortMl.result,
+            backtest: row.shortMl.backtest,
           },
         ]
       : []),

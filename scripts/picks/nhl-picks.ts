@@ -8,6 +8,9 @@
  *   npx tsx scripts/picks/nhl-picks.ts <out-dir>      (out-dir = the picks folder on props-site)
  *   NTFY_TOPIC=...   optional phone alert for new ★ picks (ntfy.sh)
  *
+ * Also logged, tag "rested" and best false: the home team when it had a day off and the visitor played yesterday
+ * (research/moneyline/README.md). It's tracked: the site gives it a ★ once it's ahead on 50 of these picks.
+ *
  * <out-dir>/nhl/<ET day>.json: { day, updated, picks: [{ id, game, tip, market: "moneyline", pick,
  *   line (= the price logged, American), price, openHome, openAway, model, edge, best, tag, firstSeen,
  *   latest, latestAt, lastSeen }] }. A pick keeps the price it was first logged at; later runs only
@@ -15,9 +18,14 @@
  */
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { etDayKey, type NhlGame } from "../../src/lib/nhl/nhl";
+import { canonAbbr, etDayKey, type NhlGame } from "../../src/lib/nhl/nhl";
 import { noVigProb } from "../../src/lib/nhl/nhl-model";
-import { TRACK_EDGE, inputsFromPlayerIndex, projectGameV2 } from "../../src/lib/nhl/nhl-model-v2";
+import {
+  TRACK_EDGE,
+  inputsFromPlayerIndex,
+  projectGameV2,
+  restDays,
+} from "../../src/lib/nhl/nhl-model-v2";
 import { fetchNhlPlayerIndex, fetchNhlSchedule } from "../../src/lib/nhl/nhl.server";
 
 const OUT = process.argv[2] ?? "picks";
@@ -35,10 +43,10 @@ export interface NhlSaved {
   price: number;
   openHome: number;
   openAway: number;
-  model: number;
-  edge: number;
-  best: true;
-  tag: "star";
+  model: number | null;
+  edge: number | null;
+  best: boolean;
+  tag: "star" | "rested";
   firstSeen: string;
   latest: number | null;
   latestAt: string;
@@ -79,6 +87,41 @@ export function nhlStar(g: NhlGame, pHome: number, stamp: string): NhlSaved | nu
   };
 }
 
+/** Tracked: a home team with a day off or more, against a visitor that played yesterday. Regular season only. */
+export function nhlRest(
+  g: NhlGame,
+  games: NhlGame[],
+  pHome: number | null,
+  stamp: string,
+): NhlSaved | null {
+  if (g.part !== "reg") return null;
+  const home = canonAbbr(g.home.team.abbr);
+  const away = canonAbbr(g.away.team.abbr);
+  if (restDays(games, g, away) !== 0 || restDays(games, g, home) < 1) return null;
+  const price = g.odds?.mlHome ?? g.odds?.open?.mlHome;
+  const other = g.odds?.mlAway ?? g.odds?.open?.mlAway;
+  if (price == null || other == null) return null;
+  return {
+    id: `${g.id}-rest`,
+    game: `${g.away.team.abbr} @ ${g.home.team.abbr}`,
+    tip: g.date,
+    market: "moneyline",
+    pick: `${g.home.team.abbr} ML`,
+    line: price,
+    price,
+    openHome: g.odds?.open?.mlHome ?? price,
+    openAway: g.odds?.open?.mlAway ?? other,
+    model: pHome === null ? null : Math.round(pHome * 1000) / 1000,
+    edge: null,
+    best: false,
+    tag: "rested",
+    firstSeen: stamp,
+    latest: price,
+    latestAt: stamp,
+    lastSeen: stamp,
+  };
+}
+
 async function main() {
   const [games, index] = await Promise.all([
     fetchNhlSchedule(),
@@ -97,14 +140,16 @@ async function main() {
   );
   for (const g of upcoming) {
     const p = projectGameV2(g, games, inputs);
-    if (!p.ok) continue;
-    const star = nhlStar(g, p.pHome, stamp);
-    if (!star) continue;
+    const found = [
+      p.ok ? nhlStar(g, p.pHome, stamp) : null,
+      nhlRest(g, games, p.ok ? p.pHome : null, stamp),
+    ].filter((x) => x !== null);
+    if (!found.length) continue;
     const day = etDayKey(g.date);
-    byDay.set(day, [...(byDay.get(day) ?? []), star]);
+    byDay.set(day, [...(byDay.get(day) ?? []), ...found]);
   }
   console.log(
-    `${upcoming.length} NHL games in the next ${HOURS} h; ${[...byDay.values()].flat().length} ★`,
+    `${upcoming.length} NHL games in the next ${HOURS} h; ${[...byDay.values()].flat().length} picks`,
   );
   await mkdir(join(OUT, "nhl"), { recursive: true });
   const fresh: NhlSaved[] = [];
@@ -127,12 +172,12 @@ async function main() {
         old.lastSeen = stamp; // still a ★ now
       } else {
         byId.set(p.id, p);
-        fresh.push(p);
+        if (p.best) fresh.push(p); // alerts: ★ only
       }
     }
     // where each logged side's price is now (closing-line value)
     for (const p of byId.values()) {
-      const g = upcoming.find((x) => `${x.id}-ml` === p.id);
+      const g = upcoming.find((x) => p.id === `${x.id}-ml` || p.id === `${x.id}-rest`);
       if (!g) continue;
       const homePick = p.pick.startsWith(g.home.team.abbr);
       const now = homePick ? g.odds?.mlHome : g.odds?.mlAway;
@@ -145,12 +190,12 @@ async function main() {
       (a, b) => a.tip.localeCompare(b.tip) || a.id.localeCompare(b.id),
     );
     await writeFile(file, JSON.stringify({ day, updated: stamp, picks }, null, 1));
-    console.log(`${day}: ${picks.length} ★ on file`);
+    console.log(`${day}: ${picks.length} picks on file`);
   }
   if (!fresh.length) return console.log("no new ★ picks");
   const lines = fresh.map(
     (p) =>
-      `★ ${p.pick} ${american(p.price)} · ${p.game} (model ${(p.model * 100).toFixed(0)}%, +${(p.edge * 100).toFixed(1)} vs opener)`,
+      `★ ${p.pick} ${american(p.price)} · ${p.game} (model ${((p.model ?? 0) * 100).toFixed(0)}%, +${((p.edge ?? 0) * 100).toFixed(1)} vs opener)`,
   );
   console.log(lines.join("\n"));
   if (!TOPIC) return;
