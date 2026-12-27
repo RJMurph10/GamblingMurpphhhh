@@ -57,6 +57,8 @@ export function PllBestBets({
           why: PLL_RULES[p[0]]?.what ?? "",
           to: "/pll/model",
           result: p[4] === 1 ? "win" : p[4] === 0 ? "loss" : p[4] === 0.5 ? "push" : null,
+          // the model was built after the 2026 season
+          backtest: p[4] != null && game.date < "2027",
         }))}
     />
   );

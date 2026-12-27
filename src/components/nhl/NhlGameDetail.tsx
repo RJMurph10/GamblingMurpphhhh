@@ -3,7 +3,7 @@
  * during games), then Gamecast, Stats, Markets, Props and Information tabs.
  */
 import { nhlStat } from "@/lib/shared/bet-progress";
-import { GameBestBets, useLoggedBets, useModelPropBets } from "@/components/shared/GameBestBets";
+import { GameBestBets, useLoggedBets, useModelPropBets, useWithBackfill } from "@/components/shared/GameBestBets";
 import { EspnGameLines } from "@/components/shared/GameLinesPanel";
 import { MarketsViewTabs } from "@/components/shared/MarketsViewTabs";
 import { BookLogo } from "@/components/shared/BookLogo";
@@ -63,6 +63,12 @@ export function NhlGameDetailView({ gameId }: { gameId: string }) {
   // tracked, not ★: moneylines against the opener, and shots / blocked shots unders
   const logged = useLoggedBets("nhl", gameId);
   const { bets: propBets } = useModelPropBets("nhl", gameId);
+  const allBets = useWithBackfill(
+    "nhl",
+    gameId,
+    game?.status === "final",
+    useMemo(() => [...logged, ...propBets], [logged, propBets]),
+  );
 
   if (!game) {
     return (
@@ -95,7 +101,7 @@ export function NhlGameDetailView({ gameId }: { gameId: string }) {
         <Header game={game} />
       )}
       <GameBestBets
-        bets={[...logged, ...propBets]}
+        bets={allBets}
         status={game.status}
         stat={nhlStat(data?.box ?? [])}
         logo={(abbr) => {

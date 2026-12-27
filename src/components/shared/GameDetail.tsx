@@ -44,7 +44,12 @@ import {
 import { CFB_RULES, cfbBestBets, type CfbPick } from "@/lib/cfb/cfb-model";
 import { footballStat } from "@/lib/shared/bet-progress";
 import type { GameBet } from "@/lib/shared/game-bets";
-import { GameBestBets, useCfbPropBets, useLeadBets } from "@/components/shared/GameBestBets";
+import {
+  GameBestBets,
+  useCfbPropBets,
+  useLeadBets,
+  useWithBackfill,
+} from "@/components/shared/GameBestBets";
 import { useNflBets, useNflPropBets } from "@/components/nfl/use-nfl-bets";
 import { useCfbPriorSeason, useCfbSchedule } from "@/lib/cfb/use-cfb";
 import { getGameWeather, getLiveGame, getTeamSeasonAverages } from "@/lib/shared/espn.functions";
@@ -652,6 +657,12 @@ export function GameDetail({ gameId }: { gameId: string }) {
   const nflBets = useNflBets(gameId, game?.status === "scheduled", !college);
   const nflLeads = useLeadBets("nfl", gameId.replace(/^espn-/, ""), !college);
   const nflProps = useNflPropBets(game, !college);
+  const nflAll = useWithBackfill(
+    "nfl",
+    gameId.replace(/^espn-/, ""),
+    !college && game?.status === "final",
+    useMemo(() => [...nflBets, ...nflProps, ...nflLeads], [nflBets, nflProps, nflLeads]),
+  );
   const cfbProps = useCfbPropBets(gameId.replace(/^cfb-/, ""), college);
 
   // Hooks must run on every render, so this sits above the loading / missing-game early returns.
@@ -1007,9 +1018,7 @@ export function GameDetail({ gameId }: { gameId: string }) {
       </Panel>
 
       <GameBestBets
-        bets={
-          college ? [...cfbGameBets(cfbPicks), ...cfbProps] : [...nflBets, ...nflProps, ...nflLeads]
-        }
+        bets={college ? [...cfbGameBets(cfbPicks), ...cfbProps] : nflAll}
         status={game.status}
         stat={footballStat(game.boxScore ?? [])}
         logo={(abbr) => {

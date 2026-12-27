@@ -3,6 +3,7 @@ import { useMemo, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import {
+  cfbPastPropBets,
   cfbPropBets,
   leadBets,
   loggedBets,
@@ -10,6 +11,8 @@ import {
   mergeProps,
   type GameBet,
 } from "@/lib/shared/game-bets";
+import { backfillBets, type BackfillLeague } from "@/lib/shared/backfill";
+import { getBackfill } from "@/lib/shared/backfill.functions";
 import { progressOf, type Progress, type StatNow } from "@/lib/shared/bet-progress";
 import { getCfbPropUnders } from "@/lib/cfb/cfb.functions";
 import { getLivePicks } from "@/lib/shared/live-results.functions";
@@ -33,6 +36,29 @@ export function useLeadBets(league: "nfl" | "nba", gameId: string, enabled = tru
   );
 }
 
+/**
+ * `have` plus, on a finished game, what today's rules would have picked before their picks were posted
+ * (lib/shared/backfill.ts).
+ */
+export function useWithBackfill(
+  league: BackfillLeague,
+  gameId: string,
+  finished: boolean,
+  have: GameBet[],
+): GameBet[] {
+  const q = useQuery({
+    queryKey: ["backfill", league, gameId],
+    queryFn: () => getBackfill({ data: { league, id: gameId } }),
+    staleTime: 24 * 60 * 60_000,
+    retry: 1,
+    enabled: finished && Boolean(gameId),
+  });
+  return useMemo(
+    () => (finished && q.data?.length ? [...have, ...backfillBets(q.data, league, have)] : have),
+    [finished, q.data, league, have],
+  );
+}
+
 /** Tracked college football prop unders on this game. */
 export function useCfbPropBets(gameId: string, enabled: boolean): GameBet[] {
   const q = useQuery({
@@ -43,7 +69,13 @@ export function useCfbPropBets(gameId: string, enabled: boolean): GameBet[] {
     enabled,
   });
   return useMemo(
-    () => (enabled && q.data ? cfbPropBets(q.data.posted, gameId) : NONE),
+    () =>
+      enabled && q.data
+        ? [
+            ...cfbPropBets(q.data.posted, gameId),
+            ...cfbPastPropBets(q.data.picks, q.data.posted, gameId),
+          ]
+        : NONE,
     [enabled, q.data, gameId],
   );
 }
@@ -137,7 +169,9 @@ export function GameBestBets({
       {(all ? list : list.slice(0, shown)).map((b) => {
         const on = status === "live" || status === "final";
         const p =
-          on && stat && b.track ? progressOf(b.track, stat(b.track), status === "final") : null;
+          on && b.track && (stat || b.actual !== undefined)
+            ? progressOf(b.track, b.actual ?? stat?.(b.track) ?? null, status === "final")
+            : null;
         // the saved result comes hours later; until then the box score's
         const result = b.result ?? p?.result ?? null;
         return (
@@ -150,6 +184,11 @@ export function GameBestBets({
                   {b.stars ? `${"★".repeat(b.stars)} ` : ""}
                   {b.label}
                 </span>
+                {b.backtest ? (
+                  <span className="rounded border border-line/20 px-1 font-mono text-[9px] uppercase tracking-wider text-faint">
+                    Backtest
+                  </span>
+                ) : null}
                 <span className="inline-flex min-w-0 items-center gap-1.5 font-mono font-semibold">
                   {b.team && logo ? logo(b.team) : null}
                   {b.text}
@@ -188,6 +227,12 @@ export function GameBestBets({
         >
           {all ? "Show fewer" : `Show all ${list.length}`}
         </button>
+      ) : null}
+      {list.some((b) => b.backtest) ? (
+        <p className="text-[11px] text-faint">
+          Backtest: what today&apos;s rules would have picked. It wasn&apos;t posted before the
+          game.
+        </p>
       ) : null}
       {list.some((b) => !b.stars) ? (
         <p className="text-[11px] text-faint">

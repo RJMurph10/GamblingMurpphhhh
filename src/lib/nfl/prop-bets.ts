@@ -47,6 +47,8 @@ export function nflPropBets(files: NflPropFiles, game: string, kickoff: string):
     market: string,
     why: string,
     result: GameBet["result"],
+    /** The day the rule's picks started going out live. */
+    since?: string,
   ): GameBet => ({
     key: `${kind}-${p.player}`,
     stars,
@@ -57,6 +59,7 @@ export function nflPropBets(files: NflPropFiles, game: string, kickoff: string):
     to: "/model",
     result,
     prop: { player: p.player, market, side: p.side },
+    backtest: Boolean(result && since && kickoff.slice(0, 10) < since) || undefined,
     track: { player: p.player, market, side: p.side, line: p.line },
   });
   const out: GameBet[] = [];
@@ -117,6 +120,7 @@ export function nflPropBets(files: NflPropFiles, game: string, kickoff: string):
           market,
           [what, weatherText(p[9], weather?.rule)].filter(Boolean).join(" · "),
           p[8],
+          weather?.liveFrom,
         ),
       );
     for (const u of mine(
@@ -148,6 +152,7 @@ export function nflPropBets(files: NflPropFiles, game: string, kickoff: string):
         "Rush yds",
         rushWhy,
         p[7],
+        rush?.liveFrom,
       ),
     );
   for (const u of mine(
@@ -174,6 +179,7 @@ export function nflPropBets(files: NflPropFiles, game: string, kickoff: string):
         "Rec yds",
         `Next man up: ${p[4]} out`,
         p[9],
+        next?.liveFrom,
       ),
     );
   for (const u of mine(
