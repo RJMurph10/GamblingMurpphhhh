@@ -58,6 +58,7 @@ const ctx = job.nflContext({
     ["rb", "RB", "Big Back"],
     ["slot", "WR", "Slot Guy"],
     ["star", "WR", "Star Wideout"],
+    ["k", "K", "Any Kicker"],
   ].map(([gsis_id, position, full_name]) => ({
     gsis_id,
     position,
@@ -87,6 +88,19 @@ describe("NFL prop leads", () => {
     expect(leads(["Big Back", "WSH", "Rush yds", 60.5, -110, -110])).toEqual(["big-back"]);
     expect(leads(["Big Back", "WSH", "Rush+Rec yds", 80.5, -110, -110])).toEqual(["line-out"]);
     expect(leads(["Slot Guy", "WSH", "Receptions", 2.5, -110, -110])).toEqual(["first-back"]);
+    // the cuts of December 26, 2026
+    expect(leads(["Slot Guy", "WSH", "Receptions", 2.5, 105, -135])).toEqual([]);
+    const home = (row: unknown[]) =>
+      job
+        .nflLeads({ id: "7", date: "2026-10-04T17:00Z", name: "SEA @ NYG" }, row, homeCtx)
+        .map((l: unknown[]) => l[0]);
+    const homeCtx = {
+      ...ctx,
+      game: () => ({ ...ctx.game("7"), home_team: "WAS", spread_line: "-4", home_rest: "7" }),
+    };
+    expect(home(["Run Passer", "WSH", "Rush yds", 34.5, -110, -110])).toEqual(["running-qb-other"]);
+    expect(home(["Any Kicker", "WSH", "FGs made", 1.5, -125, 100])).toEqual(["dog-kicker"]);
+    expect(home(["Any Kicker", "WSH", "FGs made", 1.5, -140, 110])).toEqual([]);
   });
   it("skips the 100-yard rule for a 3+ point underdog, and takes his kicker's over", () => {
     const row = ["Star Wideout", "WSH", "Receptions", 6.5, -110, -110];

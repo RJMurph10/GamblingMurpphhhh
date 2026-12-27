@@ -182,7 +182,13 @@ export function nflContext({ games, snaps, stats, rosters, injuries, players }) 
 /** Whether a price is one the research graded. */
 const priced = (p, lo, hi) => p != null && Math.abs(p) >= 100 && p >= lo && p <= hi;
 
-/** The NFL leads one posted line fits: [lead, side, price, note][]. */
+/**
+ * The NFL leads one posted line fits: [lead, side, price, note][].
+ *
+ * Cut on Dec 26, 2026, each one a slice that lost or broke even in 2024-26 (research/roi/prop_leads_cuts.md):
+ *   first-back   prices worse than -130 (26-23, -6.4u)
+ *   dog-kicker   prices worse than -130, and games on 5 days' rest or less (27-37, -15.7u)
+ */
 export function nflLeads(g, [name, abbr, market, line, over, under], ctx, history, live = true) {
   const s = ctx.game(g.id);
   if (!s || line == null) return [];
@@ -214,7 +220,9 @@ export function nflLeads(g, [name, abbr, market, line, over, under], ctx, histor
     add(strong ? "qb-carries" : "qb-carries-other", "under", note);
   }
   if (market === "Rush yds") {
-    if (p.pos === "QB" && line >= 30) add("running-qb", "under", "", -200, -100);
+    // split on Dec 26, 2026: road 53-25 (+23.4%), home 44-34 (+1.5%)
+    if (p.pos === "QB" && line >= 30)
+      add(road ? "running-qb" : "running-qb-other", "under", "", -200, -100);
     if (back && p.weight >= 225) {
       const front = ctx.frontWeight(opp, wk);
       if (front <= LIGHT_FRONT && ctx.frontWeight(opp, wk, true) <= LIGHT_LINE)
@@ -229,13 +237,14 @@ export function nflLeads(g, [name, abbr, market, line, over, under], ctx, histor
   if (market === "Receptions") {
     const missed = ctx.missed(t, p.id, wk);
     if ((missed === 1 || missed === 2) && ctx.targetShare(p.id, wk) < 0.2)
-      add("first-back", "under", `Missed ${missed} game${missed > 1 ? "s" : ""}`);
+      add("first-back", "under", `Missed ${missed} game${missed > 1 ? "s" : ""}`, -130);
     const last = ctx.lastRecYards(p.id, wk);
     if ((p.pos === "WR" || p.pos === "TE") && last >= 100 && spread !== null && spread > -3)
       add("after-100", "under", `${last} yards last game`);
   }
-  if (market === "FGs made" && spread !== null && spread <= -3)
-    add("dog-kicker", "over", `Underdog of ${-spread}`);
+  const rest = Number(road ? s.away_rest : s.home_rest);
+  if (market === "FGs made" && spread !== null && spread <= -3 && !(rest <= 5))
+    add("dog-kicker", "over", `Underdog of ${-spread}`, -130);
   return out;
 }
 
@@ -356,6 +365,8 @@ async function loadNfl(season) {
       "away_team",
       "gametime",
       "spread_line",
+      "home_rest",
+      "away_rest",
     ]),
     csv(f("snap_counts", `snap_counts_${season}`)),
     csv(f("stats_player", `stats_player_week_${season}`), [

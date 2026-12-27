@@ -57,8 +57,8 @@ export const LEADS: Lead[] = [
   {
     key: "first-back",
     league: "nfl",
-    name: "First game back, receptions under",
-    past: [83, 52, 19.6],
+    name: "First game back, receptions under, -130 or better",
+    past: [57, 29, 38.1],
     seasons: "2024–26",
   },
   {
@@ -85,8 +85,15 @@ export const LEADS: Lead[] = [
   {
     key: "running-qb",
     league: "nfl",
-    name: "Running QB rush yards under, line 30+",
-    past: [97, 59, 12.4],
+    name: "Road running QB, rush yards under, line 30+",
+    past: [53, 25, 23.4],
+    seasons: "2024–26",
+  },
+  {
+    key: "running-qb-other",
+    league: "nfl",
+    name: "Home running QB, rush yards under, line 30+",
+    past: [44, 34, 1.5],
     seasons: "2024–26",
   },
   {
@@ -100,14 +107,14 @@ export const LEADS: Lead[] = [
     key: "line-out",
     league: "nfl",
     name: "O-line starter out, RB rush + receiving yards under",
-    past: [229, 161, 9.0],
+    past: [164, 107, 12.6],
     seasons: "2024–26",
   },
   {
     key: "dog-kicker",
     league: "nfl",
-    name: "3+ point underdog's kicker, field goals over",
-    past: [206, 175, 7.4],
+    name: "3+ underdog's kicker, field goals over, -130 or better",
+    past: [179, 138, 13.8],
     seasons: "2024–26",
   },
   {
