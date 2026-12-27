@@ -132,6 +132,29 @@ describe("NBA prop leads", () => {
   });
 });
 
+describe("NBA players back from a long absence", () => {
+  const days = () => ["2026-12-20", "2026-12-24", "2026-12-27"];
+  const file = (through: string) => ({
+    teams: { WSH: { through, missed: { "Big Man Jr.": 7, Wing: 4 } } },
+  });
+  const of = (through: string, name: string, away = "WSH") =>
+    job
+      .nbaLeads(
+        { id: "1", date: "2026-12-27T23:00Z", name: "", away: { abbr: away }, home: { abbr: "X" } },
+        [name, "WSH", "Rebounds", 6.5, -110, -110],
+        { teamDays: days, lastLine: () => null, missed: job.missedOf(file(through), days) },
+      )
+      .map((l: unknown[]) => l[0]);
+  it("takes his rebounds under after 6+ missed games, road and home apart", () => {
+    expect(of("2026-12-24", "Big Man")).toEqual(["long-absence"]);
+    expect(of("2026-12-24", "Big Man", "CLE")).toEqual(["long-absence-other"]);
+    expect(of("2026-12-24", "Wing")).toEqual([]);
+  });
+  it("waits when the box scores are a game behind: he may already be back", () => {
+    expect(of("2026-12-20", "Big Man")).toEqual([]);
+  });
+});
+
 describe("saving and grading", () => {
   const upcoming = (line: number) => [
     { ...g, props: [["Run Passer", "WSH", "Carries", line, -110, -120]] },

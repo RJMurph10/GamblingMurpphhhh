@@ -257,7 +257,7 @@ const etDay = (iso) => {
 const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86_400_000);
 
 /** The NBA leads one posted line fits. `teamDays(abbr)` = the days that team plays; `lastLine` = his last line. */
-export function nbaLeads(g, [name, abbr, market, line, , under], { teamDays, lastLine }) {
+export function nbaLeads(g, [name, abbr, market, line, , under], { teamDays, lastLine, missed }) {
   if (line == null || !priced(under, -160, 150)) return [];
   const day = etDay(g.date);
   // line 1.5+, or any line at plus money (added Dec 26, 2026: 630-513, +13.5%, up every season since 2022-23)
@@ -267,6 +267,14 @@ export function nbaLeads(g, [name, abbr, market, line, , under], { teamDays, las
     teamDays(abbr).some((d) => daysBetween(d, day) === 1)
   )
     return [["b2b-blocks", "under", under, ""]];
+  // first game back after missing 6+ of his team's games (added Dec 26, 2026: road 72-38, +25.7%; home 85-74, +1.2%)
+  if (market === "Rebounds") {
+    const gone = missed?.(abbr, name, day) ?? 0;
+    if (gone >= 6) {
+      const lead = g.away?.abbr === abbr ? "long-absence" : "long-absence-other";
+      return [[lead, "under", under, `Missed ${gone} games`]];
+    }
+  }
   if (market === "Reb+Ast" && g.away?.abbr === abbr) {
     const was = lastLine(name, market, g.date);
     if (was != null && line - was >= 1)
@@ -398,7 +406,21 @@ async function loadNfl(season) {
   });
 }
 
-async function loadNba(finished) {
+/** (team, player, game day) → team games in a row he has missed, from nba/away.json; 0 when that file is a game behind. */
+export function missedOf(file, teamDays) {
+  return (abbr, name, day) => {
+    const t = file?.teams?.[abbr];
+    const before = teamDays(abbr)
+      .filter((d) => d < day)
+      .sort()
+      .at(-1);
+    if (!t || t.through !== before) return 0;
+    const hit = Object.entries(t.missed).find(([k]) => norm(k) === norm(name));
+    return hit ? hit[1] : 0;
+  };
+}
+
+async function loadNba(finished, away) {
   const res = await fetch(
     "https://raw.githubusercontent.com/RJMurph10/GamblingMurpphhhh/game-snapshots/nba/schedule.json",
   );
@@ -411,8 +433,10 @@ async function loadNba(finished) {
       days.get(side.team.abbr).push(etDay(g.date));
     }
   const history = historyOf(finished);
+  const teamDays = (t) => days.get(t) ?? [];
   return {
-    teamDays: (t) => days.get(t) ?? [],
+    teamDays,
+    missed: missedOf(away, teamDays),
     lastLine: (name, market, before) => history(name, market, before).at(-1)?.[1] ?? null,
   };
 }
@@ -462,7 +486,9 @@ async function main() {
               .filter((v) => v != null);
           leadsOf = (g, row) => nflLeads(g, row, ctx, results, !replay);
         } else {
-          const ctx = await loadNba(finished);
+          // replaying past games can't use today's absences
+          const away = replay ? null : await readJson(join(site, "nba", "away.json"), null);
+          const ctx = await loadNba(finished, away);
           leadsOf = (g, row) => nbaLeads(g, row, ctx);
         }
       }

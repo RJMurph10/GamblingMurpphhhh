@@ -131,6 +131,20 @@ export const LEADS: Lead[] = [
     past: [1168, 837, 6.8],
     seasons: "2024–26",
   },
+  {
+    key: "long-absence",
+    league: "nba",
+    name: "First game back after missing 6+, rebounds under, on the road",
+    past: [72, 38, 25.7],
+    seasons: "2022–26",
+  },
+  {
+    key: "long-absence-other",
+    league: "nba",
+    name: "First game back after missing 6+, rebounds under, at home",
+    past: [85, 74, 1.2],
+    seasons: "2022–26",
+  },
 ];
 
 const payout = (price: number) => (price > 0 ? price / 100 : 100 / -price);

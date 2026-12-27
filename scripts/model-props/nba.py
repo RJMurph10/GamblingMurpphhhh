@@ -8,9 +8,11 @@ the season's saved results. Reads saved files and sportsdataverse's free box sco
        <data>/injuries/nba/*.json
   out  <site>/nba/model-props.json (picks, and `against`: rebound unders this model says to skip, which the props
        page takes off the older ★ rebound list; those lost 34 units over 2,212 bets, 2023-24 to 2026-27)
+       <site>/nba/away.json (how many of his team's games in a row each player has missed, for the prop leads job)
 """
 import argparse
 import glob
+import json
 import os
 import sys
 import urllib.request
@@ -103,6 +105,18 @@ def project(walker, games, out, models, season):
     d = d[d.em >= 8]
     return e.predict(models, e.with_lines(d)) if len(d) else d
 
+def away(box, season):
+    """{team: {through: its last finished game's day, missed: {player: team games in a row he has missed, 3+}}}."""
+    b = box[box.season == season].sort_values(["dt", "game_id"])
+    last = b.drop_duplicates("aid", keep="last")  # the team he last played for
+    out = {}
+    for team, g in b.groupby("team_abbreviation"):
+        n = {gid: i for i, gid in enumerate(g.drop_duplicates("gid").gid)}
+        mine = last[last.team_abbreviation == team]
+        gone = {r.athlete_display_name: len(n) - 1 - n[r.gid] for r in mine.itertuples()}
+        out[team] = {"through": g.dt.max().strftime("%Y-%m-%d"), "missed": {k: v for k, v in gone.items() if v >= 3}}
+    return out
+
 
 def main():
     ap = argparse.ArgumentParser()
@@ -123,6 +137,8 @@ def main():
         box = e.load(boxes(a.cache, season, now))
         today = pd.Timestamp(now - timedelta(hours=5)).tz_localize(None).normalize()
         box = box[box.dt < today]  # finished days only
+        with open(os.path.join(a.site, "nba", "away.json"), "w") as f:
+            json.dump(dict(updated=stamp(now), season=label, teams=away(box, season)), f, separators=(",", ":"))
         walker, train = e.history(box, rows_until=season - 1)
         lines = pd.read_csv(os.path.join(HERE, "nba_openers.csv"), dtype={"gid": str})
         y = box[["gid", "aid", "team_abbreviation", "minutes", "rebounds", "assists", "blocks"]]
