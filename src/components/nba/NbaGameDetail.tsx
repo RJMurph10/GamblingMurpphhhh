@@ -41,6 +41,7 @@ import {
   useNbaRebStars,
   useNbaSchedule,
 } from "@/lib/nba/use-nba";
+import { nbaStat } from "@/lib/shared/bet-progress";
 import { GameBestBets, useLeadBets, useModelPropBets } from "@/components/shared/GameBestBets";
 import { reboundBets, type GameBet } from "@/lib/shared/game-bets";
 
@@ -149,6 +150,8 @@ export function NbaGameDetailView({ gameId }: { gameId: string }) {
       <Header game={game} plays={data?.plays ?? []} box={data?.box ?? []} />
       <GameBestBets
         bets={bets}
+        status={game.status}
+        stat={nbaStat(data?.box ?? [])}
         logo={(abbr) => {
           const t = [game.away.team, game.home.team].find((x) => x.abbr === abbr);
           return t ? <NbaLogo team={t} className="size-4 shrink-0" /> : null;

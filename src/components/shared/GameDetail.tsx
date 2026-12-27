@@ -42,6 +42,7 @@ import {
   useLeague,
 } from "@/lib/shared/league-links";
 import { CFB_RULES, cfbBestBets, type CfbPick } from "@/lib/cfb/cfb-model";
+import { footballStat } from "@/lib/shared/bet-progress";
 import type { GameBet } from "@/lib/shared/game-bets";
 import { GameBestBets, useCfbPropBets, useLeadBets } from "@/components/shared/GameBestBets";
 import { useNflBets, useNflPropBets } from "@/components/nfl/use-nfl-bets";
@@ -1009,6 +1010,8 @@ export function GameDetail({ gameId }: { gameId: string }) {
         bets={
           college ? [...cfbGameBets(cfbPicks), ...cfbProps] : [...nflBets, ...nflProps, ...nflLeads]
         }
+        status={game.status}
+        stat={footballStat(game.boxScore ?? [])}
         logo={(abbr) => {
           const t = [away, home].find((x) => x?.abbr === abbr);
           return t ? <TeamLogo team={t} className="size-4 shrink-0" /> : null;

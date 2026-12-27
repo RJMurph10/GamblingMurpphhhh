@@ -57,6 +57,7 @@ export function nflPropBets(files: NflPropFiles, game: string, kickoff: string):
     to: "/model",
     result,
     prop: { player: p.player, market, side: p.side },
+    track: { player: p.player, market, side: p.side, line: p.line },
   });
   const out: GameBet[] = [];
   // tracked rules turn into a ★ by themselves once they pass on live picks
