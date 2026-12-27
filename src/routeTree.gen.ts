@@ -15,6 +15,7 @@ import { Route as ModelRouteImport } from './routes/model'
 import { Route as NflRouteImport } from './routes/nfl'
 import { Route as PropHistoryRouteImport } from './routes/prop-history'
 import { Route as PropsRouteImport } from './routes/props'
+import { Route as ReviewRouteImport } from './routes/review'
 import { Route as StarsRouteImport } from './routes/stars'
 import { Route as StatusRouteImport } from './routes/status'
 import { Route as CbaseIndexRouteImport } from './routes/cbase.index'
@@ -138,6 +139,11 @@ const PropHistoryRoute = PropHistoryRouteImport.update({
 const PropsRoute = PropsRouteImport.update({
   id: '/props',
   path: '/props',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReviewRoute = ReviewRouteImport.update({
+  id: '/review',
+  path: '/review',
   getParentRoute: () => rootRouteImport,
 } as any)
 const StarsRoute = StarsRouteImport.update({
@@ -618,6 +624,7 @@ export interface FileRoutesByFullPath {
   '/nfl': typeof NflRoute
   '/prop-history': typeof PropHistoryRoute
   '/props': typeof PropsRoute
+  '/review': typeof ReviewRoute
   '/stars': typeof StarsRoute
   '/status': typeof StatusRoute
   '/cbase/model': typeof CbaseModelRoute
@@ -720,6 +727,7 @@ export interface FileRoutesByTo {
   '/nfl': typeof NflRoute
   '/prop-history': typeof PropHistoryRoute
   '/props': typeof PropsRoute
+  '/review': typeof ReviewRoute
   '/stars': typeof StarsRoute
   '/status': typeof StatusRoute
   '/cbase/model': typeof CbaseModelRoute
@@ -823,6 +831,7 @@ export interface FileRoutesById {
   '/nfl': typeof NflRoute
   '/prop-history': typeof PropHistoryRoute
   '/props': typeof PropsRoute
+  '/review': typeof ReviewRoute
   '/stars': typeof StarsRoute
   '/status': typeof StatusRoute
   '/cbase/model': typeof CbaseModelRoute
@@ -927,6 +936,7 @@ export interface FileRouteTypes {
     | '/nfl'
     | '/prop-history'
     | '/props'
+    | '/review'
     | '/stars'
     | '/status'
     | '/cbase/model'
@@ -1029,6 +1039,7 @@ export interface FileRouteTypes {
     | '/nfl'
     | '/prop-history'
     | '/props'
+    | '/review'
     | '/stars'
     | '/status'
     | '/cbase/model'
@@ -1131,6 +1142,7 @@ export interface FileRouteTypes {
     | '/nfl'
     | '/prop-history'
     | '/props'
+    | '/review'
     | '/stars'
     | '/status'
     | '/cbase/model'
@@ -1234,6 +1246,7 @@ export interface RootRouteChildren {
   NflRoute: typeof NflRoute
   PropHistoryRoute: typeof PropHistoryRoute
   PropsRoute: typeof PropsRoute
+  ReviewRoute: typeof ReviewRoute
   StarsRoute: typeof StarsRoute
   StatusRoute: typeof StatusRoute
   CbaseModelRoute: typeof CbaseModelRoute
@@ -1372,6 +1385,13 @@ declare module '@tanstack/react-router' {
       path: '/props'
       fullPath: '/props'
       preLoaderRoute: typeof PropsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/review': {
+      id: '/review'
+      path: '/review'
+      fullPath: '/review'
+      preLoaderRoute: typeof ReviewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/stars': {
@@ -2042,6 +2062,7 @@ const rootRouteChildren: RootRouteChildren = {
   NflRoute: NflRoute,
   PropHistoryRoute: PropHistoryRoute,
   PropsRoute: PropsRoute,
+  ReviewRoute: ReviewRoute,
   StarsRoute: StarsRoute,
   StatusRoute: StatusRoute,
   CbaseModelRoute: CbaseModelRoute,

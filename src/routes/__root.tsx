@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { useQueryPersistence } from "@/lib/shared/query-persist";
 import { prefetchForSsr, rememberTimeZone } from "@/lib/shared/ssr-prefetch";
 import {
@@ -11,7 +11,7 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -19,6 +19,8 @@ import { isModuleLoadError, recoverModuleLoad } from "@/lib/shared/module-recove
 import { LEAGUES, leagueFromPath, switchLeaguePath, type League } from "../lib/shared/leagues";
 import { LEAGUE_LOGOS } from "../lib/shared/league-logos";
 import { useLiveLeagues } from "../lib/shared/live-leagues.functions";
+import { getLiveRecords } from "@/lib/shared/review.functions";
+import { liveDrop, setLiveRecords } from "@/lib/shared/star-tiers";
 import { AssistantChat } from "@/components/shared/AssistantChat";
 
 /** The home page (every league): just itself; the league menu and the page's league row go everywhere else. */
@@ -393,6 +395,10 @@ function SiteFooter() {
           How stars work
         </Link>{" "}
         ·{" "}
+        <Link to="/review" className="text-acc hover:underline">
+          Why picks win and lose
+        </Link>{" "}
+        ·{" "}
         <Link to="/status" className="text-acc hover:underline">
           Status
         </Link>
@@ -525,6 +531,19 @@ function QueryPersistence({ client }: { client: QueryClient }) {
   return null;
 }
 
+/** Takes stars off rules losing live (star-tiers.ts). Pages redraw once, only if some rule has lost one. */
+function LiveStars({ children }: { children: ReactNode }) {
+  const { data } = useQuery({
+    queryKey: ["live-records"],
+    queryFn: () => getLiveRecords(),
+    staleTime: 60 * 60_000,
+    retry: 1,
+  });
+  setLiveRecords(data);
+  const lost = Object.keys(data ?? {}).filter((id) => liveDrop(id));
+  return <Fragment key={lost.join()}>{children}</Fragment>;
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -547,7 +566,9 @@ function RootComponent() {
         <SiteHeader />
         <main className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 sm:px-5">
           {/* Required: nested routes render here. */}
-          <Outlet />
+          <LiveStars>
+            <Outlet />
+          </LiveStars>
         </main>
         <SiteFooter />
         <AssistantChat />
