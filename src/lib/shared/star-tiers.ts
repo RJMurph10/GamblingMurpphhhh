@@ -804,8 +804,37 @@ const STARS = Object.fromEntries(
   Object.entries(TIER_RULES).map(([id, r]) => [id, starsFrom(r)]),
 ) as Record<TierRuleId, StarCount>;
 
-/** Stars for a rule that's already a best bet. */
-export const starsOf = (id: TierRuleId): 1 | 2 | 3 => (STARS[id] || 1) as 1 | 2 | 3;
+/* ---------- Stars lost on live results (scripts/review/review.mjs keeps the records) ---------- */
+
+/** [wins, losses, units] on picks made live, by rule. */
+export type LiveRecords = Partial<Record<string, [won: number, lost: number, units: number]>>;
+let LIVE: LiveRecords = {};
+/** Set once by the root component, before any page draws its stars. */
+export function setLiveRecords(records: LiveRecords | null | undefined) {
+  LIVE = records ?? {};
+}
+
+/**
+ * Stars a rule has lost: one when it's behind after LIVE_BETS live bets by more than bad luck explains (95%, one
+ * side, against its own backtest), another once that's still true after twice as many. They come back when the
+ * record does.
+ */
+export function liveDrop(id: string, live: LiveRecords[string] = LIVE[id]): 0 | 1 | 2 {
+  const rule = (TIER_RULES as Record<string, TierRule>)[id];
+  if (!rule || !live) return 0;
+  const [won, lost, units] = live;
+  const n = won + lost;
+  if (n < LIVE_BETS || units >= 0) return 0;
+  const win = won ? (units + lost) / won : 0;
+  const mean = units / n;
+  const variance = (won * win * win + lost) / n - mean * mean;
+  if ((mean - returnOf(rule)) / Math.sqrt(variance / n) > -1.645) return 0;
+  return n >= 2 * LIVE_BETS ? 2 : 1;
+}
+
+/** Stars for a rule that's already a best bet. It keeps one until the owner takes the rule off. */
+export const starsOf = (id: TierRuleId): 1 | 2 | 3 =>
+  Math.max(1, (STARS[id] || 1) - liveDrop(id)) as 1 | 2 | 3;
 
 /**
  * Tracked rule: its unseen bets so far. The prop leads file starts on December 26, 2026, so its picks add to the
@@ -829,14 +858,15 @@ export function trackedProgress(id: TierRuleId, live?: [bets: number, units: num
  * a full regrade.
  */
 export function trackedStars(id: TierRuleId, live?: [bets: number, units: number]): StarCount {
-  return STARS[id] || (trackedProgress(id, live).ready ? 1 : 0);
+  const stars = STARS[id] || (trackedProgress(id, live).ready ? 1 : 0);
+  return Math.max(0, stars - liveDrop(id)) as StarCount;
 }
 
 /** A best bet's stars with its live picks counted: the last thing some rules need for ★★★ is more new bets. */
 export function starsLive(id: TierRuleId, live?: [bets: number, units: number]): 1 | 2 | 3 {
   const r: TierRule = TIER_RULES[id];
   if (!live || live[0] <= (r.unseen?.[0] ?? 0)) return starsOf(id);
-  return (starsFrom({ ...r, unseen: live }) || 1) as 1 | 2 | 3;
+  return Math.max(1, (starsFrom({ ...r, unseen: live }) || 1) - liveDrop(id)) as 1 | 2 | 3;
 }
 
 /** Record by season ([won, lost, pushed, units]) of a rule graded in a data file (PLL, college lacrosse). */
