@@ -478,5 +478,317 @@
    ]
   }
  },
- "props": {}
+ "props": {
+  "open": {
+   "at": "2026-12-27T18:16:36.950Z",
+   "provider": 100,
+   "count": 8,
+   "rows": [
+  {"a":null,"tm":"2","t":"1st Period Moneyline","ti":"139","cur":[null,155,null]},
+  {"a":null,"tm":"5","t":"1st Period Moneyline","ti":"139","cur":[null,210,null]},
+  {"a":null,"t":"1st Period Moneyline","ti":"139","cur":[null,180,null]},
+  {"a":null,"tm":"2","t":"1st Period Spread","ti":"140","op":[-0.5,null,null],"cur":[-0.5,null,null],"px":[154,154]},
+  {"a":null,"tm":"5","t":"1st Period Spread","ti":"140","op":[0.5,null,null],"cur":[0.5,null,null],"px":[-200,-200]},
+  {"a":null,"t":"1st Period Total Goals","ti":"141","op":[1.5,null,null],"cur":[1.5,null,null],"px":[-135,-135]},
+  {"a":null,"t":"1st Period Total Goals","ti":"141","op":[1.5,null,null],"cur":[1.5,null,null],"px":[105,105]},
+  {"a":null,"t":"Will There Be Overtime?","ti":"153","cur":[null,250,null]}
+ ],
+   "sample": [
+    {
+     "competition": {
+      "id": "401893013"
+     },
+     "team": {
+      "id": "2"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "139",
+      "name": "1st Period Moneyline"
+     },
+     "odds": {
+      "american": {
+       "value": "+155",
+       "open": "+155"
+      },
+      "decimal": {
+       "value": "2.55",
+       "open": "2.55"
+      },
+      "fraction": {
+       "value": "31/20",
+       "open": "31/20"
+      },
+      "total": {}
+     },
+     "lastUpdated": "2026-12-27T20:26Z",
+     "current": {},
+     "open": {}
+    },
+    {
+     "competition": {
+      "id": "401893013"
+     },
+     "team": {
+      "id": "5"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "139",
+      "name": "1st Period Moneyline"
+     },
+     "odds": {
+      "american": {
+       "value": "+210",
+       "open": "+210"
+      },
+      "decimal": {
+       "value": "3.10",
+       "open": "3.10"
+      },
+      "fraction": {
+       "value": "21/10",
+       "open": "21/10"
+      },
+      "total": {}
+     },
+     "lastUpdated": "2026-12-27T20:26Z",
+     "current": {},
+     "open": {}
+    }
+   ]
+  },
+  "latest": {
+   "at": "2026-12-27T18:16:36.950Z",
+   "count": 8,
+   "rows": [
+  {"a":null,"tm":"2","t":"1st Period Moneyline","ti":"139","cur":[null,155,null]},
+  {"a":null,"tm":"5","t":"1st Period Moneyline","ti":"139","cur":[null,210,null]},
+  {"a":null,"t":"1st Period Moneyline","ti":"139","cur":[null,180,null]},
+  {"a":null,"tm":"2","t":"1st Period Spread","ti":"140","op":[-0.5,null,null],"cur":[-0.5,null,null],"px":[154,154]},
+  {"a":null,"tm":"5","t":"1st Period Spread","ti":"140","op":[0.5,null,null],"cur":[0.5,null,null],"px":[-200,-200]},
+  {"a":null,"t":"1st Period Total Goals","ti":"141","op":[1.5,null,null],"cur":[1.5,null,null],"px":[-135,-135]},
+  {"a":null,"t":"1st Period Total Goals","ti":"141","op":[1.5,null,null],"cur":[1.5,null,null],"px":[105,105]},
+  {"a":null,"t":"Will There Be Overtime?","ti":"153","cur":[null,250,null]}
+ ]
+  }
+ },
+ "names": {
+  "5246": [
+   "Ben Chiarot",
+   "DET"
+  ],
+  "5474": [
+   "Sam Carrick",
+   "BUF"
+  ],
+  "5746": [
+   "Justin Faulk",
+   "DET"
+  ],
+  "2590824": [
+   "John Gibson",
+   "DET"
+  ],
+  "2593315": [
+   "Jason Zucker",
+   "BUF"
+  ],
+  "3041995": [
+   "J.T. Compher",
+   "DET"
+  ],
+  "3042114": [
+   "Andrew Copp",
+   "DET"
+  ],
+  "3069448": [
+   "Matt Grzelcyk",
+   "BUF"
+  ],
+  "3120307": [
+   "Viktor Arvidsson",
+   "DET"
+  ],
+  "3149827": [
+   "Conor Sheary",
+   "BUF"
+  ],
+  "3654006": [
+   "Alex Lyon",
+   "BUF"
+  ],
+  "3941546": [
+   "Keegan Kolesar",
+   "DET"
+  ],
+  "3941970": [
+   "Caleb Jones",
+   "BUF"
+  ],
+  "3942043": [
+   "Mason Appleton",
+   "DET"
+  ],
+  "4024988": [
+   "Tage Thompson",
+   "BUF"
+  ],
+  "4063240": [
+   "Beck Malenstyn",
+   "BUF"
+  ],
+  "4063433": [
+   "Alex DeBrincat",
+   "DET"
+  ],
+  "4233576": [
+   "Michael Rasmussen",
+   "DET"
+  ],
+  "4233627": [
+   "Josh Norris",
+   "BUF"
+  ],
+  "4233868": [
+   "Conor Timmins",
+   "BUF"
+  ],
+  "4233889": [
+   "Ukko-Pekka Luukkonen",
+   "BUF"
+  ],
+  "4294163": [
+   "Rasmus Dahlin",
+   "BUF"
+  ],
+  "4378656": [
+   "Mattias Samuelsson",
+   "BUF"
+  ],
+  "4419696": [
+   "Zach Metsa",
+   "BUF"
+  ],
+  "4565224": [
+   "Kirby Dach",
+   "DET"
+  ],
+  "4565227": [
+   "Moritz Seider",
+   "DET"
+  ],
+  "4565238": [
+   "Peyton Krebs",
+   "BUF"
+  ],
+  "4565282": [
+   "Albert Johansson",
+   "DET"
+  ],
+  "4587994": [
+   "Daniil Tarasov",
+   "DET"
+  ],
+  "4697385": [
+   "Lucas Raymond",
+   "DET"
+  ],
+  "4697389": [
+   "Jack Quinn",
+   "BUF"
+  ],
+  "4697402": [
+   "Braden Schneider",
+   "BUF"
+  ],
+  "4697436": [
+   "William Wallinder",
+   "DET"
+  ],
+  "4697681": [
+   "Louis Crevier",
+   "BUF"
+  ],
+  "4736758": [
+   "Colten Ellis",
+   "BUF"
+  ],
+  "4781556": [
+   "Owen Power",
+   "BUF"
+  ],
+  "4874720": [
+   "Simon Edvinsson",
+   "DET"
+  ],
+  "4874863": [
+   "Olen Zellweger",
+   "BUF"
+  ],
+  "4874870": [
+   "Josh Doan",
+   "BUF"
+  ],
+  "4894355": [
+   "Justin Danforth",
+   "BUF"
+  ],
+  "4895527": [
+   "Tyson Kozak",
+   "BUF"
+  ],
+  "4996083": [
+   "Jason Polin",
+   "BUF"
+  ],
+  "4997026": [
+   "Carter Mazur",
+   "DET"
+  ],
+  "5080152": [
+   "Marco Kasper",
+   "DET"
+  ],
+  "5080160": [
+   "Noah Ostlund",
+   "BUF"
+  ],
+  "5080176": [
+   "Jiri Kulich",
+   "BUF"
+  ],
+  "5149175": [
+   "Nate Danielson",
+   "DET"
+  ],
+  "5149186": [
+   "Zach Benson",
+   "BUF"
+  ],
+  "5188582": [
+   "Anton Johansson",
+   "DET"
+  ],
+  "5188599": [
+   "Emmitt Finnie",
+   "DET"
+  ],
+  "5216882": [
+   "Konsta Helenius",
+   "BUF"
+  ],
+  "5216883": [
+   "Michael Brandsegg-Nygard",
+   "DET"
+  ],
+  "5302578": [
+   "Michal Postava",
+   "DET"
+  ]
+ }
 }
