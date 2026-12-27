@@ -14,6 +14,7 @@ import { runModel, type ModelPick } from "@/lib/shared/game-model";
 import { getLiveSchedule } from "@/lib/shared/espn.functions";
 import type { GameBet } from "@/lib/shared/game-bets";
 import { nflPropBets } from "@/lib/nfl/prop-bets";
+import { isStrongWind } from "@/lib/nfl/wind-stars";
 import { nflSeasonOf } from "@/lib/nfl/prop-seasons";
 import { getQbStars } from "@/lib/nfl/qb-stars.functions";
 import { getWeatherUnders } from "@/lib/nfl/weather-unders.functions";
@@ -40,7 +41,11 @@ export function nflRuleBets(game: Game, picks: ModelPick[]): GameBet[] {
       const line = p.line!;
       return {
         key: p.market,
-        stars: p.reason ? starsOf(`nfl-${p.reason}` as TierRuleId) : 1,
+        stars: isStrongWind(p.reason === "wind" ? p.wind : null, game.kickoffIso)
+          ? starsOf("nfl-wind-strong")
+          : p.reason
+            ? starsOf(`nfl-${p.reason}` as TierRuleId)
+            : 1,
         label: "Best bet",
         text:
           p.market === "total"

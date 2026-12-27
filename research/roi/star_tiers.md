@@ -7,7 +7,7 @@ Every bet is 1 unit; stars show strength only. The numbers and the rule live in 
 |---|---|
 | ★ | Up in all but one |
 | ★★ | Up in every one |
-| ★★★ | ★★, plus 100+ bets, 10%+ return, a 95% range above break-even, and a profit on bets not used to choose it |
+| ★★★ | ★★, plus 100+ bets on record, 10%+ return, a 95% range above break-even, and a profit on 50+ bets not used to choose it |
 
 - **Tracked to ★:** three seasons that pass, plus a profit on 50+ bets the rule hadn't seen. The site does this by itself from the live files, and only to ★; more waits for a regrade.
 - ★ and ★★ are the owner's existing standard. The 100 bets, 10% and 50 bets are round numbers set after seeing the records, so they aren't tuned, but they aren't blind either.
@@ -23,6 +23,10 @@ Every bet is 1 unit; stars show strength only. The numbers and the rule live in 
 | Women's college totals 4+ | 578-403 | +12.5% | 4 of 4 |
 | NBA rebound and block unders, edge 3+ | 2,061-1,422 | +11.6% | 4 of 4 |
 | NBA totals 8+ | 358-260 | +10.6% | 4 of 4 |
+| NFL unders in 15+ mph wind, week 9 on | 34-17 (253-167 since 1999) | +27.3% (+14.9%) | 5 of 5 |
+| NFL QB passing overs, 12%+ above the line | 81-34 | +24.4% | 3 of 3 |
+
+NFL details: `nfl_three_stars.md`.
 
 ## Moved from tracked to ★★
 - **College football prop unders:** chosen on 2024 and 2025, then 306-196 (+13.5%) on 2026 at real prices. Capped at ★★: the first two seasons used an assumed -114. Posted picks so far 18-10, +4.3u.

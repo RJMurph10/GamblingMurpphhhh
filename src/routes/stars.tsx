@@ -10,7 +10,7 @@ import { getPropLeads } from "@/lib/shared/prop-leads.functions";
 import {
   LIVE_BETS,
   returnOf,
-  starsFrom,
+  starsLive,
   TIER_RULES,
   TOP_BETS,
   trackedProgress,
@@ -39,7 +39,7 @@ const signed = (n: number) => `${n < 0 ? "−" : "+"}${Math.abs(n).toFixed(1)}`;
 const MEANING: [string, string][] = [
   [
     "★★★",
-    `Up in every one of the last five seasons, over ${TOP_BETS}+ bets with a 10%+ return, too good to be likely luck, and still winning on bets it had never seen.`,
+    `Up in every one of the last five seasons, with ${TOP_BETS}+ bets on record, a 10%+ return, too good to be likely luck, and ahead on ${LIVE_BETS}+ bets it had never seen.`,
   ],
   ["★★", "Up in every one of the last five seasons (at least three)."],
   ["★", "Up in all but one of them. The minimum for a best bet."],
@@ -72,6 +72,7 @@ function useLive(): Partial<Record<TierRuleId, [number, number]>> {
     add("nfl-rush", rush?.record.strong.live);
     add("nfl-next-man", next?.record.all.live);
     add("nfl-weather-qb", weather?.record.qb.live);
+    add("nfl-weather-wr", weather?.record.wr.live);
     for (const [id] of RULES) {
       if (!id.startsWith("lead-") || !leads) continue;
       const r = leadRecord(leads.picks.filter((p) => `lead-${p.lead}` === id));
@@ -90,6 +91,11 @@ function Rule({ r, children }: { r: TierRule; children?: React.ReactNode }) {
           {r.league}
           {r.of ? ` · up ${r.up} of ${r.of} seasons` : ""}
         </p>
+        {r.full ? (
+          <p className="mt-0.5 text-[11px] text-mute">
+            {r.full.won}-{r.full.lost} since {r.full.since}, {signed(100 * returnOf(r.full))}%
+          </p>
+        ) : null}
         {children}
       </div>
       <p className="shrink-0 text-right font-mono text-[12px] tabular-nums">
@@ -109,7 +115,7 @@ function StarsPage() {
   const best = RULES.map(([id, r]) => ({
     id,
     r,
-    stars: r.tracked ? trackedStars(id, live[id]) : starsFrom(r),
+    stars: r.tracked ? trackedStars(id, live[id]) : starsLive(id, live[id]),
   }));
   const tracked = best
     .filter((x) => !x.stars)

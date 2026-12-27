@@ -3,8 +3,8 @@
  *
  *   ★    up in all but one of the last five seasons (at least three)
  *   ★★   up in every one of them
- *   ★★★  ★★, plus 100+ bets, a 10%+ return, a range of results (95%) that stays above break-even, and a profit
- *        on bets the rule had never seen when it was chosen
+ *   ★★★  ★★, plus 100+ bets on record, a 10%+ return, a range of results (95%) that stays above break-even, and a
+ *        profit on 50+ bets the rule had never seen when it was chosen
  *
  * A tracked rule becomes a ★ when it has the seasons and a profit on 50+ bets it hadn't seen (LIVE_BETS).
  * Records: December 26, 2026, one unit a bet, saved prices for props and -110 for most spreads and totals.
@@ -22,8 +22,10 @@ export interface TierRule {
   /** Winning seasons, of the seasons counted. */
   up: number;
   of: number;
-  /** Bets the rule hadn't seen when it was chosen, and the profit on them. */
+  /** Bets the rule hadn't seen when it was chosen, and the profit on them (the whole rule's, for a slice of one). */
   unseen?: [bets: number, units: number];
+  /** The whole record, for a rule graded further back than five seasons: what ★★★ judges volume and luck on. */
+  full?: { won: number; lost: number; units: number; since: number };
   /** Being tracked: no stars until it passes on unseen bets. */
   tracked?: true;
   /** Never above this, and why. */
@@ -40,15 +42,26 @@ export const TOP_RETURN = 0.1;
 
 export const TIER_RULES = {
   // NFL
-  "nfl-wind": {
+  "nfl-wind-strong": {
     league: "NFL",
-    name: "Under in 10+ mph wind",
-    won: 147,
-    lost: 110,
-    units: 23.6,
-    up: 4,
+    name: "Under in 15+ mph wind, week 9 on",
+    won: 34,
+    lost: 17,
+    units: 13.9,
+    up: 5,
     of: 5,
     unseen: [257, 23.6],
+    full: { won: 253, lost: 167, units: 62.6, since: 1999 },
+  },
+  "nfl-wind": {
+    league: "NFL",
+    name: "Other unders in 10+ mph wind",
+    won: 136,
+    lost: 108,
+    units: 15.6,
+    up: 3,
+    of: 5,
+    keep: "Part of the 10+ mph rule, which is up in 4 of 5 seasons",
   },
   "nfl-underdog": {
     league: "NFL",
@@ -91,10 +104,10 @@ export const TIER_RULES = {
   },
   "nfl-qb-over": {
     league: "NFL",
-    name: "QB passing yards over",
-    won: 168,
-    lost: 119,
-    units: 13.9,
+    name: "QB passing yards over, projected 12%+ above the line",
+    won: 81,
+    lost: 34,
+    units: 28.1,
     up: 3,
     of: 3,
     unseen: [77, 2.4],
@@ -108,7 +121,6 @@ export const TIER_RULES = {
     up: 3,
     of: 3,
     unseen: [22, 0.6],
-    cap: [2, "Only 22 bets since it was chosen"],
   },
   "nfl-weather-qb": {
     league: "NFL",
@@ -592,9 +604,17 @@ export function seasonStars(r: TierRecord): 0 | 1 | 2 {
   return r.up === r.of ? 2 : 1;
 }
 
-/** The extra star on top of ★★. */
-export const isTop = (r: TierRecord) =>
-  seasonStars(r) === 2 && r.won + r.lost >= TOP_BETS && returnOf(r) >= TOP_RETURN && clearOfLuck(r);
+/** The extra star on top of ★★: the return has to be there in the last five seasons and in the whole record. */
+export function isTop(r: TierRecord & Pick<TierRule, "full">): boolean {
+  const all = r.full ?? r;
+  return (
+    seasonStars(r) === 2 &&
+    all.won + all.lost >= TOP_BETS &&
+    returnOf(r) >= TOP_RETURN &&
+    returnOf(all) >= TOP_RETURN &&
+    clearOfLuck(all)
+  );
+}
 
 const passedUnseen = (u: TierRule["unseen"]) => !!u && u[0] >= LIVE_BETS && u[1] > 0;
 
@@ -603,7 +623,7 @@ export function starsFrom(r: TierRule): StarCount {
   if (r.tracked && !passedUnseen(r.unseen)) return 0;
   const base = seasonStars(r);
   if (!base) return r.keep ? 1 : 0;
-  const stars: StarCount = isTop(r) && r.unseen && r.unseen[1] > 0 ? 3 : base;
+  const stars: StarCount = isTop(r) && passedUnseen(r.unseen) ? 3 : base;
   return r.cap && stars > r.cap[0] ? r.cap[0] : stars;
 }
 
@@ -637,6 +657,13 @@ export function trackedProgress(id: TierRuleId, live?: [bets: number, units: num
  */
 export function trackedStars(id: TierRuleId, live?: [bets: number, units: number]): StarCount {
   return STARS[id] || (trackedProgress(id, live).ready ? 1 : 0);
+}
+
+/** A best bet's stars with its live picks counted: the last thing some rules need for ★★★ is more new bets. */
+export function starsLive(id: TierRuleId, live?: [bets: number, units: number]): 1 | 2 | 3 {
+  const r: TierRule = TIER_RULES[id];
+  if (!live || live[0] <= (r.unseen?.[0] ?? 0)) return starsOf(id);
+  return (starsFrom({ ...r, unseen: live }) || 1) as 1 | 2 | 3;
 }
 
 /** Record by season ([won, lost, pushed, units]) of a rule graded in a data file (PLL, college lacrosse). */

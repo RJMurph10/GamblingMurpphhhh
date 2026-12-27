@@ -3,6 +3,7 @@
  * picks, which aren't proven and never carry a ★. Each league maps its own picks to a GameBet here or beside
  * its model; src/components/shared/GameBestBets.tsx draws them.
  */
+import { isStrongWind } from "@/lib/nfl/wind-stars";
 import { LEADS, leadRecord, type LeadPick } from "./prop-leads";
 import type { LivePick } from "./live-results";
 import { modelPropStars, propKey, type ModelPropPick } from "./model-props";
@@ -201,9 +202,12 @@ const TAGS: Record<string, string> = {
   rest: "Week 18: a playoff team rests its quarterback",
 };
 
-const loggedStars = (league: "nfl" | "nhl" | "mlb", tag?: string) => {
+const loggedStars = (league: "nfl" | "nhl" | "mlb", p: LivePick) => {
   if (league === "mlb") return starsOf("mlb-under");
-  const id = `nfl-${tag}`;
+  // the note starts with the wind: "16 mph · rain"
+  if (p.tag === "wind" && isStrongWind(parseFloat(p.note ?? "") || null, p.tip))
+    return starsOf("nfl-wind-strong");
+  const id = `nfl-${p.tag}`;
   return id in TIER_RULES ? starsOf(id as TierRuleId) : 1;
 };
 
@@ -220,7 +224,7 @@ export function loggedBets(
       return {
         key: p.market,
         // NHL moneylines beat the opener in past seasons but aren't proven against DraftKings
-        stars: nhl ? 0 : loggedStars(league, p.tag),
+        stars: nhl ? 0 : loggedStars(league, p),
         label: nhl ? "Tracked" : "Best bet",
         text: `${p.pick}${nhl && p.price ? ` (${american(p.price)})` : ""}`,
         team: p.market === "total" ? undefined : p.pick.split(" ")[0],
