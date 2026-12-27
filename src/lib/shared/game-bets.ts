@@ -142,6 +142,7 @@ export function cfbPropBets(posted: PostedUnder[], gameId: string): GameBet[] {
       why: `Averages ${p.avg} in ${p.games} games, 20%+ below the line${gone(p, "a pick")}`,
       to: "/cfb/model",
       result: p.result ?? null,
+      actual: p.actual ?? undefined,
       track: { player: p.player, market: p.market, side: "under", line: p.first.line },
     }));
 }

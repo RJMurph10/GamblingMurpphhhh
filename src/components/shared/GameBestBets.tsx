@@ -13,7 +13,7 @@ import {
 } from "@/lib/shared/game-bets";
 import { backfillBets, type BackfillLeague } from "@/lib/shared/backfill";
 import { getBackfill } from "@/lib/shared/backfill.functions";
-import { progressOf, type Progress, type StatNow } from "@/lib/shared/bet-progress";
+import { progressOf, type Missing, type Progress, type StatNow } from "@/lib/shared/bet-progress";
 import { getCfbPropUnders } from "@/lib/cfb/cfb.functions";
 import { getLivePicks } from "@/lib/shared/live-results.functions";
 import { getModelProps } from "@/lib/shared/model-props.functions";
@@ -148,18 +148,26 @@ export function GameBestBets({
   logo,
   status,
   stat,
+  missing,
 }: {
   bets: GameBet[];
   /** The game's status, with `stat`: props show where they stand while it's live, and the final number after. */
   status?: string;
   /** A player's number so far, from the page's box score. */
   stat?: StatNow;
+  /** Why a player has no number once the game is over, from the same box score. */
+  missing?: (player: string) => Missing;
   /** A team's logo by abbreviation. */
   logo?: (abbr: string) => ReactNode;
 }) {
   const [all, setAll] = useState(false);
   if (!bets.length) return null;
   const list = mergeProps(bets);
+  /** A finished prop with no number: the player didn't play, or has no stats. */
+  const gap = (b: GameBet): Missing =>
+    status === "final" && b.track && b.actual === undefined && (!b.result || b.result === "void")
+      ? (missing?.(b.track.player) ?? null)
+      : null;
   const shown = Math.max(SHOWN, list.filter((b) => b.stars).length);
   return (
     <section
@@ -173,7 +181,9 @@ export function GameBestBets({
             ? progressOf(b.track, b.actual ?? stat?.(b.track) ?? null, status === "final")
             : null;
         // the saved result comes hours later; until then the box score's
-        const result = b.result ?? p?.result ?? null;
+        const none = p ? null : gap(b);
+        const result =
+          b.result ?? p?.result ?? (none === "dnp" ? "void" : none === "none" ? "no stats" : null);
         return (
           <div key={b.key} className="text-sm">
             <div className="flex items-start gap-x-3">
@@ -207,6 +217,11 @@ export function GameBestBets({
             {p && b.track ? (
               <PropProgress p={p} over={b.track.side === "over"} live={status === "live"} />
             ) : null}
+            {none ? (
+              <p className="mt-1.5 font-mono text-[12px] text-mute">
+                {none === "dnp" ? "Didn't play" : "No stats in this game"}
+              </p>
+            ) : null}
             <p className="mt-0.5 text-mute">
               {b.why}{" "}
               <Link
@@ -227,6 +242,12 @@ export function GameBestBets({
         >
           {all ? "Show fewer" : `Show all ${list.length}`}
         </button>
+      ) : null}
+      {list.some((b) => gap(b) === "none" && !b.result) ? (
+        <p className="text-[11px] text-faint">
+          No stats: not counted as a win or a loss. Sportsbooks void it if he never got in the game;
+          if he played without a stat, an under wins and an over loses.
+        </p>
       ) : null}
       {list.some((b) => b.backtest) ? (
         <p className="text-[11px] text-faint">
