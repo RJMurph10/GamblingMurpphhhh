@@ -6,7 +6,7 @@ vi.mock("@tanstack/react-router", () => ({
   ),
 }));
 import { GameBestBets } from "@/components/shared/GameBestBets";
-import { footballStat, nbaStat, nhlStat, progressOf } from "@/lib/shared/bet-progress";
+import { footballStat, missingFrom, nbaStat, nhlStat, progressOf } from "@/lib/shared/bet-progress";
 import type { GameBet } from "@/lib/shared/game-bets";
 
 const under = { player: "Jayden Daniels", market: "Carries", side: "under", line: 4.5 } as const;
@@ -83,5 +83,39 @@ describe("a prop pick's number so far", () => {
     rerender(<GameBestBets bets={[bet]} status="final" stat={stat} />);
     expect(screen.getByText("Finished with 1")).toBeTruthy();
     expect(screen.getByText("win")).toBeTruthy();
+  });
+
+  it("says so when a finished prop's player has no number", () => {
+    const bet = (player: string, extra: Partial<GameBet> = {}): GameBet => ({
+      key: player,
+      stars: 2,
+      label: "Best bet",
+      text: `${player} under 2.5 receptions`,
+      why: "",
+      to: "/cfb/model",
+      result: null,
+      track: { player, market: "Receptions", side: "under", line: 2.5 },
+      ...extra,
+    });
+    const card = (bets: GameBet[], rows: { name: string; dnp?: string }[], status = "final") => (
+      <GameBestBets bets={bets} status={status} stat={() => null} missing={missingFrom(rows)} />
+    );
+    const other = { name: "Someone Else" };
+    // football leaves him out of the box score: he may have played, so it isn't called void
+    const { rerender } = render(card([bet("Will Cianfrini")], [other]));
+    expect(screen.getByText("no stats")).toBeTruthy();
+    expect(screen.getByText(/not counted as a win or a loss/)).toBeTruthy();
+    // basketball says who sat
+    rerender(card([bet("Bench Guy")], [{ name: "Bench Guy", dnp: "Coach's decision" }]));
+    expect(screen.getByText("void")).toBeTruthy();
+    expect(screen.getByText("Didn't play")).toBeTruthy();
+    // a graded pick, a live game and a box score that hasn't loaded are left alone
+    rerender(card([bet("Will Cianfrini", { result: "win", actual: 0 })], [other]));
+    expect(screen.getByText("win")).toBeTruthy();
+    expect(screen.getByText("Finished with 0")).toBeTruthy();
+    rerender(card([bet("Will Cianfrini")], [other], "live"));
+    expect(screen.queryByText("no stats")).toBeNull();
+    rerender(card([bet("Will Cianfrini")], []));
+    expect(screen.queryByText("no stats")).toBeNull();
   });
 });

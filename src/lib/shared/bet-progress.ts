@@ -99,6 +99,20 @@ export const nhlStat = (
     HOCKEY,
   );
 
+/**
+ * Why a player has no number in a finished game: "dnp" when the box score says he didn't play (books void the
+ * bet), "none" when he just isn't in it. Football only lists players with a stat, so "none" can also mean he
+ * played without one, and then the bet stands. Null when he's listed or the box score hasn't loaded.
+ */
+export type Missing = "dnp" | "none" | null;
+export const missingFrom =
+  (rows: { name: string; dnp?: string }[]) =>
+  (player: string): Missing => {
+    if (!rows.length) return null;
+    const row = rows.find((r) => same(r.name, player));
+    return !row ? "none" : row.dnp ? "dnp" : null;
+  };
+
 export interface Progress {
   text: string;
   /** Share of the line used up, 0 to 1. */

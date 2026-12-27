@@ -41,7 +41,7 @@ import {
   useNbaRebStars,
   useNbaSchedule,
 } from "@/lib/nba/use-nba";
-import { nbaStat } from "@/lib/shared/bet-progress";
+import { nbaStat, missingFrom } from "@/lib/shared/bet-progress";
 import { GameBestBets, useLeadBets, useModelPropBets, useWithBackfill } from "@/components/shared/GameBestBets";
 import { reboundBets, type GameBet } from "@/lib/shared/game-bets";
 
@@ -157,6 +157,7 @@ export function NbaGameDetailView({ gameId }: { gameId: string }) {
         bets={bets}
         status={game.status}
         stat={nbaStat(data?.box ?? [])}
+        missing={missingFrom((data?.box ?? []).flatMap((t) => t.players))}
         logo={(abbr) => {
           const t = [game.away.team, game.home.team].find((x) => x.abbr === abbr);
           return t ? <NbaLogo team={t} className="size-4 shrink-0" /> : null;
