@@ -7,18 +7,18 @@
   "id": "15",
   "abbr": "PHI",
   "name": "Philadelphia Flyers",
-  "score": 0
+  "score": 1
  },
  "home": {
   "id": "4",
   "abbr": "CHI",
   "name": "Chicago Blackhawks",
-  "score": 1
+  "score": 3
  },
  "neutral": false,
  "venue": "United Center",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-26T18:55:28.345Z",
@@ -2487,5 +2487,9 @@
    "Porter Martone",
    "PHI"
   ]
+ },
+ "final": {
+  "away": 1,
+  "home": 3
  }
 }
