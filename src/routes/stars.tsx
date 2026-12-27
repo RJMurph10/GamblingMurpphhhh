@@ -5,6 +5,8 @@ import { PageTitle, Panel, PanelHeader } from "@/components/shared/booth";
 import { getNextManUp } from "@/lib/nfl/next-man-up.functions";
 import { getRushUnders } from "@/lib/nfl/rush-unders.functions";
 import { getWeatherUnders } from "@/lib/nfl/weather-unders.functions";
+import { liveRecord } from "@/lib/shared/live-results";
+import { getLivePicks } from "@/lib/shared/live-results.functions";
 import { leadRecord } from "@/lib/shared/prop-leads";
 import { getPropLeads } from "@/lib/shared/prop-leads.functions";
 import {
@@ -64,6 +66,11 @@ function useLive(): Partial<Record<TierRuleId, [number, number]>> {
     queryKey: ["nfl-weather-unders", "now"],
     queryFn: () => getWeatherUnders({ data: {} }),
   }).data;
+  const nhl = useQuery({
+    ...o,
+    queryKey: ["live-picks", "nhl"],
+    queryFn: () => getLivePicks({ data: { league: "nhl" } }),
+  }).data;
   return useMemo(() => {
     const out: Partial<Record<TierRuleId, [number, number]>> = {};
     const add = (id: TierRuleId, r: readonly number[] | undefined) => {
@@ -73,13 +80,17 @@ function useLive(): Partial<Record<TierRuleId, [number, number]>> {
     add("nfl-next-man", next?.record.all.live);
     add("nfl-weather-qb", weather?.record.qb.live);
     add("nfl-weather-wr", weather?.record.wr.live);
+    if (Array.isArray(nhl)) {
+      const r = liveRecord(nhl.filter((p) => p.tag === "rested"));
+      out["nhl-rest"] = [r.wins + r.losses, r.units];
+    }
     for (const [id] of RULES) {
       if (!id.startsWith("lead-") || !leads) continue;
       const r = leadRecord(leads.picks.filter((p) => `lead-${p.lead}` === id));
       out[id] = [r.wins + r.losses, r.units];
     }
     return out;
-  }, [leads, rush, next, weather]);
+  }, [leads, rush, next, weather, nhl]);
 }
 
 function Rule({ r, children }: { r: TierRule; children?: React.ReactNode }) {

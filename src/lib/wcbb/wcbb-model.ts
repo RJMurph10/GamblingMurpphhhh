@@ -50,6 +50,12 @@ export const SHORT_MINUTES = 35;
 /** Bigger spreads and ratings this far the other way lost together (179-162, -6u), so no pick. */
 export const SHORT_MAX_SPREAD = 14;
 export const SHORT_AGAINST = 4;
+/**
+ * ★ short-handed moneyline: the same pick to win outright, when it's an underdog and the ratings agree. 76-82, +91.4u
+ * (+57.8%) at the saved closing prices, 2021-22 to 2026-27, against +44.4u on those same teams' spreads. Favorites did
+ * better on the spread. Research: research/moneyline/README.md. Games before this day are backtests, not in the record.
+ */
+export const SHORT_ML_FROM = "2026-12-27";
 
 /** Strength only: every bet is 1 unit. Set by each rule's record in src/lib/shared/star-tiers.ts. */
 export type Stars = 1 | 2 | 3;
@@ -351,6 +357,13 @@ export interface WcbbModelRow {
   best: { pick: "over" | "under"; line: number; edge: number; result: PickResult | null; rule: "edge" | "tourney"; stars: Stars } | null;
   /** ★ short-handed: against the spread, against the team missing far more of its regulars' minutes. */
   short: { pick: "home" | "away"; line: number; minutes: number; result: PickResult | null; stars: Stars } | null;
+  /** ★ the short-handed pick on the moneyline too, when it's an underdog and the ratings agree. */
+  shortMl: { pick: "home" | "away"; price: number; result: PickResult | null; units: number | null; stars: Stars; backtest: boolean } | null;
+}
+
+/** "SMU ML (+150)". */
+export function shortMlText(r: Pick<WcbbModelRow, "game" | "shortMl">): string {
+  return r.shortMl ? `${r.game[r.shortMl.pick].team.abbr} ML (+${r.shortMl.price})` : "";
 }
 
 const toResult = (won: boolean, push = false): PickResult => (push ? "push" : won ? "win" : "loss");
@@ -409,6 +422,7 @@ export function rowFor(game: WcbbGame, pred: Prediction): WcbbModelRow {
     best = { pick: "under", line: close, edge: 0, result: res ? toResult(res === "under", res === "push") : null, rule: "tourney", stars: starsOf(pred.total < close ? "wcbb-tourney-strong" : "wcbb-tourney") };
   }
   let short: WcbbModelRow["short"] = null;
+  let shortMl: WcbbModelRow["shortMl"] = null;
   if (game.out && line !== null && line !== undefined && !game.nonDivisionI) {
     const gap = game.out.away - game.out.home;
     // the ratings alone (no market blend) against the line, from the healthier team's side
@@ -417,6 +431,11 @@ export function rowFor(game: WcbbGame, pred: Prediction): WcbbModelRow {
       const pick = gap > 0 ? "home" : "away";
       const res = atsResult(game, line);
       short = { pick, line, minutes: Math.round(Math.abs(gap)), result: res ? toResult(res === pick, res === "push") : null, stars: starsOf(agree > 0 ? "wcbb-short-strong" : "wcbb-short") };
+      const price = pick === "home" ? game.odds?.mlHome : game.odds?.mlAway;
+      if (agree > 0 && price != null && price >= 100) {
+        const won = winner ? toResult(winner === pick) : null;
+        shortMl = { pick, price, result: won, units: mlUnits(pick === "home", game, won), stars: starsOf("wcbb-short-ml"), backtest: etDayKey(game.date) < SHORT_ML_FROM };
+      }
     }
   }
   return {
@@ -432,6 +451,7 @@ export function rowFor(game: WcbbGame, pred: Prediction): WcbbModelRow {
     total,
     best,
     short,
+    shortMl,
   };
 }
 
@@ -481,7 +501,7 @@ export interface WcbbSeasonGrade {
   moneyline: WcbbRecord;
   spread: WcbbRecord;
   total: WcbbRecord;
-  /** ★ best bets: totals 4+ points off the opener (at the opener), tournament unders and short-handed spreads. */
+  /** ★ best bets: totals 4+ points off the opener (at the opener), tournament unders, short-handed spreads and moneylines. */
   best: WcbbRecord;
   /** Finished games graded. */
   games: number;
@@ -514,6 +534,13 @@ export function gradeWcbbSeason(rows: WcbbModelRow[], before?: Date): WcbbSeason
     if (ml.result && ml.units !== null) {
       ml.result === "win" ? out.moneyline.wins++ : ml.result === "loss" ? out.moneyline.losses++ : out.moneyline.pushes++;
       out.moneyline.units += ml.units;
+    }
+    // the short-handed moneyline counts from the day it was added, at its own price
+    const sm = r.shortMl;
+    if (sm && !sm.backtest && sm.result && sm.units !== null) {
+      if (sm.result === "win") out.best.wins++;
+      else out.best.losses++;
+      out.best.units += sm.units;
     }
     for (const [pick, rec] of [
       [r.spread, out.spread],

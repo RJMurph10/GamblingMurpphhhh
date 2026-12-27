@@ -5,7 +5,7 @@ import { PageTitle, Panel, StatCard } from "@/components/shared/booth";
 import { WcbbLogo } from "@/components/wcbb/WcbbBits";
 import { WcbbLiveGames, WcbbRecentGames, WcbbUpcomingGames } from "@/components/wcbb/WcbbDashTables";
 import { buildWcbbStandings, hasScore, recordText } from "@/lib/wcbb/wcbb";
-import { BEST_TOTAL_EDGE, SHORT_MAX_SPREAD, SHORT_MINUTES, gradeWcbbSeason, shortText, unitsText, winPct, type WcbbRecord } from "@/lib/wcbb/wcbb-model";
+import { BEST_TOTAL_EDGE, SHORT_MAX_SPREAD, SHORT_MINUTES, gradeWcbbSeason, shortMlText, shortText, unitsText, winPct, type WcbbRecord } from "@/lib/wcbb/wcbb-model";
 import { changeTone, weekChangeText } from "@/lib/shared/season-pulse";
 import { useWcbbModel, useWcbbSchedule } from "@/lib/wcbb/use-wcbb";
 
@@ -47,6 +47,7 @@ function WcbbDashboard() {
     ...(r.short
       ? [{ r, key: `${r.game.id}-s`, stars: r.short.stars, pick: shortText(r), side: `${r.short.minutes} min` }]
       : []),
+    ...(r.shortMl ? [{ r, key: `${r.game.id}-m`, stars: r.shortMl.stars, pick: shortMlText(r), side: "to win" }] : []),
   ]);
   const weekAgo = useMemo(() => new Date(Date.now() - 7 * 24 * 3_600_000), []);
   const grade = useMemo(() => gradeWcbbSeason(rows), [rows]);
@@ -199,6 +200,8 @@ function WcbbDashboard() {
               <span className="font-semibold text-foreground">Spreads against a short-handed team:</span> it&apos;s
               missing {SHORT_MINUTES}+ more minutes of regulars than its opponent. Spreads of {SHORT_MAX_SPREAD} or less. 383-207
               (64.9%) in backtests; ★★★ when our ratings agree: 218-95 (69.6%).
+              When that team is an underdog and our ratings agree, its moneyline is a ★ too: 76-82, +91.4 units in
+              backtests. It loses more often than it wins, at long prices.
             </p>
             <div className="mt-3 divide-y divide-line/5 rounded-lg border border-line/10">
               {betLines.length ? (

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BEST_TOTAL_EDGE, blendWithMarket, buildMarketRatings, buildRatings, gradeWcbbSeason, HOME_COURT_EFF, predictGame, rowFor, runWcbbModel, shortText } from "@/lib/wcbb/wcbb-model";
+import { BEST_TOTAL_EDGE, blendWithMarket, buildMarketRatings, buildRatings, gradeWcbbSeason, HOME_COURT_EFF, predictGame, rowFor, runWcbbModel, SHORT_ML_FROM, shortMlText, shortText } from "@/lib/wcbb/wcbb-model";
 import { MISSING_D1, parseEvent, parseOdds } from "@/lib/wcbb/wcbb.server";
 import { withOut, type WcbbOutFile } from "@/lib/wcbb/wcbb-out";
 import { atsResult, buildWcbbStandings, ouResult, periodLabel, type WcbbGame } from "@/lib/wcbb/wcbb";
@@ -219,6 +219,25 @@ describe("short-handed ★ and tournament unders", () => {
     // b has played since the file was made: no pick on old news
     const newer = game("3", "c", "b", 50, 60, "2026-12-26T00:00Z");
     expect(withOut([final, newer, next], file(50))[2].out).toBeUndefined();
+  });
+
+  it("takes an underdog's moneyline too, when the ratings agree", () => {
+    const priced = (g: WcbbGame, away = 165) => ({ ...g, odds: { ...odds, mlHome: -195, mlAway: away } }) as WcbbGame;
+    const [, g] = withOut([final, next], file(50));
+    const r = pick(priced(g));
+    expect(r.shortMl).toMatchObject({ pick: "away", price: 165, result: null, stars: 1, backtest: false });
+    expect(shortMlText(r)).toBe("a ML (+165)");
+    expect(pick(priced(g, -110)).shortMl).toBeNull(); // a favorite: the spread only
+    expect(pick(g).shortMl).toBeNull(); // no price
+    const pred = predictGame(buildRatings([]), "a", "b", false);
+    expect(rowFor(priced(g), { ...pred, ratings: 7 }).shortMl).toBeNull(); // the ratings lean the other way
+    // graded at its price from the day it was added; earlier games are backtests and stay out of the record
+    const done = (date: string) => pick(priced({ ...g, date, status: "final", home: { ...g.home, score: 60 }, away: { ...g.away, score: 70 } } as WcbbGame));
+    const now = done(`${SHORT_ML_FROM}T23:00Z`);
+    expect(now.shortMl).toMatchObject({ result: "win", units: 1.65, backtest: false });
+    const old = done("2026-12-21T00:00Z");
+    expect(old.shortMl?.backtest).toBe(true);
+    expect(gradeWcbbSeason([now]).best.units - gradeWcbbSeason([old]).best.units).toBeCloseTo(1.65);
   });
 
   it("grades a finished game on what was missing before it", () => {
