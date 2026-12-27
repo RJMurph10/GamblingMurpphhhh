@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Panel, PanelHeader } from "@/components/shared/booth";
 import { SeasonTabs } from "@/components/nfl/SeasonTabs";
 import { nflSeasonOf, seasonBook } from "@/lib/nfl/prop-seasons";
-import { QB_STAR_EDGE } from "@/lib/nfl/qb-stars";
+import { isQbStar } from "@/lib/nfl/qb-stars";
 import { getQbStars } from "@/lib/nfl/qb-stars.functions";
 
 const when = (iso: string) =>
@@ -25,10 +25,7 @@ export function QbStarsPanel() {
   const now = Date.now();
   const minStarts = f?.rule.minStarts ?? 3;
   const stars = (f?.upcoming ?? []).filter(
-    (u) =>
-      u[7] >= (f?.rule.edge ?? QB_STAR_EDGE) &&
-      (u[8] ?? minStarts) >= minStarts &&
-      Date.parse(u[0]) > now,
+    (u) => isQbStar(u[0], u[7]) && (u[8] ?? minStarts) >= minStarts && Date.parse(u[0]) > now,
   );
   const [showAll, setShowAll] = useState(false);
   const graded = [...(f?.picks ?? [])].reverse();
@@ -36,7 +33,7 @@ export function QbStarsPanel() {
   return (
     <Panel padded={false}>
       <PanelHeader
-        title="★ QB passing-yards overs"
+        title="★★★ QB passing-yards overs"
         aside={
           <div className="flex flex-wrap items-center gap-2">
             <SeasonTabs season={season} onChange={setSeason} />
@@ -53,17 +50,18 @@ export function QbStarsPanel() {
       <div className="space-y-2 px-4 py-3 text-sm text-mute">
         <p>
           <span className="font-semibold text-foreground">
-            The over when the QB model projects 8%+ more passing yards than the line.
+            The over when the QB model projects 12%+ more passing yards than the line.
           </span>{" "}
           The model weighs his form and career, the betting lines (team implied points, game total),
-          the opponent, wind and dome. Graded at DraftKings&apos; opening line: 85-50 (+7.4%) in
-          2024, 45-37 (+2.2%) in 2025, and 28-15 in 2026&apos;s first nine weeks, which it had never
-          seen.
+          the opponent, wind and dome. Graded at the opening line: 46-19 in 2024, 16-11 in 2025 and
+          19-4 in 2026 (+24.4%).
         </p>
         <p className="font-mono text-[10px] text-faint">
-          About 260 bets in all, a smaller sample than the NBA rebound unders. No ★ until a QB has 3
-          NFL starts: before that the model knows almost nothing about him and assumes an average
-          QB, and the books know better. Picks without a saved DraftKings price are graded at −110.
+          The bar was 8% until Dec 26, 2026. Picks between 8% and 12% went 87-85 (−14.2u), so they
+          no longer count; the record above keeps the ones posted before then. 115 bets at 12%+, so
+          expect less than +24%. No ★ until a QB has 3 NFL starts: before that the model knows
+          almost nothing about him and assumes an average QB, and the books know better. Picks
+          without a saved DraftKings price are graded at −110.
         </p>
       </div>
       {current ? (
@@ -76,7 +74,7 @@ export function QbStarsPanel() {
                   key={`${u[1]}-${u[2]}`}
                   className="flex items-center gap-3 px-4 py-2 font-mono text-[12px]"
                 >
-                  <span className="text-acc">★</span>
+                  <span className="text-acc">★★★</span>
                   <span className="min-w-0 flex-1 truncate font-sans text-sm">
                     {u[2]}{" "}
                     <span className="font-mono text-[10px] text-faint">

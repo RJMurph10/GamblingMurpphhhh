@@ -16,10 +16,11 @@
  *    162-127, 204-138, 121-87 → 185-130, 207-138, 132-95 (+90u → +113u).
  *  - ★ short-handed: against the spread, bet against the team missing 35+ more minutes of regulars who also
  *    missed its last game, on spreads of 14 or less, unless the ratings are 4+ points the other way. 383-207 (64.9%,
- *    +21.0% at the saved closing prices), 2021-22 to 2026-27. ★★ when the ratings agree: 218-95 (69.6%, +29.8%).
+ *    +21.0% at the saved closing prices), 2021-22 to 2026-27. ★★★ when the ratings agree: 218-95 (69.6%, +29.8%).
  *  - ★ conference tournament unders at neutral sites: 522-365 (58.9%) at the close, every season 2021-22 to 2025-26.
- *    ★★ when the model's total is under the line too: 245-150 (62.0%).
+ *    ★★★ when the model's total is under the line too: 245-150 (62.0%).
  */
+import { starsOf } from "@/lib/shared/star-tiers";
 import { WCBB_PRIOR, WCBB_PRIOR_EFF, WCBB_PRIOR_TEMPO } from "@/data/wcbb/prior-ratings";
 import { WCBB_ROSTER_PRIOR } from "@/data/wcbb/roster-priors";
 import { walkForward } from "../shared/walk-cache";
@@ -50,8 +51,8 @@ export const SHORT_MINUTES = 35;
 export const SHORT_MAX_SPREAD = 14;
 export const SHORT_AGAINST = 4;
 
-/** 2 = ★★, the strongest version of a rule. Strength only: every bet is 1 unit. */
-export type Stars = 1 | 2;
+/** Strength only: every bet is 1 unit. Set by each rule's record in src/lib/shared/star-tiers.ts. */
+export type Stars = 1 | 2 | 3;
 /**
  * Share of the projection taken from the market's own view of each team (ratings fit to earlier
  * games' closing lines); the rest is the efficiency model. 50/50 made the totals edge sharper in every
@@ -397,7 +398,7 @@ export function rowFor(game: WcbbGame, pred: Prediction): WcbbModelRow {
     if (Math.abs(edge) >= BEST_TOTAL_EDGE) {
       const pick = edge > 0 ? "over" : "under";
       const res = ouResult(game, opener);
-      best = { pick, line: opener, edge: Math.abs(edge), result: res ? toResult(res === pick, res === "push") : null, rule: "edge", stars: 1 };
+      best = { pick, line: opener, edge: Math.abs(edge), result: res ? toResult(res === pick, res === "push") : null, rule: "edge", stars: starsOf("wcbb-total") };
     }
   }
   // ★ conference tournament unders (neutral site, March), graded at the latest / closing total
@@ -405,7 +406,7 @@ export function rowFor(game: WcbbGame, pred: Prediction): WcbbModelRow {
   const close = game.odds?.total ?? null;
   if (!best && tourney && close !== null && !game.nonDivisionI) {
     const res = ouResult(game, close);
-    best = { pick: "under", line: close, edge: 0, result: res ? toResult(res === "under", res === "push") : null, rule: "tourney", stars: pred.total < close ? 2 : 1 };
+    best = { pick: "under", line: close, edge: 0, result: res ? toResult(res === "under", res === "push") : null, rule: "tourney", stars: starsOf(pred.total < close ? "wcbb-tourney-strong" : "wcbb-tourney") };
   }
   let short: WcbbModelRow["short"] = null;
   if (game.out && line !== null && line !== undefined && !game.nonDivisionI) {
@@ -415,7 +416,7 @@ export function rowFor(game: WcbbGame, pred: Prediction): WcbbModelRow {
     if (Math.abs(gap) >= SHORT_MINUTES && Math.abs(line) <= SHORT_MAX_SPREAD && agree > -SHORT_AGAINST) {
       const pick = gap > 0 ? "home" : "away";
       const res = atsResult(game, line);
-      short = { pick, line, minutes: Math.round(Math.abs(gap)), result: res ? toResult(res === pick, res === "push") : null, stars: agree > 0 ? 2 : 1 };
+      short = { pick, line, minutes: Math.round(Math.abs(gap)), result: res ? toResult(res === pick, res === "push") : null, stars: starsOf(agree > 0 ? "wcbb-short-strong" : "wcbb-short") };
     }
   }
   return {

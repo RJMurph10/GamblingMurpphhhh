@@ -1,6 +1,7 @@
 /**
  * Game page body, shared by the NFL and college game routes.
  */
+import { starsOf } from "@/lib/shared/star-tiers";
 import { parseSpread, spreadFavorite } from "@/lib/shared/spread-favorite";
 import { PregameModelPanel } from "@/components/nfl/PregameModelPanel";
 import { PostedLinePregamePanel } from "@/components/shared/PostedLinePregamePanel";
@@ -1898,7 +1899,7 @@ function cfbGameBets(picks: CfbPick[]): GameBet[] {
     const line = p.line === 0 ? "PK" : p.line > 0 ? `+${p.line}` : String(p.line);
     return {
       key: `${p.rule}-${p.market}`,
-      stars: 1,
+      stars: starsOf(`cfb-${p.rule}`),
       label: "Best bet",
       text:
         p.market === "total"

@@ -2,6 +2,7 @@
  * The MLB game page, laid out like the NFL, NBA and NHL game pages: a scoreboard (with the live
  * diamond during games), then Gamecast, Stats, Markets and Information tabs.
  */
+import { starsOf } from "@/lib/shared/star-tiers";
 import { GameBestBets, useLoggedBets } from "@/components/shared/GameBestBets";
 import type { GameBet } from "@/lib/shared/game-bets";
 import { mlbTotalStars } from "@/lib/mlb/mlb-model";
@@ -50,7 +51,7 @@ function useMlbBets(gameId: string, games: MlbGame[], game: MlbGame | undefined)
     return [
       {
         key: "total",
-        stars: 1,
+        stars: starsOf("mlb-under"),
         label: "Best bet",
         text: `Under ${s.open}`,
         why: [`Model gives the under ${Math.round(100 * s.pUnder)}% at the opener`, ...s.why].join(" · "),

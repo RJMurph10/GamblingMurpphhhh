@@ -13,7 +13,7 @@ export interface CbbBestBet {
   /** "Over 134.5", or the team and its line. */
   bet: { text: string; team?: CbbModelRow["game"]["home"]["team"] };
   why: string;
-  stars: 1 | 2;
+  stars: 1 | 2 | 3;
   result: PickResult | null;
 }
 

@@ -41,7 +41,7 @@ export function WeatherUndersPanel() {
   return (
     <Panel padded={false}>
       <PanelHeader
-        title="★ Weather · Big-play receivers, under"
+        title="★★ Weather · Big-play receivers, under"
         aside={
           <div className="flex flex-wrap items-center gap-2">
             <SeasonTabs season={season} onChange={setSeason} />

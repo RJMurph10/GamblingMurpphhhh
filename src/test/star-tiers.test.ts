@@ -1,0 +1,128 @@
+import { describe, expect, it } from "vitest";
+import {
+  clearOfLuck,
+  recordOf,
+  seasonStars,
+  starsFrom,
+  starsLive,
+  starsOf,
+  TIER_RULES,
+  trackedStars,
+  type TierRule,
+} from "@/lib/shared/star-tiers";
+import { isStrongWind, nflWeekOf } from "@/lib/nfl/wind-stars";
+import { isQbStar } from "@/lib/nfl/qb-stars";
+
+const rule = (over: Partial<TierRule>): TierRule => ({
+  league: "NFL",
+  name: "x",
+  won: 120,
+  lost: 80,
+  units: 29,
+  up: 4,
+  of: 4,
+  unseen: [60, 5],
+  ...over,
+});
+
+describe("stars from a rule's record", () => {
+  it("needs three seasons: all but one up is ★, every one is ★★", () => {
+    expect(seasonStars(rule({ up: 3, of: 4 }))).toBe(1);
+    expect(seasonStars(rule({}))).toBe(2);
+    expect(seasonStars(rule({ up: 2, of: 4 }))).toBe(0);
+    expect(seasonStars(rule({ up: 2, of: 2 }))).toBe(0);
+    expect(seasonStars(rule({ units: -1 }))).toBe(0);
+  });
+
+  it("gives ★★★ only with volume, return, little chance of luck and unseen wins", () => {
+    expect(starsFrom(rule({}))).toBe(3);
+    expect(starsFrom(rule({ up: 3 }))).toBe(1);
+    expect(starsFrom(rule({ won: 58, lost: 35, units: 17.8 }))).toBe(2);
+    expect(starsFrom(rule({ won: 2000, lost: 1700, units: 118 }))).toBe(2);
+    expect(starsFrom(rule({ won: 62, lost: 45, units: 11.4 }))).toBe(2);
+    expect(starsFrom(rule({ unseen: undefined }))).toBe(2);
+    expect(starsFrom(rule({ unseen: [60, -1] }))).toBe(2);
+    expect(starsFrom(rule({ cap: [2, "why"] }))).toBe(2);
+    expect(clearOfLuck(rule({ won: 62, lost: 45, units: 11.4 }))).toBe(false);
+  });
+
+  it("keeps a tracked rule at none until it wins on 50 unseen bets", () => {
+    expect(starsFrom(rule({ tracked: true, unseen: [49, 9] }))).toBe(0);
+    expect(starsFrom(rule({ tracked: true, unseen: [80, -2] }))).toBe(0);
+    expect(starsFrom(rule({ tracked: true }))).toBe(3);
+    expect(trackedStars("lead-qb-carries")).toBe(0);
+    expect(trackedStars("lead-qb-carries", [50, 4])).toBe(1);
+    expect(trackedStars("lead-qb-carries", [50, -4])).toBe(0);
+    // the back-to-back blocks rule already has 43 unseen bets
+    expect(trackedStars("lead-b2b-blocks", [6, 1])).toBe(0);
+    expect(trackedStars("lead-b2b-blocks", [7, 1])).toBe(1);
+    // two seasons aren't enough, however well it does live
+    expect(trackedStars("nhl-shots", [300, 40])).toBe(0);
+  });
+
+  it("matches the published tiers", () => {
+    const at = (n: number) =>
+      Object.entries(TIER_RULES)
+        .filter(([, r]) => starsFrom(r) === n)
+        .map(([id]) => id)
+        .sort();
+    expect(at(3)).toEqual([
+      "cbb-spread-strong",
+      "cbb-total-strong",
+      "nba-prop-strong",
+      "nba-total",
+      "nfl-qb-over",
+      "nfl-wind-strong",
+      "wcbb-short-strong",
+      "wcbb-total",
+      "wcbb-tourney-strong",
+    ]);
+    expect(starsOf("cfb-prop-unders")).toBe(2);
+    expect(starsOf("nhl-blocks")).toBe(2);
+    expect(starsOf("nfl-underdog")).toBe(2);
+    expect(starsOf("nfl-wind")).toBe(1);
+  });
+
+  it("lets a rule with a long record count all of it", () => {
+    const short = rule({ won: 34, lost: 17, units: 13.9 });
+    expect(starsFrom(short)).toBe(2);
+    expect(starsFrom({ ...short, full: { won: 253, lost: 167, units: 62.6, since: 1999 } })).toBe(
+      3,
+    );
+    expect(starsFrom({ ...short, full: { won: 253, lost: 210, units: 20, since: 1999 } })).toBe(2);
+  });
+
+  it("gives the bad-weather receiver under its third star after 50 new bets", () => {
+    expect(starsLive("nfl-weather-wr")).toBe(2);
+    expect(starsLive("nfl-weather-wr", [49, 8])).toBe(2);
+    expect(starsLive("nfl-weather-wr", [50, 8])).toBe(3);
+    expect(starsLive("nfl-weather-wr", [50, -1])).toBe(2);
+  });
+
+  it("knows the strong wind spots: 15+ mph, weeks 9 to 18", () => {
+    expect(nflWeekOf("2026-09-10T00:20Z")).toBe(1);
+    expect(nflWeekOf("2026-12-29T01:15Z")).toBe(16);
+    expect(nflWeekOf("2025-11-03T01:20Z")).toBe(9);
+    expect(isStrongWind(15, "2026-12-27T18:00Z")).toBe(true);
+    expect(isStrongWind(14.6, "2026-12-27T18:00Z")).toBe(true);
+    expect(isStrongWind(12, "2026-12-27T18:00Z")).toBe(false);
+    expect(isStrongWind(20, "2026-10-11T17:00Z")).toBe(false);
+    expect(isStrongWind(20, "2027-01-17T18:00Z")).toBe(false);
+  });
+
+  it("holds QB overs to 12% from December 27 and leaves earlier picks alone", () => {
+    expect(isQbStar("2026-12-26T21:30Z", 0.1)).toBe(true);
+    expect(isQbStar("2026-12-27T21:05Z", 0.1)).toBe(false);
+    expect(isQbStar("2026-12-27T21:05Z", 0.12)).toBe(true);
+  });
+
+  it("sums the last five seasons of a graded file", () => {
+    expect(recordOf({ "2024": [7, 3, 0, 4.4], "2025": [1, 2, 0, -1.1] })).toEqual({
+      won: 8,
+      lost: 5,
+      units: 3.3000000000000003,
+      up: 1,
+      of: 2,
+    });
+  });
+});

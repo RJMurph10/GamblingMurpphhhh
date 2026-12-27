@@ -3,16 +3,18 @@
  * picks, which aren't proven and never carry a ★. Each league maps its own picks to a GameBet here or beside
  * its model; src/components/shared/GameBestBets.tsx draws them.
  */
-import { LEADS, type LeadPick } from "./prop-leads";
+import { isStrongWind } from "@/lib/nfl/wind-stars";
+import { LEADS, leadRecord, type LeadPick } from "./prop-leads";
 import type { LivePick } from "./live-results";
-import { propKey, type ModelPropPick } from "./model-props";
+import { modelPropStars, propKey, type ModelPropPick } from "./model-props";
+import { starsOf, TIER_RULES, trackedStars, type StarCount, type TierRuleId } from "./star-tiers";
 import type { PostedUnder } from "@/lib/cfb/prop-unders";
 import { rebTier, type RebSlatePick, type RebStarPick } from "@/lib/nba/nba-reb-stars";
 
 export interface GameBet {
   key: string;
   /** 0 = not proven: a prop lead or a tracked pick. */
-  stars: 0 | 1 | 2;
+  stars: 0 | 1 | 2 | 3;
   label: "Best bet" | "Prop lead" | "Tracked";
   /** "Under 41.5", "IND +7.5", "Jayden Daniels under 4.5 carries (+114)". */
   text: string;
@@ -28,7 +30,7 @@ export interface GameBet {
 
 export const american = (n: number) => (n > 0 ? `+${n}` : `−${-n}`);
 
-const order = (b: GameBet) => (b.stars ? 2 - b.stars : b.label === "Prop lead" ? 2 : 3);
+const order = (b: GameBet) => (b.stars ? 3 - b.stars : b.label === "Prop lead" ? 3 : 4);
 export const sortBets = (bets: GameBet[]) => [...bets].sort((a, b) => order(a) - order(b));
 
 /**
@@ -86,14 +88,26 @@ function gone(
   return ` · now ${p.line}${p.under ? ` (${american(p.under)})` : ""}, no longer ${what}`;
 }
 
+/** A lead's stars now: none until it passes on live picks. */
+export function leadStars(picks: LeadPick[], lead: string): StarCount {
+  const id = `lead-${lead}`;
+  if (!(id in TIER_RULES)) return 0;
+  const r = leadRecord(picks.filter((p) => p.lead === lead));
+  return trackedStars(id as TierRuleId, [r.wins + r.losses, r.units]);
+}
+
 /** Prop leads on one game. */
 export function leadBets(picks: LeadPick[], league: "nfl" | "nba", gameId: string): GameBet[] {
   return picks
     .filter((p) => p.league === league && p.id === gameId)
-    .map((p) => ({
+    .map((p) => {
+      const stars = leadStars(picks, p.lead);
+      return { p, stars, label: stars ? ("Best bet" as const) : ("Prop lead" as const) };
+    })
+    .map(({ p, stars, label }) => ({
       key: `lead-${p.lead}-${p.player}`,
-      stars: 0,
-      label: "Prop lead",
+      stars,
+      label,
       text: propText(p),
       team: p.team,
       why: [LEADS.find((l) => l.key === p.lead)?.name, p.note].filter(Boolean).join(" · "),
@@ -103,14 +117,14 @@ export function leadBets(picks: LeadPick[], league: "nfl" | "nba", gameId: strin
     }));
 }
 
-/** Tracked college football prop unders on one game, at the line and price first posted. */
+/** College football prop unders on one game, at the line and price first posted. */
 export function cfbPropBets(posted: PostedUnder[], gameId: string): GameBet[] {
   return posted
     .filter((p) => p.id === gameId)
     .map((p) => ({
       key: `cfb-prop-${p.market}-${p.player}`,
-      stars: 0,
-      label: "Tracked",
+      stars: starsOf("cfb-prop-unders"),
+      label: "Best bet",
       text: propText({ ...p, side: "under", line: p.first.line, price: p.first.under }),
       team: p.team,
       why: `Averages ${p.avg} in ${p.games} games, 20%+ below the line${gone(p, "a pick")}`,
@@ -119,7 +133,7 @@ export function cfbPropBets(posted: PostedUnder[], gameId: string): GameBet[] {
     }));
 }
 
-/** Model props on one game: NBA ones are ★, NHL ones are tracked. */
+/** Model props on one game: ★ once proven, else tracked. */
 export function modelPropBets(
   picks: ModelPropPick[],
   league: "nba" | "nhl",
@@ -127,10 +141,11 @@ export function modelPropBets(
 ): GameBet[] {
   return picks
     .filter((p) => p.id === gameId)
-    .map((p) => ({
+    .map((p) => ({ p, stars: modelPropStars(league, p) }))
+    .map(({ p, stars }) => ({
       key: `prop-${p.market}-${propKey(p.id, p.player)}`,
-      stars: p.stars,
-      label: p.stars ? "Best bet" : "Tracked",
+      stars,
+      label: stars ? "Best bet" : "Tracked",
       text: propText(p),
       team: p.team,
       why: `Projected ${p.proj.toFixed(1)} · ${(100 * p.edge).toFixed(1)} pts better than the price needs`,
@@ -162,7 +177,7 @@ export function reboundBets(
     gone = "",
   ): GameBet => ({
     key: `reb-${player}`,
-    stars: rebTier(price) === "★★" ? 2 : 1,
+    stars: starsOf(rebTier(price) === "★★" ? "nba-reb-strong" : "nba-reb"),
     label: "Best bet",
     text: propText({ player, side: "under", line, market: "Rebounds", price }),
     team,
@@ -187,6 +202,15 @@ const TAGS: Record<string, string> = {
   rest: "Week 18: a playoff team rests its quarterback",
 };
 
+const loggedStars = (league: "nfl" | "nhl" | "mlb", p: LivePick) => {
+  if (league === "mlb") return starsOf("mlb-under");
+  // the note starts with the wind: "16 mph · rain"
+  if (p.tag === "wind" && isStrongWind(parseFloat(p.note ?? "") || null, p.tip))
+    return starsOf("nfl-wind-strong");
+  const id = `nfl-${p.tag}`;
+  return id in TIER_RULES ? starsOf(id as TierRuleId) : 1;
+};
+
 /** Picks from a league's live log on one game, at the line first posted. Dropped picks don't show. */
 export function loggedBets(
   picks: LivePick[],
@@ -200,7 +224,7 @@ export function loggedBets(
       return {
         key: p.market,
         // NHL moneylines beat the opener in past seasons but aren't proven against DraftKings
-        stars: nhl ? 0 : 1,
+        stars: nhl ? 0 : loggedStars(league, p),
         label: nhl ? "Tracked" : "Best bet",
         text: `${p.pick}${nhl && p.price ? ` (${american(p.price)})` : ""}`,
         team: p.market === "total" ? undefined : p.pick.split(" ")[0],

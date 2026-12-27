@@ -3,10 +3,11 @@
  * unders in bad weather, then the tracked ones (QB unders in wind, rushing unders, next man up). Their files
  * have no game id, so a pick matches on the two teams and the kickoff.
  */
+import { starsLive, starsOf, trackedStars, type StarCount } from "@/lib/shared/star-tiers";
 import type { GameBet } from "@/lib/shared/game-bets";
 import { propText } from "@/lib/shared/game-bets";
 import { NEXT_MAN_UP_OUT, type NextManUpFile } from "./next-man-up";
-import { QB_STAR_EDGE, type QbStarsFile } from "./qb-stars";
+import { isQbStar, QB_STAR_EDGE, type QbStarsFile } from "./qb-stars";
 import { isTailored, type RushUndersFile } from "./rush-unders";
 import { weatherText, type WeatherUndersFile } from "./weather-unders";
 
@@ -41,7 +42,7 @@ export function nflPropBets(files: NflPropFiles, game: string, kickoff: string):
     });
   const bet = (
     kind: string,
-    stars: 0 | 1,
+    stars: StarCount,
     p: { player: string; team: string; side: "over" | "under"; line: number; price: number | null },
     market: string,
     why: string,
@@ -58,15 +59,26 @@ export function nflPropBets(files: NflPropFiles, game: string, kickoff: string):
     prop: { player: p.player, market, side: p.side },
   });
   const out: GameBet[] = [];
+  // tracked rules turn into a ★ by themselves once they pass on live picks
+  const live = (r: readonly number[] | undefined): [number, number] | undefined =>
+    r ? [r[0] + r[1], r[3]] : undefined;
+  const weatherStars = {
+    wr: starsLive("nfl-weather-wr", live(files.weather?.record?.wr.live)),
+    qb: trackedStars("nfl-weather-qb", live(files.weather?.record?.qb.live)),
+  };
+  const rushStars = trackedStars("nfl-rush", live(files.rush?.record?.strong.live));
+  const nextStars = trackedStars("nfl-next-man", live(files.next?.record?.all.live));
 
   const { qb, weather, rush, next } = files;
+  // picks posted under the old 8% bar keep the ★ they had
+  const qbStars = (edge: number) => (edge >= QB_STAR_EDGE ? starsOf("nfl-qb-over") : 1);
   const qbWhy = (proj: number, line: number) =>
     `QB model projects ${Math.round(proj)} yards, ${Math.round(100 * (proj / line - 1))}% over the line`;
   for (const p of mine(qb?.picks, "qb"))
     out.push(
       bet(
         "qb",
-        1,
+        qbStars(p[6] / p[4] - 1),
         { player: p[2], team: p[3], side: "over", line: p[4], price: p[5] },
         "Pass yds",
         qbWhy(p[6], p[4]),
@@ -75,13 +87,13 @@ export function nflPropBets(files: NflPropFiles, game: string, kickoff: string):
     );
   const minStarts = qb?.rule.minStarts ?? 3;
   const stars = qb?.upcoming.filter(
-    (u) => u[7] >= (qb.rule.edge ?? QB_STAR_EDGE) && (u[8] ?? minStarts) >= minStarts,
+    (u) => isQbStar(u[0], u[7]) && (u[8] ?? minStarts) >= minStarts,
   );
   for (const u of mine(stars, "qb"))
     out.push(
       bet(
         "qb",
-        1,
+        qbStars(u[7]),
         { player: u[2], team: u[3], side: "over", line: u[4], price: u[5] },
         "Pass yds",
         qbWhy(u[6], u[4]),
@@ -99,7 +111,7 @@ export function nflPropBets(files: NflPropFiles, game: string, kickoff: string):
       out.push(
         bet(
           `weather-${kind}`,
-          kind === "wr" ? 1 : 0,
+          weatherStars[kind],
           { player: p[2], team: p[3], side: "under", line: p[5], price: p[6] },
           market,
           [what, weatherText(p[9], weather?.rule)].filter(Boolean).join(" · "),
@@ -113,7 +125,7 @@ export function nflPropBets(files: NflPropFiles, game: string, kickoff: string):
       out.push(
         bet(
           `weather-${kind}`,
-          kind === "wr" ? 1 : 0,
+          weatherStars[kind],
           { player: u[2], team: u[3], side: "under", line: u[5], price: u[6] },
           market,
           [what, weatherText(u[8], weather?.rule)].filter(Boolean).join(" · "),
@@ -130,7 +142,7 @@ export function nflPropBets(files: NflPropFiles, game: string, kickoff: string):
     out.push(
       bet(
         "rush",
-        0,
+        rushStars,
         { player: p[2], team: p[3], side: "under", line: p[4], price: p[5] },
         "Rush yds",
         rushWhy,
@@ -144,7 +156,7 @@ export function nflPropBets(files: NflPropFiles, game: string, kickoff: string):
     out.push(
       bet(
         "rush",
-        0,
+        rushStars,
         { player: u[2], team: u[3], side: "under", line: u[4], price: u[5] },
         "Rush yds",
         rushWhy,
@@ -156,7 +168,7 @@ export function nflPropBets(files: NflPropFiles, game: string, kickoff: string):
     out.push(
       bet(
         "next",
-        0,
+        nextStars,
         { player: p[2], team: p[3], side: "under", line: p[6], price: p[7] },
         "Rec yds",
         `Next man up: ${p[4]} out`,
@@ -170,7 +182,7 @@ export function nflPropBets(files: NflPropFiles, game: string, kickoff: string):
     out.push(
       bet(
         "next",
-        0,
+        nextStars,
         { player: u[2], team: u[3], side: "under", line: u[7], price: u[8] },
         "Rec yds",
         `Next man up: ${u[4]} ${u[5].toLowerCase()}`,

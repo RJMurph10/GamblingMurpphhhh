@@ -1,3 +1,4 @@
+import { starsOf } from "@/lib/shared/star-tiers";
 import { useMemo, useState } from "react";
 import { BestBetsNow } from "@/components/shared/BestBetsNow";
 import { LiveResults } from "@/components/shared/LiveResults";
@@ -227,6 +228,7 @@ function NbaModelPage() {
               side: r.total!.pick === "over" ? ("over" as const) : ("under" as const),
             },
             bestEdge: TOTAL_BEST_MIN,
+            stars: starsOf("nba-total"),
             minEdge: TOTAL_PICK_MIN,
             timing: "now" as const,
             note: r.adjust?.why.length
