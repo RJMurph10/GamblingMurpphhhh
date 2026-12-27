@@ -249,6 +249,23 @@ export function ruleRows(picks: RulePick[]): RuleRow[] {
     .sort((a, b) => b.stars - a.stars || (b.past?.roi ?? -99) - (a.past?.roi ?? -99));
 }
 
+/**
+ * One pick a game in a market, for the lists: the bet if there is one (more stars first, then a tracked pick),
+ * else the model's lean. The lean can be the other side, and showing both reads like betting both teams.
+ */
+export function onePickAGame(picks: LinePick[]): LinePick[] {
+  const by = new Map<string, LinePick>();
+  const rank = (p: LinePick) => p.stars * 4 + (p.tracked ? 2 : 0) + (p.backtest ? 0 : 1);
+  for (const p of picks) {
+    // one team's total is its own bet beside the game's
+    const team = p.market === "total" && (p.side === "home" || p.side === "away") ? p.side : "";
+    const key = `${p.game.id}|${p.market}|${team}`;
+    const had = by.get(key);
+    if (!had || rank(p) > rank(had)) by.set(key, p);
+  }
+  return [...by.values()];
+}
+
 /** Upcoming picks (★ first, then by start) and graded ones (newest first). */
 export function splitPicks<T extends { stars: number; result: string | null; tracked?: boolean }>(
   picks: T[],

@@ -524,6 +524,20 @@ export function mergePropPicks(picks: PropPick[]): PropPick[] {
     return { ...main, note: [...new Set(notes)].join(" · ") || undefined };
   });
 }
+/** One side of a prop for the lists: when two rules disagree, the one with more stars. Give it merged picks. */
+export function oneSideAProp(picks: PropPick[]): PropPick[] {
+  const by = new Map<string, PropPick>();
+  const rank = (p: PropPick) => p.stars * 2 + (p.backtest ? 0 : 1);
+  for (const p of picks) {
+    const key = `${p.when.slice(0, 13)}|${propKey("", p.player)}|${p.market}`;
+    const had = by.get(key);
+    if (!had || rank(p) > rank(had)) by.set(key, p);
+  }
+  // the same side at another line is another bet, so only the other side goes
+  return picks.filter(
+    (p) => by.get(`${p.when.slice(0, 13)}|${propKey("", p.player)}|${p.market}`)!.side === p.side,
+  );
+}
 /** A record that counts each bet once. */
 export function propTally(picks: PropPick[]): Tally {
   return tally(mergePropPicks(picks.filter((p) => p.result && p.result !== "void")));
