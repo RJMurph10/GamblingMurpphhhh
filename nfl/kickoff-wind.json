@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-26T16:58:42.211Z",
+ "updated": "2026-12-27T17:30:46.256Z",
  "note": "Kickoff wind (mph, Open-Meteo 10 m wind x 1.09) for finished outdoor NFL games nflverse left without weather; keyed by ESPN game id.",
  "factor": 1.09,
  "games": {
@@ -2210,75 +2210,75 @@
   },
   "401873127": {
    "game": "2026_15_ATL_WAS",
-   "wind": 8,
-   "raw": 7.4,
-   "gust": 15.9,
+   "wind": 6,
+   "raw": 5.5,
+   "gust": 13.6,
    "precip": 0,
    "temp": 45,
-   "source": "forecast"
+   "source": "archive"
   },
   "401873128": {
    "game": "2026_15_BAL_PIT",
    "wind": 8,
-   "raw": 7.1,
-   "gust": 22.1,
+   "raw": 7.3,
+   "gust": 19,
    "precip": 0,
-   "temp": 43,
-   "source": "forecast"
+   "temp": 44,
+   "source": "archive"
   },
   "401873129": {
    "game": "2026_15_CIN_CAR",
    "wind": 6,
-   "raw": 5.2,
-   "gust": 11.9,
+   "raw": 5.4,
+   "gust": 15.4,
    "precip": 0,
    "temp": 49,
-   "source": "forecast"
+   "source": "archive"
   },
   "401873130": {
    "game": "2026_15_CLE_NYG",
-   "wind": 11,
-   "raw": 9.9,
-   "gust": 19.5,
+   "wind": 8,
+   "raw": 6.9,
+   "gust": 17.9,
    "precip": 0,
-   "temp": 43,
-   "source": "forecast"
+   "temp": 41,
+   "source": "archive"
   },
   "401873131": {
    "game": "2026_15_IND_TEN",
-   "wind": 9,
-   "raw": 8.1,
-   "gust": 13.6,
+   "wind": 8,
+   "raw": 6.9,
+   "gust": 17.9,
    "precip": 0,
-   "temp": 58,
-   "source": "forecast"
+   "temp": 55,
+   "source": "archive"
   },
   "401873133": {
    "game": "2026_15_MIA_GB",
-   "wind": 5,
-   "raw": 4.8,
-   "gust": 19,
-   "precip": 0,
-   "temp": 35,
-   "source": "forecast"
+   "wind": 11,
+   "raw": 10.1,
+   "gust": 21,
+   "precip": 0.008,
+   "temp": 36,
+   "source": "archive"
   },
   "401873134": {
    "game": "2026_15_NO_TB",
-   "wind": 8,
-   "raw": 7.1,
-   "gust": 12.1,
+   "wind": 7,
+   "raw": 6.3,
+   "gust": 16.3,
    "precip": 0,
-   "temp": 67,
-   "source": "forecast"
+   "temp": 64,
+   "source": "archive"
   },
   "401873135": {
    "game": "2026_15_NYJ_ARI",
-   "wind": 1,
-   "raw": 1.1,
-   "gust": 5.1,
+   "wind": 2,
+   "raw": 1.7,
+   "gust": 7.6,
    "precip": 0,
-   "temp": 70,
-   "source": "forecast"
+   "temp": 68,
+   "source": "archive"
   },
   "401873139": {
    "game": "2026_15_NE_KC",
