@@ -26,6 +26,17 @@ const rule = (over: Partial<TierRule>): TierRule => ({
 });
 
 describe("stars from a rule's record", () => {
+  it("needs a winning record for any star, not just a profit", () => {
+    // the one exception, starred by its own `keep` until the owner decides: 1-1
+    const even = (Object.entries(TIER_RULES) as [string, TierRule][])
+      .filter(([, r]) => r.won <= r.lost)
+      .map(([id]) => id);
+    expect(even).toEqual(["nfl-rest"]);
+    const r = { league: "", name: "", won: 55, lost: 68, units: 71.6, up: 5, of: 5 };
+    expect(starsFrom(r)).toBe(0);
+    expect(starsFrom({ ...r, won: 68, lost: 55 })).toBe(2);
+  });
+
   it("needs three seasons: all but one up is ★, every one is ★★", () => {
     expect(seasonStars(rule({ up: 3, of: 4 }))).toBe(1);
     expect(seasonStars(rule({}))).toBe(2);

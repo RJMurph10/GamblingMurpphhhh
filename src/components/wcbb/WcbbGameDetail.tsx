@@ -136,7 +136,7 @@ export function WcbbGameDetailView({ gameId }: { gameId: string }) {
             label: "Best bet" as const,
             text: shortMlText(row),
             team: game[row.shortMl.pick].team.abbr,
-            why: "To win outright: an underdog against a short-handed team, and the ratings agree",
+            why: "To win outright against a short-handed team, and the ratings agree",
             to: "/wcbb/model",
             result: row.shortMl.result,
             backtest: row.shortMl.backtest,

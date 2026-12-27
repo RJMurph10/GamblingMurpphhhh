@@ -221,23 +221,25 @@ describe("short-handed ★ and tournament unders", () => {
     expect(withOut([final, newer, next], file(50))[2].out).toBeUndefined();
   });
 
-  it("takes an underdog's moneyline too, when the ratings agree", () => {
-    const priced = (g: WcbbGame, away = 165) => ({ ...g, odds: { ...odds, mlHome: -195, mlAway: away } }) as WcbbGame;
+  it("takes the moneyline too at -250 to +150, when the ratings agree", () => {
+    const priced = (g: WcbbGame, away = 145) => ({ ...g, odds: { ...odds, mlHome: -165, mlAway: away } }) as WcbbGame;
     const [, g] = withOut([final, next], file(50));
     const r = pick(priced(g));
-    expect(r.shortMl).toMatchObject({ pick: "away", price: 165, result: null, stars: 1, backtest: false });
-    expect(shortMlText(r)).toBe("a ML (+165)");
-    expect(pick(priced(g, -110)).shortMl).toBeNull(); // a favorite: the spread only
+    expect(r.shortMl).toMatchObject({ pick: "away", price: 145, result: null, stars: 2, backtest: false });
+    expect(shortMlText(r)).toBe("a ML (+145)");
+    expect(shortMlText(pick(priced(g, -140)))).toBe("a ML (−140)");
+    expect(pick(priced(g, 155)).shortMl).toBeNull(); // longer underdogs lose more than they win
+    expect(pick(priced(g, -260)).shortMl).toBeNull();
     expect(pick(g).shortMl).toBeNull(); // no price
     const pred = predictGame(buildRatings([]), "a", "b", false);
     expect(rowFor(priced(g), { ...pred, ratings: 7 }).shortMl).toBeNull(); // the ratings lean the other way
     // graded at its price from the day it was added; earlier games are backtests and stay out of the record
     const done = (date: string) => pick(priced({ ...g, date, status: "final", home: { ...g.home, score: 60 }, away: { ...g.away, score: 70 } } as WcbbGame));
     const now = done(`${SHORT_ML_FROM}T23:00Z`);
-    expect(now.shortMl).toMatchObject({ result: "win", units: 1.65, backtest: false });
+    expect(now.shortMl).toMatchObject({ result: "win", units: 1.45, backtest: false });
     const old = done("2026-12-21T00:00Z");
     expect(old.shortMl?.backtest).toBe(true);
-    expect(gradeWcbbSeason([now]).best.units - gradeWcbbSeason([old]).best.units).toBeCloseTo(1.65);
+    expect(gradeWcbbSeason([now]).best.units - gradeWcbbSeason([old]).best.units).toBeCloseTo(1.45);
   });
 
   it("grades a finished game on what was missing before it", () => {

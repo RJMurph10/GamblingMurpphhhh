@@ -1,6 +1,7 @@
 /**
  * How many stars every rule gets, worked out from its record. Stars show strength only: every bet is 1 unit.
  *
+ *   Every star needs a winning record as well as a profit (owner, December 26, 2026).
  *   ★    up in all but one of the last five seasons (at least three)
  *   ★★   up in every one of them
  *   ★★★  ★★, plus 100+ bets on record, a 10%+ return, a range of results (95%) that stays above break-even, and a
@@ -590,14 +591,13 @@ export const TIER_RULES = {
   },
   "wcbb-short-ml": {
     league: "Women's college",
-    name: "Underdog vs a short-handed opponent, ratings agree, moneyline",
-    won: 55,
-    lost: 68,
-    units: 71.6,
-    up: 4,
+    name: "Short-handed opponent, ratings agree, moneyline -250 to +150",
+    won: 86,
+    lost: 36,
+    units: 39.8,
+    up: 5,
     of: 5,
-    cap: [1, "Long prices: it loses more often than it wins"],
-    note: "Underdogs win big or lose 1 unit. Down 3 units on 3 bets this season",
+    note: "2021-22 to 2025-26. No bets yet this season",
   },
   "wcbb-tourney-strong": {
     league: "Women's college",
@@ -796,7 +796,7 @@ export function clearOfLuck(r: Pick<TierRecord, "won" | "lost" | "units">): bool
 
 /** Stars from the seasons alone: 0 (falls short), 1 (all but one up) or 2 (every one up). */
 export function seasonStars(r: TierRecord): 0 | 1 | 2 {
-  if (r.of < 3 || r.units <= 0 || r.up < r.of - 1) return 0;
+  if (r.of < 3 || r.units <= 0 || r.won <= r.lost || r.up < r.of - 1) return 0;
   return r.up === r.of ? 2 : 1;
 }
 

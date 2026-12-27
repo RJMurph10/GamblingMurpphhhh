@@ -4,8 +4,9 @@ Owner: "Can we do money line best bets". Earlier work found plain moneyline mode
 
 | Rule (same teams, moneyline) | Record | Units | Return | Seasons up | Same teams' spread |
 |---|---|---|---|---|---|
-| **Women's college, underdog vs a short-handed team, ratings agree** | 76-82 | +91.4 | +57.8% | 5 of 6 | +44.4u |
-| Same rule, favorites | 130-24 | +28.0 | +18.2% | 6 of 6 | +57.9u |
+| **Women's college vs a short-handed team, ratings agree, -250 to +150** | 86-36 | +39.8 | +32.7% | 5 of 5 | +42.2u |
+| Same rule, longer than +150 | 44-58 | +76.2 | +74.7% | | |
+| Same rule, favorites bigger than -250 | 76-12 | +3.3 | +3.8% | 5 of 6 | +26.5u |
 | **NHL, rested home team vs a team on a back-to-back, opener** | 1727-1153 | +89.7 | +3.1% | 11 of 15 | |
 | NHL, road team with 2+ days off vs a home back-to-back, opener | 159-124 | +31.2 | +11.0% | 9 of 15 | |
 | NFL road team off a 28+ loss | 65-99 | +24.1 | +14.5% | 15 of 21 | +12.6u |
@@ -21,7 +22,8 @@ Owner: "Can we do money line best bets". Earlier work found plain moneyline mode
 Spreads are at -110. Lacrosse, NFL and college football rows leave out games with no moneyline.
 
 ## Added
-- **★ Women's underdog moneyline** (`wcbb-short-ml`). Last five seasons 55-68, +71.6u, up in 4 of 5; down 3.0u on 3 bets in 2026-27. Without its 10 biggest wins it's still +40.8u, every price agrees with that game's spread, and each book with 10+ of the rule's bets made money. Most of it is 2022-23 and 2023-24: books posted far more of these games then, so expect about 5 to 8 bets a season. Capped at ★. It wins and loses with the spread pick on the same team. The underdog cut was chosen after seeing the results. Counted from December 27, 2026; earlier games show as backtests.
+- **★★ Women's short-handed moneyline** (`wcbb-short-ml`), priced -250 to +150. By season: 21-4, 37-20, 19-8, 7-3, 2-1, up in all five; no bets yet in 2026-27. The first version bet every underdog (76-82, +91.4u). The owner asked for a winning record as well as a profit, so the long prices came out, which gives up +76.2u of backtest profit on 44-58. The price limits were chosen after seeing the results. Only 13 bets in the last two seasons, because books post far fewer of these games now. The same teams' spreads made about the same (+42.2u), so it doubles up on that pick more than it adds a new edge. Counted from December 27, 2026; earlier games show as backtests.
+- **Every star now needs more wins than losses**, on top of the season test (`seasonStars`). Every rule on the stars page passes except the NFL week 18 resting-quarterback over (1-1, -0.1u), which has its ★ by an older exception. Left for the owner to decide.
 - **NHL rested home team** (`nhl-rest`, logged with the tag "rested"): tracked. Up in each of the last five seasons that have openers (2021-22, 2023-24 to 2026-27: 536-334, +54.7u, +6.3%), but 2022-23 has only closing prices (-6.9u) and it lost in 4 of the 10 seasons before 2021-22 (2013-14, 2015-16, 2016-17, 2019-20). At the close it's +1.2%, so the price has to be taken early. It becomes a ★ by itself once it's ahead on 50 live picks. When the model's pick is on the other team, the model's shows.
 
 ## Not added

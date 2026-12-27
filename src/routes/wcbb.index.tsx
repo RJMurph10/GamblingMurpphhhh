@@ -200,8 +200,8 @@ function WcbbDashboard() {
               <span className="font-semibold text-foreground">Spreads against a short-handed team:</span> it&apos;s
               missing {SHORT_MINUTES}+ more minutes of regulars than its opponent. Spreads of {SHORT_MAX_SPREAD} or less. 383-207
               (64.9%) in backtests; ★★★ when our ratings agree: 218-95 (69.6%).
-              When that team is an underdog and our ratings agree, its moneyline is a ★ too: 76-82, +91.4 units in
-              backtests. It loses more often than it wins, at long prices.
+              When our ratings agree and its moneyline is between −250 and +150, that&apos;s a ★★ too: 86-36, +39.8
+              units in backtests.
             </p>
             <div className="mt-3 divide-y divide-line/5 rounded-lg border border-line/10">
               {betLines.length ? (
