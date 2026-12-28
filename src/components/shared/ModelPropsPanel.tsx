@@ -25,7 +25,15 @@ function recordText(r: ModelPropsRecord) {
   return `${r.wins}-${r.losses}${r.pushes ? `-${r.pushes}` : ""} · ${signed(r.units)}u`;
 }
 
-function PickRow({ p, league }: { p: ModelPropPick; league: ModelPropsLeague }) {
+function PickRow({
+  p,
+  league,
+  best,
+}: {
+  p: ModelPropPick;
+  league: ModelPropsLeague;
+  best?: [line: number, price: number, book: string];
+}) {
   const color =
     p.result === "win" ? "text-win" : p.result === "loss" ? "text-loss" : "text-foreground";
   return (
@@ -63,6 +71,11 @@ function PickRow({ p, league }: { p: ModelPropPick; league: ModelPropsLeague }) 
         {p.result ? null : (
           <p className="font-mono text-[10px] text-faint">OK to {odds(p.worst)}</p>
         )}
+        {best && !p.result ? (
+          <p className="font-mono text-[10px] text-acc">
+            {best[2]} {best[0]} {odds(best[1])}
+          </p>
+        ) : null}
       </div>
     </li>
   );
@@ -93,7 +106,12 @@ export function ModelPropsPanel({ league }: { league: ModelPropsLeague }) {
       {upcoming.length ? (
         <ul className="divide-y divide-line/5">
           {upcoming.map((p) => (
-            <PickRow key={`${p.id}-${p.player}-${p.market}`} p={p} league={league} />
+            <PickRow
+              key={`${p.id}-${p.player}-${p.market}`}
+              p={p}
+              league={league}
+              best={q.data?.best?.[`${p.id}|${p.player}|${p.market}`]}
+            />
           ))}
         </ul>
       ) : (
@@ -152,7 +170,12 @@ export function ModelPropsPanel({ league }: { league: ModelPropsLeague }) {
           <p className="label-mono px-4 pt-3">Results</p>
           <ul className="divide-y divide-line/5">
             {shown.map((p) => (
-              <PickRow key={`${p.id}-${p.player}-${p.market}`} p={p} league={league} />
+              <PickRow
+                key={`${p.id}-${p.player}-${p.market}`}
+                p={p}
+                league={league}
+                best={q.data?.best?.[`${p.id}|${p.player}|${p.market}`]}
+              />
             ))}
           </ul>
           {graded.length > 6 ? (

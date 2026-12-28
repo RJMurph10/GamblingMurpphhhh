@@ -6,6 +6,7 @@
  *        extra-lines/sgo-props/nba (the morning pull's rebound props at each big book)
  *   out  nba/reb-slate.json { updated, picks: [{ id, date, game, player, playerId, team, proj,
  *        first: { at, line, under }, line, under, live, best }] }
+ *        nba/prop-best.json { at, best }: the best book for each of the model's upcoming picks
  * "first" is kept from the run a pick first qualified: books move toward this side (19% of picks fell and 2%
  * rose by the close in 2026-27, and the same picks did 6 points worse at the closing number). A pick that
  * no longer qualifies stays on the list with live: false until its game starts.
@@ -34,18 +35,30 @@ const norm = (s) =>
 const payout = (o) => (o > 0 ? o / 100 : 100 / -o);
 
 /** [line, price, book] for the best under: the highest line, then the best price, none worse than -160. */
-export function bestUnder(player, date, props) {
+export function bestUnder(player, date, props, market = "rebounds") {
   const t = Date.parse(date);
   let best = null;
   for (const g of props?.games ?? []) {
     if (Math.abs(Date.parse(g.commence) - t) > 6 * 3_600_000) continue;
     for (const [who, , stat, line, , under, book] of g.props ?? []) {
-      if (stat !== "rebounds" || under == null || under < REB_STAR_WORST_PRICE || !BOOK[book])
-        continue;
+      if (stat !== market || under == null || under < REB_STAR_WORST_PRICE || !BOOK[book]) continue;
       if (norm(who) !== norm(player)) continue;
       if (!best || line > best[0] || (line === best[0] && payout(under) > payout(best[1])))
         best = [line, under, BOOK[book]];
     }
+  }
+  return best;
+}
+
+/** The best under for each of the model's upcoming rebound and block picks: "gameId|player|market" → [line, price, book]. */
+export function modelBest(model, props, now = new Date()) {
+  const best = {};
+  // a pull from another day says nothing about today's price
+  if (!props?.at || now.getTime() - Date.parse(props.at) > 20 * 3_600_000) return best;
+  for (const p of model?.picks ?? []) {
+    if (p.result || !(Date.parse(p.date) > now.getTime())) continue;
+    const b = bestUnder(p.player, p.date, props, String(p.market).toLowerCase());
+    if (b && b[0] >= p.line) best[`${p.id}|${p.player}|${p.market}`] = b;
   }
   return best;
 }
@@ -115,11 +128,19 @@ async function main() {
     .filter((f) => f.endsWith(".json"))
     .sort()
     .at(-1);
+  const props = last ? await readJson(join(pulls, last), null) : null;
+  await writeFile(
+    join(dir, "prop-best.json"),
+    JSON.stringify({
+      at: props?.at ?? null,
+      best: modelBest(await readJson(join(dir, "model-props.json"), null), props),
+    }),
+  );
   const out = slateOf({
     upcoming: await readJson(join(dir, "upcoming.json"), []),
     stars,
     prev: await readJson(join(dir, "reb-slate.json"), null),
-    props: last ? await readJson(join(pulls, last), null) : null,
+    props,
   });
   await writeFile(join(dir, "reb-slate.json"), JSON.stringify(out));
   console.log(

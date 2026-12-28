@@ -8,7 +8,14 @@ import { LEADS, leadRecord, type LeadPick } from "./prop-leads";
 import type { TrackedProp } from "./bet-progress";
 import { liveRecord, type LivePick } from "./live-results";
 import { modelPropStars, propKey, type ModelPropPick } from "./model-props";
-import { starsOf, TIER_RULES, trackedStars, type StarCount, type TierRuleId } from "./star-tiers";
+import {
+  reboundStars,
+  starsOf,
+  TIER_RULES,
+  trackedStars,
+  type StarCount,
+  type TierRuleId,
+} from "./star-tiers";
 import type { PostedUnder, UndersPick } from "@/lib/cfb/prop-unders";
 import { isRebStrong, type RebSlatePick, type RebStarPick } from "@/lib/nba/nba-reb-stars";
 
@@ -217,11 +224,12 @@ export function reboundBets(
     line: number,
     price: number | null,
     proj: number,
+    when: string,
     result: GameBet["result"],
     gone = "",
   ): GameBet => ({
     key: `reb-${player}`,
-    stars: starsOf(isRebStrong(line, proj) ? "nba-reb-strong" : "nba-reb"),
+    stars: reboundStars(isRebStrong(line, proj), when),
     label: "Best bet",
     text: propText({ player, side: "under", line, market: "Rebounds", price }),
     team,
@@ -232,10 +240,16 @@ export function reboundBets(
   });
   const done = graded.filter((p) => p[1] === gameId);
   if (done.length)
-    return done.filter((p) => !skip(p[3])).map((p) => bet(p[3], p[4], p[5], p[6], p[7], p[9]));
+    return done
+      .filter((p) => !skip(p[3]))
+      .map((p) => bet(p[3], p[4], p[5], p[6], p[7], p[0], p[9]))
+      .filter((b) => b.stars > 0);
   return slate
     .filter((p) => p.id === gameId && !skip(p.player))
-    .map((p) => bet(p.player, p.team, p.first.line, p.first.under, p.proj, null, gone(p, "a ★")));
+    .map((p) =>
+      bet(p.player, p.team, p.first.line, p.first.under, p.proj, p.date, null, gone(p, "a ★")),
+    )
+    .filter((b) => b.stars > 0);
 }
 
 /** Why a logged football or MLB pick is a ★, by its rule. */

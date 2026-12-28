@@ -38,7 +38,7 @@ const spread: BackfillPick = [
 describe("picks filled in on finished games", () => {
   it("shows them as backtests with the final number and result", () => {
     const bets = backfillBets([blocks], "nba", []);
-    expect(bets[0]).toMatchObject({ stars: 3, label: "Best bet", backtest: true, result: "win" });
+    expect(bets[0]).toMatchObject({ stars: 2, label: "Best bet", backtest: true, result: "win" });
     render(<GameBestBets bets={bets} status="final" />);
     openBets();
     expect(screen.getByText("Evan Mobley under 1.5 blocks (−120)")).toBeTruthy();

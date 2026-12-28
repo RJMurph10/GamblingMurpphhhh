@@ -134,14 +134,14 @@ describe("stars lost on live results", () => {
     expect(liveDrop("no-such-rule", [18, 34, -17.6])).toBe(0);
   });
   it("shows everywhere the rule's stars do, never below one for a best bet", () => {
-    expect(starsOf("nba-reb-strong")).toBe(3);
+    expect(starsOf("nba-prop-strong")).toBe(2);
     setLiveRecords({
-      "nba-reb-strong": [18, 34, -17.6],
+      "nba-prop-strong": [18, 34, -17.6],
       "nba-reb": [38, 66, -31],
       "lead-b2b-blocks": [38, 66, -31],
     });
-    expect(starsOf("nba-reb-strong")).toBe(2);
+    expect(starsOf("nba-prop-strong")).toBe(1);
     expect(starsOf("nba-reb")).toBe(1);
-    expect(trackedStars("lead-b2b-blocks")).toBe(1);
+    expect(trackedStars("lead-b2b-blocks")).toBe(0);
   });
 });

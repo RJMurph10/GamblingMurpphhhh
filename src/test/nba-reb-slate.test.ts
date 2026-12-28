@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { isRebStrong } from "@/lib/nba/nba-reb-stars";
 // @ts-expect-error plain JS module without types
-import { bestUnder, slateOf } from "../../scripts/line-history/nba-reb-slate.mjs";
+import { bestUnder, modelBest, slateOf } from "../../scripts/line-history/nba-reb-slate.mjs";
 // @ts-expect-error plain JS module without types
 import * as builder from "../../scripts/line-history/nba-reb-stars.mjs";
 
@@ -79,5 +79,29 @@ describe("today's ★ rebound unders", () => {
     expect(
       builder.rebRecord([p(-110, "win"), p(120, "win"), p(-150, "loss"), p(-110, "push")]),
     ).toEqual([2, 1, 1, 1.11]);
+  });
+
+  it("gives the model's picks their best book, from this morning's prices only", () => {
+    const pick = { id: "1", date, player: "José Center Jr.", market: "Blocks", line: 1.5 };
+    const props = {
+      at: "2026-12-22T15:10:00Z",
+      games: [
+        {
+          commence: date,
+          props: [
+            ["Jose Center", "away", "blocks", 1.5, -110, -135, "draftkings"],
+            ["Jose Center", "away", "blocks", 1.5, -110, -115, "fanduel"],
+            ["Jose Center", "away", "rebounds", 7.5, -110, 100, "betmgm"],
+          ],
+        },
+      ],
+    };
+    const at = new Date("2026-12-22T18:00:00Z");
+    expect(modelBest({ picks: [pick] }, props, at)).toEqual({
+      "1|José Center Jr.|Blocks": [1.5, -115, "FanDuel"],
+    });
+    // a lower line isn't better, whatever it pays; and yesterday's pull is out
+    expect(modelBest({ picks: [{ ...pick, line: 2.5 }] }, props, at)).toEqual({});
+    expect(modelBest({ picks: [pick] }, { ...props, at: "2026-12-21T15:10:00Z" }, at)).toEqual({});
   });
 });

@@ -118,9 +118,10 @@ describe("picks on a game page", () => {
   });
 
   it("drops rebound unders the newer model is against, and shows one it also picked once", () => {
-    const slate = (player: string) =>
+    const slate = (player: string, date = "2026-12-28T23:30Z") =>
       ({
         id: "9",
+        date,
         player,
         team: "BKN",
         proj: 2.1,
@@ -156,6 +157,10 @@ describe("picks on a game page", () => {
       new Set(props.map((p) => p.key)),
     );
     expect(got.map((b) => b.text)).toEqual(["A One under 2.5 rebounds (−133)"]);
+    // a weaker rebound under, and those stopped being best bets after December 28
+    expect(
+      reboundBets("9", [slate("A One", "2026-12-29T23:30Z")], [], new Set(), new Set()),
+    ).toEqual([]);
   });
 
   it("keeps the picks behind Game Model Bets; opens to all of them, ★★ first, and says leads aren't proven", () => {

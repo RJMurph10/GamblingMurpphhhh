@@ -416,53 +416,58 @@ export const TIER_RULES = {
   "nba-prop-strong": {
     league: "NBA",
     name: "Rebound and block unders, edge 3+",
-    won: 2061,
-    lost: 1422,
-    units: 404.5,
+    won: 932,
+    lost: 710,
+    units: 97.3,
     up: 4,
     of: 4,
-    unseen: [318, 37],
+    unseen: [209, 20.2],
+    note: "At the last line before the game, from books whose saved lines check out (December 28, 2026)",
   },
   "nba-prop": {
     league: "NBA",
     name: "Rebound and block unders, edge 1 to 3",
-    won: 3233,
-    lost: 2564,
-    units: 292,
+    won: 2186,
+    lost: 1668,
+    units: 226,
     up: 4,
     of: 4,
-    unseen: [432, 44],
+    unseen: [183, 3.6],
+    note: "At the last line before the game, from books whose saved lines check out (December 28, 2026)",
   },
   "nba-reb-strong": {
     league: "NBA",
     name: "Rebound unders, line 4.5 or 5.5, or projected 30%+ below it",
-    won: 2452,
-    lost: 1623,
-    units: 432.7,
-    up: 5,
+    won: 1561,
+    lost: 1086,
+    units: 218.1,
+    up: 4,
     of: 5,
-    unseen: [817, 72.2],
+    note: "At the last line before the game, from books whose saved lines check out (December 28, 2026)",
   },
   "nba-reb": {
     league: "NBA",
     name: "Other rebound unders",
-    won: 1870,
-    lost: 1575,
-    units: 37.6,
+    won: 1139,
+    lost: 1033,
+    units: -43.4,
     up: 2,
     of: 5,
-    keep: "Part of the rebound rule, which is up in all 5 seasons. About even alone",
+    tracked: true,
+    needs: "a profit at lines that could be bet",
+    note: "Lost its star on December 28, 2026: it loses at the last line before the game. Its picks up to that day keep theirs",
   },
   "lead-b2b-blocks": {
     league: "NBA",
     name: "Blocks under on a back-to-back, line 1.5+ or plus money",
-    won: 630,
-    lost: 513,
-    units: 154.1,
+    won: 460,
+    lost: 417,
+    units: 71.5,
     up: 5,
     of: 5,
-    unseen: [91, 36.3],
+    unseen: [51, 14.3],
     tracked: true,
+    note: "At the last line before the game, from books whose saved lines check out (December 28, 2026)",
   },
   "lead-long-absence": {
     league: "NBA",
@@ -499,13 +504,14 @@ export const TIER_RULES = {
   "nhl-blocks": {
     league: "NHL",
     name: "Blocked shots unders",
-    won: 852,
-    lost: 578,
-    units: 62.8,
+    won: 841,
+    lost: 589,
+    units: 59.1,
     up: 3,
     of: 3,
     unseen: [277, 7],
     tracked: true,
+    note: "At the last line before the game",
   },
   "nhl-rest": {
     league: "NHL",
@@ -733,13 +739,13 @@ export const TIER_RULES = {
   "wnba-reb": {
     league: "WNBA",
     name: "Rebound and rebounds + assists unders",
-    won: 345,
-    lost: 234,
-    units: 81.1,
-    up: 3,
+    won: 332,
+    lost: 247,
+    units: 35.4,
+    up: 2,
     of: 3,
-    unseen: [579, 81.1],
-    note: "Off season. Picks start in May",
+    unseen: [579, 35.4],
+    note: "Off season. Picks start in May. At the last line before the game; 2025 broke even",
   },
   "wnba-streak": {
     league: "WNBA",
@@ -912,6 +918,12 @@ export function liveDrop(id: string, live: LiveRecords[string] = LIVE[id]): 0 | 
 /** Stars for a rule that's already a best bet. It keeps one until the owner takes the rule off. */
 export const starsOf = (id: TierRuleId): 1 | 2 | 3 =>
   Math.max(1, (STARS[id] || 1) - liveDrop(id)) as 1 | 2 | 3;
+
+/** Rebound unders outside the strong ones stopped being ★ bets here; the ones already posted keep theirs. */
+export const REB_OTHER_STAR_BEFORE = "2026-12-29T10:00Z";
+/** A rebound under's stars, by the day its game is played. */
+export const reboundStars = (strong: boolean, when: string): StarCount =>
+  strong ? starsOf("nba-reb-strong") : when < REB_OTHER_STAR_BEFORE ? starsOf("nba-reb") : 0;
 
 /**
  * Tracked rule: its unseen bets so far. The prop leads file starts on December 26, 2026, so its picks add to the

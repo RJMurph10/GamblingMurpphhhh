@@ -10,6 +10,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Panel } from "@/components/shared/booth";
 import { SeasonSelect } from "@/components/shared/SeasonSelect";
 import { BetOfTheDay, TopBetList } from "@/components/shared/TopBets";
+import { RecordPanel } from "@/components/home/RecordPanel";
 import { useAllModels } from "@/components/home/use-all-models";
 import { usePreseasonBets, useYearBets } from "@/components/home/use-year-bets";
 import {
@@ -20,6 +21,7 @@ import {
   mergeDays,
   monthWeeks,
   shiftMonth,
+  sumRec,
   totalFor,
   type DayRec,
   type LeagueDays,
@@ -233,6 +235,14 @@ function CalendarPage() {
       Object.entries(by).map(([league, list]) => [league, daysOfBets(list)]),
     ) as LeagueDays;
   }, [yearBets.days, n]);
+  // past seasons on their own: what the record panel calls the backtest
+  const backtest = useMemo(
+    () =>
+      past.data && pre.data
+        ? sumRec(Object.values(addToLeagues(past.data, preDays)).flatMap((d) => Object.values(d)))
+        : null,
+    [past.data, pre.data, preDays],
+  );
   const all = n ? ranked : every;
   const allDays = useMemo(() => addDays(...Object.values(every)), [every]);
   const days = useMemo(() => addDays(...Object.values(all)), [all]);
@@ -421,6 +431,14 @@ function CalendarPage() {
         </Panel>
       ) : null}
 
+      <RecordPanel
+        backtest={backtest}
+        years={years.map((y) => [y, totalFor(allDays, y)])}
+        year={year}
+        waiting={(y) => past.isLoading || (Number(y) >= Number(thisYear) - 1 && !shown)}
+        onYear={(y) => go(y === thisYear ? last : `${y}-${month.slice(5)}`)}
+      />
+
       <Panel className="mb-4">
         <h2 className="mb-2 font-disp text-lg font-bold uppercase tracking-tight">
           {year} by month
@@ -478,11 +496,14 @@ function CalendarPage() {
         have saved lines: football, NBA totals, MLB unders (2021 on), WNBA losing streaks and
         preseason. College football player props in 2024 and 2025 had no saved prices, so they count
         at a harsh −150. NBA and men&apos;s college totals count at a number a little worse than the
-        opener (3 points and half a point), about what could be bet when picks went out. Still
-        missing: NHL 2024-25, and NBA and NHL props after early December 2025 (no good lines saved).
-        NFL and NHL preseason, MLB spring training and NBA Summer League count under their leagues:
-        all backtest, from rules found on December 28, 2026 in these same games. Spring training and
-        NHL preseason 2026 had no saved prices, so they use the usual past price (−110 and −125).
+        opener (3 points and half a point), about what could be bet when picks went out. Past
+        seasons&apos; NBA, NHL and WNBA props count at the last line before the game, from
+        sportsbooks whose saved lines check out. This season&apos;s NBA props from before a rule
+        went live still count at the opening line. Still missing: NHL 2024-25, and NBA and NHL props
+        after early December 2025 (no good lines saved). NFL and NHL preseason, MLB spring training
+        and NBA Summer League count under their leagues: all backtest, from rules found on December
+        28, 2026 in these same games. Spring training and NHL preseason 2026 had no saved prices, so
+        they use the usual past price (−110 and −125).
       </p>
     </>
   );
