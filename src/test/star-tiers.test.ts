@@ -90,6 +90,7 @@ describe("stars from a rule's record", () => {
       "nba-prop-strong",
       "nba-reb-strong",
       "nba-total",
+      "nfl-preseason-dog",
       "nfl-qb-over",
       "nfl-wind-strong",
       "wcbb-short-strong",
@@ -102,6 +103,10 @@ describe("stars from a rule's record", () => {
     expect(starsOf("nhl-blocks")).toBe(2);
     expect(starsOf("nfl-underdog")).toBe(2);
     expect(starsOf("nfl-wind")).toBe(1);
+    // exhibition games
+    expect(starsOf("mlb-spring-under")).toBe(2);
+    expect(starsOf("nhl-preseason-under")).toBe(1);
+    expect(starsOf("nba-summer-dog")).toBe(1);
   });
 
   it("lets a rule with a long record count all of it", () => {

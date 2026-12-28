@@ -8,16 +8,20 @@ import { useEffect, useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Panel } from "@/components/shared/booth";
+import { Switch } from "@/components/ui/switch";
 import { SeasonSelect } from "@/components/shared/SeasonSelect";
 import { BetOfTheDay, TopBetList } from "@/components/shared/TopBets";
 import { useAllModels } from "@/components/home/use-all-models";
-import { useYearBets } from "@/components/home/use-year-bets";
+import { usePreseasonBets, useYearBets } from "@/components/home/use-year-bets";
 import {
   addDays,
+  calendarLeague,
   daysOfBets,
   leaguesOn,
   mergeDays,
   monthWeeks,
+  PRE,
+  PRE_NAMES,
   shiftMonth,
   totalFor,
   type DayRec,
@@ -67,7 +71,13 @@ function fill(u: number) {
   return a >= 10 ? "bg-loss/40" : a >= 4 ? "bg-loss/25" : "bg-loss/10";
 }
 
-function LeagueLogo({ id }: { id: string }) {
+const leagueName = (id: string) =>
+  id.endsWith(PRE)
+    ? PRE_NAMES[id.slice(0, -PRE.length)]
+    : (LEAGUES.find((l) => l.id === id)?.short ?? id);
+
+function LeagueLogo({ id: row }: { id: string }) {
+  const id = row.endsWith(PRE) ? row.slice(0, -PRE.length) : row;
   const name = LEAGUES.find((l) => l.id === id)?.short ?? id;
   const src = LEAGUE_LOGOS[id];
   return src ? (
@@ -115,9 +125,7 @@ function Leagues({ list }: { list: [string, DayRec][] }) {
       {list.map(([id, rec]) => (
         <li key={id} className="flex items-center gap-3 py-2">
           <LeagueLogo id={id} />
-          <span className="flex-1 text-sm font-semibold">
-            {LEAGUES.find((l) => l.id === id)?.short ?? id}
-          </span>
+          <span className="flex-1 text-sm font-semibold">{leagueName(id)}</span>
           <span className="font-mono text-xs tabular-nums text-mute">{record(rec)}</span>
           <span className={`w-16 text-right font-mono text-sm tabular-nums ${tone(rec[3])}`}>
             {units(rec[3])}
@@ -187,6 +195,7 @@ function DayBets({ bets }: { bets: TopBet[] }) {
 function CalendarPage() {
   const { probes, shown, complete, bets: liveBets, betsReady } = useAllModels();
   const [view, setView] = useState<View>("all");
+  const [preseason, setPreseason] = useState(true);
   const [now, setNow] = useState<number | null>(null);
   const past = useQuery({
     queryKey: ["calendar-past"],
@@ -208,18 +217,26 @@ function CalendarPage() {
 
   const n = VIEWS.find((v) => v.id === view)!.n;
   const yearShown = month?.slice(0, 4) ?? "";
-  const yearBets = useYearBets(yearShown, liveBets, now);
+  const yearBets = useYearBets(yearShown, liveBets, now, preseason);
+  const pre = usePreseasonBets();
+  const preDays = useMemo(() => {
+    const by: Record<string, TopBet[]> = {};
+    for (const b of pre.data ?? []) (by[calendarLeague(b)] ??= []).push(b);
+    return Object.fromEntries(
+      Object.entries(by).map(([id, list]) => [id, daysOfBets(list)]),
+    ) as LeagueDays;
+  }, [pre.data]);
   const every = useMemo(() => {
     const live: LeagueDays = {};
     for (const m of shown ?? []) if (m.days) live[m.league] = m.days;
-    return mergeDays(past.data ?? {}, live);
-  }, [past.data, shown]);
+    return { ...mergeDays(past.data ?? {}, live), ...(preseason ? preDays : {}) };
+  }, [past.data, shown, preseason, preDays]);
   // the same day-by-league records, from the ranked bets alone
   const ranked = useMemo(() => {
     const by: Record<string, TopBet[]> = {};
     if (n)
       for (const d of yearBets.days.values())
-        for (const b of d.bets.slice(0, n)) (by[b.league] ??= []).push(b);
+        for (const b of d.bets.slice(0, n)) (by[calendarLeague(b)] ??= []).push(b);
     return Object.fromEntries(
       Object.entries(by).map(([league, list]) => [league, daysOfBets(list)]),
     ) as LeagueDays;
@@ -248,7 +265,9 @@ function CalendarPage() {
   // last year too: its winter seasons can still be this page's to grade
   const recent = Number(year) >= Number(thisYear) - 1;
   const loading =
-    past.isLoading || (n ? yearBets.loading || (recent && !betsReady) : recent && !shown);
+    past.isLoading ||
+    pre.isLoading ||
+    (n ? yearBets.loading || (recent && !betsReady) : recent && !shown);
   const go = (to: string) => {
     const m = to < first ? first : to > last ? last : to;
     setMonth(m);
@@ -282,6 +301,15 @@ function CalendarPage() {
         />
       ) : null}
       <ViewTabs value={view} onChange={setView} />
+      <label className="mb-4 flex cursor-pointer items-center justify-between gap-3 rounded-xl bg-line/5 px-3 py-2.5 ring-1 ring-line/10">
+        <span className="min-w-0">
+          <span className="block text-sm font-semibold">Include preseason</span>
+          <span className="block text-xs text-mute">
+            NFL and NHL preseason, MLB spring training, NBA Summer League
+          </span>
+        </span>
+        <Switch checked={preseason} onCheckedChange={setPreseason} />
+      </label>
       <div className="mb-4 grid grid-cols-2 gap-3">
         <Total
           label={`${monthName} ${year}`}
@@ -465,7 +493,10 @@ function CalendarPage() {
         from the same seasons, so past years look better than betting them live would have. The
         current seasons also have early games filled in this way. Missing from past seasons: MLB
         before 2026, NBA totals, NFL weather and college football player props, the NHL in 2024-25,
-        and NBA and NHL props after early December 2025 (no lines saved).
+        and NBA and NHL props after early December 2025 (no lines saved). <b>Preseason</b> is NFL
+        and NHL preseason, MLB spring training and NBA Summer League: all backtest, from rules found
+        on December 28, 2026 in these same games, and none of it was bet live. No lines were saved
+        for spring 2026 or the 2026 NHL preseason.
       </p>
     </>
   );

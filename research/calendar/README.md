@@ -36,3 +36,19 @@ Owner: a "massive calendar" next to Home with each day's units, monthly and year
 - **All of it is a backtest.** The stars and the order were set on December 26, 2026 from these same seasons. December 2026's bet of the day is 22-4,
   with wins on the first 14 days: checked, ties go by start time and never by result, so it's hindsight and luck.
 - **When a finished season is saved** (see above), also add its bets: dump `HomeModel.bets`, add the league to `write_bets.ts`, run it.
+
+## Preseason (December 28, 2026)
+
+- The four starred exhibition rules (`research/preseason`) are on the calendar as their own rows, with an "Include preseason" switch, on by default.
+  File: `public/data/past-bets/preseason.json`, 703 bets from August 2022, written by `build_preseason.py`. The calendar starts in August 2022, so
+  the Summer League of July 2022 and Arizona unders before 2023 aren't in it.
+- They rank in the bet of the day, top 3 and top 10 too (the Top 10 page as well). The switch turns them off on the calendar.
+- **All backtest**, from rules found in these same games. Nothing was bet live, and no job posts these picks yet.
+
+| Year | Preseason adds | Bet of the day, before → after |
+|---|---|---|
+| 2022 (from August) | 27-15, +9.8u | +13.5u → +17.7u |
+| 2023 | 118-82, +24.7u | +50.7u → +55.4u |
+| 2024 | 141-91, +35.4u | +62.3u → +71.9u |
+| 2025 | 112-72, +25.9u | +36.3u → +35.1u |
+| 2026 | 28-11, +14.3u | +62.3u → +58.2u |

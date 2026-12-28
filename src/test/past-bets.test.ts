@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import PAST from "@/data/shared/calendar-past.json";
-import { daysOfBets, type DayRec } from "@/lib/shared/calendar";
-import { joinBets, readPastBets, type PastBets } from "@/lib/shared/past-bets";
+import { calendarLeague, daysOfBets, type DayRec } from "@/lib/shared/calendar";
+import { joinBets, readPastBets, readPreseason, type PastBets } from "@/lib/shared/past-bets";
 import { betsByDay, type TopBet } from "@/lib/shared/top-bets";
 import { logoTeam } from "@/lib/shared/team-logos";
 
@@ -34,6 +34,26 @@ describe("past ★ bets behind the calendar", () => {
     expect(bets.every((b) => b.player || /\d|ML/.test(b.text))).toBe(true);
     const lax = bets.find((b) => b.league === "clax")!;
     expect(logoTeam("clax", lax.home)?.logo).toContain("http");
+  });
+
+  it("keep preseason games in their own rows, from the month the calendar begins", () => {
+    const bets = readPreseason(
+      JSON.parse(readFileSync("public/data/past-bets/preseason.json", "utf8")) as PastBets,
+    );
+    const by = (id: string) => {
+      const list = bets.filter((b) => calendarLeague(b) === id);
+      const won = list.filter((b) => b.result === "win").length;
+      const lost = list.filter((b) => b.result === "loss").length;
+      return [won, lost, Math.round(list.reduce((t, b) => t + b.units, 0) * 10) / 10];
+    };
+    expect(by("nfl-pre")).toEqual([54, 21, 28.5]);
+    expect(by("mlb-pre")).toEqual([205, 138, 48.5]);
+    expect(by("nhl-pre")).toEqual([76, 42, 22.5]);
+    expect(by("nba-pre")).toEqual([91, 70, 10.5]);
+    expect(bets.every((b) => b.preseason && b.backtest && b.when >= "2022-08")).toBe(true);
+    expect(new Set(bets.map((b) => b.key)).size).toBe(bets.length);
+    for (const b of bets)
+      for (const t of [b.away, b.home]) expect(logoTeam(b.league, t)?.logo, t).toBeTruthy();
   });
 
   it("give way to a league's live season from its first day", () => {
