@@ -26,7 +26,7 @@ Owner asked whether to add soccer, then to test it along with tennis and UFC. Al
 - **Data:** ESPN lines for the five big European leagues, Liga MX, Champions and Europa League; openers from November 2023 (6,278 games). Ratings blend goals with earlier closing lines (the method behind the college basketball and football totals).
 - **Vig is heavy:** openers cost about 7% to 10% a bet.
 - **Totals 0.35+ goals off the opener:** 2023 -6.7u, 2024 +8.3u, 2025 +22.8u, 2026 -3.8u. At 0.5+: 128-78, +18.2u, up 3 of 4. At 0.6+: +1.8u. For 0.4+, the 95% range is -5.9% to +12.2%. Liga MX and the European cups lose.
-- **Handicaps and match winner:** no steady profit. Rest, favorites, underdogs and draws all lose at the close, 2019-2023.
+- **Handicaps and match winner:** no steady profit. Rest spots, underdogs and draws lose at the close, 2019-2023; favorites break even at best.
 - Recheck totals after the 2026-27 season.
 
 ## Tennis
