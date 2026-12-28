@@ -9,6 +9,7 @@ import { PREGAME_NOTES, footballLines, footballSide } from "@/lib/shared/pregame
 import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { fieldSituation, latestPlay } from "@/lib/shared/live-field";
 import { isScoreOrKickoffPlay, useRunningGameClock } from "@/lib/shared/use-running-game-clock";
 import {
   DriveTable,
@@ -67,19 +68,22 @@ import { ProbabilityGraph } from "@/components/shared/ProbabilityGraph";
 
 function LiveFieldTrack({ game, away, home }: { game: Game; away: Team; home: Team }) {
   if (game.status !== "live") return null;
-  // At halftime the field is shown plain: no ball, line of scrimmage, first-down line or down banner.
-  const isHalftime = /half/i.test(game.clock ?? "");
-  // After a score (TD, FG, extra point) and through the kickoff there is no real line of
-  // scrimmage, so show the plain field until the next play is run.
-  const newestPlay = game.playByPlay?.[0];
-  const afterScore = Boolean(newestPlay?.scoring) || isScoreOrKickoffPlay(newestPlay?.text);
-  const plainField = isHalftime || afterScore;
-  if (!plainField && !game.possession) return null;
+  // No ball, lines or down banner at halftime and after a touchdown; a field goal keeps its line.
+  const spot = fieldSituation(game, { away: away.abbr, home: home.abbr });
+  const plainField = !spot;
+  const newestPlay = latestPlay(game);
+  if (
+    plainField &&
+    !/half/i.test(game.clock ?? "") &&
+    !newestPlay?.scoring &&
+    !isScoreOrKickoffPlay(newestPlay?.text)
+  )
+    return null;
 
-  const isAwayPossession = game.possession === "away";
+  const isAwayPossession = spot?.possession === "away";
   const possessingTeam = isAwayPossession ? away : home;
-  const text = (game.possessionText ?? "").trim().toUpperCase();
-  const spotMatch = text.match(/^([A-Z]{2,4})\s+(\d{1,2})$/);
+  const text = (spot?.possessionText ?? "").trim().toUpperCase();
+  const spotMatch = text.match(/^([A-Z&]{2,5})\s+(\d{1,2})$/);
   const isMidfield = text === "50" || (!!spotMatch && Number(spotMatch[2]) === 50);
 
   // Calculate ball yard on 0-100 scale
@@ -89,7 +93,7 @@ function LiveFieldTrack({ game, away, home }: { game: Game; away: Team; home: Te
   if (text === "50") {
     ballYard = 50;
   } else {
-    const m = text.match(/^([A-Z]{2,4})\s+(\d{1,2})$/);
+    const m = text.match(/^([A-Z&]{2,5})\s+(\d{1,2})$/);
 
     if (m) {
       const side = m[1];
@@ -103,7 +107,7 @@ function LiveFieldTrack({ game, away, home }: { game: Game; away: Team; home: Te
     }
   }
 
-  const dist = typeof game.distance === "number" && game.distance > 0 ? game.distance : 10;
+  const dist = typeof spot?.distance === "number" && spot?.distance > 0 ? spot?.distance : 10;
 
   const firstDownYard = isAwayPossession
     ? Math.min(100, ballYard + dist)
@@ -116,8 +120,8 @@ function LiveFieldTrack({ game, away, home }: { game: Game; away: Team; home: Te
           {/* Field status banner */}
           <div className="mb-2 flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-emerald-400">
             <span className="flex items-center gap-1.5 font-semibold text-foreground">
-              <FootballIcon isRedZone={game.isRedZone} />
-              <span>{game.downDistance ?? "1st & 10"}</span>
+              <FootballIcon isRedZone={spot?.isRedZone} />
+              <span>{spot?.downDistance ?? "1st & 10"}</span>
               <span className="text-mute">·</span>
               <span className="inline-flex items-center gap-1">
                 {isMidfield ? (
@@ -134,7 +138,7 @@ function LiveFieldTrack({ game, away, home }: { game: Game; away: Team; home: Te
                     {spotMatch[2]}
                   </>
                 ) : (
-                  (game.possessionText ?? "50")
+                  (spot?.possessionText ?? "50")
                 )}
               </span>
             </span>
@@ -201,7 +205,7 @@ function LiveFieldTrack({ game, away, home }: { game: Game; away: Team; home: Te
                     backgroundColor: possessingTeam.color ?? "#38bdf8",
                   }}
                 >
-                  <FootballIcon isRedZone={game.isRedZone} />
+                  <FootballIcon isRedZone={spot?.isRedZone} />
                 </div>
               </div>
             </>
