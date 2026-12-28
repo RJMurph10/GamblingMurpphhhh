@@ -49,11 +49,13 @@ export function mergeProps(bets: GameBet[]): GameBet[] {
   const at = new Map<string, number>();
   const cancelled = new Set<string>();
   for (const b of sortBets(bets)) {
-    if (!b.prop) {
+    // `track` too: some leagues' props only say what to follow in the box score
+    const prop = b.prop ?? b.track;
+    if (!prop) {
       out.push(b);
       continue;
     }
-    const key = propKey(b.prop.market, b.prop.player);
+    const key = propKey(prop.market, prop.player);
     const i = at.get(key);
     if (i === undefined) {
       at.set(key, out.length);
@@ -61,7 +63,8 @@ export function mergeProps(bets: GameBet[]): GameBet[] {
       continue;
     }
     const kept = out[i];
-    if (kept.prop!.side === b.prop.side) out[i] = { ...kept, why: `${kept.why} · also: ${b.why}` };
+    if ((kept.prop ?? kept.track)!.side === prop.side)
+      out[i] = { ...kept, why: `${kept.why} · also: ${b.why}` };
     else if (kept.stars === b.stars) cancelled.add(kept.key);
   }
   return out.filter((b) => !cancelled.has(b.key));

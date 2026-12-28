@@ -240,4 +240,32 @@ describe("NFL player props on a game page", () => {
     );
     expect(mergeProps([lead("a", "one", "under"), lead("b", "two", "over")])).toEqual([]);
   });
+  it("shows a player once when the NBA model and a prop lead make the same bet", () => {
+    const davis = {
+      id: "401910196",
+      date: "2026-12-27T23:00Z",
+      game: "WSH @ CLE",
+      player: "Anthony Davis",
+      team: "WSH",
+      market: "Blocks",
+      side: "under",
+      line: 1.5,
+      price: -119,
+      at: "2026-12-27T13:38:18Z",
+    };
+    const model = modelPropBets(
+      [{ ...davis, proj: 1.3, chance: 0.59, edge: 0.047, stars: 2 }] as never,
+      "nba",
+      davis.id,
+    );
+    const lead = leadBets(
+      [{ ...davis, lead: "b2b-blocks", league: "nba", note: "" }] as never,
+      "nba",
+      davis.id,
+    );
+    expect([model.length, lead.length]).toEqual([1, 1]);
+    const got = mergeProps([...model, ...lead]);
+    expect(got.map((b) => b.text)).toEqual(["Anthony Davis under 1.5 blocks (−119)"]);
+    expect(got[0].why).toMatch(/Projected 1\.3 .* also: Blocks under on the second night/);
+  });
 });
