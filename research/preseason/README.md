@@ -1,43 +1,62 @@
-# Exhibition games: NFL, NBA and NHL preseason, MLB spring training (December 28, 2026)
+# Exhibition games: NFL, NBA, NHL preseason, MLB spring training, NBA Summer League (December 28, 2026)
 
-Owner's ask: are there edges in NBA Summer League, NFL preseason and MLB preseason?
-Backtests, 1 unit a bet at saved prices (-110 where a price is missing), closing lines unless it says open.
-Data: ESPN's saved lines in `lines-history` (`main/<league>`, season type 1). NFL 2022-26, 244 games with lines; NBA 2022-26, 345;
-MLB spring 2023-25, about 970 (none saved in 2026); NHL 2022-25, about 410. 2022 and 2023 have no opening lines.
-Check: the 2024 NFL records here (underdogs 32-17, unders 31-18) match VSiN's published ones.
+Owner's ask: edges in preseason and Summer League, player lines included, with as much history saved as possible and kept apart from the
+regular season. Backtests, 1 unit a bet, closing lines unless it says open, -110 where a price is missing.
 
-## Leads
-| Lead | Record | Units | Return | By season |
+## The data (its own branch, `preseason-history`)
+`scripts/preseason/export.mjs` + `.github/workflows/preseason-history.yml`. ESPN's free feeds, no odds credits. It ran December 28, 2026.
+One file per league and year: lines per book, player props, box scores, starters, score by period. Never mixed into regular-season files.
+Once merged it also runs weekly, March to October, for the current year.
+
+| Games | Years | Box scores | With game lines | Player props |
 |---|---|---|---|---|
-| **NFL preseason underdogs of +3 or less** | 70-38 | +26.0 | +23.9% | 12-9, 11-7, 14-5, 11-7, 22-10 |
-| same, each team's first two games | 54-21 | +28.5 | +37.5% | 9-5, 9-5, 13-2, 7-4, 16-5 |
-| same, taken at the opener (2024 on) | 65-34 | +24.7 | +25.0% | 14-5, 24-12, 27-17 |
-| **NHL preseason under, total 6.5** | 76-42 | +22.5 | +19.0% | 18-10, 7-3, 31-20, 20-9 |
-| **MLB spring training under, total 11+** | 113-73 | +28.5 | +15.1% | 42-28, 31-27, 40-18 |
-| NBA preseason underdogs of +6.5 or less | 154-114 | +23.6 | +8.8% | 33-23, 29-28, 34-23, 30-23, 28-17 |
+| NFL preseason | 2018-26 (none 2020) | 423 | 422 | none (2026: halves, quarters, team totals) |
+| NBA preseason | 2018-26 (none 2020) | 578 | 411, from 2021 | 2026 only |
+| NBA Summer League | 2018-19, 2022-26 | 638 | 355, from 2022 (2026: 37 of 94) | none |
+| MLB spring | 2018-26 | 3,694 | 1,771, 2020-25 | none |
+| NHL preseason | 2018-26 (none 2020) | 791 | 509, 2021-25 | none (2025: 1st period, team totals) |
+| WNBA preseason | 2018-26 (none 2020) | 101 | 22 | none |
 
-- **NFL** is the strongest because it was published first, though those counts overlap 2022-25 here: VSiN has underdogs of +1 to +3 at 190-128 since 2015, and road underdogs of +2.5 or less at
-  84-43. The 2026 preseason came after both were in print and went 22-10. 95% range +5.7% to +40.8%. Week 3 is 16-17, so skip it.
-  Every underdog in the first two games: 95-56, +19.8%. Bigger underdogs on their own: about even.
-- **NHL:** 95% range +2.4% to +34.7%. At the open 63-30 (2024-25 on). Totals of 5.5 and 6 are about even. No lines saved for 2026.
-- **MLB:** 95% range +1.1% to +28.5%. Both states, but mostly Arizona (82-49; Florida 31-24). At the open 85-50, +11.0%. Totals of 9 to 10.5 are flat.
-- **NBA:** 95% range -2.5% to +19.8%, so it could still be luck.
+## Leads after the fresh-season check
+The first pass (2022-26) found the leads. The older seasons were saved afterwards, so they are a fair second test.
 
-## Didn't hold up
-- NFL overs on totals under 37: 64-38 (+18.3%) at the close, but 40-31 at the open, 12-18 in 2024 and 12-9 in 2026.
-- NFL unders at 37+: 75-67, flat. Published at 565-436 since 2010, but it stopped working (2025 went 17-10 over).
-- Famous coaches: John Harbaugh is 7-8 against the spread since 2022. Andy Reid 7-8.
-- NBA totals, MLB underdogs overall, spring split squads (too few with lines), NHL underdogs.
+| Lead | First pass | Fresh seasons | Together | Verdict |
+|---|---|---|---|---|
+| NFL dogs of +3 or less | 70-38 | 61-37 (2018, 19, 21) | 131-75, +44.3u, +21.1% | Strong. Up 7 of 8 seasons, 95% range +9% to +33% |
+| ...not in a team's final preseason game | 54-21 | 48-29 | 102-50, +43.0u, +27.7% | Best version. Final games 29-25 |
+| ...on the moneyline | 54-45 | 57-42 | 111-87, +47.2u, +23.6% | Good |
+| MLB spring unders in Arizona | 256-197 | 155-122 (2020-22) | 411-319, +54.8u, +7.4% | Good. Won 6 of 6 springs, 95% range +1% to +14% |
+| MLB spring under, total 11+ | 113-73 | 51-44, +2.4% | 165-117, +31.9u, +10.9% | Weaker than first reported |
+| NBA preseason dogs of +6.5 or less | 154-114 | 18-30 (2021) | 172-144, +3.2% | Dropped |
+| NHL under 6.5 | 76-42 | 1 game | - | No fresh games to test it on |
+
+- 45% of the Arizona games have no saved price and are graded at -110. Florida unders lose (392-382, -28.5u).
+- NFL unders at 37+ went 57-29 in 2018-21 but 75-67 since: faded.
+
+## Player props: NBA preseason 2026 (DraftKings "X or more" lines, 61 games, 97 players)
+| Bet | Bets | Hit | Price implied | Return |
+|---|---|---|---|---|
+| All X+ overs | 1,202 | 33% | 52% | -35.9% |
+| Points X+ | 199 | 36% | 50% | -27.8% |
+| Points X+, regular season, same feed | 7,081 | 47% | 52% | -9.5% |
+
+- Every market lost. Resampling whole games, the hit rate is 28% to 38%.
+- Why: those players averaged 22 minutes, against 27 for the regular-season group. Starters play 17 to 20 minutes in a team's first game, 23 to 24 by the fourth.
+- Rookies and second-year players lose less: 2026 Summer League players hit 41% (100 bets), still under the price.
+- The other side (under) is not in ESPN's file. If it is offered at -120, a points under would have returned about +17%.
+  One preseason, and props in one game move together, so it is tracked at most. Early games are the best spot.
+
+## Summer League
+- Underdogs +3 to +6.5: 118-81, +24.2u, +12.2% (27-11, 24-21, 26-23, 29-20, 12-6). 95% range -1% to +25%, and the range was picked after looking. Track.
+- All underdogs 193-161, +3.0%. Action Network's 61% from 2016-19 has mostly gone. Overs 186-168, a small loss. Game number, tired legs, line moves: nothing.
+- **Player props:** no saved lines anywhere free, so no edge can be proved yet. Patterns from 638 box scores:
+  - Top-five picks (112 games found): average about 16 points, 20+ in 32% (58% for the 2026 class).
+  - Shots predict the next game better than points do (0.40 against 0.35).
+  - Few shots, many points (9 or fewer shots, 15+ points): 16.7 points, then 11.1 next game; lower 78% of the time.
+  - Many shots, few points (15+ shots, under 15 points): 11.7, then 13.9; higher only 52% of the time.
+  - Cooper Flagg 2025: 10 points on 21 shots in his first game, then 31 on 21 shots.
+  - 28% of starters who scored 18+ didn't play again.
 
 ## Cautions
-- About 170 rules were looked at, on small samples. The NFL one has outside support; the NHL and MLB ones were found here and need new seasons.
-- Limits are low on these games, and lines move on news about who's playing.
-- All would start tracked, no star.
-
-## NBA Summer League: no lines saved yet
-- Action Network published underdogs at 171-108-7 against the spread from 2016 to July 2019, and overs in Las Vegas at 128-100-4 up to an undated article.
-  Nothing newer was found, so it can't be trusted yet.
-- `.github/workflows/summer-league-lines.yml` collects every Summer League game ESPN has from 2018 on, with whatever lines it kept. It runs once when merged.
-
-## Dates to be ready for
-MLB spring training starts in late February 2027, Summer League in July, NFL preseason in early August, NHL and NBA preseason in late September and October.
+About 250 rules looked at in all. Limits are low and lineup news moves lines. All tracked, no stars.
+NFL and MLB player props have never been saved by ESPN for exhibition games.

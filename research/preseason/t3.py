@@ -1,0 +1,21 @@
+from new import *
+def K(d): return lambda m,u,t:show(np.asarray(u)[np.asarray(m)],d.s[np.asarray(m)],t)
+print('### FRESH-SEASON CHECKS (never looked at before)')
+d=fr('nfl',[2018,2019,2021]); k=K(d); a=d.sp.abs(); wk=np.maximum(d.hn,d.an); print(d.groupby('s')[['tot','sp','mlh']].count().to_dict(),'corr',np.corrcoef(d.sp.fillna(0),-d.M)[0,1].round(2),'avg tot',d.tot.mean().round(1),d['T'].mean().round(1))
+u=side(d,d.sp>0); m=(a>=.5)&(a<=3); k(m,u,'NFL dogs +3 or less'); k(m&(wk<=2),u,'  first two games'); k(m&(wk>=3),u,'  later'); k(m&(wk==3),u,'  week 3'); k(d.sp.notna()&(d.sp!=0),u,'all dogs'); k(d.sp.notna()&(d.sp!=0)&(wk<=2),u,'all dogs weeks 1-2'); k(m&(d.sp<0)&(a<=2.5),u,'road dogs +2.5'); k(d.tot<37,bet(d,'over'),'over <37'); k(d.tot>=37,bet(d,'under'),'under 37+'); k(m,ml(d,d.sp>0),'dogs +3 moneyline')
+d=fr('mlb',[2020,2021,2022]); k=K(d); print(d.groupby('s')[['tot','sp','mlh']].count().to_dict(),d.tot.describe()[['mean','min','max']].to_dict(),d['T'].mean()); m=d.tot>=11; k(m,bet(d,'under'),'MLB under 11+'); az=d.h.isin(AZ); k(m&az,bet(d,'under'),'  Arizona'); k(az,bet(d,'under'),'Arizona unders'); k(d.tot.notna(),bet(d,'under'),'all unders'); k(d.tot.notna(),bet(d,'over'),'all overs')
+q=d.mlh>d.mla;k(d.mlh.notna()&(d.mlh!=d.mla),ml(d,q),'dogs ML')
+d=fr('nhl',[2021]); k=K(d); k(d.tot==6.5,bet(d,'under'),'NHL under 6.5'); k(d.tot==6,bet(d,'under'),'NHL under 6'); k(d.tot.notna(),bet(d,'under'),'NHL unders')
+d=fr('nba',[2021]); k=K(d); a=d.sp.abs(); u=side(d,d.sp>0); k((a<=6.5)&(a>0),u,'NBA dogs +6.5'); k(a>0,u,'NBA dogs')
+print('\n### SUMMER LEAGUE'); d=fr('nba-summer',[2022,2023,2024,2025,2026]); d.to_pickle('sl.pkl'); k=K(d); a=d.sp.abs(); n=np.maximum(d.hn,d.an); nz=a>0
+print(d.groupby('s')[['tot','sp','mlh','toto','spo']].count().to_string()); print('avg line/result',d.groupby('s')[['tot']].mean().round(1).to_dict(),d[d.tot.notna()].groupby('s')['T'].mean().round(1).to_dict(),'corr',np.corrcoef(d[nz].sp,-d[nz].M)[0,1].round(2))
+u=side(d,d.sp>0); ov,un=bet(d,'over'),bet(d,'under'); t=d.tot.notna()
+k(nz,u,'dogs ATS'); k(nz,side(d,d.sp<=0),'favs ATS'); k(d.spo.abs()>0,side(d,d.spo>0,'o'),'dogs ATS open'); k(nz,ml(d,d.sp>0),'dogs ML'); k(nz,ml(d,d.sp<=0),'favs ML'); k(t,ov,'overs');k(t,un,'unders');k(d.toto.notna(),bet(d,'over','o'),'overs open');k(d.toto.notna(),bet(d,'under','o'),'unders open')
+for lo,hi in((.5,2.5),(3,4.5),(5,6.5),(7,30)): m=(a>=lo)&(a<=hi); k(m,u,f'dogs {lo}-{hi}'); k(m,ml(d,d.sp>0),f'  ML')
+for i in(1,2,3,4,5): m=(n==i) if i<5 else n>=5; k(m&nz,u,f'game {i} dogs'); k(m&t,ov,f'game {i} over'); k(m&t,un,f'game {i} under')
+for q in range(4):
+    e=d.groupby('s').tot.rank(pct=True); m=(e>q/4)&(e<=(q+1)/4); k(m,ov,f'total quartile {q+1} over'); k(m,un,f'total quartile {q+1} under')
+k((d.hoff==1)|(d.aoff==1),un,'b2b under'); k((d.hoff==1)|(d.aoff==1),ov,'b2b over'); k(((d.hoff==1)^(d.aoff==1))&nz,side(d,d.aoff==1),'vs tired team ATS')
+for v in d.lg.unique(): k((d.lg==v)&nz,u,v[11:]+' dogs'); k((d.lg==v)&t,ov,v[11:]+' over'); k((d.lg==v)&t,un,v[11:]+' under')
+mv=d.tot-d.toto; k(mv>=1.5,ov,'total up 1.5+: over'); k(mv>=1.5,un,'total up: under'); k(mv<=-1.5,un,'total down: under'); k(mv<=-1.5,ov,'total down: over'); ms=d.sp-d.spo; k(ms.abs()>=1.5,side(d,ms<0),'follow spread move');k(ms.abs()>=1.5,side(d,ms>0),'fade spread move')
+k(d.hlm.le(-15)|d.alm.le(-15),side(d,d.hlm<=-15),'team off 15+ loss'); k(d.hlm.ge(15)|d.alm.ge(15),side(d,~(d.hlm>=15)),'fade team off 15+ win')
