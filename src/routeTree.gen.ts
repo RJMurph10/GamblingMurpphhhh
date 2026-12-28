@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CalendarRouteImport } from './routes/calendar'
 import { Route as FuturesRouteImport } from './routes/futures'
+import { Route as LiveRouteImport } from './routes/live'
 import { Route as ModelRouteImport } from './routes/model'
 import { Route as NflRouteImport } from './routes/nfl'
 import { Route as PropHistoryRouteImport } from './routes/prop-history'
@@ -126,6 +127,11 @@ const CalendarRoute = CalendarRouteImport.update({
 const FuturesRoute = FuturesRouteImport.update({
   id: '/futures',
   path: '/futures',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LiveRoute = LiveRouteImport.update({
+  id: '/live',
+  path: '/live',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ModelRoute = ModelRouteImport.update({
@@ -633,6 +639,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/calendar': typeof CalendarRoute
   '/futures': typeof FuturesRoute
+  '/live': typeof LiveRoute
   '/model': typeof ModelRoute
   '/nfl': typeof NflRoute
   '/prop-history': typeof PropHistoryRoute
@@ -738,6 +745,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/calendar': typeof CalendarRoute
   '/futures': typeof FuturesRoute
+  '/live': typeof LiveRoute
   '/model': typeof ModelRoute
   '/nfl': typeof NflRoute
   '/prop-history': typeof PropHistoryRoute
@@ -844,6 +852,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/calendar': typeof CalendarRoute
   '/futures': typeof FuturesRoute
+  '/live': typeof LiveRoute
   '/model': typeof ModelRoute
   '/nfl': typeof NflRoute
   '/prop-history': typeof PropHistoryRoute
@@ -951,6 +960,7 @@ export interface FileRouteTypes {
     | '/'
     | '/calendar'
     | '/futures'
+    | '/live'
     | '/model'
     | '/nfl'
     | '/prop-history'
@@ -1056,6 +1066,7 @@ export interface FileRouteTypes {
     | '/'
     | '/calendar'
     | '/futures'
+    | '/live'
     | '/model'
     | '/nfl'
     | '/prop-history'
@@ -1161,6 +1172,7 @@ export interface FileRouteTypes {
     | '/'
     | '/calendar'
     | '/futures'
+    | '/live'
     | '/model'
     | '/nfl'
     | '/prop-history'
@@ -1267,6 +1279,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CalendarRoute: typeof CalendarRoute
   FuturesRoute: typeof FuturesRoute
+  LiveRoute: typeof LiveRoute
   ModelRoute: typeof ModelRoute
   NflRoute: typeof NflRoute
   PropHistoryRoute: typeof PropHistoryRoute
@@ -1390,6 +1403,13 @@ declare module '@tanstack/react-router' {
       path: '/futures'
       fullPath: '/futures'
       preLoaderRoute: typeof FuturesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/live': {
+      id: '/live'
+      path: '/live'
+      fullPath: '/live'
+      preLoaderRoute: typeof LiveRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/model': {
@@ -2099,6 +2119,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CalendarRoute: CalendarRoute,
   FuturesRoute: FuturesRoute,
+  LiveRoute: LiveRoute,
   ModelRoute: ModelRoute,
   NflRoute: NflRoute,
   PropHistoryRoute: PropHistoryRoute,

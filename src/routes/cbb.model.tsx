@@ -18,6 +18,16 @@ const CBB_GROUPS = [
 
 import { ModelBoxes, ModelDetails, ModelTabs, sideLogos } from "@/components/shared/ModelTabs";
 import { hoopsLines } from "@/lib/shared/model-tabs";
+import { TargetNumbers } from "@/components/shared/TargetNumbers";
+import { targetRows } from "@/lib/shared/target-numbers";
+
+/** The ★ total rule before there is a line: 6+ off in a conference game, 10+ otherwise, on a home court. */
+const targetEdge = (r: CbbModelRow) =>
+  r.game.neutral || r.game.nonDivisionI || (r.pred as { market?: boolean }).market === false
+    ? null
+    : r.game.conference
+      ? BEST_TOTAL_EDGE
+      : TOP_TOTAL_EDGE;
 
 export const Route = createFileRoute("/cbb/model")({
   head: () => ({
@@ -94,7 +104,7 @@ function spreadItems(rows: CbbModelRow[]): BestBetItem[] {
         matchup: `${r.game.away.team.abbr} @ ${r.game.home.team.abbr}`,
         when: r.game.date,
         pick: r.game[s.pick].team.abbr,
-        open: side * s.line,
+        open: side * (r.game.open?.spread ?? s.line),
         now: now === null ? null : side * now,
         model: Math.round(-side * r.pred.margin * 10) / 10,
         dir: -1 as const,
@@ -121,9 +131,9 @@ function bestBetItems(rows: CbbModelRow[]): BestBetItem[] {
         matchup: `${r.game.away.team.abbr} @ ${r.game.home.team.abbr}`,
         when: r.game.date,
         pick: b.pick === "over" ? "Over" : "Under",
-        open: edge ? b.line : (r.game.open?.total ?? null),
+        open: r.game.open?.total ?? (edge ? b.line : null),
         now: r.game.odds?.total ?? null,
-        model: edge ? Math.round((b.line + dir * b.edge) * 10) / 10 : null,
+        model: edge ? Math.round(r.pred.total * 10) / 10 : null,
         dir,
         bestEdge: edge ? BEST_TOTAL_EDGE : undefined,
         minEdge: edge ? TOTAL_PICK_MIN : undefined,
@@ -162,6 +172,11 @@ function CbbModelPage() {
     <>
       <PageTitle eyebrow="Men's college basketball" title="Model" />
       <ModelBoxes picks={picks} />
+      <TargetNumbers
+        league="cbb"
+        build={(now) => targetRows(modelRows, targetEdge, now)}
+        note={`${BEST_TOTAL_EDGE}+ points off our total in a conference game, ${TOP_TOTAL_EDGE}+ otherwise, the ★ rules. Skip it if a team is favored by more than ${CLOSE_SPREAD}.`}
+      />
       <ModelTabs
         props={{
           sport: "basketball",
@@ -181,7 +196,7 @@ function CbbModelPage() {
       <LiveResults
         league="cbb"
         groups={CBB_GROUPS}
-        footnote="Recorded by the picks job (4 times a day) the first time a ★ appears, at that opening-day line; flat 1u at −110. Beat the close: share of picks posted at a better number than ESPN's closing total, and the average points. ▲/▼ on a pick = points better / worse than the close."
+        footnote="Recorded by the picks job the first time a ★ appears, at the number on the board then (before December 28, at the opener); flat 1u at −110. Beat the close: share of picks posted at a better number than ESPN's closing total, and the average points. ▲/▼ on a pick = points better / worse than the close."
       />
             <ModelDetails title="How the model works, past seasons">
       <div className="space-y-6">
@@ -215,7 +230,7 @@ function CbbModelPage() {
               the SEC fast) is already in the lines: Big Ten overs hit 51.5%.
             </p>
             <p>
-              <b>Every total pick is graded at the opener too.</b> The dashboard&apos;s Totals card counts every game
+              <b>Every total pick is graded at the opener too</b>, or at the number that was there when it was posted, once it was logged. The dashboard&apos;s Totals card counts every game
               where the model is 4+ points off the opening total: 53.2% from 2023-24 to 2025-26 (593-524, 606-542,
               822-714), the smallest edge that beat break-even every season. Graded at the closing total the same
               picks hit 48–50%, so the opening number is the one to bet.

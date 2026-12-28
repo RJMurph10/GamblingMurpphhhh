@@ -23,7 +23,7 @@ export function usePreseasonBets() {
   });
 }
 
-export function useYearBets(year: string, live: TopBet[], now: number | null, preseason = true) {
+export function useYearBets(year: string, live: TopBet[], now: number | null) {
   const on = Boolean(year);
   const pre = usePreseasonBets();
   const past = useQuery({
@@ -48,10 +48,10 @@ export function useYearBets(year: string, live: TopBet[], now: number | null, pr
   });
   const bets = useMemo(
     () =>
-      [...joinBets(past.data ?? [], live), ...(preseason ? (pre.data ?? []) : [])].filter(
+      [...joinBets(past.data ?? [], live), ...(pre.data ?? [])].filter(
         (b) => b.when && easternDayOf(b.when).startsWith(year),
       ),
-    [past.data, live, year, preseason, pre.data],
+    [past.data, live, year, pre.data],
   );
   const days = useMemo(
     () => (now && on ? topDays(bets, file.data, now) : new Map<string, never>()),

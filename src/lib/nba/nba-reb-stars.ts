@@ -8,8 +8,8 @@
  * (exponentially weighted, half-life 5 games), from this season's games only. ★ when it's 10%+ below the
  * line, he has 8+ games, and the under is priced −160 or better. Strong ones: isRebStrong.
  *
- * Every regular-season opening line 2022-23 to Dec 21, 2026: 9,673 bets, +4.5%; ★★ 3,208 bets, +8.0%; the rest
- * 6,465, +2.8%. ★ overall and ★★ were both positive in all five seasons.
+ * At the last line before the game, from books whose saved lines check out (research/props/clean_lines.md), 2022-23
+ * to Dec 22, 2026: strong ones 1,561-1,086, +8.2%; the rest 1,139-1,033, −2.0%, so they lost their ★ on Dec 28, 2026.
  */
 export const REB_STAR_EDGE = 0.1;
 export const REB_STAR_MIN_GAMES = 8;
@@ -70,9 +70,7 @@ export interface RebSlateFile {
 }
 
 /**
- * The strong rebound unders: a line of 4.5 or 5.5, or a projection 30%+ below the line. Each was the best cut on
- * 2022-23 and 2023-24, and both held in every season since: 2,452-1,623 (+10.6%) in all. The rest are 1,870-1,575
- * (+1.1%). They replaced the price of −110 as the strong tier on December 26, 2026 (research/roi/three_stars_all.md).
+ * The strong rebound unders: a line of 4.5 or 5.5, or a projection 30%+ below the line. The only ones with a ★. They replaced the price of −110 as the strong tier on December 26, 2026 (research/roi/three_stars_all.md).
  */
 export const REB_STRONG_GAP = 0.3;
 export const isRebStrong = (line: number, proj: number) =>

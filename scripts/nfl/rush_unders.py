@@ -8,7 +8,7 @@ this season it's about break-even to slightly ahead. What held up in every seaso
 Graded live from 2026-11-08; it earns a ★ only if it keeps winning.
 
 Inputs: props-site/nfl/<season>/<day>.json (finished games: [name, team, market, opening line, over price,
-under price, actual]) and props-site/nfl/upcoming.json ([..., current line]); nflverse games.csv for the
+under price, actual]) and props-site/nfl/upcoming.json ([..., line now, over, under, opened]); nflverse games.csv for the
 betting lines (team implied points = total/2 - own spread/2).
 Output: <site>/nfl/rush-unders-<season>.json
   { season, updated, liveFrom, record: { all, line, strong: {replay, live} } ([w, l, push, units]),
@@ -122,7 +122,7 @@ for g in upcoming:
     for p in g.get("props", []):
         if p[2] != "Rush yds" or p[3] is None:
             continue
-        upc.append([g["date"], g["name"], p[0], p[1], p[3], p[5], p[6], reasons(p, qbs, day)])
+        upc.append([g["date"], g["name"], p[0], p[1], p[6] if p[6] is not None else p[3], p[5], p[3], reasons(p, qbs, day)])
 upc.sort(key=lambda x: (x[0], -len(x[7]), x[2]))
 
 out = {"season": SEASON, "updated": now.isoformat(), "liveFrom": LIVE_FROM, "record": rec, "picks": picks, "upcoming": upc}

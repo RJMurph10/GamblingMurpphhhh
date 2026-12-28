@@ -14,7 +14,7 @@ Once merged it also runs weekly, March to October, for the current year.
 | NBA preseason | 2018-26 (none 2020) | 578 | 411, from 2021 | 2026 only |
 | NBA Summer League | 2018-19, 2022-26 | 638 | 355, from 2022 (2026: 37 of 94) | none |
 | MLB spring | 2018-26 | 3,694 | 1,771, 2020-25 | none |
-| NHL preseason | 2018-26 (none 2020) | 791 | 509, 2021-25 | none (2025: 1st period, team totals) |
+| NHL preseason | 2018-26 (none 2020) | 791 | 509, 2021-25; 2026 totals from Fox Sports | none (2025: 1st period, team totals) |
 | WNBA preseason | 2018-26 (none 2020) | 101 | 22 | none |
 
 ## Leads after the fresh-season check
@@ -40,7 +40,7 @@ Each cut was judged on the first-pass seasons and the fresh seasons separately; 
 | Rule | Record | Units | Return | Seasons up | Fresh seasons | Grade by our rules |
 |---|---|---|---|---|---|---|
 | **NFL preseason underdog, +3 or less, before the team's final preseason game** | 102-50 | +43.0 | +27.7% (95%: +13 to +41) | 7 of 8, last five all up | 48-29, +18.3% | ★★★ |
-| **MLB spring under in Arizona, March on** | 339-238 | +73.3 | +12.4% (95%: +5 to +20) | 6 of 6 (2020-25) | 134-100, +10.2% | ★★ (passes ★★★ on paper, held one lower over spring 2026) |
+| **MLB spring under in Arizona, March on** | 379-270 | +78.1 | +11.8% (95%: +5 to +19) | 7 of 7 (2020-26) | 189-140, +34.7u | ★★ (10.4% a bet over the last five on paper, held one lower: 2026 prices are assumed) |
 | Summer League underdog, +3 to +6.5 | 118-81 | +24.2 | +12.2% (95%: -1 to +25) | 4 of 5 (2024 went 26-23, -0.8u after the juice) | none left | ★ |
 | NHL preseason under 6.5 | 76-43 | +21.5 | +18.0% (95%: +2 to +33) | 4 of 5 (2021 was a single losing bet) | none left | ★ |
 | ...first three games | 40-15 | +19.6 | +35.6% | 4 of 4 | none left | slice of the rule above |
@@ -52,8 +52,10 @@ Each cut was judged on the first-pass seasons and the fresh seasons separately; 
 - **Arizona:** February unders lose (72-81, -15.4u), in both sets of seasons, so they're out. Totals under 10 are the thinnest slice (+4.7%) and stay.
   It holds at each big book by itself (ESPN BET +12.4%, Caesars NJ +13.9%, DraftKings +16.9%, MGM +14.8%), at the open (121-90, +16.3%, 2024-25) and
   with every bet priced at -120 (+7.5%). Resampling whole days: +5% to +20%. Dropping February was decided with every season in view.
-  **Warning, spring 2026:** no lines were saved, and Arizona games from March on averaged 11.8 runs, against 10.0 to 10.9 in 2018-25. If the books
-  didn't raise their totals, unders lost that spring. ★★★ waits for a profit on 50+ bets in March 2027.
+  **Spring 2026: 59-47-2, +6.6u.** ESPN had no lines, so the totals come from Fox Sports' daily scores pages, March 1 to 22 (`mlb_2026_totals.json`, 109 games,
+  every score matched to ESPN; 23 and 24 not read, and games Fox shows without a total are left out). No prices there: -110, the middle price of earlier years.
+  Books did raise their totals (11.2 on average) for games averaging 11.6 runs. It faded by week: 20-13, 24-19, 15-16. ★★★ waits for real prices in March 2027.
+  Games those clubs played in Texas, California, Nevada or Wisconsin no longer count: 23-22, -1.5u in 2020-25, so the slice loses by itself. `m26.py` has the check.
 - **MLB under 11+:** the Arizona rule covers the good part. Florida at 11+ alone is 43-36, +3.0%: dropped.
 - **Summer League:** luck alone finds some spread range that wins every season about 8% of the time, before the other angles tried. Lower-total games did better
   (61-30) but that was found by looking. It meets the ★ minimum by seasons, but it's the thinnest star here: the range was picked after looking.

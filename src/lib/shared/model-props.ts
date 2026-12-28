@@ -33,6 +33,8 @@ export type ModelPropsFile = {
   picks: ModelPropPick[];
   /** NBA: "gameId|name" of rebound unders the model says to skip (propKey) */
   against?: string[];
+  /** NBA: "gameId|player|market" → the best under across the big books this morning */
+  best?: Record<string, [line: number, price: number, book: string]>;
 };
 export type ModelPropsRecord = { wins: number; losses: number; pushes: number; units: number };
 
@@ -57,19 +59,19 @@ export const MODEL_PROPS: Record<
         stars: "★".repeat(starsOf("nba-prop-strong")),
         label: "edge 3+",
         test: (p) => p.stars === 2,
-        past: [59.2, 11.6, 3483],
+        past: [56.8, 5.9, 1642],
       },
       {
         stars: "★".repeat(starsOf("nba-prop")),
         label: "edge 1 to 3",
         test: (p) => p.stars === 1,
-        past: [55.8, 5.0, 5797],
+        past: [56.7, 5.9, 3854],
       },
     ],
     about:
-      "Rebound and block unders, saved at the DraftKings line and price when each first qualified. Stars show the size of the edge; every bet is 1 unit. Bet early: the edge was gone by the last hour before tip.",
+      "Rebound and block unders, saved at the DraftKings line and price when each first qualified. Stars show the size of the edge; every bet is 1 unit. Earlier is better: lines move toward this side twice as often as away from it.",
     caution:
-      "Backtest: 2023-24 to now at opening lines, using only what was known before each game. Expect less live.",
+      "Backtest: 2023-24 to now at the last line before each game, using only what was known then. Up in all four seasons. Expect less live.",
   },
   nhl: {
     groups: [
@@ -83,7 +85,7 @@ export const MODEL_PROPS: Record<
         stars: "★".repeat(starsOf("nhl-blocks")),
         label: "Blocked shots, edge 1+",
         test: (p) => p.market === "Blocked shots",
-        past: [59.6, 4.4, 1430],
+        past: [58.8, 4.1, 1430],
       },
     ],
     about:

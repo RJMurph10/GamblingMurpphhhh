@@ -527,7 +527,69 @@ const reasonsOf = (picks) => {
   return out;
 };
 
-export function buildReport(picks, prevTrials, now) {
+/** Rule of a pick logged before its game, by league; null when it has no star rule. */
+export function logRule(league, p) {
+  if (league === "nba") return p.market === "total" && p.tag === "star" ? "nba-total" : null;
+  if (league === "cbb") {
+    if (p.market === "total") return "cbb-total-strong";
+    // picks from before stars were saved: 6+ off, line 20 or less
+    const strong = p.stars ? p.stars === 3 : p.edge >= 6 && Math.abs(p.line) <= 20;
+    return strong ? "cbb-spread-strong" : "cbb-spread";
+  }
+  if (league === "wcbb" || league === "cfb") return `${league}-${p.tag}`;
+  if (league === "nhl") return p.tag === "rested" ? "nhl-rest" : null;
+  if (league === "wnba") return "wnba-total";
+  if (league === "mlb") return "mlb-under";
+  return null;
+}
+
+/**
+ * Live records outside the NFL and NBA review: every ★ or tracked pick saved before its game, at the line first posted.
+ * `logs`: picks/<league>/season file per league. `props`: { league, market, price, result, date } per posted prop.
+ */
+export function liveElsewhere(logs, props) {
+  const by = new Map();
+  const add = (rule, p) => {
+    if (!by.has(rule)) by.set(rule, []);
+    by.get(rule).push(p);
+  };
+  for (const [league, picks] of Object.entries(logs))
+    for (const p of picks ?? []) {
+      const rule = p.dropped || !(p.best || p.tag === "rested" || p.tag === "under") ? null : logRule(league, p);
+      if (rule && p.result) add(rule, { ...p, date: p.tip, price: p.price ?? -110 });
+    }
+  for (const p of props) {
+    const rule =
+      p.league === "nhl"
+        ? { "Blocked shots": "nhl-blocks", Shots: "nhl-shots" }[p.market]
+        : /^rec/i.test(p.market)
+          ? "cfb-prop-rec"
+          : "cfb-prop-pass";
+    if (rule && decided(p)) add(rule, p);
+  }
+  return by;
+}
+
+/** [toward, against, all]: how often the closing line moved toward the picks. */
+const movesOf = (list) => {
+  const c = list.filter((p) => p.clv != null);
+  return [c.filter((p) => p.clv > 0).length, c.filter((p) => p.clv < 0).length, c.length];
+};
+
+/** The best book against DraftKings on the same picks (scripts/picks/best-price.ts). */
+export function shopOf(logs) {
+  const out = { bets: 0, best: 0, dk: 0 };
+  for (const picks of Object.values(logs))
+    for (const p of picks ?? []) {
+      if (!p.best || p.dropped || !p.shop?.units) continue;
+      out.bets++;
+      out.best += p.shop.units.best;
+      out.dk += p.shop.units.dk;
+    }
+  return { bets: out.bets, best: Math.round(out.best * 10) / 10, dk: Math.round(out.dk * 10) / 10 };
+}
+
+export function buildReport(picks, prevTrials, now, elsewhere = new Map(), shop = undefined) {
   const sorted = [...picks].sort((a, b) => a.date.localeCompare(b.date));
   const byRule = new Map();
   for (const p of sorted) {
@@ -540,6 +602,16 @@ export function buildReport(picks, prevTrials, now) {
   const week = all.filter((p) => p.date >= from);
   const rules = {};
   const live = {};
+  const clv = {};
+  const since = {};
+  const note = (rule, list) => {
+    const l = tally(list);
+    if (!(l[0] + l[1])) return;
+    live[rule] = l;
+    since[rule] = list.reduce((d, p) => (p.date < d ? p.date : d), list[0].date).slice(0, 10);
+    const moves = movesOf(list);
+    if (moves[2]) clv[rule] = moves;
+  };
   for (const [rule, list] of byRule) {
     rules[rule] = {
       league: list[0].league,
@@ -550,8 +622,12 @@ export function buildReport(picks, prevTrials, now) {
     };
     const l = tally(list.filter((p) => p.live));
     rules[rule].live = l;
-    if (l[0] + l[1]) live[rule] = l;
+    note(
+      rule,
+      list.filter((p) => p.live),
+    );
   }
+  for (const [rule, list] of elsewhere) if (!live[rule]) note(rule, list);
   return {
     report: {
       updated: now.toISOString(),
@@ -576,7 +652,7 @@ export function buildReport(picks, prevTrials, now) {
           story: p.story,
         })),
     },
-    live: { updated: now.toISOString(), rules: live },
+    live: { updated: now.toISOString(), rules: live, clv, since, shop },
     trials,
   };
 }
@@ -636,10 +712,31 @@ async function main() {
       return { ...p, pre, reason: reasonOf(p, post), story: storyOf(p, post) };
     });
   if (!picks.length) return console.log("no graded picks yet");
+  const logs = {};
+  for (const l of ["nba", "nfl", "cbb", "wcbb", "cfb", "nhl"])
+    logs[l] = (await read(at("picks", l, `season-${label}.json`)))?.picks ?? [];
+  // summer seasons are calendar years
+  for (const l of ["wnba", "mlb"])
+    logs[l] = (await read(at("picks", l, `season-${now.getUTCFullYear()}.json`)))?.picks ?? [];
+  const cfb = await read(at("cfb", `prop-unders-${y}.json`));
+  const nhl = await read(at("nhl", "model-props.json"));
+  const { nba: _nba, nfl: _nfl, ...rest } = logs;
+  const elsewhere = liveElsewhere(rest, [
+    ...(cfb?.posted ?? []).map((p) => ({
+      league: "cfb",
+      market: p.market,
+      price: p.first.under,
+      result: p.result,
+      date: p.date,
+    })),
+    ...(nhl?.season === label ? nhl.picks : []).map((p) => ({ ...p, league: "nhl" })),
+  ]);
   const { report, live, trials } = buildReport(
     picks,
     await read(at("review", "trials.json"), []),
     now,
+    elsewhere,
+    shopOf(logs),
   );
   await mkdir(at("review"), { recursive: true });
   await writeFile(at("review", "report.json"), JSON.stringify(report));

@@ -1,11 +1,11 @@
 name: Preseason history
 # Exhibition games (NFL, NBA, NHL, WNBA preseason, MLB spring training, NBA Summer League): lines, player props
 # and box scores, saved to their own `preseason-history` branch so they never mix with the regular season.
-# The full backfill runs when the script changes on the preseason-edges branch, or by hand. The weekly run
+# The full backfill runs when the script changes on a preseason-lines branch, or by hand. The weekly run
 # saves the current year while those games are on. ESPN only; no odds requests.
 on:
   push:
-    branches: [preseason-edges]
+    branches: [preseason-lines]
     paths: [scripts/preseason/export.mjs, .github/workflows/preseason-history.yml]
   schedule:
     - cron: "23 11 * 3-10 2"

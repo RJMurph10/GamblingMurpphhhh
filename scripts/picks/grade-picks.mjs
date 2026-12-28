@@ -9,7 +9,7 @@
  * close = ESPN's closing line once the game is final (pickcenter), else the last line seen before tip.
  * clv = points the closing line moved toward the pick from the line it was posted at (beat the close > 0).
  *
- *   node scripts/picks/grade-picks.mjs <picks-dir>
+ *   node scripts/picks/grade-picks.mjs <picks-dir> [league...]      (default: every league)
  */
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -18,10 +18,12 @@ const DIR = process.argv[2] ?? "picks";
 const LEAGUES = {
   nba: "basketball/nba",
   cbb: "basketball/mens-college-basketball",
+  wcbb: "basketball/womens-college-basketball",
   nfl: "football/nfl",
   cfb: "football/college-football",
   nhl: "hockey/nhl",
   mlb: "baseball/mlb",
+  wnba: "basketball/wnba",
 };
 
 /**
@@ -79,8 +81,8 @@ async function get(url, tries = 3) {
   return null;
 }
 
-/** MLB seasons are calendar years ("2027"); the rest run fall to spring ("2026-27"). */
-const seasonFor = (league, day) => (league === "mlb" ? day.slice(0, 4) : seasonOf(day));
+/** MLB and WNBA seasons are calendar years ("2027"); the rest run fall to spring ("2026-27"). */
+const seasonFor = (league, day) => (league === "mlb" || league === "wnba" ? day.slice(0, 4) : seasonOf(day));
 const seasonOf = (day) => {
   const [y, m] = day.split("-").map(Number);
   const end = m >= 8 ? y + 1 : y;
@@ -140,9 +142,32 @@ export function grade(p, score) {
   return { result, clv };
 }
 
+/**
+ * What shopping is worth: the same pick at the best big book and at DraftKings, both from the one save of lines
+ * scripts/picks/best-price.ts noted on it. Null until it's final, or when DraftKings had no number.
+ */
+export function gradeShop(p, score) {
+  const s = p.shop;
+  if (!s || !score || s.dkLine == null || s.dkPrice == null || s.price == null) return null;
+  const at = (line, price) => {
+    let v;
+    if (p.market === "total") {
+      v = (score[0] + score[1] - line) * (p.pick.startsWith("Over") ? 1 : -1);
+    } else {
+      const m = score[1] - score[0];
+      v = (p.pick.split(" ")[0] === p.game.split(" @ ")[1] ? m : -m) + line;
+    }
+    return v > 0 ? payout(price) : v < 0 ? -1 : 0;
+  };
+  const r = (n) => Math.round(n * 1000) / 1000;
+  return { best: r(at(s.line, s.price)), dk: r(at(s.dkLine, s.dkPrice)) };
+}
+
 async function main() {
   const now = Date.now();
+  const only = process.argv.slice(3);
   for (const [league, path] of Object.entries(LEAGUES)) {
+    if (only.length && !only.includes(league)) continue;
     let files = [];
     try {
       files = (await readdir(join(DIR, league)))
@@ -208,6 +233,8 @@ async function main() {
           edge: p.edge,
           best: Boolean(p.best),
           tag: p.tag ?? (p.best ? "star" : "lean"),
+          ...(p.stars ? { stars: p.stars } : {}),
+          ...(p.shop ? { shop: { ...p.shop, units: gradeShop(p, p.score ?? null) } } : {}),
           ...(p.note ? { note: p.note } : {}),
           // the site stopped showing it well before kickoff (lines or the forecast moved)
           ...(p.lastSeen && Date.parse(p.lastSeen) < Date.parse(p.tip) - 12 * 3_600_000

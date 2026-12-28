@@ -4,8 +4,10 @@
  *
  * Order: more stars, then the rule's return per bet with one standard error taken off, so a long record beats
  * a lucky short one, then the earlier start. It's the rule that is graded, not a guess at the single game.
- * Each game's side, each game's total and each player shows once.
+ * Each game's side, each game's total and each player shows once. From GAME_LIMIT_FROM a game's third bet can't
+ * fill places 4 to 10 (research/roi/one_game_limit.md).
  */
+import type { ShopRequest } from "./best-lines";
 import { easternDayOf } from "./home-dates";
 import type { LinePick, Result } from "./model-tabs";
 import type { PropPick } from "./prop-picks";
@@ -14,6 +16,9 @@ import { returnOf, TIER_RULES, type TierRule } from "./star-tiers";
 
 export const TOP = 10;
 export const PODIUM = 3;
+/** Bets from one game in the top ten, below the top three. Days before the rule keep their lists. */
+export const GAME_LIMIT = 2;
+export const GAME_LIMIT_FROM = "2026-12-29";
 
 export interface TopBet {
   key: string;
@@ -42,6 +47,8 @@ export interface TopBet {
   /** Bets that share it are the same opinion: a game's side, a game's total, a player. */
   same: string;
   side: string;
+  /** Games still to start: what to look for at every sportsbook. */
+  shop?: ShopRequest;
 }
 
 /** The rule's return per bet, less one standard error; 0 for a rule without a record on file. */
@@ -104,6 +111,9 @@ export function topFromLines(league: LogoLeague, picks: LinePick[]): TopBet[] {
         backtest: p.backtest,
         same: `${league}|${bare(p.game.id)}|${total ? `total${team ?? ""}` : "side"}`,
         side: p.side,
+        ...(p.game.names && !p.result && !(total && team)
+          ? { shop: { ...p.game.names, market: p.market, side: p.side } }
+          : {}),
       },
     ];
   });
@@ -222,19 +232,39 @@ export function withResults(saved: TopBet[], now: TopBet[]): TopBet[] {
   });
 }
 
+const sameGame = (a: TopBet, b: TopBet) =>
+  a.league === b.league && a.away === b.away && a.home === b.home;
+
+/** Adds the strongest bets to a list until it's ten long, with GAME_LIMIT a game below the top three. */
+function fill(kept: TopBet[], next: TopBet[]): TopBet[] {
+  const list = [...kept];
+  for (const b of next) {
+    if (list.length >= TOP) break;
+    const full =
+      list.length >= PODIUM &&
+      easternDayOf(b.when) >= GAME_LIMIT_FROM &&
+      list.filter((x) => sameGame(x, b)).length >= GAME_LIMIT;
+    if (!full) list.push(b);
+  }
+  return list;
+}
+
 /**
  * A day's top ten. A bet can join or leave the list only until its game starts: the started ones are the saved
  * ones, and the strongest bets still to start fill what's left. Without a saved list it's simply today's ranking.
  */
 export function dayTop(ranked: TopBet[], saved: SavedDay | undefined, now: number): TopBet[] {
-  if (!saved) return ranked.slice(0, TOP);
+  if (!saved) return fill([], ranked);
   const started = (b: TopBet) => Date.parse(b.when) <= now;
   const kept = withResults(saved.bets.filter(started), ranked);
   const have = new Set(kept.map((b) => b.same));
-  const next = ranked.filter((b) => !started(b) && !have.has(b.same)).slice(0, TOP - kept.length);
+  const filled = fill(
+    kept,
+    ranked.filter((b) => !started(b) && !have.has(b.same)),
+  );
   // once every game has started the order is final, even if a rule is regraded later
-  if (!next.length) return kept;
-  const list = rankBets([...kept, ...next]);
+  if (filled.length === kept.length) return kept;
+  const list = rankBets(filled);
   // the bet of the day stays number one once its game has started, whatever is posted later
   const first = saved.bets[0];
   if (!first || !started(first)) return list;

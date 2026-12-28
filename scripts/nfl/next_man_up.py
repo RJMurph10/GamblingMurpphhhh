@@ -209,7 +209,7 @@ for g in upcoming:
                      and norm(p[0]) == norm(names.get(nxt, ""))), None)
         if not prop:
             continue
-        line = prop[6] if prop[6] is not None else prop[3]
+        line = prop[3]  # the line now; prop[6] is where it opened
         upc.append([g["date"], g["name"], names[nxt], ESPN.get(team, team), names[lead], st,
                     round(pr, 3) if pr is not None else None, line, prop[5]])
 upc.sort()

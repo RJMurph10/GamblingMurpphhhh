@@ -412,6 +412,10 @@ function SiteFooter() {
           How stars work
         </Link>{" "}
         ·{" "}
+        <Link to="/live" className="text-acc hover:underline">
+          Live record
+        </Link>{" "}
+        ·{" "}
         <Link to="/review" className="text-acc hover:underline">
           Why picks win and lose
         </Link>{" "}

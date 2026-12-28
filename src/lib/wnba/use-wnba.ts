@@ -12,6 +12,8 @@ import {
   getWnbaSchedule,
 } from "./wnba.functions";
 import type { WnbaConference, WnbaGame, WnbaSchedule, WnbaTeamRef } from "./wnba";
+import { atPosted } from "@/lib/shared/posted-lines";
+import { usePostedPicks } from "@/lib/shared/use-posted-picks";
 import { runWnbaModel, type WnbaModelRow } from "./wnba-model";
 
 const EMPTY: WnbaSchedule = { season: "", games: [], teams: [], conferences: [], updated: null };
@@ -46,7 +48,9 @@ export function useWnbaSchedule(refetchMs: number | false = 60_000) {
 
 /** Model rows for the season (every finished game predicted from earlier games only). */
 export function useWnbaModel(games: WnbaGame[]): WnbaModelRow[] {
-  return useMemo(() => runWnbaModel(games), [games]);
+  const posted = usePostedPicks("wnba");
+  const rows = useMemo(() => runWnbaModel(games), [games]);
+  return useMemo(() => atPosted(rows, posted, "wnba"), [rows, posted]);
 }
 
 /** Box score and play-by-play for one game (refreshed every few seconds while it's live). */

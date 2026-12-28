@@ -14,7 +14,8 @@ shows (with the forecast it was made on) and graded live from LIVE_FROM. Earlier
 replay on the recorded weather.
 
 Inputs: props-site/nfl/<season>/<day>.json (finished: [name, team, market, opening line, over, under, actual]),
-props-site/nfl/upcoming.json ([..., current line]), nflverse games.csv (stadium, roof, kickoff) and weekly
+props-site/nfl/upcoming.json ([name, team, market, line now, over, under,
+where it opened]; until December 28, 2026 this read the last two backwards and locked picks at the opener), nflverse games.csv (stadium, roof, kickoff) and weekly
 player stats (catches of 20+ yards).
 Output: <site>/nfl/weather-unders-<season>.json
   { season, updated, liveFrom, rule, record: { wr: {replay, live}, qb: {replay, live} } ([w, l, push, units]),
@@ -198,11 +199,11 @@ for gm in upcoming:
     if wx is None:
         continue
     for kind, p in candidates(gm, gm.get("props", [])):
-        line = p[6] if p[6] is not None else p[3]
+        line = p[3]
         bp = big_play(p[0], g.week) if kind == "wr" else None
         if not qualifies(kind, line, wx, bp):
             continue
-        upc.append([gm["date"], gm["name"], p[0], p[1], kind, p[3], p[5], p[6], wx, bp])
+        upc.append([gm["date"], gm["name"], p[0], p[1], kind, p[6] if p[6] is not None else p[3], p[5], p[3], wx, bp])
         k = f"{gm['date']}|{gm['name']}|{p[0]}|{kind}"
         if k not in locked and local_day(gm["date"]) >= LIVE_FROM:
             locked[k] = [gm["date"], gm["name"], p[0], p[1], kind, line, p[5], wx, bp]

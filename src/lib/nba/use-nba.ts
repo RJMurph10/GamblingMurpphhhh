@@ -27,6 +27,8 @@ import {
   type NbaStandingRow,
   type NbaTeamRef,
 } from "./nba";
+import { atPosted } from "@/lib/shared/posted-lines";
+import { usePostedPicks } from "@/lib/shared/use-posted-picks";
 import { starAdjust } from "./star-absence";
 import { runNbaModel, type NbaModelRow } from "./nba-model";
 
@@ -103,11 +105,12 @@ export function useNbaStarStatus() {
   return query.data ?? null;
 }
 
-/** Model rows (picks, graded) for the games loaded so far; upcoming totals adjusted for stars out. */
+/** Model rows (picks, graded at the number posted) for the games loaded so far; upcoming totals adjusted for stars out. */
 export function useNbaModelRows(games: NbaGame[]): NbaModelRow[] {
   const prior = useNbaPrior();
   const status = useNbaStarStatus();
-  return useMemo(
+  const posted = usePostedPicks("nba");
+  const rows = useMemo(
     () =>
       runNbaModel(games, prior, (g) =>
         status
@@ -116,6 +119,7 @@ export function useNbaModelRows(games: NbaGame[]): NbaModelRow[] {
       ),
     [games, prior, status],
   );
+  return useMemo(() => atPosted(rows, posted, "nba"), [rows, posted]);
 }
 
 export const useNbaRoster = (teamId: string) =>

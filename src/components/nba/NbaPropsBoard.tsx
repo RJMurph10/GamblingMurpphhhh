@@ -1,6 +1,6 @@
 /** Player prop projections for one NBA game, plus DraftKings lines (when posted) with model edges. */
 import { AbbrLogo, MatchupText } from "@/components/shared/TeamText";
-import { starsOf } from "@/lib/shared/star-tiers";
+import { reboundStars } from "@/lib/shared/star-tiers";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -103,7 +103,7 @@ export function NbaPropsBoard({
       .map((o: NbaPropOffer) => {
         const p = byPlayer.get(o.playerId)?.proj[o.stat];
         const x = o.stat === "reb" ? stars.data?.inputs?.[o.playerId] : undefined;
-        const star = o.stat === "reb" && isRebStar(x, o.line, o.underOdds) && !against.has(propKey(game.id, o.playerName)) ? rebProjection(x!) : null;
+        const star = o.stat === "reb" && isRebStar(x, o.line, o.underOdds) && !against.has(propKey(game.id, o.playerName)) && rebStars(o.line, rebProjection(x!), game.date) ? rebProjection(x!) : null;
         return { o, p, e: p ? evaluateProp(o.line, p, o.overOdds, o.underOdds) : null, star };
       })
       .filter((x) => market === "all" || x.o.stat === market)
@@ -190,7 +190,7 @@ export function NbaPropsBoard({
                             className="mr-1 font-mono text-acc"
                             title={`★ Rebound under: projection ${star.toFixed(1)} is 10%+ below the line (season + last-10 rebounds per minute × recent minutes)`}
                           >
-                            {rebStars(o.line, star)} Under
+                            {rebStars(o.line, star, game.date)} Under
                           </span>
                         ) : null}
                         {o.market}
@@ -312,8 +312,8 @@ export function NbaPropsBoard({
 const price = (o: number | null) => (o == null ? "—" : o > 0 ? `+${o}` : `−${-o}`);
 
 /** "★★★" for the strong rebound unders, else "★". */
-const rebStars = (line: number, proj: number) =>
-  "★".repeat(starsOf(isRebStrong(line, proj) ? "nba-reb-strong" : "nba-reb"));
+const rebStars = (line: number, proj: number, when: string) =>
+  "★".repeat(reboundStars(isRebStrong(line, proj), when));
 
 /** One of today's ★ picks: the line and price when it first qualified, what it is now, and the best book. */
 function SlatePick({ p }: { p: RebSlatePick }) {
@@ -322,7 +322,7 @@ function SlatePick({ p }: { p: RebSlatePick }) {
     <li className="flex items-start justify-between gap-3 px-4 py-2.5">
       <div className="min-w-0">
         <p className="text-sm">
-          <span className="mr-1 font-mono text-acc">{rebStars(p.first.line, p.proj)}</span>
+          <span className="mr-1 font-mono text-acc">{rebStars(p.first.line, p.proj, p.date)}</span>
           <Link to="/nba/players/$playerId" params={{ playerId: p.playerId }} className="font-medium hover:text-acc">{p.player}</Link>
           <AbbrLogo league="nba" abbr={p.team} className="ml-2 size-4" />
         </p>
@@ -369,7 +369,10 @@ export function NbaRebStarsRecord() {
   const upcoming = (slate.data?.picks ?? []).filter((p) => Date.parse(p.date) > Date.now());
   // our newer model says skip: those lost money as a group, so they come off the list
   const against = useAgainst();
-  const today = upcoming.filter((p) => !against.has(propKey(p.id, p.player)));
+  const today = upcoming.filter(
+    (p) =>
+      !against.has(propKey(p.id, p.player)) && rebStars(p.first.line, p.proj, p.date) !== "",
+  );
   const skipped = upcoming.filter((p) => against.has(propKey(p.id, p.player)));
   const f = stars.data;
   // the strong ones this season, at the price each was graded at
@@ -418,19 +421,19 @@ export function NbaRebStarsRecord() {
       <div className="space-y-2 px-4 py-3 text-sm text-mute">
         {sw + sl ? (
           <p className="font-mono text-[12px] text-foreground">
-            ★★★ this season: {sw}-{sl} · {su > 0 ? "+" : ""}
+            ★ this season: {sw}-{sl} · {su > 0 ? "+" : ""}
             {su.toFixed(2)}u
           </p>
         ) : null}
         <p>
           <span className="font-semibold text-foreground">The under when a player&apos;s rebound projection is 10%+ below the line.</span>{" "}
           Projection = rebounds per minute (60% season, 40% last 10 games) × recent minutes, this season&apos;s games only,
-          8+ games played; only when the under is priced −160 or better. Graded at the opening line: +4.5% on 9,673 bets
-          since 2022-23, positive every season.
+          8+ games played; only when the under is priced −160 or better.
         </p>
         <p>
-          <span className="font-mono text-acc">★★★</span> = the line is 4.5 or 5.5, or the projection is 30%+ below it:
-          2,452-1,623 (+10.6%), positive every season. The rest are close to even: 1,870-1,575 (+1.1%).
+          <span className="font-mono text-acc">★</span> = the line is 4.5 or 5.5, or the projection is 30%+ below it:
+          1,561-1,086 (+8.2%) since 2022-23 at the last line before the game, up in 4 of 5 seasons. The rest lost
+          (1,139-1,033, −2.0%), so from December 29, 2026 they aren&apos;t best bets.
         </p>
         <p>
           <span className="font-semibold text-foreground">Skipped picks.</span> When our newer minutes-based model gives the

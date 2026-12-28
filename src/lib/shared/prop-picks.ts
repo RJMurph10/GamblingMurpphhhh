@@ -20,6 +20,7 @@ import {
   trackedStars,
   type StarCount,
   type TierRuleId,
+  reboundStars,
 } from "./star-tiers";
 
 export interface PropPick {
@@ -314,7 +315,9 @@ export function nflPropPicks(f: {
   }
   for (const u of w?.upcoming ?? []) {
     const [rule, market] = wx(u[4]);
-    add(rule, stars[rule], u, "under", market, u[5], u[6], { note: weatherText(u[8], w?.rule) });
+    add(rule, stars[rule], u, "under", market, u[7] ?? u[5], u[6], {
+      note: weatherText(u[8], w?.rule),
+    });
   }
   for (const p of f.rush?.picks ?? [])
     if (isTailored(p[8]))
@@ -324,7 +327,8 @@ export function nflPropPicks(f: {
         since: f.rush?.liveFrom,
       });
   for (const u of f.rush?.upcoming ?? [])
-    if (isTailored(u[7])) add("nfl-rush", stars["nfl-rush"], u, "under", "Rush yds", u[4], u[5]);
+    if (isTailored(u[7]))
+      add("nfl-rush", stars["nfl-rush"], u, "under", "Rush yds", u[6] ?? u[4], u[5]);
   for (const p of f.next?.picks ?? [])
     add("nfl-next-man", stars["nfl-next-man"], p, "under", "Rec yds", p[6], p[7], {
       result: p[9],
@@ -395,7 +399,7 @@ export function reboundPicks(
           side: "under",
           line: p[5],
           price: p[6],
-          stars: starsOf(rule(p[5], p[7])),
+          stars: reboundStars(isRebStrong(p[5], p[7]), p[0]),
           rule: rule(p[5], p[7]),
           note: `projected ${p[7].toFixed(1)}`,
           result: p[9],
@@ -416,7 +420,7 @@ export function reboundPicks(
           side: "under",
           line: p.first.line,
           price: p.first.under,
-          stars: starsOf(rule(p.first.line, p.proj)),
+          stars: reboundStars(isRebStrong(p.first.line, p.proj), p.date),
           rule: rule(p.first.line, p.proj),
           note: `projected ${p.proj.toFixed(1)}`,
           result: null,

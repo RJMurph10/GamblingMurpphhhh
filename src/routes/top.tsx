@@ -166,10 +166,14 @@ function TopPage() {
       <p className="text-xs leading-relaxed text-faint">
         Order: more stars first, then the rule&apos;s return per bet with a margin taken off for
         luck. The rule is what&apos;s graded, not the single game. One bet per player, per side and
-        per total. 1 unit each. Days from before December 28, 2026 are a backtest: today&apos;s
-        rules on the lines saved then, which makes them look better than live picks will.{" "}
+        per total, and from December 29 no more than two from one game below the top 3. 1 unit each.
+        Days from before December 28, 2026 are a backtest: today&apos;s rules on the lines saved
+        then, which makes them look better than live picks will.{" "}
         <Link to="/stars" className="text-acc hover:underline">
           What the stars mean →
+        </Link>{" "}
+        <Link to="/live" className="text-acc hover:underline">
+          Live record →
         </Link>
       </p>
       {/* read by the job that saves each day's list before its games start */}

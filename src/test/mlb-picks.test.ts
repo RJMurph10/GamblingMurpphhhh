@@ -33,18 +33,20 @@ describe("MLB ★ unders logged at the opener", () => {
     expect(p).toMatchObject({
       id: "401800-total",
       game: "NYY @ CHC",
-      pick: "Under 8.5",
-      line: 8.5,
+      pick: "Under 8",
+      line: 8,
+      open: 8.5,
       latest: 8,
       edge: 0.112,
       note: "44°F · wind 14 mph in",
-      best: true,
+      best: false,
+      tag: "under",
     });
   });
 
   it("grades at the logged total, with the close as closing-line value", () => {
     const p = { ...savedFrom(star, "x"), close: 7.5 };
-    expect(grade(p, [3, 4])).toEqual({ result: "win", clv: 1 });
-    expect(grade(p, [6, 4])).toEqual({ result: "loss", clv: 1 });
+    expect(grade(p, [3, 4])).toEqual({ result: "win", clv: 0.5 });
+    expect(grade(p, [6, 4])).toEqual({ result: "loss", clv: 0.5 });
   });
 });

@@ -19,13 +19,19 @@ import { useNbaModelRows, useNbaPrior, useNbaSchedule, useNbaStandings } from "@
 /** Live results rows: ★ totals first (the "Latest graded" list follows the first row). */
 const NBA_GROUPS = [
   { label: "★ Totals (8+ off)", test: (p: LivePick) => p.market === "total" && p.best },
-  { label: "All totals (5+ off)", test: (p: LivePick) => p.market === "total" },
+  { label: "All totals (5+ off)", test: (p: LivePick) => p.market === "total" && p.tag !== "news" },
   { label: "Watch: line steam (book 1+ off, game day)", test: (p: LivePick) => p.tag === "steam" },
-  { label: "Model spreads (no proven edge)", test: (p: LivePick) => p.market === "spread" && p.tag !== "steam" },
+  { label: "Watch only: 20+ point scorer ruled out", test: (p: LivePick) => p.tag === "news" },
+  {
+    label: "Model spreads (no proven edge)",
+    test: (p: LivePick) => p.market === "spread" && p.tag !== "steam" && p.tag !== "news",
+  },
 ];
 
 import { ModelBoxes, ModelDetails, ModelTabs, sideLogos } from "@/components/shared/ModelTabs";
 import { PropTeam } from "@/components/shared/PropTeam";
+import { TargetNumbers } from "@/components/shared/TargetNumbers";
+import { targetRows } from "@/lib/shared/target-numbers";
 import { useNbaPropPicks } from "@/components/shared/use-prop-picks";
 import { hoopsLines, hoopsRef } from "@/lib/shared/model-tabs";
 
@@ -178,6 +184,11 @@ function NbaModelPage() {
         title="Model"
       />
       <ModelBoxes picks={picks} />
+      <TargetNumbers
+        league="nba"
+        build={(now) => targetRows(rows, () => TOTAL_BEST_MIN, now)}
+        note={`${TOTAL_BEST_MIN}+ points off our total, the ★ rule. Our number drops when a 20+ point scorer is ruled out. NBA lines usually go up between 8 and 10 PM Central the night before.`}
+      />
       <ModelTabs
         props={{
           sport: "basketball",
@@ -201,7 +212,7 @@ function NbaModelPage() {
             matchup: `${r.game.away.team.abbr} @ ${r.game.home.team.abbr}`,
             when: r.game.date,
             pick: r.total!.pick === "over" ? "Over" : "Under",
-            open: r.total!.line,
+            open: r.game.odds?.totalOpen ?? r.total!.line,
             now: r.game.odds?.total ?? null,
             model: Math.round(r.pred.total * 10) / 10,
             dir: r.total!.pick === "over" ? (1 as const) : (-1 as const),
@@ -219,7 +230,7 @@ function NbaModelPage() {
               ? `${r.adjust.why.join(", ")}: ${r.adjust.points > 0 ? "+" : ""}${r.adjust.points} pts`
               : undefined,
           })),
-            footnote: `Stars: when a 20+ ppg scorer is listed Out on ESPN's injury report, the projected total drops about 0.09 per point he scores (a 25 ppg star ≈ −2.3); in 2023-26 the opener missed most of that and the line closed only half of it, so bet as soon as the news posts. Status compares the model with the line now: Still good = still ${TOTAL_BEST_MIN}+ points of edge, Partly gone = ${TOTAL_PICK_MIN}-${TOTAL_BEST_MIN}, Gone = less (the line has moved toward the model). The bet shows the total available now; the site grades these at the opener.`,
+            footnote: `Stars: when a 20+ ppg scorer is listed Out on ESPN's injury report, the projected total drops about 0.09 per point he scores (a 25 ppg star ≈ −2.3); in 2023-26 the opener missed most of that and the line closed only half of it, so bet as soon as the news posts. Status compares the model with the line now: Still good = still ${TOTAL_BEST_MIN}+ points of edge, Partly gone = ${TOTAL_PICK_MIN}-${TOTAL_BEST_MIN}, Gone = less (the line has moved toward the model). The bet shows the total available now. The site grades each pick at the number that was there when it was posted.`,
           },
           more: (
             <>
@@ -230,7 +241,7 @@ function NbaModelPage() {
       />
       <ModelDetails title="The model's numbers, power ratings and how it works">
       <p className="mb-6 font-mono text-[10px] uppercase tracking-wider text-faint">
-        Line moved our way (closing-line value): how often the line moved toward the pick between the opener and tip-off. Beating the close is the quickest sign a model has a real edge, long before the win-loss record can tell · ▲/▼ on a pick = points moved toward / away from it · Totals: a pick when the model is {`≥`}5 pts off the opening total (★ {`≥`}8), graded at the opener, since the edge is in betting early: in 2023-25 these hit 54-58% at the open but about 50% at the close, as the line moves toward the model · spreads: a pick at 1+ pt off, never a ★ (they lost money in 4 of the last 5 seasons at every edge size) · flat 1u at -110 · every finished game is predicted using only games before its day · preseason excluded
+        Line moved our way (closing-line value): how often the line moved toward the pick between the opener and tip-off. Beating the close is the quickest sign a model has a real edge, long before the win-loss record can tell · ▲/▼ on a pick = points moved toward / away from it · Totals: a pick when the model is {`≥`}5 pts off the opening total (★ {`≥`}8), picked off the opener and graded at the number still there when it was posted: in 2023-26 the ★ ones made 13.7% at the opener, 2.7% at a number 3 points worse and 1.3% at the close, so they only pay if you bet early · spreads: a pick at 1+ pt off, never a ★ (they lost money in 4 of the last 5 seasons at every edge size) · flat 1u at -110 · every finished game is predicted using only games before its day · preseason excluded
       </p>
 
       <div className="grid gap-6 lg:grid-cols-12">

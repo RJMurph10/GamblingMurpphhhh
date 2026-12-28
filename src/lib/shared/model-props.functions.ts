@@ -10,7 +10,16 @@ export const getModelProps = createServerFn({ method: "GET" })
       const res = await fetch(
         `https://raw.githubusercontent.com/RJMurph10/gamblingnfl/props-site/${data.league}/model-props.json`,
       );
-      return res.ok ? ((await res.json()) as ModelPropsFile) : null;
+      if (!res.ok) return null;
+      const file = (await res.json()) as ModelPropsFile;
+      if (data.league !== "nba") return file;
+      // the best sportsbook for each upcoming pick, from the morning pull (scripts/line-history/nba-reb-slate.mjs)
+      const best = await fetch(
+        "https://raw.githubusercontent.com/RJMurph10/gamblingnfl/props-site/nba/prop-best.json",
+      )
+        .then((r) => (r.ok ? (r.json() as Promise<{ best?: ModelPropsFile["best"] }>) : null))
+        .catch(() => null);
+      return best?.best ? { ...file, best: best.best } : file;
     } catch {
       return null;
     }

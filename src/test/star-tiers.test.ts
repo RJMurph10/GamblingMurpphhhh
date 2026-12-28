@@ -3,6 +3,7 @@ import {
   clearOfLuck,
   recordOf,
   seasonStars,
+  reboundStars,
   starsFrom,
   starsLive,
   starsOf,
@@ -64,10 +65,10 @@ describe("stars from a rule's record", () => {
     expect(trackedStars("lead-qb-carries")).toBe(0);
     expect(trackedStars("lead-qb-carries", [50, 4])).toBe(1);
     expect(trackedStars("lead-qb-carries", [50, -4])).toBe(0);
-    // the back-to-back blocks rule passed on 91 bets it hadn't seen
-    expect(trackedStars("lead-b2b-blocks")).toBe(3);
+    // the back-to-back blocks rule passed on 51 bets it hadn't seen
+    expect(trackedStars("lead-b2b-blocks")).toBe(2);
     // out of season, but it passes: every bet was new to it
-    expect(trackedStars("wnba-reb")).toBe(3);
+    expect(trackedStars("wnba-reb")).toBe(1);
     // needs more than bets: no stars while that's open
     expect(starsFrom(rule({ tracked: true, needs: "a regrade" }))).toBe(0);
     expect(trackedStars("mlb-hits", [300, 40])).toBe(0);
@@ -86,23 +87,28 @@ describe("stars from a rule's record", () => {
       "cbb-total-strong",
       "cfb-prop-pass",
       "clax-home-dog",
-      "lead-b2b-blocks",
-      "nba-prop-strong",
-      "nba-reb-strong",
-      "nba-total",
       "nfl-preseason-dog",
-      "nfl-qb-over",
       "nfl-wind-strong",
       "wcbb-short-strong",
       "wcbb-total",
       "wcbb-tourney-strong",
-      "wnba-reb",
       "wnba-streak",
     ]);
+    // props at the last line before the game: good, but no longer ★★★
+    expect(starsOf("nba-prop-strong")).toBe(2);
+    expect(starsOf("nba-prop")).toBe(2);
+    expect(starsOf("nba-reb-strong")).toBe(1);
+    // the rest of the rebound unders lost theirs; what was already posted keeps it
+    expect(starsFrom(TIER_RULES["nba-reb"])).toBe(0);
+    expect(reboundStars(false, "2026-12-28T23:30Z")).toBe(1);
+    expect(reboundStars(false, "2026-12-29T23:30Z")).toBe(0);
+    expect(reboundStars(true, "2026-12-29T23:30Z")).toBe(1);
     expect(starsOf("cfb-prop-rec")).toBe(2);
     expect(starsOf("nhl-blocks")).toBe(2);
     expect(starsOf("nfl-underdog")).toBe(2);
     expect(starsOf("nfl-wind")).toBe(1);
+    // graded at the opener, which is mostly gone before a pick can go out
+    expect(starsOf("nba-total")).toBe(1);
     // exhibition games
     expect(starsOf("mlb-spring-under")).toBe(2);
     expect(starsOf("nhl-preseason-under")).toBe(1);
@@ -124,7 +130,7 @@ describe("stars from a rule's record", () => {
     expect(starsLive("nfl-weather-wr", [50, 8])).toBe(1);
   });
 
-  it("knows the strong wind spots: 15+ mph, weeks 9 to 18", () => {
+  it("knows the strong wind spots: 15+ mph, week 9 through the playoffs", () => {
     expect(nflWeekOf("2026-09-10T00:20Z")).toBe(1);
     expect(nflWeekOf("2026-12-29T01:15Z")).toBe(16);
     expect(nflWeekOf("2025-11-03T01:20Z")).toBe(9);
@@ -132,7 +138,7 @@ describe("stars from a rule's record", () => {
     expect(isStrongWind(14.6, "2026-12-27T18:00Z")).toBe(true);
     expect(isStrongWind(12, "2026-12-27T18:00Z")).toBe(false);
     expect(isStrongWind(20, "2026-10-11T17:00Z")).toBe(false);
-    expect(isStrongWind(20, "2027-01-17T18:00Z")).toBe(false);
+    expect(isStrongWind(20, "2027-01-17T18:00Z")).toBe(true);
   });
 
   it("holds QB overs to 12% from December 27 and leaves earlier picks alone", () => {

@@ -34,7 +34,7 @@ jobs:
           for attempt in 1 2 3 4 5; do
             rm -rf site
             git clone -q --depth 1 --filter=blob:none --no-checkout --branch props-site "$url" site
-            git -C site sparse-checkout set --no-cone '/nba/*.json' '/nfl/*.json' '/leads/' '/picks/nba/' '/picks/nfl/' '/review/'
+            git -C site sparse-checkout set --no-cone '/nba/*.json' '/nfl/*.json' '/leads/' '/picks/*/season-*.json' '/picks/nba/' '/picks/nfl/' '/cfb/prop-unders-*.json' '/nhl/model-props.json' '/review/'
             git -C site checkout -q props-site
             node app/scripts/review/review.mjs --site site || exit 1
             cd site

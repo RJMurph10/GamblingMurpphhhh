@@ -3,7 +3,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { PageTitle, Panel, PanelHeader } from "@/components/shared/booth";
 import type { BestBetItem } from "@/components/shared/BestBetsNow";
 import { LiveResults } from "@/components/shared/LiveResults";
-import { gradeMlbSeason, mlbTotalStars, type MlbCall } from "@/lib/mlb/mlb-model";
+import { gradeMlbSeason, mlbTotalStars, mlbUnderTargets, type MlbCall } from "@/lib/mlb/mlb-model";
+import { TargetNumbers } from "@/components/shared/TargetNumbers";
 import { useMlbPastWeather, useMlbSchedule, useMlbWeather } from "@/lib/mlb/use-mlb";
 
 import { ModelBoxes, ModelDetails, ModelTabs, sideLogos } from "@/components/shared/ModelTabs";
@@ -104,6 +105,11 @@ function MlbModelPage() {
     <>
       <PageTitle eyebrow="MLB" title="Model" />
       <ModelBoxes picks={picks} spreadName="Run line" />
+      <TargetNumbers
+        league="mlb"
+        build={(now) => mlbUnderTargets(games, weather, now)}
+        note="Tracked, no ★: about even at real prices over five seasons. Uses the first-pitch forecast, so it can move."
+      />
       <ModelTabs
         props={{
           sport: "baseball",
@@ -122,16 +128,16 @@ function MlbModelPage() {
           bestBets: {
             items: items,
             footnote:
-              "★ unders: the site's run projection (team ratings, the probable starters' ERA, park) × game-day factors (first-pitch temperature, wind in/out at each park, day game after a night game), against the opening total. Replay of this rule at DraftKings' openers: 2024 +15.0u (+4.1%), 2025 +19.5u (+3.6%), 2026 181-162-20, +2.5u (recorded game weather, from Retrosheet); against the closing total the edge is gone, so bet early.",
+              "Tracked from 2027, no ★: about even at real prices over five seasons. Unders: the site's run projection (team ratings, the probable starters' ERA, park) × game-day factors (first-pitch temperature, wind in/out at each park, day game after a night game), against the opening total. Replay of this rule at DraftKings' openers: 2024 +15.0u (+4.1%), 2025 +19.5u (+3.6%), 2026 181-162-20, +2.5u (recorded game weather, from Retrosheet); against the closing total the edge is gone, so bet early.",
           },
           more: (
             <>
               <LiveResults
                 league="mlb"
                 groups={[
-                  { label: "★ Unders at the opener", test: (p) => p.market === "total" && p.best },
+                  { label: "Unders at the opener (tracked)", test: (p) => p.market === "total" },
                 ]}
-                footnote="Logged by the MLB picks job (4 times a day, March to October) the first time a ★ appears, at that opening total; flat 1u at −110. Beat the close: share of picks posted at a better total than ESPN's closing total, and the average runs."
+                footnote="Logged by the MLB picks job (4 times a day, March to October) the first time an under qualifies, at that opening total; flat 1u at −110. Beat the close: share of picks posted at a better total than ESPN's closing total, and the average runs."
               />
               <TrackedTotalsPanel />
               <ModelDetails title="How the model works, past seasons">
@@ -154,7 +160,7 @@ function MlbModelPage() {
                         park, a day game after a night game) and betting unders when the model is
                         5%+ off the opening total made money in every season from 2021 to 2025. At
                         the closing total the edge is gone: the market moves to it, so these are
-                        bet-early picks. Those are the ★ best bets above. Moneylines and run lines
+                        bet-early picks. At real prices they are about even over five seasons, so they lost their ★ and are tracked from 2027. Moneylines and run lines
                         stay reference only.
                       </p>
                     </div>

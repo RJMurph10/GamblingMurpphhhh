@@ -4,6 +4,7 @@
  */
 import { teamById } from "@/data/shared/teams";
 import { gameScore, type Game } from "@/data/shared/games";
+import { UNDER_STAR_BEFORE } from "@/lib/mlb/mlb-model";
 import { isStrongWind } from "@/lib/nfl/wind-stars";
 import type { GameModelRow, ModelPick } from "./game-model";
 import { restStars } from "./game-bets";
@@ -28,6 +29,8 @@ export interface GameRef {
   status: "scheduled" | "live" | "final";
   /** Away, home. */
   score?: [number, number] | null;
+  /** Full names, to find the game in the sportsbooks' files. */
+  names?: { away: string; home: string };
 }
 
 export interface LinePick {
@@ -303,13 +306,18 @@ export function footballRule(p: ModelPick, g: Game): TierRuleId | undefined {
 export function footballRef(g: Game): GameRef {
   const s = g.status === "scheduled" ? null : gameScore(g);
   const score = s ? ([Number(s.away), Number(s.home)] as [number, number]) : null;
+  const away = teamById(g.awayTeamId);
+  const home = teamById(g.homeTeamId);
   return {
     id: g.id,
     when: g.kickoffIso ?? "",
-    away: teamById(g.awayTeamId)?.abbr ?? "",
-    home: teamById(g.homeTeamId)?.abbr ?? "",
+    away: away?.abbr ?? "",
+    home: home?.abbr ?? "",
     status: g.status === "final" ? "final" : g.status === "live" ? "live" : "scheduled",
     score: score && score.every(Number.isFinite) ? score : null,
+    ...(away && home
+      ? { names: { away: `${away.city} ${away.name}`, home: `${home.city} ${home.name}` } }
+      : {}),
   };
 }
 
@@ -362,7 +370,7 @@ export function footballLines(rows: GameModelRow[]): LinePick[] {
 /* ---------- NBA, WNBA and college basketball: the same row shape ---------- */
 
 interface HoopsSide {
-  team: { abbr: string };
+  team: { abbr: string; name?: string };
   score: number | null;
 }
 interface HoopsGame {
@@ -442,6 +450,9 @@ export function hoopsRef(g: {
       g.away.score !== null && g.home.score !== null && g.status !== "scheduled"
         ? [g.away.score, g.home.score]
         : null,
+    ...(g.away.team.name && g.home.team.name
+      ? { names: { away: g.away.team.name, home: g.home.team.name } }
+      : {}),
   };
 }
 
@@ -806,7 +817,8 @@ interface MlbCallLike {
 export function mlbLines(calls: MlbCallLike[]): LinePick[] {
   return calls.map((c): LinePick => {
     const game = hoopsRef(c.game);
-    const star = c.market === "star";
+    const under = c.market === "star";
+    const star = under && game.when < UNDER_STAR_BEFORE;
     return {
       key: `${game.id}-${c.market}`,
       game,
@@ -814,11 +826,11 @@ export function mlbLines(calls: MlbCallLike[]): LinePick[] {
       side: c.side,
       line: c.line,
       price: c.price,
-      model: `${Math.round(100 * c.chance)}%${star ? " at the opener" : ""}`,
+      model: `${Math.round(100 * c.chance)}%${under ? " at the opener" : ""}`,
       stars: star ? starsOf("mlb-under") : 0,
-      rule: star ? "mlb-under" : undefined,
+      rule: under ? "mlb-under" : undefined,
       backtest: star && game.when < RULES_FROM.mlb,
-      every: !star,
+      every: !under,
       result: c.result,
       units: c.units,
       priced: true,

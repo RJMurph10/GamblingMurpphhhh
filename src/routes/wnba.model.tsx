@@ -6,6 +6,8 @@ import { BEST_TOTAL_EDGE, buildRatings, ratingRows } from "@/lib/wnba/wnba-model
 import { useWnbaModel, useWnbaSchedule } from "@/lib/wnba/use-wnba";
 
 import { ModelBoxes, ModelDetails, ModelTabs, sideLogos } from "@/components/shared/ModelTabs";
+import { TargetNumbers } from "@/components/shared/TargetNumbers";
+import { targetRows } from "@/lib/shared/target-numbers";
 import { PropTeam } from "@/components/shared/PropTeam";
 import { useBackfillPropPicks } from "@/components/shared/use-prop-picks";
 import { hoopsLines, hoopsRef } from "@/lib/shared/model-tabs";
@@ -73,6 +75,20 @@ function WnbaModelPage() {
     <>
       <PageTitle eyebrow="WNBA" title="Model" />
       <ModelBoxes picks={picks} />
+      <TargetNumbers
+        league="wnba"
+        build={(now) =>
+          targetRows(
+            rows,
+            (r) =>
+              (r.pred as { market?: boolean }).market === false || r.game.nonDivisionI
+                ? null
+                : BEST_TOTAL_EDGE,
+            now,
+          )
+        }
+        note={`${BEST_TOTAL_EDGE}+ points off our total, the ★ rule.`}
+      />
       <ModelTabs
         props={{
           sport: "basketball",
