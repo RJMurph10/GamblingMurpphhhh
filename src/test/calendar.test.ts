@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import past from "@/data/shared/calendar-past.json";
 import {
   addDays,
+  addToLeagues,
   daysOfBets,
   daysOfRows,
   leaguesOn,
@@ -52,6 +53,17 @@ describe("the units calendar", () => {
     expect(totalFor(days, "2026")[3]).toBeCloseTo(-2.1);
     expect(totalFor(days, "2026-09").slice(0, 2)).toEqual([1, 1]);
     expect(leaguesOn(all, "2026").map(([l]) => l)).toEqual(["nfl", "mlb"]);
+  });
+  it("counts preseason games under their own league", () => {
+    const all: LeagueDays = { nfl: { "2026-08-15": [1, 0, 0, 1] } };
+    const got = addToLeagues(all, {
+      nfl: { "2026-08-15": [1, 1, 0, -0.1], "2026-08-16": [1, 0, 0, 0.9] },
+      mlb: { "2025-03-04": [1, 0, 0, 1] },
+    });
+    expect(got.nfl["2026-08-15"]).toEqual([2, 1, 0, 0.9]);
+    expect(Object.keys(got.nfl)).toHaveLength(2);
+    expect(leaguesOn(got, "2025-03").map(([l]) => l)).toEqual(["mlb"]);
+    expect(all.nfl["2026-08-16"]).toBeUndefined();
   });
   it("lays out a month and steps across years", () => {
     const weeks = monthWeeks("2026-12");

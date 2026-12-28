@@ -14,7 +14,7 @@ Once merged it also runs weekly, March to October, for the current year.
 | NBA preseason | 2018-26 (none 2020) | 578 | 411, from 2021 | 2026 only |
 | NBA Summer League | 2018-19, 2022-26 | 638 | 355, from 2022 (2026: 37 of 94) | none |
 | MLB spring | 2018-26 | 3,694 | 1,771, 2020-25 | none |
-| NHL preseason | 2018-26 (none 2020) | 791 | 509, 2021-25 | none (2025: 1st period, team totals) |
+| NHL preseason | 2018-26 (none 2020) | 791 | 509, 2021-25; 2026 totals from Fox Sports | none (2025: 1st period, team totals) |
 | WNBA preseason | 2018-26 (none 2020) | 101 | 22 | none |
 
 ## Leads after the fresh-season check

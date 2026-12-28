@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import PAST from "@/data/shared/calendar-past.json";
-import { calendarLeague, daysOfBets, type DayRec } from "@/lib/shared/calendar";
+import { daysOfBets, type DayRec } from "@/lib/shared/calendar";
 import { joinBets, readPastBets, readPreseason, type PastBets } from "@/lib/shared/past-bets";
 import { betsByDay, type TopBet } from "@/lib/shared/top-bets";
 import { logoTeam } from "@/lib/shared/team-logos";
@@ -36,20 +36,20 @@ describe("past ★ bets behind the calendar", () => {
     expect(logoTeam("clax", lax.home)?.logo).toContain("http");
   });
 
-  it("keep preseason games in their own rows, from the month the calendar begins", () => {
+  it("have every preseason game under its own league", () => {
     const bets = readPreseason(
       JSON.parse(readFileSync("public/data/past-bets/preseason.json", "utf8")) as PastBets,
     );
     const by = (id: string) => {
-      const list = bets.filter((b) => calendarLeague(b) === id);
+      const list = bets.filter((b) => b.league === id);
       const won = list.filter((b) => b.result === "win").length;
       const lost = list.filter((b) => b.result === "loss").length;
       return [won, lost, Math.round(list.reduce((t, b) => t + b.units, 0) * 10) / 10];
     };
-    expect(by("nfl-pre")).toEqual([102, 50, 43]);
-    expect(by("mlb-pre")).toEqual([339, 238, 73.3]);
-    expect(by("nhl-pre")).toEqual([76, 43, 21.5]);
-    expect(by("nba-pre")).toEqual([118, 81, 24.2]);
+    expect(by("nfl")).toEqual([102, 50, 43]);
+    expect(by("mlb")).toEqual([339, 238, 73.3]);
+    expect(by("nhl")).toEqual([82, 49, 20.3]);
+    expect(by("nba")).toEqual([118, 81, 24.2]);
     expect(bets.every((b) => b.preseason && b.backtest && b.when >= "2018-08")).toBe(true);
     expect(new Set(bets.map((b) => b.key)).size).toBe(bets.length);
     for (const b of bets)

@@ -799,12 +799,13 @@ export const TIER_RULES = {
   "nhl-preseason-under": {
     league: "NHL",
     name: "Preseason under 6.5",
-    won: 76,
-    lost: 43,
-    units: 21.5,
+    won: 82,
+    lost: 48,
+    units: 21.3,
     up: 4,
     of: 5,
-    note: "Off season. Backtest only so far. No lines saved for 2026",
+    unseen: [12, -1.2],
+    note: "Off season. Backtest only so far. 2026 went 6-6 at an assumed -125",
   },
   "nba-summer-dog": {
     league: "NBA",

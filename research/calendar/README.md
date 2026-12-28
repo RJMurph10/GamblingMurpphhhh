@@ -57,7 +57,7 @@ Owner: a "massive calendar" next to Home with each day's units, monthly and year
 
 - **Thin years:** 2018 to July 2022 have only the rules with saved lines, so those totals aren't comparable with later years.
 - **Still missing:** NHL 2024-25 (bad lines), NBA and NHL props after early December 2025, NBA totals 2022-23 (no openers), spring training 2026,
-  NHL preseason 2026, college bowls and Heisman bets, NFL calm Linc and week 18 rules, women's short-handed moneylines (same teams as the spreads).
+  college bowls and Heisman bets, NFL calm Linc and week 18 rules, women's short-handed moneylines (same teams as the spreads).
 
 ### Two corrections found on the way
 - **MLB ★ under:** replayed on five seasons it's 984-874, +8.3u at real prices (+20.5u at -110). Up in 2023, 2024 and 2025; down in 2022 (-5.8u) and
@@ -75,9 +75,13 @@ Owner: Fernando Mendoza's over still said "Pending" hours after the game. Two ca
 
 ## Preseason (December 28, 2026)
 
-- The four starred exhibition rules (`research/preseason`) have their own rows and an "Include preseason" switch, on by default.
-  File: `public/data/past-bets/preseason.json`, 1,064 bets from August 2018. "Preseason by year" at the bottom opens each year's month.
-- They rank in the bet of the day, top 3 and top 10 too (the Top 10 page as well). The switch turns them off on the calendar.
+- The four starred exhibition rules (`research/preseason`) count under their own league: NFL, MLB, NHL and NBA rows, days, months and years, with no
+  separate section or switch (owner, Dec 28). The bet itself still says preseason. File: `public/data/past-bets/preseason.json`, 1,076 bets from August 2018.
+- They rank in the bet of the day, top 3 and top 10 too, on the calendar and the Top 10 page.
+- **NHL 2026:** ESPN has no lines, so all 65 totals were read from Fox Sports' daily scores pages (`research/preseason/nhl_2026_totals.json`; every score
+  matched to ESPN). No prices there, so -125, the middle price of earlier years. Unders at 6.5 went **6-6, -1.2u**: the rule's first new season was flat.
+- **MLB spring 2026:** Fox Sports has the totals too, 24 days of pages (March 1 to 24). March 10 and 11 are read (Arizona unders 5-5-1); the rest isn't, so nothing
+  from 2026 is on the calendar yet.
 - **All backtest**, from rules found in these same games. Nothing was bet live, and no job posts these picks yet.
 
 | Year, everything on | All bets | Bet of the day | Top 3 | Top 10 |
