@@ -5,6 +5,7 @@ vi.mock("@tanstack/react-router", () => ({
     <a href={to}>{children}</a>
   ),
 }));
+import { openBets } from "./open-bets";
 import { GameBestBets } from "@/components/shared/GameBestBets";
 import { footballStat, missingFrom, nbaStat, nhlStat, progressOf } from "@/lib/shared/bet-progress";
 import type { GameBet } from "@/lib/shared/game-bets";
@@ -77,6 +78,7 @@ describe("a prop pick's number so far", () => {
     };
     const stat = () => 1;
     const { rerender } = render(<GameBestBets bets={[bet]} status="scheduled" stat={stat} />);
+    openBets();
     expect(screen.queryByText(/so far/)).toBeNull();
     rerender(<GameBestBets bets={[bet]} status="live" stat={stat} />);
     expect(screen.getByText("1 so far · up to 3 more still wins")).toBeTruthy();
@@ -103,6 +105,7 @@ describe("a prop pick's number so far", () => {
     const other = { name: "Someone Else" };
     // football leaves him out of the box score: he may have played, so it isn't called void
     const { rerender } = render(card([bet("Will Cianfrini")], [other]));
+    openBets();
     expect(screen.getByText("no stats")).toBeTruthy();
     expect(screen.getByText(/not counted as a win or a loss/)).toBeTruthy();
     // basketball says who sat

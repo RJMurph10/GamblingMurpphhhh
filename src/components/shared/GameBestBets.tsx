@@ -1,5 +1,8 @@
-/** The picks on one game, under the score on every league's game page: the bet, its result, and why. */
-import { useMemo, useState, type ReactNode } from "react";
+/**
+ * "Game Model Bets", under the score on every league's game page: a bar like the season picker's that opens to
+ * every pick on the game, with its result and why.
+ */
+import { useId, useMemo, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import {
@@ -13,6 +16,7 @@ import {
 } from "@/lib/shared/game-bets";
 import { backfillBets, type BackfillLeague } from "@/lib/shared/backfill";
 import { getBackfill } from "@/lib/shared/backfill.functions";
+import { ACCENT_BAR, BarArrow } from "@/components/shared/SeasonSelect";
 import { progressOf, type Missing, type Progress, type StatNow } from "@/lib/shared/bet-progress";
 import { getCfbPropUnders } from "@/lib/cfb/cfb.functions";
 import { getLivePicks } from "@/lib/shared/live-results.functions";
@@ -140,9 +144,6 @@ function PropProgress({ p, over, live }: { p: Progress; over: boolean; live: boo
   );
 }
 
-/** Every ★ always shows; leads and tracked picks fill the card up to this many, the rest behind a button. */
-const SHOWN = 4;
-
 export function GameBestBets({
   bets,
   logo,
@@ -160,111 +161,122 @@ export function GameBestBets({
   /** A team's logo by abbreviation. */
   logo?: (abbr: string) => ReactNode;
 }) {
-  const [all, setAll] = useState(false);
+  const [open, setOpen] = useState(false);
+  const id = useId();
   if (!bets.length) return null;
   const list = mergeProps(bets);
+  if (!list.length) return null;
   /** A finished prop with no number: the player didn't play, or has no stats. */
   const gap = (b: GameBet): Missing =>
     status === "final" && b.track && b.actual === undefined && (!b.result || b.result === "void")
       ? (missing?.(b.track.player) ?? null)
       : null;
-  const shown = Math.max(SHOWN, list.filter((b) => b.stars).length);
   return (
-    <section
-      className="mb-4 mt-4 space-y-3 rounded-xl border border-acc/30 bg-acc/5 px-4 py-3"
-      aria-label="Best bets"
-    >
-      {(all ? list : list.slice(0, shown)).map((b) => {
-        const on = status === "live" || status === "final";
-        const p =
-          on && b.track && (stat || b.actual !== undefined)
-            ? progressOf(b.track, b.actual ?? stat?.(b.track) ?? null, status === "final")
-            : null;
-        // the saved result comes hours later; until then the box score's
-        const none = p ? null : gap(b);
-        const result =
-          b.result ?? p?.result ?? (none === "dnp" ? "void" : none === "none" ? "no stats" : null);
-        return (
-          <div key={b.key} className="text-sm">
-            <div className="flex items-start gap-x-3">
-              <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
-                <span
-                  className={`font-mono text-[11px] uppercase tracking-wider ${b.stars ? "text-acc" : "text-mute"}`}
-                >
-                  {b.stars ? `${"★".repeat(b.stars)} ` : ""}
-                  {b.label}
-                </span>
-                {b.backtest ? (
-                  <span className="rounded border border-line/20 px-1 font-mono text-[9px] uppercase tracking-wider text-faint">
-                    Backtest
-                  </span>
-                ) : null}
-                <span className="inline-flex min-w-0 items-center gap-1.5 font-mono font-semibold">
-                  {b.team && logo ? logo(b.team) : null}
-                  {b.team && logo && b.text.startsWith(`${b.team} `)
-                    ? b.text.slice(b.team.length + 1)
-                    : b.text}
-                </span>
-              </div>
-              {result ? (
-                <span
-                  className={`shrink-0 font-mono text-[11px] uppercase leading-5 ${
-                    result === "win" ? "text-win" : result === "loss" ? "text-loss" : "text-mute"
-                  }`}
-                >
-                  {result}
-                </span>
-              ) : null}
-            </div>
-            {p && b.track ? (
-              <PropProgress p={p} over={b.track.side === "over"} live={status === "live"} />
-            ) : null}
-            {none ? (
-              <p className="mt-1.5 font-mono text-[12px] text-mute">
-                {none === "dnp" ? "Didn't play" : "No stats in this game"}
-              </p>
-            ) : null}
-            <p className="mt-0.5 text-mute">
-              {b.why}{" "}
-              <Link
-                to={b.to as "/model"}
-                className="whitespace-nowrap font-mono text-[11px] text-acc hover:underline"
-              >
-                Why →
-              </Link>
-            </p>
-          </div>
-        );
-      })}
-      {list.length > shown ? (
+    <section className="mb-4 mt-4" aria-label="Game Model Bets">
+      <div className="relative">
         <button
           type="button"
-          onClick={() => setAll((v) => !v)}
-          className="font-mono text-[11px] uppercase tracking-wider text-acc hover:underline"
+          aria-expanded={open}
+          aria-controls={id}
+          onClick={() => setOpen((v) => !v)}
+          className={ACCENT_BAR}
         >
-          {all ? "Show fewer" : `Show all ${list.length}`}
+          Game Model Bets
         </button>
+        <BarArrow open={open} />
+      </div>
+      {open ? (
+        <div id={id} className="mt-2 space-y-3 rounded-xl border border-acc/30 bg-acc/5 px-4 py-3">
+          {list.map((b) => {
+            const on = status === "live" || status === "final";
+            const p =
+              on && b.track && (stat || b.actual !== undefined)
+                ? progressOf(b.track, b.actual ?? stat?.(b.track) ?? null, status === "final")
+                : null;
+            // the saved result comes hours later; until then the box score's
+            const none = p ? null : gap(b);
+            const result =
+              b.result ??
+              p?.result ??
+              (none === "dnp" ? "void" : none === "none" ? "no stats" : null);
+            return (
+              <div key={b.key} className="text-sm">
+                <div className="flex items-start gap-x-3">
+                  <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
+                    <span
+                      className={`font-mono text-[11px] uppercase tracking-wider ${b.stars ? "text-acc" : "text-mute"}`}
+                    >
+                      {b.stars ? `${"★".repeat(b.stars)} ` : ""}
+                      {b.label}
+                    </span>
+                    {b.backtest ? (
+                      <span className="rounded border border-line/20 px-1 font-mono text-[9px] uppercase tracking-wider text-faint">
+                        Backtest
+                      </span>
+                    ) : null}
+                    <span className="inline-flex min-w-0 items-center gap-1.5 font-mono font-semibold">
+                      {b.team && logo ? logo(b.team) : null}
+                      {b.team && logo && b.text.startsWith(`${b.team} `)
+                        ? b.text.slice(b.team.length + 1)
+                        : b.text}
+                    </span>
+                  </div>
+                  {result ? (
+                    <span
+                      className={`shrink-0 font-mono text-[11px] uppercase leading-5 ${
+                        result === "win"
+                          ? "text-win"
+                          : result === "loss"
+                            ? "text-loss"
+                            : "text-mute"
+                      }`}
+                    >
+                      {result}
+                    </span>
+                  ) : null}
+                </div>
+                {p && b.track ? (
+                  <PropProgress p={p} over={b.track.side === "over"} live={status === "live"} />
+                ) : null}
+                {none ? (
+                  <p className="mt-1.5 font-mono text-[12px] text-mute">
+                    {none === "dnp" ? "Didn't play" : "No stats in this game"}
+                  </p>
+                ) : null}
+                <p className="mt-0.5 text-mute">
+                  {b.why}{" "}
+                  <Link
+                    to={b.to as "/model"}
+                    className="whitespace-nowrap font-mono text-[11px] text-acc hover:underline"
+                  >
+                    Why →
+                  </Link>
+                </p>
+              </div>
+            );
+          })}
+          {list.some((b) => gap(b) === "none" && !b.result) ? (
+            <p className="text-[11px] text-faint">
+              No stats: not counted as a win or a loss. Sportsbooks void it if he never got in the
+              game; if he played without a stat, an under wins and an over loses.
+            </p>
+          ) : null}
+          {list.some((b) => b.backtest) ? (
+            <p className="text-[11px] text-faint">
+              Backtest: what today&apos;s rules would have picked. It wasn&apos;t posted before the
+              game.
+            </p>
+          ) : null}
+          {list.some((b) => !b.stars) ? (
+            <p className="text-[11px] text-faint">
+              Prop leads and tracked picks won in past seasons but aren&apos;t proven live yet.
+            </p>
+          ) : null}
+          <Link to="/stars" className="font-mono text-[11px] text-mute hover:text-acc">
+            What the stars mean →
+          </Link>
+        </div>
       ) : null}
-      {list.some((b) => gap(b) === "none" && !b.result) ? (
-        <p className="text-[11px] text-faint">
-          No stats: not counted as a win or a loss. Sportsbooks void it if he never got in the game;
-          if he played without a stat, an under wins and an over loses.
-        </p>
-      ) : null}
-      {list.some((b) => b.backtest) ? (
-        <p className="text-[11px] text-faint">
-          Backtest: what today&apos;s rules would have picked. It wasn&apos;t posted before the
-          game.
-        </p>
-      ) : null}
-      {list.some((b) => !b.stars) ? (
-        <p className="text-[11px] text-faint">
-          Prop leads and tracked picks won in past seasons but aren&apos;t proven live yet.
-        </p>
-      ) : null}
-      <Link to="/stars" className="font-mono text-[11px] text-mute hover:text-acc">
-        What the stars mean →
-      </Link>
     </section>
   );
 }

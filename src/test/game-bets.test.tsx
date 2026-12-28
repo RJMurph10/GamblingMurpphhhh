@@ -5,6 +5,7 @@ vi.mock("@tanstack/react-router", () => ({
     <a href={to}>{children}</a>
   ),
 }));
+import { openBets } from "./open-bets";
 import { GameBestBets } from "@/components/shared/GameBestBets";
 import {
   leadBets,
@@ -157,7 +158,7 @@ describe("picks on a game page", () => {
     expect(got.map((b) => b.text)).toEqual(["A One under 2.5 rebounds (−133)"]);
   });
 
-  it("puts ★★ first, shows four, and says leads aren't proven", () => {
+  it("keeps the picks behind Game Model Bets; opens to all of them, ★★ first, and says leads aren't proven", () => {
     const b = (key: string, stars: 0 | 1 | 2 | 3): GameBet => ({
       key,
       stars,
@@ -170,8 +171,9 @@ describe("picks on a game page", () => {
     const bets = [b("lead", 0), b("one", 1), b("two", 2), b("x", 1), b("y", 1)];
     expect(sortBets(bets).map((x) => x.key)).toEqual(["two", "one", "x", "y", "lead"]);
     render(<GameBestBets bets={bets} />);
-    expect(screen.queryByText("lead")).toBeNull();
-    expect(screen.getByText("Show all 5")).toBeTruthy();
+    expect(screen.queryByText("two")).toBeNull();
+    openBets();
+    for (const x of bets) expect(screen.getByText(x.text)).toBeTruthy();
     expect(screen.getByText("win")).toBeTruthy();
     expect(screen.getByText(/aren't proven live yet/)).toBeTruthy();
   });
