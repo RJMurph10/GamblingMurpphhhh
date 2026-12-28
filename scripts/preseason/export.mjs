@@ -56,6 +56,8 @@ const HEADERS = {
 };
 let requests = 0;
 let failed = 0;
+/** Games whose lines came from somewhere other than ESPN's odds list. */
+const found = {};
 async function get(url, tries = 4) {
   for (let i = 0; i < tries; i++) {
     requests += 1;
@@ -121,6 +123,7 @@ async function finishedGames(league, year) {
         city: c.venue?.address?.city ?? "",
         state: c.venue?.address?.state ?? "",
         neutral: c.neutralSite ?? null,
+        boardOdds: c.odds ?? [],
         teams: (c.competitors ?? []).map((k) => ({
           id: String(k.team?.id ?? ""),
           abbr: k.team?.abbreviation ?? "",
@@ -137,9 +140,29 @@ async function finishedGames(league, year) {
 
 async function fill(g) {
   const base = `https://sports.core.api.espn.com/v2/sports/${L.sport}/leagues/${g.league}/events/${g.id}/competitions/${g.comp}/odds`;
-  const list = await get(`${base}?limit=50`);
+  let list = await get(`${base}?limit=50`);
   g.lines = [];
   g.props = {};
+  const s = await get(
+    `https://site.api.espn.com/apis/site/v2/sports/${L.sport}/${g.league}/summary?event=${g.id}`,
+  );
+  if (!list?.items?.length) {
+    // the list can be empty while a book's own page, or the game summary, still has the line
+    const direct = (
+      await Promise.all(["100", "58", "200"].map((b) => get(`${base}/${b}`, 1)))
+    ).filter((o) => o && (o.overUnder != null || o.details || o.spread != null));
+    const items = direct.length
+      ? direct
+      : [...(s?.pickcenter ?? []), ...(s?.odds ?? []), ...(g.boardOdds ?? [])].filter(
+          (o) => o?.provider && (o.overUnder != null || o.spread != null || o.details),
+        );
+    if (items.length) {
+      found[direct.length ? "book page" : "summary"] ??= 0;
+      found[direct.length ? "book page" : "summary"] += 1;
+      list = { items };
+    }
+  }
+  delete g.boardOdds;
   for (const it of list?.items ?? []) {
     const o = it?.provider
       ? it
@@ -158,9 +181,6 @@ async function fill(g) {
       items.push(...((await get(`${base}/${pid}/propBets?limit=1000&page=${p}`, 2))?.items ?? []));
     g.props[pid] = { name, rows: items.filter((x) => x?.type).map(compactProp) };
   }
-  const s = await get(
-    `https://site.api.espn.com/apis/site/v2/sports/${L.sport}/${g.league}/summary?event=${g.id}`,
-  );
   g.box = s ? boxFrom(s, BOX) : {};
   g.starters = (s?.boxscore?.players ?? []).flatMap((t) =>
     (t.statistics ?? []).flatMap((b) =>
@@ -195,4 +215,6 @@ for (const year of YEARS) {
       `${games.filter((g) => Object.keys(g.box).length).length} with box scores`,
   );
 }
-console.log(`${requests} requests, ${failed} failed`);
+console.log(
+  `${requests} requests, ${failed} failed; lines from elsewhere: ${JSON.stringify(found)}`,
+);
