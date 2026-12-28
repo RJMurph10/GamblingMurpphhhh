@@ -19,9 +19,13 @@ import { useNbaModelRows, useNbaPrior, useNbaSchedule, useNbaStandings } from "@
 /** Live results rows: ★ totals first (the "Latest graded" list follows the first row). */
 const NBA_GROUPS = [
   { label: "★ Totals (8+ off)", test: (p: LivePick) => p.market === "total" && p.best },
-  { label: "All totals (5+ off)", test: (p: LivePick) => p.market === "total" },
+  { label: "All totals (5+ off)", test: (p: LivePick) => p.market === "total" && p.tag !== "news" },
   { label: "Watch: line steam (book 1+ off, game day)", test: (p: LivePick) => p.tag === "steam" },
-  { label: "Model spreads (no proven edge)", test: (p: LivePick) => p.market === "spread" && p.tag !== "steam" },
+  { label: "Watch: 20+ point scorer ruled out", test: (p: LivePick) => p.tag === "news" },
+  {
+    label: "Model spreads (no proven edge)",
+    test: (p: LivePick) => p.market === "spread" && p.tag !== "steam" && p.tag !== "news",
+  },
 ];
 
 import { ModelBoxes, ModelDetails, ModelTabs, sideLogos } from "@/components/shared/ModelTabs";

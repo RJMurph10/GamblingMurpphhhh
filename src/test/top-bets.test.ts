@@ -29,6 +29,27 @@ const bet = (key: string, over: Partial<TopBet> = {}): TopBet => ({
 });
 const at = (t: string) => Date.parse(t);
 
+describe("two bets a game below the top three", () => {
+  const list = (day: string) => [
+    ...["a", "b", "c", "d", "e"].map((k) => bet(k, { stars: 3, when: `${day}T23:00:00Z` })),
+    bet("other", { stars: 1, home: "MIA", when: `${day}T23:00:00Z` }),
+  ];
+  const keys = (l: TopBet[]) => l.map((b) => b.key).join("");
+  it("leaves the top three alone and skips a game's later bets", () => {
+    expect(keys(dayTop(list("2026-12-29"), undefined, at("2026-12-29T12:00:00Z")))).toBe(
+      "abcother",
+    );
+    expect(keys(dayTop(list("2026-12-28"), undefined, at("2026-12-28T12:00:00Z")))).toBe(
+      "abcdeother",
+    );
+  });
+  it("keeps a saved list that has already started", () => {
+    const saved = { at: "x", bets: list("2026-12-29").slice(0, 5) };
+    const after = dayTop(list("2026-12-29"), saved, at("2026-12-30T12:00:00Z"));
+    expect(keys(after)).toBe("abcde");
+  });
+});
+
 describe("top bets of the day", () => {
   it("ranks stars first, then the rule's return with luck taken off", () => {
     const list = rankBets([

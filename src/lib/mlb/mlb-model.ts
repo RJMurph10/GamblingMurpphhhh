@@ -569,7 +569,9 @@ export function gradeMlbSeason(
             result: t === open ? "push" : t < open ? "win" : "loss",
             units: t === open ? 0 : t < open ? 100 / 110 : -1,
           });
-          if (t === open) r.pushes += 1;
+          if (g.date >= UNDER_STAR_BEFORE) {
+            // tracked, not in the ★ record
+          } else if (t === open) r.pushes += 1;
           else if (t < open) {
             r.wins += 1;
             r.units += 100 / 110;
@@ -577,7 +579,7 @@ export function gradeMlbSeason(
             r.losses += 1;
             r.units -= 1;
           }
-          out.starLine.push([g.date, r.units]);
+          if (g.date < UNDER_STAR_BEFORE) out.starLine.push([g.date, r.units]);
         }
       }
       out.games += 1;
@@ -716,6 +718,11 @@ export function mlbAccuracy(games: MlbGame[]): MlbAccuracy {
 
 /** ★ when the model's chance of the under at the opening total is 8+ points over a fair 50%. */
 export const UNDER_STAR_EDGE = 0.08;
+/**
+ * The owner took the star off on December 28, 2026: at real prices the rule is 984-874, +8.3u over 2022-26, up in 3 of
+ * 5 seasons. Picks from the 2027 season on are logged and tracked only; 2026 and earlier keep theirs.
+ */
+export const UNDER_STAR_BEFORE = "2027";
 
 export interface MlbTotalStar {
   game: MlbGame;
@@ -734,11 +741,13 @@ export interface MlbTotalStar {
  * Upcoming games whose total is a ★ under at the opener: the site's run projection x the game-day
  * factors (weather forecast, day after night). Research (claude/mlb-openers.md): unders 5-8%+ off the
  * opener won in every season 2021-2025; at the closing total they don't, so they're bet-early picks.
+ * `tracked`: for the pick log, which keeps them after the star came off.
  */
 export function mlbTotalStars(
   games: MlbGame[],
   weather: Record<string, GameWeather | null>,
   now: number = Date.now(),
+  tracked = false,
 ): MlbTotalStar[] {
   const done = games.filter(isDone).sort((a, b) => a.date.localeCompare(b.date));
   const acc = new RatingsAcc();
@@ -748,6 +757,7 @@ export function mlbTotalStars(
   const out: MlbTotalStar[] = [];
   for (const g of games) {
     if (g.status !== "scheduled" || Date.parse(g.date) <= now) continue;
+    if (!tracked && g.date >= UNDER_STAR_BEFORE) continue;
     const open = g.odds?.open?.total ?? null;
     if (open === null) continue;
     const f = gameDayFactor(g, weather[g.id], dan.get(g.id));

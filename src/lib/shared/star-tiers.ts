@@ -722,7 +722,9 @@ export const TIER_RULES = {
     units: 8.3,
     up: 3,
     of: 5,
-    keep: "Up in 3 of the last 5 seasons at real prices, 4 of 5 at -110. About even",
+    tracked: true,
+    needs: "four winning seasons of five at real prices",
+    note: "Lost its star on December 28, 2026: about even at real prices. Its picks up to 2026 keep theirs",
   },
   "wnba-reb": {
     league: "WNBA",

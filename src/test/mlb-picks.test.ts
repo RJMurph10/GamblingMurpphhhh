@@ -38,7 +38,8 @@ describe("MLB ★ unders logged at the opener", () => {
       latest: 8,
       edge: 0.112,
       note: "44°F · wind 14 mph in",
-      best: true,
+      best: false,
+      tag: "under",
     });
   });
 

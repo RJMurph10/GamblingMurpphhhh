@@ -99,15 +99,14 @@ describe("projection with game-day factors", () => {
     expect(up.awayRuns / base.awayRuns).toBeCloseTo(1.2, 6);
     expect(up.homeRuns / base.homeRuns).toBeCloseTo(1.1, 6);
   });
-  it("cold wind-in Wrigley game vs a high opener is a ★ under", () => {
+  it("cold wind-in Wrigley game vs a high opener is an under, tracked with no ★ from 2027", () => {
     const x = g("x", "STL", "CHC", "2099-04-10T18:20:00Z", {
       odds: { total: 9.5, open: { total: 9.5 } } as MlbGame["odds"],
     });
-    const stars = mlbTotalStars(
-      [x],
-      { x: { tempF: 40, windMph: 20, windFrom: "NE" } },
-      Date.parse("2099-04-09T00:00:00Z"),
-    );
+    const wx = { x: { tempF: 40, windMph: 20, windFrom: "NE" } };
+    const now = Date.parse("2099-04-09T00:00:00Z");
+    expect(mlbTotalStars([x], wx, now)).toHaveLength(0);
+    const stars = mlbTotalStars([x], wx, now, true);
     expect(stars).toHaveLength(1);
     expect(stars[0].pUnder).toBeGreaterThan(0.58);
     expect(stars[0].open).toBe(9.5);

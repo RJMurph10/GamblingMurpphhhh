@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageTitle, Panel, PanelHeader } from "@/components/shared/booth";
 import { getNextManUp } from "@/lib/nfl/next-man-up.functions";
 import { getRushUnders } from "@/lib/nfl/rush-unders.functions";
@@ -146,7 +146,10 @@ function StarsPage() {
         </ul>
         <p className="border-t border-line/10 px-4 py-3 text-sm text-mute">
           Stars show how strong a rule&apos;s record is. Every bet is 1 unit, whatever the stars.
-          Records are mostly backtests, so expect less live.
+          Records are mostly backtests, so expect less live.{" "}
+          <Link to="/live" className="text-acc hover:underline">
+            Live record against the backtest →
+          </Link>
         </p>
       </Panel>
 

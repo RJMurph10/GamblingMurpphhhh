@@ -37,6 +37,7 @@ jobs:
           git clone -q --depth 1 --branch props-site "$url" site
           mkdir -p "$RUNNER_TEMP/tsx" && npm i --prefix "$RUNNER_TEMP/tsx" --no-audit --no-fund tsx@4.19.2 >/dev/null
           node "$RUNNER_TEMP/tsx/node_modules/tsx/dist/cli.mjs" --tsconfig app/tsconfig.json app/scripts/picks/football-picks.ts site/picks nfl cfb
+          node "$RUNNER_TEMP/tsx/node_modules/tsx/dist/cli.mjs" --tsconfig app/tsconfig.json app/scripts/picks/best-price.ts site nfl cfb || echo "best prices failed"
           node app/scripts/picks/grade-picks.mjs site/picks || echo "grading failed"
           cd site
           git config user.name "line-history-bot"

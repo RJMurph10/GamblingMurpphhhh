@@ -46,6 +46,10 @@ jobs:
           node "$RUNNER_TEMP/tsx/node_modules/tsx/dist/cli.mjs" --tsconfig app/tsconfig.json app/scripts/picks/cbb-picks.ts site/picks || echo "cbb picks failed"
           # NHL ★ moneylines vs the opener (October to June); a failure doesn't stop the rest
           node "$RUNNER_TEMP/tsx/node_modules/tsx/dist/cli.mjs" --tsconfig app/tsconfig.json app/scripts/picks/nhl-picks.ts site/picks || echo "nhl picks failed"
+          # women's college ★ picks (November to early April); a failure doesn't stop the rest
+          node "$RUNNER_TEMP/tsx/node_modules/tsx/dist/cli.mjs" --tsconfig app/tsconfig.json app/scripts/picks/wcbb-picks.ts site || echo "wcbb picks failed"
+          # the best big book's price on each new pick, next to DraftKings' (saved lines, no odds requests)
+          node "$RUNNER_TEMP/tsx/node_modules/tsx/dist/cli.mjs" --tsconfig app/tsconfig.json app/scripts/picks/best-price.ts site nba cbb nhl || echo "best prices failed"
           # grade finished picks and rebuild the season files the site reads
           node app/scripts/picks/grade-picks.mjs site/picks || echo "grading failed"
           cd site

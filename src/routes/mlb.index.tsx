@@ -164,7 +164,7 @@ function MlbDashboard() {
             <span className="text-acc">Loading closing lines · {linesLoading} games left · </span>
           ) : null}
           {grade.games} games graded · flat 1u per pick at the closing ESPN odds · ★ unders at the opening
-          total, filled in after the season (backtest) · picks made from earlier games only ·{" "}
+          total through 2026, filled in after the season (backtest) · picks made from earlier games only ·{" "}
           <Link to="/mlb/model" className="text-acc">
             Model picks →
           </Link>

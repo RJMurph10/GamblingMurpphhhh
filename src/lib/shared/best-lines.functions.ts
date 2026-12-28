@@ -1,11 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { cached } from "@/lib/shared/espn-core.server";
-import type { ShopFile } from "@/lib/shared/best-lines";
+import { SHOP_LEAGUES, type ShopFile } from "@/lib/shared/best-lines";
 
 /** Every book's lines for a league's upcoming games (props-site best-lines/<league>.json). */
 export const getBestLines = createServerFn({ method: "GET" })
-  .inputValidator((data) => z.object({ league: z.enum(["nfl", "nba", "cbb"]) }).parse(data))
+  .inputValidator((data) => z.object({ league: z.enum(SHOP_LEAGUES) }).parse(data))
   .handler(async ({ data }) =>
     cached(
       `best-lines-${data.league}`,

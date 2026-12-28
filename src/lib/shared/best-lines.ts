@@ -3,7 +3,8 @@
  * saved to props-site best-lines/<league>.json by the NFL props and extra-lines workflows), and the best
  * number available for a ★ pick. Pure functions.
  */
-export type ShopLeague = "nfl" | "nba" | "cbb";
+export const SHOP_LEAGUES = ["nfl", "nba", "cbb", "nhl", "cfb"] as const;
+export type ShopLeague = (typeof SHOP_LEAGUES)[number];
 
 export interface BookLine {
   key: string;
@@ -34,19 +35,20 @@ export interface ShopRequest {
   /** Full team names, e.g. "Kansas City Chiefs", "Duke Blue Devils". */
   home: string;
   away: string;
-  market: "total" | "spread";
+  market: "total" | "spread" | "moneyline";
   side: "over" | "under" | "home" | "away";
 }
 
 export interface BestLine {
   book: string;
-  /** From the picked side (spread: that team's number; total: the total). */
+  /** From the picked side (spread: that team's number; total: the total; moneyline: 0). */
   line: number;
   price: number | null;
   /** How many books list this market. */
   books: number;
   /** The same market at DraftKings, when listed (the site's usual line). */
   draftkings: number | null;
+  draftkingsPrice: number | null;
   /** When the snapshot was taken. */
   at: string | null;
 }
@@ -153,6 +155,9 @@ export function bestLineFor(
         line: req.side === "home" ? home : -home,
         price: req.side === "home" ? hp : ap,
       });
+    } else if (req.market === "moneyline" && b.ml) {
+      const price = req.side === "home" ? b.ml[0] : b.ml[1];
+      if (price !== null) offers.push({ book: b.key, line: 0, price });
     }
   }
   if (!offers.length) return null;
@@ -167,6 +172,7 @@ export function bestLineFor(
     price: offers[0].price,
     books: offers.length,
     draftkings: dk ? dk.line : null,
+    draftkingsPrice: dk ? dk.price : null,
     at: g.at ?? file.at,
   };
 }
