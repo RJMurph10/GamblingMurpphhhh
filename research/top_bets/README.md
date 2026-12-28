@@ -26,6 +26,6 @@ By stars: ★★★ 807-478, +216.7u, +16.9%. ★★ 774-559, +128.3u, +9.6%. �
 
 ## Saved lists
 
-`.github/workflows/top-bets.yml` opens the published page about every two hours from 9 AM to 11 PM ET and saves each day's list to props-site
+`.github/workflows/top-bets.yml` opens the published page about every two hours from 8 AM to 10 PM ET and saves each day's list to props-site
 `picks/top/<year>.json`. A bet can join or leave only until its game starts; after that the list, the order and the
 stars stay. Days without a saved list are labeled Backtest. The job starts working once the page is published.
