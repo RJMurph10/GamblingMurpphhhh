@@ -1,0 +1,128 @@
+import { describe, expect, it } from "vitest";
+import {
+  betsByDay,
+  dayTop,
+  rankBets,
+  saveTop,
+  sureReturn,
+  topFromLines,
+  topRecord,
+  TOP,
+  type TopBet,
+} from "@/lib/shared/top-bets";
+
+const bet = (key: string, over: Partial<TopBet> = {}): TopBet => ({
+  key,
+  league: "nba",
+  gameId: key,
+  when: "2026-12-28T23:00:00Z",
+  away: "BOS",
+  home: "NY",
+  text: "Under 220",
+  price: null,
+  stars: 1,
+  result: null,
+  units: 0,
+  same: key,
+  side: "under",
+  ...over,
+});
+const at = (t: string) => Date.parse(t);
+
+describe("top bets of the day", () => {
+  it("ranks stars first, then the rule's return with luck taken off", () => {
+    const list = rankBets([
+      bet("one", { stars: 1, rule: "mlb-under" }),
+      bet("three-low", { stars: 3, rule: "nba-total" }),
+      bet("two", { stars: 2, rule: "cfb-travel" }),
+      bet("three-high", { stars: 3, rule: "cfb-prop-pass" }),
+    ]);
+    expect(list.map((b) => b.key)).toEqual(["three-high", "three-low", "two", "one"]);
+    // a short record gives up more of its return than a long one
+    expect(sureReturn("nfl-bounce")).toBeLessThan(0);
+    expect(sureReturn("nba-reb-strong")).toBeGreaterThan(0.08);
+    expect(sureReturn(undefined)).toBe(0);
+  });
+
+  it("shows one bet per opinion and drops an even clash", () => {
+    const a = bet("a", { same: "p", side: "Rebounds|under", stars: 3 });
+    const b = bet("b", { same: "p", side: "Reb+Ast|under", stars: 3 });
+    expect(rankBets([a, b])).toHaveLength(1);
+    const over = bet("c", { same: "p", side: "Rebounds|over", stars: 3 });
+    expect(rankBets([a, over])).toHaveLength(0);
+    expect(rankBets([a, { ...over, stars: 2 }]).map((x) => x.key)).toEqual(["a"]);
+  });
+
+  it("puts late games on their Eastern day", () => {
+    const days = betsByDay([bet("late", { when: "2026-12-29T03:30:00Z" })]);
+    expect([...days.keys()]).toEqual(["2026-12-28"]);
+  });
+
+  it("never lets a started game join or leave a saved day", () => {
+    const early = bet("early", { when: "2026-12-28T18:00:00Z", stars: 1 });
+    const late = bet("late", { stars: 2 });
+    const morning = saveTop(null, [early, late], at("2026-12-28T14:00:00Z"));
+    expect(morning.days["2026-12-28"].bets.map((b) => b.key)).toEqual(["late", "early"]);
+    // a stronger pick on a started game shows up too late; one still to start gets in
+    const missed = bet("missed", { when: "2026-12-28T18:00:00Z", stars: 3 });
+    const fresh = bet("fresh", { stars: 3 });
+    const won = { ...early, result: "win" as const, units: 0.91 };
+    const evening = saveTop(morning, [won, missed, fresh], at("2026-12-28T20:00:00Z"));
+    const list = evening.days["2026-12-28"].bets;
+    expect(list.map((b) => b.key)).toEqual(["fresh", "early"]);
+    expect(list[1]).toMatchObject({ result: "win", units: 0.91 });
+  });
+
+  it("keeps the bet of the day first once its game starts", () => {
+    const early = bet("early", { when: "2026-12-28T18:00:00Z", stars: 2 });
+    const day = "2026-12-28";
+    const morning = saveTop(null, [early], at("2026-12-28T14:00:00Z"));
+    const better = bet("better", { stars: 3 });
+    const now = saveTop(morning, [early, better], at("2026-12-28T17:00:00Z"));
+    expect(now.days[day].bets[0].key).toBe("better");
+    const late = saveTop(morning, [early, better], at("2026-12-28T20:00:00Z"));
+    expect(late.days[day].bets.map((b) => b.key)).toEqual(["early", "better"]);
+  });
+
+  it("keeps a league's saved bets when its schedule doesn't load", () => {
+    const hockey = bet("puck", { league: "nhl", stars: 2 });
+    const morning = saveTop(null, [hockey, bet("hoops")], at("2026-12-28T14:00:00Z"));
+    const next = saveTop(morning, [bet("hoops")], at("2026-12-28T16:00:00Z"));
+    expect(next.days["2026-12-28"].bets.map((b) => b.key)).toEqual(["puck", "hoops"]);
+  });
+
+  it("keeps a finished day's list and order, and fills in late results", () => {
+    const list = Array.from({ length: TOP }, (_, i) => bet(`b${i}`, { stars: 1 }));
+    const saved = saveTop(null, list, at("2026-12-28T14:00:00Z"));
+    const next = list.map((b, i) => ({
+      ...b,
+      stars: (i % 3 ? 1 : 3) as 1 | 3,
+      result: "loss" as const,
+      units: -1,
+    }));
+    const done = saveTop(saved, [...next, bet("new", { stars: 3 })], at("2026-12-29T15:00:00Z"));
+    const day = done.days["2026-12-28"];
+    expect(day.bets.map((b) => b.key)).toEqual(saved.days["2026-12-28"].bets.map((b) => b.key));
+    expect(topRecord(day.bets)).toMatchObject({ won: 0, lost: TOP, units: -TOP });
+    expect(day.at).toBe("2026-12-28T14:00:00.000Z");
+    expect(dayTop([bet("other")], day, at("2026-12-30T00:00:00Z"))).toHaveLength(TOP);
+  });
+
+  it("reads a game pick as text without a team abbreviation", () => {
+    const game = {
+      id: "1",
+      when: "2026-12-28T23:00:00Z",
+      away: "BOS",
+      home: "NY",
+      status: "scheduled" as const,
+    };
+    const base = { game, price: null, every: false, result: null, units: 0, priced: true };
+    const [side, total] = topFromLines("nfl", [
+      { ...base, key: "s", market: "spread", side: "home", line: 7.5, stars: 2 },
+      { ...base, key: "t", market: "total", side: "under", line: 41, stars: 1 },
+      { ...base, key: "n", market: "total", side: "over", line: 41, stars: 0 },
+    ]);
+    expect(side).toMatchObject({ team: "NY", text: "+7.5", same: "nfl|1|side" });
+    expect(total).toMatchObject({ text: "Under 41", team: undefined });
+  });
+});

@@ -36,6 +36,12 @@ export function rememberLogos(
       if (team.abbr && team.logo) known.set(key(league, team.abbr), team);
 }
 
+/** Adds logos by team name, for past seasons whose schedules aren't loaded. A schedule's own logo wins. */
+export function rememberNames(league: LogoLeague, logos: Record<string, string>) {
+  for (const [name, logo] of Object.entries(logos))
+    if (!known.has(key(league, name))) known.set(key(league, name), { abbr: name, logo });
+}
+
 const PRO = new Set(["nba", "nhl", "mlb", "wnba"]);
 export function logoTeam(league: LogoLeague, abbr: string): LogoTeam | undefined {
   if (league === "nfl" || league === "cfb") {
@@ -43,7 +49,9 @@ export function logoTeam(league: LogoLeague, abbr: string): LogoTeam | undefined
       league === "nfl"
         ? teamByAbbr(abbr)
         : registeredCollegeTeams().find((x) => x.abbr.toUpperCase() === abbr.toUpperCase());
-    return t && { abbr: t.abbr, logo: teamLogo(t), name: `${t.city} ${t.name}`.trim() };
+    return t
+      ? { abbr: t.abbr, logo: teamLogo(t), name: `${t.city} ${t.name}`.trim() }
+      : known.get(key(league, abbr));
   }
   const t = known.get(key(league, abbr));
   if (t) return t;

@@ -19,6 +19,7 @@ import { Route as PropsRouteImport } from './routes/props'
 import { Route as ReviewRouteImport } from './routes/review'
 import { Route as StarsRouteImport } from './routes/stars'
 import { Route as StatusRouteImport } from './routes/status'
+import { Route as TopRouteImport } from './routes/top'
 import { Route as CbaseIndexRouteImport } from './routes/cbase.index'
 import { Route as CbaseModelRouteImport } from './routes/cbase.model'
 import { Route as CbbIndexRouteImport } from './routes/cbb.index'
@@ -160,6 +161,11 @@ const StarsRoute = StarsRouteImport.update({
 const StatusRoute = StatusRouteImport.update({
   id: '/status',
   path: '/status',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TopRoute = TopRouteImport.update({
+  id: '/top',
+  path: '/top',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CbaseIndexRoute = CbaseIndexRouteImport.update({
@@ -634,6 +640,7 @@ export interface FileRoutesByFullPath {
   '/review': typeof ReviewRoute
   '/stars': typeof StarsRoute
   '/status': typeof StatusRoute
+  '/top': typeof TopRoute
   '/cbase/model': typeof CbaseModelRoute
   '/cbb/model': typeof CbbModelRoute
   '/cfb/model': typeof CfbModelRoute
@@ -738,6 +745,7 @@ export interface FileRoutesByTo {
   '/review': typeof ReviewRoute
   '/stars': typeof StarsRoute
   '/status': typeof StatusRoute
+  '/top': typeof TopRoute
   '/cbase/model': typeof CbaseModelRoute
   '/cbb/model': typeof CbbModelRoute
   '/cfb/model': typeof CfbModelRoute
@@ -843,6 +851,7 @@ export interface FileRoutesById {
   '/review': typeof ReviewRoute
   '/stars': typeof StarsRoute
   '/status': typeof StatusRoute
+  '/top': typeof TopRoute
   '/cbase/model': typeof CbaseModelRoute
   '/cbb/model': typeof CbbModelRoute
   '/cfb/model': typeof CfbModelRoute
@@ -949,6 +958,7 @@ export interface FileRouteTypes {
     | '/review'
     | '/stars'
     | '/status'
+    | '/top'
     | '/cbase/model'
     | '/cbb/model'
     | '/cfb/model'
@@ -1053,6 +1063,7 @@ export interface FileRouteTypes {
     | '/review'
     | '/stars'
     | '/status'
+    | '/top'
     | '/cbase/model'
     | '/cbb/model'
     | '/cfb/model'
@@ -1157,6 +1168,7 @@ export interface FileRouteTypes {
     | '/review'
     | '/stars'
     | '/status'
+    | '/top'
     | '/cbase/model'
     | '/cbb/model'
     | '/cfb/model'
@@ -1262,6 +1274,7 @@ export interface RootRouteChildren {
   ReviewRoute: typeof ReviewRoute
   StarsRoute: typeof StarsRoute
   StatusRoute: typeof StatusRoute
+  TopRoute: typeof TopRoute
   CbaseModelRoute: typeof CbaseModelRoute
   CbbModelRoute: typeof CbbModelRoute
   CfbModelRoute: typeof CfbModelRoute
@@ -1426,6 +1439,13 @@ declare module '@tanstack/react-router' {
       path: '/status'
       fullPath: '/status'
       preLoaderRoute: typeof StatusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/top': {
+      id: '/top'
+      path: '/top'
+      fullPath: '/top'
+      preLoaderRoute: typeof TopRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cbase/': {
@@ -2086,6 +2106,7 @@ const rootRouteChildren: RootRouteChildren = {
   ReviewRoute: ReviewRoute,
   StarsRoute: StarsRoute,
   StatusRoute: StatusRoute,
+  TopRoute: TopRoute,
   CbaseModelRoute: CbaseModelRoute,
   CbbModelRoute: CbbModelRoute,
   CfbModelRoute: CfbModelRoute,

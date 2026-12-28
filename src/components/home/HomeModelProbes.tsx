@@ -23,11 +23,12 @@ import { useWnbaModel, useWnbaSchedule } from "@/lib/wnba/use-wnba";
 import { gradeWcbbSeason } from "@/lib/wcbb/wcbb-model";
 import { useWcbbModel, useWcbbSchedule } from "@/lib/wcbb/use-wcbb";
 import { gradeMlbSeason } from "@/lib/mlb/mlb-model";
-import { useMlbPastWeather, useMlbSchedule } from "@/lib/mlb/use-mlb";
+import { useMlbPastWeather, useMlbSchedule, useMlbWeather } from "@/lib/mlb/use-mlb";
 import { getLivePicks } from "@/lib/shared/live-results.functions";
 import { liveRecord } from "@/lib/shared/live-results";
 import { addDays, daysOfBets, daysOfRows, type Days } from "@/lib/shared/calendar";
 import type { HomeModel } from "@/lib/shared/home-models";
+import { topFromLines, topFromProps, type TopBet } from "@/lib/shared/top-bets";
 import { useNhlSchedule } from "@/lib/nhl/use-nhl";
 import {
   useBackfillPropPicks,
@@ -36,7 +37,17 @@ import {
   useNflPropPicks,
   useNhlPropPicks,
 } from "@/components/shared/use-prop-picks";
-import { footballRef, hoopsRef, tally } from "@/lib/shared/model-tabs";
+import {
+  footballLines,
+  footballRef,
+  hoopsLines,
+  hoopsRef,
+  mlbLines,
+  nhlLines,
+  tally,
+  type HoopsLeague,
+  type HoopsRow,
+} from "@/lib/shared/model-tabs";
 import { backfillLinePicks, gameFinder, type PropPick } from "@/lib/shared/prop-picks";
 import {
   addPropPoints,
@@ -74,8 +85,10 @@ function model(
   points: [number, number][],
   span: string,
   days: Days,
+  bets: TopBet[] = [],
 ): HomeModel | null {
-  if (!r.wins && !r.losses && !r.pushes) return null;
+  // a season with no result yet still has bets for today
+  if (!r.wins && !r.losses && !r.pushes && !bets.length) return null;
   return {
     league,
     w: r.wins,
@@ -85,6 +98,7 @@ function model(
     series: [0, ...points.map((x) => x[1])],
     points,
     days,
+    bets,
     source: "live",
     span,
   };
@@ -178,6 +192,7 @@ export function NflProbe({ report }: { report: Report }) {
       props.picks,
       String(currentSeason),
       footballDays(rows),
+      topFromLines("nfl", footballLines(rows)),
     );
   }, [ready, source, prior.data, hist.data, forecasts, props.picks]);
   useReport(ready, value, report);
@@ -201,6 +216,7 @@ export function CfbProbe({ report }: { report: Report }) {
       props.picks,
       seasonOf(dates),
       footballDays(rows),
+      topFromLines("cfb", footballLines(rows)),
     );
   }, [ready, games, prior, props.picks]);
   useReport(ready, value, report);
@@ -215,6 +231,7 @@ function withProps(
   picks: PropPick[],
   span: string,
   days: Days,
+  bets: TopBet[] = [],
 ) {
   const props = daysOfBets(starProps(picks));
   return model(
@@ -223,6 +240,7 @@ function withProps(
     addPropPoints(pts, picks),
     span,
     addDays(days, props),
+    [...bets, ...topFromProps(league as TopBet["league"], picks)],
   );
 }
 
@@ -250,6 +268,7 @@ export function NbaProbe({ report }: { report: Report }) {
       props.picks,
       seasonOf(dates),
       days,
+      topFromLines("nba", hoopsLines(rows as HoopsRow[], "nba")),
     );
   }, [ready, games, rows, props.picks]);
   useReport(ready, value, report);
@@ -257,8 +276,8 @@ export function NbaProbe({ report }: { report: Report }) {
 }
 
 /** The college basketball, WNBA and women's college basketball dashboards grade the same way. */
-function useGraded<R extends { game: { date: string; status: string } }>(
-  league: string,
+function useGraded<R extends HoopsRow>(
+  league: Extract<HoopsLeague, "cbb" | "wcbb">,
   games: { date: string; status: string }[],
   rows: R[],
   loading: boolean,
@@ -276,7 +295,14 @@ function useGraded<R extends { game: { date: string; status: string } }>(
       (r) => r.game.date,
       (day) => grade(day).best,
     );
-    return model(league, grade(rows).best, pts, seasonOf(dates), days);
+    return model(
+      league,
+      grade(rows).best,
+      pts,
+      seasonOf(dates),
+      days,
+      topFromLines(league, hoopsLines(rows, league)),
+    );
   }, [ready, games, rows, league, grade]);
   return { ready, value };
 }
@@ -312,7 +338,10 @@ export function WnbaProbe({ report }: { report: Report }) {
       ),
       daysOfBets(streak.map((p) => ({ when: p.game.when, result: p.result, units: p.units }))),
     );
-    return withProps("wnba", lines, pts, props.picks, seasonOf(dates), days);
+    return withProps("wnba", lines, pts, props.picks, seasonOf(dates), days, [
+      ...topFromLines("wnba", hoopsLines(rows as HoopsRow[], "wnba")),
+      ...topFromLines("wnba", streak),
+    ]);
   }, [ready, games, rows, refs, props.season, props.picks]);
   useReport(ready, value, report);
   return null;
@@ -329,11 +358,19 @@ export function WcbbProbe({ report }: { report: Report }) {
 export function MlbProbe({ report }: { report: Report }) {
   const { games, isLoading } = useMlbSchedule(false);
   const past = useMlbPastWeather(games);
+  // the forecasts, for today's picks
+  const { weather: ahead } = useMlbWeather(games);
   const ready = !isLoading && games.length > 0 && past.ready;
   const value = useMemo(() => {
     if (!ready) return null;
     // one replay for the record and its chart: a replay per day took phones longer than the page waits
-    const { stars, starLine } = gradeMlbSeason(games, undefined, past.weather);
+    const calls: Parameters<typeof mlbLines>[0] = [];
+    const { stars, starLine } = gradeMlbSeason(
+      games,
+      undefined,
+      { ...past.weather, ...ahead },
+      (c) => calls.push(c),
+    );
     const pts = starLine.map(([d, u]) => [Date.parse(d), u] as [number, number]);
     const dates = games.filter((g) => g.status === "final").map((g) => g.date);
     // the running total's steps are the bets
@@ -341,8 +378,15 @@ export function MlbProbe({ report }: { report: Report }) {
       const units = u - (i ? starLine[i - 1][1] : 0);
       return { when, result: units > 0 ? "win" : units < 0 ? "loss" : "push", units };
     });
-    return model("mlb", stars, pts, seasonOf(dates), daysOfBets(bets));
-  }, [ready, games, past.weather]);
+    return model(
+      "mlb",
+      stars,
+      pts,
+      seasonOf(dates),
+      daysOfBets(bets),
+      topFromLines("mlb", mlbLines(calls)),
+    );
+  }, [ready, games, past.weather, ahead]);
   useReport(ready, value, report);
   return null;
 }
@@ -375,7 +419,15 @@ export function NhlProbe({ report }: { report: Report }) {
         return [d, [r.wins, r.losses, r.pushes, r.units]];
       }),
     ) as Days;
-    return withProps("nhl", liveRecord(picks), pts, props.picks, seasonOf(dates), byDay);
+    return withProps("nhl", liveRecord(picks), pts, props.picks, seasonOf(dates), byDay, [
+      ...topFromLines(
+        "nhl",
+        nhlLines(
+          games.map((game) => ({ game, picks: [], trackedPick: null, trackedMove: null })),
+          q.data ?? [],
+        ),
+      ),
+    ]);
   }, [q.data, props.picks, games]);
   useReport(ready, value, report);
   return null;

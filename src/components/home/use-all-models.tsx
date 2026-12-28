@@ -4,7 +4,9 @@
  */
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { PROBES } from "@/components/home/HomeModelProbes";
+import { LAX_PROBES } from "@/components/home/LaxBets";
 import { useHomeModels, type HomeModel } from "@/lib/shared/home-models";
+import type { TopBet } from "@/lib/shared/top-bets";
 
 const SAVED = "home-models-v2";
 
@@ -23,7 +25,10 @@ function readSavedModels(): HomeModel[] | null {
 
 function writeSavedModels(list: HomeModel[]) {
   try {
-    window.localStorage.setItem(SAVED, JSON.stringify({ at: Date.now(), list }));
+    // a season of bets is too much to store: only the ones around today
+    const near = (when: string) => Math.abs(Date.parse(when) - Date.now()) < 36 * 3_600_000;
+    const slim = list.map((m) => ({ ...m, bets: m.bets?.filter((b) => near(b.when)) }));
+    window.localStorage.setItem(SAVED, JSON.stringify({ at: Date.now(), list: slim }));
   } catch {
     // storage full or blocked: the next visit just grades again
   }
@@ -35,6 +40,10 @@ export interface AllModels {
   /** Every league once all are in; until then the last complete set from this browser, if any. */
   shown: HomeModel[] | null;
   complete: boolean;
+  /** Every league's ★ bets: the whole season once complete, before that the last visit's around today. */
+  bets: TopBet[];
+  /** All the bets are in, lacrosse too. */
+  betsReady: boolean;
 }
 
 export function useAllModels(): AllModels {
@@ -83,6 +92,28 @@ export function useAllModels(): AllModels {
     if (complete && list.length) writeSavedModels(list);
   }, [complete, list]);
   const shown = complete ? list : saved;
-  const probes = mounted.map(([id, Probe]) => <Probe key={id} report={reporters[id]} />);
-  return { probes, shown, complete };
+  // lacrosse, in season: only its bets are missing from the records above
+  const [lax, setLax] = useState<Record<string, TopBet[]>>({});
+  const month = new Date().getMonth() + 1;
+  const laxOn = LAX_PROBES.filter(([, , months]) => complete && months.includes(month));
+  const laxReport = useMemo(
+    () =>
+      Object.fromEntries(
+        LAX_PROBES.map(([id]) => [
+          id,
+          (b: TopBet[]) => setLax((d) => (d[id] === b ? d : { ...d, [id]: b })),
+        ]),
+      ),
+    [],
+  );
+  const bets = useMemo(
+    () => [...(shown ?? []).flatMap((m) => m.bets ?? []), ...Object.values(lax).flat()],
+    [shown, lax],
+  );
+  const betsReady = complete && laxOn.every(([id]) => id in lax);
+  const probes = [
+    ...mounted.map(([id, Probe]) => <Probe key={id} report={reporters[id]} />),
+    ...laxOn.map(([id, Probe]) => <Probe key={`${id}-bets`} report={laxReport[id]} />),
+  ];
+  return { probes, shown, complete, bets, betsReady };
 }
