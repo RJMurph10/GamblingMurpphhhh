@@ -94,7 +94,7 @@ function spreadItems(rows: CbbModelRow[]): BestBetItem[] {
         matchup: `${r.game.away.team.abbr} @ ${r.game.home.team.abbr}`,
         when: r.game.date,
         pick: r.game[s.pick].team.abbr,
-        open: side * s.line,
+        open: side * (r.game.open?.spread ?? s.line),
         now: now === null ? null : side * now,
         model: Math.round(-side * r.pred.margin * 10) / 10,
         dir: -1 as const,
@@ -121,9 +121,9 @@ function bestBetItems(rows: CbbModelRow[]): BestBetItem[] {
         matchup: `${r.game.away.team.abbr} @ ${r.game.home.team.abbr}`,
         when: r.game.date,
         pick: b.pick === "over" ? "Over" : "Under",
-        open: edge ? b.line : (r.game.open?.total ?? null),
+        open: r.game.open?.total ?? (edge ? b.line : null),
         now: r.game.odds?.total ?? null,
-        model: edge ? Math.round((b.line + dir * b.edge) * 10) / 10 : null,
+        model: edge ? Math.round(r.pred.total * 10) / 10 : null,
         dir,
         bestEdge: edge ? BEST_TOTAL_EDGE : undefined,
         minEdge: edge ? TOTAL_PICK_MIN : undefined,
@@ -215,7 +215,7 @@ function CbbModelPage() {
               the SEC fast) is already in the lines: Big Ten overs hit 51.5%.
             </p>
             <p>
-              <b>Every total pick is graded at the opener too.</b> The dashboard&apos;s Totals card counts every game
+              <b>Every total pick is graded at the opener too</b>, or at the number that was there when it was posted, once it was logged. The dashboard&apos;s Totals card counts every game
               where the model is 4+ points off the opening total: 53.2% from 2023-24 to 2025-26 (593-524, 606-542,
               822-714), the smallest edge that beat break-even every season. Graded at the closing total the same
               picks hit 48–50%, so the opening number is the one to bet.

@@ -126,12 +126,18 @@ async function main() {
     console.log(`${day}: ${picks.length} ★ on file`);
   }
   if (!fresh.length) return console.log("no new ★ picks");
-  const lines = fresh.map((p) => `${p.best ? "★ " : ""}${p.pick} · ${p.game} (model ${p.model} runs; ${p.note})`);
+  const lines = fresh.map(
+    (p) => `${p.best ? "★ " : ""}${p.pick} · ${p.game} (model ${p.model} runs; ${p.note})`,
+  );
   console.log(lines.join("\n"));
   if (!TOPIC) return;
   const res = await fetch(`https://ntfy.sh/${encodeURIComponent(TOPIC)}`, {
     method: "POST",
-    headers: { Title: `MLB tracked unders: ${fresh.length} new`, Tags: "baseball", Priority: "high" },
+    headers: {
+      Title: `MLB tracked unders: ${fresh.length} new`,
+      Tags: "baseball",
+      Priority: "high",
+    },
     body: `${lines.join("\n")}\nThe edge is at the opener: bet early.`,
   });
   console.log(`ntfy: ${res.status}`);

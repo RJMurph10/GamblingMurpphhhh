@@ -16,7 +16,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: props-site-picks
+  group: props-site-mlb-picks
   cancel-in-progress: false
 
 jobs:
@@ -38,7 +38,7 @@ jobs:
           git clone -q --depth 1 --branch props-site "$url" site
           mkdir -p "$RUNNER_TEMP/tsx" && npm i --prefix "$RUNNER_TEMP/tsx" --no-audit --no-fund tsx@4.19.2 >/dev/null
           node "$RUNNER_TEMP/tsx/node_modules/tsx/dist/cli.mjs" --tsconfig app/tsconfig.json app/scripts/picks/mlb-picks.ts site/picks
-          node app/scripts/picks/grade-picks.mjs site/picks || echo "grading failed"
+          node app/scripts/picks/grade-picks.mjs site/picks mlb || echo "grading failed"
           # the tracked totals model (no star): its ledger and picks, picks/mlb-totals/
           node "$RUNNER_TEMP/tsx/node_modules/tsx/dist/cli.mjs" --tsconfig app/tsconfig.json app/scripts/picks/mlb-totals.ts site/picks || echo "::warning::tracked totals failed"
           cd site

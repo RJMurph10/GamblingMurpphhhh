@@ -89,7 +89,6 @@ describe("stars from a rule's record", () => {
       "lead-b2b-blocks",
       "nba-prop-strong",
       "nba-reb-strong",
-      "nba-total",
       "nfl-preseason-dog",
       "nfl-qb-over",
       "nfl-wind-strong",
@@ -103,6 +102,8 @@ describe("stars from a rule's record", () => {
     expect(starsOf("nhl-blocks")).toBe(2);
     expect(starsOf("nfl-underdog")).toBe(2);
     expect(starsOf("nfl-wind")).toBe(1);
+    // graded at the opener, which is mostly gone before a pick can go out
+    expect(starsOf("nba-total")).toBe(1);
     // exhibition games
     expect(starsOf("mlb-spring-under")).toBe(2);
     expect(starsOf("nhl-preseason-under")).toBe(1);
@@ -124,7 +125,7 @@ describe("stars from a rule's record", () => {
     expect(starsLive("nfl-weather-wr", [50, 8])).toBe(1);
   });
 
-  it("knows the strong wind spots: 15+ mph, weeks 9 to 18", () => {
+  it("knows the strong wind spots: 15+ mph, week 9 through the playoffs", () => {
     expect(nflWeekOf("2026-09-10T00:20Z")).toBe(1);
     expect(nflWeekOf("2026-12-29T01:15Z")).toBe(16);
     expect(nflWeekOf("2025-11-03T01:20Z")).toBe(9);
@@ -132,7 +133,7 @@ describe("stars from a rule's record", () => {
     expect(isStrongWind(14.6, "2026-12-27T18:00Z")).toBe(true);
     expect(isStrongWind(12, "2026-12-27T18:00Z")).toBe(false);
     expect(isStrongWind(20, "2026-10-11T17:00Z")).toBe(false);
-    expect(isStrongWind(20, "2027-01-17T18:00Z")).toBe(false);
+    expect(isStrongWind(20, "2027-01-17T18:00Z")).toBe(true);
   });
 
   it("holds QB overs to 12% from December 27 and leaves earlier picks alone", () => {

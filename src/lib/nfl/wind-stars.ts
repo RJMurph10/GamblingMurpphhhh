@@ -1,7 +1,7 @@
 /**
- * The strong version of the NFL wind under: 15+ mph from week 9 to the end of the regular season. Chosen on 1999
- * to 2021 (219-150), then 34-17 on 2022 to 2026, up in every season. In weeks 1 to 8 the same wind is a loser
- * (124-122 since 1999). research/roi/nfl_three_stars.md
+ * The strong version of the NFL wind under: 15+ mph from week 9 through the playoffs. Chosen on the regular seasons of 1999
+ * to 2021 (219-150), then 34-17 on 2022 to 2026, up in every season. The playoffs took no part in that and went
+ * 23-9-3 since 1999. In weeks 1 to 8 the same wind is a loser (124-122). research/roi/nfl_three_stars.md, nfl_playoffs.md
  */
 export const STRONG_WIND_MPH = 15;
 export const STRONG_WIND_WEEK = 9;
@@ -26,5 +26,5 @@ export function nflWeekOf(kickoff: string): number {
 export function isStrongWind(mph: number | null | undefined, kickoff: string | undefined): boolean {
   if (mph == null || !kickoff || Math.round(mph) < STRONG_WIND_MPH) return false;
   const week = nflWeekOf(kickoff);
-  return week >= STRONG_WIND_WEEK && week <= 18;
+  return week >= STRONG_WIND_WEEK;
 }

@@ -9,7 +9,7 @@
  * close = ESPN's closing line once the game is final (pickcenter), else the last line seen before tip.
  * clv = points the closing line moved toward the pick from the line it was posted at (beat the close > 0).
  *
- *   node scripts/picks/grade-picks.mjs <picks-dir>
+ *   node scripts/picks/grade-picks.mjs <picks-dir> [league...]      (default: every league)
  */
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -164,7 +164,9 @@ export function gradeShop(p, score) {
 
 async function main() {
   const now = Date.now();
+  const only = process.argv.slice(3);
   for (const [league, path] of Object.entries(LEAGUES)) {
+    if (only.length && !only.includes(league)) continue;
     let files = [];
     try {
       files = (await readdir(join(DIR, league)))

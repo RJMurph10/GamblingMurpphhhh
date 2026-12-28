@@ -50,13 +50,15 @@ export function picksOf(r: WcbbModelRow, stamp: string): WcbbSaved[] {
     latestAt: stamp,
   };
   const out: WcbbSaved[] = [];
+  // the number that can be bet right now; the model picks off the opener
+  const total = g.odds?.total ?? r.best?.line ?? 0;
   if (r.best)
     out.push({
       ...base,
       id: `${g.id}-total`,
       market: "total",
-      pick: `${r.best.pick === "over" ? "Over" : "Under"} ${r.best.line}`,
-      line: r.best.line,
+      pick: `${r.best.pick === "over" ? "Over" : "Under"} ${total}`,
+      line: total,
       open: g.open?.total ?? null,
       model: one(r.pred.total),
       edge: one(r.best.edge),

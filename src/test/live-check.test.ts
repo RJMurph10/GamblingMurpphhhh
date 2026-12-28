@@ -171,7 +171,7 @@ describe("women's pick log", () => {
       shortMl: { pick: "home", price: -240, stars: 2 },
     } as unknown as WcbbModelRow;
     expect(picksOf(row, at).map((p) => [p.pick, p.line, p.tag])).toEqual([
-      ["Under 130", 130, "total"],
+      ["Under 131", 131, "total"],
       ["B -6", -6, "short-strong"],
       ["B ML", -240, "short-ml"],
     ]);

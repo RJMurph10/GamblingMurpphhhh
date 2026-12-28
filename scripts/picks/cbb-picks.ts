@@ -52,14 +52,16 @@ async function main() {
     const sp = r.spread;
     if (sp) {
       const team = sp.pick === "home" ? g.home.team.abbr : g.away.team.abbr;
-      const num = sp.pick === "home" ? sp.line : -sp.line;
+      // the number that can be bet right now; the model picks off the opener
+      const line = g.odds?.spread ?? sp.line;
+      const num = sp.pick === "home" ? line : -line;
       list.push({
         id: `${g.id}-spread`,
         game: `${g.away.team.abbr} @ ${g.home.team.abbr}`,
         tip: g.date,
         market: "spread",
         pick: `${team} ${num > 0 ? "+" : ""}${num}`,
-        line: sp.line,
+        line,
         open: g.open?.spread ?? null,
         model: Math.round(-r.pred.margin * 10) / 10,
         edge: Math.round(sp.edge * 10) / 10,
@@ -75,13 +77,14 @@ async function main() {
     const b = r.best;
     if (!b || b.rule !== "edge") continue;
     const dir = b.pick === "over" ? 1 : -1;
+    const line = g.odds?.total ?? b.line;
     list.push({
       id: `${g.id}-total`,
       game: `${g.away.team.abbr} @ ${g.home.team.abbr}`,
       tip: g.date,
       market: "total",
-      pick: `${b.pick === "over" ? "Over" : "Under"} ${b.line}`,
-      line: b.line,
+      pick: `${b.pick === "over" ? "Over" : "Under"} ${line}`,
+      line,
       open: g.open?.total ?? null,
       model: Math.round((b.line + dir * b.edge) * 10) / 10,
       edge: Math.round(b.edge * 10) / 10,
@@ -137,7 +140,10 @@ async function main() {
     console.log(`${day}: ${picks.length} ★ picks`);
   }
   if (!fresh.length || !TOPIC) return;
-  const lines = fresh.map((p) => `${"★".repeat(p.stars ?? 1)} ${p.pick} · ${p.game} (${p.edge} off the opener)`);
+  const lines = fresh.map(
+    (p) =>
+      `${"★".repeat(p.stars ?? 1)} ${p.pick} · ${p.game} (opened ${p.open ?? "?"}, ${p.edge} off)`,
+  );
   const res = await fetch(`https://ntfy.sh/${encodeURIComponent(TOPIC)}`, {
     method: "POST",
     headers: {
@@ -145,7 +151,7 @@ async function main() {
       Tags: "basketball",
       Priority: "high",
     },
-    body: `${lines.join("\n")}\nBet near this number: the edge is at the opener.`,
+    body: `${lines.join("\n")}\nThe edge is at the opener: skip it if the number has moved 2+ points.`,
   });
   console.log(`ntfy: ${res.status}`);
 }

@@ -48,13 +48,14 @@ export const TIER_RULES = {
   "nfl-wind-strong": {
     league: "NFL",
     name: "Under in 15+ mph wind, week 9 on",
-    won: 34,
-    lost: 17,
-    units: 13.9,
+    // playoffs included (23-9 since 1999, 4-1 since 2022)
+    won: 38,
+    lost: 18,
+    units: 16.5,
     up: 5,
     of: 5,
-    unseen: [257, 23.6],
-    full: { won: 253, lost: 167, units: 62.6, since: 1999 },
+    unseen: [289, 35.5],
+    full: { won: 276, lost: 176, units: 74.5, since: 1999 },
   },
   "nfl-wind": {
     league: "NFL",
@@ -409,6 +410,10 @@ export const TIER_RULES = {
     up: 4,
     of: 4,
     unseen: [618, 65.5],
+    cap: [
+      1,
+      "That's at the opener, which moves about 3 points before we can post. At 3 points worse: +2.7%, up 3 of 4 seasons",
+    ],
   },
   "nba-prop-strong": {
     league: "NBA",

@@ -5,6 +5,8 @@ import type { CbbGameDetail } from "./cbb";
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { withPollRanks } from "@/lib/shared/college-polls";
+import { atPosted } from "@/lib/shared/posted-lines";
+import { usePostedPicks } from "@/lib/shared/use-posted-picks";
 import {
   getCbbGameDetail,
   getCbbFinalRank,
@@ -74,9 +76,11 @@ export function useCbbRankings() {
   });
 }
 
-/** Model rows for the season (every finished game predicted from earlier games only). */
+/** Model rows for the season (every finished game predicted from earlier games only), graded at the number posted. */
 export function useCbbModel(games: CbbGame[]): CbbModelRow[] {
-  return useMemo(() => runCbbModel(games), [games]);
+  const posted = usePostedPicks("cbb");
+  const rows = useMemo(() => runCbbModel(games), [games]);
+  return useMemo(() => atPosted(rows, posted), [rows, posted]);
 }
 
 /** Box score and play-by-play for one game (refreshed every few seconds while it's live). */

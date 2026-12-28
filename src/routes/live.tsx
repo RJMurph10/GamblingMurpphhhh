@@ -156,12 +156,14 @@ function LivePage() {
         />
       </div>
       <p className="mb-4 text-xs leading-relaxed text-faint">
-        Games played after each rule was set, 1 unit each. Game picks were saved beforehand at the
-        line first posted. Some NFL prop picks from November were worked out from saved lines, not
-        posted. Game lines without a saved price count at −110. A rule can be in for the season or
-        just a few days. Under {LIVE_BETS} bets says little either way. After {LIVE_BETS}, a rule
-        that&apos;s losing by more than bad luck explains loses a star by itself. Two rules can pick
-        the same bet, so the total counts a few twice.{" "}
+        Games played after each rule was set, 1 unit each. Game picks were saved beforehand. NBA and
+        men&apos;s college picks logged before December 28 count at the opener, which was often gone
+        by then, so those records are a little generous. Later ones count at the number still there.
+        Some NFL prop picks from November were worked out from saved lines, not posted. Game lines
+        without a saved price count at −110. A rule can be in for the season or just a few days.
+        Under {LIVE_BETS} bets says little either way. After {LIVE_BETS}, a rule that&apos;s losing
+        by more than bad luck explains loses a star by itself. Two rules can pick the same bet, so
+        the total counts a few twice.{" "}
         <Link to="/stars" className="text-acc hover:underline">
           How stars work →
         </Link>

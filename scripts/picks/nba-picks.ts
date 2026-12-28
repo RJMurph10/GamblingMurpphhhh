@@ -15,12 +15,18 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { etDayKey } from "../../src/lib/nba/nba";
 import { runNbaModel } from "../../src/lib/nba/nba-model";
-import { fetchNbaInjuries, fetchNbaPriorTeams, fetchNbaSchedule } from "../../src/lib/nba/nba.server";
+import {
+  fetchNbaInjuries,
+  fetchNbaPriorTeams,
+  fetchNbaSchedule,
+} from "../../src/lib/nba/nba.server";
 import { starAdjust, type StarFile } from "../../src/lib/nba/star-absence";
 
 const OUT = process.argv[2] ?? "picks";
 const TOPIC = process.env.NTFY_TOPIC ?? "";
 const HOURS = 36;
+/** The number that can be bet right now; the model picks off the opener, which is often gone. */
+const nowOr = (now: number | null | undefined, open: number) => now ?? open;
 const signed = (n: number) => (n === 0 ? "PK" : n > 0 ? `+${n}` : String(n));
 
 interface Saved {
@@ -66,14 +72,16 @@ async function main() {
     const name = `${g.away.team.abbr} @ ${g.home.team.abbr}`;
     const day = etDayKey(g.date);
     const list = byDay.get(day) ?? [];
+    const total = r.total ? nowOr(g.odds?.total, r.total.line) : 0;
+    const spread = r.spread ? nowOr(g.odds?.spread, r.spread.line) : 0;
     if (r.total)
       list.push({
         id: `${g.id}-total`,
         game: name,
         tip: g.date,
         market: "total",
-        pick: `${r.total.pick === "over" ? "Over" : "Under"} ${r.total.line}`,
-        line: r.total.line,
+        pick: `${r.total.pick === "over" ? "Over" : "Under"} ${total}`,
+        line: total,
         open: g.odds?.totalOpen ?? null,
         model: Math.round(r.pred.total * 10) / 10,
         edge: Math.round(r.total.edge * 10) / 10,
@@ -89,8 +97,8 @@ async function main() {
         game: name,
         tip: g.date,
         market: "spread",
-        pick: `${r.spread.pick === "home" ? g.home.team.abbr : g.away.team.abbr} ${signed(r.spread.pick === "home" ? r.spread.line : -r.spread.line)}`,
-        line: r.spread.line,
+        pick: `${r.spread.pick === "home" ? g.home.team.abbr : g.away.team.abbr} ${signed(r.spread.pick === "home" ? spread : -spread)}`,
+        line: spread,
         open: g.odds?.spreadOpen ?? null,
         model: Math.round(r.pred.margin * 10) / 10,
         edge: Math.round(r.spread.edge * 10) / 10,
@@ -134,7 +142,9 @@ async function main() {
     console.log("no new ★ picks");
     return;
   }
-  const lines = fresh.map((p) => `★ ${p.pick} · ${p.game} (model ${p.model}, ${p.edge} off)`);
+  const lines = fresh.map(
+    (p) => `★ ${p.pick} · ${p.game} (opened ${p.open ?? "?"}, model ${p.model})`,
+  );
   console.log(lines.join("\n"));
   if (!TOPIC) {
     console.log("NTFY_TOPIC not set: no phone alert");
@@ -143,7 +153,7 @@ async function main() {
   const res = await fetch(`https://ntfy.sh/${encodeURIComponent(TOPIC)}`, {
     method: "POST",
     headers: { Title: `NBA ★ totals: ${fresh.length} new`, Tags: "basketball", Priority: "high" },
-    body: `${lines.join("\n")}\nBet near this number: the edge is at the opener.`,
+    body: `${lines.join("\n")}\nThe edge is at the opener: skip it if the number has moved 3+ points.`,
   });
   console.log(`ntfy: ${res.status}`);
   if (res.ok) {

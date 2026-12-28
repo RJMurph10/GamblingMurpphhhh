@@ -1,17 +1,19 @@
 name: NBA picks at the opener
 
-# Records the NBA model's spread and total picks the first time they appear (with the opening line),
-# tracks how the line moves after, and pushes new ★ totals to your phone through ntfy.sh (free) when
-# the NTFY_TOPIC secret is set. Files: props-site/picks/nba/<day>.json.
-# Also records college basketball ★ totals (cbb-picks.ts), NHL ★ moneylines (nhl-picks.ts) and grades finished picks for the site's Live
-# results panels (grade-picks.mjs → picks/<league>/season-<season>.json).
+# Records the NBA model's spread and total picks the first time they appear, at the number that can be bet right then
+# (the opener is kept beside it), tracks how the line moves after, and pushes new ★ totals to your phone through ntfy.sh (free)
+# when the NTFY_TOPIC secret is set. Files: props-site/picks/nba/<day>.json.
+# Also records men's and women's college basketball ★ picks, NHL ★ moneylines, the best big-book price on each, and grades
+# finished picks for the site's Live results panels (grade-picks.mjs → picks/<league>/season-<season>.json).
 # Also rebuilds this season's star list (nba/stars-<season>.json) for the star-absence total adjustment.
-# Runs 8:47am, 12:47pm, 4:47pm and 10:47pm Central, October through June.
+#
+# The edge is at the opener, and openers move fast: at a few runs a day NBA ★ totals went out about 3 points worse than the
+# opener (research/roi/bettable_lines.md). So each run stays up and checks every 10 minutes for about 3 hours, 8 AM to
+# midnight Central, October through June; the next one waits in line and takes over. ESPN's free feeds: no odds requests.
 
 on:
   schedule:
-    - cron: "47 14,18,22 * 1-6,10-12 *"
-    - cron: "47 4 * 1-6,10-12 *"
+    - cron: "*/20 * * 1-6,10-12 *"
   workflow_dispatch:
 
 permissions:
@@ -24,6 +26,7 @@ concurrency:
 jobs:
   picks:
     runs-on: ubuntu-latest
+    timeout-minutes: 200
     steps:
       - uses: actions/checkout@v4
         with:
@@ -31,36 +34,53 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Picks
+      - name: Picks, every 10 minutes
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
         run: |
-          set -e
           url="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
-          git clone -q --depth 1 --branch props-site "$url" site
-          mkdir -p "$RUNNER_TEMP/tsx" && npm i --prefix "$RUNNER_TEMP/tsx" --no-audit --no-fund tsx@4.19.2 >/dev/null
-          node app/scripts/picks/nba-stars.mjs site || echo "stars build failed; picks run without them"
-          STARS_FILE=site/nba/stars-$(node -e 'const d=new Date();const y=d.getUTCMonth()>=8?d.getUTCFullYear()+1:d.getUTCFullYear();console.log(`${y-1}-${String(y).slice(2)}`)').json \
-            node "$RUNNER_TEMP/tsx/node_modules/tsx/dist/cli.mjs" --tsconfig app/tsconfig.json app/scripts/picks/nba-picks.ts site/picks
-          # college basketball ★ totals (November to early April); a failure doesn't stop the rest
-          node "$RUNNER_TEMP/tsx/node_modules/tsx/dist/cli.mjs" --tsconfig app/tsconfig.json app/scripts/picks/cbb-picks.ts site/picks || echo "cbb picks failed"
-          # NHL ★ moneylines vs the opener (October to June); a failure doesn't stop the rest
-          node "$RUNNER_TEMP/tsx/node_modules/tsx/dist/cli.mjs" --tsconfig app/tsconfig.json app/scripts/picks/nhl-picks.ts site/picks || echo "nhl picks failed"
-          # women's college ★ picks (November to early April); a failure doesn't stop the rest
-          node "$RUNNER_TEMP/tsx/node_modules/tsx/dist/cli.mjs" --tsconfig app/tsconfig.json app/scripts/picks/wcbb-picks.ts site || echo "wcbb picks failed"
-          # the best big book's price on each new pick, next to DraftKings' (saved lines, no odds requests)
-          node "$RUNNER_TEMP/tsx/node_modules/tsx/dist/cli.mjs" --tsconfig app/tsconfig.json app/scripts/picks/best-price.ts site nba cbb nhl || echo "best prices failed"
-          # grade finished picks and rebuild the season files the site reads
-          node app/scripts/picks/grade-picks.mjs site/picks || echo "grading failed"
-          cd site
-          git config user.name "line-history-bot"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
-          git commit -q -m "NBA picks $(date -u +%Y-%m-%dT%H:%MZ)"
-          for attempt in 1 2 3 4 5; do
-            if git push -q origin props-site; then exit 0; fi
-            git pull -q --rebase origin props-site
-            sleep $((attempt * 10))
+          git clone -q --depth 1 --branch props-site "$url" site || exit 1
+          git -C site config user.name "line-history-bot"
+          git -C site config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p "$RUNNER_TEMP/tsx" && npm i --prefix "$RUNNER_TEMP/tsx" --no-audit --no-fund tsx@4.19.2 >/dev/null || exit 1
+          run() { timeout 300 node "$RUNNER_TEMP/tsx/node_modules/tsx/dist/cli.mjs" --tsconfig app/tsconfig.json "$@"; }
+          season=$(node -e 'const d=new Date();const y=d.getUTCMonth()>=8?d.getUTCFullYear()+1:d.getUTCFullYear();console.log(`${y-1}-${String(y).slice(2)}`)')
+          stop=$(( $(date +%s) + 170 * 60 ))
+          fails=0
+          stars=0
+          while :; do
+            ok=true
+            # always start from what's published: a push that lost a race is simply worked out again
+            { git -C site fetch -q --depth 1 origin props-site && git -C site reset -q --hard FETCH_HEAD && git -C site clean -qfd; } || ok=false
+            if $ok; then
+              # box scores and the star list: once an hour is plenty
+              if [ $(( $(date +%s) - stars )) -gt 3300 ]; then
+                node app/scripts/picks/nba-stars.mjs site && stars=$(date +%s) || echo "stars build failed; picks run without them"
+              fi
+              STARS_FILE="site/nba/stars-$season.json" run app/scripts/picks/nba-picks.ts site/picks || { echo "nba picks failed"; ok=false; }
+              # college basketball ★ picks (November to early April) and the NHL; a failure doesn't stop the rest
+              run app/scripts/picks/cbb-picks.ts site/picks || echo "cbb picks failed"
+              run app/scripts/picks/wcbb-picks.ts site || echo "wcbb picks failed"
+              run app/scripts/picks/nhl-picks.ts site/picks || echo "nhl picks failed"
+              # the best big book's price on each new pick, next to DraftKings' (saved lines, no odds requests)
+              run app/scripts/picks/best-price.ts site nba cbb nhl || echo "best prices failed"
+              # grade finished picks and rebuild the season files the site reads
+              node app/scripts/picks/grade-picks.mjs site/picks nba cbb wcbb nhl || echo "grading failed"
+              git -C site add -A
+              if git -C site diff --cached --quiet; then
+                $ok && fails=0
+              else
+                git -C site commit -q -m "NBA picks $(date -u +%Y-%m-%dT%H:%MZ)"
+                if git -C site push -q origin HEAD:props-site; then $ok && fails=0; else ok=false; fi
+              fi
+            fi
+            $ok || fails=$((fails + 1))
+            [ "$fails" -ge 4 ] && { echo "four checks in a row failed"; exit 1; }
+            # midnight to 8 AM Central: one check per run
+            hour=$((10#$(TZ=America/Chicago date +%H)))
+            [ "$hour" -lt 8 ] && break
+            [ "$(date +%s)" -ge "$stop" ] && break
+            sleep 600
           done
-          exit 1
+          [ "$fails" -gt 0 ] && exit 1
+          exit 0
