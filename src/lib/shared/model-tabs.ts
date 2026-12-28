@@ -470,6 +470,13 @@ function hoopsTotalRule(league: HoopsLeague, b: NonNullable<HoopsRow["best"]>) {
   return b.rule === "edge" ? { rule: "cbb-total-strong" } : { ruleName: "MAAC conference unders" };
 }
 
+/** Men's college: once the line is this far past our number, totals and spreads both lost from there (research/roi/every_rule.md). */
+export const CBB_PASS_MOVE = 2;
+const passNote = (league: HoopsLeague, status: string | undefined, clv?: number | null) =>
+  league === "cbb" && status === "scheduled" && clv != null && clv >= CBB_PASS_MOVE
+    ? ` · line moved ${clv}, pass`
+    : "";
+
 export function hoopsLines(rows: HoopsRow[], league: HoopsLeague): LinePick[] {
   const college = league === "cbb" || league === "wcbb";
   return rows.flatMap((r) => {
@@ -513,7 +520,7 @@ export function hoopsLines(rows: HoopsRow[], league: HoopsLeague): LinePick[] {
         market: "spread",
         side: s.pick,
         line: s.pick === "home" ? s.line : -s.line,
-        model: `${s.edge.toFixed(1)} pts off the line`,
+        model: `${s.edge.toFixed(1)} pts off the line${stars ? passNote(league, game.status, s.clv) : ""}`,
         result: s.result,
         stars,
         rule: stars ? (stars === 3 ? "cbb-spread-strong" : "cbb-spread") : undefined,
@@ -530,7 +537,7 @@ export function hoopsLines(rows: HoopsRow[], league: HoopsLeague): LinePick[] {
         market: "total",
         side: t.pick,
         line: t.line,
-        model: `${t.edge.toFixed(1)} pts off the line`,
+        model: `${t.edge.toFixed(1)} pts off the line${same ? passNote(league, game.status, t.clv) : ""}`,
         result: t.result,
         stars: nba ? starsOf("nba-total") : same ? (b!.stars ?? starsOf("wnba-total")) : 0,
         backtest: same && early,
@@ -545,7 +552,9 @@ export function hoopsLines(rows: HoopsRow[], league: HoopsLeague): LinePick[] {
           market: "total",
           side: b.pick,
           line: b.line,
-          model: b.edge ? `${b.edge.toFixed(1)} pts off the line` : undefined,
+          model: b.edge
+            ? `${b.edge.toFixed(1)} pts off the line${passNote(league, game.status, b.clv)}`
+            : undefined,
           result: b.result,
           stars: b.stars ?? starsOf("wnba-total"),
           ...hoopsTotalRule(league, b),

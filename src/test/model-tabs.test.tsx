@@ -182,6 +182,28 @@ describe("a league's picks", () => {
     expect([a.every, a.stars]).toEqual([true, 0]);
     expect([b.every, b.rule, b.backtest]).toEqual([false, "mlb-under", true]);
   });
+  it("men's college: says pass once the line is two points past our number", () => {
+    const row = (clv: number, status = "scheduled") =>
+      ({
+        game: {
+          id: "4",
+          date: "2026-12-30T00:00Z",
+          status,
+          away: { team: { abbr: "A" }, score: null },
+          home: { team: { abbr: "B" }, score: null },
+          odds: { mlHome: -200, mlAway: 170 },
+        },
+        moneyline: { pick: "home", prob: 0.6, result: null, units: null },
+        spread: { pick: "home", line: -4.5, edge: 6.2, result: null, stars: 2, clv },
+        total: null,
+      }) as never;
+    const note = (clv: number, league: "cbb" | "wcbb" = "cbb", status?: string) =>
+      hoopsLines([row(clv, status)], league).find((p) => p.market === "spread")?.model;
+    expect(note(1.5)).toBe("6.2 pts off the line");
+    expect(note(2)).toBe("6.2 pts off the line · line moved 2, pass");
+    expect(note(3, "wcbb")).toBe("6.2 pts off the line");
+    expect(note(3, "cbb", "live")).toBe("6.2 pts off the line");
+  });
   it("college basketball: leaves out schools below Division I and winners without a price", () => {
     const row = (o: object, units: number | null) => ({
       game: {

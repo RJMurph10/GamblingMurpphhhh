@@ -570,6 +570,11 @@ export const TIER_RULES = {
     up: 4,
     of: 4,
     unseen: [357, 84],
+    cap: [
+      2,
+      "All of its profit is in getting the number early: 404-382, −1.9% at the last line before the game",
+    ],
+    note: "Pass once the line is 2+ points past our number: from there it lost in all three past seasons",
   },
   "cbb-spread-strong": {
     league: "Men's college",
@@ -744,6 +749,7 @@ export const TIER_RULES = {
     units: 44.1,
     up: 3,
     of: 3,
+    note: "Graded at the opener. At the last line it was 146-125, +2.9%, so it has to be bet early",
   },
   "mlb-under": {
     league: "MLB",
