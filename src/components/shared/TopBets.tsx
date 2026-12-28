@@ -41,17 +41,20 @@ function Result({ b }: { b: TopBet }) {
   );
 }
 
-function BetRow({ b, rank }: { b: TopBet; rank: number }) {
+/** `rank` null: a plain list, not a ranking. */
+function BetRow({ b, rank }: { b: TopBet; rank: number | null }) {
   const rule = ruleOf(b);
-  const top = rank <= PODIUM;
+  const top = rank !== null && rank <= PODIUM;
   const league = LEAGUES.find((l) => l.id === b.league)?.short ?? b.league;
   const body = (
     <>
-      <span
-        className={`w-7 shrink-0 text-center font-disp font-bold tabular-nums ${top ? "text-3xl leading-8 text-acc" : "text-xl leading-7 text-mute"}`}
-      >
-        {rank}
-      </span>
+      {rank !== null ? (
+        <span
+          className={`w-7 shrink-0 text-center font-disp font-bold tabular-nums ${top ? "text-3xl leading-8 text-acc" : "text-xl leading-7 text-mute"}`}
+        >
+          {rank}
+        </span>
+      ) : null}
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm">
           <span className="font-mono text-acc" aria-label={`${b.stars} stars`}>
@@ -176,11 +179,19 @@ export function BetOfTheDay({ b, label = "Bet of the day" }: { b: TopBet; label?
   );
 }
 
-export function TopBetList({ bets, from = 0 }: { bets: TopBet[]; from?: number }) {
+export function TopBetList({
+  bets,
+  from = 0,
+  ranked = true,
+}: {
+  bets: TopBet[];
+  from?: number;
+  ranked?: boolean;
+}) {
   return (
     <ol className="divide-y divide-line/5">
       {bets.map((b, i) => (
-        <BetRow key={b.key} b={b} rank={from + i + 1} />
+        <BetRow key={b.key} b={b} rank={ranked ? from + i + 1 : null} />
       ))}
     </ol>
   );

@@ -31,6 +31,9 @@ The table above matches the page.
 - The top 3 stands out; ranks 4 to 10 did no better than 11 to 20.
 - Not capped per game: on some days several picks are from one game, and they can lose together.
 
+**Since then** the page also counts January to April 2026 and lacrosse: 2026 is 209-128 (+62.3u) for the bet of the day, 572-350 (+164.7u) for
+the top 3 and 1278-839 (+295.9u) for the top 10. Every year since 2022 is on the calendar: `research/calendar/README.md`.
+
 ## Saved lists
 
 `.github/workflows/top-bets.yml` opens the published page about every two hours from 8 AM to 10 PM ET and saves each day's list to props-site

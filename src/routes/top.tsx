@@ -5,13 +5,12 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
 import { PageTitle, Panel, PanelHeader } from "@/components/shared/booth";
 import { BetOfTheDay, recordOf, toneOf, TopBetList, unitsOf } from "@/components/shared/TopBets";
 import { useAllModels } from "@/components/home/use-all-models";
+import { useYearBets } from "@/components/home/use-year-bets";
 import { easternDayOf } from "@/lib/shared/home-dates";
-import { PODIUM, TOP, topDays, topRecord, type TopBet } from "@/lib/shared/top-bets";
-import { getTopFile } from "@/lib/shared/top-bets.functions";
+import { PODIUM, TOP, topRecord, type TopBet } from "@/lib/shared/top-bets";
 
 export const Route = createFileRoute("/top")({
   head: () => ({
@@ -66,23 +65,14 @@ function TopPage() {
   const today = now ? easternDayOf(now) : null;
   const day = picked ?? today;
   const year = (day ?? "2026").slice(0, 4);
-  const file = useQuery({
-    queryKey: ["top-bets", year],
-    queryFn: () => getTopFile({ data: { year } }),
-    staleTime: 5 * 60_000,
-    retry: 1,
-  });
-  const days = useMemo(
-    () => (now ? topDays(bets, file.data, now) : new Map<string, never>()),
-    [bets, file.data, now],
-  );
+  const { days, loading: reading } = useYearBets(year, bets, now);
   const cur = day ? days.get(day) : undefined;
   const list = cur?.bets ?? [];
   const keys = [...days.keys()].filter((d) => d.startsWith(year)).sort();
   const inYear = keys.flatMap((d) => [days.get(d)!]);
-  const loading = !betsReady && !list.length;
+  const loading = (!betsReady || reading) && !list.length;
   const past = !!(day && today && day < today);
-  const tag = betsReady ? `${year} so far` : "Adding up…";
+  const tag = betsReady && !reading ? `${year} so far` : "Adding up…";
   const three = topRecord(list.slice(0, PODIUM));
   const ten = topRecord(list);
   const relative = day === today ? "Today" : today && day === shift(today, 1) ? "Tomorrow" : null;

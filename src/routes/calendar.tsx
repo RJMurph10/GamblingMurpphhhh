@@ -1,6 +1,7 @@
 /**
  * The calendar (owner, Dec 27): what the models' ★ best bets made each day, every league together, with the
- * month's and the year's units. Tap a day for its leagues. This season is graded on the page exactly as the
+ * month's and the year's units. Tabs show every bet, or only the bet of the day, the top 3 or the top 10 (the Top
+ * Bets page's lists), and a day opens to its lines and props. This season is graded on the page exactly as the
  * home page grades it; earlier ones come from a saved backtest (data/shared/calendar-past.json).
  */
 import { useEffect, useMemo, useState } from "react";
@@ -8,9 +9,12 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Panel } from "@/components/shared/booth";
 import { SeasonSelect } from "@/components/shared/SeasonSelect";
+import { BetOfTheDay, TopBetList } from "@/components/shared/TopBets";
 import { useAllModels } from "@/components/home/use-all-models";
+import { useYearBets } from "@/components/home/use-year-bets";
 import {
   addDays,
+  daysOfBets,
   leaguesOn,
   mergeDays,
   monthWeeks,
@@ -22,6 +26,7 @@ import {
 import { easternDayOf } from "@/lib/shared/home-dates";
 import { LEAGUE_LOGOS } from "@/lib/shared/league-logos";
 import { LEAGUES } from "@/lib/shared/leagues";
+import { PODIUM, TOP, type TopBet } from "@/lib/shared/top-bets";
 
 export const Route = createFileRoute("/calendar")({
   head: () => ({
@@ -126,8 +131,63 @@ function Leagues({ list }: { list: [string, DayRec][] }) {
 const arrow =
   "grid size-9 place-items-center rounded-lg text-lg text-mute ring-1 ring-line/10 hover:text-foreground disabled:opacity-25";
 
+/** What the calendar adds up: every ★ bet, or the first `n` of each day's ranking. */
+const VIEWS = [
+  { id: "all", label: "All bets", n: 0 },
+  { id: "one", label: "Bet of the day", n: 1 },
+  { id: "three", label: "Top 3", n: PODIUM },
+  { id: "ten", label: "Top 10", n: TOP },
+] as const;
+type View = (typeof VIEWS)[number]["id"];
+
+function ViewTabs({ value, onChange }: { value: View; onChange: (v: View) => void }) {
+  return (
+    <div
+      role="tablist"
+      aria-label="Which bets"
+      className="mb-4 flex gap-1 rounded-xl bg-line/5 p-1 ring-1 ring-line/10"
+    >
+      {VIEWS.map((v) => (
+        <button
+          key={v.id}
+          type="button"
+          role="tab"
+          aria-selected={value === v.id}
+          onClick={() => onChange(v.id)}
+          className={`min-w-0 flex-auto whitespace-nowrap rounded-lg px-2 py-2 text-xs font-semibold sm:text-sm ${
+            value === v.id ? "bg-acc text-black" : "text-mute hover:text-foreground"
+          }`}
+        >
+          {v.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** A day's bets in the calendar's All tab: closed until asked for, some days have over a hundred. */
+function DayBets({ bets }: { bets: TopBet[] }) {
+  const [open, setOpen] = useState(false);
+  if (!bets.length) return null;
+  return (
+    <div className="-mx-4 -mb-4 mt-2">
+      {open ? <TopBetList bets={bets} ranked={false} /> : null}
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+        className="w-full border-t border-line/10 px-4 py-3 text-sm text-mute hover:text-foreground"
+      >
+        {open ? "Hide the bets" : `Show the ${bets.length === 1 ? "bet" : `${bets.length} bets`}`}
+      </button>
+    </div>
+  );
+}
+
 function CalendarPage() {
-  const { probes, shown, complete } = useAllModels();
+  const { probes, shown, complete, bets: liveBets, betsReady } = useAllModels();
+  const [view, setView] = useState<View>("all");
+  const [now, setNow] = useState<number | null>(null);
   const past = useQuery({
     queryKey: ["calendar-past"],
     queryFn: async () =>
@@ -140,16 +200,32 @@ function CalendarPage() {
   const [picked, setPicked] = useState<string | null>(null);
   useEffect(() => {
     const d = easternDayOf(new Date());
+    setNow(Date.now());
     setToday(d);
     setMonth(d.slice(0, 7));
     setPicked(d);
   }, []);
 
-  const all = useMemo(() => {
+  const n = VIEWS.find((v) => v.id === view)!.n;
+  const yearShown = month?.slice(0, 4) ?? "";
+  const yearBets = useYearBets(yearShown, liveBets, now);
+  const every = useMemo(() => {
     const live: LeagueDays = {};
     for (const m of shown ?? []) if (m.days) live[m.league] = m.days;
     return mergeDays(past.data ?? {}, live);
   }, [past.data, shown]);
+  // the same day-by-league records, from the ranked bets alone
+  const ranked = useMemo(() => {
+    const by: Record<string, TopBet[]> = {};
+    if (n)
+      for (const d of yearBets.days.values())
+        for (const b of d.bets.slice(0, n)) (by[b.league] ??= []).push(b);
+    return Object.fromEntries(
+      Object.entries(by).map(([league, list]) => [league, daysOfBets(list)]),
+    ) as LeagueDays;
+  }, [yearBets.days, n]);
+  const all = n ? ranked : every;
+  const allDays = useMemo(() => addDays(...Object.values(every)), [every]);
   const days = useMemo(() => addDays(...Object.values(all)), [all]);
 
   if (!today || !month)
@@ -164,23 +240,35 @@ function CalendarPage() {
 
   const year = month.slice(0, 4);
   const thisYear = today.slice(0, 4);
-  const first = Object.keys(days).sort()[0]?.slice(0, 7) ?? month;
+  const first = Object.keys(allDays).sort()[0]?.slice(0, 7) ?? month;
   const last = today.slice(0, 7);
   const years = Array.from({ length: Number(thisYear) - Number(first.slice(0, 4)) + 1 }, (_, i) =>
     String(Number(thisYear) - i),
   );
   // last year too: its winter seasons can still be this page's to grade
-  const loading = past.isLoading || (!shown && Number(year) >= Number(thisYear) - 1);
+  const recent = Number(year) >= Number(thisYear) - 1;
+  const loading =
+    past.isLoading || (n ? yearBets.loading || (recent && !betsReady) : recent && !shown);
   const go = (to: string) => {
     const m = to < first ? first : to > last ? last : to;
     setMonth(m);
     setPicked(m === last ? today : null);
   };
   // the site started posting picks in the fall of 2026
-  const tag = year < "2026" ? "Backtest" : year === "2026" ? "Part backtest" : "";
+  // the ranking itself was set on December 26, 2026, so its whole year is a backtest
+  const tag =
+    year < "2026" || (n && year === "2026") ? "Backtest" : year === "2026" ? "Part backtest" : "";
   const monthName = LONG.format(atNoon(`${month}-01`));
   const pickedRec = picked ? totalFor(days, picked) : null;
   const monthLeagues = leaguesOn(all, month);
+  const top = (picked && n ? yearBets.days.get(picked)?.bets.slice(0, n) : null) ?? [];
+  const seen = new Set<string>();
+  const dayBets =
+    picked && !n
+      ? yearBets.bets
+          .filter((b) => easternDayOf(b.when) === picked && !seen.has(b.key) && seen.add(b.key))
+          .sort((a, b) => b.stars - a.stars || a.league.localeCompare(b.league))
+      : [];
 
   return (
     <>
@@ -193,6 +281,7 @@ function CalendarPage() {
           options={years.map((y) => ({ value: y, label: y }))}
         />
       ) : null}
+      <ViewTabs value={view} onChange={setView} />
       <div className="mb-4 grid grid-cols-2 gap-3">
         <Total
           label={`${monthName} ${year}`}
@@ -298,8 +387,21 @@ function CalendarPage() {
               </span>
             ) : null}
           </div>
-          {pickedRec && played(pickedRec) ? (
-            <Leagues list={leaguesOn(all, picked)} />
+          {n && top.length ? (
+            <div className="-mx-4 -mb-4 mt-3">
+              {n === 1 ? (
+                <div className="px-4">
+                  <BetOfTheDay b={top[0]} />
+                </div>
+              ) : (
+                <TopBetList bets={top} />
+              )}
+            </div>
+          ) : pickedRec && played(pickedRec) ? (
+            <>
+              <Leagues list={leaguesOn(all, picked)} />
+              <DayBets key={picked} bets={dayBets} />
+            </>
           ) : (
             <p className="mt-1 text-sm text-mute">
               {picked === today ? "No ★ bets finished yet today." : "No ★ bets this day."}
@@ -347,7 +449,16 @@ function CalendarPage() {
         </Panel>
       ) : null}
 
+      {yearBets.failed ? (
+        <p className="mb-4 text-center text-sm text-loss">
+          Past bets didn&apos;t load, so some days are missing. Reload the page to try again.
+        </p>
+      ) : null}
+
       <p className="font-mono text-[10px] leading-relaxed text-faint">
+        {n
+          ? "The bet of the day, top 3 and top 10 are each day's highest graded ★ bets, in the Top 10 page's order. That order was set on December 26, 2026, knowing how these days turned out, so expect less from here on. "
+          : ""}
         ★ best bets on games and player props, 1 unit each, on the day the game was played
         (Eastern). <b>Not all of these were posted before the games.</b> Past seasons are a
         backtest: today&apos;s rules at the lines saved back then. Many of those rules were built

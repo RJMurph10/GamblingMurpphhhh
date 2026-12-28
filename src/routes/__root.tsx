@@ -308,6 +308,17 @@ function LeagueMenu({ league, pathname }: { league: League; pathname: string }) 
 function SiteHeader() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const league = leagueFromPath(pathname);
+  // on a phone the row is wider than the screen: bring the open page's tab into view
+  const navRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = navRef.current;
+    const on = el?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!el || !on) return;
+    const box = el.getBoundingClientRect();
+    const tab = on.getBoundingClientRect();
+    if (tab.right > box.right || tab.left < box.left)
+      el.scrollLeft += tab.left - box.left - (box.width - tab.width) / 2;
+  }, [pathname]);
   const nav =
     isHome(pathname)
       ? homeNav
@@ -338,7 +349,7 @@ function SiteHeader() {
     <header className="glass sticky top-0 z-40 rounded-none border-x-0 border-t-0 bg-background/90! backdrop-blur-md">
       <div className="mx-auto flex max-w-[1400px] items-center gap-4 px-4 py-3 sm:px-5">
         <LeagueMenu league={league} pathname={pathname} />
-        <nav className="-mx-1 flex min-w-0 flex-1 items-center gap-1 overflow-x-auto px-1">
+        <nav ref={navRef} className="-mx-1 flex min-w-0 flex-1 items-center gap-1 overflow-x-auto px-1">
           {nav.map((item) => (
             <Link
               key={item.to}
