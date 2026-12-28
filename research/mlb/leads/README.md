@@ -23,7 +23,32 @@ star absences and park shapes. This round added:
 So a rule needs more than a good record. The game leads were rechecked on **2011-20 closing totals at -110** (22,688 games
 that took no part in either scan). Of 120 game rules good in both newer periods, 23% won there.
 
-## Leads worth following
+## Sharpened (December 28, 2026): use these versions
+
+A cut was kept only if the bets it drops broke even or lost (owner's rule) and what's left was up in every group of
+seasons. About 80 cuts were tried, so expect less than these numbers.
+
+| Lead | Before | After | Bets dropped |
+|---|---|---|---|
+| 1. New home starter (10 or fewer career starts), day game after a night game, **total 8.5+**: under | 659-515, +82.4u, +6.7% | **442-310, +90.0u, +11.5%** | 217-205, -7.7u |
+| 2. **Better-half bullpen**, day game, **total 8.5 or lower**: starter's earned runs under | 346-252, +55.2u, +9.2% | **441-289, +103.6u, +14.2%** | best half, total over 8.5: 229-198, +1.2u |
+| 3. Wasteful starter, hits allowed under, **line 4.5+** | 491-357, +75.9u, +9.0% | **473-329, +83.6u, +10.4%** | 18-28, -7.6u |
+| 4. Strong road bats under 65F, **totals model leans under too**: under | 589-464, +70.7u, +6.4% | **484-365, +74.1u, +8.3%** | 105-99, -3.4u |
+| 5. Wrigley wind in 5+ mph, **June on**: under | 225-173, +30.3u, +7.2% | **154-103, +36.2u, +13.1%** | 71-70, -5.9u |
+
+- **1:** 2011-15 +12%, 2016-20 +9%, 2021-26 +13%. Up 14 of 16 seasons, four of the last five. Also +12.4% at the 2021-26 close and
+  +12.7% at FanDuel. Nearby limits hold (3 to 15 career starts: +9.7% to +12.6%). Experienced starters in the same spot: +0.5%. New
+  starters without the day-after-night: -3.8%. So it takes both. 95% range +4.8% to +17.9%.
+- **2:** 2024 +17%, 2025 +17%, 2026 +11%; +13.2% at the close. The bullpen grade is now the average of three box score measures (hits, walks
+  and homers; FIP; ERA), so the site can work it out live. Weaker bullpens, same spot: 349-307, -6.5u. Night games still don't work.
+  The total is the closing total adjusted for its price.
+- **3:** 2024 +13%, 2025 +12%, 2026 +9%; +8.4% at the close. Low-strikeout pitchers do better (+13.3%), but the bets that cut would drop still
+  made +4.7%, so it stays out.
+- **4:** still the shakiest: +2% in 2011-15, 0% in 2016-20, +19% since. With forecast error, 2021-26 drops from about +67u to +65u.
+- **5:** about 17 bets a season; +2% in 2011-15, then +19% and +20%. With wind forecast error, +31.3u.
+- Leads 1, 4 and 5 rarely overlap (26 games in 16 seasons).
+
+## Leads worth following (as first found)
 ### 1. Inexperienced home starter, day game after a night game: under (opening total)
 Home starter has 10 or fewer career starts (counted from 2010) and it's a day game the day after a night game.
 
@@ -72,7 +97,7 @@ About 25 bets a season.
 - **Cold-weather unders alone:** +3.2% at the open since 2021, but -3.6% in 2011-20 and down in 2025 and 2026.
 - **Heat overs:** +1.1% at the open. Wind blowing out in general: -2.0%.
 
-Files: `t1.py`, `t2.py` traits on props; `t3.py` opening game lines; `t4.py` to `t9.py` follow-ups. Paths are local.
+Files: `t1.py`, `t2.py` traits on props; `t3.py` opening game lines; `t4.py` to `t9.py` follow-ups; `t10.py` to `t13.py` sharpening. Paths are local.
 
 The information used here was obtained free of charge from and is copyrighted by Retrosheet. Interested parties
 may contact Retrosheet at "www.retrosheet.org".
