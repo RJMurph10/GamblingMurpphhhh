@@ -28,7 +28,7 @@ Men's totals before December's changes were picked under the older, wider rule.
    Men's college lines are pulled once a day (3:33 PM Central), so most of those prices show late in the day.
 3. **Faster news:** the injury job was set for every 10 minutes, but GitHub ran it every 4 to 6 hours. Each run now stays up about 3 hours and checks every
    5 minutes, 9 AM to 11 PM Central. New NBA watch: a 20+ point scorer newly ruled out logs the other side and the under at that moment
-   (`nba-news.mjs`, tracked, rules fixed before the first pick).
+   (`nba-news.mjs`, tracked, rules fixed before the first pick). **Replayed later that day: it lost (21-35), so it only logs** (`backfill_dec_28.md`).
 4. **MLB under loses its star** from the 2027 season (984-874, +8.3u at real prices, up 3 of 5). Still logged as tracked; picks up to 2026 keep theirs. The other
    losing spreads (men's college, NFL underdogs) stay: too few bets to cut. The NBA ★ spread was already gone on December 7.
 5. **One-game limit:** bets on one game barely move together (`one_game_limit.md`). At most two per game in places 4 to 10 of the top ten, from December 29.

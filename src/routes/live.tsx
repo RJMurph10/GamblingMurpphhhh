@@ -151,7 +151,7 @@ function LivePage() {
         <Tile
           label="Best price is worth"
           value={shop?.bets ? `${signed(shop.best - shop.dk)}u` : "—"}
-          note={shop?.bets ? `on ${shop.bets} picks, vs DraftKings` : "counting from Dec 28"}
+          note={shop?.bets ? `on ${shop.bets} ★ picks, vs DraftKings` : "counting from Dec 28"}
           cls={shop?.bets ? tone(shop.best - shop.dk) : "text-mute"}
         />
       </div>

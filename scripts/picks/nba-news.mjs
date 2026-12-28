@@ -9,11 +9,13 @@
  *   - the star has played 60%+ of his team's last 15 games (the lines already know about long absences),
  *   - his team's next game is within 36 hours and hasn't started,
  *   - one spread and one total a game, on the first star ruled out.
- * Why: research/nba (claude/nba-winner-model.md): knowing who plays was worth +10.8% against the opener, part of it
+ * REPLAY (same day, after the rules were fixed; research/roi/backfill_dec_28.md): on the injury reports and lines saved
+ * November 7 to December 27, the other side went 21-35 (-15.9u) and the under 28-28 (-2.5u); even at the opener the other
+ * side was 23-33. So this only logs, to see what a 5-minute check does. No phone alert, and don't bet it.
+ * Why it was tried: research/nba (claude/nba-winner-model.md): knowing who plays was worth +10.8% against the opener, part of it
  * hindsight; the total closes only about half of a star's absence (star-absence.ts).
  *
- *   node scripts/picks/nba-news.mjs <props-site dir> [--alerts file]
- *   node scripts/picks/nba-news.mjs --send <file>         (NTFY_TOPIC: phone alert, after the push)
+ *   node scripts/picks/nba-news.mjs <props-site dir>
  *   → nba/news-<season>.json { updated, status: { id: status }, events }, picks/nba/<ET day>.json
  */
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -119,9 +121,6 @@ export function gameOf(e) {
 
 async function main() {
   const site = process.argv[2];
-  const alerts = process.argv.includes("--alerts")
-    ? process.argv[process.argv.indexOf("--alerts") + 1]
-    : null;
   const now = Date.now();
   const stamp = new Date(now).toISOString();
   const d = new Date(now);
@@ -211,26 +210,13 @@ async function main() {
       file,
       JSON.stringify({ updated: stamp, status: watched, events: old.events.slice(-300) }),
     );
-  if (alerts) await writeFile(alerts, JSON.stringify(sent));
   console.log(
     `nba news: ${Object.keys(watched).length} stars watched, ${fresh.length} newly out, ${sent.length} picks`,
   );
 }
 
-async function send(file) {
-  const picks = await read(file, []);
-  const topic = process.env.NTFY_TOPIC ?? "";
-  if (!picks.length || !topic) return;
-  const r = await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}`, {
-    method: "POST",
-    headers: { Title: "NBA injury news (tracked, no star)", Tags: "basketball" },
-    body: picks.map((p) => `${p.game}: ${p.note}. ${p.pick}`).join("\n"),
-  });
-  console.log(`ntfy: ${r.status}`);
-}
-
 if (process.argv[1]?.endsWith("nba-news.mjs"))
-  (process.argv[2] === "--send" ? send(process.argv[3]) : main()).catch((e) => {
+  main().catch((e) => {
     console.error(e);
     process.exit(1);
   });

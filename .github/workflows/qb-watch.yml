@@ -44,8 +44,6 @@ jobs:
           node-version: 22
 
       - name: Check every 5 minutes, log and publish
-        env:
-          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
         run: |
           url="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
           git clone -q --depth 1 --branch props-site "$url" site-repo || exit 1
@@ -60,7 +58,6 @@ jobs:
             # always start from what's published: a push that lost a race is simply worked out again
             ok=true
             git -C site-repo fetch -q --depth 1 origin props-site && git -C site-repo reset -q --hard FETCH_HEAD && git -C site-repo clean -qfd || ok=false
-            rm -f nba-alerts.json
             if $ok && { [ "$month" -ge 9 ] || [ "$month" -le 2 ]; }; then
               # player values: rebuild when missing or more than 20 hours old
               pv="site-repo/nfl/player-values-$season.json"
@@ -82,7 +79,7 @@ jobs:
               fi
             fi
             if $ok && { [ "$month" -ge 10 ] || [ "$month" -le 6 ]; }; then
-              node app/scripts/picks/nba-news.mjs site-repo --alerts nba-alerts.json || echo "nba news check failed"
+              node app/scripts/picks/nba-news.mjs site-repo || echo "nba news check failed"
             fi
             if $ok; then
               git -C site-repo add -A
@@ -92,7 +89,6 @@ jobs:
                 git -C site-repo commit -q -m "Injury watch $(date -u +%Y-%m-%dT%H:%MZ)"
                 if git -C site-repo push -q origin HEAD:props-site; then
                   fails=0
-                  [ -f nba-alerts.json ] && node app/scripts/picks/nba-news.mjs --send nba-alerts.json || true
                 else
                   fails=$((fails + 1))
                 fi
