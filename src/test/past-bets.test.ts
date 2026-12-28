@@ -47,7 +47,7 @@ describe("past ★ bets behind the calendar", () => {
       return [won, lost, Math.round(list.reduce((t, b) => t + b.units, 0) * 10) / 10];
     };
     expect(by("nfl")).toEqual([102, 50, 43]);
-    expect(by("mlb")).toEqual([339, 238, 73.3]);
+    expect(by("mlb")).toEqual([379, 270, 78.1]);
     expect(by("nhl")).toEqual([82, 49, 20.3]);
     expect(by("nba")).toEqual([118, 81, 24.2]);
     expect(bets.every((b) => b.preseason && b.backtest && b.when >= "2018-08")).toBe(true);

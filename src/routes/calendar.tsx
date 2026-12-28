@@ -480,7 +480,8 @@ function CalendarPage() {
         at a harsh −150. Still missing: NHL 2024-25, and NBA and NHL props after early December 2025
         (no good lines saved). NFL and NHL preseason, MLB spring training and NBA Summer League
         count under their leagues: all backtest, from rules found on December 28, 2026 in these same
-        games.
+        games. Spring training and NHL preseason 2026 had no saved prices, so they use the usual
+        past price (−110 and −125).
       </p>
     </>
   );

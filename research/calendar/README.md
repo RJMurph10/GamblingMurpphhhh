@@ -56,7 +56,7 @@ Owner: a "massive calendar" next to Home with each day's units, monthly and year
 | Preseason (all four rules) | from 2018 | 635-412 | +161.9 |
 
 - **Thin years:** 2018 to July 2022 have only the rules with saved lines, so those totals aren't comparable with later years.
-- **Still missing:** NHL 2024-25 (bad lines), NBA and NHL props after early December 2025, NBA totals 2022-23 (no openers), spring training 2026,
+- **Still missing:** NHL 2024-25 (bad lines), NBA and NHL props after early December 2025, NBA totals 2022-23 (no openers),
   college bowls and Heisman bets, NFL calm Linc and week 18 rules, women's short-handed moneylines (same teams as the spreads).
 
 ### Two corrections found on the way
@@ -76,21 +76,24 @@ Owner: Fernando Mendoza's over still said "Pending" hours after the game. Two ca
 ## Preseason (December 28, 2026)
 
 - The four starred exhibition rules (`research/preseason`) count under their own league: NFL, MLB, NHL and NBA rows, days, months and years, with no
-  separate section or switch (owner, Dec 28). The bet itself still says preseason. File: `public/data/past-bets/preseason.json`, 1,076 bets from August 2018.
+  separate section or switch (owner, Dec 28). The bet itself still says preseason. File: `public/data/past-bets/preseason.json`, 1,150 bets from August 2018.
 - They rank in the bet of the day, top 3 and top 10 too, on the calendar and the Top 10 page.
 - **NHL 2026:** ESPN has no lines, so the totals were read from Fox Sports' daily scores pages (`research/preseason/nhl_2026_totals.json`; 65 games, 62 with a
   total, every score matched to ESPN). No prices there, so -125, the middle price of earlier years. Unders at 6.5 went **6-6, -1.2u**: the rule's first new season was flat.
-- **MLB spring 2026:** Fox Sports has the totals too, 24 days of pages (March 1 to 24). March 10 and 11 are read (Arizona unders 5-5-1); the rest isn't, so nothing
-  from 2026 is on the calendar yet.
+- **MLB spring 2026:** Fox Sports' totals too, March 1 to 22 (`research/preseason/mlb_2026_totals.json`, 109 games, every score matched). Unders at an assumed
+  -110: **59-47-2, +6.6u**. Not read: March 23 and 24. Games Fox shows without a total are left out.
+- **Arizona means Arizona:** the rule's games played in Texas, California, Nevada or Wisconsin came off (23-22, -1.5u in 2020-25). Whole rule: 379-270, +78.1u.
 - **All backtest**, from rules found in these same games. Nothing was bet live, and no job posts these picks yet.
 
 | Year, everything on | All bets | Bet of the day | Top 3 | Top 10 |
 |---|---|---|---|---|
 | 2018 | 295-231, +37.3u | +5.2u | +6.7u | +1.9u |
 | 2019 | 349-253, +64.0u | +31.2u | +44.2u | +65.8u |
-| 2020 | 171-120, +36.2u | +24.4u | +29.1u | +39.3u |
-| 2021 | 633-470, +104.0u | +22.3u | +73.3u | +97.2u |
+| 2020 | 170-119, +36.2u | +24.4u | +29.1u | +39.3u |
+| 2021 | 630-464, +107.2u | +22.3u | +73.3u | +97.2u |
 | 2022 | 1822-1273, +343.5u | +52.5u | +84.6u | +185.7u |
-| 2023 | 3960-3001, +471.6u | +38.2u | +123.4u | +178.3u |
-| 2024 | 5875-4217, +882.8u | +69.6u | +116.0u | +312.6u |
-| 2025 | 2971-2180, +448.2u | +33.5u | +123.0u | +267.0u |
+| 2023 | 3957-2997, +472.9u | +38.2u | +123.4u | +178.3u |
+| 2024 | 5868-4215, +878.5u | +69.6u | +116.0u | +312.6u |
+| 2025 | 2966-2178, +446.2u | +33.5u | +123.0u | +267.0u |
+
+The ranked columns were run before those two MLB changes, so they can be a few units off.
