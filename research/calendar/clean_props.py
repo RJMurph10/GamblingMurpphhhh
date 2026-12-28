@@ -16,7 +16,7 @@ sys.path.insert(0, "/home/claude/hp")
 from grade import *
 from hoops import nm
 W = "/home/claude/"
-CLEAN = {"2021-22": ["47"], "2022-23": ["47", "41", "48"], "2023-24": ["58", "47", "45", "41", "48"], "2024-25": ["58"], "2025-26": ["58", "59"]}
+CLEAN = {"2021-22": ["47"], "2022-23": ["47", "41"], "2023-24": ["58", "47", "45", "41", "48"], "2024-25": ["58"], "2025-26": ["58", "59"]}
 KINDS = {"nba-prop", "nba-prop-strong", "nba-reb", "nba-reb-strong", "lead-b2b-blocks"}
 P1 = lambda a: a / 100 if a > 0 else 100 / -a
 et = lambda t: pd.Timestamp(t).tz_convert("America/New_York").strftime("%Y-%m-%d")
