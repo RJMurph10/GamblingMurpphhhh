@@ -7,6 +7,7 @@ vi.mock("@tanstack/react-router", () => ({
 }));
 vi.mock("@/components/cbb/CbbBits", () => ({ CbbLogo: () => <span data-testid="logo" /> }));
 
+import { openBets } from "./open-bets";
 import { CbbBestBetBanner, cbbBestBets } from "@/components/cbb/CbbBestBetBanner";
 
 const team = (abbr: string, confId = "1") =>
@@ -56,6 +57,7 @@ describe("college basketball best bet on the game page", () => {
         })}
       />,
     );
+    openBets();
     expect(screen.getByText("★ Best bet")).toBeTruthy();
     expect(screen.getByText("Over 134.5")).toBeTruthy();
   });

@@ -5,6 +5,7 @@ vi.mock("@tanstack/react-router", () => ({
     <a href={to}>{children}</a>
   ),
 }));
+import { openBets } from "./open-bets";
 import { GameBestBets } from "@/components/shared/GameBestBets";
 import {
   leadBets,
@@ -157,7 +158,7 @@ describe("picks on a game page", () => {
     expect(got.map((b) => b.text)).toEqual(["A One under 2.5 rebounds (−133)"]);
   });
 
-  it("puts ★★ first, shows four, and says leads aren't proven", () => {
+  it("keeps the picks behind Game Model Bets; opens to all of them, ★★ first, and says leads aren't proven", () => {
     const b = (key: string, stars: 0 | 1 | 2 | 3): GameBet => ({
       key,
       stars,
@@ -170,8 +171,9 @@ describe("picks on a game page", () => {
     const bets = [b("lead", 0), b("one", 1), b("two", 2), b("x", 1), b("y", 1)];
     expect(sortBets(bets).map((x) => x.key)).toEqual(["two", "one", "x", "y", "lead"]);
     render(<GameBestBets bets={bets} />);
-    expect(screen.queryByText("lead")).toBeNull();
-    expect(screen.getByText("Show all 5")).toBeTruthy();
+    expect(screen.queryByText("two")).toBeNull();
+    openBets();
+    for (const x of bets) expect(screen.getByText(x.text)).toBeTruthy();
     expect(screen.getByText("win")).toBeTruthy();
     expect(screen.getByText(/aren't proven live yet/)).toBeTruthy();
   });
@@ -239,5 +241,33 @@ describe("NFL player props on a game page", () => {
       "one · also: two",
     );
     expect(mergeProps([lead("a", "one", "under"), lead("b", "two", "over")])).toEqual([]);
+  });
+  it("shows a player once when the NBA model and a prop lead make the same bet", () => {
+    const davis = {
+      id: "401910196",
+      date: "2026-12-27T23:00Z",
+      game: "WSH @ CLE",
+      player: "Anthony Davis",
+      team: "WSH",
+      market: "Blocks",
+      side: "under",
+      line: 1.5,
+      price: -119,
+      at: "2026-12-27T13:38:18Z",
+    };
+    const model = modelPropBets(
+      [{ ...davis, proj: 1.3, chance: 0.59, edge: 0.047, stars: 2 }] as never,
+      "nba",
+      davis.id,
+    );
+    const lead = leadBets(
+      [{ ...davis, lead: "b2b-blocks", league: "nba", note: "" }] as never,
+      "nba",
+      davis.id,
+    );
+    expect([model.length, lead.length]).toEqual([1, 1]);
+    const got = mergeProps([...model, ...lead]);
+    expect(got.map((b) => b.text)).toEqual(["Anthony Davis under 1.5 blocks (−119)"]);
+    expect(got[0].why).toMatch(/Projected 1\.3 .* also: Blocks under on the second night/);
   });
 });

@@ -15,6 +15,7 @@ import {
   modelBoxes,
   recordText,
   ruleRows,
+  onePickAGame,
   splitPicks,
   tally,
   unitsText,
@@ -28,6 +29,7 @@ import {
 import {
   groupOf,
   mergePropPicks,
+  oneSideAProp,
   propGroups,
   propsInCommon,
   propTally,
@@ -64,6 +66,7 @@ export function ModelBoxes({ picks, spreadName }: { picks: LinePick[]; spreadNam
   );
 }
 
+/** `big`: the Team / Players switch from the team pages. Otherwise their underlined tabs. */
 function Tabs<T extends string>({
   tabs,
   value,
@@ -71,18 +74,21 @@ function Tabs<T extends string>({
   label,
   big,
 }: {
-  tabs: { id: T; name: string; count?: number }[];
+  tabs: { id: T; name: string }[];
   value: T;
   onChange: (id: T) => void;
   label: string;
   big?: boolean;
 }) {
-  const n = tabs.length;
   return (
     <div
       role="tablist"
       aria-label={label}
-      className={`grid gap-2 ${n === 2 ? "grid-cols-2" : n === 3 || n === 6 ? "grid-cols-3" : n === 4 ? "grid-cols-4" : "grid-cols-5"} ${n === 6 ? "sm:grid-cols-6" : ""} ${big ? "" : "gap-1.5"}`}
+      className={
+        big
+          ? "flex gap-1 rounded-lg border border-line/10 bg-panel p-1"
+          : "flex justify-between overflow-x-auto border-b border-line/10"
+      }
     >
       {tabs.map((t) => {
         const on = t.id === value;
@@ -93,18 +99,19 @@ function Tabs<T extends string>({
             role="tab"
             aria-selected={on}
             onClick={() => onChange(t.id)}
-            className={`min-w-0 ring-1 transition-colors ${
+            className={
               big
-                ? "rounded-2xl py-4 font-disp text-2xl font-semibold uppercase tracking-tight"
-                : "rounded-xl px-0.5 py-2.5 font-mono text-[11px] tracking-tight sm:text-xs"
-            } ${on ? "bg-acc/10 text-acc ring-acc/40" : "bg-panel2/40 text-mute ring-line/10 hover:text-acc"}`}
+                ? `flex-1 rounded-md px-4 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider transition-colors ${
+                    on ? "bg-acc text-black" : "text-mute hover:text-foreground"
+                  }`
+                : `flex-1 whitespace-nowrap border-b-2 px-1 py-2.5 text-[13px] font-medium transition-colors ${
+                    on
+                      ? "border-acc text-foreground"
+                      : "border-transparent text-mute hover:text-foreground"
+                  }`
+            }
           >
             {t.name}
-            {t.count ? (
-              <span className={`ml-1.5 font-mono ${big ? "text-sm" : "text-[10px]"} opacity-70`}>
-                {t.count}
-              </span>
-            ) : null}
           </button>
         );
       })}
@@ -228,7 +235,11 @@ function PickName({ p, logo }: { p: LinePick; logo?: Logo }) {
   return (
     <>
       {logo?.(p.game, p.side) ?? p.game[p.side]}
-      {p.market === "moneyline" ? "ML" : signed(p.line ?? 0)}
+      {p.market === "moneyline"
+        ? "ML"
+        : p.market === "total"
+          ? `over ${p.line}`
+          : signed(p.line ?? 0)}
     </>
   );
 }
@@ -251,6 +262,7 @@ function LineRow({ p, to, logo }: { p: LinePick; to: string; logo?: Logo }) {
               <span className="text-xs font-normal text-mute">{odds(p.price)}</span>
             ) : null}
             {p.tracked ? <Chip>Tracked</Chip> : null}
+            {!p.stars && !p.tracked ? <Chip>Lean</Chip> : null}
             {p.backtest ? <Chip>Backtest</Chip> : null}
           </p>
           <p className="mt-1 flex items-center gap-1.5 font-mono text-[11px] text-mute">
@@ -413,7 +425,7 @@ function LinesView(o: LinesTab) {
   const mine = o.picks.filter((p) => p.market === market);
   const every = mine.filter((p) => p.every);
   const best = bestPicks(mine);
-  const { next, done } = splitPicks(mine, (p) => p.game.when, o.days ?? 2.5);
+  const { next, done } = splitPicks(onePickAGame(mine), (p) => p.game.when, o.days ?? 2.5);
   const spread = o.spreadName ?? "Spread";
   const name = market === "spread" ? spread : market === "total" ? "Total" : "Moneyline";
   const items = (o.bestBets?.items ?? []).filter((b) =>
@@ -439,7 +451,7 @@ function LinesView(o: LinesTab) {
           aside={<span className="label-mono">1 unit a pick</span>}
         />
         <ul className="divide-y divide-line/5">
-          <RecordRow name="Every game" t={tally(every)} strong />
+          <RecordRow name="Every game (leans, not bets)" t={tally(every)} strong />
           {best.list.length ? (
             <RecordRow
               name={best.backtest ? "★ Best bets, backtest" : "★ Best bets"}
@@ -519,7 +531,7 @@ function PropsView(o: PropsTab) {
   const mine = mergePropPicks(raw);
   const live = mine.filter((p) => !p.backtest);
   const back = mine.filter((p) => p.backtest);
-  const { next, done } = splitPicks(mine, (p) => p.when, 8);
+  const { next, done } = splitPicks(oneSideAProp(mine), (p) => p.when, 8);
   const common = propsInCommon(mine);
   const row = (p: PropPick) => <PropRow key={p.key} p={p} team={o.team} />;
   return (

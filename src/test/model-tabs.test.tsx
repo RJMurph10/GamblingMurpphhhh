@@ -7,6 +7,7 @@ import {
   laxLines,
   mlbLines,
   modelBoxes,
+  onePickAGame,
   nhlLines,
   ruleRows,
   splitPicks,
@@ -16,6 +17,7 @@ import {
 import {
   groupOf,
   nflPropPicks,
+  oneSideAProp,
   propGroups,
   propTally,
   type PropPick,
@@ -82,6 +84,41 @@ describe("the six boxes", () => {
     const live = line({ stars: 1, result: "loss", units: -1 });
     expect(bestPicks([back, live])).toEqual({ list: [live], backtest: false });
     expect(modelBoxes([back])[4].label).toBe("★ Best bets · backtest");
+  });
+});
+
+describe("the lists", () => {
+  it("show one pick a game in a market: the bet, not the model's lean on the other team", () => {
+    const lean = line({ key: "lean", market: "moneyline", side: "away", result: "loss" });
+    const bet = line({
+      key: "bet",
+      market: "moneyline",
+      side: "home",
+      stars: 2,
+      every: false,
+      backtest: true,
+    });
+    const tracked = line({
+      key: "tracked",
+      market: "moneyline",
+      side: "away",
+      tracked: true,
+      every: false,
+    });
+    const total = line({ key: "total" });
+    const other = line({ key: "other", market: "moneyline", game: { ...lean.game, id: "2" } });
+    const keys = (p: LinePick[]) => onePickAGame(p).map((x) => x.key);
+    expect(keys([lean, tracked, bet, total, other])).toEqual(["bet", "total", "other"]);
+    expect(keys([bet, lean])).toEqual(["bet"]);
+    expect(keys([lean, tracked])).toEqual(["tracked"]);
+    const teamTotal = line({ key: "team", side: "home", stars: 2 });
+    expect(keys([total, teamTotal])).toEqual(["total", "team"]);
+  });
+  it("show one side of a player's prop when two rules disagree", () => {
+    const over = prop({ market: "Pass yds", side: "over", stars: 3 });
+    const under = prop({ market: "Pass yds", side: "under", stars: 0 });
+    const other = prop({ market: "Pass yds", side: "under", player: "B Player" });
+    expect(oneSideAProp([under, over, other])).toEqual([over, other]);
   });
 });
 

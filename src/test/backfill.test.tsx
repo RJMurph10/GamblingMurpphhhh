@@ -5,6 +5,7 @@ vi.mock("@tanstack/react-router", () => ({
     <a href={to}>{children}</a>
   ),
 }));
+import { openBets } from "./open-bets";
 import { GameBestBets } from "@/components/shared/GameBestBets";
 import { backfillBets, type BackfillPick } from "@/lib/shared/backfill";
 import { cfbPastPropBets, leadBets, type GameBet } from "@/lib/shared/game-bets";
@@ -39,6 +40,7 @@ describe("picks filled in on finished games", () => {
     const bets = backfillBets([blocks], "nba", []);
     expect(bets[0]).toMatchObject({ stars: 3, label: "Best bet", backtest: true, result: "win" });
     render(<GameBestBets bets={bets} status="final" />);
+    openBets();
     expect(screen.getByText("Evan Mobley under 1.5 blocks (−120)")).toBeTruthy();
     expect(screen.getByText("Finished with 1")).toBeTruthy();
     expect(screen.getByText("Backtest")).toBeTruthy();
