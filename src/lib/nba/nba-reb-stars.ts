@@ -9,7 +9,7 @@
  * line, he has 8+ games, and the under is priced −160 or better. Strong ones: isRebStrong.
  *
  * At the last line before the game, from books whose saved lines check out (research/props/clean_lines.md), 2022-23
- * to Dec 22, 2026: strong ones 1,561-1,086, +8.2%; the rest 1,139-1,033, −2.0%, so they lost their ★ on Dec 28, 2026.
+ * to Dec 22, 2026: strong ones 1,561-1,086, +8.2% (1,482-1,021, +8.6% without minutes-down players); the rest 1,139-1,033, −2.0%, so they lost their ★ on Dec 28, 2026.
  */
 export const REB_STAR_EDGE = 0.1;
 export const REB_STAR_MIN_GAMES = 8;

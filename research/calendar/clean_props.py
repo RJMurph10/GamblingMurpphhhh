@@ -29,6 +29,9 @@ WHEN = "open" if "--open" in sys.argv else "close"
 CL = LN[LN.when == WHEN].drop_duplicates(["gid", "aid", "mkt"]).copy()
 N = pd.read_pickle(W + "hp/N_prod.pkl"); CL["gid"] = CL.gid.astype(N.gid.dtype)
 x = walk(CL, N, ["Rebounds", "Blocks"], ("2023-24", "2024-25", "2025-26")); x = x[x.side == "under"]
+# minutes down: his last three games ran 4+ minutes under his expected minutes (research/props/rebound_tuning.md)
+LOW = {(g, a) for g, a, l3, em in zip(N.gid, N.aid, N.l3, N.em) if l3 - em <= -4}
+x = x[[(g, a) not in LOW for g, a in zip(x.gid, x.aid)]]
 E = {(g, a, m): e for g, a, m, e in zip(x.gid, x.aid, x.mkt, x.e)}
 picks = {}  # one bet per player, game and market; the first rule to claim it keeps it
 def take(rule, s, gid, aid, mkt, line, price, act):
@@ -39,7 +42,7 @@ R = pd.read_pickle(W + "roi/REB.pkl"); R = R[R.s != "2026-27"].copy(); R["gid"] 
 R = R.merge(ids, on=["gid", "k"])[["s", "gid", "aid", "rproj", "act"]].merge(CL[CL.mkt == "Rebounds"][["gid", "aid", "line", "u"]], on=["gid", "aid"])
 for r in R.itertuples():
     gap = (r.line - r.rproj) / max(1, r.line)
-    if gap < 0.1 or not -160 <= r.u <= 400 or E.get((r.gid, r.aid, "Rebounds"), 0) < 0: continue
+    if gap < 0.1 or not -160 <= r.u <= 400 or E.get((r.gid, r.aid, "Rebounds"), 0) < 0 or (r.gid, r.aid) in LOW: continue
     take("nba-reb-strong" if r.line in (4.5, 5.5) or gap >= 0.3 else "nba-reb", r.s, r.gid, r.aid, "Rebounds", r.line, r.u, r.act)
 b = pd.read_pickle(W + "multi/nba.pkl"); b = b[(b.mkt == "Blocks") & (b.rest <= 1) & (b.s != "2026-27")].drop_duplicates(["gid", "pl"])
 b = b.assign(k=b.pl.map(nm), gid=b.gid.astype(str).astype(N.gid.dtype))[["s", "gid", "k", "act"]].merge(ids, on=["gid", "k"]).merge(CL[CL.mkt == "Blocks"][["gid", "aid", "line", "u"]], on=["gid", "aid"])
@@ -72,7 +75,7 @@ H = pd.read_pickle(W + "bk/nhlnamed.pkl"); H = H[(H.w == "cur") & (H.s != "2024-
 LAST["nhl"] = {}
 for r in H.itertuples(): LAST["nhl"].setdefault((str(r.gid), nm(r.pl), "Blocked shots"), (r.line, r.u))
 sys.path.insert(0, W + "bk")
-cal_f = "src/data/shared/calendar-past.json"; cal = json.load(open(cal_f)); assert "cleanProps" not in cal, "already done"
+cal_f = "src/data/shared/calendar-past.json"; cal = json.load(open(cal_f)); assert "cleanProps" not in cal or "--again" in sys.argv, "already done"
 box2 = {}
 for y in (2024, 2025, 2026):
     try: w = pd.read_parquet(W + f"wn/p{y}.parquet")
@@ -112,7 +115,7 @@ for r, s in new:
 for k in sorted(T, key=str): v = T[k]; print(f"{str(k):40} {v[0]}-{v[1]} {v[2]:+.1f}u  ->  {v[3]}-{v[4]} {v[5]:+.1f}u ({100*v[5]/max(1,v[3]+v[4]):+.1f}%)")
 print("left as they were", dict(miss)); print("skipped", dict(lost))
 q = B2B.assign(p=[P1(u) if a < l else -1 for u, a, l in zip(B2B.u, B2B.act, B2B.line)]); print("b2b blocks whole rule", {s: (int((v > 0).sum()), int((v < 0).sum()), round(v.sum(), 1)) for s, v in q.groupby("s").p})
-o = R[[(r.line - r.rproj) / max(1, r.line) >= .1 and -160 <= r.u <= 400 and E.get((r.gid, r.aid, "Rebounds"), 0) >= 0 for r in R.itertuples()]].copy(); o["str"] = [r.line in (4.5, 5.5) or (r.line - r.rproj) / max(1, r.line) >= .3 for r in o.itertuples()]; o["p"] = [P1(u) if a < l else -1 if a > l else 0 for u, a, l in zip(o.u, o.act, o.line)]
+o = R[[(r.line - r.rproj) / max(1, r.line) >= .1 and -160 <= r.u <= 400 and E.get((r.gid, r.aid, "Rebounds"), 0) >= 0 and (r.gid, r.aid) not in LOW for r in R.itertuples()]].copy(); o["str"] = [r.line in (4.5, 5.5) or (r.line - r.rproj) / max(1, r.line) >= .3 for r in o.itertuples()]; o["p"] = [P1(u) if a < l else -1 if a > l else 0 for u, a, l in zip(o.u, o.act, o.line)]
 print("rebound rule whole", {k: (int((v > 0).sum()), int((v < 0).sum()), round(v.sum(), 1)) for k, v in o.groupby(["str", "s"]).p})
 q = x[x.e > .01].reset_index(drop=True); q = q.assign(st=q.e > .03); print("model whole", {k: (int((v > 0).sum()), int((v < 0).sum()), round(v.sum(), 1)) for k, v in q.groupby(["st", "s"]).p})
 if "--write" in sys.argv:

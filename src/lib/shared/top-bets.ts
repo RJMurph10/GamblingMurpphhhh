@@ -158,14 +158,31 @@ const opposite = (a: string, b: string) => {
   return am === bm && flip[as] === bs;
 };
 
+/** From this day a rebound under that the model and the strong rebound rule both like ranks by their joint record. */
+const BOTH_FROM = "2026-12-29T10:00Z";
+const BOTH = "nba-reb-both";
+function bothAgree(bets: TopBet[]): Set<string> {
+  const by = new Map<string, Set<string>>();
+  for (const b of bets)
+    if (b.rule && b.when >= BOTH_FROM) by.set(b.key, (by.get(b.key) ?? new Set()).add(b.rule));
+  return new Set(
+    [...by]
+      .filter(([, r]) => r.has("nba-reb-strong") && (r.has("nba-prop") || r.has("nba-prop-strong")))
+      .map(([k]) => k),
+  );
+}
+
 /** Strongest first, one bet per opinion. Two rules just as strong on opposite sides drop out together. */
 export function rankBets(bets: TopBet[]): TopBet[] {
   const grade = new Map<string | undefined, number>();
   for (const b of bets) if (!grade.has(b.rule)) grade.set(b.rule, sureReturn(b.rule));
+  const both = bothAgree(bets);
+  const strength = (b: TopBet) =>
+    Math.max(grade.get(b.rule)!, both.has(b.key) ? sureReturn(BOTH) : 0);
   const sorted = [...bets].sort(
     (a, b) =>
       b.stars - a.stars ||
-      grade.get(b.rule)! - grade.get(a.rule)! ||
+      strength(b) - strength(a) ||
       Number(!!a.backtest) - Number(!!b.backtest) ||
       a.when.localeCompare(b.when) ||
       a.key.localeCompare(b.key),
@@ -177,7 +194,13 @@ export function rankBets(bets: TopBet[]): TopBet[] {
     if (!had) first.set(b.same, b);
     else if (had.stars === b.stars && opposite(had.side, b.side)) clash.add(b.same);
   }
-  return [...first.values()].filter((b) => !clash.has(b.same));
+  return [...first.values()]
+    .filter((b) => !clash.has(b.same))
+    .map((b) =>
+      both.has(b.key)
+        ? { ...b, note: [b.note, "Both rebound rules agree"].filter(Boolean).join(" · ") }
+        : b,
+    );
 }
 
 /** Every day's bets in order, by Eastern date. */

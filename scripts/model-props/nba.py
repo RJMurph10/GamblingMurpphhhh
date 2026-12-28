@@ -29,6 +29,7 @@ LIVE_FROM = "2026-12-26"
 BOX = "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_player_boxscores/player_box_{}.parquet"
 BETS = {"Rebounds", "Blocks"}  # Assists lost at the lines our log could catch in 2026-27, so it's tracked, not bet
 MIN_EDGE, STAR2 = 0.01, 0.03
+MINUTES_DOWN = -4  # last three games' minutes against his expected minutes
 LOW, HIGH = -180, 160  # prices the test graded
 
 
@@ -168,9 +169,12 @@ def main():
             mu = float(getattr(r, f"proj_{market}"))
             f = float(under_chance(mu, line, over, under, 0.8 * r.ms / r.em, weights[market]))
             edge = f - float(chance_of(under))
-            if market == "Rebounds" and edge < 0:
+            # minutes down: the line already has it, and he tends to get them back. Those unders lost 9.5% a bet, so no
+            # pick, and no ★ from the site's rebound rule either (research/props/rebound_tuning.md)
+            low = r.l3 - r.em <= MINUTES_DOWN
+            if market == "Rebounds" and (edge < 0 or low):
                 against.append(f"{g['id']}|{e.norm(name)}")
-            if edge <= MIN_EDGE or (str(g["id"]), e.norm(name), market) in have:
+            if low or edge <= MIN_EDGE or (str(g["id"]), e.norm(name), market) in have:
                 continue
             picks.append(dict(id=str(g["id"]), date=g["date"], game=g["name"], player=name, team=team, market=market,
                               side="under", line=line, price=under, proj=round(mu, 1), chance=round(f, 3),

@@ -59,13 +59,13 @@ export const MODEL_PROPS: Record<
         stars: "★".repeat(starsOf("nba-prop-strong")),
         label: "edge 3+",
         test: (p) => p.stars === 2,
-        past: [56.8, 5.9, 1642],
+        past: [57.8, 7.8, 1434],
       },
       {
         stars: "★".repeat(starsOf("nba-prop")),
         label: "edge 1 to 3",
         test: (p) => p.stars === 1,
-        past: [56.7, 5.9, 3854],
+        past: [57.4, 7.2, 3569],
       },
     ],
     about:
