@@ -1,0 +1,272 @@
+/**
+ * The day's top bets (owner, Dec 27): every league's ★ picks for a day in one list, strongest first. The top
+ * three and the top ten are the head of that list.
+ *
+ * Order: more stars, then the rule's return per bet with one standard error taken off, so a long record beats
+ * a lucky short one, then the earlier start. It's the rule that is graded, not a guess at the single game.
+ * Each game's side, each game's total and each player shows once.
+ */
+import { easternDayOf } from "./home-dates";
+import type { LinePick, Result } from "./model-tabs";
+import type { PropPick } from "./prop-picks";
+import type { LogoLeague } from "./team-logos";
+import { returnOf, TIER_RULES, type TierRule } from "./star-tiers";
+
+export const TOP = 10;
+export const PODIUM = 3;
+
+export interface TopBet {
+  key: string;
+  league: LogoLeague;
+  /** "" when the pick's file has no id. */
+  gameId: string;
+  when: string;
+  away: string;
+  home: string;
+  /** Player props only. */
+  player?: string;
+  /** The team bet on, or the player's. */
+  team?: string;
+  /** Without the team or player: "+7.5", "ML", "Under 44.5", "Under 6.5 rebounds". */
+  text: string;
+  price: number | null;
+  stars: 1 | 2 | 3;
+  rule?: string;
+  ruleName?: string;
+  note?: string;
+  result: Result | "void" | null;
+  units: number;
+  backtest?: boolean;
+  /** Bets that share it are the same opinion: a game's side, a game's total, a player. */
+  same: string;
+  side: string;
+}
+
+/** The rule's return per bet, less one standard error; 0 for a rule without a record on file. */
+export function sureReturn(rule: string | undefined): number {
+  const r = rule ? (TIER_RULES as Record<string, TierRule>)[rule] : undefined;
+  if (!r || !r.won || !r.lost) return 0;
+  const n = r.won + r.lost;
+  const win = (r.units + r.lost) / r.won;
+  const mean = returnOf(r);
+  return mean - Math.sqrt(((r.won * win * win + r.lost) / n - mean * mean) / n);
+}
+
+export const ruleOf = (b: Pick<TopBet, "rule">): TierRule | undefined =>
+  b.rule ? (TIER_RULES as Record<string, TierRule>)[b.rule] : undefined;
+
+const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : "PK");
+const STATS: Record<string, string> = {
+  "Pass yds": "passing yards",
+  "Rec yds": "receiving yards",
+  "Rush yds": "rushing yards",
+  "Pass TDs": "passing touchdowns",
+  "Rush+Rec yds": "rushing + receiving yards",
+  "Tackles+Ast": "tackles + assists",
+  "Reb+Ast": "rebounds + assists",
+  "FGs made": "field goals made",
+};
+
+const bare = (id: string) => id.replace(/^espn-/, "");
+
+export function topFromLines(league: LogoLeague, picks: LinePick[]): TopBet[] {
+  return picks.flatMap((p): TopBet[] => {
+    if (!p.stars || !p.game.when) return [];
+    const total = p.market === "total";
+    const team = p.side === "home" || p.side === "away" ? p.game[p.side] : undefined;
+    const text =
+      p.market === "moneyline"
+        ? "ML"
+        : total
+          ? team
+            ? `over ${p.line}`
+            : `${p.side === "over" ? "Over" : "Under"} ${p.line}`
+          : signed(p.line ?? 0);
+    return [
+      {
+        key: `${league}|${bare(p.game.id)}|${p.market}|${p.side}`,
+        league,
+        gameId: p.game.id,
+        when: p.game.when,
+        away: p.game.away,
+        home: p.game.home,
+        team,
+        text,
+        price: p.price,
+        stars: p.stars as 1 | 2 | 3,
+        rule: p.rule,
+        ruleName: p.ruleName,
+        note: p.model,
+        result: p.result,
+        units: p.units,
+        backtest: p.backtest,
+        same: `${league}|${bare(p.game.id)}|${total ? `total${team ?? ""}` : "side"}`,
+        side: p.side,
+      },
+    ];
+  });
+}
+
+export function topFromProps(league: LogoLeague, picks: PropPick[]): TopBet[] {
+  return picks.flatMap((p): TopBet[] => {
+    if (!p.stars || !p.when) return [];
+    const [away = "", home = ""] = p.game.split(/\s+(?:@|vs\.?)\s+/i);
+    const who = p.player.toLowerCase().replace(/[^a-z]/g, "");
+    const day = easternDayOf(p.when);
+    return [
+      {
+        key: `${league}|${day}|${who}|${p.market}|${p.side}`,
+        league,
+        gameId: p.gameId ?? "",
+        when: p.when,
+        away,
+        home,
+        player: p.player,
+        team: p.team,
+        text: `${p.side === "over" ? "Over" : "Under"} ${p.line} ${STATS[p.market] ?? p.market.toLowerCase()}`,
+        price: p.price,
+        stars: p.stars as 1 | 2 | 3,
+        rule: p.rule,
+        ruleName: p.ruleName,
+        note: p.note,
+        result: p.result,
+        units: p.units,
+        backtest: p.backtest,
+        same: `${league}|${day}|${who}`,
+        side: `${p.market}|${p.side}`,
+      },
+    ];
+  });
+}
+
+const opposite = (a: string, b: string) => {
+  const flip: Record<string, string> = { over: "under", under: "over", home: "away", away: "home" };
+  const [am, as] = a.includes("|") ? a.split("|") : ["", a];
+  const [bm, bs] = b.includes("|") ? b.split("|") : ["", b];
+  return am === bm && flip[as] === bs;
+};
+
+/** Strongest first, one bet per opinion. Two rules just as strong on opposite sides drop out together. */
+export function rankBets(bets: TopBet[]): TopBet[] {
+  const grade = new Map<string | undefined, number>();
+  for (const b of bets) if (!grade.has(b.rule)) grade.set(b.rule, sureReturn(b.rule));
+  const sorted = [...bets].sort(
+    (a, b) =>
+      b.stars - a.stars ||
+      grade.get(b.rule)! - grade.get(a.rule)! ||
+      Number(!!a.backtest) - Number(!!b.backtest) ||
+      a.when.localeCompare(b.when) ||
+      a.key.localeCompare(b.key),
+  );
+  const first = new Map<string, TopBet>();
+  const clash = new Set<string>();
+  for (const b of sorted) {
+    const had = first.get(b.same);
+    if (!had) first.set(b.same, b);
+    else if (had.stars === b.stars && opposite(had.side, b.side)) clash.add(b.same);
+  }
+  return [...first.values()].filter((b) => !clash.has(b.same));
+}
+
+/** Every day's bets in order, by Eastern date. */
+export function betsByDay(bets: TopBet[]): Map<string, TopBet[]> {
+  const by = new Map<string, TopBet[]>();
+  for (const b of bets) {
+    const day = easternDayOf(b.when);
+    const list = by.get(day);
+    if (list) list.push(b);
+    else by.set(day, [b]);
+  }
+  for (const [day, list] of by) by.set(day, rankBets(list));
+  return by;
+}
+
+export interface TopRecord {
+  won: number;
+  lost: number;
+  pushed: number;
+  units: number;
+}
+export function topRecord(bets: Pick<TopBet, "result" | "units">[]): TopRecord {
+  const r: TopRecord = { won: 0, lost: 0, pushed: 0, units: 0 };
+  for (const b of bets) {
+    if (b.result === "win") r.won += 1;
+    else if (b.result === "loss") r.lost += 1;
+    else if (b.result === "push") r.pushed += 1;
+    else continue;
+    r.units += b.units;
+  }
+  return r;
+}
+
+/* ---------- each day's saved list (props-site picks/top/<year>.json, scripts/top/save-top.ts) ---------- */
+
+/** A day's top ten as it stood when its games started: `at` is the last save. */
+export interface SavedDay {
+  at: string;
+  bets: TopBet[];
+}
+export interface TopFile {
+  updated: string;
+  days: Record<string, SavedDay>;
+}
+
+/** A saved bet with its result, once the league's own grading has one. */
+export function withResults(saved: TopBet[], now: TopBet[]): TopBet[] {
+  const by = new Map(now.map((b) => [b.key, b]));
+  return saved.map((b) => {
+    const n = b.result ? undefined : by.get(b.key);
+    return n?.result ? { ...b, result: n.result, units: n.units } : b;
+  });
+}
+
+/**
+ * A day's top ten. A bet can join or leave the list only until its game starts: the started ones are the saved
+ * ones, and the strongest bets still to start fill what's left. Without a saved list it's simply today's ranking.
+ */
+export function dayTop(ranked: TopBet[], saved: SavedDay | undefined, now: number): TopBet[] {
+  if (!saved) return ranked.slice(0, TOP);
+  const started = (b: TopBet) => Date.parse(b.when) <= now;
+  const kept = withResults(saved.bets.filter(started), ranked);
+  const have = new Set(kept.map((b) => b.same));
+  const next = ranked.filter((b) => !started(b) && !have.has(b.same)).slice(0, TOP - kept.length);
+  // once every game has started the order is final, even if a rule is regraded later
+  if (!next.length) return kept;
+  return rankBets([...kept, ...next]);
+}
+
+/** Every day's top ten: the saved list where there is one, else today's rules on that day's lines. */
+export function topDays(
+  bets: TopBet[],
+  file: TopFile | null | undefined,
+  now: number,
+): Map<string, { bets: TopBet[]; saved: boolean }> {
+  const ranked = betsByDay(bets);
+  const out = new Map<string, { bets: TopBet[]; saved: boolean }>();
+  for (const day of new Set([...ranked.keys(), ...Object.keys(file?.days ?? {})])) {
+    const saved = file?.days[day];
+    out.set(day, { bets: dayTop(ranked.get(day) ?? [], saved, now), saved: Boolean(saved) });
+  }
+  return out;
+}
+
+/**
+ * What the save job keeps: the days around now, each bet from before its start, with results filled in. A bet
+ * that had already started when its day was first saved never gets in.
+ */
+export function saveTop(file: TopFile | null, bets: TopBet[], now: number): TopFile {
+  const at = new Date(now).toISOString();
+  const ranked = betsByDay(bets);
+  const days = { ...file?.days };
+  const today = easternDayOf(now);
+  for (const [day, list] of ranked) {
+    if (day < today) continue;
+    const old = days[day];
+    const top = dayTop(list, old ?? { at, bets: [] }, now);
+    if (top.length) days[day] = { at, bets: top };
+  }
+  for (const [day, d] of Object.entries(days))
+    if (d.bets.some((b) => !b.result))
+      days[day] = { ...d, bets: withResults(d.bets, ranked.get(day) ?? []) };
+  return { updated: at, days };
+}

@@ -1,0 +1,49 @@
+/** Today's three strongest ★ bets on the home page; the Top Bets page has all ten. */
+import { useEffect, useMemo, useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { Panel, PanelHeader } from "@/components/shared/booth";
+import { TopBetList } from "@/components/shared/TopBets";
+import { easternDayOf } from "@/lib/shared/home-dates";
+import { PODIUM, topDays, type TopBet } from "@/lib/shared/top-bets";
+import { getTopFile } from "@/lib/shared/top-bets.functions";
+
+export function HomeTop({ bets, ready }: { bets: TopBet[]; ready: boolean }) {
+  // read after the first render: the server's clock may be on another day
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => setNow(Date.now()), []);
+  const day = now ? easternDayOf(now) : null;
+  const year = day?.slice(0, 4) ?? "";
+  const file = useQuery({
+    queryKey: ["top-bets", year],
+    queryFn: () => getTopFile({ data: { year } }),
+    staleTime: 5 * 60_000,
+    retry: 1,
+    enabled: Boolean(year),
+  });
+  const list = useMemo(
+    () => (now && day ? (topDays(bets, file.data, now).get(day)?.bets ?? []) : []),
+    [bets, file.data, now, day],
+  );
+  // nothing today: no empty box
+  if (ready && !list.length) return null;
+  return (
+    <Panel padded={false} className="mb-4">
+      <PanelHeader
+        title="Today's top 3"
+        aside={
+          <Link to="/top" className="font-mono text-[11px] text-acc hover:underline">
+            Top 10 →
+          </Link>
+        }
+      />
+      {list.length ? (
+        <TopBetList bets={list.slice(0, PODIUM)} />
+      ) : (
+        <p className="px-4 py-6 text-center font-mono text-[10px] uppercase tracking-wider text-faint">
+          Ranking today&apos;s best bets…
+        </p>
+      )}
+    </Panel>
+  );
+}

@@ -1,7 +1,7 @@
 /**
  * The home page: every league on one page (owner, Dec 20). Top to bottom: a row of every league (tap one
  * for its dashboard), the models graded together with a units chart, a ticker of each league's model
- * (logo, units, mini chart; drag it, tap for its Model page), then a tab per league (by logo) with that
+ * (logo, units, mini chart; drag it, tap for its Model page), today's top 3 bets, then a tab per league (by logo) with that
  * league's own dashboard tables: live, upcoming by day and recent games (LeagueGames).
  */
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -13,6 +13,7 @@ import { useTodayGames, useWeekLeagues } from "@/lib/shared/live-leagues.functio
 import type { HomeModel } from "@/lib/shared/home-models";
 import { useAllModels } from "@/components/home/use-all-models";
 import { LeagueGames } from "@/components/home/LeagueGames";
+import { HomeTop } from "@/components/home/HomeTop";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -322,7 +323,7 @@ function HomePage() {
     tab && tabs.includes(tab)
       ? tab
       : (tabs.find((id) => liveIds.has(id)) ?? tabs.find((id) => counts.has(id)) ?? tabs[0]);
-  const { probes, shown, complete } = useAllModels();
+  const { probes, shown, complete, bets, betsReady } = useAllModels();
   const combined = useMemo(() => (shown ? combine(shown) : null), [shown]);
   const day = new Date().toLocaleDateString([], {
     weekday: "short",
@@ -374,6 +375,8 @@ function HomePage() {
           <Ticker models={shown ?? []} />
         </div>
       </Panel>
+
+      <HomeTop bets={bets} ready={betsReady} />
 
       {cur ? (
         <section className="space-y-4" aria-label="Games">

@@ -5,6 +5,7 @@
  */
 import { useQuery } from "@tanstack/react-query";
 import { daysOfBets, type Days } from "@/lib/shared/calendar";
+import type { TopBet } from "@/lib/shared/top-bets";
 import PLL_2026 from "@/data/pll-2026-schedule.json";
 
 const RAW = "https://raw.githubusercontent.com/RJMurph10/GamblingMurpphhhh/props-site";
@@ -21,6 +22,8 @@ export interface HomeModel {
   points?: [number, number][];
   /** Each day's ★ record, for the calendar. */
   days?: Days;
+  /** Every ★ bet of the season, open ones too, for the day's top bets. */
+  bets?: TopBet[];
   /** "live": this season's tracked picks; "backtest": graded on past seasons. */
   source: "live" | "backtest";
   /** "2026-27" or "2023-26". */
