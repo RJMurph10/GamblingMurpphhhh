@@ -81,6 +81,10 @@ export function readPastBets(file: PastBets): TopBet[] {
   });
 }
 
+/** The exhibition-game rules' bets (public/data/past-bets/preseason.json), kept apart from the regular season. */
+export const readPreseason = (file: PastBets): TopBet[] =>
+  readPastBets(file).map((b) => ({ ...b, preseason: true }));
+
 /** Past bets and this season's: a league's live season replaces the file from its first day on. */
 export function joinBets(past: TopBet[], live: TopBet[]): TopBet[] {
   const first = new Map<string, string>();

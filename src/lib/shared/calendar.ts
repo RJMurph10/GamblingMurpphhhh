@@ -18,6 +18,18 @@ export const sumRec = (list: DayRec[]): DayRec =>
 
 const isEmpty = (r: DayRec) => !r[0] && !r[1] && !r[2];
 
+/** The preseason's own row under each league: league id + this. */
+export const PRE = "-pre";
+export const PRE_NAMES: Record<string, string> = {
+  nfl: "NFL preseason",
+  nba: "NBA Summer League",
+  nhl: "NHL preseason",
+  mlb: "MLB spring training",
+};
+/** A bet's row on the calendar: exhibition games never mix with a league's regular season. */
+export const calendarLeague = (b: { league: string; preseason?: boolean }) =>
+  b.preseason ? `${b.league}${PRE}` : b.league;
+
 /** Bets as [when, result, units] added up by Eastern day. */
 export function daysOfBets(
   bets: { when: Date | string | number; result: string | null | undefined; units: number }[],

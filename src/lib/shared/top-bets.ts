@@ -37,6 +37,8 @@ export interface TopBet {
   result: Result | "void" | null;
   units: number;
   backtest?: boolean;
+  /** An exhibition game: preseason, spring training or Summer League. */
+  preseason?: true;
   /** Bets that share it are the same opinion: a game's side, a game's total, a player. */
   same: string;
   side: string;

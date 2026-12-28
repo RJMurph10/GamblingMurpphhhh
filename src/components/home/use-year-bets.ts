@@ -5,12 +5,27 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { easternDayOf } from "@/lib/shared/home-dates";
-import { joinBets, readPastBets, type PastBets } from "@/lib/shared/past-bets";
+import { joinBets, readPastBets, readPreseason, type PastBets } from "@/lib/shared/past-bets";
 import { topDays, type TopBet } from "@/lib/shared/top-bets";
 import { getTopFile } from "@/lib/shared/top-bets.functions";
 
-export function useYearBets(year: string, live: TopBet[], now: number | null, enabled = true) {
-  const on = enabled && Boolean(year);
+/** Every year's preseason, spring training and Summer League bets. */
+export function usePreseasonBets() {
+  return useQuery({
+    queryKey: ["past-bets", "preseason"],
+    queryFn: async (): Promise<TopBet[]> => {
+      const res = await fetch("/data/past-bets/preseason.json");
+      if (!res.ok) throw new Error(`preseason bets: ${res.status}`);
+      return readPreseason((await res.json()) as PastBets);
+    },
+    staleTime: Infinity,
+    retry: 2,
+  });
+}
+
+export function useYearBets(year: string, live: TopBet[], now: number | null, preseason = true) {
+  const on = Boolean(year);
+  const pre = usePreseasonBets();
   const past = useQuery({
     queryKey: ["past-bets", year],
     queryFn: async (): Promise<TopBet[]> => {
@@ -33,14 +48,19 @@ export function useYearBets(year: string, live: TopBet[], now: number | null, en
   });
   const bets = useMemo(
     () =>
-      joinBets(past.data ?? [], live).filter(
+      [...joinBets(past.data ?? [], live), ...(preseason ? (pre.data ?? []) : [])].filter(
         (b) => b.when && easternDayOf(b.when).startsWith(year),
       ),
-    [past.data, live, year],
+    [past.data, live, year, preseason, pre.data],
   );
   const days = useMemo(
     () => (now && on ? topDays(bets, file.data, now) : new Map<string, never>()),
     [bets, file.data, now, on],
   );
-  return { bets, days, loading: past.isLoading || file.isLoading, failed: past.isError };
+  return {
+    bets,
+    days,
+    loading: past.isLoading || file.isLoading || pre.isLoading,
+    failed: past.isError || pre.isError,
+  };
 }
