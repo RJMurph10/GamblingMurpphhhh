@@ -40,10 +40,11 @@ Each cut was judged on the first-pass seasons and the fresh seasons separately; 
 | Rule | Record | Units | Return | Seasons up | Fresh seasons | Grade by our rules |
 |---|---|---|---|---|---|---|
 | **NFL preseason underdog, +3 or less, before the team's final preseason game** | 102-50 | +43.0 | +27.7% (95%: +13 to +41) | 7 of 8, last five all up | 48-29, +18.3% | ★★★ |
-| **MLB spring under in Arizona, March on** | 339-238 | +73.3 | +12.4% (95%: +5 to +20) | 6 of 6 (2020-25) | 134-100, +10.2% | Passes ★★★ on paper; tracked until it wins in spring 2027 |
-| Summer League underdog, +3 to +6.5 | 118-81 | +24.2 | +12.2% (95%: -1 to +25) | 5 of 5 | none left | Tracked |
-| NHL preseason under 6.5, first three games | 40-15 | +19.6 | +35.6% | 4 of 4 | none left | Tracked |
-| NBA preseason player unders | one preseason | - | - | 1 of 1 | none | Tracked |
+| **MLB spring under in Arizona, March on** | 339-238 | +73.3 | +12.4% (95%: +5 to +20) | 6 of 6 (2020-25) | 134-100, +10.2% | ★★ (passes ★★★ on paper, held one lower over spring 2026) |
+| Summer League underdog, +3 to +6.5 | 118-81 | +24.2 | +12.2% (95%: -1 to +25) | 4 of 5 (2024 went 26-23, -0.8u after the juice) | none left | ★ |
+| NHL preseason under 6.5 | 76-43 | +21.5 | +18.0% (95%: +2 to +33) | 4 of 5 (2021 was a single losing bet) | none left | ★ |
+| ...first three games | 40-15 | +19.6 | +35.6% | 4 of 4 | none left | slice of the rule above |
+| NBA preseason player unders | one preseason | - | - | 1 of 1 | none | Tracked (needs three seasons) |
 
 - **NFL:** final games are 29-25 (16-17 in the last five seasons), so they earn no star. Either type of game script works: totals of 37+ 75-36, under 37 56-39.
   Underdogs of +3.5 and +4 lose (46-46, -5.6u). The moneyline did +30.2% (87-59), with bigger swings; the spread is the pick. In a season with four
@@ -52,10 +53,10 @@ Each cut was judged on the first-pass seasons and the fresh seasons separately; 
   It holds at each big book by itself (ESPN BET +12.4%, Caesars NJ +13.9%, DraftKings +16.9%, MGM +14.8%), at the open (121-90, +16.3%, 2024-25) and
   with every bet priced at -120 (+7.5%). Resampling whole days: +5% to +20%. Dropping February was decided with every season in view.
   **Warning, spring 2026:** no lines were saved, and Arizona games from March on averaged 11.8 runs, against 10.0 to 10.9 in 2018-25. If the books
-  didn't raise their totals, unders lost that spring. Hold the star until it shows a profit on 50+ bets in March 2027.
+  didn't raise their totals, unders lost that spring. ★★★ waits for a profit on 50+ bets in March 2027.
 - **MLB under 11+:** the Arizona rule covers the good part. Florida at 11+ alone is 43-36, +3.0%: dropped.
-- **Summer League:** luck alone finds some spread range that wins five for five about 8% of the time, before the other angles tried. Lower-total games did better
-  (61-30) but that was found by looking. It needs a profitable summer it hasn't seen.
+- **Summer League:** luck alone finds some spread range that wins every season about 8% of the time, before the other angles tried. Lower-total games did better
+  (61-30) but that was found by looking. It meets the ★ minimum by seasons, but it's the thinnest star here: the range was picked after looking.
 - About 300 rules looked at in all, so expect returns below these. Lines before 2024 have no opener.
 
 ## Player props: NBA preseason 2026 (DraftKings "X or more" lines, 61 games, 97 players)
