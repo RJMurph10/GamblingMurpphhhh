@@ -4,6 +4,7 @@
  * are worked out on the page the way each dashboard does (components/home/HomeModelProbes.tsx).
  */
 import { useQuery } from "@tanstack/react-query";
+import { daysOfBets, type Days } from "@/lib/shared/calendar";
 import PLL_2026 from "@/data/pll-2026-schedule.json";
 
 const RAW = "https://raw.githubusercontent.com/RJMurph10/GamblingMurpphhhh/props-site";
@@ -18,6 +19,8 @@ export interface HomeModel {
   series: number[];
   /** [time, cumulative units] after each graded day or week (the leagues worked out on the page). */
   points?: [number, number][];
+  /** Each day's ★ record, for the calendar. */
+  days?: Days;
   /** "live": this season's tracked picks; "backtest": graded on past seasons. */
   source: "live" | "backtest";
   /** "2026-27" or "2023-26". */
@@ -60,6 +63,7 @@ function lacrosseSeason(
   season: string,
 ): HomeModel | null {
   const graded: [number, number][] = [];
+  const bets: Parameters<typeof daysOfBets>[0] = [];
   let w = 0;
   let l = 0;
   let p = 0;
@@ -72,7 +76,9 @@ function lacrosseSeason(
       if (res === 1) w += 1;
       else if (res === 0) l += 1;
       else p += 1;
-      graded.push([Date.parse(`${day.slice(0, 10)}T23:00:00Z`), u]);
+      const when = Date.parse(`${day.slice(0, 10)}T23:00:00Z`);
+      graded.push([when, u]);
+      bets.push({ when, result: res === 1 ? "win" : res === 0 ? "loss" : "push", units: u });
     }
   }
   if (!graded.length) return null;
@@ -87,6 +93,7 @@ function lacrosseSeason(
     units: run,
     series: [0, ...points.map((x) => x[1])],
     points,
+    days: daysOfBets(bets),
     source: "live",
     span: season,
   };

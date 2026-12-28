@@ -26,6 +26,7 @@ import { gradeMlbSeason } from "@/lib/mlb/mlb-model";
 import { useMlbPastWeather, useMlbSchedule } from "@/lib/mlb/use-mlb";
 import { getLivePicks } from "@/lib/shared/live-results.functions";
 import { liveRecord } from "@/lib/shared/live-results";
+import { addDays, daysOfBets, daysOfRows, type Days } from "@/lib/shared/calendar";
 import type { HomeModel } from "@/lib/shared/home-models";
 import { useNhlSchedule } from "@/lib/nhl/use-nhl";
 import {
@@ -42,6 +43,7 @@ import {
   addTallies,
   recOf,
   seasonBest,
+  starProps,
   tallyOf,
   type Rec,
 } from "@/lib/shared/season-best";
@@ -66,7 +68,13 @@ function dayCutoffs(dates: string[]): Date[] {
 }
 
 /** points: [time, cumulative units] after each day (or week), oldest first. */
-function model(league: string, r: Rec, points: [number, number][], span: string): HomeModel | null {
+function model(
+  league: string,
+  r: Rec,
+  points: [number, number][],
+  span: string,
+  days: Days,
+): HomeModel | null {
   if (!r.wins && !r.losses && !r.pushes) return null;
   return {
     league,
@@ -76,6 +84,7 @@ function model(league: string, r: Rec, points: [number, number][], span: string)
     units: r.units,
     series: [0, ...points.map((x) => x[1])],
     points,
+    days,
     source: "live",
     span,
   };
@@ -93,6 +102,14 @@ function weekPoints(
     return [ts.length ? Math.max(...ts) : 0, w.units] as [number, number];
   });
 }
+
+/** Football's ★ game bets by day. */
+const footballDays = (rows: GameModelRow[]) =>
+  daysOfRows(
+    rows,
+    (r) => r.game.kickoffIso,
+    (day) => summarizeModel(day, "bets").overall,
+  );
 
 /** Report once the record is ready (and again if it changes). */
 function useReport(ready: boolean, value: HomeModel | null, report: Report) {
@@ -160,6 +177,7 @@ export function NflProbe({ report }: { report: Report }) {
       weekPoints(bets.unitsByWeek, source),
       props.picks,
       String(currentSeason),
+      footballDays(rows),
     );
   }, [ready, source, prior.data, hist.data, forecasts, props.picks]);
   useReport(ready, value, report);
@@ -173,7 +191,8 @@ export function CfbProbe({ report }: { report: Report }) {
   const ready = !isLoading && games.length > 0 && !props.loading;
   const value = useMemo(() => {
     if (!ready) return null;
-    const bets = summarizeModel(runCfbModel(games, prior), "bets");
+    const rows = runCfbModel(games, prior);
+    const bets = summarizeModel(rows, "bets");
     const dates = games.map((g) => g.kickoffIso ?? "").filter(Boolean);
     return withProps(
       "cfb",
@@ -181,6 +200,7 @@ export function CfbProbe({ report }: { report: Report }) {
       weekPoints(bets.unitsByWeek, games),
       props.picks,
       seasonOf(dates),
+      footballDays(rows),
     );
   }, [ready, games, prior, props.picks]);
   useReport(ready, value, report);
@@ -194,8 +214,16 @@ function withProps(
   pts: [number, number][],
   picks: PropPick[],
   span: string,
+  days: Days,
 ) {
-  return model(league, recOf(seasonBest(lines, picks).all), addPropPoints(pts, picks), span);
+  const props = daysOfBets(starProps(picks));
+  return model(
+    league,
+    recOf(seasonBest(lines, picks).all),
+    addPropPoints(pts, picks),
+    span,
+    addDays(days, props),
+  );
 }
 
 export function NbaProbe({ report }: { report: Report }) {
@@ -210,7 +238,19 @@ export function NbaProbe({ report }: { report: Report }) {
     const pts = dayCutoffs(dates).map(
       (d) => [d.getTime(), summarizeNba(rows, "bets", d).overall.units] as [number, number],
     );
-    return withProps("nba", summarizeNba(rows, "bets").overall, pts, props.picks, seasonOf(dates));
+    const days = daysOfRows(
+      rows,
+      (r) => r.game.date,
+      (day) => summarizeNba(day, "bets").overall,
+    );
+    return withProps(
+      "nba",
+      summarizeNba(rows, "bets").overall,
+      pts,
+      props.picks,
+      seasonOf(dates),
+      days,
+    );
   }, [ready, games, rows, props.picks]);
   useReport(ready, value, report);
   return null;
@@ -231,7 +271,12 @@ function useGraded<R extends { game: { date: string; status: string } }>(
     const pts = dayCutoffs(dates).map(
       (d) => [d.getTime(), grade(rows, d).best.units] as [number, number],
     );
-    return model(league, grade(rows).best, pts, seasonOf(dates));
+    const days = daysOfRows(
+      rows,
+      (r) => r.game.date,
+      (day) => grade(day).best,
+    );
+    return model(league, grade(rows).best, pts, seasonOf(dates), days);
   }, [ready, games, rows, league, grade]);
   return { ready, value };
 }
@@ -259,7 +304,15 @@ export function WnbaProbe({ report }: { report: Report }) {
       (d) => [d.getTime(), gradeWnbaSeason(rows, d).best.units + upTo(d).u] as [number, number],
     );
     const lines = recOf(addTallies(tallyOf(gradeWnbaSeason(rows).best), tally(streak)));
-    return withProps("wnba", lines, pts, props.picks, seasonOf(dates));
+    const days = addDays(
+      daysOfRows(
+        rows,
+        (r) => r.game.date,
+        (day) => gradeWnbaSeason(day).best,
+      ),
+      daysOfBets(streak.map((p) => ({ when: p.game.when, result: p.result, units: p.units }))),
+    );
+    return withProps("wnba", lines, pts, props.picks, seasonOf(dates), days);
   }, [ready, games, rows, refs, props.season, props.picks]);
   useReport(ready, value, report);
   return null;
@@ -283,7 +336,12 @@ export function MlbProbe({ report }: { report: Report }) {
     const { stars, starLine } = gradeMlbSeason(games, undefined, past.weather);
     const pts = starLine.map(([d, u]) => [Date.parse(d), u] as [number, number]);
     const dates = games.filter((g) => g.status === "final").map((g) => g.date);
-    return model("mlb", stars, pts, seasonOf(dates));
+    // the running total's steps are the bets
+    const bets = starLine.map(([when, u], i) => {
+      const units = u - (i ? starLine[i - 1][1] : 0);
+      return { when, result: units > 0 ? "win" : units < 0 ? "loss" : "push", units };
+    });
+    return model("mlb", stars, pts, seasonOf(dates), daysOfBets(bets));
   }, [ready, games, past.weather]);
   useReport(ready, value, report);
   return null;
@@ -311,7 +369,13 @@ export function NhlProbe({ report }: { report: Report }) {
         ],
     );
     const dates = games.filter((g) => g.status === "final").map((g) => g.date);
-    return withProps("nhl", liveRecord(picks), pts, props.picks, seasonOf(dates));
+    const byDay = Object.fromEntries(
+      days.map((d) => {
+        const r = liveRecord(picks.filter((p) => p.day === d));
+        return [d, [r.wins, r.losses, r.pushes, r.units]];
+      }),
+    ) as Days;
+    return withProps("nhl", liveRecord(picks), pts, props.picks, seasonOf(dates), byDay);
   }, [q.data, props.picks, games]);
   useReport(ready, value, report);
   return null;
