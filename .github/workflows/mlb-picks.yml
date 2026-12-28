@@ -39,6 +39,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/tsx" && npm i --prefix "$RUNNER_TEMP/tsx" --no-audit --no-fund tsx@4.19.2 >/dev/null
           node "$RUNNER_TEMP/tsx/node_modules/tsx/dist/cli.mjs" --tsconfig app/tsconfig.json app/scripts/picks/mlb-picks.ts site/picks
           node app/scripts/picks/grade-picks.mjs site/picks || echo "grading failed"
+          # the tracked totals model (no star): its ledger and picks, picks/mlb-totals/
+          node "$RUNNER_TEMP/tsx/node_modules/tsx/dist/cli.mjs" --tsconfig app/tsconfig.json app/scripts/picks/mlb-totals.ts site/picks || echo "::warning::tracked totals failed"
           cd site
           git config user.name "line-history-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

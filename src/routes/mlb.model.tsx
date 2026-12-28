@@ -11,6 +11,7 @@ import { PropTeam } from "@/components/shared/PropTeam";
 import { useBackfillPropPicks } from "@/components/shared/use-prop-picks";
 import { hoopsRef, mlbLines } from "@/lib/shared/model-tabs";
 import { MlbLogo } from "@/components/mlb/MlbBits";
+import { TrackedTotalsPanel } from "@/components/mlb/TrackedTotalsPanel";
 
 export const Route = createFileRoute("/mlb/model")({
   head: () => ({
@@ -132,6 +133,7 @@ function MlbModelPage() {
                 ]}
                 footnote="Logged by the MLB picks job (4 times a day, March to October) the first time a ★ appears, at that opening total; flat 1u at −110. Beat the close: share of picks posted at a better total than ESPN's closing total, and the average runs."
               />
+              <TrackedTotalsPanel />
               <ModelDetails title="How the model works, past seasons">
                 <div className="space-y-6">
                   <Panel>
