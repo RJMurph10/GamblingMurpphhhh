@@ -162,6 +162,11 @@ def main():
         names = {(n, t): i for i, n, t, _ in who}
         by = {(str(r.gid), r.aid): r for r in d.itertuples()} if len(d) else {}
         have = {(p["id"], e.norm(p["player"]), p["market"]) for p in picks}
+        board = {(str(g["id"]), e.norm(name), market): [line, under] for g, name, team, market, line, over, under in rows}
+        for p in picks:  # where each open pick's line is now, so the site can say when it's too late
+            at = board.get((p["id"], e.norm(p["player"]), p["market"]))
+            if at and not p.get("result"):
+                p["now"] = at
         for g, name, team, market, line, over, under in rows:
             r = by.get((str(g["id"]), names.get((e.norm(name), team))))
             if r is None:

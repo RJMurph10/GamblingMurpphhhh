@@ -84,11 +84,11 @@ export function collect(f) {
     );
   }
   for (const p of f.model?.picks ?? [])
-    if (p.stars)
+    if (p.stars || (p.market === "Assists" && p.edge > 0.03))
       out.push(
         prop(
           "nba",
-          p.stars >= 2 ? "nba-prop-strong" : "nba-prop",
+          p.market === "Assists" ? "nba-prop-ast" : p.stars >= 2 ? "nba-prop-strong" : "nba-prop",
           p.date,
           p.game,
           p.player,
@@ -555,7 +555,10 @@ export function liveElsewhere(logs, props) {
   };
   for (const [league, picks] of Object.entries(logs))
     for (const p of picks ?? []) {
-      const rule = p.dropped || !(p.best || p.tag === "rested" || p.tag === "under") ? null : logRule(league, p);
+      const rule =
+        p.dropped || !(p.best || p.tag === "rested" || p.tag === "under")
+          ? null
+          : logRule(league, p);
       if (rule && p.result) add(rule, { ...p, date: p.tip, price: p.price ?? -110 });
     }
   for (const p of props) {

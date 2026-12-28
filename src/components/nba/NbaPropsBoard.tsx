@@ -474,9 +474,11 @@ function SlatePick({ p }: { p: RebSlatePick }) {
           Under {p.first.line} <span className="text-mute">{price(p.first.under)}</span>
         </p>
         {moved ? (
-          <p className={`mt-0.5 text-[10px] ${p.live ? "text-faint" : "text-loss"}`}>
+          <p
+            className={`mt-0.5 text-[10px] ${p.live && p.line >= p.first.line ? "text-faint" : "text-loss"}`}
+          >
             now {p.line} {price(p.under)}
-            {p.live ? "" : " · no longer a ★"}
+            {p.line < p.first.line ? " · pass" : p.live ? "" : " · no longer a ★"}
           </p>
         ) : null}
         {p.best && p.live ? (

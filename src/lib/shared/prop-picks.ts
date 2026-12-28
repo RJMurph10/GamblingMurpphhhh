@@ -355,7 +355,10 @@ export function modelPropPicks(picks: ModelPropPick[], league: "nba" | "nhl"): P
           ? "nba-prop-strong"
           : p.stars === 1
             ? "nba-prop"
-            : undefined;
+            : p.market === "Assists" && p.edge > 0.03
+              ? "nba-prop-ast"
+              : undefined;
+    const last = `${p.worst > 0 ? "+" : "−"}${Math.abs(p.worst)}`;
     return pick({
       gameId: p.id,
       when: p.date,
@@ -369,7 +372,10 @@ export function modelPropPicks(picks: ModelPropPick[], league: "nba" | "nhl"): P
       stars: modelPropStars(league, p),
       rule,
       ruleName: rule ? undefined : `${p.market} under, tracked`,
-      note: `projected ${p.proj.toFixed(1)}`,
+      note:
+        league === "nba" && !p.result
+          ? `projected ${p.proj.toFixed(1)} · pass below ${p.line} or past ${last}`
+          : `projected ${p.proj.toFixed(1)}`,
       result: p.result ?? null,
       actual: p.actual,
     });

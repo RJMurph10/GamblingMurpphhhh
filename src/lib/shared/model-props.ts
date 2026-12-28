@@ -22,6 +22,8 @@ export type ModelPropPick = {
   stars: 0 | 1 | 2;
   /** the worst price that still leaves a 1-point edge */
   worst: number;
+  /** the line and price on the board at the job's last run */
+  now?: [line: number, price: number];
   at: string;
   actual?: number;
   result?: "win" | "loss" | "push" | "void";
@@ -71,7 +73,7 @@ export const MODEL_PROPS: Record<
     about:
       "Rebound and block unders, saved at the DraftKings line and price when each first qualified. Stars show the size of the edge; every bet is 1 unit. Earlier is better: lines move toward this side twice as often as away from it.",
     caution:
-      "Backtest: 2023-24 to now at the last line before each game, using only what was known then. Up in all four seasons. Expect less live.",
+      "Backtest: 2023-24 to now at the last line before each game, using only what was known then. Up in all four seasons. Expect less live. Pass once the line drops or the price goes past the limit: from there they only broke even.",
   },
   nhl: {
     groups: [
@@ -94,6 +96,16 @@ export const MODEL_PROPS: Record<
       "Shots are tracked, not ★ yet: their lines only go back two seasons. Blocked shots were up in all three seasons with good lines (2024-25 is left out: its saved lines are wrong). Expect less live than the backtest.",
   },
 };
+
+/**
+ * Too late to bet an NBA under: the line has dropped (701 of them made −0.4% from there, whether or not the model still
+ * liked the new line), or the price is past `worst` (+0.3%). Same line at a fair price: +5.8% (research/props/when_to_pass.md).
+ */
+export function passNow(p: Pick<ModelPropPick, "line" | "worst" | "now" | "result">): boolean {
+  if (!p.now || p.result) return false;
+  const [line, price] = p.now;
+  return line < p.line || (line === p.line && payout(price) < payout(p.worst));
+}
 
 /** A pick's stars, from its rule's record (star-tiers.ts). */
 export function modelPropStars(

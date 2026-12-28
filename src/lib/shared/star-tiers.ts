@@ -435,6 +435,17 @@ export const TIER_RULES = {
     unseen: [169, 6.6],
     note: "At the last line before the game. Skips players whose last three games ran 4+ minutes under their usual (from December 29, 2026)",
   },
+  "nba-prop-ast": {
+    league: "NBA",
+    name: "Assist unders, edge 3+",
+    won: 575,
+    lost: 433,
+    units: 62.4,
+    up: 3,
+    of: 4,
+    tracked: true,
+    note: "At the last line before the game. Most of the profit is 2023-24 and this season is about even, so it has to win on new picks first",
+  },
   "nba-reb-strong": {
     league: "NBA",
     name: "Rebound unders, line 4.5 or 5.5, or projected 30%+ below it",
