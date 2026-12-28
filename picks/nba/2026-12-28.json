@@ -1,6 +1,6 @@
 {
  "day": "2026-12-28",
- "updated": "2026-12-28T22:29:31.198Z",
+ "updated": "2026-12-28T22:32:02.179Z",
  "picks": [
   {
    "id": "401910207-spread",
@@ -15,8 +15,17 @@
    "best": false,
    "firstSeen": "2026-12-28T02:06:08.911Z",
    "latest": -4.5,
-   "latestAt": "2026-12-28T22:29:31.198Z",
-   "alerted": false
+   "latestAt": "2026-12-28T22:32:02.179Z",
+   "alerted": false,
+   "shop": {
+    "book": "BetMGM",
+    "line": -4.5,
+    "price": 100,
+    "dkLine": -4.5,
+    "dkPrice": -104,
+    "books": 3,
+    "at": "2026-12-28T22:32:00.377Z"
+   }
   },
   {
    "id": "401910208-spread",
@@ -32,7 +41,16 @@
    "firstSeen": "2026-12-28T22:01:55.958Z",
    "latest": -9.5,
    "latestAt": "2026-12-28T22:10:29.298Z",
-   "alerted": false
+   "alerted": false,
+   "shop": {
+    "book": "FanDuel",
+    "line": -9.5,
+    "price": -115,
+    "dkLine": -10.5,
+    "dkPrice": -104,
+    "books": 3,
+    "at": "2026-12-28T22:32:00.377Z"
+   }
   },
   {
    "id": "401910209-spread",
@@ -47,8 +65,17 @@
    "best": false,
    "firstSeen": "2026-12-28T07:24:01.623Z",
    "latest": -9.5,
-   "latestAt": "2026-12-28T22:29:31.198Z",
-   "alerted": false
+   "latestAt": "2026-12-28T22:32:02.179Z",
+   "alerted": false,
+   "shop": {
+    "book": "BetMGM",
+    "line": 9.5,
+    "price": -110,
+    "dkLine": 9.5,
+    "dkPrice": -113,
+    "books": 3,
+    "at": "2026-12-28T22:32:00.377Z"
+   }
   },
   {
    "id": "401910210-spread",
@@ -63,7 +90,7 @@
    "best": false,
    "firstSeen": "2026-12-28T07:24:01.623Z",
    "latest": -5.5,
-   "latestAt": "2026-12-28T22:29:31.198Z",
+   "latestAt": "2026-12-28T22:32:02.179Z",
    "alerted": false
   }
  ]
