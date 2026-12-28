@@ -78,8 +78,8 @@ Owner: Fernando Mendoza's over still said "Pending" hours after the game. Two ca
 - The four starred exhibition rules (`research/preseason`) count under their own league: NFL, MLB, NHL and NBA rows, days, months and years, with no
   separate section or switch (owner, Dec 28). The bet itself still says preseason. File: `public/data/past-bets/preseason.json`, 1,076 bets from August 2018.
 - They rank in the bet of the day, top 3 and top 10 too, on the calendar and the Top 10 page.
-- **NHL 2026:** ESPN has no lines, so all 65 totals were read from Fox Sports' daily scores pages (`research/preseason/nhl_2026_totals.json`; every score
-  matched to ESPN). No prices there, so -125, the middle price of earlier years. Unders at 6.5 went **6-6, -1.2u**: the rule's first new season was flat.
+- **NHL 2026:** ESPN has no lines, so the totals were read from Fox Sports' daily scores pages (`research/preseason/nhl_2026_totals.json`; 65 games, 62 with a
+  total, every score matched to ESPN). No prices there, so -125, the middle price of earlier years. Unders at 6.5 went **6-6, -1.2u**: the rule's first new season was flat.
 - **MLB spring 2026:** Fox Sports has the totals too, 24 days of pages (March 1 to 24). March 10 and 11 are read (Arizona unders 5-5-1); the rest isn't, so nothing
   from 2026 is on the calendar yet.
 - **All backtest**, from rules found in these same games. Nothing was bet live, and no job posts these picks yet.
