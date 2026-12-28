@@ -18,6 +18,16 @@ const CBB_GROUPS = [
 
 import { ModelBoxes, ModelDetails, ModelTabs, sideLogos } from "@/components/shared/ModelTabs";
 import { hoopsLines } from "@/lib/shared/model-tabs";
+import { TargetNumbers } from "@/components/shared/TargetNumbers";
+import { targetRows } from "@/lib/shared/target-numbers";
+
+/** The ★ total rule before there is a line: 6+ off in a conference game, 10+ otherwise, on a home court. */
+const targetEdge = (r: CbbModelRow) =>
+  r.game.neutral || r.game.nonDivisionI || (r.pred as { market?: boolean }).market === false
+    ? null
+    : r.game.conference
+      ? BEST_TOTAL_EDGE
+      : TOP_TOTAL_EDGE;
 
 export const Route = createFileRoute("/cbb/model")({
   head: () => ({
@@ -162,6 +172,11 @@ function CbbModelPage() {
     <>
       <PageTitle eyebrow="Men's college basketball" title="Model" />
       <ModelBoxes picks={picks} />
+      <TargetNumbers
+        league="cbb"
+        build={(now) => targetRows(modelRows, targetEdge, now)}
+        note={`${BEST_TOTAL_EDGE}+ points off our total in a conference game, ${TOP_TOTAL_EDGE}+ otherwise, the ★ rules. Skip it if a team is favored by more than ${CLOSE_SPREAD}.`}
+      />
       <ModelTabs
         props={{
           sport: "basketball",
@@ -181,7 +196,7 @@ function CbbModelPage() {
       <LiveResults
         league="cbb"
         groups={CBB_GROUPS}
-        footnote="Recorded by the picks job (4 times a day) the first time a ★ appears, at that opening-day line; flat 1u at −110. Beat the close: share of picks posted at a better number than ESPN's closing total, and the average points. ▲/▼ on a pick = points better / worse than the close."
+        footnote="Recorded by the picks job the first time a ★ appears, at the number on the board then (before December 28, at the opener); flat 1u at −110. Beat the close: share of picks posted at a better number than ESPN's closing total, and the average points. ▲/▼ on a pick = points better / worse than the close."
       />
             <ModelDetails title="How the model works, past seasons">
       <div className="space-y-6">

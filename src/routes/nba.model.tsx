@@ -30,6 +30,8 @@ const NBA_GROUPS = [
 
 import { ModelBoxes, ModelDetails, ModelTabs, sideLogos } from "@/components/shared/ModelTabs";
 import { PropTeam } from "@/components/shared/PropTeam";
+import { TargetNumbers } from "@/components/shared/TargetNumbers";
+import { targetRows } from "@/lib/shared/target-numbers";
 import { useNbaPropPicks } from "@/components/shared/use-prop-picks";
 import { hoopsLines, hoopsRef } from "@/lib/shared/model-tabs";
 
@@ -182,6 +184,11 @@ function NbaModelPage() {
         title="Model"
       />
       <ModelBoxes picks={picks} />
+      <TargetNumbers
+        league="nba"
+        build={(now) => targetRows(rows, () => TOTAL_BEST_MIN, now)}
+        note={`${TOTAL_BEST_MIN}+ points off our total, the ★ rule. Our number drops when a 20+ point scorer is ruled out. NBA lines usually go up between 8 and 10 PM Central the night before.`}
+      />
       <ModelTabs
         props={{
           sport: "basketball",
