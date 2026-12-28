@@ -40,16 +40,17 @@ Men's college totals go from ★★★ to ★★: a rule that loses at the last 
 
 No such point for women's college, WNBA or NBA totals.
 
-## Stars that don't meet our own standard (kept as exceptions, owner's earlier decisions)
-Every season since 1999 at the closing line:
+## NFL stars kept as exceptions
+Their last five seasons don't meet the ★ standard, but their longer records hold up:
 
 | Rule | Record | Return | Seasons up |
 |---|---|---|---|
-| 15+ mph wind, week 9 on | 247-166 | +14.0% | 18 of 27 |
-| Home underdog 7+ | 280-226 | +5.5% | 19 of 28 |
-| Road team off a 28+ loss | 120-93 | +7.3% | 17 of 28 |
-| Other 10+ mph wind | 728-641 | +1.5% | 15 of 28, down 2024, 2025 and 2026 |
-| Calm night at the Linc, over (no total limit applied) | 18-15 | +4.1% | 8 of 18 |
-| Week 18 resting quarterback, over | 1-1 lately | | too few |
+| 15+ mph wind, week 9 on | 247-166 since 1999 | +14.0% | 18 of 27 |
+| Home underdog 7+ | 280-226 since 1999 | +5.5% | 19 of 28 |
+| Road team off a 28+ loss | 120-93 since 1999 | +7.3% | 17 of 28 |
+| Calm Eagles home game, total under 45, over | 31-13 since 2003 | +33.0% | 14, down 5 |
+| Week 18 resting quarterback, over | 31-11 since 1999 | | up in every era |
+| Other 10+ mph wind | 728-641 since 1999 (this season only to week 7) | +1.5% | 15 of 28; 15-4 live this season |
 
-Suggested: the last three become tracked. Not changed without the owner's say.
+**Correction:** the first version of this table suggested dropping the last three. It graded the Eagles rule wrongly (night games, any total) and called
+the wind rule down three years running from a file that stopped at week 7. The other 10+ mph wind rule is the weakest: decide after the season.

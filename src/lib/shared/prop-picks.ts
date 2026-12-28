@@ -357,7 +357,9 @@ export function modelPropPicks(picks: ModelPropPick[], league: "nba" | "nhl"): P
             ? "nba-prop"
             : p.market === "Assists" && p.edge > 0.03
               ? "nba-prop-ast"
-              : undefined;
+              : p.market === "Reb+Ast"
+                ? "nba-prop-ra"
+                : undefined;
     const last = `${p.worst > 0 ? "+" : "−"}${Math.abs(p.worst)}`;
     return pick({
       gameId: p.id,

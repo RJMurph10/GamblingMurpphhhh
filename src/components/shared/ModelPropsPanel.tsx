@@ -171,7 +171,7 @@ export function ModelPropsPanel({ league }: { league: ModelPropsLeague }) {
         <p className="text-[11px] text-faint">
           {caution}
           {league === "nba"
-            ? ` Assist unders are tracked, not bet: ${recordText(tracked)}. The ones with a 3+ edge went 575-433 (+6.2%) in the backtest but are about even this season.`
+            ? ` Assist and rebounds + assists unders are tracked, not bet: ${recordText(tracked)}. Assist unders with a 3+ edge went 575-433 (+6.2%) in the backtest but are about even this season.`
             : ""}
         </p>
       </div>

@@ -94,7 +94,7 @@ export const TIER_RULES = {
     units: 0.5,
     up: 2,
     of: 4,
-    keep: "Down in 2 of the last 4 seasons",
+    keep: "31-13 since 2003 at the closing total, up in 14 seasons and down in 5; only about two games a season",
   },
   "nfl-rest": {
     league: "NFL",
@@ -104,7 +104,7 @@ export const TIER_RULES = {
     units: -0.1,
     up: 1,
     of: 2,
-    keep: "Only 2 bets in the last 4 seasons",
+    keep: "31-11 since 1999, 69%+ in every era; only about two games a season",
   },
   "nfl-qb-over": {
     league: "NFL",
@@ -445,6 +445,19 @@ export const TIER_RULES = {
     of: 4,
     tracked: true,
     note: "At the last line before the game. Most of the profit is 2023-24 and this season is about even, so it has to win on new picks first",
+  },
+  "nba-prop-ra": {
+    league: "NBA",
+    name: "Rebounds + assists unders, edge 1+",
+    // openers of 2024-25 and 2026-27, minutes-down players left out
+    won: 997,
+    lost: 746,
+    units: 124.1,
+    up: 2,
+    of: 2,
+    tracked: true,
+    needs: "a third season and a profit at the last line",
+    note: "Only early: +7.1% at the opener, +1.1% at the last line before the game",
   },
   "nba-reb-strong": {
     league: "NBA",

@@ -84,11 +84,17 @@ export function collect(f) {
     );
   }
   for (const p of f.model?.picks ?? [])
-    if (p.stars || (p.market === "Assists" && p.edge > 0.03))
+    if (p.stars || p.market === "Reb+Ast" || (p.market === "Assists" && p.edge > 0.03))
       out.push(
         prop(
           "nba",
-          p.market === "Assists" ? "nba-prop-ast" : p.stars >= 2 ? "nba-prop-strong" : "nba-prop",
+          p.market === "Reb+Ast"
+            ? "nba-prop-ra"
+            : p.market === "Assists"
+              ? "nba-prop-ast"
+              : p.stars >= 2
+                ? "nba-prop-strong"
+                : "nba-prop",
           p.date,
           p.game,
           p.player,
