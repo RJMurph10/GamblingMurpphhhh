@@ -118,11 +118,10 @@ describe("stars from a rule's record", () => {
     expect(starsFrom({ ...short, full: { won: 253, lost: 210, units: 20, since: 1999 } })).toBe(2);
   });
 
-  it("gives the bad-weather receiver under its third star after 50 new bets", () => {
-    expect(starsLive("nfl-weather-wr")).toBe(2);
-    expect(starsLive("nfl-weather-wr", [49, 8])).toBe(2);
-    expect(starsLive("nfl-weather-wr", [50, 8])).toBe(3);
-    expect(starsLive("nfl-weather-wr", [50, -1])).toBe(2);
+  it("keeps the bad-weather receiver under at one star", () => {
+    // 2025 lost once it was graded on the right lines: up in 2 of 3 seasons is ★ however it does live
+    expect(starsLive("nfl-weather-wr")).toBe(1);
+    expect(starsLive("nfl-weather-wr", [50, 8])).toBe(1);
   });
 
   it("knows the strong wind spots: 15+ mph, weeks 9 to 18", () => {

@@ -2,7 +2,7 @@
  * ★ NFL best bet: the under on a big-play receiver's receiving yards in rain or wind, plus a tracked
  * QB passing-yards under in wind. Built by scripts/nfl/weather_unders.py (GitHub Actions, daily in season)
  * into props-site/nfl/weather-unders-<season>.json. Research: research/nfl/weather_receivers/ (2024–26,
- * opening lines): WR 79-31, +37.7u at −115; QB wind 46-20, +20.0u. Graded live from November 27, 2026.
+ * opening lines): WR 71-39, +24.8u; QB wind 59-33, +18.6u (corrected December 28, 2026). Graded live from November 27, 2026.
  */
 
 /** "wr" = the ★ receiver under; "qb" = the tracked passing-yards under in wind. */

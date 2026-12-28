@@ -1,6 +1,6 @@
 /** Every prop pick a league has this season, for its model page. */
-import { useMemo } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useEffect, useMemo, useState } from "react";
+import { useQueries, useQuery } from "@tanstack/react-query";
 import { getCfbPropUnders } from "@/lib/cfb/cfb.functions";
 import { getNbaRebSlate, getNbaRebStars } from "@/lib/nba/nba.functions";
 import { getNextManUp } from "@/lib/nfl/next-man-up.functions";
@@ -12,6 +12,7 @@ import type { BackfillLeague } from "@/lib/shared/backfill";
 import { getBackfillSeason } from "@/lib/shared/backfill.functions";
 import { getModelProps } from "@/lib/shared/model-props.functions";
 import type { GameRef } from "@/lib/shared/model-tabs";
+import { getLiveProps } from "@/lib/shared/prop-history.functions";
 import { getPropLeads } from "@/lib/shared/prop-leads.functions";
 import {
   backfillPropPicks,
@@ -21,9 +22,12 @@ import {
   modelPropPicks,
   nflPropPicks,
   reboundPicks,
+  settlePicks,
+  unsettledGames,
   type PropPick,
 } from "@/lib/shared/prop-picks";
 
+const NO_GAMES: GameRef[] = [];
 const FRESH = { staleTime: 15 * 60_000, retry: 1 } as const;
 
 /** The season's backfilled picks by game id ({} until they load). */
@@ -35,6 +39,27 @@ export function useBackfillSeason(league: BackfillLeague) {
     retry: 1,
   });
   return { games: q.data ?? {}, loading: q.isLoading };
+}
+
+/** Picks on games that just ended, graded from the final box score until the grading job's own result is in. */
+function useSettled(league: "nfl" | "nba" | "nhl" | "cfb", picks: PropPick[], games: GameRef[]) {
+  // read after the first render: the server's clock would give another answer
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => setNow(Date.now()), []);
+  const find = useMemo(() => gameFinder(games), [games]);
+  const ids = useMemo(() => (now ? unsettledGames(picks, find, now) : []), [picks, find, now]);
+  const boxes = useQueries({
+    queries: ids.map((id) => ({
+      ...FRESH,
+      queryKey: ["final-box", league, id],
+      queryFn: () => getLiveProps({ data: { league, id } }),
+    })),
+    combine: (list) => list.map((q) => q.data ?? null),
+  });
+  return useMemo(() => {
+    const got = new Map(ids.flatMap((id, i) => (boxes[i] ? [[id, boxes[i]] as const] : [])));
+    return settlePicks(picks, find, got);
+  }, [picks, find, ids, boxes]);
 }
 
 const useLeads = () =>
@@ -86,7 +111,8 @@ export function useNflPropPicks(games: GameRef[]): { picks: PropPick[]; loading:
       ),
     ];
   }, [qb.data, weather.data, rush.data, next.data, leads.data, back.games, games]);
-  return { picks, loading: qb.isLoading || leads.isLoading || back.loading };
+  const settled = useSettled("nfl", picks, games);
+  return { picks: settled, loading: qb.isLoading || leads.isLoading || back.loading };
 }
 
 export function useNbaPropPicks(games: GameRef[]): { picks: PropPick[]; loading: boolean } {
@@ -118,7 +144,8 @@ export function useNbaPropPicks(games: GameRef[]): { picks: PropPick[]; loading:
       ...backfillPropPicks(back.games, gameFinder(games), posted),
     ];
   }, [model.data, leads.data, reb.data, slate.data, back.games, games]);
-  return { picks, loading: model.isLoading || reb.isLoading || back.loading };
+  const settled = useSettled("nba", picks, games);
+  return { picks: settled, loading: model.isLoading || reb.isLoading || back.loading };
 }
 
 export function useNhlPropPicks(games: GameRef[]): { picks: PropPick[]; loading: boolean } {
@@ -128,7 +155,8 @@ export function useNhlPropPicks(games: GameRef[]): { picks: PropPick[]; loading:
     const posted = modelPropPicks(model.data?.picks ?? [], "nhl");
     return [...posted, ...backfillPropPicks(back.games, gameFinder(games), posted)];
   }, [model.data, back.games, games]);
-  return { picks, loading: model.isLoading || back.loading };
+  const settled = useSettled("nhl", picks, games);
+  return { picks: settled, loading: model.isLoading || back.loading };
 }
 
 export function useCfbPropPicks(): { picks: PropPick[]; loading: boolean } {
@@ -138,7 +166,8 @@ export function useCfbPropPicks(): { picks: PropPick[]; loading: boolean } {
     queryFn: () => getCfbPropUnders(),
   });
   const picks = useMemo(() => (q.data ? cfbPropPicks(q.data) : []), [q.data]);
-  return { picks, loading: q.isLoading };
+  const settled = useSettled("cfb", picks, NO_GAMES);
+  return { picks: settled, loading: q.isLoading };
 }
 
 /** WNBA and MLB: the season's backtests, until their jobs start posting. */

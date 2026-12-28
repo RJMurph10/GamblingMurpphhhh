@@ -9,6 +9,11 @@ on:
   schedule:
     - cron: "37 16 * 1,2,9-12 *" # daily, late morning Central (lines for the week are up by Wednesday)
     - cron: "7 15 * 1,2,9-12 0" # Sunday morning, before the early games
+  # and after every box score refresh, so a night's picks are graded that night, not the next afternoon
+  workflow_run:
+    workflows: [Props daily]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
   push:
     branches: [nfl-qb-overs]
@@ -42,6 +47,8 @@ jobs:
       - name: Build and publish
         run: |
           set -e
+          # the box score refresh runs all year; this only matters in the NFL season
+          case "$(date -u +%m)" in 01|02|09|10|11|12) ;; *) echo "off season"; exit 0;; esac
           url="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
           for attempt in 1 2 3 4 5; do
             rm -rf site-repo && git clone -q --depth 1 --branch props-site "$url" site-repo

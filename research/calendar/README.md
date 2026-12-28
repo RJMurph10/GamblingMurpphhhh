@@ -14,7 +14,7 @@ Owner: a "massive calendar" next to Home with each day's units, monthly and year
 
 - **Past years are flattering.** They're backtests, and many rules were built from the same seasons. 2023-24 has far more NBA props saved than any other season, so it dominates 2024.
 - **Checked against records on file:** college football matches exactly by rule and season; NFL home underdogs and bounce-back match, wind is a few bets off (wind source).
-- **Missing:** MLB before 2026, NBA totals 2022-26, NFL weather and college football player props, NHL 2024-25, NBA and NHL props after early December 2025, NFL calm Linc and week 18 rules, football bowls and playoffs.
+- **Missing:** see "Backfill to 2018" below.
 
 **To do when a league's new season starts:** save its finished season into the file first (run the calendar, take `home-models-v2` from local storage, `write.py <file>`). Football is next, before August 2027; then the winter leagues before October.
 
@@ -37,18 +37,56 @@ Owner: a "massive calendar" next to Home with each day's units, monthly and year
   with wins on the first 14 days: checked, ties go by start time and never by result, so it's hindsight and luck.
 - **When a finished season is saved** (see above), also add its bets: dump `HomeModel.bets`, add the league to `write_bets.ts`, run it.
 
+## Backfill to 2018 (December 28, 2026)
+
+`build_more.py` makes the picks, `merge_more.py` adds them (a pick already there stays as it is), `build_preseason.py` writes the preseason file.
+6,075 regular-season bets and 361 more preseason bets.
+
+| Added | Seasons | Record | Units |
+|---|---|---|---|
+| MLB unders (site code, DraftKings openers, real prices) | 2021-25 | 1016-879 | +34.0 |
+| NBA totals 8+ off the opener | 2018-22, 2023-26 | 490-352 | +93.5 |
+| NBA blocks unders on a back-to-back (809 of 1,102 new) | 2022-25 | | |
+| College football game rules | 2018-21 | 643-478 | +106.6 |
+| College football prop unders, at a harsh -150 | 2024-25 | 311-168 | +39.3 |
+| NFL wind, home underdogs, bounce-back | 2018 to Jan 2022 | 221-173 | +27.9 |
+| NFL bad-weather receiver unders | 2024-25 | 49-27 | +17.2 |
+| Women's college short-handed and tournament unders | 2021-22 | 177-99 | +64.3 |
+| WNBA 6+ game losing streaks | 2018-22 | 44-31 | +9.1 |
+| Preseason (all four rules) | from 2018 | 635-412 | +161.9 |
+
+- **Thin years:** 2018 to July 2022 have only the rules with saved lines, so those totals aren't comparable with later years.
+- **Still missing:** NHL 2024-25 (bad lines), NBA and NHL props after early December 2025, NBA totals 2022-23 (no openers), spring training 2026,
+  NHL preseason 2026, college bowls and Heisman bets, NFL calm Linc and week 18 rules, women's short-handed moneylines (same teams as the spreads).
+
+### Two corrections found on the way
+- **MLB ★ under:** replayed on five seasons it's 984-874, +8.3u at real prices (+20.5u at -110). Up in 2023, 2024 and 2025; down in 2022 (-5.8u) and
+  slightly in 2026 (-0.8u). About even. At real prices it misses the ★ minimum (3 of 5 seasons), so its ★ is now an exception for the owner to decide.
+- **NFL bad-weather receiver under:** 71-39, +24.8u, not 79-31, +37.7u. The first study graded 2025 on the wrong lines (27-8; really 16-14).
+  Up in 2 of 3 seasons, so ★★ becomes ★. The tracked QB wind under is 59-33, +18.6u (was 46-20).
+
+## Pending results (December 28, 2026)
+
+Owner: Fernando Mendoza's over still said "Pending" hours after the game. Two causes:
+- The NFL QB job ran once a day, around 3 PM Central, before the late games ended. It now also runs after every box score refresh, and the site grades
+  finished games' picks from ESPN's final box score by itself (`settlePicks`, every league's props).
+- The job graded at the closing line (231.5) instead of the posted 219.5. At 231.5 his pick no longer passed the rule, so the win would have
+  disappeared. `qb_stars.py` now keeps each posted row and grades at that line, from December 27.
+
 ## Preseason (December 28, 2026)
 
-- The four starred exhibition rules (`research/preseason`) are on the calendar as their own rows, with an "Include preseason" switch, on by default.
-  File: `public/data/past-bets/preseason.json`, 703 bets from August 2022, written by `build_preseason.py`. The calendar starts in August 2022, so
-  the Summer League of July 2022 and Arizona unders before 2023 aren't in it.
+- The four starred exhibition rules (`research/preseason`) have their own rows and an "Include preseason" switch, on by default.
+  File: `public/data/past-bets/preseason.json`, 1,064 bets from August 2018. "Preseason by year" at the bottom opens each year's month.
 - They rank in the bet of the day, top 3 and top 10 too (the Top 10 page as well). The switch turns them off on the calendar.
 - **All backtest**, from rules found in these same games. Nothing was bet live, and no job posts these picks yet.
 
-| Year | Preseason adds | Bet of the day, before → after |
-|---|---|---|
-| 2022 (from August) | 27-15, +9.8u | +13.5u → +17.7u |
-| 2023 | 118-82, +24.7u | +50.7u → +55.4u |
-| 2024 | 141-91, +35.4u | +62.3u → +71.9u |
-| 2025 | 112-72, +25.9u | +36.3u → +35.1u |
-| 2026 | 28-11, +14.3u | +62.3u → +58.2u |
+| Year, everything on | All bets | Bet of the day | Top 3 | Top 10 |
+|---|---|---|---|---|
+| 2018 | 295-231, +37.3u | +5.2u | +6.7u | +1.9u |
+| 2019 | 349-253, +64.0u | +31.2u | +44.2u | +65.8u |
+| 2020 | 171-120, +36.2u | +24.4u | +29.1u | +39.3u |
+| 2021 | 633-470, +104.0u | +22.3u | +73.3u | +97.2u |
+| 2022 | 1822-1273, +343.5u | +52.5u | +84.6u | +185.7u |
+| 2023 | 3960-3001, +471.6u | +38.2u | +123.4u | +178.3u |
+| 2024 | 5875-4217, +882.8u | +69.6u | +116.0u | +312.6u |
+| 2025 | 2971-2180, +448.2u | +33.5u | +123.0u | +267.0u |

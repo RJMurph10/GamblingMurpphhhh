@@ -139,6 +139,48 @@ export function gameFinder(games: GameRef[]) {
   };
 }
 
+const HOUR = 3_600_000;
+/** Games over for a while whose picks have no result yet: the grading jobs run a few times a day at most. */
+export function unsettledGames(
+  picks: PropPick[],
+  find: ReturnType<typeof gameFinder>,
+  now: number,
+): string[] {
+  const ids = new Set<string>();
+  for (const p of picks) {
+    const age = now - Date.parse(p.when);
+    if (p.result || !(age > 2 * HOUR && age < 5 * 24 * HOUR)) continue;
+    const id = (p.gameId || find(p)?.id || "").replace(/^espn-/, "");
+    if (/^\d+$/.test(id)) ids.add(id);
+  }
+  // newest first isn't needed: a few games at most, unless a job has been down for days
+  return [...ids].slice(0, 24);
+}
+
+/** Gives finished games' picks their result from the final box score. Results already posted stay. */
+export function settlePicks(
+  picks: PropPick[],
+  find: ReturnType<typeof gameFinder>,
+  boxes: Map<string, { state: string; stats: [string, string, number | "dnp"][] }>,
+): PropPick[] {
+  if (!boxes.size) return picks;
+  const by = new Map<string, Map<string, number | "dnp">>();
+  for (const [id, b] of boxes)
+    if (b.state === "post")
+      by.set(id, new Map(b.stats.map(([n, m, v]) => [`${propKey("", n)}|${m}`, v])));
+  return picks.map((p) => {
+    if (p.result) return p;
+    const box = by.get((p.gameId || find(p)?.id || "").replace(/^espn-/, ""));
+    const v = box?.get(`${propKey("", p.player)}|${p.market}`);
+    if (v === undefined) return p;
+    if (v === "dnp") return { ...p, result: "void" as const, units: 0 };
+    const result: Result =
+      v === p.line ? "push" : v > p.line === (p.side === "over") ? "win" : "loss";
+    const units = result === "win" ? payout(p.price ?? -110) : result === "loss" ? -1 : 0;
+    return { ...p, result, actual: v, units };
+  });
+}
+
 /** The day the QB overs and the NBA rebound unders went on the site; earlier games this season are a replay. */
 const STARS_FROM = "2026-11-05";
 
