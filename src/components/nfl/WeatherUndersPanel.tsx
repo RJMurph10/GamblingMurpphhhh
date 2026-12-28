@@ -65,14 +65,14 @@ export function WeatherUndersPanel() {
             in the forecast.
           </span>{" "}
           Deep balls are the first thing bad weather takes away, and the books don&apos;t shade
-          these lines enough: 79-31 (71.8%), +37.7u at −115 over 2024–26, ahead every season
-          (+14.0u, +17.3u, +6.4u). The same receivers in normal weather hit the under 58–60%.
+          these lines enough: 71-39 (64.5%), +24.8u over 2024–26, ahead in two of three seasons
+          (+17.4u, −0.2u, +7.6u). The same receivers in normal weather hit the under 58–60%.
         </p>
         <p className="font-mono text-[10px] text-faint">
           Picks lock the first time the forecast qualifies (with that forecast and line) and are
           graded live from {liveLabel || "Nov 27"} at DraftKings&apos; under price (−115 when none
           is saved). Earlier games are a replay on the recorded weather. Tracked, not ★: the QB
-          passing-yards under in 15+ mph wind (46-20, +20.0u in 2024–26). Rain alone doesn&apos;t
+          passing-yards under in 15+ mph wind (59-33, +18.6u in 2024–26). Rain alone doesn&apos;t
           move passing yards.
         </p>
         {f ? (

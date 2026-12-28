@@ -3,7 +3,8 @@
 Research (research/nfl/weather_receivers/, project doc nfl-weather-receivers.md), opening lines 2024-26:
   ★ WR whose share of catches going 20+ yards is 18%+ (this season + half of last), receiving-yards line 40+,
     outdoor / open-roof game with 1+ mm of rain or 15+ mph wind (kickoff to +3 h) -> UNDER.
-    79-31 (71.8%), +37.7u at -115; positive every season (2024 +14.0u, 2025 +17.3u, 2026 +6.4u).
+    71-39 (64.5%), +24.8u: 2024 +17.4u, 2025 -0.2u, 2026 +7.6u. Corrected December 28, 2026: the first study
+    graded 2025 on lines that were not the main ones (27-8; really 16-14).
     The same receivers in normal weather: 60%. Holds at every big-play cut (16-25%) and line cut (35-45+).
   Tracked (not ★): QB passing yards UNDER with 15+ mph wind: 46-20 (69.7%), +20.0u at -115, every season.
 

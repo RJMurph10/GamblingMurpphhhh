@@ -225,6 +225,22 @@ print("coefficients:", dict(zip(X.columns, np.round(beta, 3))), "| this season's
 
 # ---------- grade this season: the saved opening lines (props-site/nfl/<season>/<day>.json) ----------
 pay = lambda o: (100 / -o if o < 0 else o / 100) if o else 100 / 110
+# From December 27, 2026 a pick is graded at the line it was posted at, never at the day file's line: that one is
+# the closing line, and a pick could lose its edge (and disappear) after winning. `posted` keeps every QB's last
+# row from before his kickoff, picks and non-picks alike.
+POSTED_FROM = "2026-12-27"
+try:
+    prev = json.load(open(f"{args.site}/nfl/qb-stars-{SEASON}.json"))
+except Exception:
+    prev = {}
+posted = {}
+# the first one, in case a run without this rule replaces the file before this one reads it
+if SEASON == 2026:
+    posted["2026-12-27T21:05Z|" + norm("Fernando Mendoza")] = ["2026-12-27T21:05Z", "TEN @ LV", "Fernando Mendoza", "LV", 219.5, -113, 248.4, 0.132, 5]
+posted.update(prev.get("posted", {}))
+for u in prev.get("upcoming", []):
+    if POSTED_FROM <= u[0] < now.strftime("%Y-%m-%dT%H:%MZ"):
+        posted.setdefault(f"{u[0]}|{norm(u[2])}", u)
 picks = []
 done = cur[~cur.upcoming]
 for f in sorted(glob.glob(f"{args.site}/nfl/{SEASON}/*.json")):
@@ -232,6 +248,12 @@ for f in sorted(glob.glob(f"{args.site}/nfl/{SEASON}/*.json")):
     for g in json.load(open(f)):
         for p in g.get("props", []):
             if p[2] != "Pass yds" or p[6] is None or p[3] is None:
+                continue
+            u = posted.get(f"{g['date']}|{norm(p[0])}")
+            if u:
+                if u[7] >= EDGE and (u[8] if len(u) > 8 else MIN_STARTS) >= MIN_STARTS:
+                    res = "win" if p[6] > u[4] else "loss" if p[6] < u[4] else "push"
+                    picks.append([u[0], u[1], u[2], u[3], u[4], u[5], u[6], p[6], res])
                 continue
             m = done[(done.gameday == day) & (done.player_display_name.map(norm) == norm(p[0]))]
             if m.empty:
@@ -267,6 +289,8 @@ out = {
     # [date, game, player, team, line, over price, projection, edge, earlier NFL starts];
     # ★ when edge >= rule.edge and earlier starts >= rule.minStarts
     "upcoming": upc,
+    # each QB's last row from before kickoff, by "date|name": what his pick is graded at
+    "posted": posted,
 }
 os.makedirs(f"{args.site}/nfl", exist_ok=True)
 json.dump(out, open(f"{args.site}/nfl/qb-stars-{SEASON}.json", "w"))

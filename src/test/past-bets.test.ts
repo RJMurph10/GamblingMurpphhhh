@@ -12,7 +12,7 @@ const read = (year: string) =>
 describe("past ★ bets behind the calendar", () => {
   it("add up to the calendar's saved days, league by league", () => {
     const leagues = PAST.leagues as unknown as Record<string, Record<string, DayRec>>;
-    for (const year of ["2022", "2023", "2024", "2025", "2026"]) {
+    for (const year of ["2018", "2019", "2020", "2021", "2022", "2023", "2024", "2025", "2026"]) {
       const bets = read(year);
       for (const [league, days] of Object.entries(leagues)) {
         const mine = daysOfBets(bets.filter((b) => b.league === league));
@@ -46,11 +46,11 @@ describe("past ★ bets behind the calendar", () => {
       const lost = list.filter((b) => b.result === "loss").length;
       return [won, lost, Math.round(list.reduce((t, b) => t + b.units, 0) * 10) / 10];
     };
-    expect(by("nfl-pre")).toEqual([54, 21, 28.5]);
-    expect(by("mlb-pre")).toEqual([205, 138, 48.5]);
-    expect(by("nhl-pre")).toEqual([76, 42, 22.5]);
-    expect(by("nba-pre")).toEqual([91, 70, 10.5]);
-    expect(bets.every((b) => b.preseason && b.backtest && b.when >= "2022-08")).toBe(true);
+    expect(by("nfl-pre")).toEqual([102, 50, 43]);
+    expect(by("mlb-pre")).toEqual([339, 238, 73.3]);
+    expect(by("nhl-pre")).toEqual([76, 43, 21.5]);
+    expect(by("nba-pre")).toEqual([118, 81, 24.2]);
+    expect(bets.every((b) => b.preseason && b.backtest && b.when >= "2018-08")).toBe(true);
     expect(new Set(bets.map((b) => b.key)).size).toBe(bets.length);
     for (const b of bets)
       for (const t of [b.away, b.home]) expect(logoTeam(b.league, t)?.logo, t).toBeTruthy();
