@@ -10,8 +10,8 @@ import { Panel, PanelHeader } from "@/components/shared/booth";
 import { LEAGUES, type League } from "@/lib/shared/leagues";
 import { LEAGUE_LOGOS, leagueHome } from "@/lib/shared/league-logos";
 import { useTodayGames, useWeekLeagues } from "@/lib/shared/live-leagues.functions";
-import { useHomeModels, type HomeModel } from "@/lib/shared/home-models";
-import { PROBES } from "@/components/home/HomeModelProbes";
+import type { HomeModel } from "@/lib/shared/home-models";
+import { useAllModels } from "@/components/home/use-all-models";
 import { LeagueGames } from "@/components/home/LeagueGames";
 
 export const Route = createFileRoute("/")({
@@ -49,29 +49,6 @@ function LeagueLogo({ id, className = "size-6" }: { id: string; className?: stri
 
 /** A league's model page: the NFL's is /model, the rest under their prefix. */
 const modelPath = (l: League) => (l.id === "nfl" ? "/model" : `${l.prefix}/model`);
-
-const SAVED = "home-models-v1";
-
-/** The last complete set of league records this browser worked out (none, or from more than a day ago). */
-function readSavedModels(): HomeModel[] | null {
-  try {
-    const v = JSON.parse(window.localStorage.getItem(SAVED) ?? "null") as {
-      at: number;
-      list: HomeModel[];
-    } | null;
-    return v && Date.now() - v.at < 86_400_000 && Array.isArray(v.list) ? v.list : null;
-  } catch {
-    return null;
-  }
-}
-
-function writeSavedModels(list: HomeModel[]) {
-  try {
-    window.localStorage.setItem(SAVED, JSON.stringify({ at: Date.now(), list }));
-  } catch {
-    // storage full or blocked: the next visit just grades again
-  }
-}
 
 /** Every league's record added up, and one line of total units over time (each league's latest value). */
 function combine(ms: HomeModel[]): HomeModel | null {
@@ -326,7 +303,6 @@ function LeagueTabs({
 
 function HomePage() {
   const todayQ = useTodayGames();
-  const models = useHomeModels();
   const games = useMemo(() => todayQ.data ?? [], [todayQ.data]);
   const liveGames = games.filter((g) => g.state === "in");
   const counts = useMemo(() => {
@@ -346,50 +322,7 @@ function HomePage() {
     tab && tabs.includes(tab)
       ? tab
       : (tabs.find((id) => liveIds.has(id)) ?? tabs.find((id) => counts.has(id)) ?? tabs[0]);
-  // each league's dashboard ★ record, worked out one league after another
-  const [done, setDone] = useState<Record<string, HomeModel | null>>({});
-  // two leagues at a time, so the whole total is ready sooner
-  const waiting = PROBES.filter(([id]) => !(id in done));
-  const next = waiting[0];
-  const reporters = useMemo(
-    () =>
-      Object.fromEntries(
-        PROBES.map(([id]) => [
-          id,
-          (m: HomeModel | null) => setDone((d) => (d[id] === m ? d : { ...d, [id]: m })),
-        ]),
-      ),
-    [],
-  );
-  // a league that takes too long doesn't hold up the rest (its record still shows when it comes)
-  useEffect(() => {
-    if (!next) return;
-    const id = next[0];
-    const t = window.setTimeout(() => setDone((d) => (id in d ? d : { ...d, [id]: null })), 25_000);
-    return () => window.clearTimeout(t);
-  }, [next]);
-  const mounted = PROBES.filter(
-    ([id]) => id in done || waiting.slice(0, 2).some(([w]) => w === id),
-  );
-  // the lacrosse models' 2026 season counts like every other league's (seasons, never added across years)
-  const list = useMemo(
-    () => [
-      ...PROBES.map(([id]) => done[id]).filter((m): m is HomeModel => Boolean(m)),
-      ...(models.data?.models ?? []),
-    ],
-    [done, models.data],
-  );
-  const pending = PROBES.length - Object.keys(done).length;
-  // never count up league by league (owner): show the whole total only once every league is in, and
-  // until then the last complete total from this browser (so a return visit starts at the real value)
-  const complete = pending === 0 && !models.isLoading;
-  // read after the first render (the server has no saved copy, and both renders must match)
-  const [saved, setSaved] = useState<HomeModel[] | null>(null);
-  useEffect(() => setSaved(readSavedModels()), []);
-  useEffect(() => {
-    if (complete && list.length) writeSavedModels(list);
-  }, [complete, list]);
-  const shown = complete ? list : saved;
+  const { probes, shown, complete } = useAllModels();
   const combined = useMemo(() => (shown ? combine(shown) : null), [shown]);
   const day = new Date().toLocaleDateString([], {
     weekday: "short",
@@ -399,9 +332,7 @@ function HomePage() {
 
   return (
     <>
-      {mounted.map(([id, Probe]) => (
-        <Probe key={id} report={reporters[id]} />
-      ))}
+      {probes}
       <LeagueRow counts={counts} liveIds={liveIds} />
 
       <Panel className="mb-4">

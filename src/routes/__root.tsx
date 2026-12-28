@@ -24,7 +24,12 @@ import { liveDrop, setLiveRecords } from "@/lib/shared/star-tiers";
 import { AssistantChat } from "@/components/shared/AssistantChat";
 
 /** The home page (every league): just itself; the league menu and the page's league row go everywhere else. */
-const homeNav = [{ to: "/", label: "Home" }] as const;
+const homeNav = [
+  { to: "/", label: "Home" },
+  { to: "/calendar", label: "Calendar" },
+] as const;
+/** The pages that belong to every league. */
+const isHome = (pathname: string) => pathname === "/" || pathname.startsWith("/calendar");
 
 const nflNav = [
   { to: "/nfl", label: "Dashboard" },
@@ -187,7 +192,7 @@ function Logo({ league }: { league: League }) {
 /** The logo opens a menu of leagues; picking one opens the matching page in that league. */
 function LeagueMenu({ league, pathname }: { league: League; pathname: string }) {
   // the home page belongs to every league
-  const home = pathname === "/";
+  const home = isHome(pathname);
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const live = useLiveLeagues();
@@ -303,7 +308,7 @@ function SiteHeader() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const league = leagueFromPath(pathname);
   const nav =
-    pathname === "/"
+    isHome(pathname)
       ? homeNav
       : league.id === "cfb"
       ? cfbNav

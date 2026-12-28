@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CalendarRouteImport } from './routes/calendar'
 import { Route as FuturesRouteImport } from './routes/futures'
 import { Route as ModelRouteImport } from './routes/model'
 import { Route as NflRouteImport } from './routes/nfl'
@@ -114,6 +115,11 @@ import { Route as ClaxPlayersTeamIdPlayerRouteImport } from './routes/clax.playe
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CalendarRoute = CalendarRouteImport.update({
+  id: '/calendar',
+  path: '/calendar',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FuturesRoute = FuturesRouteImport.update({
@@ -619,6 +625,7 @@ const ClaxPlayersTeamIdPlayerRoute = ClaxPlayersTeamIdPlayerRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/calendar': typeof CalendarRoute
   '/futures': typeof FuturesRoute
   '/model': typeof ModelRoute
   '/nfl': typeof NflRoute
@@ -722,6 +729,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/calendar': typeof CalendarRoute
   '/futures': typeof FuturesRoute
   '/model': typeof ModelRoute
   '/nfl': typeof NflRoute
@@ -826,6 +834,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/calendar': typeof CalendarRoute
   '/futures': typeof FuturesRoute
   '/model': typeof ModelRoute
   '/nfl': typeof NflRoute
@@ -931,6 +940,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/calendar'
     | '/futures'
     | '/model'
     | '/nfl'
@@ -1034,6 +1044,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/calendar'
     | '/futures'
     | '/model'
     | '/nfl'
@@ -1137,6 +1148,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/calendar'
     | '/futures'
     | '/model'
     | '/nfl'
@@ -1241,6 +1253,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CalendarRoute: typeof CalendarRoute
   FuturesRoute: typeof FuturesRoute
   ModelRoute: typeof ModelRoute
   NflRoute: typeof NflRoute
@@ -1350,6 +1363,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/calendar': {
+      id: '/calendar'
+      path: '/calendar'
+      fullPath: '/calendar'
+      preLoaderRoute: typeof CalendarRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/futures': {
@@ -2057,6 +2077,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CalendarRoute: CalendarRoute,
   FuturesRoute: FuturesRoute,
   ModelRoute: ModelRoute,
   NflRoute: NflRoute,

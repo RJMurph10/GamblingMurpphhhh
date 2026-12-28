@@ -23,10 +23,13 @@ export function BarArrow({ open }: { open?: boolean }) {
 
 /** The team pages' season picker: a full-width accent bar ("2025 Season"), NFL and NBA. */
 export function SeasonSelect({
+  label = "Season",
   value,
   onChange,
   options,
 }: {
+  /** What it picks, for screen readers. */
+  label?: string;
   value: string;
   onChange: (value: string) => void;
   options: { value: string; label: string }[];
@@ -34,7 +37,7 @@ export function SeasonSelect({
   return (
     <div className="relative mb-4 w-full">
       <select
-        aria-label="Season"
+        aria-label={label}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         className={`appearance-none [text-align-last:center] ${ACCENT_BAR}`}
