@@ -538,6 +538,8 @@ export function logRule(league, p) {
   }
   if (league === "wcbb" || league === "cfb") return `${league}-${p.tag}`;
   if (league === "nhl") return p.tag === "rested" ? "nhl-rest" : null;
+  if (league === "wnba") return "wnba-total";
+  if (league === "mlb") return "mlb-under";
   return null;
 }
 
@@ -553,7 +555,7 @@ export function liveElsewhere(logs, props) {
   };
   for (const [league, picks] of Object.entries(logs))
     for (const p of picks ?? []) {
-      const rule = p.dropped || !(p.best || p.tag === "rested") ? null : logRule(league, p);
+      const rule = p.dropped || !(p.best || p.tag === "rested" || p.tag === "under") ? null : logRule(league, p);
       if (rule && p.result) add(rule, { ...p, date: p.tip, price: p.price ?? -110 });
     }
   for (const p of props) {
@@ -713,6 +715,9 @@ async function main() {
   const logs = {};
   for (const l of ["nba", "nfl", "cbb", "wcbb", "cfb", "nhl"])
     logs[l] = (await read(at("picks", l, `season-${label}.json`)))?.picks ?? [];
+  // summer seasons are calendar years
+  for (const l of ["wnba", "mlb"])
+    logs[l] = (await read(at("picks", l, `season-${now.getUTCFullYear()}.json`)))?.picks ?? [];
   const cfb = await read(at("cfb", `prop-unders-${y}.json`));
   const nhl = await read(at("nhl", "model-props.json"));
   const { nba: _nba, nfl: _nfl, ...rest } = logs;

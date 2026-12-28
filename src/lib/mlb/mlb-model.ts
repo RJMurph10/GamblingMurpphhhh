@@ -9,6 +9,7 @@
  *
  * Pure functions (browser- and server-safe).
  */
+import type { Target } from "@/lib/shared/target-numbers";
 import { runLinePrices, type MlbGame, type MlbOdds, type MlbStarterLine } from "./mlb";
 import { dayAfterNight, gameDayFactor, type GameWeather } from "./game-day";
 
@@ -735,6 +736,48 @@ export interface MlbTotalStar {
   /** Model chance of the under at the opener. */
   pUnder: number;
   why: string[];
+}
+
+/**
+ * The lowest total that would be an under, for games the books haven't posted: its number doesn't need a line.
+ * Tracked, no ★.
+ */
+export function mlbUnderTargets(
+  games: MlbGame[],
+  weather: Record<string, GameWeather | null>,
+  now: number,
+  hours = 48,
+): Target[] {
+  const soon = games.filter((g) => {
+    const t = Date.parse(g.date);
+    return g.status === "scheduled" && g.odds?.total == null && t > now && t - now < hours * 3_600_000;
+  });
+  if (!soon.length) return [];
+  const acc = new RatingsAcc();
+  for (const g of games.filter(isDone).sort((a, b) => a.date.localeCompare(b.date))) acc.add(g);
+  const ratings = acc.snapshot();
+  const dan = dayAfterNight(games);
+  return soon
+    .flatMap((g): Target[] => {
+      const p = projectMlbGame(g, ratings, undefined, gameDayFactor(g, weather[g.id], dan.get(g.id)));
+      let under = 5;
+      while (under < 20 && 1 - p.pOver(under) - 0.5 < UNDER_STAR_EDGE) under += 0.5;
+      return under < 20
+        ? [
+            {
+              id: g.id,
+              when: g.date,
+              away: g.away.team.abbr,
+              home: g.home.team.abbr,
+              model: Math.round(p.expTotal * 10) / 10,
+              over: null,
+              under,
+              now: null,
+            },
+          ]
+        : [];
+    })
+    .sort((a, b) => a.when.localeCompare(b.when));
 }
 
 /**

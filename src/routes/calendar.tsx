@@ -477,11 +477,12 @@ function CalendarPage() {
         current seasons also have early games filled in this way. Before August 2022 only some rules
         have saved lines: football, NBA totals, MLB unders (2021 on), WNBA losing streaks and
         preseason. College football player props in 2024 and 2025 had no saved prices, so they count
-        at a harsh −150. Still missing: NHL 2024-25, and NBA and NHL props after early December 2025
-        (no good lines saved). NFL and NHL preseason, MLB spring training and NBA Summer League
-        count under their leagues: all backtest, from rules found on December 28, 2026 in these same
-        games. Spring training and NHL preseason 2026 had no saved prices, so they use the usual
-        past price (−110 and −125).
+        at a harsh −150. NBA and men&apos;s college totals count at a number a little worse than the
+        opener (3 points and half a point), about what could be bet when picks went out. Still
+        missing: NHL 2024-25, and NBA and NHL props after early December 2025 (no good lines saved).
+        NFL and NHL preseason, MLB spring training and NBA Summer League count under their leagues:
+        all backtest, from rules found on December 28, 2026 in these same games. Spring training and
+        NHL preseason 2026 had no saved prices, so they use the usual past price (−110 and −125).
       </p>
     </>
   );

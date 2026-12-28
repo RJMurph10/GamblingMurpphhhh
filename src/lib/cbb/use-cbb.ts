@@ -80,7 +80,7 @@ export function useCbbRankings() {
 export function useCbbModel(games: CbbGame[]): CbbModelRow[] {
   const posted = usePostedPicks("cbb");
   const rows = useMemo(() => runCbbModel(games), [games]);
-  return useMemo(() => atPosted(rows, posted), [rows, posted]);
+  return useMemo(() => atPosted(rows, posted, "cbb"), [rows, posted]);
 }
 
 /** Box score and play-by-play for one game (refreshed every few seconds while it's live). */

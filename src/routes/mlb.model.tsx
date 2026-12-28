@@ -3,7 +3,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { PageTitle, Panel, PanelHeader } from "@/components/shared/booth";
 import type { BestBetItem } from "@/components/shared/BestBetsNow";
 import { LiveResults } from "@/components/shared/LiveResults";
-import { gradeMlbSeason, mlbTotalStars, type MlbCall } from "@/lib/mlb/mlb-model";
+import { gradeMlbSeason, mlbTotalStars, mlbUnderTargets, type MlbCall } from "@/lib/mlb/mlb-model";
+import { TargetNumbers } from "@/components/shared/TargetNumbers";
 import { useMlbPastWeather, useMlbSchedule, useMlbWeather } from "@/lib/mlb/use-mlb";
 
 import { ModelBoxes, ModelDetails, ModelTabs, sideLogos } from "@/components/shared/ModelTabs";
@@ -104,6 +105,11 @@ function MlbModelPage() {
     <>
       <PageTitle eyebrow="MLB" title="Model" />
       <ModelBoxes picks={picks} spreadName="Run line" />
+      <TargetNumbers
+        league="mlb"
+        build={(now) => mlbUnderTargets(games, weather, now)}
+        note="Tracked, no ★: about even at real prices over five seasons. Uses the first-pitch forecast, so it can move."
+      />
       <ModelTabs
         props={{
           sport: "baseball",

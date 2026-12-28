@@ -119,7 +119,7 @@ for g in upcoming:
                             opponent_team=gm.away_team if home else gm.home_team, attempts=np.nan, passing_yards=np.nan,
                             home=home, share=1.0, primary=True, upcoming=True, spread_line=gm.spread_line,
                             total_line=gm.total_line, roof=gm.roof, wind=gm.wind, gameday=day))
-        line = p[6] if p[6] is not None else p[3]
+        line = p[3]  # the line now; p[6] is where it opened (read backwards until December 28, 2026)
         up_lines.append((gm.game_id, c.player_id, g["date"], g["name"], p[0], p[1], line, p[4]))
 q = pd.concat([s, pd.DataFrame(up_rows)], ignore_index=True) if up_rows else s
 q["own_line"] = np.where(q.home, -q.spread_line, q.spread_line)

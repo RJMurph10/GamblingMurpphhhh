@@ -2,7 +2,7 @@
  * NBA and men's college picks at the number that could be bet when they were posted. The models look for games
  * far off the opening line, but the opener is often gone before a pick goes out: 29 NBA ★ totals this season were 20-9 at
  * the opener and 16-13 at the number still there (research/roi/bettable_lines.md). A logged pick is graded at its
- * logged number; games from before the log, or never logged, stay at the opener.
+ * logged number. A finished game that was never logged counts at the usual distance from the opener (SLIP).
  */
 import type { LivePick } from "./live-results";
 
@@ -29,26 +29,38 @@ interface Row {
 const grade = (v: number): Result => (v > 0 ? "win" : v < 0 ? "loss" : "push");
 const round = (n: number) => Math.round(n * 10) / 10;
 
-export function atPosted<R extends Row>(rows: R[], picks: LivePick[] | null | undefined): R[] {
+/** Points a total usually moved past the opener before a pick went out. The calendar's past years use the same. */
+const SLIP: Partial<Record<string, number>> = { nba: 3, cbb: 0.5 };
+
+export function atPosted<R extends Row>(
+  rows: R[],
+  picks: LivePick[] | null | undefined,
+  league?: string,
+): R[] {
   if (!picks?.length) return rows;
+  const slip = (league && SLIP[league]) || 0;
   const log = new Map(picks.map((p) => [p.id, p]));
   return rows.map((r) => {
     const g = r.game;
     const t = log.get(`${g.id}-total`);
     const s = log.get(`${g.id}-spread`);
-    if (!t && !s) return r;
     const done = g.status === "final" && g.away.score !== null && g.home.score !== null;
+    const late = done && !t ? slip : 0;
+    if (!t && !s && !late) return r;
     const sum = (g.away.score ?? 0) + (g.home.score ?? 0);
     const margin = (g.home.score ?? 0) - (g.away.score ?? 0);
     const total = <T extends Side>(x: T | null | undefined): T | null | undefined => {
-      if (!x || !t || !t.pick.toLowerCase().startsWith(x.pick) || t.line === x.line) return x;
+      if (!x) return x;
       const dir = x.pick === "over" ? 1 : -1;
+      if (!t && !late) return x;
+      if (t && (!t.pick.toLowerCase().startsWith(x.pick) || t.line === x.line)) return x;
+      const line = t ? t.line : x.line + dir * late;
       const close = g.odds?.total;
       return {
         ...x,
-        line: t.line,
-        result: done ? grade((sum - t.line) * dir) : x.result,
-        clv: close == null ? (x.clv ?? null) : round((close - t.line) * dir),
+        line,
+        result: done ? grade((sum - line) * dir) : x.result,
+        clv: close == null ? (x.clv ?? null) : round((close - line) * dir),
       };
     };
     const spread = <T extends Side>(x: T | null): T | null => {

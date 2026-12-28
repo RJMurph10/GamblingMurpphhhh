@@ -314,7 +314,7 @@ export function nflPropPicks(f: {
   }
   for (const u of w?.upcoming ?? []) {
     const [rule, market] = wx(u[4]);
-    add(rule, stars[rule], u, "under", market, u[5], u[6], { note: weatherText(u[8], w?.rule) });
+    add(rule, stars[rule], u, "under", market, u[7] ?? u[5], u[6], { note: weatherText(u[8], w?.rule) });
   }
   for (const p of f.rush?.picks ?? [])
     if (isTailored(p[8]))
@@ -324,7 +324,7 @@ export function nflPropPicks(f: {
         since: f.rush?.liveFrom,
       });
   for (const u of f.rush?.upcoming ?? [])
-    if (isTailored(u[7])) add("nfl-rush", stars["nfl-rush"], u, "under", "Rush yds", u[4], u[5]);
+    if (isTailored(u[7])) add("nfl-rush", stars["nfl-rush"], u, "under", "Rush yds", u[6] ?? u[4], u[5]);
   for (const p of f.next?.picks ?? [])
     add("nfl-next-man", stars["nfl-next-man"], p, "under", "Rec yds", p[6], p[7], {
       result: p[9],

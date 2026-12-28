@@ -52,9 +52,11 @@ export function TargetNumbers({
               </p>
             </div>
             <p className="shrink-0 text-right font-mono text-[12px] tabular-nums">
-              <span className="block">
-                Over <b>{t.over}</b> or lower
-              </span>
+              {t.over !== null ? (
+                <span className="block">
+                  Over <b>{t.over}</b> or lower
+                </span>
+              ) : null}
               <span className="block">
                 Under <b>{t.under}</b> or higher
               </span>

@@ -10,7 +10,8 @@ export interface Target {
   home: string;
   /** Our total. */
   model: number;
-  over: number;
+  /** Null: this sport only has an under rule. */
+  over: number | null;
   under: number;
   /** The total on the board now, once there is one. */
   now: number | null;

@@ -11,7 +11,7 @@
  *   NTFY_TOPIC=...   optional phone alert for new ★ picks (ntfy.sh)
  *
  * <out-dir>/mlb/<ET day>.json: { day, updated, picks: [{ id, game, tip, market: "total", pick, line
- *   (= the opening total), open, model, edge, best, tag, note, firstSeen, latest, latestAt, lastSeen }] }.
+ *   (= the total on the board when logged), open, model, edge, best, tag, note, firstSeen, latest, latestAt, lastSeen }] }.
  *   A pick keeps the total it was logged at; later runs update `latest` and `lastSeen`.
  */
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -47,13 +47,15 @@ export interface MlbSaved {
 
 export function savedFrom(s: MlbTotalStar, stamp: string): MlbSaved {
   const g = s.game;
+  // the number that can be bet right now; the rule picks off the opener, kept beside it
+  const line = s.now ?? s.open;
   return {
     id: `${g.id}-total`,
     game: `${g.away.team.abbr} @ ${g.home.team.abbr}`,
     tip: g.date,
     market: "total",
-    pick: `Under ${s.open}`,
-    line: s.open,
+    pick: `Under ${line}`,
+    line,
     open: s.open,
     model: Math.round(s.model * 100) / 100,
     edge: Math.round((s.pUnder - 0.5) * 1000) / 1000,
@@ -127,7 +129,8 @@ async function main() {
   }
   if (!fresh.length) return console.log("no new ★ picks");
   const lines = fresh.map(
-    (p) => `${p.best ? "★ " : ""}${p.pick} · ${p.game} (model ${p.model} runs; ${p.note})`,
+    (p) =>
+      `${p.best ? "★ " : ""}${p.pick} · ${p.game} (opened ${p.open}, model ${p.model} runs; ${p.note})`,
   );
   console.log(lines.join("\n"));
   if (!TOPIC) return;

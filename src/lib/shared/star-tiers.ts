@@ -109,12 +109,14 @@ export const TIER_RULES = {
   "nfl-qb-over": {
     league: "NFL",
     name: "QB passing yards over, projected 12%+ above the line",
-    won: 81,
-    lost: 34,
-    units: 28.1,
+    // at the last line before kickoff (December 28, 2026); 81-34, +28.1u at the opener
+    won: 77,
+    lost: 39,
+    units: 20.5,
     up: 3,
     of: 3,
-    unseen: [77, 2.4],
+    unseen: [78, 0.4],
+    cap: [2, "The season it wasn't built on only broke even at the last line before kickoff"],
   },
   "nfl-weather-wr": {
     league: "NFL",
@@ -404,16 +406,12 @@ export const TIER_RULES = {
   "nba-total": {
     league: "NBA",
     name: "Total 8+ off the opener",
-    won: 358,
-    lost: 260,
-    units: 65.5,
-    up: 4,
+    won: 298,
+    lost: 256,
+    units: 14.9,
+    up: 3,
     of: 4,
-    unseen: [618, 65.5],
-    cap: [
-      1,
-      "That's at the opener, which moves about 3 points before we can post. At 3 points worse: +2.7%, up 3 of 4 seasons",
-    ],
+    note: "At a number 3 points worse than the opener, about what we got. At the opener itself: 330-224, +76.0u",
   },
   "nba-prop-strong": {
     league: "NBA",
@@ -537,9 +535,10 @@ export const TIER_RULES = {
   "cbb-total-strong": {
     league: "Men's college",
     name: "Total 6+ off in a conference game, 10+ off, or a 10.5 to 20 spread",
-    won: 410,
-    lost: 237,
-    units: 135.8,
+    // at a number half a point worse than the opener, as picks went out; 410-237, +135.8u at the opener
+    won: 385,
+    lost: 238,
+    units: 112,
     up: 4,
     of: 4,
     unseen: [357, 84],

@@ -23,6 +23,7 @@ const LEAGUES = {
   cfb: "football/college-football",
   nhl: "hockey/nhl",
   mlb: "baseball/mlb",
+  wnba: "basketball/wnba",
 };
 
 /**
@@ -80,8 +81,8 @@ async function get(url, tries = 3) {
   return null;
 }
 
-/** MLB seasons are calendar years ("2027"); the rest run fall to spring ("2026-27"). */
-const seasonFor = (league, day) => (league === "mlb" ? day.slice(0, 4) : seasonOf(day));
+/** MLB and WNBA seasons are calendar years ("2027"); the rest run fall to spring ("2026-27"). */
+const seasonFor = (league, day) => (league === "mlb" || league === "wnba" ? day.slice(0, 4) : seasonOf(day));
 const seasonOf = (day) => {
   const [y, m] = day.split("-").map(Number);
   const end = m >= 8 ? y + 1 : y;

@@ -90,7 +90,6 @@ describe("stars from a rule's record", () => {
       "nba-prop-strong",
       "nba-reb-strong",
       "nfl-preseason-dog",
-      "nfl-qb-over",
       "nfl-wind-strong",
       "wcbb-short-strong",
       "wcbb-total",

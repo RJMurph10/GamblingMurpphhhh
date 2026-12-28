@@ -119,7 +119,7 @@ export function useNbaModelRows(games: NbaGame[]): NbaModelRow[] {
       ),
     [games, prior, status],
   );
-  return useMemo(() => atPosted(rows, posted), [rows, posted]);
+  return useMemo(() => atPosted(rows, posted, "nba"), [rows, posted]);
 }
 
 export const useNbaRoster = (teamId: string) =>

@@ -1,10 +1,9 @@
 #!/usr/bin/env node
 /**
- * Waits for a new opening line: asks ESPN once a minute for today's and tomorrow's NBA and men's college totals and
- * spreads and exits as soon as a game that had none gets one, so the picks job can run right then instead of at
+ * Waits for a new opening line: asks ESPN once a minute for today's and tomorrow's totals and spreads and exits as soon as a game that had none gets one, so the picks job can run right then instead of at
  * its next turn. One small free request per league and day; no odds requests.
  *
- *   node scripts/picks/opener-watch.mjs <state.json> <seconds to wait at most>
+ *   node scripts/picks/opener-watch.mjs <state.json> <seconds to wait at most> [league...]      (default: nba cbb)
  *   prints "new nba cbb" (the leagues with a new line) or "none"
  */
 import { readFile, writeFile } from "node:fs/promises";
@@ -12,6 +11,8 @@ import { readFile, writeFile } from "node:fs/promises";
 const LEAGUES = {
   nba: ["basketball/nba", ""],
   cbb: ["basketball/mens-college-basketball", "&groups=50&limit=400"],
+  wnba: ["basketball/wnba", ""],
+  mlb: ["baseball/mlb", ""],
 };
 const EVERY = 60_000;
 const etDay = (t) => new Date(t).toLocaleDateString("en-CA", { timeZone: "America/New_York" });
@@ -34,9 +35,10 @@ export function fresh(before, now) {
   return Object.keys(now).filter((l) => before[l] && now[l].some((id) => !before[l].includes(id)));
 }
 
-async function look() {
+async function look(leagues) {
   const out = {};
-  for (const [league, [path, more]] of Object.entries(LEAGUES)) {
+  for (const league of leagues.filter((l) => LEAGUES[l])) {
+    const [path, more] = LEAGUES[league];
     const ids = [];
     let ok = true;
     for (const add of [0, 1]) {
@@ -59,11 +61,12 @@ async function look() {
 }
 
 async function main() {
-  const [file, seconds] = process.argv.slice(2);
+  const [file, seconds, ...asked] = process.argv.slice(2);
+  const leagues = asked.length ? asked : ["nba", "cbb"];
   const until = Date.now() + Number(seconds) * 1000;
   let state = await readFile(file, "utf8").then(JSON.parse, () => ({}));
   for (;;) {
-    const now = await look();
+    const now = await look(leagues);
     const found = fresh(state, now);
     // everything ever seen stays seen: a line that blinks out and back isn't an opener
     for (const [l, ids] of Object.entries(now))
