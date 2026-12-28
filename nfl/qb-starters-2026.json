@@ -1,33 +1,41 @@
 {
- "updatedAt": "2026-12-24T16:08:51.631Z",
+ "updatedAt": "2026-12-28T23:00:09.829Z",
  "games": {
-  "401873140": {
+  "401873168": {
    "home": {
+    "qbId": "00-0041561",
+    "name": "Carson Beck",
+    "was": "Kedon Slovis",
+    "reason": "Kedon Slovis: Out"
+   }
+  },
+  "401873170": {
+   "away": {
     "qbId": "00-0038400",
     "name": "Tanner McKee",
     "was": "Joe Milton III",
-    "reason": "Joe Milton III: Injured Reserve"
+    "reason": "Joe Milton III is QB4 on the team's depth chart"
    }
   }
  },
  "disagree": [
   {
-   "espnId": 401873150,
-   "team": "MIA",
-   "nflverse": "Kyle McCord",
-   "espnQb1": "Malik Willis"
-  },
-  {
-   "espnId": 401873148,
+   "espnId": 401873164,
    "team": "NO",
    "nflverse": "Spencer Rattler",
    "espnQb1": "Tyler Shough"
   },
   {
-   "espnId": 401873148,
-   "team": "ARI",
-   "nflverse": "Kedon Slovis",
-   "espnQb1": "Carson Beck"
+   "espnId": 401873166,
+   "team": "PIT",
+   "nflverse": "Will Howard",
+   "espnQb1": "Drew Allar"
+  },
+  {
+   "espnId": 401873157,
+   "team": "NE",
+   "nflverse": "Tommy DeVito",
+   "espnQb1": "Drake Maye"
   }
  ]
 }
