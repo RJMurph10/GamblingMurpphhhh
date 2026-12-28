@@ -7,18 +7,18 @@
   "id": "25",
   "abbr": "SF",
   "name": "San Francisco 49ers",
-  "score": 6
+  "score": 9
  },
  "home": {
   "id": "12",
   "abbr": "KC",
   "name": "Kansas City Chiefs",
-  "score": 13
+  "score": 20
  },
  "neutral": false,
  "venue": "Arrowhead Stadium",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-20T22:29:39.203Z",
@@ -5356,5 +5356,9 @@
    "Melvin Smith Jr.",
    "KC"
   ]
+ },
+ "final": {
+  "away": 9,
+  "home": 20
  }
 }
