@@ -73,6 +73,24 @@ describe("top bets of the day", () => {
     expect(list[1]).toMatchObject({ result: "win", units: 0.91 });
   });
 
+  it("keeps the bet of the day first once its game starts", () => {
+    const early = bet("early", { when: "2026-12-28T18:00:00Z", stars: 2 });
+    const day = "2026-12-28";
+    const morning = saveTop(null, [early], at("2026-12-28T14:00:00Z"));
+    const better = bet("better", { stars: 3 });
+    const now = saveTop(morning, [early, better], at("2026-12-28T17:00:00Z"));
+    expect(now.days[day].bets[0].key).toBe("better");
+    const late = saveTop(morning, [early, better], at("2026-12-28T20:00:00Z"));
+    expect(late.days[day].bets.map((b) => b.key)).toEqual(["early", "better"]);
+  });
+
+  it("keeps a league's saved bets when its schedule doesn't load", () => {
+    const hockey = bet("puck", { league: "nhl", stars: 2 });
+    const morning = saveTop(null, [hockey, bet("hoops")], at("2026-12-28T14:00:00Z"));
+    const next = saveTop(morning, [bet("hoops")], at("2026-12-28T16:00:00Z"));
+    expect(next.days["2026-12-28"].bets.map((b) => b.key)).toEqual(["puck", "hoops"]);
+  });
+
   it("keeps a finished day's list and order, and fills in late results", () => {
     const list = Array.from({ length: TOP }, (_, i) => bet(`b${i}`, { stars: 1 }));
     const saved = saveTop(null, list, at("2026-12-28T14:00:00Z"));

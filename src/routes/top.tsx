@@ -1,13 +1,13 @@
 /**
- * Top Bets (owner, Dec 27): each day's ten strongest ★ picks from every league in order, the first three on
- * top. A day's list is saved before its games start (scripts/top/save-top.ts); older days are what today's
+ * Top Bets (owner, Dec 27): each day's ten strongest ★ picks from every league in order: the bet of the day,
+ * the top three, then the rest. A day's list is saved before its games start (scripts/top/save-top.ts); older days are what today's
  * rules would have picked, marked as a backtest.
  */
 import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { PageTitle, Panel, PanelHeader } from "@/components/shared/booth";
-import { recordOf, toneOf, TopBetList, unitsOf } from "@/components/shared/TopBets";
+import { BetOfTheDay, recordOf, toneOf, TopBetList, unitsOf } from "@/components/shared/TopBets";
 import { useAllModels } from "@/components/home/use-all-models";
 import { easternDayOf } from "@/lib/shared/home-dates";
 import { PODIUM, TOP, topDays, topRecord, type TopBet } from "@/lib/shared/top-bets";
@@ -16,7 +16,7 @@ import { getTopFile } from "@/lib/shared/top-bets.functions";
 export const Route = createFileRoute("/top")({
   head: () => ({
     meta: [
-      { title: "Top Bets — the day's top 3 and top 10" },
+      { title: "Top Bets — the bet of the day, top 3 and top 10" },
       {
         name: "description",
         content: "Each day's ten strongest ★ best bets from every league's model, in order.",
@@ -40,9 +40,11 @@ const arrow =
 function Tile({ label, bets, year }: { label: string; bets: TopBet[]; year: string }) {
   const r = topRecord(bets);
   return (
-    <Panel>
-      <div className="font-mono text-[10px] uppercase tracking-wider text-faint">{label}</div>
-      <div className={`mt-1 font-disp text-3xl font-bold tabular-nums ${toneOf(r.units)}`}>
+    <Panel padded={false} className="px-2.5 py-3">
+      <div className="whitespace-nowrap font-mono text-[9px] uppercase text-faint">{label}</div>
+      <div
+        className={`mt-1 font-disp text-xl sm:text-3xl font-bold tabular-nums ${toneOf(r.units)}`}
+      >
         {unitsOf(r) || "—"}
       </div>
       <div className="font-mono text-[11px] text-mute">{recordOf(r)}</div>
@@ -118,27 +120,33 @@ function TopPage() {
         </button>
       </div>
 
-      <Panel padded={false} className="mb-4">
-        <PanelHeader
-          title="Top 3"
-          aside={
-            <span className={`font-mono text-xs ${toneOf(three.units)}`}>
-              {three.won + three.lost ? `${recordOf(three)} · ${unitsOf(three)}` : ""}
-            </span>
-          }
-        />
-        {list.length ? (
-          <TopBetList bets={list.slice(0, PODIUM)} />
-        ) : (
-          <p className="px-4 py-6 text-center text-sm text-mute">
+      {list.length ? (
+        <BetOfTheDay b={list[0]} />
+      ) : (
+        <Panel className="mb-4">
+          <p className="py-4 text-center text-sm text-mute">
             {loading
               ? "Ranking every league's best bets…"
               : past
                 ? "No ★ best bets that day."
                 : "No ★ best bets yet. They show up as lines are posted."}
           </p>
-        )}
-      </Panel>
+        </Panel>
+      )}
+
+      {list.length > 1 ? (
+        <Panel padded={false} className="mb-4">
+          <PanelHeader
+            title="Top 3"
+            aside={
+              <span className={`font-mono text-xs ${toneOf(three.units)}`}>
+                {three.won + three.lost ? `${recordOf(three)} · ${unitsOf(three)}` : ""}
+              </span>
+            }
+          />
+          <TopBetList bets={list.slice(1, PODIUM)} from={1} />
+        </Panel>
+      ) : null}
 
       {list.length > PODIUM ? (
         <Panel padded={false} className="mb-4">
@@ -160,7 +168,8 @@ function TopPage() {
         </p>
       ) : null}
 
-      <div className="mb-3 grid grid-cols-2 gap-3">
+      <div className="mb-3 grid grid-cols-3 gap-2">
+        <Tile label="Bet of the day" bets={inYear.flatMap((d) => d.bets.slice(0, 1))} year={tag} />
         <Tile label="Top 3" bets={inYear.flatMap((d) => d.bets.slice(0, PODIUM))} year={tag} />
         <Tile label="Top 10" bets={inYear.flatMap((d) => d.bets)} year={tag} />
       </div>

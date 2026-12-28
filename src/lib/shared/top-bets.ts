@@ -1,6 +1,6 @@
 /**
- * The day's top bets (owner, Dec 27): every league's ★ picks for a day in one list, strongest first. The top
- * three and the top ten are the head of that list.
+ * The day's top bets (owner, Dec 27): every league's ★ picks for a day in one list, strongest first. The bet of
+ * the day is the first of them, the top three and the top ten the head of the list.
  *
  * Order: more stars, then the rule's return per bet with one standard error taken off, so a long record beats
  * a lucky short one, then the earlier start. It's the rule that is graded, not a guess at the single game.
@@ -232,7 +232,11 @@ export function dayTop(ranked: TopBet[], saved: SavedDay | undefined, now: numbe
   const next = ranked.filter((b) => !started(b) && !have.has(b.same)).slice(0, TOP - kept.length);
   // once every game has started the order is final, even if a rule is regraded later
   if (!next.length) return kept;
-  return rankBets([...kept, ...next]);
+  const list = rankBets([...kept, ...next]);
+  // the bet of the day stays number one once its game has started, whatever is posted later
+  const first = saved.bets[0];
+  if (!first || !started(first)) return list;
+  return [...list.filter((b) => b.key === first.key), ...list.filter((b) => b.key !== first.key)];
 }
 
 /** Every day's top ten: the saved list where there is one, else today's rules on that day's lines. */
@@ -256,8 +260,11 @@ export function topDays(
  */
 export function saveTop(file: TopFile | null, bets: TopBet[], now: number): TopFile {
   const at = new Date(now).toISOString();
-  const ranked = betsByDay(bets);
   const days = { ...file?.days };
+  // a league that didn't load this time keeps the bets saved for it before
+  const loaded = new Set(bets.map((b) => b.league));
+  const missing = Object.values(days).flatMap((d) => d.bets.filter((b) => !loaded.has(b.league)));
+  const ranked = betsByDay([...bets, ...missing]);
   const today = easternDayOf(now);
   for (const [day, list] of ranked) {
     if (day < today) continue;

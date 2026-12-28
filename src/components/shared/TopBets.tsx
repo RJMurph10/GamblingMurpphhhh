@@ -113,6 +113,69 @@ function BetRow({ b, rank }: { b: TopBet; rank: number }) {
   );
 }
 
+/** The day's highest graded pick, on its own. */
+export function BetOfTheDay({ b, label = "Bet of the day" }: { b: TopBet; label?: string }) {
+  const rule = ruleOf(b);
+  const league = LEAGUES.find((l) => l.id === b.league)?.short ?? b.league;
+  const body = (
+    <>
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-acc">
+          {label}
+        </h2>
+        <Result b={b} />
+      </div>
+      <div className="mt-3 flex items-center gap-3">
+        {b.team ? <AbbrLogo league={b.league} abbr={b.team} className="size-12" /> : null}
+        <div className="min-w-0">
+          <p className="font-disp text-2xl font-bold leading-tight">{b.player ?? b.text}</p>
+          {b.player ? <p className="mt-0.5 text-base">{b.text}</p> : null}
+        </div>
+        {b.price !== null ? (
+          <span className="ml-auto shrink-0 font-mono text-lg tabular-nums text-mute">
+            {odds(b.price)}
+          </span>
+        ) : null}
+      </div>
+      <p className="mt-3 flex items-center gap-2 text-faint">
+        <span className="font-mono text-base text-acc" aria-label={`${b.stars} stars`}>
+          {"★".repeat(b.stars)}
+        </span>
+        {LEAGUE_LOGOS[b.league] ? (
+          <img src={LEAGUE_LOGOS[b.league]} alt={league} className="h-5 w-6 object-contain" />
+        ) : (
+          <span className="font-mono text-[11px]">{league}</span>
+        )}
+        <AbbrLogo league={b.league} abbr={b.away} />
+        <span className="text-xs">@</span>
+        <AbbrLogo league={b.league} abbr={b.home} />
+      </p>
+      <p className="mt-2 text-xs leading-snug text-mute">
+        {rule?.name ?? b.ruleName}
+        {rule ? (
+          <span className="font-mono text-faint">
+            {" "}
+            · {rule.won}-{rule.lost}, {returnOf(rule) > 0 ? "+" : "−"}
+            {Math.abs(100 * returnOf(rule)).toFixed(0)}%
+          </span>
+        ) : null}
+      </p>
+    </>
+  );
+  const cls = "glass mb-4 block p-4 ring-1 ring-acc/50";
+  return b.gameId ? (
+    <Link
+      to={`${gamePath(b)}/games/$gameId` as "/games/$gameId"}
+      params={{ gameId: b.gameId }}
+      className={`${cls} hover:glow`}
+    >
+      {body}
+    </Link>
+  ) : (
+    <section className={cls}>{body}</section>
+  );
+}
+
 export function TopBetList({ bets, from = 0 }: { bets: TopBet[]; from?: number }) {
   return (
     <ol className="divide-y divide-line/5">

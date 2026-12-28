@@ -1,9 +1,9 @@
-/** Today's three strongest ★ bets on the home page; the Top Bets page has all ten. */
+/** The bet of the day and the rest of today's top 3 on the home page; the Top Bets page has all ten. */
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Panel, PanelHeader } from "@/components/shared/booth";
-import { TopBetList } from "@/components/shared/TopBets";
+import { BetOfTheDay, TopBetList } from "@/components/shared/TopBets";
 import { easternDayOf } from "@/lib/shared/home-dates";
 import { PODIUM, topDays, type TopBet } from "@/lib/shared/top-bets";
 import { getTopFile } from "@/lib/shared/top-bets.functions";
@@ -27,23 +27,29 @@ export function HomeTop({ bets, ready }: { bets: TopBet[]; ready: boolean }) {
   );
   // nothing today: no empty box
   if (ready && !list.length) return null;
-  return (
-    <Panel padded={false} className="mb-4">
-      <PanelHeader
-        title="Today's top 3"
-        aside={
-          <Link to="/top" className="font-mono text-[11px] text-acc hover:underline">
-            Top 10 →
-          </Link>
-        }
-      />
-      {list.length ? (
-        <TopBetList bets={list.slice(0, PODIUM)} />
-      ) : (
+  const link = (
+    <Link to="/top" className="font-mono text-[11px] text-acc hover:underline">
+      Top 10 →
+    </Link>
+  );
+  if (!list.length)
+    return (
+      <Panel padded={false} className="mb-4">
+        <PanelHeader title="Bet of the day" aside={link} />
         <p className="px-4 py-6 text-center font-mono text-[10px] uppercase tracking-wider text-faint">
           Ranking today&apos;s best bets…
         </p>
-      )}
-    </Panel>
+      </Panel>
+    );
+  return (
+    <>
+      <BetOfTheDay b={list[0]} />
+      {list.length > 1 ? (
+        <Panel padded={false} className="mb-4">
+          <PanelHeader title="Today's top 3" aside={link} />
+          <TopBetList bets={list.slice(1, PODIUM)} from={1} />
+        </Panel>
+      ) : null}
+    </>
   );
 }
