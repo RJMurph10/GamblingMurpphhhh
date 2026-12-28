@@ -1,0 +1,463 @@
+{
+ "id": "401893026",
+ "league": "nhl",
+ "date": "2026-12-30T02:00Z",
+ "name": "STL @ COL",
+ "away": {
+  "id": "19",
+  "abbr": "STL",
+  "name": "St. Louis Blues",
+  "score": 0
+ },
+ "home": {
+  "id": "17",
+  "abbr": "COL",
+  "name": "Colorado Avalanche",
+  "score": 0
+ },
+ "neutral": false,
+ "venue": "Ball Arena",
+ "seasonType": 2,
+ "state": "pre",
+ "lines": {
+  "open": {
+   "at": "2026-12-28T16:58:03.403Z",
+   "scoreboard": [],
+   "books": [
+    {
+     "provider": {
+      "id": "100",
+      "name": "DraftKings",
+      "priority": 1
+     },
+     "details": "COL -205",
+     "overUnder": 6.5,
+     "spread": -1.5,
+     "overOdds": -120,
+     "underOdds": 100,
+     "awayTeamOdds": {
+      "favorite": false,
+      "underdog": true,
+      "moneyLine": 170,
+      "spreadOdds": -142,
+      "open": {
+       "favorite": false,
+       "pointSpread": {
+        "alternateDisplayValue": "+1.5",
+        "american": "+1.5"
+       },
+       "spread": {
+        "value": 1.7,
+        "displayValue": "50/71",
+        "alternateDisplayValue": "-142",
+        "decimal": 1.7,
+        "fraction": "50/71",
+        "american": "-142"
+       },
+       "moneyLine": {
+        "value": 2.7,
+        "displayValue": "17/10",
+        "alternateDisplayValue": "+170",
+        "decimal": 2.7,
+        "fraction": "17/10",
+        "american": "+170"
+       }
+      },
+      "current": {
+       "pointSpread": {
+        "alternateDisplayValue": "+1.5",
+        "american": "+1.5"
+       },
+       "spread": {
+        "value": 1.7,
+        "displayValue": "50/71",
+        "alternateDisplayValue": "-142",
+        "decimal": 1.7,
+        "fraction": "50/71",
+        "american": "-142"
+       },
+       "moneyLine": {
+        "value": 2.7,
+        "displayValue": "17/10",
+        "alternateDisplayValue": "+170",
+        "decimal": 2.7,
+        "fraction": "17/10",
+        "american": "+170"
+       }
+      },
+      "team": {
+       "id": "19"
+      }
+     },
+     "homeTeamOdds": {
+      "favorite": true,
+      "underdog": false,
+      "moneyLine": -205,
+      "spreadOdds": 120,
+      "open": {
+       "favorite": true,
+       "pointSpread": {
+        "alternateDisplayValue": "-1.5",
+        "american": "-1.5"
+       },
+       "spread": {
+        "value": 2.2,
+        "displayValue": "6/5",
+        "alternateDisplayValue": "+120",
+        "decimal": 2.2,
+        "fraction": "6/5",
+        "american": "+120"
+       },
+       "moneyLine": {
+        "value": 1.48,
+        "displayValue": "20/41",
+        "alternateDisplayValue": "-205",
+        "decimal": 1.48,
+        "fraction": "20/41",
+        "american": "-205"
+       }
+      },
+      "current": {
+       "pointSpread": {
+        "alternateDisplayValue": "-1.5",
+        "american": "-1.5"
+       },
+       "spread": {
+        "value": 2.2,
+        "displayValue": "6/5",
+        "alternateDisplayValue": "+120",
+        "decimal": 2.2,
+        "fraction": "6/5",
+        "american": "+120"
+       },
+       "moneyLine": {
+        "value": 1.48,
+        "displayValue": "20/41",
+        "alternateDisplayValue": "-205",
+        "decimal": 1.48,
+        "fraction": "20/41",
+        "american": "-205"
+       }
+      },
+      "team": {
+       "id": "17"
+      }
+     },
+     "moneylineWinner": false,
+     "spreadWinner": false,
+     "open": {
+      "over": {
+       "value": 1.83,
+       "displayValue": "5/6",
+       "alternateDisplayValue": "-120",
+       "decimal": 1.83,
+       "fraction": "5/6",
+       "american": "-120"
+      },
+      "under": {
+       "value": 2,
+       "displayValue": "1/1",
+       "alternateDisplayValue": "+100",
+       "decimal": 2,
+       "fraction": "1/1",
+       "american": "+100"
+      },
+      "total": {
+       "alternateDisplayValue": "6.5",
+       "american": "6.5"
+      }
+     },
+     "current": {
+      "over": {
+       "value": 1.83,
+       "displayValue": "5/6",
+       "alternateDisplayValue": "-120",
+       "decimal": 1.83,
+       "fraction": "5/6",
+       "american": "-120"
+      },
+      "under": {
+       "value": 2,
+       "displayValue": "1/1",
+       "alternateDisplayValue": "+100",
+       "decimal": 2,
+       "fraction": "1/1",
+       "american": "+100"
+      },
+      "total": {
+       "alternateDisplayValue": "6.5",
+       "american": "6.5"
+      }
+     }
+    }
+   ]
+  }
+ },
+ "props": {
+  "open": {
+   "at": "2026-12-28T16:58:03.403Z",
+   "provider": 100,
+   "count": 1,
+   "rows": [
+  {"a":null,"t":"Will There Be Overtime?","ti":"153","cur":[null,260,null]}
+ ],
+   "sample": [
+    {
+     "competition": {
+      "id": "401893026"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "153",
+      "name": "Will There Be Overtime?"
+     },
+     "odds": {
+      "american": {
+       "value": "+260",
+       "open": "+260"
+      },
+      "decimal": {
+       "value": "3.60",
+       "open": "3.60"
+      },
+      "fraction": {
+       "value": "13/5",
+       "open": "13/5"
+      },
+      "total": {}
+     },
+     "lastUpdated": "2026-12-28T19:53Z",
+     "current": {},
+     "open": {}
+    }
+   ]
+  },
+  "latest": {
+   "at": "2026-12-28T16:58:03.403Z",
+   "count": 1,
+   "rows": [
+  {"a":null,"t":"Will There Be Overtime?","ti":"153","cur":[null,260,null]}
+ ]
+  }
+ },
+ "names": {
+  "2300": [
+   "Brent Burns",
+   "COL"
+  ],
+  "5349": [
+   "Nazem Kadri",
+   "COL"
+  ],
+  "5495": [
+   "Cam Fowler",
+   "STL"
+  ],
+  "5622": [
+   "Scott Wedgewood",
+   "COL"
+  ],
+  "5798": [
+   "Brock Nelson",
+   "COL"
+  ],
+  "5835": [
+   "Jaden Schwartz",
+   "COL"
+  ],
+  "2562609": [
+   "Gabriel Landeskog",
+   "COL"
+  ],
+  "2563077": [
+   "Mike Reilly",
+   "COL"
+  ],
+  "2590829": [
+   "Josh Manson",
+   "COL"
+  ],
+  "2590874": [
+   "Jordan Binnington",
+   "STL"
+  ],
+  "3041969": [
+   "Nathan MacKinnon",
+   "COL"
+  ],
+  "3042050": [
+   "Artturi Lehkonen",
+   "COL"
+  ],
+  "3042081": [
+   "Pavel Buchnevich",
+   "STL"
+  ],
+  "3067822": [
+   "Ross Johnston",
+   "STL"
+  ],
+  "3067860": [
+   "Nathan Walker",
+   "STL"
+  ],
+  "3068665": [
+   "Brett Kulak",
+   "COL"
+  ],
+  "3069341": [
+   "Colton Parayko",
+   "STL"
+  ],
+  "3096249": [
+   "Devon Toews",
+   "COL"
+  ],
+  "3900504": [
+   "Noah Juulsen",
+   "COL"
+  ],
+  "3904175": [
+   "Brandon Carlo",
+   "STL"
+  ],
+  "3904177": [
+   "Mackenzie Blackwood",
+   "COL"
+  ],
+  "3943996": [
+   "Nicolas Roy",
+   "COL"
+  ],
+  "3988782": [
+   "Logan O'Connor",
+   "COL"
+  ],
+  "4063268": [
+   "Dillon Dube",
+   "STL"
+  ],
+  "4233563": [
+   "Cale Makar",
+   "COL"
+  ],
+  "4233586": [
+   "Martin Necas",
+   "COL"
+  ],
+  "4233637": [
+   "Robert Thomas",
+   "STL"
+  ],
+  "4271557": [
+   "Keaton Middleton",
+   "COL"
+  ],
+  "4271732": [
+   "Pius Suter",
+   "STL"
+  ],
+  "4378660": [
+   "Jonatan Berggren",
+   "STL"
+  ],
+  "4392309": [
+   "Parker Kelly",
+   "COL"
+  ],
+  "4392454": [
+   "Alexey Toropchenko",
+   "STL"
+  ],
+  "4565229": [
+   "Philip Broberg",
+   "STL"
+  ],
+  "4565246": [
+   "Connor McMichael",
+   "STL"
+  ],
+  "4587904": [
+   "Tyler Tucker",
+   "STL"
+  ],
+  "4587909": [
+   "Joel Hofer",
+   "STL"
+  ],
+  "4697397": [
+   "Dylan Holloway",
+   "STL"
+  ],
+  "4697408": [
+   "Justin Barron",
+   "STL"
+  ],
+  "4697409": [
+   "Jake Neighbours",
+   "STL"
+  ],
+  "4874718": [
+   "Mason McTavish",
+   "STL"
+  ],
+  "4874736": [
+   "Fedor Svechkov",
+   "COL"
+  ],
+  "4874744": [
+   "Zachary L'Heureux",
+   "COL"
+  ],
+  "4874748": [
+   "Logan Mailloux",
+   "STL"
+  ],
+  "4894056": [
+   "Adam Beckman",
+   "COL"
+  ],
+  "4997080": [
+   "Taylor Makar",
+   "COL"
+  ],
+  "5080171": [
+   "Jimmy Snuggerud",
+   "STL"
+  ],
+  "5103687": [
+   "Georgii Merkulov",
+   "COL"
+  ],
+  "5136616": [
+   "T.J. Hughes",
+   "COL"
+  ],
+  "5136735": [
+   "Sam Malinski",
+   "COL"
+  ],
+  "5149208": [
+   "Otto Stenberg",
+   "STL"
+  ],
+  "5173109": [
+   "Maros Jedlicka",
+   "COL"
+  ],
+  "5188419": [
+   "Alex Gagne",
+   "COL"
+  ],
+  "5188510": [
+   "Aleksanteri Kaskimaki",
+   "STL"
+  ],
+  "5216913": [
+   "Ilya Nabokov",
+   "COL"
+  ]
+ }
+}

@@ -1,0 +1,310 @@
+{
+ "id": "401893029",
+ "league": "nhl",
+ "date": "2026-12-30T03:00Z",
+ "name": "TOR @ ANA",
+ "away": {
+  "id": "21",
+  "abbr": "TOR",
+  "name": "Toronto Maple Leafs",
+  "score": 0
+ },
+ "home": {
+  "id": "25",
+  "abbr": "ANA",
+  "name": "Anaheim Ducks",
+  "score": 0
+ },
+ "neutral": false,
+ "venue": "Honda Center",
+ "seasonType": 2,
+ "state": "pre",
+ "lines": {},
+ "props": {
+  "open": {
+   "at": "2026-12-28T16:58:03.403Z",
+   "provider": 100,
+   "count": 1,
+   "rows": [
+  {"a":null,"t":"Will There Be Overtime?","ti":"153","cur":[null,250,null]}
+ ],
+   "sample": [
+    {
+     "competition": {
+      "id": "401893029"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "153",
+      "name": "Will There Be Overtime?"
+     },
+     "odds": {
+      "american": {
+       "value": "+250",
+       "open": "+250"
+      },
+      "decimal": {
+       "value": "3.50",
+       "open": "3.50"
+      },
+      "fraction": {
+       "value": "5/2",
+       "open": "5/2"
+      },
+      "total": {}
+     },
+     "lastUpdated": "2026-12-28T19:54Z",
+     "current": {},
+     "open": {}
+    }
+   ]
+  },
+  "latest": {
+   "at": "2026-12-28T16:58:03.403Z",
+   "count": 1,
+   "rows": [
+  {"a":null,"t":"Will There Be Overtime?","ti":"153","cur":[null,250,null]}
+ ]
+  }
+ },
+ "names": {
+  "4968": [
+   "Alex Killorn",
+   "ANA"
+  ],
+  "5160": [
+   "John Tavares",
+   "TOR"
+  ],
+  "5488": [
+   "Oliver Ekman-Larsson",
+   "TOR"
+  ],
+  "5571": [
+   "Sergei Bobrovsky",
+   "TOR"
+  ],
+  "5592": [
+   "Chris Tanev",
+   "TOR"
+  ],
+  "5831": [
+   "Mikael Granlund",
+   "ANA"
+  ],
+  "2976833": [
+   "Morgan Rielly",
+   "TOR"
+  ],
+  "2993474": [
+   "Colton Sissons",
+   "TOR"
+  ],
+  "3020803": [
+   "Jake McCabe",
+   "TOR"
+  ],
+  "3024916": [
+   "Teddy Blueger",
+   "TOR"
+  ],
+  "3025608": [
+   "Nick Jensen",
+   "ANA"
+  ],
+  "3042110": [
+   "Miles Wood",
+   "TOR"
+  ],
+  "3042111": [
+   "Nick Paul",
+   "TOR"
+  ],
+  "3067313": [
+   "Anthony Stolarz",
+   "TOR"
+  ],
+  "3069273": [
+   "Dakota Mermis",
+   "TOR"
+  ],
+  "3096102": [
+   "Troy Stecher",
+   "TOR"
+  ],
+  "3114736": [
+   "William Nylander",
+   "TOR"
+  ],
+  "3149843": [
+   "Darren Raddysh",
+   "TOR"
+  ],
+  "3151137": [
+   "Ville Husso",
+   "ANA"
+  ],
+  "3527554": [
+   "Frank Vatrano",
+   "ANA"
+  ],
+  "3648015": [
+   "A.J. Greer",
+   "ANA"
+  ],
+  "3904098": [
+   "Jack Roslovic",
+   "TOR"
+  ],
+  "3942905": [
+   "Troy Terry",
+   "ANA"
+  ],
+  "4024123": [
+   "Auston Matthews",
+   "TOR"
+  ],
+  "4063569": [
+   "Zack MacEwen",
+   "TOR"
+  ],
+  "4197009": [
+   "Brandon Duhaime",
+   "TOR"
+  ],
+  "4233668": [
+   "Ryan Poehling",
+   "ANA"
+  ],
+  "4419778": [
+   "Marshall Rifai",
+   "TOR"
+  ],
+  "4565262": [
+   "Jackson LaCombe",
+   "ANA"
+  ],
+  "4565270": [
+   "Drew Helleson",
+   "ANA"
+  ],
+  "4587996": [
+   "Kirill Marchenko",
+   "TOR"
+  ],
+  "4588165": [
+   "Lukas Dostal",
+   "ANA"
+  ],
+  "4588638": [
+   "Dakota Joshua",
+   "TOR"
+  ],
+  "4697412": [
+   "Brendan Brisson",
+   "TOR"
+  ],
+  "4697441": [
+   "Sam Colangelo",
+   "ANA"
+  ],
+  "4755684": [
+   "Judd Caulfield",
+   "ANA"
+  ],
+  "4755696": [
+   "Nikita Nesterenko",
+   "ANA"
+  ],
+  "4895214": [
+   "Jeff Malott",
+   "ANA"
+  ],
+  "4996085": [
+   "Tim Washe",
+   "ANA"
+  ],
+  "4997137": [
+   "Ian Moore",
+   "ANA"
+  ],
+  "5080145": [
+   "Cutter Gauthier",
+   "ANA"
+  ],
+  "5080154": [
+   "Pavel Mintyukov",
+   "ANA"
+  ],
+  "5080210": [
+   "Noah Warren",
+   "ANA"
+  ],
+  "5080220": [
+   "Tristan Luneau",
+   "ANA"
+  ],
+  "5103702": [
+   "Tyson Hinds",
+   "ANA"
+  ],
+  "5149153": [
+   "Leo Carlsson",
+   "ANA"
+  ],
+  "5149211": [
+   "Easton Cowan",
+   "TOR"
+  ],
+  "5149221": [
+   "Nico Myatovic",
+   "ANA"
+  ],
+  "5149226": [
+   "Anton Wahlberg",
+   "ANA"
+  ],
+  "5173614": [
+   "Travis Mitchell",
+   "ANA"
+  ],
+  "5188389": [
+   "Dylan Roobroeck",
+   "ANA"
+  ],
+  "5188432": [
+   "Noah Chadwick",
+   "TOR"
+  ],
+  "5206955": [
+   "Luke Haymes",
+   "TOR"
+  ],
+  "5216858": [
+   "Beckett Sennecke",
+   "ANA"
+  ],
+  "5216891": [
+   "Stian Solberg",
+   "ANA"
+  ],
+  "5216900": [
+   "Ben Danford",
+   "TOR"
+  ],
+  "5342529": [
+   "Gavin McKenna",
+   "TOR"
+  ],
+  "5361658": [
+   "Nikita Klepov",
+   "ANA"
+  ],
+  "5452947": [
+   "Elijah Neuenschwander",
+   "ANA"
+  ]
+ }
+}
