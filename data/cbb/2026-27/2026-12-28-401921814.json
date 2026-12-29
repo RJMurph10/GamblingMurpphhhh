@@ -7,18 +7,18 @@
   "id": "265",
   "abbr": "WSU",
   "name": "Washington State Cougars",
-  "score": 50
+  "score": 63
  },
  "home": {
   "id": "99",
   "abbr": "LSU",
   "name": "LSU Tigers",
-  "score": 68
+  "score": 86
  },
  "neutral": false,
  "venue": "Pete Maravich Assembly Center",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-26T22:50:18.325Z",
@@ -852,5 +852,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 63,
+  "home": 86
+ }
 }

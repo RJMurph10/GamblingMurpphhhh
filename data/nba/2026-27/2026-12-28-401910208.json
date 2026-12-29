@@ -7,18 +7,18 @@
   "id": "5",
   "abbr": "CLE",
   "name": "Cleveland Cavaliers",
-  "score": 56
+  "score": 120
  },
  "home": {
   "id": "2",
   "abbr": "BOS",
   "name": "Boston Celtics",
-  "score": 60
+  "score": 134
  },
  "neutral": false,
  "venue": "TD Garden",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-28T03:16:21.730Z",
@@ -4806,5 +4806,9 @@
    "Hugo Gonzalez",
    "BOS"
   ]
+ },
+ "final": {
+  "away": 120,
+  "home": 134
  }
 }

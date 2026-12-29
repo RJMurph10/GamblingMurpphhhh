@@ -7,18 +7,18 @@
   "id": "108",
   "abbr": "HARV",
   "name": "Harvard Crimson",
-  "score": 37
+  "score": 60
  },
  "home": {
   "id": "251",
   "abbr": "TEX",
   "name": "Texas Longhorns",
-  "score": 58
+  "score": 76
  },
  "neutral": false,
  "venue": "Moody Center",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-29T00:19:15.256Z",
@@ -770,5 +770,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 60,
+  "home": 76
+ }
 }
