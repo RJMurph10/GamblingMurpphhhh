@@ -104,3 +104,10 @@ export function shopOf(
   if (/^(ML|moneyline)\b/i.test(rest)) return { ...names, market: "moneyline", side };
   return /^([+\-−]\d|PK\b)/.test(rest) ? { ...names, market: "spread", side } : null;
 }
+
+/** The number in a game bet's text: "Under 41.5" → 41.5, "IND −7.5" → -7.5, "PK" → 0, "ML" → null. */
+export function lineOf(text: string): number | null {
+  if (/(^| )PK\b/.test(text)) return 0;
+  const m = text.match(/(?:^| )([+\-−]?)(\d+(?:\.\d+)?)(?= |$)/);
+  return m ? (m[1] && m[1] !== "+" ? -1 : 1) * Number(m[2]) : null;
+}

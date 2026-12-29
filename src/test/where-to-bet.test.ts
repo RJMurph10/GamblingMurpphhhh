@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { UpcomingPropGame } from "@/lib/shared/prop-history.server";
-import { isWorse, propOf, shopOf, whereProp, type PropBet } from "@/lib/shared/where-to-bet";
+import {
+  isWorse,
+  lineOf,
+  propOf,
+  shopOf,
+  whereProp,
+  type PropBet,
+} from "@/lib/shared/where-to-bet";
 
 const team = { abbr: "", name: "" };
 const board: UpcomingPropGame[] = [
@@ -64,6 +71,15 @@ describe("where to bet a prop", () => {
 });
 
 describe("reading bets back", () => {
+  it("reads the number out of a game bet", () => {
+    expect(["Under 165.5", "IND +7.5 (−110)", "−3", "CHI PK", "IND ML"].map(lineOf)).toEqual([
+      165.5,
+      7.5,
+      -3,
+      0,
+      null,
+    ]);
+  });
   it("reads a prop out of a top bet", () => {
     expect(
       propOf({

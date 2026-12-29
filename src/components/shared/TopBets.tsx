@@ -4,7 +4,7 @@ import { WhereLine, WhereProp } from "@/components/shared/WhereToBet";
 import { AbbrLogo } from "@/components/shared/TeamText";
 import { LEAGUE_LOGOS } from "@/lib/shared/league-logos";
 import { LEAGUES } from "@/lib/shared/leagues";
-import { propOf } from "@/lib/shared/where-to-bet";
+import { lineOf, propOf } from "@/lib/shared/where-to-bet";
 import { returnOf } from "@/lib/shared/star-tiers";
 import type { BetStatus } from "@/lib/shared/bet-status";
 import { isBestBet, PODIUM, ruleOf, type TopBet, type TopRecord } from "@/lib/shared/top-bets";
@@ -84,7 +84,9 @@ function BetAt({ b }: { b: TopBet }) {
   if (b.result) return null;
   const prop = propOf(b);
   if (prop) return <WhereProp league={b.league} when={b.when} bet={prop} />;
-  return b.shop ? <WhereLine league={b.league} when={b.when} shop={b.shop} /> : null;
+  return b.shop ? (
+    <WhereLine league={b.league} when={b.when} shop={b.shop} line={lineOf(b.text)} />
+  ) : null;
 }
 
 /** `rank` null: a plain list, not a ranking. */
