@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { NhlGame } from "@/lib/nhl/nhl";
 import type { LivePick } from "@/lib/shared/live-results";
 import { forecastRows } from "@/components/nhl/NhlShotForecast";
-import { loggedBets } from "@/lib/shared/game-bets";
+import { loggedBets, nhlCounted } from "@/lib/shared/game-bets";
 import { nhlLines } from "@/lib/shared/model-tabs";
 // @ts-expect-error plain .mjs script
 import { grade } from "../../scripts/picks/grade-picks.mjs";
@@ -97,20 +97,49 @@ describe("on the site", () => {
       model: 5.6,
     },
   ].map((p) => ({ ...p, result: null, latest: null })) as unknown as LivePick[];
-  it("shows one moneyline and the total, tracked", () => {
+  it("shows one moneyline, tracked, and the total, a best bet", () => {
     const bets = loggedBets(log, "nhl", "9");
     expect(bets.map((b) => [b.text, b.label, b.why])).toEqual([
       ["BUF ML (−110)", "Tracked", "Both models beat the opening price"],
-      ["Under 6.5 (−115)", "Tracked", "Shot model expects 5.6 goals"],
+      ["Under 6.5 (−115)", "Best bet", "Shot model expects 5.6 goals"],
     ]);
   });
-  it("lists them on the model page without stars until they've earned them", () => {
+  it("lists them on the model page with the stars they've earned", () => {
     const row = { game: game({}), picks: [], trackedPick: null, trackedMove: null };
     const shots = nhlLines([row] as never, log).filter((p) => p.rule);
     expect(shots.map((p) => [p.rule, p.side, p.stars, p.tracked])).toEqual([
       ["nhl-both", "home", 0, true],
-      ["nhl-total", "under", 0, true],
+      ["nhl-total", "under", 1, false],
     ]);
+  });
+});
+
+describe("the NHL record", () => {
+  const p = (id: string, tag: string, market: string, result: string, price = -110) =>
+    ({
+      id,
+      tag,
+      market,
+      pick: "BUF ML",
+      price,
+      result,
+      best: tag === "star",
+    }) as unknown as LivePick;
+  it("counts starred rules, one moneyline a game", () => {
+    const log = [
+      p("1-ml", "star", "moneyline", "win"),
+      p("1-both", "both", "moneyline", "win"),
+      p("1-shots-total", "shots-total", "total", "loss"),
+      p("2-rest", "rested", "moneyline", "win"),
+    ];
+    // both and rested haven't earned a star
+    expect(nhlCounted(log).map((x) => x.id)).toEqual(["1-ml", "1-shots-total"]);
+    const won = Array.from({ length: 50 }, (_, i) => ({
+      ...p(`${i + 10}-both`, "both", "moneyline", "win"),
+      units: 0.9,
+    }));
+    expect(nhlCounted([...log, ...won]).map((x) => x.id)).toContain("1-both");
+    expect(nhlCounted([...log, ...won]).map((x) => x.id)).not.toContain("1-ml");
   });
 });
 

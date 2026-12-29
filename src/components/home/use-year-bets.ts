@@ -5,18 +5,31 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { easternDayOf } from "@/lib/shared/home-dates";
-import { joinBets, readPastBets, readPreseason, type PastBets } from "@/lib/shared/past-bets";
+import {
+  joinBets,
+  notLive,
+  readPastBets,
+  readPreseason,
+  type PastBets,
+} from "@/lib/shared/past-bets";
 import { topDays, type TopBet } from "@/lib/shared/top-bets";
 import { getTopFile } from "@/lib/shared/top-bets.functions";
 
-/** Every year's preseason, spring training and Summer League bets. */
+/**
+ * Bets that add to a league's live season instead of giving way to it: every year's preseason, spring training and Summer
+ * League bets, and this season's games from before a new rule went live (this-season.json, a backtest).
+ */
 export function usePreseasonBets() {
   return useQuery({
     queryKey: ["past-bets", "preseason"],
     queryFn: async (): Promise<TopBet[]> => {
-      const res = await fetch("/data/past-bets/preseason.json");
-      if (!res.ok) throw new Error(`preseason bets: ${res.status}`);
-      return readPreseason((await res.json()) as PastBets);
+      const read = async (name: string) => {
+        const res = await fetch(`/data/past-bets/${name}.json`);
+        if (!res.ok) throw new Error(`${name} bets: ${res.status}`);
+        return (await res.json()) as PastBets;
+      };
+      const [pre, now] = await Promise.all([read("preseason"), read("this-season")]);
+      return [...readPreseason(pre), ...readPastBets(now)];
     },
     staleTime: Infinity,
     retry: 2,
@@ -48,7 +61,7 @@ export function useYearBets(year: string, live: TopBet[], now: number | null) {
   });
   const bets = useMemo(
     () =>
-      [...joinBets(past.data ?? [], live), ...(pre.data ?? [])].filter(
+      [...joinBets(past.data ?? [], live), ...notLive(pre.data ?? [], live)].filter(
         (b) => b.when && easternDayOf(b.when).startsWith(year),
       ),
     [past.data, live, year, pre.data],

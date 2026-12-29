@@ -284,6 +284,25 @@ export function nhlTagStars(picks: LivePick[], tag: NhlTag): StarCount {
   return trackedStars(NHL_TRACKED[tag], [r.wins + r.losses, r.units]);
 }
 
+/**
+ * The logged NHL picks that count: the ★ moneylines, and a tracked rule's once it has earned its star. One moneyline a
+ * game, the strongest rule's.
+ */
+export function nhlCounted(picks: LivePick[]): LivePick[] {
+  const on = new Set(
+    (Object.keys(NHL_TRACKED) as NhlTag[]).filter((t) => nhlTagStars(picks, t) > 0),
+  );
+  const list = picks.filter((p) => (isNhlTag(p.tag) ? on.has(p.tag) : p.best));
+  const rank = (p: LivePick) => (p.tag === "both" ? 0 : p.tag === "rested" ? 2 : 1);
+  const best = new Map<string, LivePick>();
+  for (const p of list) {
+    const id = `${p.id.split("-")[0]}|${p.market}`;
+    const had = best.get(id);
+    if (!had || rank(p) < rank(had)) best.set(id, p);
+  }
+  return [...best.values()];
+}
+
 /** NHL: the rested home team's stars now. None until it's ahead on enough live picks. */
 export function restStars(picks: LivePick[]): StarCount {
   return nhlTagStars(picks, "rested");

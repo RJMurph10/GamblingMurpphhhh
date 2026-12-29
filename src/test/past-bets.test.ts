@@ -2,7 +2,13 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import PAST from "@/data/shared/calendar-past.json";
 import { daysOfBets, type DayRec } from "@/lib/shared/calendar";
-import { joinBets, readPastBets, readPreseason, type PastBets } from "@/lib/shared/past-bets";
+import {
+  joinBets,
+  notLive,
+  readPastBets,
+  readPreseason,
+  type PastBets,
+} from "@/lib/shared/past-bets";
 import { betsByDay, type TopBet } from "@/lib/shared/top-bets";
 import { logoTeam } from "@/lib/shared/team-logos";
 
@@ -54,6 +60,22 @@ describe("past ★ bets behind the calendar", () => {
     expect(new Set(bets.map((b) => b.key)).size).toBe(bets.length);
     for (const b of bets)
       for (const t of [b.away, b.home]) expect(logoTeam(b.league, t)?.logo, t).toBeTruthy();
+  });
+
+  it("add this season's NHL games from before the new rules, minus anything really posted", () => {
+    const bets = readPastBets(
+      JSON.parse(readFileSync("public/data/past-bets/this-season.json", "utf8")) as PastBets,
+    );
+    expect(bets).toHaveLength(396);
+    expect(new Set(bets.map((b) => b.key)).size).toBe(396);
+    expect(bets.every((b) => b.when >= "2026-10-01" && b.when < "2026-12-28T10:00Z")).toBe(true);
+    for (const b of bets)
+      for (const t of [b.away, b.home]) expect(logoTeam(b.league, t)?.logo, t).toBeTruthy();
+    expect(notLive(bets, [bets[0]])).toHaveLength(395);
+    // tracked rules are counted but never a day's top bet; totals have their star
+    const ranked = [...betsByDay(bets).values()].flat();
+    expect(new Set(ranked.map((b) => b.rule))).toEqual(new Set(["nhl-total"]));
+    expect(bets.find((b) => b.rule === "nhl-both")).toMatchObject({ text: "ML", unranked: true });
   });
 
   it("give way to a league's live season from its first day", () => {

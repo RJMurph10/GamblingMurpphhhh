@@ -59,3 +59,7 @@ turns it into tracked picks as lines open. `engine_backtest.py`, `engine_saves.p
 
 The backtest includes playoff games (even), the 10-game and 5% cutoffs were picked after seeing results, and live picks also need the
 opening number to still be there. No stars until 50 live bets are in profit.
+
+**Update, same day.** Regular season only and with openers through December 27: moneylines 408-273 (+16.2%, up 12 of 12 since 2014-15 at
+878-699, +224.7u), totals 362-215 (+18.6%), saves 488-352 (+9.5%). On 282 games no test had used (from November 14, 2026): totals 49-22, +22.3u;
+moneylines 15-13, -2.2u; log loss 0.6673 against 0.6701 for the opener. Totals got their ★ from that.

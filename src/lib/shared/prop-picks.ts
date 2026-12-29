@@ -364,6 +364,14 @@ export function nflPropPicks(f: {
 }
 
 export function modelPropPicks(picks: ModelPropPick[], league: "nba" | "nhl"): PropPick[] {
+  // saves unders are tracked: they turn into a ★ once the posted ones pass
+  const saves = picks.filter(
+    (p) => p.market === "Saves" && (p.result === "win" || p.result === "loss"),
+  );
+  const savesStars = trackedStars("nhl-saves", [
+    saves.length,
+    saves.reduce((t, p) => t + (p.result === "win" ? payout(p.price) : -1), 0),
+  ]);
   return picks.map((p) => {
     const rule =
       league === "nhl"
@@ -392,7 +400,7 @@ export function modelPropPicks(picks: ModelPropPick[], league: "nba" | "nhl"): P
       side: p.side,
       line: p.line,
       price: p.price,
-      stars: modelPropStars(league, p),
+      stars: rule === "nhl-saves" ? savesStars : modelPropStars(league, p),
       rule,
       ruleName: rule ? undefined : `${p.market} under, tracked`,
       note:

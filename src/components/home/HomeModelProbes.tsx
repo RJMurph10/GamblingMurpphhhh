@@ -29,6 +29,7 @@ import { liveRecord } from "@/lib/shared/live-results";
 import { addDays, daysOfBets, daysOfRows, type Days } from "@/lib/shared/calendar";
 import type { HomeModel } from "@/lib/shared/home-models";
 import { topFromLines, topFromProps, type TopBet } from "@/lib/shared/top-bets";
+import { nhlCounted } from "@/lib/shared/game-bets";
 import { useNhlSchedule } from "@/lib/nhl/use-nhl";
 import {
   useBackfillPropPicks,
@@ -391,7 +392,7 @@ export function MlbProbe({ report }: { report: Report }) {
   return null;
 }
 
-/** The NHL: the logged moneylines at the logged price, plus its ★ props (blocked shots unders). */
+/** The NHL: the logged picks that count, at the logged price, plus its ★ props (blocked shots unders). */
 export function NhlProbe({ report }: { report: Report }) {
   const q = useQuery({
     queryKey: ["live-picks", "nhl"],
@@ -403,7 +404,7 @@ export function NhlProbe({ report }: { report: Report }) {
   const props = useNhlPropPicks(refs);
   const ready = !q.isLoading && !isLoading && !props.loading;
   const value = useMemo(() => {
-    const picks = (q.data ?? []).filter((p) => p.market === "moneyline" && p.best);
+    const picks = nhlCounted(q.data ?? []);
     const days = [...new Set(picks.filter((p) => p.result).map((p) => p.day))].sort();
     const pts = days.map(
       (d) =>
