@@ -7,18 +7,18 @@
   "id": "284",
   "abbr": "STO",
   "name": "Stonehill Skyhawks",
-  "score": 24
+  "score": 55
  },
  "home": {
   "id": "159",
   "abbr": "DART",
   "name": "Dartmouth Big Green",
-  "score": 23
+  "score": 47
  },
  "neutral": false,
  "venue": "Leede Arena",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-28T22:36:24.462Z",
@@ -851,5 +851,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 55,
+  "home": 47
+ }
 }

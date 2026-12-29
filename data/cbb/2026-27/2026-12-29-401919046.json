@@ -7,18 +7,18 @@
   "id": "2277",
   "abbr": "HCU",
   "name": "Houston Christian Huskies",
-  "score": 26
+  "score": 52
  },
  "home": {
   "id": "197",
   "abbr": "OKST",
   "name": "Oklahoma State Cowboys",
-  "score": 58
+  "score": 87
  },
  "neutral": false,
  "venue": "Gallagher-Iba Arena",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-28T22:36:24.462Z",
@@ -851,5 +851,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 52,
+  "home": 87
+ }
 }
