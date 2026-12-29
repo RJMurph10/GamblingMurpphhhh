@@ -7,18 +7,18 @@
   "id": "2127",
   "abbr": "CHSO",
   "name": "Charleston Southern Buccaneers",
-  "score": 72
+  "score": 83
  },
  "home": {
   "id": "295",
   "abbr": "ODU",
   "name": "Old Dominion Monarchs",
-  "score": 69
+  "score": 84
  },
  "neutral": false,
  "venue": "Chartway Arena",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-27T01:31:20.261Z",
@@ -853,5 +853,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 83,
+  "home": 84
+ }
 }
