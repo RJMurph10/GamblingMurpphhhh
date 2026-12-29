@@ -395,16 +395,16 @@
    ]
   },
   "close": {
-   "at": "2026-12-29T22:13:38.203Z",
+   "at": "2026-12-29T23:46:55.741Z",
    "scoreboard": [
     {
      "provider": {
       "id": "100",
-      "name": "DraftKings",
+      "name": "Draft Kings",
       "priority": 1
      },
      "details": "UGA -25.5",
-     "overUnder": 168.5,
+     "overUnder": 169.5,
      "spread": -25.5,
      "awayTeamOdds": {
       "favorite": false,
@@ -437,14 +437,14 @@
       "shortDisplayName": "ML",
       "home": {
        "close": {
-        "odds": "-6400",
+        "odds": "-7300",
         "link": {
          "language": "en-US",
          "rel": [
           "home",
           "desktop",
           "bets",
-          "draftkings"
+          "draft-kings"
          ],
          "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35247085%3Foutcomes%3D0ML87806857_1",
          "text": "Home Bet",
@@ -469,14 +469,14 @@
       },
       "away": {
        "close": {
-        "odds": "+2500",
+        "odds": "+2600",
         "link": {
          "language": "en-US",
          "rel": [
           "away",
           "desktop",
           "bets",
-          "draftkings"
+          "draft-kings"
          ],
          "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35247085%3Foutcomes%3D0ML87806857_3",
          "text": "Away Bet",
@@ -506,7 +506,7 @@
       "home": {
        "close": {
         "line": "-25.5",
-        "odds": "-114",
+        "odds": "-112",
         "link": {
          "language": "en-US",
          "rel": [
@@ -540,7 +540,7 @@
       "away": {
        "close": {
         "line": "+25.5",
-        "odds": "-106",
+        "odds": "-108",
         "link": {
          "language": "en-US",
          "rel": [
@@ -577,8 +577,8 @@
       "shortDisplayName": "Total",
       "over": {
        "close": {
-        "line": "o168.5",
-        "odds": "-110",
+        "line": "o169.5",
+        "odds": "-106",
         "link": {
          "language": "en-US",
          "rel": [
@@ -586,7 +586,7 @@
           "desktop",
           "bets"
          ],
-         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35247085%3Foutcomes%3D0OU87806857O16850_1",
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35247085%3Foutcomes%3D0OU87806857O16950_1",
          "text": "Over Odds",
          "shortText": "Over Odds",
          "isExternal": true,
@@ -599,7 +599,7 @@
            "gameId": 401906790,
            "betSide": "over",
            "betType": "straight",
-           "betDetails": "Over:168.5"
+           "betDetails": "Over:169.5"
           }
          }
         }
@@ -611,8 +611,8 @@
       },
       "under": {
        "close": {
-        "line": "u168.5",
-        "odds": "-110",
+        "line": "u169.5",
+        "odds": "-114",
         "link": {
          "language": "en-US",
          "rel": [
@@ -620,7 +620,7 @@
           "desktop",
           "bets"
          ],
-         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35247085%3Foutcomes%3D0OU87806857U16850_3",
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35247085%3Foutcomes%3D0OU87806857U16950_3",
          "text": "Under Odds",
          "shortText": "Under Odds",
          "isExternal": true,
@@ -633,7 +633,7 @@
            "gameId": 401906790,
            "betSide": "under",
            "betType": "straight",
-           "betDetails": "Under:168.5"
+           "betDetails": "Under:169.5"
           }
          }
         }
@@ -689,15 +689,15 @@
       "priority": 1
      },
      "details": "UGA -25.5",
-     "overUnder": 168.5,
+     "overUnder": 169.5,
      "spread": -25.5,
-     "overOdds": -110,
-     "underOdds": -110,
+     "overOdds": -106,
+     "underOdds": -114,
      "awayTeamOdds": {
       "favorite": false,
       "underdog": true,
-      "moneyLine": 2500,
-      "spreadOdds": -106,
+      "moneyLine": 2600,
+      "spreadOdds": -108,
       "open": {
        "favorite": false,
        "pointSpread": {
@@ -727,20 +727,20 @@
         "american": "+25.5"
        },
        "spread": {
-        "value": 1.94,
-        "displayValue": "50/53",
-        "alternateDisplayValue": "-106",
-        "decimal": 1.94,
-        "fraction": "50/53",
-        "american": "-106"
+        "value": 1.92,
+        "displayValue": "25/27",
+        "alternateDisplayValue": "-108",
+        "decimal": 1.92,
+        "fraction": "25/27",
+        "american": "-108"
        },
        "moneyLine": {
-        "value": 26,
-        "displayValue": "25/1",
-        "alternateDisplayValue": "+2500",
-        "decimal": 26,
-        "fraction": "25/1",
-        "american": "+2500"
+        "value": 27,
+        "displayValue": "26/1",
+        "alternateDisplayValue": "+2600",
+        "decimal": 27,
+        "fraction": "26/1",
+        "american": "+2600"
        }
       },
       "team": {
@@ -750,8 +750,8 @@
      "homeTeamOdds": {
       "favorite": true,
       "underdog": false,
-      "moneyLine": -6400,
-      "spreadOdds": -114,
+      "moneyLine": -7300,
+      "spreadOdds": -112,
       "open": {
        "favorite": true,
        "pointSpread": {
@@ -781,20 +781,20 @@
         "american": "-25.5"
        },
        "spread": {
-        "value": 1.87,
-        "displayValue": "50/57",
-        "alternateDisplayValue": "-114",
-        "decimal": 1.87,
-        "fraction": "50/57",
-        "american": "-114"
+        "value": 1.89,
+        "displayValue": "25/28",
+        "alternateDisplayValue": "-112",
+        "decimal": 1.89,
+        "fraction": "25/28",
+        "american": "-112"
        },
        "moneyLine": {
         "value": 1.01,
-        "displayValue": "1/64",
-        "alternateDisplayValue": "-6400",
+        "displayValue": "1/73",
+        "alternateDisplayValue": "-7300",
         "decimal": 1.01,
-        "fraction": "1/64",
-        "american": "-6400"
+        "fraction": "1/73",
+        "american": "-7300"
        }
       },
       "team": {
@@ -827,24 +827,24 @@
      },
      "current": {
       "over": {
-       "value": 1.9,
-       "displayValue": "10/11",
-       "alternateDisplayValue": "-110",
-       "decimal": 1.9,
-       "fraction": "10/11",
-       "american": "-110"
+       "value": 1.94,
+       "displayValue": "50/53",
+       "alternateDisplayValue": "-106",
+       "decimal": 1.94,
+       "fraction": "50/53",
+       "american": "-106"
       },
       "under": {
-       "value": 1.9,
-       "displayValue": "10/11",
-       "alternateDisplayValue": "-110",
-       "decimal": 1.9,
-       "fraction": "10/11",
-       "american": "-110"
+       "value": 1.87,
+       "displayValue": "50/57",
+       "alternateDisplayValue": "-114",
+       "decimal": 1.87,
+       "fraction": "50/57",
+       "american": "-114"
       },
       "total": {
-       "alternateDisplayValue": "168.5",
-       "american": "168.5"
+       "alternateDisplayValue": "169.5",
+       "american": "169.5"
       }
      }
     }
