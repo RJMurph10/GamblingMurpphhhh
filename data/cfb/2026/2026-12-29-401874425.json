@@ -477,7 +477,7 @@
    ]
   },
   "close": {
-   "at": "2026-12-29T21:16:28.822Z",
+   "at": "2026-12-29T21:57:12.296Z",
    "scoreboard": [
     {
      "provider": {
@@ -520,7 +520,7 @@
       "shortDisplayName": "ML",
       "home": {
        "close": {
-        "odds": "-218",
+        "odds": "-205",
         "link": {
          "language": "en-US",
          "rel": [
@@ -552,7 +552,7 @@
       },
       "away": {
        "close": {
-        "odds": "+180",
+        "odds": "+170",
         "link": {
          "language": "en-US",
          "rel": [
@@ -772,10 +772,10 @@
       "priority": 1
      },
      "details": "CLEM -5.5",
-     "overUnder": 49.5,
+     "overUnder": 48.5,
      "spread": -5.5,
-     "overOdds": -108,
-     "underOdds": -112,
+     "overOdds": -112,
+     "underOdds": -108,
      "awayTeamOdds": {
       "favorite": false,
       "underdog": true,
@@ -910,14 +910,6 @@
      },
      "current": {
       "over": {
-       "value": 1.92,
-       "displayValue": "25/27",
-       "alternateDisplayValue": "-108",
-       "decimal": 1.92,
-       "fraction": "25/27",
-       "american": "-108"
-      },
-      "under": {
        "value": 1.89,
        "displayValue": "25/28",
        "alternateDisplayValue": "-112",
@@ -925,9 +917,17 @@
        "fraction": "25/28",
        "american": "-112"
       },
+      "under": {
+       "value": 1.92,
+       "displayValue": "25/27",
+       "alternateDisplayValue": "-108",
+       "decimal": 1.92,
+       "fraction": "25/27",
+       "american": "-108"
+      },
       "total": {
-       "alternateDisplayValue": "49.5",
-       "american": "49.5"
+       "alternateDisplayValue": "48.5",
+       "american": "48.5"
       }
      }
     }
