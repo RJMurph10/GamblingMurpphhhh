@@ -57,8 +57,8 @@ export const TOTAL_PICK_MIN = 5.0;
 export const TOTAL_BEST_MIN = 8.0;
 const DAY_MS = 86_400_000;
 /**
- * No ★ totals in a season's first ten days: the ratings still lean on last season (21-31, -11.9u, down in 7 of 8 seasons;
- * 453-389 after that). From the 2027-28 season: this one's games keep the ★ they had.
+ * No ★ totals in a season's first ten days: the ratings still lean on last season. 21-31 since 2018, but 62-51 over 2007 to
+ * 2021, so about break-even over the long run. From the 2027-28 season: this one's games keep the ★ they had.
  */
 export const TOTAL_WAIT_DAYS = 10;
 const TOTAL_WAIT_FROM = "2027-07";
