@@ -110,7 +110,7 @@ function MlbModelPage() {
                   { label: "★ New home starter, under", test: (p) => p.tag === "new-starter" },
                   { label: "★ Wind in at Wrigley, under", test: (p) => p.tag === "wrigley-in" },
                 ]}
-                footnote="Logged by the MLB picks job (March to October) the first time an under qualifies, at the total on the board; 1 unit, at the price posted. ★ Totals model: its unders worth 2%+, by day, or at night when the older run projection agrees (980-687, +202.8u at openers 2021-26, a backtest with recorded weather; forecasts would have cut it to about +8% a bet). Half a run lower and the edge is gone, so bet early. New home starter: 10 or fewer career starts, day game after a night game, total 8.5+. Wrigley: 5+ mph in, June on. Beat the close: share of picks posted at a better total than ESPN's closing total, and the average runs."
+                footnote="Logged by the MLB picks job (March to October) the first time an under qualifies, at the total on the board; 1 unit, at the price posted. ★ Totals model: its unders worth 2%+, by day, or at night when the older run projection agrees (878-597, +200.1u at openers 2021-26, starting ten days into each season, a backtest with recorded weather; forecasts would have cut it to about +8% a bet). Half a run lower and the edge is gone, so bet early. New home starter: 10 or fewer career starts, day game after a night game, total 8.5+. Wrigley: 5+ mph in, June on. Beat the close: share of picks posted at a better total than ESPN's closing total, and the average runs."
               />
               <TrackedTotalsPanel />
               <ModelDetails title="How the model works, past seasons">
@@ -130,7 +130,7 @@ function MlbModelPage() {
                       <p>
                         <b>Totals against the opening line: an edge on unders.</b> A second model rates every team,
                         starter and park from past closing lines, then adds the forecast. Its unders worth
-                        2%+ went 980-687 (+202.8u) from 2021 to 2026, with every season up, by day or, at
+                        2%+ went 878-597 (+200.1u) from 2021 to 2026, starting ten days into each season, with every season up, by day or, at
                         night, when the older run projection agrees. That&apos;s a backtest with recorded
                         weather, so expect less. When the total drops half a run before you bet, the edge is
                         gone. Moneylines and run lines stay reference only.

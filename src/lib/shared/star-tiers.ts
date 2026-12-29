@@ -411,7 +411,7 @@ export const TIER_RULES = {
     units: 14.9,
     up: 3,
     of: 4,
-    note: "At a number 3 points worse than the opener, about what we got. At the opener itself: 330-224, +76.0u",
+    note: "At a number 3 points worse than the opener, about what we got. At the opener itself: 330-224, +76.0u. From 2027-28 it sits out each season's first ten days",
   },
   "nba-prop-strong": {
     league: "NBA",
@@ -807,17 +807,17 @@ export const TIER_RULES = {
     league: "MLB",
     name: "Totals model under worth 2%+, by day or when both models agree",
     // new rule December 28, 2026 (research/mlb/both_models); the run projection alone was 984-874, +8.3u
-    won: 823,
-    lost: 601,
-    units: 146.8,
+    won: 733,
+    lost: 524,
+    units: 141.6,
     up: 5,
     of: 5,
-    full: { won: 980, lost: 687, units: 202.8, since: 2021 },
+    full: { won: 878, lost: 597, units: 200.1, since: 2021 },
     cap: [
       1,
       "The backtest used recorded weather, not forecasts, and the night split was picked afterwards",
     ],
-    note: "Off season. Picks start on Opening Day, at the opener. If the total has already dropped half a run, pass",
+    note: "Off season. Picks start ten days into the season, at the opener. If the total has already dropped half a run, pass",
   },
   "wnba-reb": {
     league: "WNBA",

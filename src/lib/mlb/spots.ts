@@ -30,6 +30,18 @@ export const GOOD_PEN_TOTAL = 8.5;
 export const WRIGLEY_IN_MPH = 5;
 /** The run projection's chance of the under that backs up the totals model at night. */
 export const NIGHT_AGREE = 0.56;
+/** The totals model's unders wait this long after opening day: its ratings are still last season's (102-90, +2.7u in them). */
+export const MODEL_WAIT_DAYS = 10;
+/** The first day with five or more games: a series abroad a week earlier isn't opening day. */
+export function openingDay(season: MlbGame[]): string | undefined {
+  const n = new Map<string, number>();
+  for (const g of season)
+    if (g.part === "reg") n.set(g.date.slice(0, 10), (n.get(g.date.slice(0, 10)) ?? 0) + 1);
+  return [...n]
+    .filter(([, k]) => k >= 5)
+    .map(([d]) => d)
+    .sort()[0];
+}
 const FADE = 0.98;
 const CARRY = 0.5;
 /** League-average batters mixed into every bullpen. */
@@ -215,13 +227,17 @@ export function modelUnders(
   priced: TrackedTotal[],
   chance: Map<string, number>,
   now: number,
+  /** The whole schedule, for opening day. */
+  season: MlbGame[] = games,
 ): MlbSpot[] {
+  const opening = Date.parse(openingDay(season) ?? "");
   const byId = new Map(priced.filter((p) => p.side === "under" && !p.result).map((p) => [p.id, p]));
   return games.flatMap((game): MlbSpot[] => {
     const p = byId.get(game.id);
     const total = game.odds?.total;
     if (!p || game.status !== "scheduled" || Date.parse(game.date) <= now) return [];
     if (total == null || total < p.line) return [];
+    if (Date.parse(game.date) - opening < MODEL_WAIT_DAYS * 86_400_000) return [];
     const night = isNight(game);
     if (night && (chance.get(game.id) ?? 0) < NIGHT_AGREE) return [];
     return [

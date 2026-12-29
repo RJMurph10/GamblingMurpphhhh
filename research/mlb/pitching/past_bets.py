@@ -17,6 +17,8 @@ for r in G.itertuples():
     day=r.date.strftime('%Y-%m-%d'); when=r.start if isinstance(r.start,str) else day+'T18:00Z'; oak=lambda t:'OAK' if t in('OAK','ATH') and r.season<2025 else ab(t)
     add(when,day,str(r.espn) if isinstance(r.espn,str) else r.game_id,oak(r.away),oak(r.home),'mlb-wrigley' if r.wr else 'mlb-new-starter','total',r.L,r.un,None,None,r.T,int(r.season))
 U=pd.read_pickle(W+'under.pkl'); had=set(G.game_id)
+# the totals model waits ten days into each season
+OPEN={2021:'2021-04-01',2022:'2022-04-07',2023:'2023-03-30',2024:'2024-03-28',2025:'2025-03-27',2026:'2026-03-25'}; w=(U.date-pd.to_datetime(U.season.map(OPEN))).dt.days>=10; f=lambda q:f'{(q.u>0).sum()}-{(q.u<0).sum()} {q.u.sum():+.1f}u {100*q.u.mean():+.1f}%'; print('waiting out',f(U[~w]),'| kept',f(U[w]),'| last five',f(U[w&(U.season>=2022)]),U[w].groupby('season').u.sum().round(1).to_dict()); U=U[w]
 for r in U[~U.game_id.isin(had)].itertuples():
     day=r.date.strftime('%Y-%m-%d'); when=r.start if isinstance(r.start,str) else day+('T23:30Z' if r.night else 'T18:00Z'); oak=lambda t:'OAK' if t in('OAK','ATH') and r.season<2025 else ab(t)
     add(when,day,str(r.espn) if isinstance(r.espn,str) and r.season==2026 else r.game_id,oak(r.away),oak(r.home),'mlb-under','total',r.L,r.un,None,None,r.T,int(r.season),'both models agree' if r.night else 'day game')

@@ -11,7 +11,7 @@ import { useAllModels } from "@/components/home/use-all-models";
 import { useBetStatus } from "@/components/shared/use-bet-status";
 import { useYearBets } from "@/components/home/use-year-bets";
 import { easternDayOf } from "@/lib/shared/home-dates";
-import { PODIUM, TOP, topRecord, type TopBet } from "@/lib/shared/top-bets";
+import { bestOf, PODIUM, TOP, topRecord, type TopBet } from "@/lib/shared/top-bets";
 
 export const Route = createFileRoute("/top")({
   head: () => ({
@@ -163,14 +163,15 @@ function TopPage() {
       ) : null}
 
       <div className="mb-3 grid grid-cols-3 gap-2">
-        <Tile label="Bet of the day" bets={inYear.flatMap((d) => d.bets.slice(0, 1))} year={tag} />
+        <Tile label="Bet of the day" bets={inYear.flatMap((d) => bestOf(d.bets))} year={tag} />
         <Tile label="Top 3" bets={inYear.flatMap((d) => d.bets.slice(0, PODIUM))} year={tag} />
         <Tile label="Top 10" bets={inYear.flatMap((d) => d.bets)} year={tag} />
       </div>
       <p className="text-xs leading-relaxed text-faint">
         Order: more stars first, then the rule&apos;s return per bet with a margin taken off for
-        luck. The rule is what&apos;s graded, not the single game. One bet per player, per side and
-        per total, and from December 29 no more than two from one game below the top 3. 1 unit each.
+        luck. The Bet of the day needs ★★ or better; on other days number one is just the top pick.
+        The rule is what&apos;s graded, not the single game. One bet per player, per side and per
+        total, and from December 29 no more than two from one game below the top 3. 1 unit each.
         Days from before December 28, 2026 are a backtest: today&apos;s rules on the lines saved
         then, which makes them look better than live picks will.{" "}
         <Link to="/stars" className="text-acc hover:underline">

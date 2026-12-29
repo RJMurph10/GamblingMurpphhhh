@@ -21,7 +21,7 @@ import {
   fetchNbaSchedule,
 } from "../../src/lib/nba/nba.server";
 import { starAdjust, type StarFile } from "../../src/lib/nba/star-absence";
-import { TOTAL_BEST_MIN } from "../../src/lib/nba/nba-model";
+import { TOTAL_BEST_MIN, type NbaModelRow } from "../../src/lib/nba/nba-model";
 import { bestLineFor, type ShopFile } from "../../src/lib/shared/best-lines";
 import { targetRows } from "../../src/lib/shared/target-numbers";
 
@@ -207,7 +207,7 @@ async function main() {
  * Once an evening (5 PM Central on), before tomorrow's lines go up: our total for each game and the numbers to bet at, saved to
  * <out-dir>/nba/targets.json and sent to the phone. The file's time shows the numbers came before the lines.
  */
-async function sendTargets(rows: Parameters<typeof targetRows>[0], now: number) {
+async function sendTargets(rows: NbaModelRow[], now: number) {
   const hour = Number(
     new Date(now).toLocaleString("en-US", {
       timeZone: "America/Chicago",
@@ -223,7 +223,7 @@ async function sendTargets(rows: Parameters<typeof targetRows>[0], now: number) 
   } catch {
     // first evening
   }
-  const games = targetRows(rows, () => TOTAL_BEST_MIN, now, 48).filter(
+  const games = targetRows(rows, (r) => (r.early ? null : TOTAL_BEST_MIN), now, 48).filter(
     (t) => t.now === null && etDayKey(t.when) === day,
   );
   if (!games.length) return;
