@@ -3,12 +3,44 @@ import re
 from common import *
 N = "https://github.com/nflverse/nflverse-data/releases/download"
 POS = [["QB", "Quarterbacks"], ["RB", "Running backs"], ["WR", "Wide receivers"], ["TE", "Tight ends"], ["EDGE", "Edge rushers"], ["DT", "Defensive tackles"], ["LB", "Linebackers"], ["CB", "Cornerbacks"], ["S", "Safeties"], ["K", "Kickers"], ["P", "Punters"]]
-COLS = {"QB": ["Pass yds", "TD", "INT", "EPA/play", "Cmp vs exp"], "RB": ["Rush yds", "Yds/att", "Rec yds", "TD", "Yds after contact"], "WR": ["Rec", "Yds", "TD", "Yds/tgt", "Tgt share"], "TE": ["Rec", "Yds", "TD", "Yds/tgt", "Tgt share"],
+COLS = {"QB": ["Pass yds", "TD", "INT", "Clutch", "EPA/play", "Cmp vs exp"], "RB": ["Rush yds", "Yds/att", "Rec yds", "TD", "Yds after contact"], "WR": ["Rec", "Yds", "TD", "Yds/tgt", "Tgt share"], "TE": ["Rec", "Yds", "TD", "Yds/tgt", "Tgt share"],
         "EDGE": ["Sacks", "Pressures", "TFL", "Tackles", "Snaps"], "DT": ["Sacks", "Pressures", "TFL", "Tackles", "Snaps"], "LB": ["Tackles", "TFL", "Sacks", "PD + INT", "Miss %"], "CB": ["Yds/snap allowed", "Rating allowed", "PD", "INT", "Tackles"],
         "S": ["Tackles", "PD", "INT", "Rating allowed", "Miss %"], "K": ["FG", "FG%", "50+", "vs expected", "XP"], "P": ["Punts", "Avg", "Net", "In 20", "TB"]}
 MAP = {"FB": "RB", "HB": "RB", "OLB": "EDGE", "DE": "EDGE", "NT": "DT", "DL": "DT", "ILB": "LB", "MLB": "LB", "FS": "S", "SS": "S", "DB": "CB", "PK": "K"}
 # league-wide make rates by distance (2018 to 2026), for field goals over expected
 FGP = {"0_19": .995, "20_29": .98, "30_39": .94, "40_49": .80, "50_59": .69, "60_": .42}
+
+
+# Tested on 2018 to 2026 (fit on eight seasons, scored on the ninth): what best tells how a quarterback does in his other games and next year.
+# Interceptions and fumbles barely repeat, so they count through EPA only. Clutch gets more than the test alone would give it, on purpose.
+QBW = dict(epa=.22, win=.22, success=.18, sacks=.10, run=.10, accuracy=.08, clutch=.10)
+
+def clutch(y, now):
+    """From play-by-play: how much each player's dropbacks and runs moved his team's chance to win (all game, and in the fourth quarter and
+    overtime of a one-score game), and how good the pass defenses he faced were (EPA a play against average)."""
+    p = fetch(f"{N}/pbp/play_by_play_{y}.parquet", f"pbp_{y}.pq", y == now)
+    if not p: raise RuntimeError(f"no play-by-play for {y}")
+    d = pd.read_parquet(p, columns=["season_type", "game_id", "defteam", "qtr", "qb_kneel", "qb_spike", "passer_player_id", "rusher_player_id", "qb_scramble", "success", "sack", "epa", "wpa", "score_differential", "pass", "rush"])
+    d = d[(d.season_type == "REG") & ((d["pass"] == 1) | (d.rush == 1)) & d.wpa.notna() & d.epa.notna() & (d.qb_kneel != 1) & (d.qb_spike != 1)].copy()
+    a = d[d["pass"] == 1].groupby("defteam").epa.mean(); d["faced"] = d.defteam.map(a - a.mean()); d["late"] = d.wpa.where((d.qtr >= 4) & (d.score_differential.abs() <= 8), 0.0)
+    run = (d["pass"] != 1) | (d.qb_scramble == 1); d["e"] = d.epa - d.faced; d["run"] = d.e.where(run, 0.0); d["one"] = 1; d["db"] = d["pass"]
+    return d.assign(q=d.passer_player_id.fillna(d.rusher_player_id)).groupby("q").agg(**{k: (k, "sum") for k in ("one", "db", "e", "wpa", "late", "success", "sack", "run")})
+
+def receiver_help(y, now):
+    """How much a quarterback's receivers gave him, in points a play next to the average quarterback. Every throw of this season and the three
+    before it is split between the passer (that season), the receiver (whoever threw to him) and the defense, small samples pulled to zero;
+    receivers are compared with their own position. On games left out, counting the receiver explains throws better (.077 against .054)."""
+    q = []
+    for k in range(max(2018, y - 3), y + 1):
+        p = fetch(f"{N}/pbp/play_by_play_{k}.parquet", f"pbp_{k}.pq", False)  # clutch() has just refreshed this season's
+        d = pd.read_parquet(p, columns=["season_type", "defteam", "passer_player_id", "receiver_player_id", "epa", "pass"]); r = pd.read_csv(fetch(f"{N}/stats_player/stats_player_reg_{k}.csv", f"nfl_{k}.csv", False), usecols=["player_id", "position"]).drop_duplicates("player_id").set_index("player_id").position
+        d = d[(d.season_type == "REG") & (d["pass"] == 1) & d.receiver_player_id.notna() & d.passer_player_id.notna() & d.epa.notna()]; pos = d.receiver_player_id.map(r); pos = pos.where(pos.isin(["TE", "RB"]), "WR").mask(pos == "FB", "RB")
+        q.append(pd.DataFrame(dict(y=k, Q=d.passer_player_id + f"_{k}", R=d.receiver_player_id, D=d.defteam + str(k), pos=pos, e=d.epa.clip(-4.5, 4.5))))
+    q = pd.concat(q, ignore_index=True); q["e"] -= q.groupby("pos").e.transform("mean"); keys = dict(Q=150, R=150, D=300); ix = {k: pd.factorize(q[k]) for k in keys}; fx = {k: np.zeros(len(ix[k][1])) for k in keys}; n = {k: np.bincount(ix[k][0]) for k in keys}
+    for _ in range(60):
+        for k, lam in keys.items():
+            rest = q.e.to_numpy() - sum(fx[j][ix[j][0]] for j in keys if j != k); fx[k] = np.bincount(ix[k][0], rest) / (n[k] + lam)
+    t = q[q.y == y].index; got = pd.Series(fx["R"][ix["R"][0][t]]); g = got.groupby(q.Q[t].str[:-5].to_numpy()).agg(["sum", "size"]); lg = g[g["size"] >= 150]; return g["sum"] - g["size"] * lg["sum"].sum() / lg["size"].sum()
 
 def load(y, now):
     F = y == now
@@ -55,9 +87,12 @@ def build(y, now):
     is_ = lambda p: d.pos == p
     # quarterbacks
     db = n0("attempts") + n0("sacks_suffered"); pl = db + n0("carries"); epa = n0("passing_epa") + n0("rushing_epa"); R = is_("QB") & (pl >= 12 * T)
-    any_ = (n0("passing_yards") + 20 * n0("passing_tds") - 45 * n0("passing_interceptions") - n0("sack_yards_lost").abs()) / db.clip(lower=1)
-    do("QB", R, [(.40, shrink(epa / pl.clip(lower=1), pl, 150, R)), (.25, epa / G), (.15, shrink(d.passing_cpoe, n0("attempts"), 150, R)), (.20, shrink(any_, db, 150, R))],
-       lambda q: [f0(q.passing_yards), f0(q.passing_tds), f0(q.passing_interceptions), sgn((q.passing_epa + (q.rushing_epa if q.rushing_epa == q.rushing_epa else 0)) / max(q.attempts + q.sacks_suffered + q.carries, 1), 2), sgn(q.passing_cpoe)], show=is_("QB") & (pl >= 20))
+    c = clutch(y, now).reindex(d.player_id).fillna(0).set_axis(d.index); late, one = c.late, c.one.clip(lower=1)
+    # what better or worse receivers were worth a play, taken out of everything they touch (the rates: how each stat moves with points a play)
+    h = receiver_help(y, now).reindex(d.player_id).fillna(0).set_axis(d.index) / one; sh = lambda t: shrink(t / one, c.one, 150, R)
+    v = dict(epa=sh(c.e) - h, win=sh(c.wpa) - .029 * h, success=sh(c.success) - .38 * h, sacks=-shrink(c.sack / c.db.clip(lower=1), c.db, 150, R), run=sh(c.run), accuracy=shrink(d.passing_cpoe, n0("attempts"), 150, R), clutch=late / G - .27 * h)
+    do("QB", R, [(w, v[k]) for k, w in QBW.items()],
+       lambda q: [f0(q.passing_yards), f0(q.passing_tds), f0(q.passing_interceptions), sgn(late[q.name], 2), sgn((q.passing_epa + (q.rushing_epa if q.rushing_epa == q.rushing_epa else 0)) / max(q.attempts + q.sacks_suffered + q.carries, 1), 2), sgn(q.passing_cpoe)], show=is_("QB") & (pl >= 20))
     # running backs
     car, tch = n0("carries"), n0("carries") + n0("targets"); R = is_("RB") & (tch >= 7 * T * .5); scr = n0("rushing_yards") + n0("receiving_yards")
     do("RB", R, [(.28, scr / G), (.15, shrink(n0("rushing_epa") / car.clip(lower=1), car, 60, R)), (.17, shrink(d.rush_yac_att, car, 60, R)), (.08, shrink(n0("rush_brk_tkl") / car.clip(lower=1), car, 60, R)), (.12, n0("receiving_epa") / G), (.10, shrink((n0("rushing_first_downs") + n0("receiving_first_downs")) / tch.clip(lower=1), tch, 60, R)), (.10, (n0("rushing_tds") + n0("receiving_tds")) / G)],
@@ -101,4 +136,4 @@ def build(y, now):
 
 def files(y, now):
     rows, _ = build(y, now)
-    return out("nfl", str(y), str(y), POS, COLS, rows, "Regular season. Graded against the regulars at his position. Offensive linemen aren't graded: there's no public stat for blocking.")
+    return out("nfl", str(y), str(y), POS, COLS, rows, "Regular season. Graded against the regulars at his position. Clutch is the wins a quarterback's plays added in the fourth quarter and overtime of one-score games, and quarterbacks are graded next to how good their receivers are. Offensive linemen aren't graded: there's no public stat for blocking.")
