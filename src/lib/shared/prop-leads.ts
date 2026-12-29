@@ -149,7 +149,7 @@ export const LEADS: Lead[] = [
     key: "good-pen",
     league: "mlb",
     name: "Day game, total 8.5 or lower, better-than-average bullpen: starter's earned runs under",
-    past: [476, 327, 11.6],
+    past: [397, 264, 15],
     seasons: "2024–26",
   },
 ];

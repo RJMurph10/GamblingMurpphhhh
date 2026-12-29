@@ -175,12 +175,8 @@ describe("a league's picks", () => {
       result: "win" as const,
       units: 0.909,
     };
-    const [a, b] = mlbLines([
-      { ...base, market: "total" },
-      { ...base, market: "star" },
-    ] as never);
+    const [a] = mlbLines([{ ...base, market: "total" }] as never);
     expect([a.every, a.stars]).toEqual([true, 0]);
-    expect([b.every, b.rule, b.backtest]).toEqual([false, "mlb-under", true]);
   });
   it("men's college: says pass once the line is two points past our number", () => {
     const row = (clv: number, status = "scheduled") =>

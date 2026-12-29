@@ -7,7 +7,6 @@ import { MlbGamesTable, MlbRecentGames, MlbUpcomingGames } from "@/components/ml
 import { buildMlbStandings, etDayKey, hasScore, isWrigleyBestBet, localTip } from "@/lib/mlb/mlb";
 import {
   gradeMlbSeason,
-  mlbTotalStars,
   winPct,
   type MlbCall,
   type MlbRecord,
@@ -15,14 +14,13 @@ import {
 import {
   useMlbPastWeather,
   useMlbSchedule,
-  useMlbWeather,
   useWrigleyWind,
 } from "@/lib/mlb/use-mlb";
 import { BestBetsCard, BestBetsNote } from "@/components/shared/BestBetsCard";
 import { useWithMlbSpots } from "@/components/mlb/use-mlb-spots";
 import { useMlbPropPicks } from "@/components/shared/use-prop-picks";
-import { hoopsRef, mlbLines, tally, type LinePick } from "@/lib/shared/model-tabs";
-import { addTallies, recOf, seasonBest, tallyOf } from "@/lib/shared/season-best";
+import { hoopsRef, mlbLines, tally } from "@/lib/shared/model-tabs";
+import { recOf, seasonBest } from "@/lib/shared/season-best";
 
 export const Route = createFileRoute("/mlb/")({
   head: () => ({
@@ -84,16 +82,6 @@ function MlbDashboard() {
   );
   const standings = useMemo(() => buildMlbStandings(games), [games]);
   const wrigley = useWrigleyWind(games);
-  const forecast = useMlbWeather(games);
-  const unders = useMemo(() => mlbTotalStars(games, forecast.weather), [games, forecast.weather]);
-  const bestBets = useMemo(
-    () =>
-      new Set([
-        ...wrigley.games.filter((g) => isWrigleyBestBet(wrigley.wind[g.id])).map((g) => g.id),
-        ...unders.map((u) => u.game.id),
-      ]),
-    [wrigley.games, wrigley.wind, unders],
-  );
   const teams = useMemo(
     () => [...standings.map((s) => s.team)].sort((a, b) => a.name.localeCompare(b.name)),
     [standings],
@@ -107,18 +95,24 @@ function MlbDashboard() {
   const refs = useMemo(() => games.map(hoopsRef), [games]);
   const props = useMlbPropPicks(refs);
   const { spots, loading: spotsLoading } = useWithMlbSpots(lines, refs, props.season);
+  const bestBets = useMemo(
+    () =>
+      new Set([
+        ...wrigley.games.filter((g) => isWrigleyBestBet(wrigley.wind[g.id])).map((g) => g.id),
+        ...spots.filter((p) => !p.result).map((p) => p.game.id),
+      ]),
+    [wrigley.games, wrigley.wind, spots],
+  );
   const best = useMemo(
     () => {
-      const plus = (r: typeof grade.stars, list: LinePick[]) =>
-        recOf(addTallies(tallyOf(r), tally(list)));
       const before = spots.filter((p) => Date.parse(p.game.when) < weekAgo.getTime());
       return seasonBest(
-        plus(grade.stars, spots),
+        recOf(tally(spots)),
         props.picks,
-        hasPrev ? { lines: plus(prev.stars, before), at: weekAgo } : null,
+        hasPrev ? { lines: recOf(tally(before)), at: weekAgo } : null,
       );
     },
-    [grade, prev, hasPrev, props.picks, spots, weekAgo],
+    [hasPrev, props.picks, spots, weekAgo],
   );
   const seasonOver = !live.length && !upcoming.length && recent.length > 0;
   // offseason: no Upcoming panel until a week before Opening Day

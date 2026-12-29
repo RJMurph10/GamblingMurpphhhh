@@ -261,12 +261,14 @@ const TAGS: Record<string, string> = {
   rest: "Week 18: a playoff team rests its quarterback",
   "new-starter": "New home starter, day game after a night game",
   "wrigley-in": "Wind blowing in at Wrigley",
+  "model-under": "Totals model likes the under",
 };
 
 /** MLB unders logged by their own rule (src/lib/mlb/spots.ts), by tag. */
 export const MLB_SPOTS = {
   "new-starter": "mlb-new-starter",
   "wrigley-in": "mlb-wrigley",
+  "model-under": "mlb-under",
 } as const satisfies Record<string, TierRuleId>;
 export const mlbSpotRule = (tag: string | undefined): TierRuleId | null =>
   MLB_SPOTS[tag as keyof typeof MLB_SPOTS] ?? null;

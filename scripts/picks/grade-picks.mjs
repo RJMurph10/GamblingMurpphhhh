@@ -91,7 +91,7 @@ const seasonOf = (day) => {
 };
 
 /** Totals logged with the price they were posted at. */
-const PRICED = new Set(["shots-total", "new-starter", "wrigley-in"]);
+const PRICED = new Set(["shots-total", "new-starter", "wrigley-in", "model-under"]);
 
 /**
  * Result and closing-line value for one pick, given the final score [away, home]. Moneyline picks

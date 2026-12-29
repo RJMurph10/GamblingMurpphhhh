@@ -4,7 +4,6 @@
  */
 import { teamById } from "@/data/shared/teams";
 import { gameScore, type Game } from "@/data/shared/games";
-import { UNDER_STAR_BEFORE } from "@/lib/mlb/mlb-model";
 import { isStrongWind } from "@/lib/nfl/wind-stars";
 import type { GameModelRow, ModelPick } from "./game-model";
 import { mlbSpotRule, nhlTagStars, restStars } from "./game-bets";
@@ -849,7 +848,7 @@ const LAX_RULES: Record<string, string> = {
 
 interface MlbCallLike {
   game: HoopsGame;
-  market: "moneyline" | "runLine" | "total" | "star";
+  market: "moneyline" | "runLine" | "total";
   side: "home" | "away" | "over" | "under";
   line: number | null;
   price: number | null;
@@ -860,20 +859,16 @@ interface MlbCallLike {
 export function mlbLines(calls: MlbCallLike[]): LinePick[] {
   return calls.map((c): LinePick => {
     const game = hoopsRef(c.game);
-    const under = c.market === "star";
-    const star = under && game.when < UNDER_STAR_BEFORE;
     return {
       key: `${game.id}-${c.market}`,
       game,
-      market: c.market === "runLine" ? "spread" : c.market === "star" ? "total" : c.market,
+      market: c.market === "runLine" ? "spread" : c.market,
       side: c.side,
       line: c.line,
       price: c.price,
-      model: `${Math.round(100 * c.chance)}%${under ? " at the opener" : ""}`,
-      stars: star ? starsOf("mlb-under") : 0,
-      rule: under ? "mlb-under" : undefined,
-      backtest: star && game.when < RULES_FROM.mlb,
-      every: !under,
+      model: `${Math.round(100 * c.chance)}%`,
+      stars: 0,
+      every: true,
       result: c.result,
       units: c.units,
       priced: true,
@@ -881,7 +876,7 @@ export function mlbLines(calls: MlbCallLike[]): LinePick[] {
   });
 }
 
-/** The logged unders with their own rule (new home starter, wind in at Wrigley), at the total and price posted. */
+/** The logged unders with their own rule (totals model, new home starter, wind in at Wrigley), at the total and price posted. */
 export function mlbSpotLines(
   log: LivePick[],
   find: (gameId: string) => GameRef | undefined,

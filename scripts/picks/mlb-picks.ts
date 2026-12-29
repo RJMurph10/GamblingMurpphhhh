@@ -1,27 +1,25 @@
 /**
- * MLB ★ unders at the opening total (GitHub Actions, mlb-picks.yml, March to October): the site's run
- * projection (team ratings, the probable starters' ERA, park) × the game-day factors (NWS first-pitch
- * forecast: temperature and wind out/in/across, much stronger at Wrigley; day game after a night game).
- * A ★ is an under when the model's chance of it at the OPENING total is 8+ points over 50%
- * (mlbTotalStars). Replay of this exact code at DraftKings' opening totals with recorded weather:
- * 2024 201-166 +15.0u (+4.1%), 2025 (to Aug 16) 295-245 +19.5u (+3.6%); research model 2021-25
- * +5.4%, every season. It doesn't hold at the close: bet early.
+ * MLB ★ unders (GitHub Actions, mlb-picks.yml, March to October), three rules from src/lib/mlb/spots.ts:
+ *   model-under   the totals model's unders worth 2%+ (mlb-totals.ts prices each game first), by day or when the older run
+ *                 projection agrees: 980-687, +202.8u at DraftKings' opening totals 2021-26 with recorded weather, every
+ *                 season up. Half a run worse and it loses: bet early.
+ *   new-starter   a new home starter in a day game after a night game
+ *   wrigley-in    wind blowing in at Wrigley, June on
  *
  *   npx tsx scripts/picks/mlb-picks.ts <out-dir>      (out-dir = the picks folder on props-site)
- * Also two ★ unders with their own rules (src/lib/mlb/spots.ts): a new home starter in a day game after a night game,
- * and wind blowing in at Wrigley from June on.
- *   NTFY_TOPIC=...   optional phone alert for new ★ picks (ntfy.sh)
+ *   NTFY_TOPIC=...   optional phone alert for new picks (ntfy.sh)
  *
- * <out-dir>/mlb/<ET day>.json: { day, updated, picks: [{ id, game, tip, market: "total", pick, line
- *   (= the total on the board when logged), open, model, edge, best, tag, note, firstSeen, latest, latestAt, lastSeen }] }.
- *   A pick keeps the total it was logged at; later runs update `latest` and `lastSeen`.
+ * <out-dir>/mlb/<ET day>.json: { day, updated, picks: [{ id, game, tip, market: "total", pick, line, price, open, model,
+ *   edge, best, tag, note, firstSeen, latest, latestAt, lastSeen }] }. One under a game, at the total and price it was logged
+ *   at; later runs update `latest` and `lastSeen`.
  */
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { etDayKey } from "../../src/lib/mlb/mlb";
-import { mlbTotalStars, UNDER_STAR_BEFORE, type MlbTotalStar } from "../../src/lib/mlb/mlb-model";
+import { mlbUnderChances } from "../../src/lib/mlb/mlb-model";
 import { fetchMlbSchedule } from "../../src/lib/mlb/mlb.server";
-import { mlbSpots, type MlbSpot, type SpotTag } from "../../src/lib/mlb/spots";
+import type { TrackedTotals } from "../../src/lib/mlb/open-totals";
+import { mlbSpots, modelUnders, type MlbSpot, type SpotTag } from "../../src/lib/mlb/spots";
 import { fetchMlbWeather } from "../../src/lib/mlb/weather.server";
 import { loadPens } from "./mlb-pens";
 
@@ -39,11 +37,9 @@ export interface MlbSaved {
   open: number;
   model: number | null;
   edge: number | null;
-  /** The under's price when logged (the two pitching and wind rules). */
-  price?: number;
-  /** False from the 2027 season: the rule is tracked, not a ★. */
+  price: number;
   best: boolean;
-  tag: "star" | "under" | SpotTag;
+  tag: SpotTag;
   note: string;
   firstSeen: string;
   latest: number | null;
@@ -51,32 +47,9 @@ export interface MlbSaved {
   lastSeen: string;
 }
 
-export function savedFrom(s: MlbTotalStar, stamp: string): MlbSaved {
-  const g = s.game;
-  // the number that can be bet right now; the rule picks off the opener, kept beside it
-  const line = s.now ?? s.open;
-  return {
-    id: `${g.id}-total`,
-    game: `${g.away.team.abbr} @ ${g.home.team.abbr}`,
-    tip: g.date,
-    market: "total",
-    pick: `Under ${line}`,
-    line,
-    open: s.open,
-    model: Math.round(s.model * 100) / 100,
-    edge: Math.round((s.pUnder - 0.5) * 1000) / 1000,
-    best: s.game.date < UNDER_STAR_BEFORE,
-    tag: s.game.date < UNDER_STAR_BEFORE ? "star" : "under",
-    note: s.why.join(" · "),
-    firstSeen: stamp,
-    latest: s.now,
-    latestAt: stamp,
-    lastSeen: stamp,
-  };
-}
-
-/** A ★ under from the new-starter or Wrigley rule (src/lib/mlb/spots.ts), at the total and price on the board now. */
-export function savedSpot({ game: g, tag, line, price, note }: MlbSpot, stamp: string): MlbSaved {
+/** A ★ under at the total and price it can be bet at now. */
+export function savedSpot(spot: MlbSpot, stamp: string): MlbSaved {
+  const { game: g, tag, line, price, note } = spot;
   return {
     id: `${g.id}-${tag}`,
     game: `${g.away.team.abbr} @ ${g.home.team.abbr}`,
@@ -85,14 +58,14 @@ export function savedSpot({ game: g, tag, line, price, note }: MlbSpot, stamp: s
     pick: `Under ${line}`,
     line,
     open: g.odds?.open?.total ?? line,
-    model: null,
-    edge: null,
+    model: spot.model ?? null,
+    edge: spot.edge ?? null,
     price,
     best: true,
     tag,
     note,
     firstSeen: stamp,
-    latest: line,
+    latest: g.odds?.total ?? line,
     latestAt: stamp,
     lastSeen: stamp,
   };
@@ -112,20 +85,20 @@ async function main() {
     upcoming.map((g) => ({ id: g.id, date: g.date, home: g.home.team.abbr })),
   ).catch(() => ({}));
   const stamp = new Date().toISOString();
-  const stars = mlbTotalStars(games, weather, now, true).filter((s) =>
-    upcoming.some((g) => g.id === s.game.id),
-  );
   const { state } = await loadPens(join(OUT, ".."));
-  const spots = mlbSpots(upcoming, weather, state, now, games);
-  console.log(
-    `${upcoming.length} MLB games in the next ${HOURS} h; ${stars.length} tracked unders, ${spots.length} ★ unders`,
+  const year = etDayKey(stamp).slice(0, 4);
+  const totals = await readFile(join(OUT, "mlb-totals", `season-${year}.json`), "utf8").then(
+    (t) => JSON.parse(t) as TrackedTotals,
+    () => null,
   );
+  const spots = [
+    ...mlbSpots(upcoming, weather, state, now, games),
+    ...modelUnders(upcoming, totals?.picks ?? [], mlbUnderChances(games, weather, now), now),
+  ];
+  console.log(`${upcoming.length} MLB games in the next ${HOURS} h; ${spots.length} ★ unders`);
   await mkdir(join(OUT, "mlb"), { recursive: true });
   const byDay = new Map<string, MlbSaved[]>();
-  for (const p of [
-    ...spots.map((s) => savedSpot(s, stamp)),
-    ...stars.map((s) => savedFrom(s, stamp)),
-  ]) {
+  for (const p of spots.map((s) => savedSpot(s, stamp))) {
     const day = etDayKey(p.tip);
     byDay.set(day, [...(byDay.get(day) ?? []), p]);
   }
@@ -144,17 +117,14 @@ async function main() {
     const byId = new Map(saved.map((p) => [p.id, p]));
     for (const p of found) {
       // one ★ under a game, whichever rule came first
-      const old =
-        byId.get(p.id) ??
-        (p.best ? saved.find((x) => x.best && x.id.split("-")[0] === p.id.split("-")[0]) : null);
-      if (old) old.lastSeen = stamp;
-      else {
-        byId.set(p.id, p);
-        fresh.push(p);
-      }
+      if ([...byId.values()].some((x) => x.id.split("-")[0] === p.id.split("-")[0])) continue;
+      byId.set(p.id, p);
+      fresh.push(p);
     }
     for (const p of byId.values()) {
       const g = upcoming.find((x) => x.id === p.id.split("-")[0]);
+      // a posted bet stands: the total dropping (our way) or a new forecast doesn't take it back
+      if (g) p.lastSeen = stamp;
       if (g?.odds?.total != null) {
         p.latest = g.odds.total;
         p.latestAt = stamp;

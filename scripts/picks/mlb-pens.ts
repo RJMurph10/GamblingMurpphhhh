@@ -17,7 +17,7 @@ import { closingTotal } from "../../src/lib/mlb/open-totals";
 import {
   addPitching,
   GOOD_PEN_TOTAL,
-  OFFICIAL_NIGHT,
+  isNewStarter,
   penGrades,
   pitchingBox,
   type PenState,
@@ -52,9 +52,13 @@ export function goodPens(games: MlbGame[], state: PenState, now: number): PensFi
     const start = Date.parse(g.date);
     if (g.status !== "scheduled" || g.part !== "reg" || start <= now || start - now > 36 * 3.6e6)
       continue;
-    if (isNight(g, OFFICIAL_NIGHT) || o?.total == null) continue;
+    if (isNight(g) || o?.total == null) continue;
     const total = closingTotal(o.total, o.overOdds ?? -110, o.underOdds ?? -110);
-    const good = [g.away.team.abbr, g.home.team.abbr].filter((t) => (grade[t] ?? 0) < 0);
+    // a new starter (10 or fewer career starts) went 28-29 in this spot
+    const good = [g.away, g.home]
+      .filter((s) => (grade[s.team.abbr] ?? 0) < 0)
+      .filter((s) => !s.probable?.name || !isNewStarter(state, s.probable.name))
+      .map((s) => s.team.abbr);
     if (total <= GOOD_PEN_TOTAL && good.length)
       out[g.id] = { total: Math.round(total * 100) / 100, good };
   }

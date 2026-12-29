@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
 // @ts-expect-error plain .mjs script without types
 import { fresh, lined } from "../../scripts/picks/opener-watch.mjs";
-import { mlbUnderTargets } from "@/lib/mlb/mlb-model";
-import type { MlbGame } from "@/lib/mlb/mlb";
 import { pickOf } from "../../scripts/picks/wnba-picks";
 import type { WnbaModelRow } from "@/lib/wnba/wnba-model";
 import { targetRows, targetsOf } from "@/lib/shared/target-numbers";
@@ -62,23 +60,6 @@ describe("numbers before the lines", () => {
 });
 
 describe("the summer sports", () => {
-  it("gives MLB games without a line the lowest total that would be an under", () => {
-    const team = (abbr: string) => ({ team: { id: abbr, abbr }, score: null });
-    const game = (id: string, total: number | null) =>
-      ({
-        id,
-        date: "2027-04-10T18:20:00Z",
-        status: "scheduled",
-        away: team("STL"),
-        home: team("CHC"),
-        odds: { total },
-      }) as unknown as MlbGame;
-    const now = Date.parse("2027-04-09T20:00:00Z");
-    const list = mlbUnderTargets([game("1", null), game("2", 8)], {}, now);
-    expect(list.map((t) => t.id)).toEqual(["1"]);
-    expect(list[0].over).toBeNull();
-    expect(list[0].under).toBeGreaterThan(list[0].model);
-  });
   it("logs a WNBA star at the number there now, with the opener beside it", () => {
     const r = {
       game: {

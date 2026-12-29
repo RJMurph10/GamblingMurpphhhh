@@ -805,16 +805,19 @@ export const TIER_RULES = {
   },
   "mlb-under": {
     league: "MLB",
-    name: "Under 8%+ at the opener",
-    // the site's own code replayed on five seasons of DraftKings openers (research/calendar, December 28, 2026)
-    won: 984,
-    lost: 874,
-    units: 8.3,
-    up: 3,
+    name: "Totals model under worth 2%+, by day or when both models agree",
+    // new rule December 28, 2026 (research/mlb/both_models); the run projection alone was 984-874, +8.3u
+    won: 823,
+    lost: 601,
+    units: 146.8,
+    up: 5,
     of: 5,
-    tracked: true,
-    needs: "four winning seasons of five at real prices",
-    note: "Lost its star on December 28, 2026: about even at real prices. Its picks up to 2026 keep theirs",
+    full: { won: 980, lost: 687, units: 202.8, since: 2021 },
+    cap: [
+      1,
+      "The backtest used recorded weather, not forecasts, and the night split was picked afterwards",
+    ],
+    note: "Off season. Picks start on Opening Day, at the opener. If the total has already dropped half a run, pass",
   },
   "wnba-reb": {
     league: "WNBA",
@@ -855,13 +858,13 @@ export const TIER_RULES = {
     league: "MLB",
     name: "Day game with a good bullpen behind him: starter's earned runs under",
     // graded on complete box scores with the live job's own bullpen grade (research/mlb/pitching)
-    won: 476,
-    lost: 327,
-    units: 93.5,
+    won: 397,
+    lost: 264,
+    units: 99.4,
     up: 3,
     of: 3,
     cap: [1, "Found in a scan of thousands of rules: more waits for 50 new bets in profit"],
-    note: "Off season. Picks start on Opening Day. +11% at the last line too; the pattern goes back to 2011, the prop lines only to 2024",
+    note: "Off season. Picks start on Opening Day. -150 or better, and not a new starter. +14.7% at the last line too; the pattern goes back to 2011, the prop lines only to 2024",
   },
   "mlb-new-starter": {
     league: "MLB",

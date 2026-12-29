@@ -122,9 +122,11 @@ describe("MLB pitching rules", () => {
     const [best] = Object.keys(g).sort((a, b) => g[a] - g[b]);
     const worst = Object.keys(g).sort((a, b) => g[b] - g[a])[0];
     const at = "2027-06-10T17:40Z";
-    const pens = { games: goodPens([game("5", at, best, worst, 8)], st, NOW) };
+    const pens = { games: goodPens([game("5", at, worst, best, 8, "Gerrit Cole")], st, NOW) };
     expect(pens.games["5"].good).toEqual([best]);
-    expect(goodPens([game("5", at, best, worst, 9.5)], st, NOW)).toEqual({});
+    expect(goodPens([game("5", at, worst, best, 9.5)], st, NOW)).toEqual({});
+    // no starters with 10 or fewer career starts
+    expect(goodPens([game("5", at, worst, best, 8, "Nobody Yet")], st, NOW)).toEqual({});
     const row = (abbr: string, market = "Earned runs allowed", under = -120) => [
       "A Starter",
       abbr,
@@ -139,7 +141,7 @@ describe("MLB pitching rules", () => {
     ]);
     expect(mlbLeads({ id: "5" }, row(worst), pens)).toEqual([]);
     expect(mlbLeads({ id: "5" }, row(best, "Hits allowed"), pens)).toEqual([]);
-    expect(mlbLeads({ id: "5" }, row(best, undefined, -210), pens)).toEqual([]);
+    expect(mlbLeads({ id: "5" }, row(best, undefined, -155), pens)).toEqual([]);
     expect(mlbLeads({ id: "5" }, row(best), null)).toEqual([]);
   });
 

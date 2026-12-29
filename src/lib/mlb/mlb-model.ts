@@ -432,16 +432,12 @@ export interface MlbSeasonGrade {
   total: MlbRecord;
   avgRuns: number | null;
   avgLine: number | null;
-  /** ★ unders: under chance at the opening total 8+ points over 50%, graded at the opener (−110). */
-  stars: MlbRecord;
-  /** [game date, ★ units so far] after each graded ★ under, so a chart needs one replay, not one per day. */
-  starLine: [string, number][];
 }
 
 /** One call the replay made (result null: the game hasn't been played). */
 export interface MlbCall {
   game: MlbGame;
-  market: "moneyline" | "runLine" | "total" | "star";
+  market: "moneyline" | "runLine" | "total";
   side: "home" | "away" | "over" | "under";
   line: number | null;
   price: number | null;
@@ -536,8 +532,6 @@ export function gradeMlbSeason(
     total: blank(),
     avgRuns: null,
     avgLine: null,
-    stars: blank(),
-    starLine: [],
   };
   let runs = 0;
   let lineSum = 0;
@@ -553,36 +547,6 @@ export function gradeMlbSeason(
       const a = g.away.score as number;
       const h = g.home.score as number;
       const o = g.odds;
-      // ★ unders exactly as the live list picks them: no starters, factors on, at the opener
-      const open = o.open?.total ?? null;
-      if (open != null) {
-        const q = projectMlbGame(g, ratings, undefined, gd);
-        if (1 - q.pOver(open) - 0.5 >= UNDER_STAR_EDGE) {
-          const t = a + h;
-          const r = out.stars;
-          each?.({
-            game: g,
-            market: "star",
-            side: "under",
-            line: open,
-            price: null,
-            chance: 1 - q.pOver(open),
-            result: t === open ? "push" : t < open ? "win" : "loss",
-            units: t === open ? 0 : t < open ? 100 / 110 : -1,
-          });
-          if (g.date >= UNDER_STAR_BEFORE) {
-            // tracked, not in the ★ record
-          } else if (t === open) r.pushes += 1;
-          else if (t < open) {
-            r.wins += 1;
-            r.units += 100 / 110;
-          } else {
-            r.losses += 1;
-            r.units -= 1;
-          }
-          if (g.date < UNDER_STAR_BEFORE) out.starLine.push([g.date, r.units]);
-        }
-      }
       out.games += 1;
       runs += a + h;
       if (each) callsOf(g, p, each);
@@ -715,99 +679,28 @@ export function mlbAccuracy(games: MlbGame[]): MlbAccuracy {
   };
 }
 
-/* ---------- ★ unders at the opening total ---------- */
-
-/** ★ when the model's chance of the under at the opening total is 8+ points over a fair 50%. */
-export const UNDER_STAR_EDGE = 0.08;
-/**
- * The owner took the star off on December 28, 2026: at real prices the rule is 984-874, +8.3u over 2022-26, up in 3 of
- * 5 seasons. Picks from the 2027 season on are logged and tracked only; 2026 and earlier keep theirs.
- */
-export const UNDER_STAR_BEFORE = "2027";
-
-export interface MlbTotalStar {
-  game: MlbGame;
-  /** The opening total (the pick is graded there). */
-  open: number;
-  /** The current total. */
-  now: number | null;
-  /** Model expected runs (with the game-day factors). */
-  model: number;
-  /** Model chance of the under at the opener. */
-  pUnder: number;
-  why: string[];
-}
+/* ---------- the run projection's chance of an under, for the ★ unders at night ---------- */
 
 /**
- * The lowest total that would be an under, for games the books haven't posted: its number doesn't need a line.
- * Tracked, no ★.
+ * Each upcoming game's chance of the under at its opening total (the current one until there's an opener): team ratings x
+ * the game-day factors, no starters. On its own this rule was about even at real prices (984-874, +8.3u over 2022-26), so
+ * it stopped being a bet on December 28, 2026; modelUnders (spots.ts) uses it to back up the newer totals model at night.
  */
-export function mlbUnderTargets(
+export function mlbUnderChances(
   games: MlbGame[],
   weather: Record<string, GameWeather | null>,
   now: number,
-  hours = 48,
-): Target[] {
-  const soon = games.filter((g) => {
-    const t = Date.parse(g.date);
-    return g.status === "scheduled" && g.odds?.total == null && t > now && t - now < hours * 3_600_000;
-  });
-  if (!soon.length) return [];
+): Map<string, number> {
   const acc = new RatingsAcc();
   for (const g of games.filter(isDone).sort((a, b) => a.date.localeCompare(b.date))) acc.add(g);
   const ratings = acc.snapshot();
   const dan = dayAfterNight(games);
-  return soon
-    .flatMap((g): Target[] => {
-      const p = projectMlbGame(g, ratings, undefined, gameDayFactor(g, weather[g.id], dan.get(g.id)));
-      let under = 5;
-      while (under < 20 && 1 - p.pOver(under) - 0.5 < UNDER_STAR_EDGE) under += 0.5;
-      return under < 20
-        ? [
-            {
-              id: g.id,
-              when: g.date,
-              away: g.away.team.abbr,
-              home: g.home.team.abbr,
-              model: Math.round(p.expTotal * 10) / 10,
-              over: null,
-              under,
-              now: null,
-            },
-          ]
-        : [];
-    })
-    .sort((a, b) => a.when.localeCompare(b.when));
-}
-
-/**
- * Upcoming games whose total is a ★ under at the opener: the site's run projection x the game-day
- * factors (weather forecast, day after night). Research (claude/mlb-openers.md): unders 5-8%+ off the
- * opener won in every season 2021-2025; at the closing total they don't, so they're bet-early picks.
- * `tracked`: for the pick log, which keeps them after the star came off.
- */
-export function mlbTotalStars(
-  games: MlbGame[],
-  weather: Record<string, GameWeather | null>,
-  now: number = Date.now(),
-  tracked = false,
-): MlbTotalStar[] {
-  const done = games.filter(isDone).sort((a, b) => a.date.localeCompare(b.date));
-  const acc = new RatingsAcc();
-  for (const g of done) acc.add(g);
-  const ratings = acc.snapshot();
-  const dan = dayAfterNight(games);
-  const out: MlbTotalStar[] = [];
+  const out = new Map<string, number>();
   for (const g of games) {
-    if (g.status !== "scheduled" || Date.parse(g.date) <= now) continue;
-    if (!tracked && g.date >= UNDER_STAR_BEFORE) continue;
-    const open = g.odds?.open?.total ?? null;
-    if (open === null) continue;
+    const total = g.odds?.open?.total ?? g.odds?.total;
+    if (g.status !== "scheduled" || Date.parse(g.date) <= now || total == null) continue;
     const f = gameDayFactor(g, weather[g.id], dan.get(g.id));
-    const p = projectMlbGame(g, ratings, undefined, f);
-    const pUnder = 1 - p.pOver(open);
-    if (pUnder - 0.5 < UNDER_STAR_EDGE) continue;
-    out.push({ game: g, open, now: g.odds?.total ?? null, model: p.expTotal, pUnder, why: f.why });
+    out.set(g.id, 1 - projectMlbGame(g, ratings, undefined, f).pOver(total));
   }
-  return out.sort((a, b) => a.game.date.localeCompare(b.game.date));
+  return out;
 }

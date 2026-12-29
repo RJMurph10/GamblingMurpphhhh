@@ -1,12 +1,15 @@
 /**
- * Three MLB rules from the December 2026 research (research/mlb/pitching), each a bet on the under:
+ * MLB's ★ rules from the December 2026 research (research/mlb/pitching), each a bet on the under:
  *  - "good-pen": day game, total 8.5 or lower, the starter's team has a better-than-average bullpen → his earned runs
  *    under (a prop, picked by scripts/line-history/prop-leads.mjs from the grades here)
  *  - "new-starter": the home starter has 10 or fewer career starts, day game after a night game for either team, total 8.5+
  *  - "wrigley-in": Wrigley, June on, wind blowing in at 5+ mph
+ *  - "model-under": the totals model (open-totals.ts) finds 2%+ of value in the under; at night only when the older run
+ *    projection agrees
  * Bullpens and career starts come from box scores, kept in props-site mlb/pens.json by scripts/picks/mlb-pens.ts.
  */
 import { dayAfterNight, isNight, parkOf, type GameWeather } from "./game-day";
+import type { TrackedTotal } from "./open-totals";
 import { isWrigleyGame, type MlbGame, type MlbGameDetail } from "./mlb";
 
 /** Batters faced, hits, walks, home runs, strikeouts, earned runs. */
@@ -25,8 +28,8 @@ export const NEW_STARTER_MAX = 10;
 export const NEW_STARTER_TOTAL = 8.5;
 export const GOOD_PEN_TOTAL = 8.5;
 export const WRIGLEY_IN_MPH = 5;
-/** Solar hour a night game starts from, by the official scorer (isNight). */
-export const OFFICIAL_NIGHT = 16;
+/** The run projection's chance of the under that backs up the totals model at night. */
+export const NIGHT_AGREE = 0.56;
 const FADE = 0.98;
 const CARRY = 0.5;
 /** League-average batters mixed into every bullpen. */
@@ -149,13 +152,16 @@ export function windIn(g: Pick<MlbGame, "home">, w: GameWeather | null | undefin
   return (w?.windMph ?? 0) * (off <= 22.5 ? 1 : off <= 67.5 ? 0.8 : 0);
 }
 
-export type SpotTag = "new-starter" | "wrigley-in";
+export type SpotTag = "new-starter" | "wrigley-in" | "model-under";
 export interface MlbSpot {
   game: MlbGame;
   tag: SpotTag;
   line: number;
   price: number;
   note: string;
+  /** The totals model's runs and expected profit per unit. */
+  model?: number;
+  edge?: number;
 }
 const etMonth = (iso: string) =>
   Number(
@@ -171,7 +177,7 @@ export function mlbSpots(
   /** The season so far, for who played last night. */
   season: MlbGame[] = games,
 ): MlbSpot[] {
-  const dan = dayAfterNight(season, OFFICIAL_NIGHT);
+  const dan = dayAfterNight(season);
   return games.flatMap((game): MlbSpot[] => {
     const line = game.odds?.total;
     if (game.status !== "scheduled" || game.part !== "reg" || Date.parse(game.date) <= now)
@@ -188,7 +194,7 @@ export function mlbSpots(
     if (
       starter &&
       line >= NEW_STARTER_TOTAL &&
-      !isNight(game, OFFICIAL_NIGHT) &&
+      !isNight(game) &&
       (d?.away || d?.home) &&
       isNewStarter(state, starter)
     ) {
@@ -196,5 +202,38 @@ export function mlbSpots(
       return spot("new-starter", `${starter}: ${n} career start${n === 1 ? "" : "s"}`);
     }
     return [];
+  });
+}
+
+/**
+ * The totals model's unders (mlb-totals.ts prices each game once) that are ★ bets: every day game, and night games where the
+ * run projection gives the under 56%+ (`chance`, mlbUnderChances). Without it, night unders lost 9 units on 920 bets. One
+ * whose total has already dropped is left out: half a run is the whole edge.
+ */
+export function modelUnders(
+  games: MlbGame[],
+  priced: TrackedTotal[],
+  chance: Map<string, number>,
+  now: number,
+): MlbSpot[] {
+  const byId = new Map(priced.filter((p) => p.side === "under" && !p.result).map((p) => [p.id, p]));
+  return games.flatMap((game): MlbSpot[] => {
+    const p = byId.get(game.id);
+    const total = game.odds?.total;
+    if (!p || game.status !== "scheduled" || Date.parse(game.date) <= now) return [];
+    if (total == null || total < p.line) return [];
+    const night = isNight(game);
+    if (night && (chance.get(game.id) ?? 0) < NIGHT_AGREE) return [];
+    return [
+      {
+        game,
+        tag: "model-under",
+        line: p.line,
+        price: p.price,
+        note: `model ${p.runs} runs${night ? ", both models agree" : ", day game"}`,
+        model: p.runs,
+        edge: p.ev,
+      },
+    ];
   });
 }

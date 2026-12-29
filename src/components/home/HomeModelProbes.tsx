@@ -366,44 +366,32 @@ export function MlbProbe({ report }: { report: Report }) {
   const graded = !isLoading && games.length > 0 && past.ready;
   const refs = useMemo(() => games.map(hoopsRef), [games]);
   const props = useMlbPropPicks(refs);
-  // one replay for the record and its chart: a replay per day took phones longer than the page waits
   const replay = useMemo(() => {
     const calls: Parameters<typeof mlbLines>[0] = [];
-    if (!graded) return { stars: null, starLine: [], lines: [] };
-    const { stars, starLine } = gradeMlbSeason(
-      games,
-      undefined,
-      { ...past.weather, ...ahead },
-      (c) => calls.push(c),
-    );
-    return { stars, starLine, lines: mlbLines(calls) };
+    if (graded)
+      gradeMlbSeason(games, undefined, { ...past.weather, ...ahead }, (c) => calls.push(c));
+    return mlbLines(calls);
   }, [graded, games, past.weather, ahead]);
-  const { picks, spots, loading } = useWithMlbSpots(replay.lines, refs, props.season);
+  const { picks, spots, loading } = useWithMlbSpots(replay, refs, props.season);
   const ready = graded && !props.loading && !loading;
   const value = useMemo(() => {
-    const { stars, starLine } = replay;
-    if (!ready || !stars) return null;
+    if (!ready) return null;
     const dates = games.filter((g) => g.status === "final").map((g) => g.date);
-    // the running total's steps are the bets
-    const bets = starLine.map(([when, u], i) => {
-      const units = u - (i ? starLine[i - 1][1] : 0);
-      return { when, result: units > 0 ? "win" : units < 0 ? "loss" : "push", units };
-    });
-    const extra = spots
+    const all = spots
       .filter((p) => p.result)
-      .map((p) => ({ when: p.game.when, result: p.result!, units: p.units }));
-    const all = [...bets, ...extra].sort((a, b) => a.when.localeCompare(b.when));
+      .map((p) => ({ when: p.game.when, result: p.result!, units: p.units }))
+      .sort((a, b) => a.when.localeCompare(b.when));
     let sum = 0;
     return withProps(
       "mlb",
-      recOf(addTallies(tallyOf(stars), tally(spots))),
+      recOf(tally(spots)),
       all.map((b) => [Date.parse(b.when), (sum += b.units)] as [number, number]),
       props.picks,
       seasonOf(dates),
       daysOfBets(all),
       topFromLines("mlb", picks),
     );
-  }, [ready, replay, games, spots, picks, props.picks]);
+  }, [ready, games, spots, picks, props.picks]);
   useReport(ready, value, report);
   return null;
 }

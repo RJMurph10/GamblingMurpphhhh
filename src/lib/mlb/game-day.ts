@@ -82,17 +82,15 @@ export function localHour(iso: string, lon: number): number {
   const d = new Date(iso);
   return (d.getUTCHours() + d.getUTCMinutes() / 60 + lon / 15 + 24) % 24;
 }
-/** `from` 17 is what the run model was tested with; 16 matches the official day/night in all but 4 of 2,428 games of 2026. */
-export const isNight = (g: Pick<MlbGame, "date" | "home">, from = 17) => {
+/** The official scorer's day or night, from solar time: right on 2,424 of 2,428 games of 2026 (17 missed 104). */
+const NIGHT_FROM = 16;
+export const isNight = (g: Pick<MlbGame, "date" | "home">) => {
   const p = parkOf(g);
-  return localHour(g.date, p?.lon ?? -80) >= from;
+  return localHour(g.date, p?.lon ?? -80) >= NIGHT_FROM;
 };
 
 /** For each game: did the away / home team play a NIGHT game the previous day, and is this a day game? */
-export function dayAfterNight(
-  games: MlbGame[],
-  nightFrom = 17,
-): Map<string, { away: boolean; home: boolean }> {
+export function dayAfterNight(games: MlbGame[]): Map<string, { away: boolean; home: boolean }> {
   const sorted = [...games]
     .filter((g) => g.status !== "postponed")
     .sort((a, b) => a.date.localeCompare(b.date));
@@ -108,7 +106,7 @@ export function dayAfterNight(
     new Date(Date.parse(`${k}T12:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
   for (const g of sorted) {
     const k = dayKey(g);
-    const night = isNight(g, nightFrom);
+    const night = isNight(g);
     const flag = (team: string) => {
       const p = last.get(team);
       return Boolean(p && p.night && p.day === prevDay(k) && !night);

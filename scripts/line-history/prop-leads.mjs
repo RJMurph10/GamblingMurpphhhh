@@ -287,12 +287,13 @@ export function nbaLeads(g, [name, abbr, market, line, , under], { teamDays, las
 /* ------------------------------------------------ MLB ------------------------------------------------ */
 
 /**
- * Day game, total 8.5 or lower, better-than-average bullpen behind him: the starter's earned runs under. `pens` is
+ * Day game, total 8.5 or lower, better-than-average bullpen behind him: the starter's earned runs under, -150 or better
+ * (dearer ones went 57-37 and lost). `pens` is
  * mlb/pens.json (scripts/picks/mlb-pens.ts), which lists the games and teams that qualify.
  */
 export function mlbLeads(g, [, abbr, market, line, , under], pens) {
   const spot = pens?.games?.[String(g.id)];
-  if (market !== "Earned runs allowed" || line == null || !priced(under, -200, 170)) return [];
+  if (market !== "Earned runs allowed" || line == null || !priced(under, -150, 170)) return [];
   if (!spot?.good.includes(abbr)) return [];
   return [["good-pen", "under", under, `Game total ${Math.round(spot.total * 10) / 10}`]];
 }
