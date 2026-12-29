@@ -30,7 +30,7 @@ import {
 import { easternDayOf } from "@/lib/shared/home-dates";
 import { LEAGUE_LOGOS } from "@/lib/shared/league-logos";
 import { LEAGUES } from "@/lib/shared/leagues";
-import { PODIUM, TOP, type TopBet } from "@/lib/shared/top-bets";
+import { bestOf, PODIUM, TOP, type TopBet } from "@/lib/shared/top-bets";
 
 export const Route = createFileRoute("/calendar")({
   head: () => ({
@@ -143,6 +143,7 @@ const VIEWS = [
   { id: "ten", label: "Top 10", n: TOP },
 ] as const;
 type View = (typeof VIEWS)[number]["id"];
+const headOf = (bets: TopBet[], n: number) => (n === 1 ? bestOf(bets) : bets.slice(0, n));
 
 function ViewTabs({ value, onChange }: { value: View; onChange: (v: View) => void }) {
   return (
@@ -231,7 +232,7 @@ function CalendarPage() {
     const by: Record<string, TopBet[]> = {};
     if (n)
       for (const d of yearBets.days.values())
-        for (const b of d.bets.slice(0, n)) (by[b.league] ??= []).push(b);
+        for (const b of headOf(d.bets, n)) (by[b.league] ??= []).push(b);
     return Object.fromEntries(
       Object.entries(by).map(([league, list]) => [league, daysOfBets(list)]),
     ) as LeagueDays;
@@ -283,7 +284,7 @@ function CalendarPage() {
   const monthName = LONG.format(atNoon(`${month}-01`));
   const pickedRec = picked ? totalFor(days, picked) : null;
   const monthLeagues = leaguesOn(all, month);
-  const top = (picked && n ? yearBets.days.get(picked)?.bets.slice(0, n) : null) ?? [];
+  const top = picked && n ? headOf(yearBets.days.get(picked)?.bets ?? [], n) : [];
   const seen = new Set<string>();
   const dayBets =
     picked && !n
@@ -426,7 +427,11 @@ function CalendarPage() {
             </>
           ) : (
             <p className="mt-1 text-sm text-mute">
-              {picked === today ? "No ★ bets finished yet today." : "No ★ bets this day."}
+              {n === 1 && yearBets.days.get(picked)?.bets.length
+                ? "No Bet of the day: nothing was ★★ or better."
+                : picked === today
+                  ? "No ★ bets finished yet today."
+                  : "No ★ bets this day."}
             </p>
           )}
         </Panel>
@@ -506,8 +511,8 @@ function CalendarPage() {
         missing: NHL blocked shots in 2024-25, and NBA and NHL props after early December 2025 (no
         good lines saved). NFL and NHL preseason, MLB spring training and NBA Summer League count
         under their leagues: all backtest, from rules found on December 28, 2026 in these same
-        games. Spring training and NHL preseason 2026 had no saved prices, so they use the usual
-        past price (−110 and −125).
+        games. Spring training, NHL preseason and most Summer League lines for 2026 were filled in
+        later from the Action Network.
       </p>
     </>
   );

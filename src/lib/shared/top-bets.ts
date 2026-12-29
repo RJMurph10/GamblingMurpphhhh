@@ -16,6 +16,11 @@ import { returnOf, TIER_RULES, type TierRule } from "./star-tiers";
 
 export const TOP = 10;
 export const PODIUM = 3;
+/** The day's top bet is only the Bet of the day at ★★ or better (owner, Dec 28); on other days it's the top pick. */
+export const BEST_STARS = 2;
+export const isBestBet = (b: Pick<TopBet, "stars"> | undefined) => !!b && b.stars >= BEST_STARS;
+/** The Bet of the day from a day's list, if it has one. */
+export const bestOf = (list: TopBet[]): TopBet[] => (isBestBet(list[0]) ? list.slice(0, 1) : []);
 /** Bets from one game in the top ten, below the top three. Days before the rule keep their lists. */
 export const GAME_LIMIT = 2;
 export const GAME_LIMIT_FROM = "2026-12-29";
@@ -290,9 +295,9 @@ export function dayTop(ranked: TopBet[], saved: SavedDay | undefined, now: numbe
   // once every game has started the order is final, even if a rule is regraded later
   if (filled.length === kept.length) return kept;
   const list = rankBets(filled);
-  // the bet of the day stays number one once its game has started, whatever is posted later
+  // the bet of the day stays number one once its game has started, whatever is posted later; a ★ top pick gives way
   const first = saved.bets[0];
-  if (!first || !started(first)) return list;
+  if (!isBestBet(first) || !started(first)) return list;
   return [...list.filter((b) => b.key === first.key), ...list.filter((b) => b.key !== first.key)];
 }
 

@@ -9,7 +9,7 @@ import { bestLineFor, SHOP_LEAGUES, type ShopLeague } from "@/lib/shared/best-li
 import { getBestLines } from "@/lib/shared/best-lines.functions";
 import { returnOf } from "@/lib/shared/star-tiers";
 import type { BetStatus } from "@/lib/shared/bet-status";
-import { PODIUM, ruleOf, type TopBet, type TopRecord } from "@/lib/shared/top-bets";
+import { isBestBet, PODIUM, ruleOf, type TopBet, type TopRecord } from "@/lib/shared/top-bets";
 
 const odds = (p: number) => (p > 0 ? `+${p}` : `−${-p}`);
 const units = (u: number) => `${u >= 0.05 ? "+" : u <= -0.05 ? "−" : ""}${Math.abs(u).toFixed(1)}u`;
@@ -201,11 +201,11 @@ function BetRow({ b, rank, s }: { b: TopBet; rank: number | null; s?: BetStatus 
   );
 }
 
-/** The day's highest graded pick, on its own. */
+/** The day's highest graded pick, on its own: the Bet of the day at ★★ or better, else just the top pick. */
 export function BetOfTheDay({
   b,
   s,
-  label = "Bet of the day",
+  label = isBestBet(b) ? "Bet of the day" : "Top pick · no ★★ bet today",
 }: {
   b: TopBet;
   s?: BetStatus;

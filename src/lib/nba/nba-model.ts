@@ -55,10 +55,21 @@ export const SPREAD_BEST_MIN = Infinity;
  */
 export const TOTAL_PICK_MIN = 5.0;
 export const TOTAL_BEST_MIN = 8.0;
+const DAY_MS = 86_400_000;
+/**
+ * No ★ totals in a season's first ten days: the ratings still lean on last season. 21-31 since 2018, but 62-51 over 2007 to
+ * 2021, so about break-even over the long run. From the 2027-28 season: this one's games keep the ★ they had.
+ */
+export const TOTAL_WAIT_DAYS = 10;
+const TOTAL_WAIT_FROM = "2027-07";
+/** Given a season's opening day: is this game too early for a ★ total? */
+export const tooEarly = (date: string, opening: string | undefined) =>
+  !!opening &&
+  opening >= TOTAL_WAIT_FROM &&
+  Date.parse(date) - Date.parse(opening) < TOTAL_WAIT_DAYS * DAY_MS;
 /** Totals ratings: a game's weight halves every ~10 days (e^(-age/15)). */
 const TOTAL_TAU_DAYS = 15;
 const TOTAL_PRIOR_WEIGHT = 8;
-const DAY_MS = 86_400_000;
 const WIN_UNITS = 100 / 110;
 
 export interface RatingTable {
@@ -302,11 +313,18 @@ export function ratingRows(r: RatingTable) {
 export type PickResult = "win" | "loss" | "push";
 
 export interface NbaModelRow {
+  /** The season's first days: no ★ total yet (tooEarly). */
+  early?: true;
   game: NbaGame;
   pred: Prediction;
   /** Upcoming games: the star-absence change already in pred.total, and who. */
   adjust?: { points: number; why: string[] };
-  moneyline: { pick: "home" | "away"; prob: number; result: PickResult | null; units: number | null };
+  moneyline: {
+    pick: "home" | "away";
+    prob: number;
+    result: PickResult | null;
+    units: number | null;
+  };
   spread: {
     pick: "home" | "away";
     line: number;
@@ -427,7 +445,8 @@ export function runNbaModel(
     "nba",
     finals,
     (g) => etDayKey(g.date),
-    (g) => JSON.stringify([g.id, g.date, g.home.team.id, g.away.team.id, g.home.score, g.away.score]),
+    (g) =>
+      JSON.stringify([g.id, g.date, g.home.team.id, g.away.team.id, g.home.score, g.away.score]),
     (before, dayGames) => {
       const table = buildRatings(before, prior);
       const totals = buildTotalRatings(before, prior, Date.parse(dayGames[0].date));
@@ -435,7 +454,15 @@ export function runNbaModel(
     },
     JSON.stringify(prior),
   );
-  for (const g of finals) rows.push(rowFor(g, preds.get(g.id)!));
+  const opening = rated.reduce<string | undefined>(
+    (d, g) => (d && d <= g.date ? d : g.date),
+    undefined,
+  );
+  const wait = (row: NbaModelRow): NbaModelRow =>
+    !tooEarly(row.game.date, opening)
+      ? row
+      : { ...row, early: true, total: row.total && { ...row.total, best: false } };
+  for (const g of finals) rows.push(wait(rowFor(g, preds.get(g.id)!)));
   const now = buildRatings(finals, prior);
   const nowTotals = buildTotalRatings(finals, prior);
   for (const g of rated.filter((x) => x.status !== "final" || !hasScore(x))) {
@@ -446,7 +473,7 @@ export function runNbaModel(
       p.home += a.points / 2;
       p.away += a.points / 2;
     }
-    const row = rowFor(g, p);
+    const row = wait(rowFor(g, p));
     if (a && (a.points !== 0 || a.why.length)) row.adjust = a;
     rows.push(row);
   }
@@ -462,7 +489,14 @@ export interface Record3 {
   roi: number | null;
 }
 
-const emptyRecord = (): Record3 => ({ wins: 0, losses: 0, pushes: 0, units: 0, winPct: null, roi: null });
+const emptyRecord = (): Record3 => ({
+  wins: 0,
+  losses: 0,
+  pushes: 0,
+  units: 0,
+  winPct: null,
+  roi: null,
+});
 
 function add(rec: Record3, result: PickResult | null, units: number | null) {
   if (!result) return;
@@ -588,7 +622,8 @@ export function propRange(stat: NbaStatKey, mean: number): { lo: number; hi: num
   if (!m || !Number.isFinite(mean)) return null;
   const b = m.bins.find((x) => x.upTo === null || mean <= x.upTo) ?? m.bins[m.bins.length - 1];
   if (m.type === "int") return { lo: b.lo, hi: Math.max(b.lo, b.hi) };
-  if (m.type === "offset") return { lo: Math.max(0, Math.round(mean + b.lo)), hi: Math.max(0, Math.round(mean + b.hi)) };
+  if (m.type === "offset")
+    return { lo: Math.max(0, Math.round(mean + b.lo)), hi: Math.max(0, Math.round(mean + b.hi)) };
   return { lo: Math.floor(mean * b.lo), hi: Math.ceil(mean * b.hi) };
 }
 

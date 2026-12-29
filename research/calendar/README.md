@@ -78,13 +78,14 @@ Owner: Fernando Mendoza's over still said "Pending" hours after the game. Two ca
 ## Preseason (December 28, 2026)
 
 - The four starred exhibition rules (`research/preseason`) count under their own league: NFL, MLB, NHL and NBA rows, days, months and years, with no
-  separate section or switch (owner, Dec 28). The bet itself still says preseason. File: `public/data/past-bets/preseason.json`, 1,150 bets from August 2018.
+  separate section or switch (owner, Dec 28). The bet itself still says preseason. File: `public/data/past-bets/preseason.json`, 1,200 bets from August 2018.
 - They rank in the bet of the day, top 3 and top 10 too, on the calendar and the Top 10 page.
-- **NHL 2026:** ESPN has no lines, so the totals were read from Fox Sports' daily scores pages (`research/preseason/nhl_2026_totals.json`; 65 games, 62 with a
-  total, every score matched to ESPN). No prices there, so -125, the middle price of earlier years. Unders at 6.5 went **6-6, -1.2u**: the rule's first new season was flat.
-- **MLB spring 2026:** Fox Sports' totals too, March 1 to 22 (`research/preseason/mlb_2026_totals.json`, 109 games, every score matched). Unders at an assumed
-  -110: **59-47-2, +6.6u**. Not read: March 23 and 24. Games Fox shows without a total are left out.
-- **Arizona means Arizona:** the rule's games played in Texas, California, Nevada or Wisconsin came off (23-22, -1.5u in 2020-25). Whole rule: 379-270, +78.1u.
+- **2026 lines (December 29, 2026):** ESPN had none for spring training or the NHL preseason and only 37 of 94 Summer League games. They now come from
+  Action Network's scoreboard feed: the last line most books had before the game, at the middle price (`research/preseason/action_fill.py`).
+  - MLB Arizona unders: **63-52-3, +5.2u** (was 59-47, +6.6u at an assumed -110). All 108 earlier bets matched; 10 games the old list missed went 4-6.
+  - NHL under 6.5: **7-7, -1.4u** (was 6-6, -1.2u at an assumed -125).
+  - Summer League underdogs: 38 games ESPN had no line for went **20-18, +0.2u** (34 of them in 2026). Games that already had a line are unchanged.
+- **Arizona means Arizona:** the rule's games played in Texas, California, Nevada or Wisconsin came off (23-22, -1.5u in 2020-25). Whole rule: 383-275, +76.7u.
 - **All backtest**, from rules found in these same games. Nothing was bet live, and no job posts these picks yet.
 
 | Year, everything on | All bets           | Bet of the day | Top 3   | Top 10  |

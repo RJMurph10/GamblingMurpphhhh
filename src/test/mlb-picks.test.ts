@@ -4,7 +4,7 @@ import { savedSpot } from "../../scripts/picks/mlb-picks";
 import { grade } from "../../scripts/picks/grade-picks.mjs";
 import type { MlbGame } from "@/lib/mlb/mlb";
 import type { TrackedTotal } from "@/lib/mlb/open-totals";
-import { modelUnders } from "@/lib/mlb/spots";
+import { modelUnders, openingDay } from "@/lib/mlb/spots";
 
 const NOW = Date.parse("2027-06-10T02:00Z");
 const game = (id: string, date: string, total: number | null) =>
@@ -33,6 +33,24 @@ describe("the MLB totals model's ★ unders", () => {
     expect(run(game("1", NIGHT, 9), priced("1"))).toEqual([]);
     expect(run(game("1", NIGHT, 9), priced("1"), new Map([["1", 0.55]]))).toEqual([]);
     expect(run(game("1", NIGHT, 9), priced("1"), new Map([["1", 0.57]]))).toHaveLength(1);
+  });
+
+  it("waits ten days from opening day, not from a series abroad", () => {
+    const season = [
+      ...[1, 2].map((i) => game(`a${i}`, "2027-03-20T10:00Z", null)),
+      ...[1, 2, 3, 4, 5].map((i) => game(`b${i}`, "2027-06-01T17:00Z", null)),
+    ];
+    expect(openingDay(season)).toBe("2027-06-01");
+    const on = (date: string) =>
+      modelUnders(
+        [game("1", date, 9)],
+        [priced("1")],
+        new Map(),
+        Date.parse("2027-06-01T00:00Z"),
+        season,
+      );
+    expect(on("2027-06-10T17:10Z")).toEqual([]);
+    expect(on("2027-06-11T17:10Z")).toHaveLength(1);
   });
 
   it("leaves out overs, graded games and totals that already dropped", () => {

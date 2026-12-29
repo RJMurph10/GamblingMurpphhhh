@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  bestOf,
   betsByDay,
   dayTop,
   rankBets,
@@ -161,5 +162,23 @@ describe("top bets of the day", () => {
     ]);
     expect(side).toMatchObject({ team: "NY", text: "+7.5", same: "nfl|1|side" });
     expect(total).toMatchObject({ text: "Under 41", team: undefined });
+  });
+});
+
+describe("the Bet of the day needs two stars", () => {
+  const day = "2026-12-28";
+  const now = at(`${day}T20:00:00Z`);
+  it("names one only when the day's top bet is ★★ or better", () => {
+    expect(bestOf([bet("a", { stars: 2 }), bet("b")]).map((b) => b.key)).toEqual(["a"]);
+    expect(bestOf([bet("a"), bet("b")])).toEqual([]);
+    expect(bestOf([])).toEqual([]);
+  });
+  it("lets a later ★★ take over from a ★ top pick that has started, but not from a real one", () => {
+    const early = (stars: 1 | 2) => bet("early", { stars, when: `${day}T18:00:00Z` });
+    const late = bet("late", { stars: 3, home: "MIA", when: `${day}T23:00:00Z` });
+    const first = (stars: 1 | 2) =>
+      dayTop([late, early(stars)], { at: "", bets: [early(stars)] }, now)[0].key;
+    expect(first(1)).toBe("late");
+    expect(first(2)).toBe("early");
   });
 });

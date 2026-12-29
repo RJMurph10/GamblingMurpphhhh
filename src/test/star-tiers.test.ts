@@ -85,6 +85,7 @@ describe("stars from a rule's record", () => {
       "cbb-spread-strong",
       "cfb-prop-pass",
       "clax-home-dog",
+      "mlb-spring-under",
       "nfl-preseason-dog",
       "nfl-wind-strong",
       "wcbb-short-strong",
@@ -110,7 +111,7 @@ describe("stars from a rule's record", () => {
     // graded at the opener, which is mostly gone before a pick can go out
     expect(starsOf("nba-total")).toBe(1);
     // exhibition games
-    expect(starsOf("mlb-spring-under")).toBe(2);
+    expect(starsOf("mlb-spring-under")).toBe(3);
     expect(starsOf("nhl-preseason-under")).toBe(1);
     expect(starsOf("nba-summer-dog")).toBe(1);
   });

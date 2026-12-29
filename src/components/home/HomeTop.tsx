@@ -42,7 +42,7 @@ export function HomeTop({ bets, ready }: { bets: TopBet[]; ready: boolean }) {
   if (!list.length)
     return (
       <Panel padded={false} className="mb-4">
-        <PanelHeader title="Bet of the day" aside={link} />
+        <PanelHeader title="Today's best bet" aside={link} />
         <p className="px-4 py-6 text-center font-mono text-[10px] uppercase tracking-wider text-faint">
           Ranking today&apos;s best bets…
         </p>

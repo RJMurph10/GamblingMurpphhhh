@@ -1,7 +1,7 @@
 /**
  * MLB ★ unders (GitHub Actions, mlb-picks.yml, March to October), three rules from src/lib/mlb/spots.ts:
  *   model-under   the totals model's unders worth 2%+ (mlb-totals.ts prices each game first), by day or when the older run
- *                 projection agrees: 980-687, +202.8u at DraftKings' opening totals 2021-26 with recorded weather, every
+ *                 projection agrees: 878-597, +200.1u at DraftKings' opening totals 2021-26 with recorded weather, from ten days into each season, every
  *                 season up. Half a run worse and it loses: bet early.
  *   new-starter   a new home starter in a day game after a night game
  *   wrigley-in    wind blowing in at Wrigley, June on
@@ -93,7 +93,7 @@ async function main() {
   );
   const spots = [
     ...mlbSpots(upcoming, weather, state, now, games),
-    ...modelUnders(upcoming, totals?.picks ?? [], mlbUnderChances(games, weather, now), now),
+    ...modelUnders(upcoming, totals?.picks ?? [], mlbUnderChances(games, weather, now), now, games),
   ];
   console.log(`${upcoming.length} MLB games in the next ${HOURS} h; ${spots.length} ★ unders`);
   await mkdir(join(OUT, "mlb"), { recursive: true });

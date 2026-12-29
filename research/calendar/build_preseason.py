@@ -18,7 +18,7 @@ def spread(lg,rule,d,m):
 d=fr('nfl',range(2018,2027)); a=d.sp.abs(); last=np.where(d.s<=2019,4,3); spread('nfl','nfl-preseason-dog',d,(a>=.5)&(a<=3)&(np.maximum(d.hn,d.an)<last))
 d=fr('nba-summer',range(2022,2027)); a=d.sp.abs(); spread('nba','nba-summer-dog',d,(a>=3)&(a<=6.5))
 d=fr('nhl',range(2021,2026)); add('nhl','nhl-preseason-under',d,d.tot==6.5,'total','under',d.tot.values,d.un.values,bet(d,'under'))
-# MLB spring 2026, March 1 to 22: totals from mlb_2026_totals.json. No prices there: -110, the middle price of 2020-25
+# MLB spring 2026, March 1 to 22: totals from mlb_2026_totals.json. No prices there: -110, the middle price of 2020-25 (action_fill.py then replaces these with real lines)
 T26={(d,a,x,h,y):t for d,a,x,h,y,t in json.load(open('mlb_2026_totals.json'))['games']}; hit=0
 for g in L('mlb',2026):
     t={q['homeAway']:q for q in g['teams']}
