@@ -121,9 +121,9 @@ export function useLoggedBets(
 }
 
 /** A prop's number so far against its line. */
-function PropProgress({ p, over, live }: { p: Progress; over: boolean; live: boolean }) {
-  const text = !p.past ? "text-foreground" : over ? "text-win" : "text-loss";
-  const bar = !p.past ? "bg-acc" : over ? "bg-win" : "bg-loss";
+function PropProgress({ p, live }: { p: Progress; live: boolean }) {
+  const text = p.tone === "good" ? "text-win" : p.tone === "bad" ? "text-loss" : "text-foreground";
+  const bar = p.tone === "good" ? "bg-win" : p.tone === "bad" ? "bg-loss" : "bg-acc";
   return (
     <div className="mt-1.5">
       <p className={`flex items-center gap-1.5 font-mono text-[12px] tabular-nums ${text}`}>
@@ -235,9 +235,7 @@ export function GameBestBets({
                     </span>
                   ) : null}
                 </div>
-                {p && b.track ? (
-                  <PropProgress p={p} over={b.track.side === "over"} live={status === "live"} />
-                ) : null}
+                {p && b.track ? <PropProgress p={p} live={status === "live"} /> : null}
                 {none ? (
                   <p className="mt-1.5 font-mono text-[12px] text-mute">
                     {none === "dnp" ? "Didn't play" : "No stats in this game"}
