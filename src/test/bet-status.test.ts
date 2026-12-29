@@ -53,10 +53,18 @@ describe("live status of a top bet", () => {
     expect(betStatus(bet("cbb", "401|moneyline|away", "ML"), g)?.text).toBe("Down by 12");
     expect(betStatus(under, g)).toMatchObject({
       text: "108 so far · on pace for 144",
-      tone: "bad",
+      tone: "good",
     });
     expect(betStatus(under, game("cbb", "in", "1:00 - 2nd Half", 80, 70))?.tone).toBe("bad");
     expect(betStatus(under, game("cbb", "pre", "7:00 PM", 0, 0))).toBeNull();
+  });
+  it("keeps an under green until the number is passed, and an over plain until it gets there", () => {
+    const over = bet("cbb", "401|total|over", "Over 141.5");
+    const g = (a: number, h: number) => game("cbb", "in", "6:06 - 2nd Half", a, h);
+    expect(betStatus(under, g(80, 60))?.tone).toBe("good");
+    expect(betStatus(under, g(81, 61))?.tone).toBe("bad");
+    expect(betStatus(over, g(80, 60))?.tone).toBe("even");
+    expect(betStatus(over, g(81, 61))?.tone).toBe("good");
   });
   it("follows a player's number", () => {
     const g = game("cfb", "in", "2:00 - 2nd", 7, 10);

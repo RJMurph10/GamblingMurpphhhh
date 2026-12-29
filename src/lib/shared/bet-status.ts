@@ -3,6 +3,7 @@
  * behind, points or stats so far against the number, and the pace. Pure: live scores come from ESPN's scoreboards
  * and player numbers from the same live box score the Props tab uses.
  */
+import { overUnderTone } from "./bet-progress";
 import type { TodayGame } from "./live-leagues.server";
 import type { LiveProps } from "./live-props.server";
 import { propKey } from "./model-props";
@@ -139,8 +140,8 @@ export function betStatus(
     };
   const { value, line, over } = s;
   const bar = line > 0 ? Math.max(0, Math.min(1, value / line)) : 1;
-  if (value > line)
-    return { ...base, bar, text: `${num(value)}, past the number`, tone: over ? "good" : "bad" };
+  const tone = overUnderTone(over, value, line, g.state === "post");
+  if (value > line) return { ...base, bar, text: `${num(value)}, past the number`, tone };
   const share = g.state === "in" ? playedShare(b.league, g.detail) : null;
   // a pace off the first few minutes, or for a count of one or two, says nothing
   const pace = share !== null && share >= 0.2 && line >= 10 ? value / share : null;
@@ -148,7 +149,7 @@ export function betStatus(
     ...base,
     bar,
     text: `${num(value)} so far${pace === null ? "" : ` · on pace for ${Math.round(pace)}`}`,
-    tone: pace === null || pace === line ? "even" : pace > line === over ? "good" : "bad",
+    tone,
   };
 }
 

@@ -119,13 +119,31 @@ export interface Progress {
   share: number;
   /** Past the line: good for an over, bad for an under. Yards can still come back, so it isn't a result. */
   past: boolean;
+  tone: "good" | "bad" | "even";
   /** Only once the game is over. */
   result: "win" | "loss" | "push" | null;
 }
 
+/**
+ * The color of every live over/under (owner, Dec 28): an under is winning until the number is passed, whatever the
+ * pace says; an over stays plain until it gets there. Nothing recorded yet, or exactly on the number at the end: plain.
+ */
+export function overUnderTone(
+  over: boolean,
+  value: number,
+  line: number,
+  final = false,
+): "good" | "bad" | "even" {
+  if (value > line) return over ? "good" : "bad";
+  if (final) return value === line ? "even" : over ? "bad" : "good";
+  return over ? "even" : "good";
+}
+
 export function progressOf(p: TrackedProp, now: number | null, final: boolean): Progress | null {
   if (now === null)
-    return final ? null : { text: "No stats yet", share: 0, past: false, result: null };
+    return final
+      ? null
+      : { text: "No stats yet", share: 0, past: false, tone: "even", result: null };
   const share = Math.max(0, Math.min(1, now / p.line));
   const past = now > p.line;
   if (final)
@@ -133,6 +151,7 @@ export function progressOf(p: TrackedProp, now: number | null, final: boolean): 
       text: `Finished with ${now}`,
       share,
       past,
+      tone: overUnderTone(p.side === "over", now, p.line, true),
       result: now === p.line ? "push" : past === (p.side === "over") ? "win" : "loss",
     };
   // the most an under can end on, or the least an over needs
@@ -150,5 +169,11 @@ export function progressOf(p: TrackedProp, now: number | null, final: boolean): 
           : left === 0
             ? "no room left"
             : "on the line";
-  return { text: `${now} so far · ${rest}`, share, past, result: null };
+  return {
+    text: `${now} so far · ${rest}`,
+    share,
+    past,
+    tone: overUnderTone(p.side === "over", now, p.line),
+    result: null,
+  };
 }
