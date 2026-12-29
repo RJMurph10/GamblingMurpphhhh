@@ -4,7 +4,7 @@
  * its model; src/components/shared/GameBestBets.tsx draws them.
  */
 import { isStrongWind } from "@/lib/nfl/wind-stars";
-import { LEADS, leadRecord, type LeadPick } from "./prop-leads";
+import { LEADS, leadRecord, type LeadLeague, type LeadPick } from "./prop-leads";
 import type { TrackedProp } from "./bet-progress";
 import { liveRecord, type LivePick } from "./live-results";
 import { modelPropStars, propKey, type ModelPropPick } from "./model-props";
@@ -114,7 +114,7 @@ export function leadStars(picks: LeadPick[], lead: string): StarCount {
 }
 
 /** Prop leads on one game. */
-export function leadBets(picks: LeadPick[], league: "nfl" | "nba", gameId: string): GameBet[] {
+export function leadBets(picks: LeadPick[], league: LeadLeague, gameId: string): GameBet[] {
   return picks
     .filter((p) => p.league === league && p.id === gameId)
     .map((p) => {
@@ -259,10 +259,20 @@ const TAGS: Record<string, string> = {
   wind: "Under in 10+ mph wind",
   linc: "Calm night at the Linc: the over",
   rest: "Week 18: a playoff team rests its quarterback",
+  "new-starter": "New home starter, day game after a night game",
+  "wrigley-in": "Wind blowing in at Wrigley",
 };
 
+/** MLB unders logged by their own rule (src/lib/mlb/spots.ts), by tag. */
+export const MLB_SPOTS = {
+  "new-starter": "mlb-new-starter",
+  "wrigley-in": "mlb-wrigley",
+} as const satisfies Record<string, TierRuleId>;
+export const mlbSpotRule = (tag: string | undefined): TierRuleId | null =>
+  MLB_SPOTS[tag as keyof typeof MLB_SPOTS] ?? null;
+
 const loggedStars = (league: "nfl" | "nhl" | "mlb", p: LivePick) => {
-  if (league === "mlb") return starsOf("mlb-under");
+  if (league === "mlb") return starsOf(mlbSpotRule(p.tag) ?? "mlb-under");
   // the note starts with the wind: "16 mph · rain"
   if (p.tag === "wind" && isStrongWind(parseFloat(p.note ?? "") || null, p.tip))
     return starsOf("nfl-wind-strong");
@@ -346,7 +356,7 @@ export function loggedBets(
       // NHL moneylines beat the opener in past seasons but aren't proven against DraftKings
       stars,
       label: stars ? "Best bet" : "Tracked",
-      text: `${p.pick}${nhl && p.price ? ` (${american(p.price)})` : ""}`,
+      text: `${p.pick}${(nhl || league === "mlb") && p.price ? ` (${american(p.price)})` : ""}`,
       team: p.market === "total" ? undefined : p.pick.split(" ")[0],
       why: [
         (p.tag && TAGS[p.tag]) ||

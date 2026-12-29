@@ -90,6 +90,9 @@ const seasonOf = (day) => {
   return `${end - 1}-${String(end).slice(2)}`;
 };
 
+/** Totals logged with the price they were posted at. */
+const PRICED = new Set(["shots-total", "new-starter", "wrigley-in"]);
+
 /**
  * Result and closing-line value for one pick, given the final score [away, home]. Moneyline picks
  * (NHL) also get `units` at the logged price, and clv = how many points the pick side's no-vig
@@ -129,8 +132,8 @@ export function grade(p, score) {
     }
     const end = p.close ?? p.latest;
     if (end != null) clv = Math.round((end - p.line) * dir * 10) / 10;
-    // totals logged with their price (NHL): profit at it
-    if (p.tag === "shots-total") {
+    // totals logged with their price (NHL, MLB): profit at it
+    if (PRICED.has(p.tag)) {
       const units =
         result === "win" ? Math.round(payout(p.price) * 100) / 100 : result === "loss" ? -1 : 0;
       return { result, clv, units: result ? units : null };
@@ -250,7 +253,11 @@ async function main() {
           score: p.score ?? null,
           result,
           clv,
-          ...(p.market === "moneyline" ? { price: p.price ?? p.line, units } : {}),
+          ...(p.market === "moneyline"
+            ? { price: p.price ?? p.line, units }
+            : PRICED.has(p.tag)
+              ? { price: p.price, units }
+              : {}),
         });
       }
       seasons.set(seasonFor(league, day), list);

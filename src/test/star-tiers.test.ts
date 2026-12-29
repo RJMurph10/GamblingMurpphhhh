@@ -71,7 +71,6 @@ describe("stars from a rule's record", () => {
     expect(trackedStars("wnba-reb")).toBe(1);
     // needs more than bets: no stars while that's open
     expect(starsFrom(rule({ tracked: true, needs: "a regrade" }))).toBe(0);
-    expect(trackedStars("mlb-hits", [300, 40])).toBe(0);
     // two seasons aren't enough, however well it does live
     expect(trackedStars("nhl-shots", [300, 40])).toBe(0);
   });

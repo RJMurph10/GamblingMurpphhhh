@@ -53,6 +53,8 @@ jobs:
             # always start from what's published: a push that lost a race is simply worked out again
             { git -C site fetch -q --depth 1 origin props-site && git -C site reset -q --hard FETCH_HEAD && git -C site clean -qfd; } || ok=false
             if $ok; then
+              # bullpens and career starts from last night's box scores (mlb/pens.json), for the pitching rules
+              run app/scripts/picks/mlb-pens.ts site || echo "::warning::bullpens failed"
               run app/scripts/picks/mlb-picks.ts site/picks || { echo "mlb picks failed"; ok=false; }
               if [ "$month" -ge 5 ]; then run app/scripts/picks/wnba-picks.ts site/picks || echo "wnba picks failed"; fi
               node app/scripts/picks/grade-picks.mjs site/picks mlb wnba || echo "grading failed"

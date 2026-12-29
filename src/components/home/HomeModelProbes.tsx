@@ -33,11 +33,13 @@ import { nhlCounted } from "@/lib/shared/game-bets";
 import { useNhlSchedule } from "@/lib/nhl/use-nhl";
 import {
   useBackfillPropPicks,
+  useMlbPropPicks,
   useCfbPropPicks,
   useNbaPropPicks,
   useNflPropPicks,
   useNhlPropPicks,
 } from "@/components/shared/use-prop-picks";
+import { useWithMlbSpots } from "@/components/mlb/use-mlb-spots";
 import {
   footballLines,
   footballRef,
@@ -361,33 +363,47 @@ export function MlbProbe({ report }: { report: Report }) {
   const past = useMlbPastWeather(games);
   // the forecasts, for today's picks
   const { weather: ahead } = useMlbWeather(games);
-  const ready = !isLoading && games.length > 0 && past.ready;
-  const value = useMemo(() => {
-    if (!ready) return null;
-    // one replay for the record and its chart: a replay per day took phones longer than the page waits
+  const graded = !isLoading && games.length > 0 && past.ready;
+  const refs = useMemo(() => games.map(hoopsRef), [games]);
+  const props = useMlbPropPicks(refs);
+  // one replay for the record and its chart: a replay per day took phones longer than the page waits
+  const replay = useMemo(() => {
     const calls: Parameters<typeof mlbLines>[0] = [];
+    if (!graded) return { stars: null, starLine: [], lines: [] };
     const { stars, starLine } = gradeMlbSeason(
       games,
       undefined,
       { ...past.weather, ...ahead },
       (c) => calls.push(c),
     );
-    const pts = starLine.map(([d, u]) => [Date.parse(d), u] as [number, number]);
+    return { stars, starLine, lines: mlbLines(calls) };
+  }, [graded, games, past.weather, ahead]);
+  const { picks, spots, loading } = useWithMlbSpots(replay.lines, refs, props.season);
+  const ready = graded && !props.loading && !loading;
+  const value = useMemo(() => {
+    const { stars, starLine } = replay;
+    if (!ready || !stars) return null;
     const dates = games.filter((g) => g.status === "final").map((g) => g.date);
     // the running total's steps are the bets
     const bets = starLine.map(([when, u], i) => {
       const units = u - (i ? starLine[i - 1][1] : 0);
       return { when, result: units > 0 ? "win" : units < 0 ? "loss" : "push", units };
     });
-    return model(
+    const extra = spots
+      .filter((p) => p.result)
+      .map((p) => ({ when: p.game.when, result: p.result!, units: p.units }));
+    const all = [...bets, ...extra].sort((a, b) => a.when.localeCompare(b.when));
+    let sum = 0;
+    return withProps(
       "mlb",
-      stars,
-      pts,
+      recOf(addTallies(tallyOf(stars), tally(spots))),
+      all.map((b) => [Date.parse(b.when), (sum += b.units)] as [number, number]),
+      props.picks,
       seasonOf(dates),
-      daysOfBets(bets),
-      topFromLines("mlb", mlbLines(calls)),
+      daysOfBets(all),
+      topFromLines("mlb", picks),
     );
-  }, [ready, games, past.weather, ahead]);
+  }, [ready, replay, games, spots, picks, props.picks]);
   useReport(ready, value, report);
   return null;
 }

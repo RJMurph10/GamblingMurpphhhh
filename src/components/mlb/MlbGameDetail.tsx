@@ -4,7 +4,7 @@
  */
 import { TeamIcon } from "@/components/shared/TeamText";
 import { starsOf } from "@/lib/shared/star-tiers";
-import { GameBestBets, useLoggedBets, useWithBackfill } from "@/components/shared/GameBestBets";
+import { GameBestBets, useLeadBets, useLoggedBets, useWithBackfill } from "@/components/shared/GameBestBets";
 import type { GameBet } from "@/lib/shared/game-bets";
 import { mlbTotalStars } from "@/lib/mlb/mlb-model";
 import { BookLogo } from "@/components/shared/BookLogo";
@@ -42,14 +42,17 @@ const pct = (p: number | null | undefined, digits = 0) =>
 
 /** The ★ under: the live log's (at the line first posted), or one that qualifies now and isn't logged yet. */
 function useMlbBets(gameId: string, games: MlbGame[], game: MlbGame | undefined): GameBet[] {
-  const logged = useLoggedBets("mlb", gameId);
+  const log = useLoggedBets("mlb", gameId);
+  const leads = useLeadBets("mlb", gameId);
+  const logged = useMemo(() => [...log, ...leads], [log, leads]);
   const one = useMemo(() => (game?.status === "scheduled" ? [game] : []), [game]);
   const { weather } = useMlbWeather(one);
   return useMemo(() => {
-    if (logged.length || !one.length) return logged;
+    if (log.length || !one.length) return logged;
     const s = mlbTotalStars(games, weather).find((x) => x.game.id === gameId);
     if (!s) return logged;
     return [
+      ...leads,
       {
         key: "total",
         stars: starsOf("mlb-under"),
@@ -60,7 +63,7 @@ function useMlbBets(gameId: string, games: MlbGame[], game: MlbGame | undefined)
         result: null,
       },
     ];
-  }, [logged, one, games, weather, gameId]);
+  }, [log, leads, logged, one, games, weather, gameId]);
 }
 
 export function MlbGameDetailView({ gameId }: { gameId: string }) {

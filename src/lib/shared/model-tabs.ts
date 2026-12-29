@@ -7,7 +7,7 @@ import { gameScore, type Game } from "@/data/shared/games";
 import { UNDER_STAR_BEFORE } from "@/lib/mlb/mlb-model";
 import { isStrongWind } from "@/lib/nfl/wind-stars";
 import type { GameModelRow, ModelPick } from "./game-model";
-import { nhlTagStars, restStars } from "./game-bets";
+import { mlbSpotRule, nhlTagStars, restStars } from "./game-bets";
 import type { LivePick } from "./live-results";
 import {
   returnOf,
@@ -878,6 +878,36 @@ export function mlbLines(calls: MlbCallLike[]): LinePick[] {
       units: c.units,
       priced: true,
     };
+  });
+}
+
+/** The logged unders with their own rule (new home starter, wind in at Wrigley), at the total and price posted. */
+export function mlbSpotLines(
+  log: LivePick[],
+  find: (gameId: string) => GameRef | undefined,
+): LinePick[] {
+  return log.flatMap((p): LinePick[] => {
+    const rule = mlbSpotRule(p.tag);
+    const game = rule && !p.dropped ? find(p.id.split("-")[0]) : undefined;
+    if (!rule || !game) return [];
+    return [
+      {
+        key: p.id,
+        game,
+        market: "total",
+        side: "under",
+        line: p.line,
+        price: p.price ?? null,
+        model: p.note,
+        stars: starsOf(rule),
+        rule,
+        every: false,
+        result: p.result,
+        units: p.units ?? unitsAt(p.result, p.price ?? -110),
+        priced: true,
+        clv: p.clv,
+      },
+    ];
   });
 }
 

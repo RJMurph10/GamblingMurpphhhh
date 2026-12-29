@@ -9,8 +9,10 @@ import { useMlbPastWeather, useMlbSchedule, useMlbWeather } from "@/lib/mlb/use-
 
 import { ModelBoxes, ModelDetails, ModelTabs, sideLogos } from "@/components/shared/ModelTabs";
 import { PropTeam } from "@/components/shared/PropTeam";
-import { useBackfillPropPicks } from "@/components/shared/use-prop-picks";
+import { useMlbPropPicks } from "@/components/shared/use-prop-picks";
+import { mlbSpotRule } from "@/lib/shared/game-bets";
 import { hoopsRef, mlbLines } from "@/lib/shared/model-tabs";
+import { useWithMlbSpots } from "@/components/mlb/use-mlb-spots";
 import { MlbLogo } from "@/components/mlb/MlbBits";
 import { TrackedTotalsPanel } from "@/components/mlb/TrackedTotalsPanel";
 
@@ -70,14 +72,15 @@ function MlbModelPage() {
   const { games, isLoading } = useMlbSchedule();
   const { weather, isLoading: wxLoading } = useMlbWeather(games);
   const past = useMlbPastWeather(games);
-  const picks = useMemo(() => {
+  const calls = useMemo(() => {
     const calls: MlbCall[] = [];
     if (past.ready)
       gradeMlbSeason(games, undefined, { ...past.weather, ...weather }, (c) => calls.push(c));
     return mlbLines(calls);
   }, [games, past.ready, past.weather, weather]);
   const refs = useMemo(() => games.map(hoopsRef), [games]);
-  const props = useBackfillPropPicks("mlb", refs);
+  const props = useMlbPropPicks(refs);
+  const { picks } = useWithMlbSpots(calls, refs, props.season);
   const logo = useMemo(
     () => sideLogos(games, (t) => <MlbLogo team={t} className="size-5" />),
     [games],
@@ -128,16 +131,21 @@ function MlbModelPage() {
           bestBets: {
             items: items,
             footnote:
-              "Tracked from 2027, no ★: about even at real prices over five seasons. Unders: the site's run projection (team ratings, the probable starters' ERA, park) × game-day factors (first-pitch temperature, wind in/out at each park, day game after a night game), against the opening total. Replay of this rule at DraftKings' openers: 2024 +15.0u (+4.1%), 2025 +19.5u (+3.6%), 2026 181-162-20, +2.5u (recorded game weather, from Retrosheet); against the closing total the edge is gone, so bet early.",
+              "★ from 2027: a new home starter (10 or fewer career starts) in a day game after a night game, total 8.5+; and wind blowing in 5+ mph at Wrigley from June on. Both unders, listed below once posted. In the list above: tracked from 2027, no ★, about even at real prices over five seasons. Unders: the site's run projection (team ratings, the probable starters' ERA, park) × game-day factors (first-pitch temperature, wind in/out at each park, day game after a night game), against the opening total. Replay of this rule at DraftKings' openers: 2024 +15.0u (+4.1%), 2025 +19.5u (+3.6%), 2026 181-162-20, +2.5u (recorded game weather, from Retrosheet); against the closing total the edge is gone, so bet early.",
           },
           more: (
             <>
               <LiveResults
                 league="mlb"
                 groups={[
-                  { label: "Unders at the opener (tracked)", test: (p) => p.market === "total" },
+                  { label: "★ New home starter, under", test: (p) => p.tag === "new-starter" },
+                  { label: "★ Wind in at Wrigley, under", test: (p) => p.tag === "wrigley-in" },
+                  {
+                    label: "Unders at the opener (tracked)",
+                    test: (p) => p.market === "total" && !mlbSpotRule(p.tag),
+                  },
                 ]}
-                footnote="Logged by the MLB picks job (4 times a day, March to October) the first time an under qualifies, at that opening total; flat 1u at −110. Beat the close: share of picks posted at a better total than ESPN's closing total, and the average runs."
+                footnote="Logged by the MLB picks job (March to October) the first time an under qualifies, at the total on the board; 1 unit, at the price posted for the ★ rules and −110 for the tracked one. Beat the close: share of picks posted at a better total than ESPN's closing total, and the average runs."
               />
               <TrackedTotalsPanel />
               <ModelDetails title="How the model works, past seasons">

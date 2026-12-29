@@ -8,6 +8,8 @@
  * +5.4%, every season. It doesn't hold at the close: bet early.
  *
  *   npx tsx scripts/picks/mlb-picks.ts <out-dir>      (out-dir = the picks folder on props-site)
+ * Also two ★ unders with their own rules (src/lib/mlb/spots.ts): a new home starter in a day game after a night game,
+ * and wind blowing in at Wrigley from June on.
  *   NTFY_TOPIC=...   optional phone alert for new ★ picks (ntfy.sh)
  *
  * <out-dir>/mlb/<ET day>.json: { day, updated, picks: [{ id, game, tip, market: "total", pick, line
@@ -19,7 +21,9 @@ import { join } from "node:path";
 import { etDayKey } from "../../src/lib/mlb/mlb";
 import { mlbTotalStars, UNDER_STAR_BEFORE, type MlbTotalStar } from "../../src/lib/mlb/mlb-model";
 import { fetchMlbSchedule } from "../../src/lib/mlb/mlb.server";
+import { mlbSpots, type MlbSpot, type SpotTag } from "../../src/lib/mlb/spots";
 import { fetchMlbWeather } from "../../src/lib/mlb/weather.server";
+import { loadPens } from "./mlb-pens";
 
 const OUT = process.argv[2] ?? "picks";
 const TOPIC = process.env.NTFY_TOPIC ?? "";
@@ -33,11 +37,13 @@ export interface MlbSaved {
   pick: string;
   line: number;
   open: number;
-  model: number;
-  edge: number;
+  model: number | null;
+  edge: number | null;
+  /** The under's price when logged (the two pitching and wind rules). */
+  price?: number;
   /** False from the 2027 season: the rule is tracked, not a ★. */
   best: boolean;
-  tag: "star" | "under";
+  tag: "star" | "under" | SpotTag;
   note: string;
   firstSeen: string;
   latest: number | null;
@@ -69,6 +75,29 @@ export function savedFrom(s: MlbTotalStar, stamp: string): MlbSaved {
   };
 }
 
+/** A ★ under from the new-starter or Wrigley rule (src/lib/mlb/spots.ts), at the total and price on the board now. */
+export function savedSpot({ game: g, tag, line, price, note }: MlbSpot, stamp: string): MlbSaved {
+  return {
+    id: `${g.id}-${tag}`,
+    game: `${g.away.team.abbr} @ ${g.home.team.abbr}`,
+    tip: g.date,
+    market: "total",
+    pick: `Under ${line}`,
+    line,
+    open: g.odds?.open?.total ?? line,
+    model: null,
+    edge: null,
+    price,
+    best: true,
+    tag,
+    note,
+    firstSeen: stamp,
+    latest: line,
+    latestAt: stamp,
+    lastSeen: stamp,
+  };
+}
+
 async function main() {
   const games = await fetchMlbSchedule();
   const now = Date.now();
@@ -86,12 +115,19 @@ async function main() {
   const stars = mlbTotalStars(games, weather, now, true).filter((s) =>
     upcoming.some((g) => g.id === s.game.id),
   );
-  console.log(`${upcoming.length} MLB games in the next ${HOURS} h; ${stars.length} ★ unders`);
+  const { state } = await loadPens(join(OUT, ".."));
+  const spots = mlbSpots(upcoming, weather, state, now, games);
+  console.log(
+    `${upcoming.length} MLB games in the next ${HOURS} h; ${stars.length} tracked unders, ${spots.length} ★ unders`,
+  );
   await mkdir(join(OUT, "mlb"), { recursive: true });
   const byDay = new Map<string, MlbSaved[]>();
-  for (const s of stars) {
-    const day = etDayKey(s.game.date);
-    byDay.set(day, [...(byDay.get(day) ?? []), savedFrom(s, stamp)]);
+  for (const p of [
+    ...spots.map((s) => savedSpot(s, stamp)),
+    ...stars.map((s) => savedFrom(s, stamp)),
+  ]) {
+    const day = etDayKey(p.tip);
+    byDay.set(day, [...(byDay.get(day) ?? []), p]);
   }
   const fresh: MlbSaved[] = [];
   const days = new Set([...byDay.keys(), ...upcoming.map((g) => etDayKey(g.date))]);
@@ -107,7 +143,10 @@ async function main() {
     if (!saved.length && !found.length) continue;
     const byId = new Map(saved.map((p) => [p.id, p]));
     for (const p of found) {
-      const old = byId.get(p.id);
+      // one ★ under a game, whichever rule came first
+      const old =
+        byId.get(p.id) ??
+        (p.best ? saved.find((x) => x.best && x.id.split("-")[0] === p.id.split("-")[0]) : null);
       if (old) old.lastSeen = stamp;
       else {
         byId.set(p.id, p);
@@ -115,7 +154,7 @@ async function main() {
       }
     }
     for (const p of byId.values()) {
-      const g = upcoming.find((x) => `${x.id}-total` === p.id);
+      const g = upcoming.find((x) => x.id === p.id.split("-")[0]);
       if (g?.odds?.total != null) {
         p.latest = g.odds.total;
         p.latestAt = stamp;
@@ -130,14 +169,14 @@ async function main() {
   if (!fresh.length) return console.log("no new ★ picks");
   const lines = fresh.map(
     (p) =>
-      `${p.best ? "★ " : ""}${p.pick} · ${p.game} (opened ${p.open}, model ${p.model} runs; ${p.note})`,
+      `${p.best ? "★ " : ""}${p.pick} · ${p.game} (opened ${p.open}${p.model === null ? "" : `, model ${p.model} runs`}; ${p.note})`,
   );
   console.log(lines.join("\n"));
   if (!TOPIC) return;
   const res = await fetch(`https://ntfy.sh/${encodeURIComponent(TOPIC)}`, {
     method: "POST",
     headers: {
-      Title: `MLB tracked unders: ${fresh.length} new`,
+      Title: `MLB unders: ${fresh.length} new`,
       Tags: "baseball",
       Priority: "high",
     },

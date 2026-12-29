@@ -21,12 +21,13 @@ import { progressOf, type Missing, type Progress, type StatNow } from "@/lib/sha
 import { getCfbPropUnders } from "@/lib/cfb/cfb.functions";
 import { getLivePicks } from "@/lib/shared/live-results.functions";
 import { getModelProps } from "@/lib/shared/model-props.functions";
+import type { LeadLeague } from "@/lib/shared/prop-leads";
 import { getPropLeads } from "@/lib/shared/prop-leads.functions";
 
 const NONE: GameBet[] = [];
 
-/** Prop leads on this game (NFL, NBA). */
-export function useLeadBets(league: "nfl" | "nba", gameId: string, enabled = true): GameBet[] {
+/** Prop leads on this game (NFL, NBA, MLB). */
+export function useLeadBets(league: LeadLeague, gameId: string, enabled = true): GameBet[] {
   const q = useQuery({
     queryKey: ["prop-leads"],
     queryFn: () => getPropLeads(),

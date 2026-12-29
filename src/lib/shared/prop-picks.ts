@@ -12,7 +12,7 @@ import type { BackfillPick } from "./backfill";
 import { cfbPropStars, leadStars } from "./game-bets";
 import { modelPropStars, propKey, type ModelPropPick } from "./model-props";
 import { payout, tally, type GameRef, type LinePick, type Result, type Tally } from "./model-tabs";
-import type { LeadPick } from "./prop-leads";
+import type { LeadLeague, LeadPick } from "./prop-leads";
 import {
   starsLive,
   starsOf,
@@ -225,7 +225,7 @@ function firstOf(picks: PropPick[]): PropPick[] {
   });
 }
 
-export function leadPropPicks(picks: LeadPick[], league: "nfl" | "nba"): PropPick[] {
+export function leadPropPicks(picks: LeadPick[], league: LeadLeague): PropPick[] {
   const mine = picks.filter((p) => p.league === league);
   return mine.map((p) =>
     pick({

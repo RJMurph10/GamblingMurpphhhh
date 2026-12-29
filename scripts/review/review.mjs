@@ -546,7 +546,8 @@ export function logRule(league, p) {
   if (league === "nhl")
     return { rested: "nhl-rest", both: "nhl-both", "shots-total": "nhl-total" }[p.tag] ?? null;
   if (league === "wnba") return "wnba-total";
-  if (league === "mlb") return "mlb-under";
+  if (league === "mlb")
+    return { "new-starter": "mlb-new-starter", "wrigley-in": "mlb-wrigley" }[p.tag] ?? "mlb-under";
   return null;
 }
 
