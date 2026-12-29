@@ -8,6 +8,7 @@ vi.mock("@tanstack/react-router", () => ({
 import { openBets } from "./open-bets";
 import { GameBestBets } from "@/components/shared/GameBestBets";
 import {
+  cfbPropStars,
   leadBets,
   loggedBets,
   modelPropBets,
@@ -181,6 +182,19 @@ describe("picks on a game page", () => {
     for (const x of bets) expect(screen.getByText(x.text)).toBeTruthy();
     expect(screen.getByText("win")).toBeTruthy();
     expect(screen.getByText(/aren't proven live yet/)).toBeTruthy();
+  });
+});
+
+describe("college quarterback unders", () => {
+  const at = (avg: number, when = "2026-12-29T22:30Z") => ({ avg, line: 220.5, when });
+  it("gives a backup making a start two stars, a regular starter three", () => {
+    expect(cfbPropStars("Pass yds", at(26.3))).toBe(2);
+    expect(cfbPropStars("Pass yds", at(110.25))).toBe(3);
+    expect(cfbPropStars("Pass yds", at(170))).toBe(3);
+  });
+  it("leaves earlier picks and receivers as they were", () => {
+    expect(cfbPropStars("Pass yds", at(26.3, "2026-12-26T22:30Z"))).toBe(3);
+    expect(cfbPropStars("Rec yds", at(26.3))).toBe(2);
   });
 });
 
