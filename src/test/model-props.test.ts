@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { modelPropsRecord, propKey, type ModelPropPick } from "@/lib/shared/model-props";
+import { modelPropsRecord, passNow, propKey, type ModelPropPick } from "@/lib/shared/model-props";
 
 const pick = (price: number, result?: ModelPropPick["result"]): ModelPropPick => ({
   id: "1",
@@ -40,5 +40,18 @@ describe("the rebound skip list", () => {
     expect(propKey("401", "Nikola Jokić")).toBe("401|nikolajokic");
     expect(propKey("401", "Derrick Jones Jr.")).toBe("401|derrickjones");
     expect(propKey("401", "Karl-Anthony Towns")).toBe("401|karlanthonytowns");
+  });
+});
+
+describe("when to pass on an NBA under", () => {
+  const at = (line: number, price: number) => passNow({ ...pick(-110), now: [line, price] });
+  it("is off once the line drops or the price goes past the limit", () => {
+    expect(at(5.5, -130)).toBe(false);
+    expect(at(5.5, 105)).toBe(false);
+    expect(at(6.5, -150)).toBe(false); // a higher line is better for an under
+    expect(at(4.5, 120)).toBe(true);
+    expect(at(5.5, -135)).toBe(true);
+    expect(passNow(pick(-110))).toBe(false);
+    expect(passNow({ ...pick(-110, "win"), now: [4.5, 100] })).toBe(false);
   });
 });

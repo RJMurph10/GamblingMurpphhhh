@@ -221,17 +221,17 @@ describe("stars by strength", () => {
     expect(at(22, 140, -30).spread?.stars).toBe(2);
   });
 
-  it("gives totals ★★★ at 10+ points off the opener", () => {
+  it("gives totals ★★ at 10+ points off the opener", () => {
     // 7 off with a small spread: only in a conference game since December 27, 2026
     expect(at(10, 147, -10).best).toBeNull();
-    expect(at(10, 147, -10, { conference: true }).best?.stars).toBe(3);
+    expect(at(10, 147, -10, { conference: true }).best?.stars).toBe(2);
     expect(at(10, 147, -10, { date: "2026-12-20T00:00Z" }).best?.stars).toBe(1);
-    expect(at(10, 150, -10).best?.stars).toBe(3);
+    expect(at(10, 150, -10).best?.stars).toBe(2);
   });
 
   it("likes totals with an opening spread of 10.5 to 20 and skips bigger ones", () => {
-    expect(at(12, 147, -10.5).best?.stars).toBe(3);
-    expect(at(18, 147, -20).best?.stars).toBe(3);
+    expect(at(12, 147, -10.5).best?.stars).toBe(2);
+    expect(at(18, 147, -20).best?.stars).toBe(2);
     expect(at(22, 152, -20.5).best).toBeNull();
   });
 });

@@ -8,6 +8,7 @@ import {
   MODEL_PROPS,
   modelPropsRecord,
   modelPropStars,
+  passNow,
   type ModelPropPick,
   type ModelPropsLeague,
   type ModelPropsRecord,
@@ -69,8 +70,16 @@ function PickRow({
               : p.market}
         </p>
         {p.result ? null : (
-          <p className="font-mono text-[10px] text-faint">OK to {odds(p.worst)}</p>
+          <p className="font-mono text-[10px] text-faint">
+            {league === "nba" ? `${p.line} or higher, to ` : "OK to "}
+            {odds(p.worst)}
+          </p>
         )}
+        {league === "nba" && passNow(p) ? (
+          <p className="font-mono text-[10px] text-loss">
+            now {p.now![0]} {odds(p.now![1])} · pass
+          </p>
+        ) : null}
         {best && !p.result ? (
           <p className="font-mono text-[10px] text-acc">
             {best[2]} {best[0]} {odds(best[1])}
@@ -161,7 +170,9 @@ export function ModelPropsPanel({ league }: { league: ModelPropsLeague }) {
         <p>{about}</p>
         <p className="text-[11px] text-faint">
           {caution}
-          {league === "nba" ? ` Assist unders are tracked, not bet: ${recordText(tracked)}.` : ""}
+          {league === "nba"
+            ? ` Assist and rebounds + assists unders are tracked, not bet: ${recordText(tracked)}. Assist unders with a 3+ edge went 575-433 (+6.2%) in the backtest but are about even this season.`
+            : ""}
         </p>
       </div>
 

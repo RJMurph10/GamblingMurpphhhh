@@ -28,7 +28,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 LIVE_FROM = "2026-12-26"
 BOX = "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_player_boxscores/player_box_{}.parquet"
 BETS = {"Rebounds", "Blocks"}  # Assists lost at the lines our log could catch in 2026-27, so it's tracked, not bet
+PAIRS = {"Reb+Ast": ("Rebounds", "Assists")}  # tracked: early lines only (research/props/rebounds_assists.md)
 MIN_EDGE, STAR2 = 0.01, 0.03
+MINUTES_DOWN = -4  # last three games' minutes against his expected minutes
 LOW, HIGH = -180, 160  # prices the test graded
 
 
@@ -72,7 +74,7 @@ def board_rows(upcoming, now):
     for g in open_games(upcoming, now):
         for r in g.get("props") or []:
             name, team, market, line, over, under = r[:6]
-            if market in e.MARKETS and None not in (line, over, under) and LOW <= over <= HIGH and LOW <= under <= HIGH:
+            if (market in e.MARKETS or market in PAIRS) and None not in (line, over, under) and LOW <= over <= HIGH and LOW <= under <= HIGH:
                 if float(chance_of(over) + chance_of(under)) > 1:
                     yield g, name, team, market, line, over, under
 
@@ -161,16 +163,24 @@ def main():
         names = {(n, t): i for i, n, t, _ in who}
         by = {(str(r.gid), r.aid): r for r in d.itertuples()} if len(d) else {}
         have = {(p["id"], e.norm(p["player"]), p["market"]) for p in picks}
+        board = {(str(g["id"]), e.norm(name), market): [line, under] for g, name, team, market, line, over, under in rows}
+        for p in picks:  # where each open pick's line is now, so the site can say when it's too late
+            at = board.get((p["id"], e.norm(p["player"]), p["market"]))
+            if at and not p.get("result"):
+                p["now"] = at
         for g, name, team, market, line, over, under in rows:
             r = by.get((str(g["id"]), names.get((e.norm(name), team))))
             if r is None:
                 continue
-            mu = float(getattr(r, f"proj_{market}"))
+            mu = sum(float(getattr(r, f"proj_{m}")) for m in PAIRS.get(market, (market,)))
             f = float(under_chance(mu, line, over, under, 0.8 * r.ms / r.em, weights[market]))
             edge = f - float(chance_of(under))
-            if market == "Rebounds" and edge < 0:
+            # minutes down: the line already has it, and he tends to get them back. Those unders lost 9.5% a bet, so no
+            # pick, and no ★ from the site's rebound rule either (research/props/rebound_tuning.md)
+            low = r.l3 - r.em <= MINUTES_DOWN
+            if market == "Rebounds" and (edge < 0 or low):
                 against.append(f"{g['id']}|{e.norm(name)}")
-            if edge <= MIN_EDGE or (str(g["id"]), e.norm(name), market) in have:
+            if low or edge <= MIN_EDGE or (str(g["id"]), e.norm(name), market) in have:
                 continue
             picks.append(dict(id=str(g["id"]), date=g["date"], game=g["name"], player=name, team=team, market=market,
                               side="under", line=line, price=under, proj=round(mu, 1), chance=round(f, 3),

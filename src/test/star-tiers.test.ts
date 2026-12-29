@@ -84,7 +84,6 @@ describe("stars from a rule's record", () => {
         .sort();
     expect(at(3)).toEqual([
       "cbb-spread-strong",
-      "cbb-total-strong",
       "cfb-prop-pass",
       "clax-home-dog",
       "nfl-preseason-dog",
@@ -103,6 +102,8 @@ describe("stars from a rule's record", () => {
     expect(reboundStars(false, "2026-12-28T23:30Z")).toBe(1);
     expect(reboundStars(false, "2026-12-29T23:30Z")).toBe(0);
     expect(reboundStars(true, "2026-12-29T23:30Z")).toBe(1);
+    // a rule that loses at the last line before the game is never ★★★
+    expect(starsOf("cbb-total-strong")).toBe(2);
     expect(starsOf("cfb-prop-rec")).toBe(2);
     expect(starsOf("nhl-blocks")).toBe(2);
     expect(starsOf("nfl-underdog")).toBe(2);

@@ -32,15 +32,16 @@ jobs:
           node-version: 22
       - name: Install a browser
         run: |
-          npm i --prefix app --no-save --no-package-lock --no-audit --no-fund --ignore-scripts tsx@4.19.2 playwright@1.56.1 >/dev/null
-          app/node_modules/.bin/playwright install --with-deps --only-shell chromium >/dev/null
+          # beside the app, not in it: npm crashes on the site's own package.json, and the script still finds them here
+          npm i --prefix . --no-save --no-package-lock --no-audit --no-fund --ignore-scripts tsx@4.19.2 playwright@1.56.1 >/dev/null
+          node_modules/.bin/playwright install --with-deps --only-shell chromium >/dev/null
       - name: Save the day's list
         run: |
           url="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
           git clone -q --depth 1 --filter=blob:none --no-checkout --branch props-site "$url" site
           git -C site sparse-checkout set --no-cone '/picks/top/'
           git -C site checkout -q props-site
-          app/node_modules/.bin/tsx app/scripts/top/save-top.ts https://gamblingmurpphhhh.lovable.app site/picks/top
+          node_modules/.bin/tsx --tsconfig app/tsconfig.json app/scripts/top/save-top.ts https://gamblingmurpphhhh.lovable.app site/picks/top
           cd site
           git config user.name "line-history-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

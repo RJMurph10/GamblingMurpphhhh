@@ -65,6 +65,22 @@ describe("top bets of the day", () => {
     expect(sureReturn(undefined)).toBe(0);
   });
 
+  it("puts a rebound under both rules like ahead of the model's others", () => {
+    const list = (when: string) =>
+      rankBets([
+        bet("alone", { stars: 2, rule: "nba-prop", when }),
+        bet("shared", { stars: 2, rule: "nba-prop-strong", when }),
+        bet("shared", { stars: 1, rule: "nba-reb-strong", when }),
+      ]);
+    const now = list("2026-12-30T00:00Z");
+    expect(now.map((b) => [b.key, b.stars])).toEqual([
+      ["shared", 2],
+      ["alone", 2],
+    ]);
+    expect(now[0].note).toBe("Both rebound rules agree");
+    // days before the change keep their order
+    expect(list("2026-12-28T23:00Z").map((b) => b.key)).toEqual(["alone", "shared"]);
+  });
   it("shows one bet per opinion and drops an even clash", () => {
     const a = bet("a", { same: "p", side: "Rebounds|under", stars: 3 });
     const b = bet("b", { same: "p", side: "Reb+Ast|under", stars: 3 });

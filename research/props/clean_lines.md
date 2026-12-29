@@ -14,7 +14,7 @@ under winning 11%+ blind.
 | 2024-25 | 59 | rebound closers in-game, Blocks is another stat |
 | 2024-25 | 58, 59 | NHL blocked shots wrong all season (still left out) |
 
-Clean, in the order used: 2022-23 47, 41, 48; 2023-24 58, 47, 45, 41, 48; 2024-25 58; 2025-26 58, 59; 2026-27 DraftKings.
+Clean, in the order used: 2022-23 47, 41 (48 was dropped later the same day: 109 bets, +2.6u overall); 2023-24 58, 47, 45, 41, 48; 2024-25 58; 2025-26 58, 59; 2026-27 DraftKings.
 
 ## NBA rules, picked again and graded at the clean last line
 | Rule | Record | Units | Return | Seasons up | Stars |
