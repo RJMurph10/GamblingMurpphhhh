@@ -319,7 +319,12 @@ export interface NbaModelRow {
   pred: Prediction;
   /** Upcoming games: the star-absence change already in pred.total, and who. */
   adjust?: { points: number; why: string[] };
-  moneyline: { pick: "home" | "away"; prob: number; result: PickResult | null; units: number | null };
+  moneyline: {
+    pick: "home" | "away";
+    prob: number;
+    result: PickResult | null;
+    units: number | null;
+  };
   spread: {
     pick: "home" | "away";
     line: number;
@@ -440,7 +445,8 @@ export function runNbaModel(
     "nba",
     finals,
     (g) => etDayKey(g.date),
-    (g) => JSON.stringify([g.id, g.date, g.home.team.id, g.away.team.id, g.home.score, g.away.score]),
+    (g) =>
+      JSON.stringify([g.id, g.date, g.home.team.id, g.away.team.id, g.home.score, g.away.score]),
     (before, dayGames) => {
       const table = buildRatings(before, prior);
       const totals = buildTotalRatings(before, prior, Date.parse(dayGames[0].date));
@@ -483,7 +489,14 @@ export interface Record3 {
   roi: number | null;
 }
 
-const emptyRecord = (): Record3 => ({ wins: 0, losses: 0, pushes: 0, units: 0, winPct: null, roi: null });
+const emptyRecord = (): Record3 => ({
+  wins: 0,
+  losses: 0,
+  pushes: 0,
+  units: 0,
+  winPct: null,
+  roi: null,
+});
 
 function add(rec: Record3, result: PickResult | null, units: number | null) {
   if (!result) return;
@@ -609,7 +622,8 @@ export function propRange(stat: NbaStatKey, mean: number): { lo: number; hi: num
   if (!m || !Number.isFinite(mean)) return null;
   const b = m.bins.find((x) => x.upTo === null || mean <= x.upTo) ?? m.bins[m.bins.length - 1];
   if (m.type === "int") return { lo: b.lo, hi: Math.max(b.lo, b.hi) };
-  if (m.type === "offset") return { lo: Math.max(0, Math.round(mean + b.lo)), hi: Math.max(0, Math.round(mean + b.hi)) };
+  if (m.type === "offset")
+    return { lo: Math.max(0, Math.round(mean + b.lo)), hi: Math.max(0, Math.round(mean + b.hi)) };
   return { lo: Math.floor(mean * b.lo), hi: Math.ceil(mean * b.hi) };
 }
 
