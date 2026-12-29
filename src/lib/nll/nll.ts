@@ -106,6 +106,7 @@ export const NLL_BOOKS: Record<string, string> = {
   betrivers: "BetRivers",
   espnbet: "ESPN BET",
   betonlacrosse: "Bet On Lacrosse",
+  actionnetwork: "Action Network",
 };
 export const bookName = (b: string) => NLL_BOOKS[b] ?? b;
 
