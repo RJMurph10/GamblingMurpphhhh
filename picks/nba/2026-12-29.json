@@ -1,6 +1,6 @@
 {
  "day": "2026-12-29",
- "updated": "2026-12-28T23:56:17.500Z",
+ "updated": "2026-12-29T00:00:13.929Z",
  "picks": [
   {
    "id": "401910211-spread",
@@ -15,7 +15,7 @@
    "best": false,
    "firstSeen": "2026-12-28T22:29:31.198Z",
    "latest": -4.5,
-   "latestAt": "2026-12-28T23:55:31.304Z",
+   "latestAt": "2026-12-29T00:00:13.929Z",
    "alerted": false,
    "shop": {
     "book": "DraftKings",
@@ -39,9 +39,18 @@
    "edge": 1.9,
    "best": false,
    "firstSeen": "2026-12-28T23:46:44.409Z",
-   "latest": 1.5,
-   "latestAt": "2026-12-28T23:55:31.304Z",
-   "alerted": false
+   "latest": -1.5,
+   "latestAt": "2026-12-29T00:00:13.929Z",
+   "alerted": false,
+   "shop": {
+    "book": "DraftKings",
+    "line": -1.5,
+    "price": -104,
+    "dkLine": -1.5,
+    "dkPrice": -104,
+    "books": 3,
+    "at": "2026-12-29T00:00:04.198Z"
+   }
   },
   {
    "id": "401910212-total",
@@ -56,8 +65,17 @@
    "best": true,
    "firstSeen": "2026-12-28T23:46:44.409Z",
    "latest": 206.5,
-   "latestAt": "2026-12-28T23:55:31.304Z",
-   "alerted": false
+   "latestAt": "2026-12-29T00:00:13.929Z",
+   "alerted": false,
+   "shop": {
+    "book": "FanDuel",
+    "line": 205.5,
+    "price": -110,
+    "dkLine": 206.5,
+    "dkPrice": -105,
+    "books": 3,
+    "at": "2026-12-29T00:00:04.198Z"
+   }
   },
   {
    "id": "401910214-spread",
@@ -72,7 +90,7 @@
    "best": false,
    "firstSeen": "2026-12-28T23:24:03.905Z",
    "latest": 1.5,
-   "latestAt": "2026-12-28T23:55:31.304Z",
+   "latestAt": "2026-12-29T00:00:13.929Z",
    "alerted": false,
    "shop": {
     "book": "FanDuel",
@@ -97,7 +115,7 @@
    "best": false,
    "firstSeen": "2026-12-28T23:24:03.905Z",
    "latest": 231.5,
-   "latestAt": "2026-12-28T23:55:31.304Z",
+   "latestAt": "2026-12-29T00:00:13.929Z",
    "alerted": false,
    "shop": {
     "book": "FanDuel",
@@ -108,6 +126,22 @@
     "books": 2,
     "at": "2026-12-28T23:46:42.238Z"
    }
+  },
+  {
+   "id": "401910216-spread",
+   "game": "MIL @ OKC",
+   "tip": "2026-12-30T01:00Z",
+   "market": "spread",
+   "pick": "OKC -12.5",
+   "line": -12.5,
+   "open": -12.5,
+   "model": 14.6,
+   "edge": 2.1,
+   "best": false,
+   "firstSeen": "2026-12-29T00:00:13.929Z",
+   "latest": -12.5,
+   "latestAt": "2026-12-29T00:00:13.929Z",
+   "alerted": false
   }
  ]
 }
