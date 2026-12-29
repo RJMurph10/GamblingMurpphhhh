@@ -478,5 +478,303 @@
    ]
   }
  },
- "props": {}
+ "props": {
+  "open": {
+   "at": "2026-12-29T04:59:47.177Z",
+   "provider": 100,
+   "count": 22,
+   "rows": [
+  {"a":"3032979","t":"Total Points","ti":"1","op":[12.5,null,null],"cur":[10.5,null,null],"px":[-123,100]},
+  {"a":"3032979","t":"Total Points","ti":"1","op":[12.5,null,null],"cur":[10.5,null,null],"px":[-103,-128]},
+  {"a":"3135045","t":"Total Points","ti":"1","op":[14.5,null,null],"cur":[14.5,null,null],"px":[-112,-116]},
+  {"a":"3135045","t":"Total Points","ti":"1","op":[14.5,null,null],"cur":[14.5,null,null],"px":[-114,-110]},
+  {"a":"4066218","t":"Total Points","ti":"1","op":[6.5,null,null],"cur":[7.5,null,null],"px":[-108,-126]},
+  {"a":"4066218","t":"Total Points","ti":"1","op":[6.5,null,null],"cur":[7.5,null,null],"px":[-118,-101]},
+  {"a":"4396971","t":"Total Points","ti":"1","op":[15.5,null,null],"cur":[15.5,null,null],"px":[-114,-119]},
+  {"a":"4396971","t":"Total Points","ti":"1","op":[15.5,null,null],"cur":[15.5,null,null],"px":[-112,-107]},
+  {"a":"4433249","t":"Total Points","ti":"1","op":[7.5,null,null],"cur":[8.5,null,null],"px":[107,-124]},
+  {"a":"4433249","t":"Total Points","ti":"1","op":[7.5,null,null],"cur":[8.5,null,null],"px":[-137,-103]},
+  {"a":"4433287","t":"Total Points","ti":"1","op":[20.5,null,null],"cur":[21.5,null,null],"px":[-107,-108]},
+  {"a":"4433287","t":"Total Points","ti":"1","op":[20.5,null,null],"cur":[21.5,null,null],"px":[-119,-118]},
+  {"a":"4576060","t":"Total Points","ti":"1","op":[4.5,null,null],"cur":[4.5,null,null],"px":[-109,-118]},
+  {"a":"4576060","t":"Total Points","ti":"1","op":[4.5,null,null],"cur":[4.5,null,null],"px":[-117,-108]},
+  {"a":"3032979","t":"Total 3-Point Field Goals","ti":"4","op":[1.5,null,null],"cur":[1.5,null,null],"px":[143,136]},
+  {"a":"3032979","t":"Total 3-Point Field Goals","ti":"4","op":[1.5,null,null],"cur":[1.5,null,null],"px":[-189,-180]},
+  {"a":"3135045","t":"Total 3-Point Field Goals","ti":"4","op":[2.5,null,null],"cur":[2.5,null,null],"px":[-124,-157]},
+  {"a":"3135045","t":"Total 3-Point Field Goals","ti":"4","op":[2.5,null,null],"cur":[2.5,null,null],"px":[-106,119]},
+  {"a":"4396971","t":"Total 3-Point Field Goals","ti":"4","op":[2.5,null,null],"cur":[2.5,null,null],"px":[114,132]},
+  {"a":"4396971","t":"Total 3-Point Field Goals","ti":"4","op":[2.5,null,null],"cur":[2.5,null,null],"px":[-150,-174]},
+  {"a":"4433287","t":"Total 3-Point Field Goals","ti":"4","op":[2.5,null,null],"cur":[2.5,null,null],"px":[-156,-168]},
+  {"a":"4433287","t":"Total 3-Point Field Goals","ti":"4","op":[2.5,null,null],"cur":[2.5,null,null],"px":[118,127]}
+ ],
+   "sample": [
+    {
+     "competition": {
+      "id": "401910212"
+     },
+     "athlete": {
+      "id": "3032979"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "1",
+      "name": "Total Points"
+     },
+     "odds": {
+      "american": {
+       "value": "-123",
+       "open": "+100"
+      },
+      "decimal": {
+       "value": "1.81",
+       "open": "2.00"
+      },
+      "fraction": {
+       "value": "100/123",
+       "open": "1/1"
+      },
+      "total": {
+       "value": "10.5",
+       "open": "12.5"
+      }
+     },
+     "lastUpdated": "2026-12-29T07:56Z",
+     "current": {
+      "target": {
+       "value": 10.5,
+       "displayValue": "10.5"
+      }
+     },
+     "open": {
+      "target": {
+       "value": 12.5,
+       "displayValue": "12.5"
+      }
+     }
+    },
+    {
+     "competition": {
+      "id": "401910212"
+     },
+     "athlete": {
+      "id": "3032979"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "1",
+      "name": "Total Points"
+     },
+     "odds": {
+      "american": {
+       "value": "-103",
+       "open": "-128"
+      },
+      "decimal": {
+       "value": "1.97",
+       "open": "1.78"
+      },
+      "fraction": {
+       "value": "100/103",
+       "open": "25/32"
+      },
+      "total": {
+       "value": "10.5",
+       "open": "12.5"
+      }
+     },
+     "lastUpdated": "2026-12-29T07:56Z",
+     "current": {
+      "target": {
+       "value": 10.5,
+       "displayValue": "10.5"
+      }
+     },
+     "open": {
+      "target": {
+       "value": 12.5,
+       "displayValue": "12.5"
+      }
+     }
+    }
+   ]
+  },
+  "latest": {
+   "at": "2026-12-29T04:59:47.177Z",
+   "count": 22,
+   "rows": [
+  {"a":"3032979","t":"Total Points","ti":"1","op":[12.5,null,null],"cur":[10.5,null,null],"px":[-123,100]},
+  {"a":"3032979","t":"Total Points","ti":"1","op":[12.5,null,null],"cur":[10.5,null,null],"px":[-103,-128]},
+  {"a":"3135045","t":"Total Points","ti":"1","op":[14.5,null,null],"cur":[14.5,null,null],"px":[-112,-116]},
+  {"a":"3135045","t":"Total Points","ti":"1","op":[14.5,null,null],"cur":[14.5,null,null],"px":[-114,-110]},
+  {"a":"4066218","t":"Total Points","ti":"1","op":[6.5,null,null],"cur":[7.5,null,null],"px":[-108,-126]},
+  {"a":"4066218","t":"Total Points","ti":"1","op":[6.5,null,null],"cur":[7.5,null,null],"px":[-118,-101]},
+  {"a":"4396971","t":"Total Points","ti":"1","op":[15.5,null,null],"cur":[15.5,null,null],"px":[-114,-119]},
+  {"a":"4396971","t":"Total Points","ti":"1","op":[15.5,null,null],"cur":[15.5,null,null],"px":[-112,-107]},
+  {"a":"4433249","t":"Total Points","ti":"1","op":[7.5,null,null],"cur":[8.5,null,null],"px":[107,-124]},
+  {"a":"4433249","t":"Total Points","ti":"1","op":[7.5,null,null],"cur":[8.5,null,null],"px":[-137,-103]},
+  {"a":"4433287","t":"Total Points","ti":"1","op":[20.5,null,null],"cur":[21.5,null,null],"px":[-107,-108]},
+  {"a":"4433287","t":"Total Points","ti":"1","op":[20.5,null,null],"cur":[21.5,null,null],"px":[-119,-118]},
+  {"a":"4576060","t":"Total Points","ti":"1","op":[4.5,null,null],"cur":[4.5,null,null],"px":[-109,-118]},
+  {"a":"4576060","t":"Total Points","ti":"1","op":[4.5,null,null],"cur":[4.5,null,null],"px":[-117,-108]},
+  {"a":"3032979","t":"Total 3-Point Field Goals","ti":"4","op":[1.5,null,null],"cur":[1.5,null,null],"px":[143,136]},
+  {"a":"3032979","t":"Total 3-Point Field Goals","ti":"4","op":[1.5,null,null],"cur":[1.5,null,null],"px":[-189,-180]},
+  {"a":"3135045","t":"Total 3-Point Field Goals","ti":"4","op":[2.5,null,null],"cur":[2.5,null,null],"px":[-124,-157]},
+  {"a":"3135045","t":"Total 3-Point Field Goals","ti":"4","op":[2.5,null,null],"cur":[2.5,null,null],"px":[-106,119]},
+  {"a":"4396971","t":"Total 3-Point Field Goals","ti":"4","op":[2.5,null,null],"cur":[2.5,null,null],"px":[114,132]},
+  {"a":"4396971","t":"Total 3-Point Field Goals","ti":"4","op":[2.5,null,null],"cur":[2.5,null,null],"px":[-150,-174]},
+  {"a":"4433287","t":"Total 3-Point Field Goals","ti":"4","op":[2.5,null,null],"cur":[2.5,null,null],"px":[-156,-168]},
+  {"a":"4433287","t":"Total 3-Point Field Goals","ti":"4","op":[2.5,null,null],"cur":[2.5,null,null],"px":[118,127]}
+ ]
+  }
+ },
+ "names": {
+  "6478": [
+   "Nikola Vucevic",
+   "ORL"
+  ],
+  "2583632": [
+   "Royce O'Neale",
+   "CHA"
+  ],
+  "3032979": [
+   "Dennis Schroder",
+   "CHA"
+  ],
+  "3133635": [
+   "Jevon Carter",
+   "ORL"
+  ],
+  "3135045": [
+   "Grayson Allen",
+   "CHA"
+  ],
+  "4065654": [
+   "Jonathan Isaac",
+   "ORL"
+  ],
+  "4066218": [
+   "Grant Williams",
+   "CHA"
+  ],
+  "4066320": [
+   "Desmond Bane",
+   "ORL"
+  ],
+  "4277847": [
+   "Wendell Carter Jr.",
+   "ORL"
+  ],
+  "4278572": [
+   "Jamal Cain",
+   "ORL"
+  ],
+  "4348700": [
+   "Goga Bitadze",
+   "ORL"
+  ],
+  "4395651": [
+   "Coby White",
+   "CHA"
+  ],
+  "4396971": [
+   "Naz Reid",
+   "CHA"
+  ],
+  "4397140": [
+   "Kevin Porter Jr.",
+   "ORL"
+  ],
+  "4397204": [
+   "Colin Castleton",
+   "ORL"
+  ],
+  "4432165": [
+   "Jalen Suggs",
+   "ORL"
+  ],
+  "4432573": [
+   "Paolo Banchero",
+   "ORL"
+  ],
+  "4433249": [
+   "Moussa Diabate",
+   "CHA"
+  ],
+  "4433287": [
+   "Brandon Miller",
+   "CHA"
+  ],
+  "4566434": [
+   "Franz Wagner",
+   "ORL"
+  ],
+  "4576060": [
+   "Ryan Kalkbrenner",
+   "CHA"
+  ],
+  "4593034": [
+   "Alex Morales",
+   "ORL"
+  ],
+  "4602025": [
+   "Sion James",
+   "CHA"
+  ],
+  "4684269": [
+   "Kylan Boswell",
+   "CHA"
+  ],
+  "4701225": [
+   "PJ Hall",
+   "CHA"
+  ],
+  "4702382": [
+   "Tristan da Silva",
+   "ORL"
+  ],
+  "4712849": [
+   "Anthony Black",
+   "ORL"
+  ],
+  "5060701": [
+   "Christian Anderson",
+   "CHA"
+  ],
+  "5061575": [
+   "Kon Knueppel",
+   "CHA"
+  ],
+  "5107251": [
+   "Izaiyah Nelson",
+   "ORL"
+  ],
+  "5176517": [
+   "Michael Ajayi",
+   "CHA"
+  ],
+  "5211176": [
+   "Tidjane Salaun",
+   "CHA"
+  ],
+  "5214637": [
+   "Noah Penda",
+   "ORL"
+  ],
+  "5239561": [
+   "Jase Richardson",
+   "ORL"
+  ],
+  "5239590": [
+   "Liam McNeeley",
+   "CHA"
+  ],
+  "5281370": [
+   "Hannes Steinbach",
+   "CHA"
+  ]
+ }
 }

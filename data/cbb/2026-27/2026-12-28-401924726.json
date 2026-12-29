@@ -7,7 +7,7 @@
   "id": "172",
   "abbr": "COR",
   "name": "Cornell Big Red",
-  "score": 61
+  "score": 64
  },
  "home": {
   "id": "264",
@@ -18,7 +18,7 @@
  "neutral": false,
  "venue": "Alaska Airlines Arena",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-26T22:50:18.325Z",
@@ -852,5 +852,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 64,
+  "home": 85
+ }
 }
