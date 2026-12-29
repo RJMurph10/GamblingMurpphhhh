@@ -7,18 +7,18 @@
   "id": "2241",
   "abbr": "GWEB",
   "name": "Gardner-Webb Runnin' Bulldogs",
-  "score": 29
+  "score": 38
  },
  "home": {
   "id": "2579",
   "abbr": "SC",
   "name": "South Carolina Gamecocks",
-  "score": 93
+  "score": 107
  },
  "neutral": false,
  "venue": "Colonial Life Arena",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-28T16:58:03.403Z",
@@ -770,5 +770,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 38,
+  "home": 107
+ }
 }
