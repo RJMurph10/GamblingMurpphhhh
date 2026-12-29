@@ -63,6 +63,7 @@ const nhlNav = [
 const mlbNav = [
   { to: "/mlb", label: "Dashboard" },
   { to: "/mlb/teams", label: "Teams" },
+  { to: "/mlb/players", label: "Players" },
   { to: "/mlb/games", label: "Games" },
   { to: "/mlb/props", label: "Props" },
   { to: "/mlb/model", label: "Model" },
@@ -71,6 +72,7 @@ const mlbNav = [
 const cbbNav = [
   { to: "/cbb", label: "Dashboard" },
   { to: "/cbb/teams", label: "Teams" },
+  { to: "/cbb/players", label: "Players" },
   { to: "/cbb/games", label: "Games" },
   { to: "/cbb/model", label: "Model" },
 ] as const;
@@ -102,6 +104,7 @@ const wnbaNav = [
 const wcbbNav = [
   { to: "/wcbb", label: "Dashboard" },
   { to: "/wcbb/teams", label: "Teams" },
+  { to: "/wcbb/players", label: "Players" },
   { to: "/wcbb/games", label: "Games" },
   { to: "/wcbb/model", label: "Model" },
 ] as const;
@@ -116,6 +119,7 @@ const cbaseNav = [
 const claxNav = [
   { to: "/clax", label: "Dashboard" },
   { to: "/clax/teams", label: "Teams" },
+  { to: "/clax/players", label: "Players" },
   { to: "/clax/games", label: "Games" },
   { to: "/clax/model", label: "Model" },
 ] as const;

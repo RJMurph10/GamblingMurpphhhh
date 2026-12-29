@@ -1,22 +1,15 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
-import { PlayersIndex } from "@/components/shared/PlayersIndex";
-import { getLeaguePlayers } from "@/lib/shared/espn.functions";
-import type { LeaguePlayer } from "@/lib/shared/league-players.server";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { PlayerRanks } from "@/components/shared/PlayerRanks";
+import { AbbrLogo } from "@/components/shared/TeamText";
 
 export const Route = createFileRoute("/players/")({
   head: () => ({
     meta: [
-      { title: "Player Search — GamblingNFL" },
+      { title: "Players — GamblingNFL" },
       {
         name: "description",
         content:
-          "Search NFL players by name or team and filter by position, with stats that fit each position: offense, defense, kickers and punters.",
-      },
-      { property: "og:title", content: "Player Search — GamblingNFL" },
-      {
-        property: "og:description",
-        content: "Searchable player index with position-specific season stats.",
+          "Every NFL player graded and ranked, overall and by position, with this season and past seasons.",
       },
     ],
   }),
@@ -24,18 +17,20 @@ export const Route = createFileRoute("/players/")({
 });
 
 function PlayersPage() {
-  const { data: live, isError } = useQuery<LeaguePlayer[]>({
-    queryKey: ["league-players"],
-    queryFn: () => getLeaguePlayers(),
-    staleTime: 5 * 60 * 1000,
-    retry: 1,
-  });
   return (
-    <PlayersIndex
-      live={live}
-      isError={isError}
-      useSample
-      liveLabel={(n) => `${n} players · ESPN 2026`}
+    <PlayerRanks
+      league="nfl"
+      eyebrow="National Football League"
+      logo={(p) => <AbbrLogo league="nfl" abbr={p.team} className="size-6" />}
+      link={(p, name) =>
+        p.id ? (
+          <Link to="/players/$playerId" params={{ playerId: p.id }} className="hover:text-acc">
+            {name}
+          </Link>
+        ) : (
+          name
+        )
+      }
     />
   );
 }
