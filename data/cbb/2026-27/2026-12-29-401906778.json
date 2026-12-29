@@ -395,16 +395,17 @@
    ]
   },
   "close": {
-   "at": "2026-12-29T21:57:12.296Z",
+   "at": "2026-12-29T22:13:38.203Z",
    "scoreboard": [
     {
      "provider": {
       "id": "100",
       "name": "DraftKings",
-      "priority": 1
+      "priority": 1,
+      "displayName": "DraftKings"
      },
      "details": "FLA -40.5",
-     "overUnder": 147.5,
+     "overUnder": 146.5,
      "spread": -40.5,
      "awayTeamOdds": {
       "favorite": false,
@@ -553,8 +554,8 @@
       "shortDisplayName": "Total",
       "over": {
        "close": {
-        "line": "o147.5",
-        "odds": "-107",
+        "line": "o146.5",
+        "odds": "-106",
         "link": {
          "language": "en-US",
          "rel": [
@@ -562,7 +563,7 @@
           "desktop",
           "bets"
          ],
-         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35247072%3Foutcomes%3D0OU87806844O14750_1",
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35247072%3Foutcomes%3D0OU87806844O14650_1",
          "text": "Over Odds",
          "shortText": "Over Odds",
          "isExternal": true,
@@ -575,7 +576,7 @@
            "gameId": 401906778,
            "betSide": "over",
            "betType": "straight",
-           "betDetails": "Over:147.5"
+           "betDetails": "Over:146.5"
           }
          }
         }
@@ -587,8 +588,8 @@
       },
       "under": {
        "close": {
-        "line": "u147.5",
-        "odds": "-113",
+        "line": "u146.5",
+        "odds": "-115",
         "link": {
          "language": "en-US",
          "rel": [
@@ -596,7 +597,7 @@
           "desktop",
           "bets"
          ],
-         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35247072%3Foutcomes%3D0OU87806844U14750_3",
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35247072%3Foutcomes%3D0OU87806844U14650_3",
          "text": "Under Odds",
          "shortText": "Under Odds",
          "isExternal": true,
@@ -609,7 +610,7 @@
            "gameId": 401906778,
            "betSide": "under",
            "betType": "straight",
-           "betDetails": "Under:147.5"
+           "betDetails": "Under:146.5"
           }
          }
         }
@@ -661,14 +662,14 @@
     {
      "provider": {
       "id": "100",
-      "name": "DraftKings",
+      "name": "Draft Kings",
       "priority": 1
      },
      "details": "FLA -40.5",
-     "overUnder": 147.5,
+     "overUnder": 146.5,
      "spread": -40.5,
-     "overOdds": -107,
-     "underOdds": -113,
+     "overOdds": -106,
+     "underOdds": -115,
      "awayTeamOdds": {
       "favorite": false,
       "underdog": true,
@@ -786,24 +787,24 @@
      },
      "current": {
       "over": {
-       "value": 1.93,
-       "displayValue": "100/107",
-       "alternateDisplayValue": "-107",
-       "decimal": 1.93,
-       "fraction": "100/107",
-       "american": "-107"
+       "value": 1.94,
+       "displayValue": "50/53",
+       "alternateDisplayValue": "-106",
+       "decimal": 1.94,
+       "fraction": "50/53",
+       "american": "-106"
       },
       "under": {
-       "value": 1.88,
-       "displayValue": "100/113",
-       "alternateDisplayValue": "-113",
-       "decimal": 1.88,
-       "fraction": "100/113",
-       "american": "-113"
+       "value": 1.86,
+       "displayValue": "20/23",
+       "alternateDisplayValue": "-115",
+       "decimal": 1.86,
+       "fraction": "20/23",
+       "american": "-115"
       },
       "total": {
-       "alternateDisplayValue": "147.5",
-       "american": "147.5"
+       "alternateDisplayValue": "146.5",
+       "american": "146.5"
       }
      }
     }
