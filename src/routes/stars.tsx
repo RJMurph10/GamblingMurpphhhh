@@ -5,6 +5,7 @@ import { PageTitle, Panel, PanelHeader } from "@/components/shared/booth";
 import { getNextManUp } from "@/lib/nfl/next-man-up.functions";
 import { getRushUnders } from "@/lib/nfl/rush-unders.functions";
 import { getWeatherUnders } from "@/lib/nfl/weather-unders.functions";
+import { NHL_TRACKED } from "@/lib/shared/game-bets";
 import { liveRecord } from "@/lib/shared/live-results";
 import { getLivePicks } from "@/lib/shared/live-results.functions";
 import { leadRecord } from "@/lib/shared/prop-leads";
@@ -81,8 +82,10 @@ function useLive(): Partial<Record<TierRuleId, [number, number]>> {
     add("nfl-weather-qb", weather?.record.qb.live);
     add("nfl-weather-wr", weather?.record.wr.live);
     if (Array.isArray(nhl)) {
-      const r = liveRecord(nhl.filter((p) => p.tag === "rested"));
-      out["nhl-rest"] = [r.wins + r.losses, r.units];
+      for (const [tag, id] of Object.entries(NHL_TRACKED)) {
+        const r = liveRecord(nhl.filter((p) => p.tag === tag));
+        out[id] = [r.wins + r.losses, r.units];
+      }
     }
     for (const [id] of RULES) {
       if (!id.startsWith("lead-") || !leads) continue;

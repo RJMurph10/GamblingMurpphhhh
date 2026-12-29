@@ -13,6 +13,7 @@ import { BetOfTheDay, TopBetList } from "@/components/shared/TopBets";
 import { RecordPanel } from "@/components/home/RecordPanel";
 import { useAllModels } from "@/components/home/use-all-models";
 import { usePreseasonBets, useYearBets } from "@/components/home/use-year-bets";
+import { notLive } from "@/lib/shared/past-bets";
 import {
   addDays,
   addToLeagues,
@@ -215,11 +216,11 @@ function CalendarPage() {
   const pre = usePreseasonBets();
   const preDays = useMemo(() => {
     const by: Record<string, TopBet[]> = {};
-    for (const b of pre.data ?? []) (by[b.league] ??= []).push(b);
+    for (const b of notLive(pre.data ?? [], liveBets ?? [])) (by[b.league] ??= []).push(b);
     return Object.fromEntries(
       Object.entries(by).map(([id, list]) => [id, daysOfBets(list)]),
     ) as LeagueDays;
-  }, [pre.data]);
+  }, [pre.data, liveBets]);
   const every = useMemo(() => {
     const live: LeagueDays = {};
     for (const m of shown ?? []) if (m.days) live[m.league] = m.days;
@@ -499,11 +500,14 @@ function CalendarPage() {
         opener (3 points and half a point), about what could be bet when picks went out. Past
         seasons&apos; NBA, NHL and WNBA props count at the last line before the game, from
         sportsbooks whose saved lines check out. This season&apos;s NBA props from before a rule
-        went live still count at the opening line. Still missing: NHL 2024-25, and NBA and NHL props
-        after early December 2025 (no good lines saved). NFL and NHL preseason, MLB spring training
-        and NBA Summer League count under their leagues: all backtest, from rules found on December
-        28, 2026 in these same games. Spring training and NHL preseason 2026 had no saved prices, so
-        they use the usual past price (−110 and −125).
+        went live still count at the opening line. NHL moneylines, totals and saves unders come from
+        a model built on December 28, 2026, and count at the opening or first saved line, so all of
+        those before that day are a backtest; moneylines and saves are still being tracked. Still
+        missing: NHL blocked shots in 2024-25, and NBA and NHL props after early December 2025 (no
+        good lines saved). NFL and NHL preseason, MLB spring training and NBA Summer League count
+        under their leagues: all backtest, from rules found on December 28, 2026 in these same
+        games. Spring training and NHL preseason 2026 had no saved prices, so they use the usual
+        past price (−110 and −125).
       </p>
     </>
   );

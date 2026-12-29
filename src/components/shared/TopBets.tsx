@@ -134,9 +134,13 @@ function BetRow({ b, rank, s }: { b: TopBet; rank: number | null; s?: BetStatus 
       ) : null}
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm">
-          <span className="font-mono text-acc" aria-label={`${b.stars} stars`}>
-            {"★".repeat(b.stars)}
-          </span>
+          {b.unranked ? (
+            <span className="font-mono text-[10px] uppercase text-faint">Tracked</span>
+          ) : (
+            <span className="font-mono text-acc" aria-label={`${b.stars} stars`}>
+              {"★".repeat(b.stars)}
+            </span>
+          )}
           {b.team ? <AbbrLogo league={b.league} abbr={b.team} /> : null}
           <span className="font-semibold">{b.player ?? b.text}</span>
           {!b.player && b.price !== null ? (

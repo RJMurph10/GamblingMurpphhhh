@@ -29,14 +29,17 @@ import { liveRecord } from "@/lib/shared/live-results";
 import { addDays, daysOfBets, daysOfRows, type Days } from "@/lib/shared/calendar";
 import type { HomeModel } from "@/lib/shared/home-models";
 import { topFromLines, topFromProps, type TopBet } from "@/lib/shared/top-bets";
+import { nhlCounted } from "@/lib/shared/game-bets";
 import { useNhlSchedule } from "@/lib/nhl/use-nhl";
 import {
   useBackfillPropPicks,
+  useMlbPropPicks,
   useCfbPropPicks,
   useNbaPropPicks,
   useNflPropPicks,
   useNhlPropPicks,
 } from "@/components/shared/use-prop-picks";
+import { useWithMlbSpots } from "@/components/mlb/use-mlb-spots";
 import {
   footballLines,
   footballRef,
@@ -360,38 +363,40 @@ export function MlbProbe({ report }: { report: Report }) {
   const past = useMlbPastWeather(games);
   // the forecasts, for today's picks
   const { weather: ahead } = useMlbWeather(games);
-  const ready = !isLoading && games.length > 0 && past.ready;
+  const graded = !isLoading && games.length > 0 && past.ready;
+  const refs = useMemo(() => games.map(hoopsRef), [games]);
+  const props = useMlbPropPicks(refs);
+  const replay = useMemo(() => {
+    const calls: Parameters<typeof mlbLines>[0] = [];
+    if (graded)
+      gradeMlbSeason(games, undefined, { ...past.weather, ...ahead }, (c) => calls.push(c));
+    return mlbLines(calls);
+  }, [graded, games, past.weather, ahead]);
+  const { picks, spots, loading } = useWithMlbSpots(replay, refs, props.season);
+  const ready = graded && !props.loading && !loading;
   const value = useMemo(() => {
     if (!ready) return null;
-    // one replay for the record and its chart: a replay per day took phones longer than the page waits
-    const calls: Parameters<typeof mlbLines>[0] = [];
-    const { stars, starLine } = gradeMlbSeason(
-      games,
-      undefined,
-      { ...past.weather, ...ahead },
-      (c) => calls.push(c),
-    );
-    const pts = starLine.map(([d, u]) => [Date.parse(d), u] as [number, number]);
     const dates = games.filter((g) => g.status === "final").map((g) => g.date);
-    // the running total's steps are the bets
-    const bets = starLine.map(([when, u], i) => {
-      const units = u - (i ? starLine[i - 1][1] : 0);
-      return { when, result: units > 0 ? "win" : units < 0 ? "loss" : "push", units };
-    });
-    return model(
+    const all = spots
+      .filter((p) => p.result)
+      .map((p) => ({ when: p.game.when, result: p.result!, units: p.units }))
+      .sort((a, b) => a.when.localeCompare(b.when));
+    let sum = 0;
+    return withProps(
       "mlb",
-      stars,
-      pts,
+      recOf(tally(spots)),
+      all.map((b) => [Date.parse(b.when), (sum += b.units)] as [number, number]),
+      props.picks,
       seasonOf(dates),
-      daysOfBets(bets),
-      topFromLines("mlb", mlbLines(calls)),
+      daysOfBets(all),
+      topFromLines("mlb", picks),
     );
-  }, [ready, games, past.weather, ahead]);
+  }, [ready, games, spots, picks, props.picks]);
   useReport(ready, value, report);
   return null;
 }
 
-/** The NHL: the logged moneylines at the logged price, plus its ★ props (blocked shots unders). */
+/** The NHL: the logged picks that count, at the logged price, plus its ★ props (blocked shots unders). */
 export function NhlProbe({ report }: { report: Report }) {
   const q = useQuery({
     queryKey: ["live-picks", "nhl"],
@@ -403,7 +408,7 @@ export function NhlProbe({ report }: { report: Report }) {
   const props = useNhlPropPicks(refs);
   const ready = !q.isLoading && !isLoading && !props.loading;
   const value = useMemo(() => {
-    const picks = (q.data ?? []).filter((p) => p.market === "moneyline" && p.best);
+    const picks = nhlCounted(q.data ?? []);
     const days = [...new Set(picks.filter((p) => p.result).map((p) => p.day))].sort();
     const pts = days.map(
       (d) =>

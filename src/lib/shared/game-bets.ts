@@ -4,7 +4,7 @@
  * its model; src/components/shared/GameBestBets.tsx draws them.
  */
 import { isStrongWind } from "@/lib/nfl/wind-stars";
-import { LEADS, leadRecord, type LeadPick } from "./prop-leads";
+import { LEADS, leadRecord, type LeadLeague, type LeadPick } from "./prop-leads";
 import type { TrackedProp } from "./bet-progress";
 import { liveRecord, type LivePick } from "./live-results";
 import { modelPropStars, propKey, type ModelPropPick } from "./model-props";
@@ -114,7 +114,7 @@ export function leadStars(picks: LeadPick[], lead: string): StarCount {
 }
 
 /** Prop leads on one game. */
-export function leadBets(picks: LeadPick[], league: "nfl" | "nba", gameId: string): GameBet[] {
+export function leadBets(picks: LeadPick[], league: LeadLeague, gameId: string): GameBet[] {
   return picks
     .filter((p) => p.league === league && p.id === gameId)
     .map((p) => {
@@ -259,10 +259,22 @@ const TAGS: Record<string, string> = {
   wind: "Under in 10+ mph wind",
   linc: "Calm night at the Linc: the over",
   rest: "Week 18: a playoff team rests its quarterback",
+  "new-starter": "New home starter, day game after a night game",
+  "wrigley-in": "Wind blowing in at Wrigley",
+  "model-under": "Totals model likes the under",
 };
 
+/** MLB unders logged by their own rule (src/lib/mlb/spots.ts), by tag. */
+export const MLB_SPOTS = {
+  "new-starter": "mlb-new-starter",
+  "wrigley-in": "mlb-wrigley",
+  "model-under": "mlb-under",
+} as const satisfies Record<string, TierRuleId>;
+export const mlbSpotRule = (tag: string | undefined): TierRuleId | null =>
+  MLB_SPOTS[tag as keyof typeof MLB_SPOTS] ?? null;
+
 const loggedStars = (league: "nfl" | "nhl" | "mlb", p: LivePick) => {
-  if (league === "mlb") return starsOf("mlb-under");
+  if (league === "mlb") return starsOf(mlbSpotRule(p.tag) ?? "mlb-under");
   // the note starts with the wind: "16 mph · rain"
   if (p.tag === "wind" && isStrongWind(parseFloat(p.note ?? "") || null, p.tip))
     return starsOf("nfl-wind-strong");
@@ -270,22 +282,56 @@ const loggedStars = (league: "nfl" | "nhl" | "mlb", p: LivePick) => {
   return id in TIER_RULES ? starsOf(id as TierRuleId) : 1;
 };
 
-/** NHL: the rested home team's stars now. None until it's ahead on enough live picks. */
-export function restStars(picks: LivePick[]): StarCount {
-  const r = liveRecord(picks.filter((p) => p.tag === "rested"));
-  return trackedStars("nhl-rest", [r.wins + r.losses, r.units]);
+/** NHL picks logged to be tracked, by tag: the rule each belongs to. */
+export const NHL_TRACKED = {
+  rested: "nhl-rest",
+  both: "nhl-both",
+  "shots-total": "nhl-total",
+} as const;
+export type NhlTag = keyof typeof NHL_TRACKED;
+export const isNhlTag = (t: string | undefined): t is NhlTag => !!t && t in NHL_TRACKED;
+/** A tracked NHL rule's stars now: none until it's ahead on enough live picks. */
+export function nhlTagStars(picks: LivePick[], tag: NhlTag): StarCount {
+  const r = liveRecord(picks.filter((p) => p.tag === tag));
+  return trackedStars(NHL_TRACKED[tag], [r.wins + r.losses, r.units]);
 }
 
 /**
- * NHL: one moneyline a game. The rest rule and the model on the same team share a line; on opposite teams the
- * model's pick shows, which has the better record.
+ * The logged NHL picks that count: the ★ moneylines, and a tracked rule's once it has earned its star. One moneyline a
+ * game, the strongest rule's.
+ */
+export function nhlCounted(picks: LivePick[]): LivePick[] {
+  const on = new Set(
+    (Object.keys(NHL_TRACKED) as NhlTag[]).filter((t) => nhlTagStars(picks, t) > 0),
+  );
+  const list = picks.filter((p) => (isNhlTag(p.tag) ? on.has(p.tag) : p.best));
+  const rank = (p: LivePick) => (p.tag === "both" ? 0 : p.tag === "rested" ? 2 : 1);
+  const best = new Map<string, LivePick>();
+  for (const p of list) {
+    const id = `${p.id.split("-")[0]}|${p.market}`;
+    const had = best.get(id);
+    if (!had || rank(p) < rank(had)) best.set(id, p);
+  }
+  return [...best.values()];
+}
+
+/** NHL: the rested home team's stars now. None until it's ahead on enough live picks. */
+export function restStars(picks: LivePick[]): StarCount {
+  return nhlTagStars(picks, "rested");
+}
+
+/**
+ * NHL: one moneyline a game, the strongest rule's: both models, then the older one alone, then rest. The rest rule on the
+ * same team shares its line; on the other team it doesn't show.
  */
 function oneMoneyline(list: LivePick[]): { p: LivePick; also: boolean }[] {
-  const star = list.find((p) => p.tag !== "rested");
-  const rest = list.find((p) => p.tag === "rested");
-  if (star && rest)
-    return list.filter((p) => p !== rest).map((p) => ({ p, also: p.pick === rest.pick }));
-  return list.map((p) => ({ p, also: false }));
+  const ml = list.filter((p) => p.market === "moneyline");
+  const top =
+    ml.find((p) => p.tag === "both") ?? ml.find((p) => p.tag !== "rested") ?? ml.find(Boolean);
+  const rest = ml.find((p) => p.tag === "rested");
+  return list
+    .filter((p) => p === top || p.market !== "moneyline")
+    .map((p) => ({ p, also: p === top && !!rest && rest !== top && rest.pick === top.pick }));
 }
 const REST_WHY = "Rested home team vs a team on a back-to-back";
 
@@ -296,23 +342,35 @@ export function loggedBets(
   gameId: string,
 ): GameBet[] {
   const list = picks.filter(
-    (p) => (p.best || p.tag === "rested") && !p.dropped && p.id.startsWith(`${gameId}-`),
+    (p) =>
+      (p.best || (league === "nhl" && isNhlTag(p.tag))) &&
+      !p.dropped &&
+      p.id.startsWith(`${gameId}-`),
   );
   const nhl = league === "nhl";
   const rest = nhl ? restStars(picks) : 0;
   return (nhl ? oneMoneyline(list) : list.map((p) => ({ p, also: false }))).map(({ p, also }) => {
     const byRest = nhl && p.tag === "rested";
-    const stars = nhl ? (byRest || also ? rest : 0) : loggedStars(league, p);
+    const own = nhl && isNhlTag(p.tag) ? nhlTagStars(picks, p.tag) : 0;
+    const stars = nhl ? (Math.max(own, also ? rest : 0) as StarCount) : loggedStars(league, p);
     return {
       key: p.market,
       // NHL moneylines beat the opener in past seasons but aren't proven against DraftKings
       stars,
       label: stars ? "Best bet" : "Tracked",
-      text: `${p.pick}${nhl && p.price ? ` (${american(p.price)})` : ""}`,
+      text: `${p.pick}${(nhl || league === "mlb") && p.price ? ` (${american(p.price)})` : ""}`,
       team: p.market === "total" ? undefined : p.pick.split(" ")[0],
       why: [
         (p.tag && TAGS[p.tag]) ||
-          (byRest ? REST_WHY : nhl ? "Model beats the opening price" : "Model under at the opener"),
+          (byRest
+            ? REST_WHY
+            : p.tag === "both"
+              ? "Both models beat the opening price"
+              : p.tag === "shots-total"
+                ? `Shot model expects ${p.model?.toFixed(1)} goals`
+                : nhl
+                  ? "Model beats the opening price"
+                  : "Model under at the opener"),
         also ? `also: ${REST_WHY.toLowerCase()}` : "",
         p.note,
         p.latest !== null && p.latest !== p.line && !p.result && p.market !== "moneyline"

@@ -34,6 +34,9 @@ export interface PastBets {
   bets: PastRow[];
 }
 
+/** Rules being tracked live: their backtest is on the calendar (owner, Dec 28) but not among a day's top bets. */
+const UNRANKED: ReadonlySet<string> = new Set<TierRuleId>(["nhl-both", "nhl-saves"]);
+
 const RESULT = { "1": "win", "0": "push", "-1": "loss" } as const;
 
 export function readPastBets(file: PastBets): TopBet[] {
@@ -77,13 +80,20 @@ export function readPastBets(file: PastBets): TopBet[] {
           },
         ]);
     // the site has no page for most past games
-    return list.map((b) => ({ ...b, gameId: "" }));
+    const off = UNRANKED.has(rule) ? ({ unranked: true } as const) : {};
+    return list.map((b) => ({ ...b, gameId: "", ...off }));
   });
 }
 
 /** The exhibition-game rules' bets (public/data/past-bets/preseason.json), kept apart from the regular season. */
 export const readPreseason = (file: PastBets): TopBet[] =>
   readPastBets(file).map((b) => ({ ...b, preseason: true }));
+
+/** Extra bets without the ones a live season already counts. */
+export function notLive(extra: TopBet[], live: TopBet[]): TopBet[] {
+  const have = new Set(live.map((b) => b.key));
+  return extra.filter((b) => !have.has(b.key));
+}
 
 /** Past bets and this season's: a league's live season replaces the file from its first day on. */
 export function joinBets(past: TopBet[], live: TopBet[]): TopBet[] {

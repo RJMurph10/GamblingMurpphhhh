@@ -60,7 +60,7 @@ export function backfillBets(
           ? propText({ player, side, line, market, price })
           : market === "total"
             ? `${side === "over" ? "Over" : "Under"} ${line} (${american(price ?? -110)})`
-            : `${team} ${signed(line)} (${american(price ?? -110)})`,
+            : `${team} ${market === "moneyline" ? "ML" : signed(line)} (${american(price ?? -110)})`,
         team: team || undefined,
         why: [rule.name, note].filter(Boolean).join(" · "),
         to: PAGE[league][player ? 0 : 1],

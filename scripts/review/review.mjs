@@ -543,9 +543,11 @@ export function logRule(league, p) {
     return strong ? "cbb-spread-strong" : "cbb-spread";
   }
   if (league === "wcbb" || league === "cfb") return `${league}-${p.tag}`;
-  if (league === "nhl") return p.tag === "rested" ? "nhl-rest" : null;
+  if (league === "nhl")
+    return { rested: "nhl-rest", both: "nhl-both", "shots-total": "nhl-total" }[p.tag] ?? null;
   if (league === "wnba") return "wnba-total";
-  if (league === "mlb") return "mlb-under";
+  if (league === "mlb")
+    return { "new-starter": "mlb-new-starter", "wrigley-in": "mlb-wrigley" }[p.tag] ?? "mlb-under";
   return null;
 }
 
@@ -562,7 +564,7 @@ export function liveElsewhere(logs, props) {
   for (const [league, picks] of Object.entries(logs))
     for (const p of picks ?? []) {
       const rule =
-        p.dropped || !(p.best || p.tag === "rested" || p.tag === "under")
+        p.dropped || !(p.best || ["rested", "under", "both", "shots-total"].includes(p.tag))
           ? null
           : logRule(league, p);
       if (rule && p.result) add(rule, { ...p, date: p.tip, price: p.price ?? -110 });
@@ -570,7 +572,9 @@ export function liveElsewhere(logs, props) {
   for (const p of props) {
     const rule =
       p.league === "nhl"
-        ? { "Blocked shots": "nhl-blocks", Shots: "nhl-shots" }[p.market]
+        ? { "Blocked shots": "nhl-blocks", "Shots on goal": "nhl-shots", Saves: "nhl-saves" }[
+            p.market
+          ]
         : /^rec/i.test(p.market)
           ? "cfb-prop-rec"
           : "cfb-prop-pass";

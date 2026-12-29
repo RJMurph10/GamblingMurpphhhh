@@ -179,8 +179,8 @@ describe("women's pick log", () => {
 });
 
 describe("the MLB under's star", () => {
-  it("is tracked from 2027 while past picks keep theirs", () => {
-    expect(trackedStars("mlb-under", [500, 40])).toBe(0);
+  it("is one star for the two-model rule, however good its record", () => {
+    expect(trackedStars("mlb-under")).toBe(1);
     expect(starsOf("mlb-under")).toBe(1);
   });
 });

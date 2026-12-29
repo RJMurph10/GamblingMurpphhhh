@@ -4,10 +4,9 @@
  */
 import { teamById } from "@/data/shared/teams";
 import { gameScore, type Game } from "@/data/shared/games";
-import { UNDER_STAR_BEFORE } from "@/lib/mlb/mlb-model";
 import { isStrongWind } from "@/lib/nfl/wind-stars";
 import type { GameModelRow, ModelPick } from "./game-model";
-import { restStars } from "./game-bets";
+import { mlbSpotRule, nhlTagStars, restStars } from "./game-bets";
 import type { LivePick } from "./live-results";
 import {
   returnOf,
@@ -624,6 +623,11 @@ export interface NhlRowLike {
 const NHL_EDGE = "Model 6+ points over the opening price";
 export function nhlLines(rows: NhlRowLike[], log: LivePick[]): LinePick[] {
   const stars = restStars(log);
+  const shot = { both: nhlTagStars(log, "both"), "shots-total": nhlTagStars(log, "shots-total") };
+  const shotLog = new Map<string, LivePick[]>();
+  for (const p of log)
+    if (p.tag === "both" || p.tag === "shots-total")
+      shotLog.set(p.id.split("-")[0], [...(shotLog.get(p.id.split("-")[0]) ?? []), p]);
   // ESPN drops a finished game's opening price, so the pick saved before the game fills in
   const saved = new Map(
     log
@@ -691,6 +695,35 @@ export function nhlLines(rows: NhlRowLike[], log: LivePick[]): LinePick[] {
         priced: true,
         clv: rest.clv,
       });
+    for (const p of shotLog.get(game.id) ?? []) {
+      const total = p.tag === "shots-total";
+      const n = shot[p.tag as "both" | "shots-total"];
+      out.push({
+        key: `${game.id}-${p.tag}`,
+        game,
+        market: total ? "total" : "moneyline",
+        side: total
+          ? p.pick.startsWith("Over")
+            ? "over"
+            : "under"
+          : p.pick.split(" ")[0] === game.home
+            ? "home"
+            : "away",
+        line: total ? p.line : null,
+        price: p.price ?? null,
+        model: total
+          ? `${p.model?.toFixed(1)} goals`
+          : `both models ${(100 * (p.edge ?? 0)).toFixed(0)}+ pts over the price`,
+        stars: n,
+        tracked: !n,
+        rule: total ? "nhl-total" : "nhl-both",
+        every: false,
+        result: p.result,
+        units: p.units ?? 0,
+        priced: true,
+        clv: p.clv,
+      });
+    }
     return out;
   });
 }
@@ -815,7 +848,7 @@ const LAX_RULES: Record<string, string> = {
 
 interface MlbCallLike {
   game: HoopsGame;
-  market: "moneyline" | "runLine" | "total" | "star";
+  market: "moneyline" | "runLine" | "total";
   side: "home" | "away" | "over" | "under";
   line: number | null;
   price: number | null;
@@ -826,24 +859,50 @@ interface MlbCallLike {
 export function mlbLines(calls: MlbCallLike[]): LinePick[] {
   return calls.map((c): LinePick => {
     const game = hoopsRef(c.game);
-    const under = c.market === "star";
-    const star = under && game.when < UNDER_STAR_BEFORE;
     return {
       key: `${game.id}-${c.market}`,
       game,
-      market: c.market === "runLine" ? "spread" : c.market === "star" ? "total" : c.market,
+      market: c.market === "runLine" ? "spread" : c.market,
       side: c.side,
       line: c.line,
       price: c.price,
-      model: `${Math.round(100 * c.chance)}%${under ? " at the opener" : ""}`,
-      stars: star ? starsOf("mlb-under") : 0,
-      rule: under ? "mlb-under" : undefined,
-      backtest: star && game.when < RULES_FROM.mlb,
-      every: !under,
+      model: `${Math.round(100 * c.chance)}%`,
+      stars: 0,
+      every: true,
       result: c.result,
       units: c.units,
       priced: true,
     };
+  });
+}
+
+/** The logged unders with their own rule (totals model, new home starter, wind in at Wrigley), at the total and price posted. */
+export function mlbSpotLines(
+  log: LivePick[],
+  find: (gameId: string) => GameRef | undefined,
+): LinePick[] {
+  return log.flatMap((p): LinePick[] => {
+    const rule = mlbSpotRule(p.tag);
+    const game = rule && !p.dropped ? find(p.id.split("-")[0]) : undefined;
+    if (!rule || !game) return [];
+    return [
+      {
+        key: p.id,
+        game,
+        market: "total",
+        side: "under",
+        line: p.line,
+        price: p.price ?? null,
+        model: p.note,
+        stars: starsOf(rule),
+        rule,
+        every: false,
+        result: p.result,
+        units: p.units ?? unitsAt(p.result, p.price ?? -110),
+        priced: true,
+        clv: p.clv,
+      },
+    ];
   });
 }
 

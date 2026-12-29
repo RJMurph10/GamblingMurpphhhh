@@ -42,6 +42,8 @@ export interface TopBet {
   result: Result | "void" | null;
   units: number;
   backtest?: boolean;
+  /** A backtest of a rule still being tracked: counted and listed, but never in the day's top ten. */
+  unranked?: true;
   /** An exhibition game: preseason, spring training or Summer League. */
   preseason?: true;
   /** Bets that share it are the same opinion: a game's side, a game's total, a player. */
@@ -212,7 +214,7 @@ export function betsByDay(bets: TopBet[]): Map<string, TopBet[]> {
     if (list) list.push(b);
     else by.set(day, [b]);
   }
-  for (const [day, list] of by) by.set(day, rankBets(list));
+  for (const [day, list] of by) by.set(day, rankBets(list.filter((b) => !b.unranked)));
   return by;
 }
 

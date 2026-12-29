@@ -1,7 +1,8 @@
-# Model props from scripts/model-props: NBA rebound and block unders, NHL shots and blocked shots unders. Each is
+# Model props from scripts/model-props: NBA rebound and block unders, NHL shots, blocked shots and goalie saves unders. Each is
 # saved at the DraftKings line and price when it first qualifies, then graded. Reads files other jobs already saved
 # plus sportsdataverse's free box scores; no odds requests. Output: props-site/<league>/model-props.json.
-# Also the regulars each women's college team is missing (wcbb/out.json) for its ★ short-handed spread.
+# Also the NHL shot-quality model's win chances and totals (nhl/shot-model.json), which nba-picks.yml turns into picks,
+# and the regulars each women's college team is missing (wcbb/out.json) for its ★ short-handed spread.
 name: Model props
 
 on:
@@ -53,6 +54,7 @@ jobs:
           pip install -q -r app/scripts/model-props/requirements.txt
           python app/scripts/model-props/nba.py --site site --data lines/data --cache boxes || echo "FAILED=1" >> "$GITHUB_ENV"
           python app/scripts/model-props/nhl.py --site site --cache boxes || echo "FAILED=1" >> "$GITHUB_ENV"
+          python app/scripts/model-props/nhl_games.py --site site --cache boxes || echo "FAILED=1" >> "$GITHUB_ENV"
           python app/scripts/model-props/college_out.py --site site || echo "FAILED=1" >> "$GITHUB_ENV"
 
       - name: Save

@@ -12,7 +12,7 @@ import type { BackfillPick } from "./backfill";
 import { cfbPropStars, leadStars } from "./game-bets";
 import { modelPropStars, propKey, type ModelPropPick } from "./model-props";
 import { payout, tally, type GameRef, type LinePick, type Result, type Tally } from "./model-tabs";
-import type { LeadPick } from "./prop-leads";
+import type { LeadLeague, LeadPick } from "./prop-leads";
 import {
   starsLive,
   starsOf,
@@ -225,7 +225,7 @@ function firstOf(picks: PropPick[]): PropPick[] {
   });
 }
 
-export function leadPropPicks(picks: LeadPick[], league: "nfl" | "nba"): PropPick[] {
+export function leadPropPicks(picks: LeadPick[], league: LeadLeague): PropPick[] {
   const mine = picks.filter((p) => p.league === league);
   return mine.map((p) =>
     pick({
@@ -364,12 +364,22 @@ export function nflPropPicks(f: {
 }
 
 export function modelPropPicks(picks: ModelPropPick[], league: "nba" | "nhl"): PropPick[] {
+  // saves unders are tracked: they turn into a ★ once the posted ones pass
+  const saves = picks.filter(
+    (p) => p.market === "Saves" && (p.result === "win" || p.result === "loss"),
+  );
+  const savesStars = trackedStars("nhl-saves", [
+    saves.length,
+    saves.reduce((t, p) => t + (p.result === "win" ? payout(p.price) : -1), 0),
+  ]);
   return picks.map((p) => {
     const rule =
       league === "nhl"
         ? p.market === "Blocked shots"
           ? "nhl-blocks"
-          : "nhl-shots"
+          : p.market === "Saves"
+            ? "nhl-saves"
+            : "nhl-shots"
         : p.stars === 2
           ? "nba-prop-strong"
           : p.stars === 1
@@ -390,7 +400,7 @@ export function modelPropPicks(picks: ModelPropPick[], league: "nba" | "nhl"): P
       side: p.side,
       line: p.line,
       price: p.price,
-      stars: modelPropStars(league, p),
+      stars: rule === "nhl-saves" ? savesStars : modelPropStars(league, p),
       rule,
       ruleName: rule ? undefined : `${p.market} under, tracked`,
       note:

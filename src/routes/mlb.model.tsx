@@ -1,16 +1,15 @@
 import { useMemo } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { PageTitle, Panel, PanelHeader } from "@/components/shared/booth";
-import type { BestBetItem } from "@/components/shared/BestBetsNow";
 import { LiveResults } from "@/components/shared/LiveResults";
-import { gradeMlbSeason, mlbTotalStars, mlbUnderTargets, type MlbCall } from "@/lib/mlb/mlb-model";
-import { TargetNumbers } from "@/components/shared/TargetNumbers";
+import { gradeMlbSeason, type MlbCall } from "@/lib/mlb/mlb-model";
 import { useMlbPastWeather, useMlbSchedule, useMlbWeather } from "@/lib/mlb/use-mlb";
 
 import { ModelBoxes, ModelDetails, ModelTabs, sideLogos } from "@/components/shared/ModelTabs";
 import { PropTeam } from "@/components/shared/PropTeam";
-import { useBackfillPropPicks } from "@/components/shared/use-prop-picks";
+import { useMlbPropPicks } from "@/components/shared/use-prop-picks";
 import { hoopsRef, mlbLines } from "@/lib/shared/model-tabs";
+import { useWithMlbSpots } from "@/components/mlb/use-mlb-spots";
 import { MlbLogo } from "@/components/mlb/MlbBits";
 import { TrackedTotalsPanel } from "@/components/mlb/TrackedTotalsPanel";
 
@@ -70,46 +69,23 @@ function MlbModelPage() {
   const { games, isLoading } = useMlbSchedule();
   const { weather, isLoading: wxLoading } = useMlbWeather(games);
   const past = useMlbPastWeather(games);
-  const picks = useMemo(() => {
+  const calls = useMemo(() => {
     const calls: MlbCall[] = [];
     if (past.ready)
       gradeMlbSeason(games, undefined, { ...past.weather, ...weather }, (c) => calls.push(c));
     return mlbLines(calls);
   }, [games, past.ready, past.weather, weather]);
   const refs = useMemo(() => games.map(hoopsRef), [games]);
-  const props = useBackfillPropPicks("mlb", refs);
+  const props = useMlbPropPicks(refs);
+  const { picks } = useWithMlbSpots(calls, refs, props.season);
   const logo = useMemo(
     () => sideLogos(games, (t) => <MlbLogo team={t} className="size-5" />),
     [games],
-  );
-  const items: BestBetItem[] = useMemo(
-    () =>
-      mlbTotalStars(games, weather).map((r) => ({
-        id: r.game.id,
-        matchup: `${r.game.away.team.abbr} @ ${r.game.home.team.abbr}`,
-        when: r.game.date,
-        pick: "Under",
-        open: r.open,
-        now: r.now,
-        model: Math.round(r.model * 10) / 10,
-        dir: -1,
-        // about 0.9 runs of total ≈ 8 points of under chance near a typical total
-        bestEdge: 0.9,
-        minEdge: 0.45,
-        timing: "now",
-        note: [`${Math.round(r.pUnder * 100)}% under`, ...r.why].join(" · "),
-      })),
-    [games, weather],
   );
   return (
     <>
       <PageTitle eyebrow="MLB" title="Model" />
       <ModelBoxes picks={picks} spreadName="Run line" />
-      <TargetNumbers
-        league="mlb"
-        build={(now) => mlbUnderTargets(games, weather, now)}
-        note="Tracked, no ★: about even at real prices over five seasons. Uses the first-pitch forecast, so it can move."
-      />
       <ModelTabs
         props={{
           sport: "baseball",
@@ -125,19 +101,16 @@ function MlbModelPage() {
           to: "/mlb/games/$gameId",
           logo,
           spreadName: "Run line",
-          bestBets: {
-            items: items,
-            footnote:
-              "Tracked from 2027, no ★: about even at real prices over five seasons. Unders: the site's run projection (team ratings, the probable starters' ERA, park) × game-day factors (first-pitch temperature, wind in/out at each park, day game after a night game), against the opening total. Replay of this rule at DraftKings' openers: 2024 +15.0u (+4.1%), 2025 +19.5u (+3.6%), 2026 181-162-20, +2.5u (recorded game weather, from Retrosheet); against the closing total the edge is gone, so bet early.",
-          },
           more: (
             <>
               <LiveResults
                 league="mlb"
                 groups={[
-                  { label: "Unders at the opener (tracked)", test: (p) => p.market === "total" },
+                  { label: "★ Totals model, under", test: (p) => p.tag === "model-under" },
+                  { label: "★ New home starter, under", test: (p) => p.tag === "new-starter" },
+                  { label: "★ Wind in at Wrigley, under", test: (p) => p.tag === "wrigley-in" },
                 ]}
-                footnote="Logged by the MLB picks job (4 times a day, March to October) the first time an under qualifies, at that opening total; flat 1u at −110. Beat the close: share of picks posted at a better total than ESPN's closing total, and the average runs."
+                footnote="Logged by the MLB picks job (March to October) the first time an under qualifies, at the total on the board; 1 unit, at the price posted. ★ Totals model: its unders worth 2%+, by day, or at night when the older run projection agrees (980-687, +202.8u at openers 2021-26, a backtest with recorded weather; forecasts would have cut it to about +8% a bet). Half a run lower and the edge is gone, so bet early. New home starter: 10 or fewer career starts, day game after a night game, total 8.5+. Wrigley: 5+ mph in, June on. Beat the close: share of picks posted at a better total than ESPN's closing total, and the average runs."
               />
               <TrackedTotalsPanel />
               <ModelDetails title="How the model works, past seasons">
@@ -155,13 +128,12 @@ function MlbModelPage() {
                         to the market, the model added nothing.
                       </p>
                       <p>
-                        <b>Totals against the opening line: an edge.</b> Adding game-day factors to
-                        the run projection (first-pitch temperature, wind blowing in or out at each
-                        park, a day game after a night game) and betting unders when the model is
-                        5%+ off the opening total made money in every season from 2021 to 2025. At
-                        the closing total the edge is gone: the market moves to it, so these are
-                        bet-early picks. At real prices they are about even over five seasons, so they lost their ★ and are tracked from 2027. Moneylines and run lines
-                        stay reference only.
+                        <b>Totals against the opening line: an edge on unders.</b> A second model rates every team,
+                        starter and park from past closing lines, then adds the forecast. Its unders worth
+                        2%+ went 980-687 (+202.8u) from 2021 to 2026, with every season up, by day or, at
+                        night, when the older run projection agrees. That&apos;s a backtest with recorded
+                        weather, so expect less. When the total drops half a run before you bet, the edge is
+                        gone. Moneylines and run lines stay reference only.
                       </p>
                     </div>
                   </Panel>

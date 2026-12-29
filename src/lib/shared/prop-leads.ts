@@ -3,7 +3,7 @@
  * scripts/line-history/prop-leads.mjs (hourly) → props-site/leads/props.json. The past records below are from the
  * December 25, 2026 research at saved prices; the cuts were chosen on the same seasons, so expect less live.
  */
-export type LeadLeague = "nfl" | "nba";
+export type LeadLeague = "nfl" | "nba" | "mlb";
 
 export interface LeadPick {
   lead: string;
@@ -144,6 +144,13 @@ export const LEADS: Lead[] = [
     name: "First game back after missing 6+, rebounds under, at home",
     past: [85, 74, 1.2],
     seasons: "2022–26",
+  },
+  {
+    key: "good-pen",
+    league: "mlb",
+    name: "Day game, total 8.5 or lower, better-than-average bullpen: starter's earned runs under",
+    past: [397, 264, 15],
+    seasons: "2024–26",
   },
 ];
 

@@ -82,12 +82,16 @@ async function get(url, tries = 3) {
 }
 
 /** MLB and WNBA seasons are calendar years ("2027"); the rest run fall to spring ("2026-27"). */
-const seasonFor = (league, day) => (league === "mlb" || league === "wnba" ? day.slice(0, 4) : seasonOf(day));
+const seasonFor = (league, day) =>
+  league === "mlb" || league === "wnba" ? day.slice(0, 4) : seasonOf(day);
 const seasonOf = (day) => {
   const [y, m] = day.split("-").map(Number);
   const end = m >= 8 ? y + 1 : y;
   return `${end - 1}-${String(end).slice(2)}`;
 };
+
+/** Totals logged with the price they were posted at. */
+const PRICED = new Set(["shots-total", "new-starter", "wrigley-in", "model-under"]);
 
 /**
  * Result and closing-line value for one pick, given the final score [away, home]. Moneyline picks
@@ -128,6 +132,12 @@ export function grade(p, score) {
     }
     const end = p.close ?? p.latest;
     if (end != null) clv = Math.round((end - p.line) * dir * 10) / 10;
+    // totals logged with their price (NHL, MLB): profit at it
+    if (PRICED.has(p.tag)) {
+      const units =
+        result === "win" ? Math.round(payout(p.price) * 100) / 100 : result === "loss" ? -1 : 0;
+      return { result, clv, units: result ? units : null };
+    }
   } else {
     // spread: `line` and `latest` are the home team's number
     const pickHome = p.pick.split(" ")[0] === home;
@@ -243,7 +253,11 @@ async function main() {
           score: p.score ?? null,
           result,
           clv,
-          ...(p.market === "moneyline" ? { price: p.price ?? p.line, units } : {}),
+          ...(p.market === "moneyline"
+            ? { price: p.price ?? p.line, units }
+            : PRICED.has(p.tag)
+              ? { price: p.price, units }
+              : {}),
         });
       }
       seasons.set(seasonFor(league, day), list);

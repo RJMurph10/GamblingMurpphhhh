@@ -3,10 +3,8 @@
  * diamond during games), then Gamecast, Stats, Markets and Information tabs.
  */
 import { TeamIcon } from "@/components/shared/TeamText";
-import { starsOf } from "@/lib/shared/star-tiers";
-import { GameBestBets, useLoggedBets, useWithBackfill } from "@/components/shared/GameBestBets";
+import { GameBestBets, useLeadBets, useLoggedBets, useWithBackfill } from "@/components/shared/GameBestBets";
 import type { GameBet } from "@/lib/shared/game-bets";
-import { mlbTotalStars } from "@/lib/mlb/mlb-model";
 import { BookLogo } from "@/components/shared/BookLogo";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
@@ -40,27 +38,11 @@ type GameTab = "gamecast" | "stats" | "markets" | "props" | "information";
 const pct = (p: number | null | undefined, digits = 0) =>
   p == null ? "—" : `${(p * 100).toFixed(digits)}%`;
 
-/** The ★ under: the live log's (at the line first posted), or one that qualifies now and isn't logged yet. */
-function useMlbBets(gameId: string, games: MlbGame[], game: MlbGame | undefined): GameBet[] {
-  const logged = useLoggedBets("mlb", gameId);
-  const one = useMemo(() => (game?.status === "scheduled" ? [game] : []), [game]);
-  const { weather } = useMlbWeather(one);
-  return useMemo(() => {
-    if (logged.length || !one.length) return logged;
-    const s = mlbTotalStars(games, weather).find((x) => x.game.id === gameId);
-    if (!s) return logged;
-    return [
-      {
-        key: "total",
-        stars: starsOf("mlb-under"),
-        label: "Best bet",
-        text: `Under ${s.open}`,
-        why: [`Model gives the under ${Math.round(100 * s.pUnder)}% at the opener`, ...s.why].join(" · "),
-        to: "/mlb/model",
-        result: null,
-      },
-    ];
-  }, [logged, one, games, weather, gameId]);
+/** This game's posted ★ under and starters' earned runs unders. */
+function useMlbBets(gameId: string): GameBet[] {
+  const log = useLoggedBets("mlb", gameId);
+  const leads = useLeadBets("mlb", gameId);
+  return useMemo(() => [...log, ...leads], [log, leads]);
 }
 
 export function MlbGameDetailView({ gameId }: { gameId: string }) {
@@ -85,7 +67,7 @@ export function MlbGameDetailView({ gameId }: { gameId: string }) {
     "mlb",
     gameId,
     game?.status === "final",
-    useMlbBets(gameId, games, scheduled),
+    useMlbBets(gameId),
   );
   useEffect(() => {
     if (game?.status === "live" && tab === "information") setTab("gamecast");

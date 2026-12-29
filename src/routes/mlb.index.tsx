@@ -5,17 +5,22 @@ import { PageTitle, Panel, PanelHeader, StatCard } from "@/components/shared/boo
 import { MlbLogo } from "@/components/mlb/MlbBits";
 import { MlbGamesTable, MlbRecentGames, MlbUpcomingGames } from "@/components/mlb/MlbGamesTable";
 import { buildMlbStandings, etDayKey, hasScore, isWrigleyBestBet, localTip } from "@/lib/mlb/mlb";
-import { gradeMlbSeason, mlbTotalStars, winPct, type MlbRecord } from "@/lib/mlb/mlb-model";
+import {
+  gradeMlbSeason,
+  winPct,
+  type MlbCall,
+  type MlbRecord,
+} from "@/lib/mlb/mlb-model";
 import {
   useMlbPastWeather,
   useMlbSchedule,
-  useMlbWeather,
   useWrigleyWind,
 } from "@/lib/mlb/use-mlb";
 import { BestBetsCard, BestBetsNote } from "@/components/shared/BestBetsCard";
-import { useBackfillPropPicks } from "@/components/shared/use-prop-picks";
-import { hoopsRef } from "@/lib/shared/model-tabs";
-import { seasonBest } from "@/lib/shared/season-best";
+import { useWithMlbSpots } from "@/components/mlb/use-mlb-spots";
+import { useMlbPropPicks } from "@/components/shared/use-prop-picks";
+import { hoopsRef, mlbLines, tally } from "@/lib/shared/model-tabs";
+import { recOf, seasonBest } from "@/lib/shared/season-best";
 
 export const Route = createFileRoute("/mlb/")({
   head: () => ({
@@ -46,10 +51,13 @@ function MlbDashboard() {
   const weekAgo = useMemo(() => new Date(Date.now() - 7 * 24 * 3_600_000), []);
   // grade once the past games' weather is in, so the cards don't change under you
   const past = useMlbPastWeather(games);
-  const grade = useMemo(
-    () => gradeMlbSeason(past.ready ? games : [], undefined, past.weather),
-    [games, past.ready, past.weather],
-  );
+  const { grade, lines } = useMemo(() => {
+    const calls: MlbCall[] = [];
+    const grade = gradeMlbSeason(past.ready ? games : [], undefined, past.weather, (c) =>
+      calls.push(c),
+    );
+    return { grade, lines: mlbLines(calls) };
+  }, [games, past.ready, past.weather]);
   const prev = useMemo(
     () => gradeMlbSeason(past.ready ? games : [], weekAgo, past.weather),
     [games, weekAgo, past.ready, past.weather],
@@ -74,16 +82,6 @@ function MlbDashboard() {
   );
   const standings = useMemo(() => buildMlbStandings(games), [games]);
   const wrigley = useWrigleyWind(games);
-  const forecast = useMlbWeather(games);
-  const unders = useMemo(() => mlbTotalStars(games, forecast.weather), [games, forecast.weather]);
-  const bestBets = useMemo(
-    () =>
-      new Set([
-        ...wrigley.games.filter((g) => isWrigleyBestBet(wrigley.wind[g.id])).map((g) => g.id),
-        ...unders.map((u) => u.game.id),
-      ]),
-    [wrigley.games, wrigley.wind, unders],
-  );
   const teams = useMemo(
     () => [...standings.map((s) => s.team)].sort((a, b) => a.name.localeCompare(b.name)),
     [standings],
@@ -95,10 +93,26 @@ function MlbDashboard() {
   const rlC = hasPrev ? change(winPct(grade.runLine), winPct(prev.runLine)) : null;
   const all = grade.moneyline.units + grade.runLine.units + grade.total.units;
   const refs = useMemo(() => games.map(hoopsRef), [games]);
-  const props = useBackfillPropPicks("mlb", refs);
+  const props = useMlbPropPicks(refs);
+  const { spots, loading: spotsLoading } = useWithMlbSpots(lines, refs, props.season);
+  const bestBets = useMemo(
+    () =>
+      new Set([
+        ...wrigley.games.filter((g) => isWrigleyBestBet(wrigley.wind[g.id])).map((g) => g.id),
+        ...spots.filter((p) => !p.result).map((p) => p.game.id),
+      ]),
+    [wrigley.games, wrigley.wind, spots],
+  );
   const best = useMemo(
-    () => seasonBest(grade.stars, props.picks, hasPrev ? { lines: prev.stars, at: weekAgo } : null),
-    [grade, prev, hasPrev, props.picks, weekAgo],
+    () => {
+      const before = spots.filter((p) => Date.parse(p.game.when) < weekAgo.getTime());
+      return seasonBest(
+        recOf(tally(spots)),
+        props.picks,
+        hasPrev ? { lines: recOf(tally(before)), at: weekAgo } : null,
+      );
+    },
+    [hasPrev, props.picks, spots, weekAgo],
   );
   const seasonOver = !live.length && !upcoming.length && recent.length > 0;
   // offseason: no Upcoming panel until a week before Opening Day
@@ -156,15 +170,16 @@ function MlbDashboard() {
             }
             tone={tone(rlC)}
           />
-          <BestBetsCard best={best} every={all} loading={!!loading || props.loading} />
+          <BestBetsCard best={best} every={all} loading={!!loading || props.loading || spotsLoading} />
         </div>
-        <BestBetsNote best={best} loading={!!loading || props.loading} />
+        <BestBetsNote best={best} loading={!!loading || props.loading || spotsLoading} />
         <p className="mt-2 font-mono text-[10px] uppercase tracking-wider text-faint">
           {linesLoading ? (
             <span className="text-acc">Loading closing lines · {linesLoading} games left · </span>
           ) : null}
-          {grade.games} games graded · flat 1u per pick at the closing ESPN odds · ★ unders at the opening
-          total through 2026, filled in after the season (backtest) · picks made from earlier games only ·{" "}
+          {grade.games} games graded · flat 1u per pick at the closing ESPN odds · ★ best bets are unders
+          (totals and starters&apos; earned runs), a backtest until 2027 ·{" "}
+          picks made from earlier games only ·{" "}
           <Link to="/mlb/model" className="text-acc">
             Model picks →
           </Link>

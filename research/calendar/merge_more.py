@@ -5,7 +5,7 @@ R='/home/claude/nbaprops/'; m=json.load(open('/tmp/more.json')); F=R+'src/data/s
 et=lambda t:pd.Timestamp(t).tz_convert('America/New_York').strftime('%Y-%m-%d')
 esp=lambda i:f'https://a.espncdn.com/i/teamlogos/ncaa/500-dark/{i}.png'
 who=lambda s:re.sub('[^a-z]','',s.lower())
-def key(b,d): return (b[0],d,who(b[10]),b[6],b[7]) if b[10] else (b[0],d,b[4],b[3],b[6],b[7],b[5] if b[0]=='cfb' else '')
+def key(b,d): return (b[0],d,who(b[10]),b[6],b[7]) if b[10] else (b[0],d,b[4],b[3],b[6],b[7],b[5] if b[0]=='cfb' else b[2] if b[0]=='mlb' else '')
 Y={}; dup=collections.Counter(); added=collections.Counter(); touched=set()
 def load(y):
     if y not in Y:

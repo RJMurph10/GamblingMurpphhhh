@@ -42,7 +42,11 @@ export function useBackfillSeason(league: BackfillLeague) {
 }
 
 /** Picks on games that just ended, graded from the final box score until the grading job's own result is in. */
-function useSettled(league: "nfl" | "nba" | "nhl" | "cfb", picks: PropPick[], games: GameRef[]) {
+function useSettled(
+  league: "nfl" | "nba" | "nhl" | "cfb" | "mlb",
+  picks: PropPick[],
+  games: GameRef[],
+) {
   // read after the first render: the server's clock would give another answer
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => setNow(Date.now()), []);
@@ -170,8 +174,22 @@ export function useCfbPropPicks(): { picks: PropPick[]; loading: boolean } {
   return { picks: settled, loading: q.isLoading };
 }
 
-/** WNBA and MLB: the season's backtests, until their jobs start posting. */
-export function useBackfillPropPicks(league: "wnba" | "mlb", games: GameRef[]) {
+/** MLB: the starters' earned runs unders, posted from Opening Day, and the season's backtests before them. */
+export function useMlbPropPicks(games: GameRef[]) {
+  const leads = useLeads();
+  const back = useBackfillSeason("mlb");
+  const picks = useMemo(() => {
+    const find = gameFinder(games);
+    // last season's posted picks stay out of this season's record
+    const posted = leadPropPicks(leads.data?.picks ?? [], "mlb").filter((p) => find(p));
+    return [...posted, ...backfillPropPicks(back.games, find, posted)];
+  }, [leads.data, back.games, games]);
+  const settled = useSettled("mlb", picks, games);
+  return { picks: settled, loading: leads.isLoading || back.loading, season: back.games };
+}
+
+/** WNBA: the season's backtests, until its job starts posting. */
+export function useBackfillPropPicks(league: "wnba", games: GameRef[]) {
   const back = useBackfillSeason(league);
   const picks = useMemo(
     () => backfillPropPicks(back.games, gameFinder(games), []),

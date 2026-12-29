@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { BEST_TOTAL_EDGE, priorForSeason, blendWithMarket, buildMarketRatings, correctMargin, buildRatings, gradeWnbaSeason, HOME_COURT_EFF, predictGame, rowFor, runWnbaModel } from "@/lib/wnba/wnba-model";
+import { projectTotals, startOf } from "@/lib/wnba/wnba-totals";
+import { pickOf } from "../../scripts/picks/wnba-picks";
 import { parseEvent, parseOdds } from "@/lib/wnba/wnba.server";
 import { atsResult, buildWnbaStandings, ouResult, periodLabel, type WnbaGame } from "@/lib/wnba/wnba";
 
@@ -199,5 +201,42 @@ describe("total picks at the opener", () => {
     expect(rowFor(g, pred).total).toMatchObject({ pick: "over", line: 158, result: "win" });
     // no opener: the closing total (164) is used, 3 under it
     expect(rowFor({ ...g, open: undefined }, pred).total).toMatchObject({ pick: "under", line: 164, result: "win" });
+  });
+});
+
+describe("the totals model", () => {
+  const day = (n: number) => new Date(Date.parse("2027-05-15T23:00Z") + n * 86_400_000).toISOString();
+  const pair = (n: number, pts: number) =>
+    game(`g${n}`, "17", "9", pts, pts, day(n), { possessions: 80, odds: { spread: 0, total: 2 * pts, mlHome: null, mlAway: null } });
+
+  it("starts from last season, needs three games from both teams, and learns", () => {
+    expect(startOf(2027)!.weights).toHaveLength(7);
+    const low = projectTotals([pair(0, 70), pair(2, 70), pair(4, 70), pair(6, 70)], 2027);
+    const high = projectTotals([pair(0, 95), pair(2, 95), pair(4, 95), pair(6, 95)], 2027);
+    expect([...low.keys()]).toEqual(["g6"]);
+    expect(high.get("g6")! - low.get("g6")!).toBeGreaterThan(10);
+  });
+  it("knows only earlier days, and who played yesterday", () => {
+    const base = [pair(0, 80), pair(2, 80), pair(4, 80)];
+    const next = (n: number) => ({ ...pair(n, 80), id: "next", status: "scheduled" as const });
+    const rested = projectTotals([...base, next(7)], 2027).get("next")!;
+    const tired = projectTotals([...base, next(5)], 2027).get("next")!;
+    expect(rested).not.toBeCloseTo(tired, 1);
+    const same = { ...pair(7, 120), id: "same" };
+    expect(projectTotals([...base, same], 2027).get("same")).toBeCloseTo(rested, 6);
+  });
+  it("sets the model's total, and no ★ before it has one", () => {
+    const rows = runWnbaModel([pair(0, 80), pair(2, 80), pair(4, 80), { ...pair(6, 80), open: { spread: 0, total: 140 } }]);
+    const last = rows.find((r) => r.game.id === "g6")!;
+    expect(last.best).toMatchObject({ pick: "over", line: 140, result: "win" });
+    expect(last.pred.home + last.pred.away).toBeCloseTo(last.pred.total, 6);
+    expect(rows[0].best).toBeNull();
+  });
+  it("logs a pick only while the number is still there", () => {
+    const g = { ...pair(6, 80), status: "scheduled" as const, open: { spread: 0, total: 140 } };
+    const at = (total: number) =>
+      runWnbaModel([pair(0, 80), pair(2, 80), pair(4, 80), { ...g, odds: { ...g.odds!, total } }]).find((r) => r.game.id === "g6")!;
+    expect(pickOf(at(141), "")).toMatchObject({ pick: "Over 141", open: 140 });
+    expect(pickOf(at(190), "")).toBeNull();
   });
 });

@@ -3,7 +3,7 @@
  * Prop leads: rules that won in past seasons and are being tracked live before any becomes a ★ (research:
  * project docs nfl-prop-leads-tuned, prop-leads-all-sports, tailored-props-research; Dec 25, 2026). Runs every
  * hour after the upcoming boards are built. No odds requests: saved lines plus nflverse's free files.
- *   in   nfl|nba/upcoming.json, the season's graded days (nfl/<season>/, nba/<season>/), nflverse stats,
+ *   in   nfl|nba|mlb/upcoming.json, mlb/pens.json, the season's graded days (nfl/<season>/, nba/<season>/), nflverse stats,
  *        snap counts, rosters, injuries and schedule, and the NBA schedule on the game-snapshots branch
  *   out  leads/props.json { updated, liveFrom, picks: [Pick] }
  * A pick is saved at the line and price when it first qualified and never changes; it's graded from the
@@ -284,6 +284,20 @@ export function nbaLeads(g, [name, abbr, market, line, , under], { teamDays, las
   return [];
 }
 
+/* ------------------------------------------------ MLB ------------------------------------------------ */
+
+/**
+ * Day game, total 8.5 or lower, better-than-average bullpen behind him: the starter's earned runs under, -150 or better
+ * (dearer ones went 57-37 and lost). `pens` is
+ * mlb/pens.json (scripts/picks/mlb-pens.ts), which lists the games and teams that qualify.
+ */
+export function mlbLeads(g, [, abbr, market, line, , under], pens) {
+  const spot = pens?.games?.[String(g.id)];
+  if (market !== "Earned runs allowed" || line == null || !priced(under, -150, 170)) return [];
+  if (!spot?.good.includes(abbr)) return [];
+  return [["good-pen", "under", under, `Game total ${Math.round(spot.total * 10) / 10}`]];
+}
+
 /* ------------------------------------------------ Picks ----------------------------------------------- */
 
 // the two halves of the carries rule are one bet: a line that moves past his average doesn't add a second pick
@@ -473,10 +487,13 @@ async function main() {
   const saved = await readJson(file, null);
   let picks = saved?.picks ?? [];
 
-  for (const league of ["nfl", "nba"]) {
-    const finished = await seasonGames(
-      join(site, league, league === "nfl" ? String(nflSeason) : nbaSeason),
-    );
+  const season = {
+    nfl: String(nflSeason),
+    nba: nbaSeason,
+    mlb: String(month >= 3 ? now.getUTCFullYear() : now.getUTCFullYear() - 1),
+  };
+  for (const league of ["nfl", "nba", "mlb"]) {
+    const finished = await seasonGames(join(site, league, season[league]));
     const upcoming = await readJson(join(site, league, "upcoming.json"), []);
     const games = replay ? finished : upcoming;
     const clock = replay ? new Date(0) : now;
@@ -491,6 +508,10 @@ async function main() {
               .map((r) => r[2])
               .filter((v) => v != null);
           leadsOf = (g, row) => nflLeads(g, row, ctx, results, !replay);
+        } else if (league === "mlb") {
+          // the grades are today's, so past games can't be replayed from them (research/mlb/pitching does that)
+          const pens = replay ? null : await readJson(join(site, "mlb", "pens.json"), null);
+          leadsOf = (g, row) => mlbLeads(g, row, pens);
         } else {
           // replaying past games can't use today's absences
           const away = replay ? null : await readJson(join(site, "nba", "away.json"), null);
