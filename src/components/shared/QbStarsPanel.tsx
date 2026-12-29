@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Panel, PanelHeader } from "@/components/shared/booth";
+import { WhereProp } from "@/components/shared/WhereToBet";
 import { SeasonTabs } from "@/components/nfl/SeasonTabs";
 import { nflSeasonOf, seasonBook } from "@/lib/nfl/prop-seasons";
 import { isQbStar } from "@/lib/nfl/qb-stars";
@@ -80,6 +81,11 @@ export function QbStarsPanel() {
                     <span className="font-mono text-[10px] text-faint">
                       {u[3]} · {u[1]} · <span suppressHydrationWarning>{when(u[0])}</span>
                     </span>
+                    <WhereProp
+                      league="nfl"
+                      when={u[0]}
+                      bet={{ player: u[2], market: "Pass yds", side: "over", line: u[4] }}
+                    />
                   </span>
                   <span className="font-semibold text-foreground">Over {u[4]}</span>
                   <span className="w-12 text-right text-mute">{u[5] ?? "—"}</span>

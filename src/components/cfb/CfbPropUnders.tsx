@@ -3,6 +3,7 @@ import { AbbrLogo, MatchupText } from "@/components/shared/TeamText";
 import { cfbPropStars } from "@/lib/shared/game-bets";
 import { useQuery } from "@tanstack/react-query";
 import { Panel, PanelHeader } from "@/components/shared/booth";
+import { BookPrice } from "@/components/shared/BookLogo";
 import { getCfbPropUnders } from "@/lib/cfb/cfb.functions";
 import type { PostedUnder, UndersRecord } from "@/lib/cfb/prop-unders";
 
@@ -43,8 +44,10 @@ function Upcoming({ p }: { p: PostedUnder }) {
           </p>
         ) : null}
         {p.best && p.live ? (
-          <p className="mt-0.5 text-[10px] text-win">
-            best {price(p.best[0])} {p.best[1]}
+          <p className="mt-0.5 text-[11px]">
+            <BookPrice book={p.best[1]} size={18}>
+              {price(p.best[0])}
+            </BookPrice>
           </p>
         ) : null}
       </div>

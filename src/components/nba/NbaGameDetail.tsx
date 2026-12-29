@@ -43,7 +43,12 @@ import {
   useNbaSchedule,
 } from "@/lib/nba/use-nba";
 import { nbaStat, missingFrom } from "@/lib/shared/bet-progress";
-import { GameBestBets, useLeadBets, useModelPropBets, useWithBackfill } from "@/components/shared/GameBestBets";
+import {
+  GameBestBets,
+  useLeadBets,
+  useModelPropBets,
+  useWithBackfill,
+} from "@/components/shared/GameBestBets";
 import { reboundBets, type GameBet } from "@/lib/shared/game-bets";
 
 type GameTab = "gamecast" | "stats" | "markets" | "props" | "information";
@@ -156,6 +161,7 @@ export function NbaGameDetailView({ gameId }: { gameId: string }) {
       <Header game={game} plays={data?.plays ?? []} box={data?.box ?? []} />
       <GameBestBets
         bets={bets}
+        game={{ league: "nba", when: game.date, home: game.home.team, away: game.away.team }}
         status={game.status}
         stat={nbaStat(data?.box ?? [])}
         missing={missingFrom((data?.box ?? []).flatMap((t) => t.players))}
@@ -824,11 +830,15 @@ function LinesCard({ game }: { game: NbaGame }) {
             </dd>
           </div>
           <div className="flex justify-between">
-            <dt className="text-mute"><TeamIcon team={game.away.team} /> moneyline</dt>
+            <dt className="text-mute">
+              <TeamIcon team={game.away.team} /> moneyline
+            </dt>
             <dd className="font-mono">{o.mlAway ?? "—"}</dd>
           </div>
           <div className="flex justify-between">
-            <dt className="text-mute"><TeamIcon team={game.home.team} /> moneyline</dt>
+            <dt className="text-mute">
+              <TeamIcon team={game.home.team} /> moneyline
+            </dt>
             <dd className="font-mono">{o.mlHome ?? "—"}</dd>
           </div>
         </dl>

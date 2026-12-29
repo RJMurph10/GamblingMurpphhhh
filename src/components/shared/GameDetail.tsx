@@ -1023,6 +1023,12 @@ export function GameDetail({ gameId }: { gameId: string }) {
 
       <GameBestBets
         bets={college ? [...cfbGameBets(cfbPicks), ...cfbProps] : nflAll}
+        game={{
+          league: college ? "cfb" : "nfl",
+          when: game.kickoffIso,
+          home: { abbr: home.abbr, name: fullName(home) },
+          away: { abbr: away.abbr, name: fullName(away) },
+        }}
         status={game.status}
         stat={footballStat(game.boxScore ?? [])}
         missing={missingFrom(game.boxScore ?? [])}

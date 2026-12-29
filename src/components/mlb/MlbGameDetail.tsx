@@ -3,7 +3,12 @@
  * diamond during games), then Gamecast, Stats, Markets and Information tabs.
  */
 import { TeamIcon } from "@/components/shared/TeamText";
-import { GameBestBets, useLeadBets, useLoggedBets, useWithBackfill } from "@/components/shared/GameBestBets";
+import {
+  GameBestBets,
+  useLeadBets,
+  useLoggedBets,
+  useWithBackfill,
+} from "@/components/shared/GameBestBets";
 import type { GameBet } from "@/lib/shared/game-bets";
 import { BookLogo } from "@/components/shared/BookLogo";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
@@ -63,12 +68,7 @@ export function MlbGameDetailView({ gameId }: { gameId: string }) {
   const started0 = game ? game.status === "live" || game.status === "final" : false;
   const [tab, setTab] = useState<GameTab | null>(null);
   const activeTab: GameTab = tab ?? (started0 ? "gamecast" : "markets");
-  const bets = useWithBackfill(
-    "mlb",
-    gameId,
-    game?.status === "final",
-    useMlbBets(gameId),
-  );
+  const bets = useWithBackfill("mlb", gameId, game?.status === "final", useMlbBets(gameId));
   useEffect(() => {
     if (game?.status === "live" && tab === "information") setTab("gamecast");
   }, [game?.status, tab]);
@@ -87,7 +87,12 @@ export function MlbGameDetailView({ gameId }: { gameId: string }) {
   }
 
   const started = game.status === "live" || game.status === "final";
-  const propRef = { id: game.id, date: game.date, away: game.away.team.abbr, home: game.home.team.abbr };
+  const propRef = {
+    id: game.id,
+    date: game.date,
+    away: game.away.team.abbr,
+    home: game.home.team.abbr,
+  };
   const plays = data?.plays ?? [];
   const tabs: [GameTab, string][] = [
     ["gamecast", "Gamecast"],
@@ -100,7 +105,11 @@ export function MlbGameDetailView({ gameId }: { gameId: string }) {
   return (
     <>
       {game.status === "live" ? <MlbLiveScoreboard game={game} /> : <Header game={game} />}
-      <GameBestBets bets={bets} status={game.status} />
+      <GameBestBets
+        bets={bets}
+        game={{ league: "mlb", when: game.date, home: game.home.team, away: game.away.team }}
+        status={game.status}
+      />
       {/* one column per tab (Props joined later: five didn't fit four columns and wrapped) */}
       <nav
         className={`grid border-b border-line/15 ${["grid-cols-3", "grid-cols-4", "grid-cols-5"][Math.min(Math.max(tabs.length, 3), 5) - 3]}`}
@@ -187,8 +196,8 @@ export function MlbGameDetailView({ gameId }: { gameId: string }) {
               final={game.status === "final"}
               fallback={
                 <p className="glass p-4 text-center font-mono text-[11px] text-mute">
-                  This game&apos;s player prop lines and results aren&apos;t saved yet. They&apos;re added
-                  a few hours after the game.
+                  This game&apos;s player prop lines and results aren&apos;t saved yet. They&apos;re
+                  added a few hours after the game.
                 </p>
               }
             />
@@ -198,8 +207,8 @@ export function MlbGameDetailView({ gameId }: { gameId: string }) {
               game={propRef}
               fallback={
                 <p className="glass p-4 text-center font-mono text-[11px] text-mute">
-                  No player prop lines posted for this game yet. DraftKings usually posts them on game
-                  day.
+                  No player prop lines posted for this game yet. DraftKings usually posts them on
+                  game day.
                 </p>
               }
             />
@@ -394,8 +403,8 @@ function LineScore({ game }: { game: MlbGame }) {
       </table>
       {firstFive(game.away) !== null && firstFive(game.home) !== null ? (
         <p className="mt-2 font-mono text-[11px] text-mute">
-          First 5 innings: <TeamIcon team={game.away.team} /> {firstFive(game.away)} – {firstFive(game.home)}{" "}
-          <TeamIcon team={game.home.team} />
+          First 5 innings: <TeamIcon team={game.away.team} /> {firstFive(game.away)} –{" "}
+          {firstFive(game.home)} <TeamIcon team={game.home.team} />
         </p>
       ) : null}
     </div>
@@ -637,9 +646,13 @@ function TeamStats({
     <table className="w-full text-sm">
       <thead>
         <tr className="font-mono text-[10px] uppercase tracking-wider text-faint">
-          <th className="pb-2 text-left font-normal"><TeamIcon team={game.away.team} /></th>
+          <th className="pb-2 text-left font-normal">
+            <TeamIcon team={game.away.team} />
+          </th>
           <th className="pb-2 font-normal" />
-          <th className="pb-2 text-right font-normal"><TeamIcon team={game.home.team} /></th>
+          <th className="pb-2 text-right font-normal">
+            <TeamIcon team={game.home.team} />
+          </th>
         </tr>
       </thead>
       <tbody className="divide-y divide-line/5">
@@ -685,11 +698,10 @@ function Markets({ game, games }: { game: MlbGame; games: MlbGame[] }) {
         <div className="px-3 pb-4 sm:px-4">
           <MarketTable rows={rows} />
           <p className="mt-3 text-[11px] text-mute">
-            The model chance is the run projection corrected for how often it has been right
-            (9,000 games, 2023 to 2026), so it sits close to the book&apos;s. A fuller starter /
-            bullpen / lineup / park model lost to the closing line in every season from 2012 to
-            2025, so treat these numbers as reference. Edge = model chance − the book&apos;s no-vig
-            chance.
+            The model chance is the run projection corrected for how often it has been right (9,000
+            games, 2023 to 2026), so it sits close to the book&apos;s. A fuller starter / bullpen /
+            lineup / park model lost to the closing line in every season from 2012 to 2025, so treat
+            these numbers as reference. Edge = model chance − the book&apos;s no-vig chance.
           </p>
         </div>
       </Panel>
@@ -763,8 +775,9 @@ function ModelCard({
         <div className="flex justify-between gap-3">
           <dt className="text-mute">First 5 innings</dt>
           <dd className="text-right font-mono">
-            {p.f5.awayRuns.toFixed(1)}–{p.f5.homeRuns.toFixed(1)} · <TeamIcon team={game.away.team} />{" "}
-            {pct(p.f5.pAway)} / tie {pct(p.f5.pTie)} / <TeamIcon team={game.home.team} /> {pct(p.f5.pHome)}
+            {p.f5.awayRuns.toFixed(1)}–{p.f5.homeRuns.toFixed(1)} ·{" "}
+            <TeamIcon team={game.away.team} /> {pct(p.f5.pAway)} / tie {pct(p.f5.pTie)} /{" "}
+            <TeamIcon team={game.home.team} /> {pct(p.f5.pHome)}
           </dd>
         </div>
       </dl>
@@ -787,11 +800,17 @@ function LinesCard({ game }: { game: MlbGame }) {
     final && o?.spread != null
       ? (() => {
           const m = h - a + (o.spread as number);
-          return m > 0
-            ? <><TeamIcon team={game.home.team} /> covered</>
-            : m < 0
-              ? <><TeamIcon team={game.away.team} /> covered</>
-              : "push";
+          return m > 0 ? (
+            <>
+              <TeamIcon team={game.home.team} /> covered
+            </>
+          ) : m < 0 ? (
+            <>
+              <TeamIcon team={game.away.team} /> covered
+            </>
+          ) : (
+            "push"
+          );
         })()
       : null;
   const ou =
@@ -825,15 +844,21 @@ function LinesCard({ game }: { game: MlbGame }) {
       {o ? (
         <dl className="space-y-2 text-sm">
           <div className="flex justify-between gap-3">
-            <dt className="text-mute"><TeamIcon team={game.away.team} /> moneyline</dt>
+            <dt className="text-mute">
+              <TeamIcon team={game.away.team} /> moneyline
+            </dt>
             <dd className="font-mono">{moved(o.open?.mlAway, o.mlAway, americanText)}</dd>
           </div>
           <div className="flex justify-between gap-3">
-            <dt className="text-mute"><TeamIcon team={game.home.team} /> moneyline</dt>
+            <dt className="text-mute">
+              <TeamIcon team={game.home.team} /> moneyline
+            </dt>
             <dd className="font-mono">{moved(o.open?.mlHome, o.mlHome, americanText)}</dd>
           </div>
           <div className="flex justify-between gap-3">
-            <dt className="text-mute">Run line (<TeamIcon team={game.home.team} />)</dt>
+            <dt className="text-mute">
+              Run line (<TeamIcon team={game.home.team} />)
+            </dt>
             <dd className="font-mono">
               {lineText(o.spread)}
               {o.spreadOddsHome != null ? ` (${americanText(o.spreadOddsHome)})` : ""}
@@ -935,8 +960,18 @@ function GameInfo({ game }: { game: MlbGame }) {
     ["Ballpark", game.venue],
     ["TV", game.broadcast],
     ["Weather", game.weather],
-    [<><TeamIcon team={game.away.team} /> starter</>, pitcherLine(game.away.probable)],
-    [<><TeamIcon team={game.home.team} /> starter</>, pitcherLine(game.home.probable)],
+    [
+      <>
+        <TeamIcon team={game.away.team} /> starter
+      </>,
+      pitcherLine(game.away.probable),
+    ],
+    [
+      <>
+        <TeamIcon team={game.home.team} /> starter
+      </>,
+      pitcherLine(game.home.probable),
+    ],
     [
       "Game",
       [game.part === "post" ? "Postseason" : "Regular season", game.note]

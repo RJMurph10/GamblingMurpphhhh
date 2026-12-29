@@ -4,6 +4,7 @@ import { leadStars } from "@/lib/shared/game-bets";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Panel, PanelHeader } from "@/components/shared/booth";
+import { WhereProp } from "@/components/shared/WhereToBet";
 import { PropTeam } from "@/components/shared/PropTeam";
 import {
   LEADS,
@@ -41,6 +42,7 @@ function PickRow({ p }: { p: LeadPick }) {
           <span suppressHydrationWarning>{when(p.date)}</span>
           {p.note ? ` · ${p.note}` : ""}
         </p>
+        {p.result ? null : <WhereProp league={p.league} when={p.date} bet={p} />}
       </div>
       <div className="shrink-0 text-right">
         <p className="text-sm">

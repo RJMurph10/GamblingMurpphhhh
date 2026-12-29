@@ -1,12 +1,10 @@
 /** The day's top bets, drawn the same on the Top Bets page and in the home page's Top 3. */
-import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { BookLogo } from "@/components/shared/BookLogo";
+import { WhereLine, WhereProp } from "@/components/shared/WhereToBet";
 import { AbbrLogo } from "@/components/shared/TeamText";
 import { LEAGUE_LOGOS } from "@/lib/shared/league-logos";
 import { LEAGUES } from "@/lib/shared/leagues";
-import { bestLineFor, SHOP_LEAGUES, type ShopLeague } from "@/lib/shared/best-lines";
-import { getBestLines } from "@/lib/shared/best-lines.functions";
+import { propOf } from "@/lib/shared/where-to-bet";
 import { returnOf } from "@/lib/shared/star-tiers";
 import type { BetStatus } from "@/lib/shared/bet-status";
 import { isBestBet, PODIUM, ruleOf, type TopBet, type TopRecord } from "@/lib/shared/top-bets";
@@ -81,41 +79,12 @@ function Result({ b, s }: { b: TopBet; s?: BetStatus }) {
   );
 }
 
-const PRICES_FRESH = 6 * 3_600_000;
-
-/** Where a game bet that hasn't started has its best number, from the last save of every big book's lines. */
-function BestPrice({ b }: { b: TopBet }) {
-  const league = SHOP_LEAGUES.includes(b.league as ShopLeague) ? (b.league as ShopLeague) : null;
-  const on = Boolean(league && b.shop && !b.result && Date.parse(b.when) > Date.now());
-  const q = useQuery({
-    queryKey: ["best-lines", league],
-    queryFn: () => getBestLines({ data: { league: league! } }),
-    enabled: on,
-    staleTime: 10 * 60_000,
-    retry: 1,
-  });
-  const best = on ? bestLineFor(q.data, b.shop!, b.when) : null;
-  if (!best || best.books < 2 || !best.at || Date.now() - Date.parse(best.at) > PRICES_FRESH)
-    return null;
-  const number =
-    b.shop!.market === "moneyline"
-      ? ""
-      : b.shop!.market === "spread"
-        ? best.line > 0
-          ? `+${best.line}`
-          : best.line < 0
-            ? `−${-best.line}`
-            : "PK"
-        : String(best.line);
-  return (
-    <p className="mt-1 flex items-center gap-1.5 text-[11px] text-mute" suppressHydrationWarning>
-      Best price now
-      <BookLogo book={best.book} />
-      <span className="font-mono font-semibold text-foreground">
-        {[number, best.price !== null ? odds(best.price) : ""].filter(Boolean).join(" ")}
-      </span>
-    </p>
-  );
+/** Which sportsbook to place it at, before the game. */
+function BetAt({ b }: { b: TopBet }) {
+  if (b.result) return null;
+  const prop = propOf(b);
+  if (prop) return <WhereProp league={b.league} when={b.when} bet={prop} />;
+  return b.shop ? <WhereLine league={b.league} when={b.when} shop={b.shop} /> : null;
 }
 
 /** `rank` null: a plain list, not a ranking. */
@@ -176,7 +145,7 @@ function BetRow({ b, rank, s }: { b: TopBet; rank: number | null; s?: BetStatus 
             </span>
           ) : null}
         </p>
-        <BestPrice b={b} />
+        <BetAt b={b} />
       </div>
       <div className="shrink-0 pt-0.5 text-right">
         <Result b={b} s={s} />
@@ -259,7 +228,7 @@ export function BetOfTheDay({
           </span>
         ) : null}
       </p>
-      <BestPrice b={b} />
+      <BetAt b={b} />
     </>
   );
   const cls = "glass mb-4 block p-4 ring-1 ring-acc/50";

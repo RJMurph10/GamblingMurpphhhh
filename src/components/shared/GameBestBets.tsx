@@ -19,6 +19,8 @@ import { getBackfill } from "@/lib/shared/backfill.functions";
 import { ACCENT_BAR, BarArrow } from "@/components/shared/SeasonSelect";
 import { progressOf, type Missing, type Progress, type StatNow } from "@/lib/shared/bet-progress";
 import { getCfbPropUnders } from "@/lib/cfb/cfb.functions";
+import { WhereLine, WhereProp } from "@/components/shared/WhereToBet";
+import { shopOf } from "@/lib/shared/where-to-bet";
 import { getLivePicks } from "@/lib/shared/live-results.functions";
 import { getModelProps } from "@/lib/shared/model-props.functions";
 import type { LeadLeague } from "@/lib/shared/prop-leads";
@@ -145,14 +147,31 @@ function PropProgress({ p, live }: { p: Progress; live: boolean }) {
   );
 }
 
+/** The game, so each bet can name a sportsbook before it starts. */
+export interface BetGame {
+  league: string;
+  when: string | null | undefined;
+  home: { abbr: string; name: string };
+  away: { abbr: string; name: string };
+}
+
+function BetAt({ b, game }: { b: GameBet; game: BetGame }) {
+  if (!game.when || b.result) return null;
+  if (b.track) return <WhereProp league={game.league} when={game.when} bet={b.track} />;
+  const shop = b.prop ? null : shopOf(b.text, b.team, game.home, game.away);
+  return shop ? <WhereLine league={game.league} when={game.when} shop={shop} /> : null;
+}
+
 export function GameBestBets({
   bets,
+  game,
   logo,
   status,
   stat,
   missing,
 }: {
   bets: GameBet[];
+  game?: BetGame;
   /** The game's status, with `stat`: props show where they stand while it's live, and the final number after. */
   status?: string;
   /** A player's number so far, from the page's box score. */
@@ -236,6 +255,7 @@ export function GameBestBets({
                     </span>
                   ) : null}
                 </div>
+                {game ? <BetAt b={b} game={game} /> : null}
                 {p && b.track ? <PropProgress p={p} live={status === "live"} /> : null}
                 {none ? (
                   <p className="mt-1.5 font-mono text-[12px] text-mute">
