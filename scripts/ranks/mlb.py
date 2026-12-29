@@ -127,9 +127,7 @@ def build(y, now=None):
     den = (h.ab + h.BB + h.sf + h.HBP).clip(lower=1); h["woba"] = sum(w * h[k] for k, w in W.items() if k != "IBB") / den; h["obp"] = (h.h + h.BB + h.IBB + h.HBP) / (den + h.IBB); h["slg"] = h.tb / h.ab.clip(lower=1)
     pit = h.index.isin([k for k, v in P.items() if v["bf"] > 0]) & (h.pa < 100); h = h[~pit]; R = h.pa >= 2.0 * h.tg; lg = np.average(h.woba[R], weights=h.pa[R])
     adj = sum(h[f"p{i}"] * ADJ[i] for i in FP) / 162; ef = shrink(h.woba / h.t.map(pf), h.pa, 220, R); h["runs"] = (ef - lg) / 1.2 * h.pa + .2 * h.sb - .42 * h.cs
-    g = grade(h, R, [(.60, (h.runs + adj) / h.tg), (.40, ef + (adj / h.pa.clip(lower=1)) * 1.2)]); rows = []; show = R | (h.pa >= 60)
-    dec = lambda v: f"{v:.3f}".lstrip("0") if v < 1 else f"{v:.3f}"
-    for i, q in h[show].iterrows(): rows.append(dict(id=i, n=q.n, t=ESPN.get(q.t, q.t), p=q.p, g=g[i] if R[i] else None, o=q.pa, gp=q.g, v=[dec(q.h / max(q.ab, 1)), f0(q.HR), f0(q.rbi), f0(q.sb), dec(q.obp + q.slg), dec(q.woba)]))
+    Rh = R; rows = []; both = {}
     a = pd.DataFrame.from_dict(P, orient="index").fillna(0)
     for c in ("w", "l", "sv", "er", "HBP", "IBB", "BB", "K", "HR", "1B", "2B", "3B"):
         if c not in a: a[c] = 0
@@ -138,11 +136,18 @@ def build(y, now=None):
         q = a[a.sp == (p == "SP")].copy(); R = q.ip >= (.55 if p == "SP" else .24) * q.tg; k = 60 if p == "SP" else 35
         fip = shrink((13 * q.HR / q.pf + 3 * (q.bb + q.HBP) - 2 * q.K) / q.ip, q.ip, k, R); ra = shrink(9 * q.r / q.ip / q.pf ** 2, q.ip, k * 1.6, R); L = np.average(9 * q.r[R] / q.ip[R], weights=q.ip[R]); F = np.average(fip[R], weights=q.ip[R])
         blend = .6 * (fip - F) + .4 * (ra - L); val = (1.1 - blend) * q.ip / 9 / q.tg
+        both.update(((1.1 - blend) * q.ip / 9)[q.ip >= 20].clip(lower=0).to_dict())  # over a fill-in starter, as in the pitchers' own grade
         g = grade(q, R, [(.5, -blend), (.5, val)], 27 if p == "SP" else 22); whip = (q.bb + q["1B"] + q["2B"] + q["3B"] + q.HR) / q.ip; ip = [f"{int(o // 3)}.{int(o % 3)}" for o in q.o]
         for (i, x), wh, inn in zip(q.iterrows(), whip, ip):
             if not (R[i] or x.ip >= 15): continue
             e = f"{9 * x.er / x.ip:.2f}"; rows.append(dict(id=i, n=x.n, t=ESPN.get(x.t, x.t), p=p, g=g[i] if R[i] else None, o=x.ip, gp=x.g, v=[f"{x.w:.0f}-{x.l:.0f}", e, inn, f0(x.K), f0(x.bb), f"{wh:.2f}"] if p == "SP" else [e, f0(x.sv), inn, f0(x.K), f0(x.bb), f"{wh:.2f}"]))
+    # a two-way player's hitting row counts the runs he saved on the mound too
+    R = Rh; h["runs"] += pd.Series({i: both.get(i, 0) if R[i] else 0 for i in h.index})
+    ef = ef + 1.2 * pd.Series({i: both.get(i, 0) if R[i] else 0 for i in h.index}) / h.pa.clip(lower=1)
+    g = grade(h, R, [(.60, (h.runs + adj) / h.tg), (.40, ef + (adj / h.pa.clip(lower=1)) * 1.2)]); show = R | (h.pa >= 60)
+    dec = lambda v: f"{v:.3f}".lstrip("0") if v < 1 else f"{v:.3f}"
+    for i, q in h[show].iterrows(): rows.append(dict(id=i, n=q.n, t=ESPN.get(q.t, q.t), p=q.p, g=g[i] if R[i] else None, o=q.pa, gp=q.g, v=[dec(q.h / max(q.ab, 1)), f0(q.HR), f0(q.rbi), f0(q.sb), dec(q.obp + q.slg), dec(q.woba)]))
     return rows
 
 def files(y, now=None):
-    r = build(y); return out("mlb", str(y), str(y), POS, {**{p: BAT for p, _ in POS[:7]}, "SP": PIT, "RP": REL}, r, "Regular season. Hitters on runs created, adjusted for ballpark and position (fielding skill isn't measured); pitchers on strikeouts, walks, homers, runs and innings.") if r else None
+    r = build(y); return out("mlb", str(y), str(y), POS, {**{p: BAT for p, _ in POS[:7]}, "SP": PIT, "RP": REL}, r, "Regular season. Hitters on runs created, adjusted for ballpark and position (fielding skill isn't measured), and a two-way player's hitting row counts his pitching; pitchers on strikeouts, walks, homers, runs and innings.") if r else None
