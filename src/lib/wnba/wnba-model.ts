@@ -13,14 +13,15 @@
  * Projections are blended 50/50 with the market's own view of each team (ratings fit to earlier
  * games' closing lines) once both teams have 3+ games.
  *
- * Research (2018-2026; openers exist from 2024): against the closing lines the model has no edge. Against
- * the OPENING total it does: blended totals 3+ points off the opener went 55-28 (2024), 55-32 (2025) and
- * 54-45 (2026), 164-105 (61.0%) with break-even at 52.4%. Against the closing total the same picks hit
- * about 50%: the model sees where the total will move, so they have to be bet early. Those are the ★ best
- * bets, graded at the opener. Spreads against the opener were mixed (below 50% in 2024), so not ★.
+ * TOTALS come from their own model (wnba-totals.ts, December 28, 2026), which replaces the blend's total once both teams have
+ * 3+ games. Research (2018-2026; openers exist from 2024): at the closing line there's little or nothing. Against the
+ * OPENING total, 1.5+ points off went 88-64 (2024), 108-70 (2025) and 99-68 (2026): 295-202, +66.2u. Those are the ★ best
+ * bets, graded at the opener. The blend's own rule before it (3+ off) was 164-105, +44.1u. Spreads against the opener were
+ * mixed (below 50% in 2024), so not ★.
  */
 import { WNBA_PRIORS, type WnbaPrior } from "@/data/wnba/prior-ratings";
 import { walkForward } from "../shared/walk-cache";
+import { projectTotals } from "./wnba-totals";
 import { atsResult, etDayKey, hasScore, normCdf, ouResult, winnerOf, type WnbaGame } from "./wnba";
 
 /** Home court, in points per 100 possessions (about 1.6 points a game at average tempo). */
@@ -38,14 +39,10 @@ const NON_D1_WEIGHT = 0.25;
 export const MARGIN_SD = 12;
 
 export const SPREAD_PICK_MIN = 2;
-/**
- * Total picks: the model total this far from the OPENING total (the closing total when there's no opener),
- * graded at that line. Against the close the model's totals are a coin flip (46–51% at every edge size,
- * 2024-2026); against the opener 2+ points off went 83-60, 86-67 and 98-80 (56.3%).
- */
-export const TOTAL_PICK_MIN = 2;
-/** ★ best bet: the model total this far from the opening total. */
-export const BEST_TOTAL_EDGE = 3;
+/** ★ best bet: the model total this far from the OPENING total, graded at that line (wnba-totals.ts). */
+export const BEST_TOTAL_EDGE = 1.5;
+/** Total picks: the same, or this far from the closing total when there's no opener. */
+export const TOTAL_PICK_MIN = BEST_TOTAL_EDGE;
 /**
  * Share of the projection taken from the market's own view of each team (ratings fit to earlier
  * games' closing lines); the rest is the efficiency model. 50/50 made the totals edge sharper in every
@@ -348,7 +345,7 @@ export interface WnbaModelRow {
   spread: { pick: "home" | "away"; line: number; edge: number; result: PickResult | null } | null;
   total: { pick: "over" | "under"; line: number; edge: number; result: PickResult | null } | null;
   /**
-   * ★ best bet: the total, when the blended model is BEST_TOTAL_EDGE+ points from the opening total
+   * ★ best bet: the total, when the totals model is BEST_TOTAL_EDGE+ points from the opening total
    * (graded at the opener, which is when it has to be bet).
    */
   best: { pick: "over" | "under"; line: number; edge: number; result: PickResult | null; rule: "edge" } | null;
@@ -392,7 +389,7 @@ export function rowFor(game: WnbaGame, pred: Prediction): WnbaModelRow {
   }
   let best: WnbaModelRow["best"] = null;
   const opener = game.open?.total ?? null;
-  // ★ only once the market's view is in the projection (both teams have a few games)
+  // ★ only once both teams have a few games (withTotal)
   const blended = (pred as Prediction & { market?: boolean }).market !== false;
   if (opener !== null && !game.nonDivisionI && blended) {
     const edge = pred.total - opener;
@@ -435,6 +432,21 @@ const project = (table: RatingTable, market: MarketTable, g: WnbaGame) =>
     g.neutral,
   );
 
+/** The projection with the totals model's total; before both teams have three games there's none, and no ★. */
+export function withTotal(
+  pred: Prediction & { market?: boolean },
+  total: number | undefined,
+): Prediction & { market?: boolean } {
+  if (total === undefined) return { ...pred, market: false };
+  return {
+    ...pred,
+    total,
+    home: (total + pred.margin) / 2,
+    away: (total - pred.margin) / 2,
+    market: true,
+  };
+}
+
 /**
  * Model rows for every game. Finished games are predicted from the games before their day only;
  * unfinished games use everything played so far.
@@ -461,10 +473,11 @@ export function runWnbaModel(games: WnbaGame[]): WnbaModelRow[] {
     },
     JSON.stringify(prior ?? null),
   );
-  for (const g of finals) rows.push(rowFor(g, preds.get(g.id)!));
+  const totals = projectTotals(usable, seasonOf(finals.length ? finals : usable));
+  for (const g of finals) rows.push(rowFor(g, withTotal(preds.get(g.id)!, totals.get(g.id))));
   const now = buildRatings(finals, Date.now(), prior);
   const marketNow = buildMarketRatings(finals, Date.now());
-  for (const g of usable.filter((x) => x.status !== "final" || !hasScore(x))) rows.push(rowFor(g, project(now, marketNow, g)));
+  for (const g of usable.filter((x) => x.status !== "final" || !hasScore(x))) rows.push(rowFor(g, withTotal(project(now, marketNow, g), totals.get(g.id))));
   return rows.sort((a, b) => a.game.date.localeCompare(b.game.date));
 }
 
@@ -479,7 +492,7 @@ export interface WnbaSeasonGrade {
   moneyline: WnbaRecord;
   spread: WnbaRecord;
   total: WnbaRecord;
-  /** ★ best bets (blended totals 3+ points off the opener), graded at the opening total. */
+  /** ★ best bets (totals BEST_TOTAL_EDGE+ points off the opener), graded at the opening total. */
   best: WnbaRecord;
   /** Finished games graded. */
   games: number;

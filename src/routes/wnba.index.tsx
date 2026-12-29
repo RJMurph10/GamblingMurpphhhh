@@ -175,8 +175,8 @@ function WnbaDashboard() {
               <span className="font-semibold text-foreground">
                 Totals where the model is {BEST_TOTAL_EDGE}+ points off the opening total.
               </span>{" "}
-              55-28, 55-32 and 54-45 in the three seasons with openers (61%; break-even 52.4%), once both teams have
-              3+ games. Bet them early: at the closing total the same picks only hit about 50%.
+              88-64, 108-70 and 99-68 in the three seasons with openers (59%; break-even 52.4%, a backtest), once both
+              teams have 3+ games. Bet them early: at the closing total the same picks hit about 54%.
             </p>
             <div className="mt-3 divide-y divide-line/5 rounded-lg border border-line/10">
               {bets.length ? (

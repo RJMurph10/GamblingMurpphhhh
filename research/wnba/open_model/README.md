@@ -18,4 +18,11 @@ Backtest at openers, 2024 to 2026, priced at -110. `model.py` is the model, `rob
 | Travel                                  | even             | even                               |
 | That night's lineup                     | a little better  | better, but known after the opener |
 
-So the WNBA keeps efficiency, pace, market memory, missing regulars and rest. Next: put it in the picks job before May.
+So the WNBA keeps efficiency, pace, market memory, missing regulars and rest.
+
+## On the site (December 28, 2026)
+
+`src/lib/wnba/wnba-totals.ts` uses only what the site loads for every game: score, possessions, closing total, dates. Missing players and
+shooting detail added nothing worth a separate job. On the site's code and files, 1.5+ off the opener: **295-202, +66.2u, +13.3%** (88-64, 108-70,
+99-68). On the research copy of the same games, 296-201: 2+ off +12.0%, 3+ off +12.6%, overs 153-101, unders 143-100, line toward the
+pick 58% and away 14%, 271-226 (about +4%) at the closing number. The 1.5 points were picked after seeing these seasons.

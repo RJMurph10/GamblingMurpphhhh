@@ -118,3 +118,12 @@ The ranked columns were run before those two MLB changes, so they can be a few u
 - Games with a ★ moneyline already posted (December 17 on) have no backtest moneyline.
 - The same 383 bets are on finished game pages (props-site `backfill/nhl.json`).
 - No opening lines exist for 2022-23, no totals with prices before 2023-24, and saves lines start in February 2024.
+
+## WNBA totals, new model (December 28, 2026)
+
+`build_wnba_totals.ts` runs the site's own model and swaps the old rule's 271 rows for the new one's 497: 88-64 (+16.0u) in 2024, 108-70
+(+28.2u) in 2025, 99-68 (+22.0u) in 2026. The old rule made +44.1u. 2025 and 2026 come from the site's season files, so the WNBA pages and the
+calendar match. All of it is a backtest: no WNBA pick had been posted.
+
+Each winter: run `research/wnba/open_model/site_dump.ts` and `site_fit.py` on the finished season to write the next one's start into
+`src/data/wnba/total-start.json` (2027's is in).

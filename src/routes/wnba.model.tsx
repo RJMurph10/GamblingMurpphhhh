@@ -27,11 +27,11 @@ export const Route = createFileRoute("/wnba/model")({
   component: WnbaModelPage,
 });
 
-/** Season, ★ wins, ★ losses, ★ units (blended totals 3+ pts off the opener, graded at the opener). */
+/** Season, ★ wins, ★ losses, ★ units (totals 1.5+ pts off the opener, graded at the opener). */
 const BEST: [string, number, number, number][] = [
-  ["2024", 55, 28, 22.0],
-  ["2025", 55, 32, 18.0],
-  ["2026", 54, 45, 4.1],
+  ["2024", 88, 64, 16.0],
+  ["2025", 108, 70, 28.2],
+  ["2026", 99, 68, 22.0],
 ];
 
 /** Season, ATS %, ATS picks, ATS units, O/U %, O/U picks, O/U units, model margin miss, line miss, model total miss, line total miss. */
@@ -119,18 +119,17 @@ function WnbaModelPage() {
               over eight seasons, and the closing line missed the final score by less than the model did.
             </p>
             <p>
-              <b>Totals against the opening line: an edge.</b> The projection is a 50/50 blend of the efficiency
-              model and the market&apos;s own view of each team (ratings fit to earlier games&apos; closing lines).
-              Once both teams have 3+ games, when that total is {BEST_TOTAL_EDGE}+ points from the opening total the
-              pick went <b>55-28, 55-32 and 54-45</b> in the three seasons ESPN has openers for (2024 to 2026): 164-105,
-              61%, +44 units. Break-even is 52.4%. Against the <i>closing</i> total the same picks hit about 50%: the
-              model spots where the total is going to move, so the bet has to be made early. Those are the ★ best bets.
-              College basketball shows the same pattern, which is good evidence it&apos;s real.
+              <b>Totals against the opening line: an edge.</b> Totals have their own model, rebuilt on December 28,
+              2026. It tracks each team&apos;s scoring and pace, what closing totals have said about it, and who played
+              yesterday, with weights learned from every season since 2018. Once both teams have 3+ games, when its total
+              is {BEST_TOTAL_EDGE}+ points from the opening total the pick went <b>88-64, 108-70 and 99-68</b> in the three
+              seasons with openers (2024 to 2026): 295-202, 59%, +66 units, each season tested with weights from the
+              seasons before it. Break-even is 52.4%. The line moved toward the pick 58% of the time and away 14%, and at
+              the <i>closing</i> total the same picks hit about 54%, so bet them early. Those are the ★ best bets.
             </p>
             <p>
-              <b>Every total pick is graded at the opener too.</b> The dashboard&apos;s Totals card counts every game
-              where the model is 2+ points off the opening total: 56.3% from 2024 to 2026 (83-60, 86-67, 98-80). Graded at
-              the closing total the same picks hit 46–51%, so the opening number is the one to bet.
+              <b>Every total pick is graded at the opener too,</b> so the dashboard&apos;s Totals card and the ★ bets are
+              the same picks whenever there&apos;s an opening line.
             </p>
             <p>
               <b>Why not spreads?</b> Against the opening spread the model was mixed: below 50% in 2024, above it in
@@ -164,10 +163,9 @@ function WnbaModelPage() {
             </table>
           </div>
           <p className="px-4 py-3 text-sm text-mute">
-            Honest caveats: only three seasons have opening lines (269 bets), and the 3-point edge was picked after
-            seeing them, so expect less going forward: something like 55–58% would still be very profitable. 2026 was
-            the weakest season. WNBA limits are low and openers move fast. No ★ picks in the first week or so of the
-            season (the market view needs games). The site grades every ★ pick at its opening total.
+            Honest caveats: only three seasons have opening lines (497 bets), and the 1.5-point edge was picked after
+            seeing them, so expect less going forward: 55–57% would still be very profitable. WNBA limits are low and
+            openers move fast. No ★ picks until both teams have played three games.
           </p>
         </Panel>
 
@@ -194,7 +192,7 @@ function WnbaModelPage() {
             <li>
               Projected score = (average + offense + the opponent&apos;s defense ± home court) × expected possessions,
               then blended 50/50 with the <b>market&apos;s view</b>: each team&apos;s rating fit to its earlier games&apos;
-              closing spreads and totals (recent ones count more).
+              closing spreads and totals (recent ones count more). The projected total then comes from the totals model above.
             </li>
           </ul>
         </Panel>

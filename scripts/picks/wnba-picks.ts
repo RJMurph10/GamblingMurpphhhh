@@ -1,6 +1,6 @@
 /**
  * WNBA ★ totals before tip-off (GitHub Actions, mlb-picks.yml, May to October): the site's own model on the live schedule, each
- * ★ total (3+ points off the opener) logged the first time it appears at the number that can be bet right then,
+ * ★ total (1.5+ points off the opener) logged the first time it appears at the number that can be bet right then,
  * with the opener beside it. Graded by grade-picks.mjs. Same file format as nba-picks.ts.
  *
  *   npx tsx scripts/picks/wnba-picks.ts <picks-dir>      writes <picks-dir>/wnba/<ET day>.json
@@ -8,7 +8,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { etDayKey } from "../../src/lib/wnba/wnba";
-import { runWnbaModel, type WnbaModelRow } from "../../src/lib/wnba/wnba-model";
+import { BEST_TOTAL_EDGE, runWnbaModel, type WnbaModelRow } from "../../src/lib/wnba/wnba-model";
 
 const HOURS = 36;
 const TOPIC = process.env.NTFY_TOPIC ?? "";
@@ -35,6 +35,8 @@ export function pickOf(r: WnbaModelRow, stamp: string): WnbaSaved | null {
   if (!b) return null;
   const g = r.game;
   const line = g.odds?.total ?? b.line;
+  // the number has caught up with the model: nothing left to bet
+  if ((r.pred.total - line) * (b.pick === "over" ? 1 : -1) < BEST_TOTAL_EDGE) return null;
   return {
     id: `${g.id}-total`,
     game: `${g.away.team.abbr} @ ${g.home.team.abbr}`,
@@ -101,7 +103,7 @@ async function main() {
   const res = await fetch(`https://ntfy.sh/${encodeURIComponent(TOPIC)}`, {
     method: "POST",
     headers: { Title: `WNBA ★ totals: ${send.length} new`, Tags: "basketball", Priority: "high" },
-    body: `${send.map((p) => `★ ${p.pick} · ${p.game} (opened ${p.open ?? "?"}, model ${p.model})`).join("\n")}\nThe edge is at the opener: skip it if the number has moved 2+ points.`,
+    body: `${send.map((p) => `★ ${p.pick} · ${p.game} (opened ${p.open ?? "?"}, model ${p.model})`).join("\n")}\nThe edge is at the opener: skip it if the number has moved past the model.`,
   });
   if (res.ok && file) await writeFile(file, JSON.stringify([...sent, ...send.map((p) => p.id)]));
 }

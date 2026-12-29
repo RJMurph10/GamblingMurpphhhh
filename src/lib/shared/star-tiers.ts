@@ -795,13 +795,13 @@ export const TIER_RULES = {
   // Out of season
   "wnba-total": {
     league: "WNBA",
-    name: "Total 3+ off the opener",
-    won: 164,
-    lost: 105,
-    units: 44.1,
+    name: "Total 1.5+ off the opener",
+    won: 295,
+    lost: 202,
+    units: 66.2,
     up: 3,
     of: 3,
-    note: "Graded at the opener. At the last line it was 146-125, +2.9%, so it has to be bet early",
+    note: "Off season. New totals model from December 28, 2026, graded at the opener: bet it early. At the last line it was about +4%. The 1.5 points were picked after seeing these seasons",
   },
   "mlb-under": {
     league: "MLB",
