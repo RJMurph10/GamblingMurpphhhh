@@ -3,12 +3,25 @@ import re
 from common import *
 N = "https://github.com/nflverse/nflverse-data/releases/download"
 POS = [["QB", "Quarterbacks"], ["RB", "Running backs"], ["WR", "Wide receivers"], ["TE", "Tight ends"], ["EDGE", "Edge rushers"], ["DT", "Defensive tackles"], ["LB", "Linebackers"], ["CB", "Cornerbacks"], ["S", "Safeties"], ["K", "Kickers"], ["P", "Punters"]]
-COLS = {"QB": ["Pass yds", "TD", "INT", "EPA/play", "Cmp vs exp"], "RB": ["Rush yds", "Yds/att", "Rec yds", "TD", "Yds after contact"], "WR": ["Rec", "Yds", "TD", "Yds/tgt", "Tgt share"], "TE": ["Rec", "Yds", "TD", "Yds/tgt", "Tgt share"],
+COLS = {"QB": ["Pass yds", "TD", "INT", "Clutch", "EPA/play", "Cmp vs exp"], "RB": ["Rush yds", "Yds/att", "Rec yds", "TD", "Yds after contact"], "WR": ["Rec", "Yds", "TD", "Yds/tgt", "Tgt share"], "TE": ["Rec", "Yds", "TD", "Yds/tgt", "Tgt share"],
         "EDGE": ["Sacks", "Pressures", "TFL", "Tackles", "Snaps"], "DT": ["Sacks", "Pressures", "TFL", "Tackles", "Snaps"], "LB": ["Tackles", "TFL", "Sacks", "PD + INT", "Miss %"], "CB": ["Yds/snap allowed", "Rating allowed", "PD", "INT", "Tackles"],
         "S": ["Tackles", "PD", "INT", "Rating allowed", "Miss %"], "K": ["FG", "FG%", "50+", "vs expected", "XP"], "P": ["Punts", "Avg", "Net", "In 20", "TB"]}
 MAP = {"FB": "RB", "HB": "RB", "OLB": "EDGE", "DE": "EDGE", "NT": "DT", "DL": "DT", "ILB": "LB", "MLB": "LB", "FS": "S", "SS": "S", "DB": "CB", "PK": "K"}
 # league-wide make rates by distance (2018 to 2026), for field goals over expected
 FGP = {"0_19": .995, "20_29": .98, "30_39": .94, "40_49": .80, "50_59": .69, "60_": .42}
+
+
+QBW = (.30, .20, .15, .15, .10, .10)
+
+def clutch(y, now):
+    """From play-by-play: how much each player's dropbacks and runs moved his team's chance to win (all game, and in the fourth quarter and
+    overtime of a one-score game), and how good the pass defenses he faced were (EPA a play against average)."""
+    p = fetch(f"{N}/pbp/play_by_play_{y}.parquet", f"pbp_{y}.pq", y == now)
+    if not p: raise RuntimeError(f"no play-by-play for {y}")
+    d = pd.read_parquet(p, columns=["season_type", "game_id", "defteam", "qtr", "qb_kneel", "qb_spike", "passer_player_id", "rusher_player_id", "epa", "wpa", "score_differential", "pass", "rush"])
+    d = d[(d.season_type == "REG") & ((d["pass"] == 1) | (d.rush == 1)) & d.wpa.notna() & d.epa.notna() & (d.qb_kneel != 1) & (d.qb_spike != 1)].copy()
+    a = d[d["pass"] == 1].groupby("defteam").epa.mean(); d["faced"] = d.defteam.map(a - a.mean()); d["late"] = d.wpa.where((d.qtr >= 4) & (d.score_differential.abs() <= 8), 0.0)
+    return d.assign(q=d.passer_player_id.fillna(d.rusher_player_id)).groupby("q").agg(wpa=("wpa", "sum"), late=("late", "sum"), faced=("faced", "mean"))
 
 def load(y, now):
     F = y == now
@@ -56,8 +69,11 @@ def build(y, now):
     # quarterbacks
     db = n0("attempts") + n0("sacks_suffered"); pl = db + n0("carries"); epa = n0("passing_epa") + n0("rushing_epa"); R = is_("QB") & (pl >= 12 * T)
     any_ = (n0("passing_yards") + 20 * n0("passing_tds") - 45 * n0("passing_interceptions") - n0("sack_yards_lost").abs()) / db.clip(lower=1)
-    do("QB", R, [(.40, shrink(epa / pl.clip(lower=1), pl, 150, R)), (.25, epa / G), (.15, shrink(d.passing_cpoe, n0("attempts"), 150, R)), (.20, shrink(any_, db, 150, R))],
-       lambda q: [f0(q.passing_yards), f0(q.passing_tds), f0(q.passing_interceptions), sgn((q.passing_epa + (q.rushing_epa if q.rushing_epa == q.rushing_epa else 0)) / max(q.attempts + q.sacks_suffered + q.carries, 1), 2), sgn(q.passing_cpoe)], show=is_("QB") & (pl >= 20))
+    c = clutch(y, now).reindex(d.player_id); wpa, late, faced = (pd.Series(c[k].fillna(0).to_numpy(), d.index) for k in ("wpa", "late", "faced"))
+    # his plays (against the defenses he faced), what they did for his team's chance to win, and the close finishes on their own
+    ea = epa / pl.clip(lower=1) - faced
+    do("QB", R, [(QBW[0], shrink(ea, pl, 150, R)), (QBW[1], ea * pl / G), (QBW[2], wpa / G), (QBW[3], late / G), (QBW[4], shrink(any_, db, 150, R)), (QBW[5], shrink(d.passing_cpoe, n0("attempts"), 150, R))],
+       lambda q: [f0(q.passing_yards), f0(q.passing_tds), f0(q.passing_interceptions), sgn(late[q.name], 2), sgn((q.passing_epa + (q.rushing_epa if q.rushing_epa == q.rushing_epa else 0)) / max(q.attempts + q.sacks_suffered + q.carries, 1), 2), sgn(q.passing_cpoe)], show=is_("QB") & (pl >= 20))
     # running backs
     car, tch = n0("carries"), n0("carries") + n0("targets"); R = is_("RB") & (tch >= 7 * T * .5); scr = n0("rushing_yards") + n0("receiving_yards")
     do("RB", R, [(.28, scr / G), (.15, shrink(n0("rushing_epa") / car.clip(lower=1), car, 60, R)), (.17, shrink(d.rush_yac_att, car, 60, R)), (.08, shrink(n0("rush_brk_tkl") / car.clip(lower=1), car, 60, R)), (.12, n0("receiving_epa") / G), (.10, shrink((n0("rushing_first_downs") + n0("receiving_first_downs")) / tch.clip(lower=1), tch, 60, R)), (.10, (n0("rushing_tds") + n0("receiving_tds")) / G)],
@@ -101,4 +117,4 @@ def build(y, now):
 
 def files(y, now):
     rows, _ = build(y, now)
-    return out("nfl", str(y), str(y), POS, COLS, rows, "Regular season. Graded against the regulars at his position. Offensive linemen aren't graded: there's no public stat for blocking.")
+    return out("nfl", str(y), str(y), POS, COLS, rows, "Regular season. Graded against the regulars at his position. Clutch is the wins a quarterback's plays added in the fourth quarter and overtime of one-score games. Offensive linemen aren't graded: there's no public stat for blocking.")
