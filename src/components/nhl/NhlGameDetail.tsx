@@ -4,7 +4,12 @@
  */
 import { TeamIcon } from "@/components/shared/TeamText";
 import { nhlStat, missingFrom } from "@/lib/shared/bet-progress";
-import { GameBestBets, useLoggedBets, useModelPropBets, useWithBackfill } from "@/components/shared/GameBestBets";
+import {
+  GameBestBets,
+  useLoggedBets,
+  useModelPropBets,
+  useWithBackfill,
+} from "@/components/shared/GameBestBets";
 import { EspnGameLines } from "@/components/shared/GameLinesPanel";
 import { MarketsViewTabs } from "@/components/shared/MarketsViewTabs";
 import { BookLogo } from "@/components/shared/BookLogo";
@@ -103,6 +108,7 @@ export function NhlGameDetailView({ gameId }: { gameId: string }) {
       )}
       <GameBestBets
         bets={allBets}
+        game={{ league: "nhl", when: game.date, home: game.home.team, away: game.away.team }}
         status={game.status}
         stat={nhlStat(data?.box ?? [])}
         missing={missingFrom((data?.box ?? []).flatMap((t) => t.groups.flatMap((g) => g.athletes)))}
@@ -111,10 +117,7 @@ export function NhlGameDetailView({ gameId }: { gameId: string }) {
           return t ? <NhlLogo team={t} className="size-4 shrink-0" /> : null;
         }}
       />
-      <nav
-        className="grid grid-cols-5 border-b border-line/15"
-        aria-label="Game details tabs"
-      >
+      <nav className="grid grid-cols-5 border-b border-line/15" aria-label="Game details tabs">
         {tabs.map(([key, label]) => (
           <button
             key={key}
@@ -194,12 +197,17 @@ export function NhlGameDetailView({ gameId }: { gameId: string }) {
           {started ? (
             <ClosedPropLines
               league="nhl"
-              game={{ id: game.id, date: game.date, away: game.away.team.abbr, home: game.home.team.abbr }}
+              game={{
+                id: game.id,
+                date: game.date,
+                away: game.away.team.abbr,
+                home: game.home.team.abbr,
+              }}
               final={game.status === "final"}
               fallback={
                 <p className="glass p-4 text-center font-mono text-[11px] text-mute">
-                  This game&apos;s closing prop lines and results aren&apos;t saved yet. Lines are added
-                  within a few hours of puck drop and results after the game.
+                  This game&apos;s closing prop lines and results aren&apos;t saved yet. Lines are
+                  added within a few hours of puck drop and results after the game.
                 </p>
               }
             />
@@ -934,11 +942,17 @@ function LinesCard({ game }: { game: NhlGame }) {
     final && o?.spread != null
       ? (() => {
           const m = h - a + (o.spread as number);
-          return m > 0
-            ? <><TeamIcon team={game.home.team} /> covered</>
-            : m < 0
-              ? <><TeamIcon team={game.away.team} /> covered</>
-              : "push";
+          return m > 0 ? (
+            <>
+              <TeamIcon team={game.home.team} /> covered
+            </>
+          ) : m < 0 ? (
+            <>
+              <TeamIcon team={game.away.team} /> covered
+            </>
+          ) : (
+            "push"
+          );
         })()
       : null;
   const ou =
@@ -989,11 +1003,15 @@ function LinesCard({ game }: { game: NhlGame }) {
             </dd>
           </div>
           <div className="flex justify-between gap-3">
-            <dt className="text-mute"><TeamIcon team={game.away.team} /> moneyline</dt>
+            <dt className="text-mute">
+              <TeamIcon team={game.away.team} /> moneyline
+            </dt>
             <dd className="font-mono">{moved(o.open?.mlAway, o.mlAway, americanText)}</dd>
           </div>
           <div className="flex justify-between gap-3">
-            <dt className="text-mute"><TeamIcon team={game.home.team} /> moneyline</dt>
+            <dt className="text-mute">
+              <TeamIcon team={game.home.team} /> moneyline
+            </dt>
             <dd className="font-mono">{moved(o.open?.mlHome, o.mlHome, americanText)}</dd>
           </div>
         </dl>

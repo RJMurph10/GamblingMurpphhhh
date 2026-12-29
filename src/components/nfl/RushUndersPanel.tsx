@@ -6,6 +6,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Panel, PanelHeader } from "@/components/shared/booth";
+import { WhereProp } from "@/components/shared/WhereToBet";
 import { SeasonTabs } from "@/components/nfl/SeasonTabs";
 import { nflSeasonOf, seasonBook } from "@/lib/nfl/prop-seasons";
 import { isTailored, RUSH_REASON_TEXT, type RushRecord } from "@/lib/nfl/rush-unders";
@@ -146,6 +147,11 @@ export function RushUndersPanel() {
                     <span className="block">
                       <Reasons rs={u[7]} />
                     </span>
+                    <WhereProp
+                      league="nfl"
+                      when={u[0]}
+                      bet={{ player: u[2], market: "Rush yds", side: "under", line: u[6] ?? u[4] }}
+                    />
                   </span>
                   <span
                     className={isTailored(u[7]) ? "font-semibold text-foreground" : "text-mute"}

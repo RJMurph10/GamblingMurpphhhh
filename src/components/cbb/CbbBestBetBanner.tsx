@@ -56,6 +56,16 @@ export function CbbBestBetBanner({ row }: { row: CbbModelRow | null | undefined 
   const sides = row ? [row.game.home.team, row.game.away.team] : [];
   return (
     <GameBestBets
+      game={
+        row
+          ? {
+              league: "cbb",
+              when: row.game.date,
+              home: row.game.home.team,
+              away: row.game.away.team,
+            }
+          : undefined
+      }
       bets={cbbBestBets(row).map((p) => ({
         key: p.key,
         stars: p.stars,

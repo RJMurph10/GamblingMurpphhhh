@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Panel, PanelHeader } from "@/components/shared/booth";
+import { WhereProp } from "@/components/shared/WhereToBet";
 import { SeasonTabs } from "@/components/nfl/SeasonTabs";
 import { nflSeasonOf, seasonBook } from "@/lib/nfl/prop-seasons";
 import { weatherText, type WeatherKind, type WeatherRecord } from "@/lib/nfl/weather-unders";
@@ -111,6 +112,16 @@ export function WeatherUndersPanel() {
                       {KIND[u[4]]} · {weatherText(u[8], f?.rule)}
                       {u[9] !== null ? ` · ${pct(u[9])}` : ""}
                     </span>
+                    <WhereProp
+                      league="nfl"
+                      when={u[0]}
+                      bet={{
+                        player: u[2],
+                        market: u[4] === "wr" ? "Rec yds" : "Pass yds",
+                        side: "under",
+                        line: u[7] ?? u[5],
+                      }}
+                    />
                   </span>
                   <span className={u[4] === "wr" ? "font-semibold text-foreground" : "text-mute"}>
                     Under {u[7] ?? u[5]}

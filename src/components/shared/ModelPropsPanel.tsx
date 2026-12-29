@@ -3,6 +3,7 @@ import { MatchupText } from "@/components/shared/TeamText";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Panel, PanelHeader } from "@/components/shared/booth";
+import { BookPrice } from "@/components/shared/BookLogo";
 import { PropTeam } from "@/components/shared/PropTeam";
 import {
   MODEL_PROPS,
@@ -82,7 +83,9 @@ function PickRow({
         ) : null}
         {best && !p.result ? (
           <p className="font-mono text-[10px] text-acc">
-            {best[2]} {best[0]} {odds(best[1])}
+            <BookPrice book={best[2]} size={18}>
+              {best[0]} {odds(best[1])}
+            </BookPrice>
           </p>
         ) : null}
       </div>

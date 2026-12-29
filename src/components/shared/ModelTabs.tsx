@@ -6,6 +6,7 @@
 import { useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { BestBetsNow, type BestBetItem } from "@/components/shared/BestBetsNow";
+import { WhereLine, WhereProp } from "@/components/shared/WhereToBet";
 import { Panel, PanelHeader, StatCard } from "@/components/shared/booth";
 import { splitMatchup, type LogoLeague } from "@/lib/shared/team-logos";
 import type { ShopLeague } from "@/lib/shared/best-lines";
@@ -244,7 +245,17 @@ function PickName({ p, logo }: { p: LinePick; logo?: Logo }) {
   );
 }
 
-function LineRow({ p, to, logo }: { p: LinePick; to: string; logo?: Logo }) {
+function LineRow({
+  p,
+  to,
+  logo,
+  league,
+}: {
+  p: LinePick;
+  to: string;
+  logo?: Logo;
+  league: LogoLeague;
+}) {
   const g = p.game;
   const s = g.status === "scheduled" ? null : g.score;
   return (
@@ -265,6 +276,15 @@ function LineRow({ p, to, logo }: { p: LinePick; to: string; logo?: Logo }) {
             {!p.stars && !p.tracked ? <Chip>Lean</Chip> : null}
             {p.backtest ? <Chip>Backtest</Chip> : null}
           </p>
+          {g.names &&
+          !p.result &&
+          !(p.market === "total" && (p.side === "home" || p.side === "away")) ? (
+            <WhereLine
+              league={league}
+              when={g.when}
+              shop={{ ...g.names, market: p.market, side: p.side }}
+            />
+          ) : null}
           <p className="mt-1 flex items-center gap-1.5 font-mono text-[11px] text-mute">
             {logo?.(g, "away") ?? g.away}
             {s ? <span className="tabular-nums text-foreground">{s[0]}</span> : null}
@@ -310,7 +330,15 @@ function Matchup({ text, team }: { text: string; team?: (abbr: string) => ReactN
   );
 }
 
-function PropRow({ p, team }: { p: PropPick; team?: (abbr: string) => ReactNode }) {
+function PropRow({
+  p,
+  team,
+  league,
+}: {
+  p: PropPick;
+  team?: (abbr: string) => ReactNode;
+  league: LogoLeague;
+}) {
   return (
     <li className="flex items-start gap-3 px-4 py-2.5">
       <div className="min-w-0 flex-1">
@@ -325,6 +353,7 @@ function PropRow({ p, team }: { p: PropPick; team?: (abbr: string) => ReactNode 
           {p.side === "over" ? "Over" : "Under"} {p.line} {statName(p.market)}
           {p.price !== null ? <span className="ml-1 text-mute">{odds(p.price)}</span> : null}
         </p>
+        {p.result ? null : <WhereProp league={league} when={p.when} bet={p} />}
         <p className="mt-1 flex flex-wrap items-center gap-x-1 font-mono text-[10px] text-faint">
           <Matchup text={p.game} team={team} />
           {p.note ? ` · ${p.note}` : ""}
@@ -432,7 +461,9 @@ function LinesView(o: LinesTab) {
     market === "moneyline" ? false : market === "spread" ? b.spread : !b.spread,
   );
   const upcoming = items.filter((b) => Date.parse(b.when) > Date.now());
-  const row = (p: LinePick) => <LineRow key={p.key} p={p} to={o.to} logo={o.logo} />;
+  const row = (p: LinePick) => (
+    <LineRow key={p.key} p={p} to={o.to} logo={o.logo} league={o.league} />
+  );
   return (
     <>
       <Tabs
@@ -515,7 +546,7 @@ function LinesView(o: LinesTab) {
   );
 }
 
-function PropsView(o: PropsTab) {
+function PropsView(o: PropsTab & { league: LogoLeague }) {
   const groups = propGroups(o.sport);
   const count = (id: string) => o.picks.filter((p) => groupOf(o.sport, p.market) === id).length;
   const [chosen, setChosen] = useState<string | null>(null);
@@ -533,7 +564,7 @@ function PropsView(o: PropsTab) {
   const back = mine.filter((p) => p.backtest);
   const { next, done } = splitPicks(oneSideAProp(mine), (p) => p.when, 8);
   const common = propsInCommon(mine);
-  const row = (p: PropPick) => <PropRow key={p.key} p={p} team={o.team} />;
+  const row = (p: PropPick) => <PropRow key={p.key} p={p} team={o.team} league={o.league} />;
   return (
     <>
       <Tabs label="Props" value={group} onChange={setChosen} tabs={groups} />
@@ -619,7 +650,7 @@ export function ModelTabs({ lines, props }: { lines: LinesTab; props: PropsTab }
           { id: "props", name: "Props" },
         ]}
       />
-      {tab === "lines" ? <LinesView {...lines} /> : <PropsView {...props} />}
+      {tab === "lines" ? <LinesView {...lines} /> : <PropsView {...props} league={lines.league} />}
     </div>
   );
 }
