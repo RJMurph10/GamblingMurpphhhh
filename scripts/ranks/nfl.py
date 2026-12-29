@@ -11,17 +11,20 @@ MAP = {"FB": "RB", "HB": "RB", "OLB": "EDGE", "DE": "EDGE", "NT": "DT", "DL": "D
 FGP = {"0_19": .995, "20_29": .98, "30_39": .94, "40_49": .80, "50_59": .69, "60_": .42}
 
 
-QBW = (.30, .20, .15, .15, .10, .10)
+# Tested on 2018 to 2026 (fit on eight seasons, scored on the ninth): what best tells how a quarterback does in his other games and next year.
+# Interceptions and fumbles barely repeat, so they count through EPA only. Clutch gets more than the test alone would give it, on purpose.
+QBW = dict(epa=.22, win=.22, success=.18, sacks=.10, run=.10, accuracy=.08, clutch=.10)
 
 def clutch(y, now):
     """From play-by-play: how much each player's dropbacks and runs moved his team's chance to win (all game, and in the fourth quarter and
     overtime of a one-score game), and how good the pass defenses he faced were (EPA a play against average)."""
     p = fetch(f"{N}/pbp/play_by_play_{y}.parquet", f"pbp_{y}.pq", y == now)
     if not p: raise RuntimeError(f"no play-by-play for {y}")
-    d = pd.read_parquet(p, columns=["season_type", "game_id", "defteam", "qtr", "qb_kneel", "qb_spike", "passer_player_id", "rusher_player_id", "epa", "wpa", "score_differential", "pass", "rush"])
+    d = pd.read_parquet(p, columns=["season_type", "game_id", "defteam", "qtr", "qb_kneel", "qb_spike", "passer_player_id", "rusher_player_id", "qb_scramble", "success", "sack", "epa", "wpa", "score_differential", "pass", "rush"])
     d = d[(d.season_type == "REG") & ((d["pass"] == 1) | (d.rush == 1)) & d.wpa.notna() & d.epa.notna() & (d.qb_kneel != 1) & (d.qb_spike != 1)].copy()
     a = d[d["pass"] == 1].groupby("defteam").epa.mean(); d["faced"] = d.defteam.map(a - a.mean()); d["late"] = d.wpa.where((d.qtr >= 4) & (d.score_differential.abs() <= 8), 0.0)
-    return d.assign(q=d.passer_player_id.fillna(d.rusher_player_id)).groupby("q").agg(wpa=("wpa", "sum"), late=("late", "sum"), faced=("faced", "mean"))
+    run = (d["pass"] != 1) | (d.qb_scramble == 1); d["e"] = d.epa - d.faced; d["run"] = d.e.where(run, 0.0); d["one"] = 1; d["db"] = d["pass"]
+    return d.assign(q=d.passer_player_id.fillna(d.rusher_player_id)).groupby("q").agg(**{k: (k, "sum") for k in ("one", "db", "e", "wpa", "late", "success", "sack", "run")})
 
 def load(y, now):
     F = y == now
@@ -68,11 +71,9 @@ def build(y, now):
     is_ = lambda p: d.pos == p
     # quarterbacks
     db = n0("attempts") + n0("sacks_suffered"); pl = db + n0("carries"); epa = n0("passing_epa") + n0("rushing_epa"); R = is_("QB") & (pl >= 12 * T)
-    any_ = (n0("passing_yards") + 20 * n0("passing_tds") - 45 * n0("passing_interceptions") - n0("sack_yards_lost").abs()) / db.clip(lower=1)
-    c = clutch(y, now).reindex(d.player_id); wpa, late, faced = (pd.Series(c[k].fillna(0).to_numpy(), d.index) for k in ("wpa", "late", "faced"))
-    # his plays (against the defenses he faced), what they did for his team's chance to win, and the close finishes on their own
-    ea = epa / pl.clip(lower=1) - faced
-    do("QB", R, [(QBW[0], shrink(ea, pl, 150, R)), (QBW[1], ea * pl / G), (QBW[2], wpa / G), (QBW[3], late / G), (QBW[4], shrink(any_, db, 150, R)), (QBW[5], shrink(d.passing_cpoe, n0("attempts"), 150, R))],
+    c = clutch(y, now).reindex(d.player_id).fillna(0).set_axis(d.index); late, one = c.late, c.one.clip(lower=1)
+    v = dict(epa=shrink(c.e / one, c.one, 150, R), win=c.wpa / G, success=shrink(c.success / one, c.one, 150, R), sacks=-shrink(c.sack / c.db.clip(lower=1), c.db, 150, R), run=c.run / G, accuracy=shrink(d.passing_cpoe, n0("attempts"), 150, R), clutch=late / G)
+    do("QB", R, [(w, v[k]) for k, w in QBW.items()],
        lambda q: [f0(q.passing_yards), f0(q.passing_tds), f0(q.passing_interceptions), sgn(late[q.name], 2), sgn((q.passing_epa + (q.rushing_epa if q.rushing_epa == q.rushing_epa else 0)) / max(q.attempts + q.sacks_suffered + q.carries, 1), 2), sgn(q.passing_cpoe)], show=is_("QB") & (pl >= 20))
     # running backs
     car, tch = n0("carries"), n0("carries") + n0("targets"); R = is_("RB") & (tch >= 7 * T * .5); scr = n0("rushing_yards") + n0("receiving_yards")
