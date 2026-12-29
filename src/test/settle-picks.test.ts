@@ -42,4 +42,18 @@ describe("picks on games that just ended", () => {
     const done = [{ ...picks[0], result: "loss" as const, units: -1 }];
     expect(settlePicks(done, find, box("post", 241))[0].result).toBe("loss");
   });
+  it("never stay pending once the game is over: a player missing from the final box score is void", () => {
+    const other = new Map([
+      ["401", { state: "post", stats: [["Tyler Huntley", "Pass yds", 120]] as never }],
+    ]);
+    const t = Date.parse(WHEN);
+    const at = (h: number, football: boolean) =>
+      settlePicks(picks, find, other, t + h * 3_600_000, football)[0].result;
+    expect(at(4, false)).toBe("void");
+    expect(at(4, true)).toBeNull(); // football: the job may still find his snaps
+    expect(at(13, true)).toBe("void");
+    // a game nobody could look up
+    expect(settlePicks(picks, find, new Map(), t + 6 * 86_400_000)[0].result).toBe("void");
+    expect(settlePicks(picks, find, new Map(), t + 86_400_000)[0].result).toBeNull();
+  });
 });

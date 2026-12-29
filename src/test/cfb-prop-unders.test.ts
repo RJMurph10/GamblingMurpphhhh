@@ -78,5 +78,21 @@ describe("college football prop unders", () => {
     expect(c.posted[0]).toMatchObject({ actual: 250, result: "win" });
     expect(c.live).toEqual([1, 0, 0, 0.95]);
     expect(c.record).toEqual([0, 0, 0, 0]);
+    // the game is graded and he has no number: he never got on the field
+    const gone = (at: string) =>
+      u.build({
+        season: "2026",
+        logs,
+        graded: [
+          game([
+            ["John Mateer", "OU", "Pass yds", 244.5, -110, -110, null],
+            ["Someone Else", "OU", "Pass yds", 20.5, -110, -110, 31],
+          ]),
+        ],
+        upcoming: [],
+        prev: { ...b, posted: [{ ...b.posted[0], result: null, actual: null }] },
+        now: new Date(at),
+      }).posted[0].result;
+    expect(gone("2026-10-12T12:00:00Z")).toBe("void");
   });
 });

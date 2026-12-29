@@ -14,6 +14,7 @@ from scipy.stats import nbinom
 
 LAST_CALL = timedelta(hours=1)  # no new picks in the last hour before a game
 VOID_DAYS = 3
+NO_SHOW_DAYS = 0.5  # once the game has results
 
 
 def norm(name):
@@ -76,13 +77,16 @@ def season_of(now):
 
 
 def grade(picks, site, league, label, now):
-    results = {}
+    results, done, dnp = {}, set(), set()
     if any(not p.get("result") for p in picks):
         for f in glob.glob(os.path.join(site, league, label, "*.json")):
             for g in read(f, []):
                 for r in g.get("props") or []:
                     if len(r) > 6 and r[6] is not None:
                         results[(str(g["id"]), norm(r[0]), r[2])] = r[6]
+                        done.add(str(g["id"]))
+                    elif len(r) > 7 and r[7] == 1:
+                        dnp.add((str(g["id"]), norm(r[0])))
     for p in picks:
         if p.get("result"):
             continue
@@ -90,7 +94,9 @@ def grade(picks, site, league, label, now):
         if a is not None:
             p["actual"] = a
             p["result"] = "push" if a == p["line"] else "win" if a < p["line"] else "loss"
-        elif now - when(p["date"]) > timedelta(days=VOID_DAYS):
+        # he didn't play: said so in the box score, or the game's results are in and he has none
+        elif (p["id"], norm(p["player"])) in dnp or now - when(p["date"]) > timedelta(
+                days=NO_SHOW_DAYS if p["id"] in done else VOID_DAYS):
             p["result"] = "void"
     return picks
 

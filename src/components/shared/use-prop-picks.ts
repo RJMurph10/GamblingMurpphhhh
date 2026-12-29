@@ -58,8 +58,8 @@ function useSettled(league: "nfl" | "nba" | "nhl" | "cfb", picks: PropPick[], ga
   });
   return useMemo(() => {
     const got = new Map(ids.flatMap((id, i) => (boxes[i] ? [[id, boxes[i]] as const] : [])));
-    return settlePicks(picks, find, got);
-  }, [picks, find, ids, boxes]);
+    return settlePicks(picks, find, got, now ?? 0, league === "nfl" || league === "cfb");
+  }, [picks, find, ids, boxes, now, league]);
 }
 
 const useLeads = () =>

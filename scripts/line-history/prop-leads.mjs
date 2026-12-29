@@ -318,7 +318,9 @@ export function addPicks({ prev, league, upcoming, leadsOf, now }) {
 }
 
 const VOID_DAYS = 3;
-/** Grades picks from the season's finished games; a player with no result three days later is void. */
+/** Once the game's results are in, a player without one didn't play: void after this many days (the box can be corrected). */
+const NO_SHOW_DAYS = 0.5;
+/** Grades picks from the season's finished games; void when he didn't play, or with no result three days later. */
 export function gradePicks(picks, finished, now) {
   return picks.map((p) => {
     if (p.result) return p;
@@ -330,7 +332,10 @@ export function gradePicks(picks, finished, now) {
       return { ...p, actual, result: actual === p.line ? "push" : won ? "win" : "loss" };
     }
     const age = (now.getTime() - Date.parse(p.date)) / 86_400_000;
-    return age > VOID_DAYS ? { ...p, result: "void" } : p;
+    const graded = g?.props.some((r) => r[6] != null);
+    return row?.[7] === 1 || age > (graded ? NO_SHOW_DAYS : VOID_DAYS)
+      ? { ...p, result: "void" }
+      : p;
   });
 }
 

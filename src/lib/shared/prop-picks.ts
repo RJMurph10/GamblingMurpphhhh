@@ -158,23 +158,42 @@ export function unsettledGames(
   return [...ids].slice(0, 24);
 }
 
-/** Gives finished games' picks their result from the final box score. Results already posted stay. */
+/** A football box score leaves out a receiver nobody threw to, so the grading job gets this long to find his snaps. */
+const FOOTBALL_WAIT = 12 * HOUR;
+/** Past this nobody is still looking the game up. */
+const GIVE_UP = 5 * 24 * HOUR;
+/**
+ * Gives finished games' picks their result from the final box score. Results already posted stay. A player who isn't
+ * in the final box score didn't play, so the bet is void: nothing stays pending once its game is over.
+ */
 export function settlePicks(
   picks: PropPick[],
   find: ReturnType<typeof gameFinder>,
   boxes: Map<string, { state: string; stats: [string, string, number | "dnp"][] }>,
+  now = 0,
+  football = false,
 ): PropPick[] {
-  if (!boxes.size) return picks;
+  if (!boxes.size && !now) return picks;
   const by = new Map<string, Map<string, number | "dnp">>();
   for (const [id, b] of boxes)
-    if (b.state === "post")
+    if (b.state === "post" && b.stats.length)
       by.set(id, new Map(b.stats.map(([n, m, v]) => [`${propKey("", n)}|${m}`, v])));
+  const players = new Map(
+    [...by].map(([id, m]) => [id, new Set([...m.keys()].map((k) => k.split("|")[1]))]),
+  );
+  const gone = (p: PropPick): PropPick => ({ ...p, result: "void", units: 0 });
   return picks.map((p) => {
     if (p.result) return p;
-    const box = by.get((p.gameId || find(p)?.id || "").replace(/^espn-/, ""));
+    const age = now - Date.parse(p.when);
+    if (age > GIVE_UP) return gone(p);
+    const gid = (p.gameId || find(p)?.id || "").replace(/^espn-/, "");
+    const box = by.get(gid);
     const v = box?.get(`${propKey("", p.player)}|${p.market}`);
-    if (v === undefined) return p;
-    if (v === "dnp") return { ...p, result: "void" as const, units: 0 };
+    if (v === undefined) {
+      const absent = box && !players.get(gid)!.has(propKey("", p.player).split("|")[1]);
+      return absent && age > (football ? FOOTBALL_WAIT : 0) ? gone(p) : p;
+    }
+    if (v === "dnp") return gone(p);
     const result: Result =
       v === p.line ? "push" : v > p.line === (p.side === "over") ? "win" : "loss";
     const units = result === "win" ? payout(p.price ?? -110) : result === "loss" ? -1 : 0;
