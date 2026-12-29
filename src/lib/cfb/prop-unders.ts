@@ -39,7 +39,7 @@ export interface PostedUnder {
   live: boolean;
   best: [number, string] | null;
   actual?: number | null;
-  result?: "win" | "loss" | "push" | null;
+  result?: "win" | "loss" | "push" | "void" | null;
 }
 
 export interface PropUndersFile {

@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
+import { z } from "zod";
 import {
   fetchLiveLeagues,
   fetchTodayGames,
@@ -24,6 +25,11 @@ export function useLiveLeagues(): Set<string> {
 
 /** Every league's games today (Eastern date): live, upcoming and final. */
 export const getTodayGames = createServerFn({ method: "GET" }).handler(() => fetchTodayGames());
+
+/** The same for one Eastern day: today, or yesterday while its late games finish. */
+export const getDayGames = createServerFn({ method: "GET" })
+  .inputValidator((d) => z.object({ day: z.string().regex(/^\d{4}-\d\d-\d\d$/) }).parse(d))
+  .handler(({ data }) => fetchTodayGames(data.day));
 
 /** Today's games, re-checked every 30 seconds (every 15 while one is live). */
 export function useTodayGames() {

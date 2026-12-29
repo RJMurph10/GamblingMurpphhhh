@@ -116,12 +116,18 @@ type FullEvent = {
   }[];
 };
 
-let today: { at: number; day: string; games: TodayGame[] } | null = null;
+const kept = new Map<string, { at: number; games: TodayGame[] }>();
 
-/** Every league's games on today's Eastern date, from each ESPN scoreboard (30-second cache). */
-export async function fetchTodayGames(): Promise<TodayGame[]> {
-  const day = easternDay(Date.now());
-  if (today && today.day === day && Date.now() - today.at < 30_000) return today.games;
+/**
+ * Every league's games on today's Eastern date, from each ESPN scoreboard (30-second cache). Yesterday's can be
+ * asked for too: late games run past midnight. Any other day is empty.
+ */
+export async function fetchTodayGames(want?: string): Promise<TodayGame[]> {
+  const days = [easternDay(Date.now()), easternDay(Date.now() - 86_400_000)];
+  const day = want ?? days[0];
+  if (!days.includes(day)) return [];
+  const hit = kept.get(day);
+  if (hit && Date.now() - hit.at < 30_000) return hit.games;
   const ymd = day.replace(/-/g, "");
   const entries = Object.entries(BOARDS);
   const out: TodayGame[][] = entries.map(() => []);
@@ -171,7 +177,10 @@ export async function fetchTodayGames(): Promise<TodayGame[]> {
     }),
   );
   const games = out.flat().sort((a, b) => a.start.localeCompare(b.start));
-  if (answered) today = { at: Date.now(), day, games };
+  if (answered) {
+    for (const d of kept.keys()) if (!days.includes(d)) kept.delete(d);
+    kept.set(day, { at: Date.now(), games });
+  }
   return games;
 }
 

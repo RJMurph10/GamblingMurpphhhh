@@ -8,6 +8,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageTitle, Panel, PanelHeader } from "@/components/shared/booth";
 import { BetOfTheDay, recordOf, toneOf, TopBetList, unitsOf } from "@/components/shared/TopBets";
 import { useAllModels } from "@/components/home/use-all-models";
+import { useBetStatus } from "@/components/shared/use-bet-status";
 import { useYearBets } from "@/components/home/use-year-bets";
 import { easternDayOf } from "@/lib/shared/home-dates";
 import { PODIUM, TOP, topRecord, type TopBet } from "@/lib/shared/top-bets";
@@ -35,6 +36,8 @@ const shift = (day: string, by: number) =>
   new Date(Date.parse(`${day}T12:00:00Z`) + by * 86_400_000).toISOString().slice(0, 10);
 const arrow =
   "grid size-9 place-items-center rounded-lg text-lg text-mute ring-1 ring-line/10 hover:text-foreground disabled:opacity-25";
+
+const NONE: TopBet[] = [];
 
 function Tile({ label, bets, year }: { label: string; bets: TopBet[]; year: string }) {
   const r = topRecord(bets);
@@ -67,9 +70,10 @@ function TopPage() {
   const year = (day ?? "2026").slice(0, 4);
   const { days, loading: reading } = useYearBets(year, bets, now);
   const cur = day ? days.get(day) : undefined;
-  const list = cur?.bets ?? [];
+  const { bets: list, status } = useBetStatus(cur?.bets ?? NONE, day, now);
   const keys = [...days.keys()].filter((d) => d.startsWith(year)).sort();
-  const inYear = keys.flatMap((d) => [days.get(d)!]);
+  // the day on screen counts results from games that just ended
+  const inYear = keys.map((d) => (d === day ? { ...days.get(d)!, bets: list } : days.get(d)!));
   const loading = (!betsReady || reading) && !list.length;
   const past = !!(day && today && day < today);
   const tag = betsReady && !reading ? `${year} so far` : "Adding up…";
@@ -111,7 +115,7 @@ function TopPage() {
       </div>
 
       {list.length ? (
-        <BetOfTheDay b={list[0]} />
+        <BetOfTheDay b={list[0]} s={status.get(list[0].key)} />
       ) : (
         <Panel className="mb-4">
           <p className="py-4 text-center text-sm text-mute">
@@ -134,7 +138,7 @@ function TopPage() {
               </span>
             }
           />
-          <TopBetList bets={list.slice(1, PODIUM)} from={1} />
+          <TopBetList bets={list.slice(1, PODIUM)} from={1} status={status} />
         </Panel>
       ) : null}
 
@@ -148,7 +152,7 @@ function TopPage() {
               </span>
             }
           />
-          <TopBetList bets={list.slice(PODIUM)} from={PODIUM} />
+          <TopBetList bets={list.slice(PODIUM)} from={PODIUM} status={status} />
         </Panel>
       ) : null}
       {list.length && list.length < TOP ? (

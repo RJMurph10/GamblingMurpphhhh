@@ -8,6 +8,7 @@ import { LEAGUES } from "@/lib/shared/leagues";
 import { bestLineFor, SHOP_LEAGUES, type ShopLeague } from "@/lib/shared/best-lines";
 import { getBestLines } from "@/lib/shared/best-lines.functions";
 import { returnOf } from "@/lib/shared/star-tiers";
+import type { BetStatus } from "@/lib/shared/bet-status";
 import { PODIUM, ruleOf, type TopBet, type TopRecord } from "@/lib/shared/top-bets";
 
 const odds = (p: number) => (p > 0 ? `+${p}` : `−${-p}`);
@@ -20,7 +21,42 @@ export const toneOf = (u: number) =>
 
 const gamePath = (b: TopBet) => (b.league === "nfl" ? "" : `/${b.league}`);
 
-function Result({ b }: { b: TopBet }) {
+/** Ids of the day's live bets, from useBetStatus. */
+export type StatusMap = Map<string, BetStatus>;
+
+/** The bet while its game is on: the clock's in the corner, this is how it stands. */
+function Live({ s }: { s: BetStatus }) {
+  const color = s.tone === "good" ? "text-win" : s.tone === "bad" ? "text-loss" : "text-foreground";
+  const fill = s.tone === "good" ? "bg-win" : s.tone === "bad" ? "bg-loss" : "bg-mute";
+  return (
+    <div className="mt-1.5" suppressHydrationWarning>
+      <p className={`font-mono text-xs font-semibold ${color}`}>{s.text}</p>
+      {s.bar !== undefined ? (
+        <div className="mt-1 h-1 max-w-48 overflow-hidden rounded-full bg-line/10" aria-hidden>
+          <div className={`h-full rounded-full ${fill}`} style={{ width: `${100 * s.bar}%` }} />
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+const Score = ({ n }: { n?: number }) =>
+  n === undefined ? null : (
+    <span className="font-mono text-xs font-semibold tabular-nums text-foreground">{n}</span>
+  );
+
+function Result({ b, s }: { b: TopBet; s?: BetStatus }) {
+  if (s?.state === "in")
+    return (
+      <span suppressHydrationWarning className="block max-w-24 font-mono text-[11px] text-acc">
+        <span className="flex items-center justify-end gap-1 font-semibold uppercase">
+          <span className="size-1.5 animate-pulse rounded-full bg-acc" />
+          Live
+        </span>
+        <span className="text-mute">{s.detail}</span>
+      </span>
+    );
+  if (s) return <span className="font-mono text-[11px] uppercase text-mute">Final</span>;
   // over, but its box score or picks file isn't in yet
   if (!b.result && Date.parse(b.when) < Date.now() - 5 * 3_600_000)
     return (
@@ -83,7 +119,7 @@ function BestPrice({ b }: { b: TopBet }) {
 }
 
 /** `rank` null: a plain list, not a ranking. */
-function BetRow({ b, rank }: { b: TopBet; rank: number | null }) {
+function BetRow({ b, rank, s }: { b: TopBet; rank: number | null; s?: BetStatus }) {
   const rule = ruleOf(b);
   const top = rank !== null && rank <= PODIUM;
   const league = LEAGUES.find((l) => l.id === b.league)?.short ?? b.league;
@@ -120,9 +156,12 @@ function BetRow({ b, rank }: { b: TopBet; rank: number | null }) {
             <span className="font-mono text-[10px]">{league}</span>
           )}
           <AbbrLogo league={b.league} abbr={b.away} className="size-4" />
+          <Score n={s?.away} />
           <span className="text-[10px]">@</span>
           <AbbrLogo league={b.league} abbr={b.home} className="size-4" />
+          <Score n={s?.home} />
         </p>
+        {s ? <Live s={s} /> : null}
         <p className="mt-1 text-[11px] leading-snug text-mute">
           {rule?.name ?? b.ruleName}
           {rule ? (
@@ -136,7 +175,7 @@ function BetRow({ b, rank }: { b: TopBet; rank: number | null }) {
         <BestPrice b={b} />
       </div>
       <div className="shrink-0 pt-0.5 text-right">
-        <Result b={b} />
+        <Result b={b} s={s} />
       </div>
     </>
   );
@@ -159,7 +198,15 @@ function BetRow({ b, rank }: { b: TopBet; rank: number | null }) {
 }
 
 /** The day's highest graded pick, on its own. */
-export function BetOfTheDay({ b, label = "Bet of the day" }: { b: TopBet; label?: string }) {
+export function BetOfTheDay({
+  b,
+  s,
+  label = "Bet of the day",
+}: {
+  b: TopBet;
+  s?: BetStatus;
+  label?: string;
+}) {
   const rule = ruleOf(b);
   const league = LEAGUES.find((l) => l.id === b.league)?.short ?? b.league;
   const body = (
@@ -168,7 +215,7 @@ export function BetOfTheDay({ b, label = "Bet of the day" }: { b: TopBet; label?
         <h2 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-acc">
           {label}
         </h2>
-        <Result b={b} />
+        <Result b={b} s={s} />
       </div>
       <div className="mt-3 flex items-center gap-3">
         {b.team ? <AbbrLogo league={b.league} abbr={b.team} className="size-12" /> : null}
@@ -192,9 +239,12 @@ export function BetOfTheDay({ b, label = "Bet of the day" }: { b: TopBet; label?
           <span className="font-mono text-[11px]">{league}</span>
         )}
         <AbbrLogo league={b.league} abbr={b.away} />
+        <Score n={s?.away} />
         <span className="text-xs">@</span>
         <AbbrLogo league={b.league} abbr={b.home} />
+        <Score n={s?.home} />
       </p>
+      {s ? <Live s={s} /> : null}
       <p className="mt-2 text-xs leading-snug text-mute">
         {rule?.name ?? b.ruleName}
         {rule ? (
@@ -226,15 +276,17 @@ export function TopBetList({
   bets,
   from = 0,
   ranked = true,
+  status,
 }: {
   bets: TopBet[];
+  status?: StatusMap;
   from?: number;
   ranked?: boolean;
 }) {
   return (
     <ol className="divide-y divide-line/5">
       {bets.map((b, i) => (
-        <BetRow key={b.key} b={b} rank={ranked ? from + i + 1 : null} />
+        <BetRow key={b.key} b={b} s={status?.get(b.key)} rank={ranked ? from + i + 1 : null} />
       ))}
     </ol>
   );

@@ -4,6 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Panel, PanelHeader } from "@/components/shared/booth";
 import { BetOfTheDay, TopBetList } from "@/components/shared/TopBets";
+import { useBetStatus } from "@/components/shared/use-bet-status";
 import { easternDayOf } from "@/lib/shared/home-dates";
 import { PODIUM, topDays, type TopBet } from "@/lib/shared/top-bets";
 import { getTopFile } from "@/lib/shared/top-bets.functions";
@@ -11,7 +12,11 @@ import { getTopFile } from "@/lib/shared/top-bets.functions";
 export function HomeTop({ bets, ready }: { bets: TopBet[]; ready: boolean }) {
   // read after the first render: the server's clock may be on another day
   const [now, setNow] = useState<number | null>(null);
-  useEffect(() => setNow(Date.now()), []);
+  useEffect(() => {
+    setNow(Date.now());
+    const t = window.setInterval(() => setNow(Date.now()), 60_000);
+    return () => window.clearInterval(t);
+  }, []);
   const day = now ? easternDayOf(now) : null;
   const year = day?.slice(0, 4) ?? "";
   const file = useQuery({
@@ -21,10 +26,12 @@ export function HomeTop({ bets, ready }: { bets: TopBet[]; ready: boolean }) {
     retry: 1,
     enabled: Boolean(year),
   });
-  const list = useMemo(
+  const ranked = useMemo(
     () => (now && day ? (topDays(bets, file.data, now).get(day)?.bets ?? []) : []),
     [bets, file.data, now, day],
   );
+  const top = useMemo(() => ranked.slice(0, PODIUM), [ranked]);
+  const { bets: list, status } = useBetStatus(top, day, now);
   // nothing today: no empty box
   if (ready && !list.length) return null;
   const link = (
@@ -43,11 +50,11 @@ export function HomeTop({ bets, ready }: { bets: TopBet[]; ready: boolean }) {
     );
   return (
     <>
-      <BetOfTheDay b={list[0]} />
+      <BetOfTheDay b={list[0]} s={status.get(list[0].key)} />
       {list.length > 1 ? (
         <Panel padded={false} className="mb-4">
           <PanelHeader title="Today's top 3" aside={link} />
-          <TopBetList bets={list.slice(1, PODIUM)} from={1} />
+          <TopBetList bets={list.slice(1, PODIUM)} from={1} status={status} />
         </Panel>
       ) : null}
     </>

@@ -184,8 +184,15 @@ export function build({ season, logs, graded, upcoming, prev, now = new Date() }
       });
     }
   }
+  // games with results in: a player without one never got on the field (or a ball), so the bet is void
+  const over = new Set(graded.filter((g) => g.props.some((r) => r[6] != null)).map((g) => g.id));
   for (const [k, p] of posted) {
-    if (p.result || !actual.has(k)) continue;
+    if (p.result) continue;
+    if (actual.get(k) == null) {
+      const days = (now.getTime() - Date.parse(p.date)) / 86_400_000;
+      if (days > (over.has(p.id) ? 0.5 : 5)) p.result = "void";
+      continue;
+    }
     p.actual = actual.get(k);
     p.result = resultOf(p.actual, p.first.line);
   }
