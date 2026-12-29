@@ -1,15 +1,36 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { NbaPlayersIndex } from "@/components/nba/NbaPlayersIndex";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { PlayerRanks } from "@/components/shared/PlayerRanks";
+import { AbbrLogo } from "@/components/shared/TeamText";
 
 export const Route = createFileRoute("/nba/players/")({
   head: () => ({
     meta: [
-      { title: "Player Search — GamblingNBA" },
+      { title: "Players — GamblingNBA" },
       {
         name: "description",
-        content: "Search NBA players by name or team, filter by position or team, and sort by per-game averages.",
+        content:
+          "Every NBA player graded and ranked, overall and by position, with this season and past seasons.",
       },
     ],
   }),
-  component: NbaPlayersIndex,
+  component: NbaPlayersPage,
 });
+
+function NbaPlayersPage() {
+  return (
+    <PlayerRanks
+      league="nba"
+      eyebrow="National Basketball Association"
+      logo={(p) => <AbbrLogo league="nba" abbr={p.team} className="size-6" />}
+      link={(p, name) =>
+        p.id ? (
+          <Link to="/nba/players/$playerId" params={{ playerId: p.id }} className="hover:text-acc">
+            {name}
+          </Link>
+        ) : (
+          name
+        )
+      }
+    />
+  );
+}
