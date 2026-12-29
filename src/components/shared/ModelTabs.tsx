@@ -283,6 +283,7 @@ function LineRow({
               league={league}
               when={g.when}
               shop={{ ...g.names, market: p.market, side: p.side }}
+              line={p.line}
             />
           ) : null}
           <p className="mt-1 flex items-center gap-1.5 font-mono text-[11px] text-mute">

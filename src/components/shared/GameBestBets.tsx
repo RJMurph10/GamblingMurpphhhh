@@ -20,7 +20,7 @@ import { ACCENT_BAR, BarArrow } from "@/components/shared/SeasonSelect";
 import { progressOf, type Missing, type Progress, type StatNow } from "@/lib/shared/bet-progress";
 import { getCfbPropUnders } from "@/lib/cfb/cfb.functions";
 import { WhereLine, WhereProp } from "@/components/shared/WhereToBet";
-import { shopOf } from "@/lib/shared/where-to-bet";
+import { lineOf, shopOf } from "@/lib/shared/where-to-bet";
 import { getLivePicks } from "@/lib/shared/live-results.functions";
 import { getModelProps } from "@/lib/shared/model-props.functions";
 import type { LeadLeague } from "@/lib/shared/prop-leads";
@@ -159,7 +159,9 @@ function BetAt({ b, game }: { b: GameBet; game: BetGame }) {
   if (!game.when || b.result) return null;
   if (b.track) return <WhereProp league={game.league} when={game.when} bet={b.track} />;
   const shop = b.prop ? null : shopOf(b.text, b.team, game.home, game.away);
-  return shop ? <WhereLine league={game.league} when={game.when} shop={shop} /> : null;
+  return shop ? (
+    <WhereLine league={game.league} when={game.when} shop={shop} line={lineOf(b.text)} />
+  ) : null;
 }
 
 export function GameBestBets({
