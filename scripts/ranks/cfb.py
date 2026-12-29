@@ -32,7 +32,7 @@ def build(y, now):
     a = pd.concat([cat("passing", dict(cmp=CA + "#0", att=CA + "#1", py="passingYards", ptd="passingTouchdowns", pin="interceptions")), cat("rushing", dict(car="rushingAttempts", ry="rushingYards", rtd="rushingTouchdowns")),
         cat("receiving", dict(rec="receptions", cy="receivingYards", ctd="receivingTouchdowns")), cat("defensive", dict(tkl="totalTackles", solo="soloTackles", sck="sacks", tfl="tacklesForLoss", pd="passesDefended", qh="hurries")), cat("interceptions", dict(it="interceptions")),
         cat("kicking", dict(fgm=FG + "#0", fga=FG + "#1", fgl="longFieldGoalMade", xpm=XP + "#0", xpa=XP + "#1")), cat("punting", dict(pn="punts", pyd="puntYards", tb="touchbacks", i20="puntsInside20", pl="longPunt")), cat("fumbles", dict(fl="fumblesLost"))], axis=1).fillna(0)
-    a["gp"] = d.groupby("aid").game_id.nunique(); a["n"] = r.athlete_display_name.reindex(a.index); a["t"] = r.team_id.reindex(a.index).astype(int); a["pos"] = r.position_abbreviation.reindex(a.index); a["pos"] = a.pos.replace(PM)
+    a["gp"] = d.groupby("aid").game_id.nunique(); a["n"] = r.athlete_display_name.reindex(a.index).str.replace(" ESPN ", " "); a["t"] = r.team_id.reindex(a.index).astype(int); a["pos"] = r.position_abbreviation.reindex(a.index); a["pos"] = a.pos.replace(PM)
     a["tg"] = a.t.map(tg).fillna(1).clip(lower=1); a["sos"] = a.t.map(sos).fillna(0)
     # what he did beats what the roster says
     a.loc[(a.att >= 8 * a.tg) & (a.pos != "QB"), "pos"] = "QB"; a.loc[~a.pos.isin([x for x, _ in POS]) & (a.car >= 4 * a.tg), "pos"] = "RB"; a.loc[~a.pos.isin([x for x, _ in POS]) & (a.rec >= 1.5 * a.tg), "pos"] = "WR"
