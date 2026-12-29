@@ -19,7 +19,9 @@ function Upcoming({ p }: { p: PostedUnder }) {
     <li className="flex items-start justify-between gap-3 px-4 py-2.5">
       <div className="min-w-0">
         <p className="text-sm">
-          <span className="mr-1 font-mono text-acc">{"★".repeat(cfbPropStars(p.market))}</span>
+          <span className="mr-1 font-mono text-acc">
+            {"★".repeat(cfbPropStars(p.market, { avg: p.avg, line: p.first.line, when: p.date }))}
+          </span>
           <span className="font-medium">{p.player}</span>
           <AbbrLogo league="cfb" abbr={p.team} className="ml-2 size-4" />
         </p>
@@ -111,8 +113,9 @@ export function CfbPropUnders() {
           ★★★ on quarterback props: 212-95 since 2024 (+23%, counting 2024 and 2025 at a harsh −150
           because they had no prices). ★★ on receiver props: 345-246 (+8.5%). Both were up in all
           three seasons, and 2026 is one the rule never saw when it was chosen. The replay starts
-          Oct 23 and has a gap Nov 9–19. A quarterback who just took over can show up here because
-          his average is from backup minutes; look before you bet those.
+          Oct 23 and has a gap Nov 9–19. A quarterback averaging under half his line has mostly been
+          a backup, so he gets ★★ from Dec 29: 57-28 since 2024, up in all three seasons, but only
+          85 bets.
         </p>
       </div>
       {recent.length ? (

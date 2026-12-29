@@ -135,9 +135,22 @@ export function leadBets(picks: LeadPick[], league: LeadLeague, gameId: string):
     }));
 }
 
-/** Receptions and receiving yards are the weaker half of the college prop unders. */
-export const cfbPropStars = (market: string) =>
-  starsOf(/^rec/i.test(market) ? "cfb-prop-rec" : "cfb-prop-pass");
+/** From this day a quarterback whose average is under half his line counts as a backup. */
+const BACKUP_FROM = "2026-12-29T22:00Z";
+
+/**
+ * Receptions and receiving yards are the weaker half of the college prop unders. A quarterback averaging under
+ * half his line has mostly been a backup, so the average says less: ★★ at most. Those bets were up in 2024,
+ * 2025 and 2026 (57-28, +17.6u) but there are only 85, short of the 100 that ★★★ needs.
+ */
+export const cfbPropStars = (
+  market: string,
+  p?: { avg: number; line: number; when: string },
+): 0 | 1 | 2 | 3 => {
+  if (/^rec/i.test(market)) return starsOf("cfb-prop-rec");
+  const stars = starsOf("cfb-prop-pass");
+  return p && p.when >= BACKUP_FROM && p.avg < p.line / 2 && stars > 2 ? 2 : stars;
+};
 
 /** College football prop unders on one game, at the line and price first posted. */
 export function cfbPropBets(posted: PostedUnder[], gameId: string): GameBet[] {
@@ -145,7 +158,7 @@ export function cfbPropBets(posted: PostedUnder[], gameId: string): GameBet[] {
     .filter((p) => p.id === gameId)
     .map((p) => ({
       key: `cfb-prop-${p.market}-${p.player}`,
-      stars: cfbPropStars(p.market),
+      stars: cfbPropStars(p.market, { avg: p.avg, line: p.first.line, when: p.date }),
       label: "Best bet",
       text: propText({ ...p, side: "under", line: p.first.line, price: p.first.under }),
       team: p.team,
@@ -168,9 +181,9 @@ export function cfbPastPropBets(
   );
   return picks
     .filter((p) => p[1] === gameId && !have.has(propKey(p[5], p[3])))
-    .map(([, , , player, team, market, line, price, avg, actual, result]) => ({
+    .map(([when, , , player, team, market, line, price, avg, actual, result]) => ({
       key: `cfb-past-${market}-${player}`,
-      stars: cfbPropStars(market),
+      stars: cfbPropStars(market, { avg, line, when }),
       label: "Best bet",
       text: propText({ player, side: "under", line, market, price }),
       team,
