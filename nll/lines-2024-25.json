@@ -14,7 +14,8 @@
   "Georgia Swarm @ Las Vegas Desert Dogs (wk10): the page heading says 'at Calgary Roughnecks'; the table, logos and text are Georgia vs Las Vegas. Saved as Georgia @ Las Vegas.",
   "Vancouver Warriors @ Las Vegas Desert Dogs (wk12): the home row is labelled 'Halifax' with the Desert Dogs logo. Saved as Las Vegas.",
   "Picks: kept as the writer's, only where the pick line clearly belongs to the game (directly under its table, or at the top of the next capture in order). Some are marked 'likely'.",
-  "Left out: a bet365 Rochester @ Buffalo preview marked 'early NLL Week 2', Saturday 7 p.m. (ROC +130/+1.5, BUF -160/-1.5, total 22.5; other books 24.5-25.5). 2024-25's only Rochester @ Buffalo Saturday game was week 5 (12/28, 6:30 p.m., saved with Caesars' line), so it's probably another season."
+  "Left out: a bet365 Rochester @ Buffalo preview marked 'early NLL Week 2', Saturday 7 p.m. (ROC +130/+1.5, BUF -160/-1.5, total 22.5; other books 24.5-25.5). 2024-25's only Rochester @ Buffalo Saturday game was week 5 (12/28, 6:30 p.m., saved with Caesars' line), so it's probably another season.",
+  "20 games added Dec 29 2026 from Sticks In Lacrosse's weekly NLL primers (their Week 5 2024 post names DraftKings as the source). Only the favorite's spread price is printed, so the underdog's is null. Preview lines, not closing."
  ],
  "snapshots": [
   {
@@ -190,6 +191,56 @@
    "week": 2,
    "via": "betonlacrosse.com preview",
    "pick": "ALB +1.5 (-105) & ML (+140)"
+  },
+  {
+   "captured": null,
+   "book": "draftkings",
+   "game": "Buffalo Bandits @ Rochester Knighthawks",
+   "start": "2024-12-08T00:00:00Z",
+   "live": false,
+   "spread": {
+    "away": [
+     -1.5,
+     -115
+    ],
+    "home": [
+     1.5,
+     null
+    ]
+   },
+   "total": {
+    "line": 24.5,
+    "over": null,
+    "under": null
+   },
+   "moneyline": null,
+   "week": 2,
+   "via": "sticksinlacrosse.com weekly primer"
+  },
+  {
+   "captured": null,
+   "book": "draftkings",
+   "game": "San Diego Seals @ Georgia Swarm",
+   "start": "2024-12-08T01:00:00Z",
+   "live": false,
+   "spread": {
+    "away": [
+     -1.5,
+     105
+    ],
+    "home": [
+     1.5,
+     null
+    ]
+   },
+   "total": {
+    "line": 22.5,
+    "over": null,
+    "under": null
+   },
+   "moneyline": null,
+   "week": 2,
+   "via": "sticksinlacrosse.com weekly primer"
   },
   {
    "captured": null,
@@ -452,6 +503,31 @@
   },
   {
    "captured": null,
+   "book": "draftkings",
+   "game": "Ottawa Black Bears @ Toronto Rock",
+   "start": "2024-12-29T00:00:00Z",
+   "live": false,
+   "spread": {
+    "away": [
+     1.5,
+     null
+    ],
+    "home": [
+     -1.5,
+     124
+    ]
+   },
+   "total": {
+    "line": 21.5,
+    "over": null,
+    "under": null
+   },
+   "moneyline": null,
+   "week": 5,
+   "via": "sticksinlacrosse.com weekly primer"
+  },
+  {
+   "captured": null,
    "book": "caesars",
    "game": "Philadelphia Wings @ Saskatchewan Rush",
    "start": "2024-12-29T01:00:00Z",
@@ -478,6 +554,31 @@
    "week": 5,
    "via": "betonlacrosse.com preview",
    "pick": "SSK -1.5 (+110)"
+  },
+  {
+   "captured": null,
+   "book": "draftkings",
+   "game": "Vancouver Warriors @ Calgary Roughnecks",
+   "start": "2024-12-29T02:00:00Z",
+   "live": false,
+   "spread": {
+    "away": [
+     1.5,
+     null
+    ],
+    "home": [
+     -1.5,
+     105
+    ]
+   },
+   "total": {
+    "line": 22.5,
+    "over": null,
+    "under": null
+   },
+   "moneyline": null,
+   "week": 5,
+   "via": "sticksinlacrosse.com weekly primer"
   },
   {
    "captured": null,
@@ -1052,6 +1153,31 @@
   {
    "captured": null,
    "book": "draftkings",
+   "game": "Toronto Rock @ Colorado Mammoth",
+   "start": "2025-02-02T02:30:00Z",
+   "live": false,
+   "spread": {
+    "away": [
+     1.5,
+     null
+    ],
+    "home": [
+     -1.5,
+     120
+    ]
+   },
+   "total": {
+    "line": 23.5,
+    "over": null,
+    "under": null
+   },
+   "moneyline": null,
+   "week": 10,
+   "via": "sticksinlacrosse.com weekly primer"
+  },
+  {
+   "captured": null,
+   "book": "draftkings",
    "game": "Georgia Swarm @ Las Vegas Desert Dogs",
    "start": "2025-02-02T03:00:00Z",
    "live": false,
@@ -1076,6 +1202,31 @@
    },
    "week": 10,
    "via": "betonlacrosse.com preview"
+  },
+  {
+   "captured": null,
+   "book": "draftkings",
+   "game": "Saskatchewan Rush @ San Diego Seals",
+   "start": "2025-02-02T03:00:00Z",
+   "live": false,
+   "spread": {
+    "away": [
+     1.5,
+     null
+    ],
+    "home": [
+     -1.5,
+     110
+    ]
+   },
+   "total": {
+    "line": 21.5,
+    "over": null,
+    "under": null
+   },
+   "moneyline": null,
+   "week": 10,
+   "via": "sticksinlacrosse.com weekly primer"
   },
   {
    "captured": null,
@@ -1309,6 +1460,31 @@
   },
   {
    "captured": null,
+   "book": "draftkings",
+   "game": "Ottawa Black Bears @ Albany FireWolves",
+   "start": "2025-02-16T00:00:00Z",
+   "live": false,
+   "spread": {
+    "away": [
+     1.5,
+     null
+    ],
+    "home": [
+     -1.5,
+     110
+    ]
+   },
+   "total": {
+    "line": 21.5,
+    "over": null,
+    "under": null
+   },
+   "moneyline": null,
+   "week": 12,
+   "via": "sticksinlacrosse.com weekly primer"
+  },
+  {
+   "captured": null,
    "book": "fanduel",
    "game": "Rochester Knighthawks @ Saskatchewan Rush",
    "start": "2025-02-16T01:00:00Z",
@@ -1334,6 +1510,56 @@
    },
    "week": 12,
    "via": "betonlacrosse.com preview"
+  },
+  {
+   "captured": null,
+   "book": "draftkings",
+   "game": "Halifax Thunderbirds @ Ottawa Black Bears",
+   "start": "2025-02-22T00:30:00Z",
+   "live": false,
+   "spread": {
+    "away": [
+     1.5,
+     null
+    ],
+    "home": [
+     -1.5,
+     124
+    ]
+   },
+   "total": {
+    "line": 21.5,
+    "over": null,
+    "under": null
+   },
+   "moneyline": null,
+   "week": 13,
+   "via": "sticksinlacrosse.com weekly primer"
+  },
+  {
+   "captured": null,
+   "book": "draftkings",
+   "game": "Saskatchewan Rush @ Vancouver Warriors",
+   "start": "2025-02-22T03:00:00Z",
+   "live": false,
+   "spread": {
+    "away": [
+     -1.5,
+     -115
+    ],
+    "home": [
+     1.5,
+     null
+    ]
+   },
+   "total": {
+    "line": 21.5,
+    "over": null,
+    "under": null
+   },
+   "moneyline": null,
+   "week": 13,
+   "via": "sticksinlacrosse.com weekly primer"
   },
   {
    "captured": null,
@@ -1423,6 +1649,156 @@
   },
   {
    "captured": null,
+   "book": "draftkings",
+   "game": "Georgia Swarm @ Ottawa Black Bears",
+   "start": "2025-03-01T00:00:00Z",
+   "live": false,
+   "spread": {
+    "away": [
+     -1.5,
+     105
+    ],
+    "home": [
+     1.5,
+     null
+    ]
+   },
+   "total": {
+    "line": 21.5,
+    "over": null,
+    "under": null
+   },
+   "moneyline": null,
+   "week": 14,
+   "via": "sticksinlacrosse.com weekly primer"
+  },
+  {
+   "captured": null,
+   "book": "draftkings",
+   "game": "Albany FireWolves @ Rochester Knighthawks",
+   "start": "2025-03-01T00:00:00Z",
+   "live": false,
+   "spread": {
+    "away": [
+     1.5,
+     null
+    ],
+    "home": [
+     -1.5,
+     120
+    ]
+   },
+   "total": {
+    "line": 24.5,
+    "over": null,
+    "under": null
+   },
+   "moneyline": null,
+   "week": 14,
+   "via": "sticksinlacrosse.com weekly primer"
+  },
+  {
+   "captured": null,
+   "book": "draftkings",
+   "game": "Buffalo Bandits @ Saskatchewan Rush",
+   "start": "2025-03-02T01:00:00Z",
+   "live": false,
+   "spread": {
+    "away": [
+     -1.5,
+     -125
+    ],
+    "home": [
+     1.5,
+     null
+    ]
+   },
+   "total": {
+    "line": 24.5,
+    "over": null,
+    "under": null
+   },
+   "moneyline": null,
+   "week": 14,
+   "via": "sticksinlacrosse.com weekly primer"
+  },
+  {
+   "captured": null,
+   "book": "draftkings",
+   "game": "Calgary Roughnecks @ Colorado Mammoth",
+   "start": "2025-03-02T02:00:00Z",
+   "live": false,
+   "spread": {
+    "away": [
+     -1.5,
+     120
+    ],
+    "home": [
+     1.5,
+     null
+    ]
+   },
+   "total": {
+    "line": 24.5,
+    "over": null,
+    "under": null
+   },
+   "moneyline": null,
+   "week": 14,
+   "via": "sticksinlacrosse.com weekly primer"
+  },
+  {
+   "captured": null,
+   "book": "draftkings",
+   "game": "Halifax Thunderbirds @ Las Vegas Desert Dogs",
+   "start": "2025-03-02T03:00:00Z",
+   "live": false,
+   "spread": {
+    "away": [
+     -1.5,
+     -140
+    ],
+    "home": [
+     1.5,
+     null
+    ]
+   },
+   "total": {
+    "line": 25.5,
+    "over": null,
+    "under": null
+   },
+   "moneyline": null,
+   "week": 14,
+   "via": "sticksinlacrosse.com weekly primer"
+  },
+  {
+   "captured": null,
+   "book": "draftkings",
+   "game": "Toronto Rock @ Halifax Thunderbirds",
+   "start": "2025-03-07T23:30:00Z",
+   "live": false,
+   "spread": {
+    "away": [
+     1.5,
+     null
+    ],
+    "home": [
+     -1.5,
+     120
+    ]
+   },
+   "total": {
+    "line": 23.5,
+    "over": null,
+    "under": null
+   },
+   "moneyline": null,
+   "week": 15,
+   "via": "sticksinlacrosse.com weekly primer"
+  },
+  {
+   "captured": null,
    "book": "betmgm",
    "game": "Vancouver Warriors @ San Diego Seals",
    "start": "2025-03-08T03:30:00Z",
@@ -1448,6 +1824,31 @@
    },
    "week": 15,
    "via": "betonlacrosse.com preview"
+  },
+  {
+   "captured": null,
+   "book": "draftkings",
+   "game": "Rochester Knighthawks @ Las Vegas Desert Dogs",
+   "start": "2025-03-08T03:30:00Z",
+   "live": false,
+   "spread": {
+    "away": [
+     -1.5,
+     -130
+    ],
+    "home": [
+     1.5,
+     null
+    ]
+   },
+   "total": {
+    "line": 24.5,
+    "over": null,
+    "under": null
+   },
+   "moneyline": null,
+   "week": 15,
+   "via": "sticksinlacrosse.com weekly primer"
   },
   {
    "captured": null,
@@ -1477,6 +1878,31 @@
    "week": 15,
    "via": "betonlacrosse.com preview",
    "pick": "BUF -2.5"
+  },
+  {
+   "captured": null,
+   "book": "draftkings",
+   "game": "Albany FireWolves @ Philadelphia Wings",
+   "start": "2025-03-09T00:00:00Z",
+   "live": false,
+   "spread": {
+    "away": [
+     1.5,
+     null
+    ],
+    "home": [
+     -1.5,
+     105
+    ]
+   },
+   "total": {
+    "line": 25.5,
+    "over": null,
+    "under": null
+   },
+   "moneyline": null,
+   "week": 15,
+   "via": "sticksinlacrosse.com weekly primer"
   },
   {
    "captured": null,
@@ -1533,6 +1959,31 @@
    },
    "week": 16,
    "via": "betonlacrosse.com preview"
+  },
+  {
+   "captured": null,
+   "book": "draftkings",
+   "game": "Toronto Rock @ Vancouver Warriors",
+   "start": "2025-03-15T02:00:00Z",
+   "live": false,
+   "spread": {
+    "away": [
+     -1.5,
+     124
+    ],
+    "home": [
+     1.5,
+     null
+    ]
+   },
+   "total": {
+    "line": 21.5,
+    "over": null,
+    "under": null
+   },
+   "moneyline": null,
+   "week": 16,
+   "via": "sticksinlacrosse.com weekly primer"
   },
   {
    "captured": null,
@@ -1593,6 +2044,31 @@
   },
   {
    "captured": null,
+   "book": "draftkings",
+   "game": "Georgia Swarm @ Albany FireWolves",
+   "start": "2025-03-15T23:00:00Z",
+   "live": false,
+   "spread": {
+    "away": [
+     -1.5,
+     -105
+    ],
+    "home": [
+     1.5,
+     null
+    ]
+   },
+   "total": {
+    "line": 22.5,
+    "over": null,
+    "under": null
+   },
+   "moneyline": null,
+   "week": 16,
+   "via": "sticksinlacrosse.com weekly primer"
+  },
+  {
+   "captured": null,
    "book": "betmgm",
    "game": "Buffalo Bandits @ Calgary Roughnecks",
    "start": "2025-03-16T01:00:00Z",
@@ -1618,6 +2094,31 @@
    },
    "week": 16,
    "via": "betonlacrosse.com preview"
+  },
+  {
+   "captured": null,
+   "book": "draftkings",
+   "game": "Las Vegas Desert Dogs @ San Diego Seals",
+   "start": "2025-03-16T20:30:00Z",
+   "live": false,
+   "spread": {
+    "away": [
+     2.5,
+     null
+    ],
+    "home": [
+     -2.5,
+     -130
+    ]
+   },
+   "total": {
+    "line": 23.5,
+    "over": null,
+    "under": null
+   },
+   "moneyline": null,
+   "week": 16,
+   "via": "sticksinlacrosse.com weekly primer"
   },
   {
    "captured": null,
