@@ -26,8 +26,11 @@ const NHL_LIVE_GROUPS = [
     label: "★ Favorites",
     test: (p: LivePick) => p.market === "moneyline" && p.best && (p.price ?? 0) < 0,
   },
+  { label: "Tracked: both models, moneyline", test: (p: LivePick) => p.tag === "both" },
+  { label: "Tracked: shot model, total", test: (p: LivePick) => p.tag === "shots-total" },
 ];
 import { NhlLogo } from "@/components/nhl/NhlBits";
+import { NhlShotForecast } from "@/components/nhl/NhlShotForecast";
 import { NHL_HISTORY, type NhlHistoryRecord } from "@/data/nhl/nhl-history";
 import { NHL_MODEL_PARAMS } from "@/data/nhl/nhl-model-params";
 import { etDayKey, etShortLabel, localTip, type NhlGame } from "@/lib/nhl/nhl";
@@ -293,6 +296,7 @@ export function NhlModelBoard({
       ) : (
         <div className="space-y-6">
           <ModelBoxes picks={picks} spreadName="Puck line" />
+          <NhlShotForecast games={games} />
           <ModelTabs
             props={{
               sport: "hockey",

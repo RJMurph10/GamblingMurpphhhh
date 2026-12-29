@@ -89,11 +89,17 @@ export const MODEL_PROPS: Record<
         test: (p) => p.market === "Blocked shots",
         past: [58.8, 4.1, 1430],
       },
+      {
+        stars: "",
+        label: "Goalie saves, edge 2+",
+        test: (p) => p.market === "Saves",
+        past: [58.1, 9.5, 840],
+      },
     ],
     about:
-      "Shots on goal and blocked shots unders from projected ice time, shot rate and opponent, saved at the DraftKings line and price when each first qualified. 1 unit each. Take shots early; blocked shots held up closer to the game.",
+      "Shots on goal, blocked shots and goalie saves unders, saved at the DraftKings line and price when each first qualified. Skaters come from projected ice time, rate and opponent; saves from the shot-quality model. 1 unit each. Take shots and saves early; blocked shots held up closer to the game.",
     caution:
-      "Shots are tracked, not ★ yet: their lines only go back two seasons. Blocked shots were up in all three seasons with good lines (2024-25 is left out: its saved lines are wrong). Expect less live than the backtest.",
+      "Shots and saves are tracked, not ★ yet: shots lines only go back two seasons, and saves are new (December 28, 2026). Blocked shots were up in all three seasons with good lines (2024-25 is left out: its saved lines are wrong). Expect less live than the backtest.",
   },
 };
 

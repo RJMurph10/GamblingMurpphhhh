@@ -7,7 +7,7 @@ import { gameScore, type Game } from "@/data/shared/games";
 import { UNDER_STAR_BEFORE } from "@/lib/mlb/mlb-model";
 import { isStrongWind } from "@/lib/nfl/wind-stars";
 import type { GameModelRow, ModelPick } from "./game-model";
-import { restStars } from "./game-bets";
+import { nhlTagStars, restStars } from "./game-bets";
 import type { LivePick } from "./live-results";
 import {
   returnOf,
@@ -624,6 +624,11 @@ export interface NhlRowLike {
 const NHL_EDGE = "Model 6+ points over the opening price";
 export function nhlLines(rows: NhlRowLike[], log: LivePick[]): LinePick[] {
   const stars = restStars(log);
+  const shot = { both: nhlTagStars(log, "both"), "shots-total": nhlTagStars(log, "shots-total") };
+  const shotLog = new Map<string, LivePick[]>();
+  for (const p of log)
+    if (p.tag === "both" || p.tag === "shots-total")
+      shotLog.set(p.id.split("-")[0], [...(shotLog.get(p.id.split("-")[0]) ?? []), p]);
   // ESPN drops a finished game's opening price, so the pick saved before the game fills in
   const saved = new Map(
     log
@@ -691,6 +696,35 @@ export function nhlLines(rows: NhlRowLike[], log: LivePick[]): LinePick[] {
         priced: true,
         clv: rest.clv,
       });
+    for (const p of shotLog.get(game.id) ?? []) {
+      const total = p.tag === "shots-total";
+      const n = shot[p.tag as "both" | "shots-total"];
+      out.push({
+        key: `${game.id}-${p.tag}`,
+        game,
+        market: total ? "total" : "moneyline",
+        side: total
+          ? p.pick.startsWith("Over")
+            ? "over"
+            : "under"
+          : p.pick.split(" ")[0] === game.home
+            ? "home"
+            : "away",
+        line: total ? p.line : null,
+        price: p.price ?? null,
+        model: total
+          ? `${p.model?.toFixed(1)} goals`
+          : `both models ${(100 * (p.edge ?? 0)).toFixed(0)}+ pts over the price`,
+        stars: n,
+        tracked: !n,
+        rule: total ? "nhl-total" : "nhl-both",
+        every: false,
+        result: p.result,
+        units: p.units ?? 0,
+        priced: true,
+        clv: p.clv,
+      });
+    }
     return out;
   });
 }

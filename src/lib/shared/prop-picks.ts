@@ -369,7 +369,9 @@ export function modelPropPicks(picks: ModelPropPick[], league: "nba" | "nhl"): P
       league === "nhl"
         ? p.market === "Blocked shots"
           ? "nhl-blocks"
-          : "nhl-shots"
+          : p.market === "Saves"
+            ? "nhl-saves"
+            : "nhl-shots"
         : p.stars === 2
           ? "nba-prop-strong"
           : p.stars === 1

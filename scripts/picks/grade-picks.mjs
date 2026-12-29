@@ -82,7 +82,8 @@ async function get(url, tries = 3) {
 }
 
 /** MLB and WNBA seasons are calendar years ("2027"); the rest run fall to spring ("2026-27"). */
-const seasonFor = (league, day) => (league === "mlb" || league === "wnba" ? day.slice(0, 4) : seasonOf(day));
+const seasonFor = (league, day) =>
+  league === "mlb" || league === "wnba" ? day.slice(0, 4) : seasonOf(day);
 const seasonOf = (day) => {
   const [y, m] = day.split("-").map(Number);
   const end = m >= 8 ? y + 1 : y;
@@ -128,6 +129,12 @@ export function grade(p, score) {
     }
     const end = p.close ?? p.latest;
     if (end != null) clv = Math.round((end - p.line) * dir * 10) / 10;
+    // totals logged with their price (NHL): profit at it
+    if (p.tag === "shots-total") {
+      const units =
+        result === "win" ? Math.round(payout(p.price) * 100) / 100 : result === "loss" ? -1 : 0;
+      return { result, clv, units: result ? units : null };
+    }
   } else {
     // spread: `line` and `latest` are the home team's number
     const pickHome = p.pick.split(" ")[0] === home;
