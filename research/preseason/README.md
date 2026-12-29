@@ -54,7 +54,8 @@ Each cut was judged on the first-pass seasons and the fresh seasons separately; 
   with every bet priced at -120 (+7.5%). Resampling whole days: +5% to +20%. Dropping February was decided with every season in view.
   **Spring 2026: 59-47-2, +6.6u.** ESPN had no lines, so the totals come from Fox Sports' daily scores pages, March 1 to 22 (`mlb_2026_totals.json`, 109 games,
   every score matched to ESPN; 23 and 24 not read, and games Fox shows without a total are left out). No prices there: -110, the middle price of earlier years.
-  Books did raise their totals (11.2 on average) for games averaging 11.6 runs. It faded by week: 20-13, 24-19, 15-16. ★★★ waits for real prices in March 2027.
+  Books did raise their totals (11.2 on average) for games averaging 11.6 runs. It faded by week: 20-13, 24-19, 15-16. ~~★★★ waits for real prices in March 2027.~~ **December 29, 2026:** real lines came from Action Network (`action_fill.py`): 2026 is
+  63-52-3, +5.2u with the 10 games the list missed. Last five springs 306-227, +53.7u, +10.1%: ★★★, by a hair.
   Games those clubs played in Texas, California, Nevada or Wisconsin no longer count: 23-22, -1.5u in 2020-25, so the slice loses by itself. `m26.py` has the check.
 - **MLB under 11+:** the Arizona rule covers the good part. Florida at 11+ alone is 43-36, +3.0%: dropped.
 - **Summer League:** luck alone finds some spread range that wins every season about 8% of the time, before the other angles tried. Lower-total games did better
