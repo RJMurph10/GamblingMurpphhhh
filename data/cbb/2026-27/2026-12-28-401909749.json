@@ -395,17 +395,18 @@
    ]
   },
   "close": {
-   "at": "2026-12-29T00:38:40.064Z",
+   "at": "2026-12-29T01:32:31.796Z",
    "scoreboard": [
     {
      "provider": {
       "id": "100",
       "name": "DraftKings",
-      "priority": 1
+      "priority": 1,
+      "displayName": "DraftKings"
      },
-     "details": "ARIZ -36.5",
+     "details": "ARIZ -37.5",
      "overUnder": 153.5,
-     "spread": -36.5,
+     "spread": -37.5,
      "awayTeamOdds": {
       "favorite": false,
       "underdog": true,
@@ -481,8 +482,8 @@
       "shortDisplayName": "Spread",
       "home": {
        "close": {
-        "line": "-36.5",
-        "odds": "-115",
+        "line": "-37.5",
+        "odds": "-106",
         "link": {
          "language": "en-US",
          "rel": [
@@ -490,7 +491,7 @@
           "desktop",
           "bets"
          ],
-         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35247062%3Foutcomes%3D0HC87806834N3650_1",
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35247062%3Foutcomes%3D0HC87806834N3750_1",
          "text": "Home Point Spread",
          "shortText": "Home Point Spread",
          "isExternal": true,
@@ -503,7 +504,7 @@
            "gameId": 401909749,
            "betSide": "none",
            "betType": "straight",
-           "betDetails": "Spread:ARIZ-36.5"
+           "betDetails": "Spread:ARIZ-37.5"
           }
          }
         }
@@ -515,8 +516,8 @@
       },
       "away": {
        "close": {
-        "line": "+36.5",
-        "odds": "-105",
+        "line": "+37.5",
+        "odds": "-114",
         "link": {
          "language": "en-US",
          "rel": [
@@ -524,7 +525,7 @@
           "desktop",
           "bets"
          ],
-         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35247062%3Foutcomes%3D0HC87806834P3650_3",
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35247062%3Foutcomes%3D0HC87806834P3750_3",
          "text": "Away Point Spread",
          "shortText": "Away Point Spread",
          "isExternal": true,
@@ -537,7 +538,7 @@
            "gameId": 401909749,
            "betSide": "none",
            "betType": "straight",
-           "betDetails": "Spread:UIW+36.5"
+           "betDetails": "Spread:UIW+37.5"
           }
          }
         }
@@ -664,16 +665,16 @@
       "name": "DraftKings",
       "priority": 1
      },
-     "details": "ARIZ -36.5",
+     "details": "ARIZ -37.5",
      "overUnder": 153.5,
-     "spread": -36.5,
+     "spread": -37.5,
      "overOdds": -107,
      "underOdds": -113,
      "awayTeamOdds": {
       "favorite": false,
       "underdog": true,
       "moneyLine": 10000,
-      "spreadOdds": -105,
+      "spreadOdds": -114,
       "open": {
        "favorite": false,
        "pointSpread": {
@@ -699,16 +700,16 @@
       },
       "current": {
        "pointSpread": {
-        "alternateDisplayValue": "+36.5",
-        "american": "+36.5"
+        "alternateDisplayValue": "+37.5",
+        "american": "+37.5"
        },
        "spread": {
-        "value": 1.95,
-        "displayValue": "20/21",
-        "alternateDisplayValue": "-105",
-        "decimal": 1.95,
-        "fraction": "20/21",
-        "american": "-105"
+        "value": 1.87,
+        "displayValue": "50/57",
+        "alternateDisplayValue": "-114",
+        "decimal": 1.87,
+        "fraction": "50/57",
+        "american": "-114"
        },
        "moneyLine": {
         "value": 101,
@@ -726,7 +727,7 @@
      "homeTeamOdds": {
       "favorite": true,
       "underdog": false,
-      "spreadOdds": -115,
+      "spreadOdds": -106,
       "open": {
        "favorite": true,
        "pointSpread": {
@@ -744,16 +745,16 @@
       },
       "current": {
        "pointSpread": {
-        "alternateDisplayValue": "-36.5",
-        "american": "-36.5"
+        "alternateDisplayValue": "-37.5",
+        "american": "-37.5"
        },
        "spread": {
-        "value": 1.86,
-        "displayValue": "20/23",
-        "alternateDisplayValue": "-115",
-        "decimal": 1.86,
-        "fraction": "20/23",
-        "american": "-115"
+        "value": 1.94,
+        "displayValue": "50/53",
+        "alternateDisplayValue": "-106",
+        "decimal": 1.94,
+        "fraction": "50/53",
+        "american": "-106"
        }
       },
       "team": {

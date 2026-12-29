@@ -7,18 +7,18 @@
   "id": "183",
   "abbr": "SYR",
   "name": "Syracuse Orange",
-  "score": 42
+  "score": 55
  },
  "home": {
   "id": "150",
   "abbr": "DUKE",
   "name": "Duke Blue Devils",
-  "score": 66
+  "score": 74
  },
  "neutral": false,
  "venue": "Cameron Indoor Stadium",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-28T16:58:03.403Z",
@@ -933,5 +933,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 55,
+  "home": 74
+ }
 }
