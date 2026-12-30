@@ -58,8 +58,8 @@ export interface PropPick {
   tracked?: boolean;
   /** The rule record it ranks by when a second model likes the same bet. */
   backing?: Backing;
-  /** The model's chance of the bet winning, to order bets that are otherwise equal. */
-  chance?: number;
+  /** Orders bets under one rule that are otherwise equal, higher first (tieOrder). */
+  order?: number;
 }
 
 export type PropSport = "football" | "basketball" | "hockey" | "baseball";
@@ -291,6 +291,7 @@ export function nflPropPicks(f: {
       note?: string;
       since?: string;
       ruleName?: string;
+      order?: number;
     } = {},
   ) =>
     out.push(
@@ -308,6 +309,7 @@ export function nflPropPicks(f: {
         ruleName: rest.ruleName,
         note: rest.note,
         result: rest.result ?? null,
+        order: rest.order,
         actual: rest.actual,
         backtest: rest.since ? row[0].slice(0, 10) < rest.since : undefined,
       }),
@@ -321,6 +323,7 @@ export function nflPropPicks(f: {
       result: p[8],
       actual: p[7],
       note: `projected ${Math.round(p[6])}`,
+      order: p[0] >= TIE_FROM ? p[6] / p[4] - 1 : undefined,
       since: STARS_FROM,
       ruleName:
         p[6] / p[4] - 1 >= QB_STAR_EDGE
@@ -332,6 +335,8 @@ export function nflPropPicks(f: {
     if (isQbStar(u[0], u[7]) && (u[8] ?? starts) >= starts)
       add("nfl-qb-over", qbStars(u[7], u[0]), u, "over", "Pass yds", u[4], u[5], {
         note: `projected ${Math.round(u[6])}`,
+        // the further the projection is over the line, the more these have won
+        order: u[0] >= TIE_FROM ? u[7] : undefined,
       });
   const w = f.weather;
   const wx = (kind: "wr" | "qb") =>
@@ -378,8 +383,17 @@ export function nflPropPicks(f: {
   return firstOf(out);
 }
 
-/** From this game on an NBA pick's own chance breaks ties; earlier days keep their order. */
-const NBA_CHANCE_FROM = "2026-12-30T12:00Z";
+/** From this game on a model's number for the single bet breaks ties; earlier days keep their order. */
+const TIE_FROM = "2026-12-30T12:00Z";
+/**
+ * What picks best among equal bets, by replaying past days (research/props/ties.py, December 30, 2026): a player's own
+ * chance for NBA rebounds and blocks. NHL blocked shots and every league's totals and spreads did no clearly better
+ * than the start time, so they have none. NHL shots did (edge over the price): add them if they earn a star.
+ */
+const tieOrder = (p: ModelPropPick, league: "nba" | "nhl"): number | undefined =>
+  league === "nba" && p.date >= TIE_FROM && /^(Rebounds|Blocks)$/.test(p.market)
+    ? p.chance
+    : undefined;
 export function modelPropPicks(picks: ModelPropPick[], league: "nba" | "nhl"): PropPick[] {
   // saves unders are tracked: they turn into a ★ once the posted ones pass
   const saves = picks.filter(
@@ -426,8 +440,7 @@ export function modelPropPicks(picks: ModelPropPick[], league: "nba" | "nhl"): P
         league === "nba" && !p.result
           ? `projected ${p.proj.toFixed(1)} · pass below ${p.line} or past ${last}`
           : `projected ${p.proj.toFixed(1)}`,
-      // equal picks go in order of their own chance (research: rebounds-by-chance, December 30, 2026)
-      chance: league === "nba" && p.date >= NBA_CHANCE_FROM ? p.chance : undefined,
+      order: tieOrder(p, league),
       result: p.result ?? null,
       actual: p.actual,
     });
@@ -530,7 +543,7 @@ export function cfbPropPicks(f: PropUndersFile, model?: ModelUndersFile | null):
         rule: rule(p.market),
         note: [`averages ${p.avg}`, p.model ? modelNote(p.model) : ""].filter(Boolean).join(" · "),
         ...(backing(p) ? { backing: backing(p) } : {}),
-        chance: modelChance(p),
+        order: modelChance(p),
         result: p.result ?? null,
         actual: p.actual ?? undefined,
       }),

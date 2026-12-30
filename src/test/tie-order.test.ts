@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ModelPropPick } from "@/lib/shared/model-props";
-import { modelPropPicks } from "@/lib/shared/prop-picks";
+import { modelPropPicks, nflPropPicks } from "@/lib/shared/prop-picks";
 import { rankBets, topFromProps } from "@/lib/shared/top-bets";
 
 const p = (player: string, chance: number, date: string, over: object = {}) =>
@@ -46,5 +46,40 @@ describe("NBA model picks with the same rule and stars", () => {
     expect(
       order([p("Early", 0.56, "2026-12-29T00:00Z"), p("Late", 0.65, "2026-12-29T03:00Z")]),
     ).toEqual(["Early", "Late"]);
+  });
+});
+
+describe("NHL and NFL picks with the same rule", () => {
+  it("NHL blocked shots stay in start order", () => {
+    const blocks = { market: "Blocked shots" };
+    const early = p("Early", 0.56, "2027-01-05T00:00Z", blocks);
+    expect(order([early, p("Late", 0.66, "2027-01-05T03:00Z", blocks)], "nhl")).toEqual([
+      "Early",
+      "Late",
+    ]);
+  });
+  it("quarterback overs go by how far the projection is over the line", () => {
+    const row = (name: string, when: string, proj: number) => [
+      when,
+      `A${name[0]} @ B${name[0]}`,
+      name,
+      `A${name[0]}`,
+      200,
+      -115,
+      proj,
+      220,
+      "win",
+    ];
+    const f = {
+      qb: {
+        rule: { minStarts: 3 },
+        upcoming: [],
+        picks: [row("Early", "2027-01-03T18:00Z", 226), row("Late", "2027-01-03T21:00Z", 250)],
+      },
+    } as unknown as Parameters<typeof nflPropPicks>[0];
+    expect(rankBets(topFromProps("nfl", nflPropPicks(f))).map((b) => b.player)).toEqual([
+      "Late",
+      "Early",
+    ]);
   });
 });

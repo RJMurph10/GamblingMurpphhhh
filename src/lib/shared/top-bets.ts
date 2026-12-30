@@ -3,7 +3,9 @@
  * the day is the first of them, the top three and the top ten the head of the list.
  *
  * Order: more stars, then the rule's return per bet with one standard error taken off, so a long record beats
- * a lucky short one, then a model's chance of the bet winning where there is one, then the earlier start. It's the rule that is graded, not a guess at the single game.
+ * a lucky short one, then the model's number
+ * for the single bet where that has picked better than the start time did (tieOrder in prop-picks.ts), then the earlier
+ * start. It's the rule that is graded, not a guess at the single game.
  * Each game's side, each game's total and each player shows once. From GAME_LIMIT_FROM a game's third bet can't
  * fill places 4 to 10 (research/roi/one_game_limit.md).
  */
@@ -55,8 +57,8 @@ export interface TopBet {
   preseason?: true;
   /** A second model likes the same bet: the rule record it ranks by instead. */
   backing?: string;
-  /** A model's chance of it winning, to order bets that are otherwise equal. */
-  chance?: number;
+  /** Orders bets under one rule that are otherwise equal, higher first (tieOrder in prop-picks.ts). */
+  order?: number;
   /** Bets that share it are the same opinion: a game's side, a game's total, a player. */
   same: string;
   side: string;
@@ -159,7 +161,7 @@ export function topFromProps(league: LogoLeague, picks: PropPick[]): TopBet[] {
         units: p.units,
         backtest: p.backtest,
         ...(p.backing ? { backing: p.backing } : {}),
-        ...(p.chance !== undefined ? { chance: p.chance } : {}),
+        ...(p.order !== undefined ? { order: p.order } : {}),
         same: `${league}|${day}|${who}`,
         side: `${p.market}|${p.side}`,
       },
@@ -204,7 +206,7 @@ export function rankBets(bets: TopBet[]): TopBet[] {
       b.stars - a.stars ||
       strength(b) - strength(a) ||
       Number(!!a.backtest) - Number(!!b.backtest) ||
-      (b.chance ?? 0) - (a.chance ?? 0) ||
+      (b.order ?? 0) - (a.order ?? 0) ||
       a.when.localeCompare(b.when) ||
       a.key.localeCompare(b.key),
   );
