@@ -138,10 +138,22 @@ export function leadBets(picks: LeadPick[], league: LeadLeague, gameId: string):
 /** From this day a quarterback whose average is under half his line counts as a backup. */
 const BACKUP_FROM = "2026-12-29T22:00Z";
 
+/** From this day a quarterback under in a bowl or playoff game is ★★ at most. */
+const BOWL_FROM = "2026-12-30T12:00Z";
+
+/** Bowls and the playoff: December 14 through January. */
+const isBowl = (when: string) => {
+  const day = when.slice(5, 10);
+  return day >= "12-14" || day < "02-01";
+};
+
 /**
  * Receptions and receiving yards are the weaker half of the college prop unders. A quarterback averaging under
  * half his line has mostly been a backup, so the average says less: ★★ at most. Those bets were up in 2024,
  * 2025 and 2026 (57-28, +17.6u) but there are only 85, short of the 100 that ★★★ needs.
+ *
+ * Bowls are capped the same way: the unders only broke even there (13-12, +0.3u) against 180-73 in the regular
+ * season, before December 29, 2026. Picks posted earlier keep their stars.
  */
 export const cfbPropStars = (
   market: string,
@@ -149,7 +161,10 @@ export const cfbPropStars = (
 ): 0 | 1 | 2 | 3 => {
   if (/^rec/i.test(market)) return starsOf("cfb-prop-rec");
   const stars = starsOf("cfb-prop-pass");
-  return p && p.when >= BACKUP_FROM && p.avg < p.line / 2 && stars > 2 ? 2 : stars;
+  if (!p || stars <= 2) return stars;
+  const backup = p.when >= BACKUP_FROM && p.avg < p.line / 2;
+  const bowl = p.when >= BOWL_FROM && isBowl(p.when);
+  return backup || bowl ? 2 : stars;
 };
 
 /** College football prop unders on one game, at the line and price first posted. */
