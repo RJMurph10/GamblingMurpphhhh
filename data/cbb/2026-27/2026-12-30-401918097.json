@@ -477,12 +477,12 @@
    ]
   },
   "close": {
-   "at": "2026-12-30T16:31:25.584Z",
+   "at": "2026-12-30T17:41:18.653Z",
    "scoreboard": [
     {
      "provider": {
       "id": "100",
-      "name": "DraftKings",
+      "name": "Draft Kings",
       "priority": 1
      },
      "details": "ND -5.5",
@@ -526,7 +526,7 @@
           "home",
           "desktop",
           "bets",
-          "draftkings"
+          "draft-kings"
          ],
          "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35269553%3Foutcomes%3D0ML87855038_1",
          "text": "Home Bet",
@@ -558,7 +558,7 @@
           "away",
           "desktop",
           "bets",
-          "draftkings"
+          "draft-kings"
          ],
          "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35269553%3Foutcomes%3D0ML87855038_3",
          "text": "Away Bet",
@@ -767,18 +767,18 @@
     {
      "provider": {
       "id": "100",
-      "name": "DraftKings",
+      "name": "Draft Kings",
       "priority": 1
      },
      "details": "ND -5.5",
      "overUnder": 141.5,
      "spread": -5.5,
-     "overOdds": -107,
-     "underOdds": -113,
+     "overOdds": -115,
+     "underOdds": -105,
      "awayTeamOdds": {
       "favorite": false,
       "underdog": true,
-      "moneyLine": 195,
+      "moneyLine": 202,
       "spreadOdds": -110,
       "open": {
        "favorite": false,
@@ -817,12 +817,12 @@
         "american": "-110"
        },
        "moneyLine": {
-        "value": 2.95,
-        "displayValue": "39/20",
-        "alternateDisplayValue": "+195",
-        "decimal": 2.95,
-        "fraction": "39/20",
-        "american": "+195"
+        "value": 3.02,
+        "displayValue": "101/50",
+        "alternateDisplayValue": "+202",
+        "decimal": 3.02,
+        "fraction": "101/50",
+        "american": "+202"
        }
       },
       "team": {
@@ -832,7 +832,7 @@
      "homeTeamOdds": {
       "favorite": true,
       "underdog": false,
-      "moneyLine": -239,
+      "moneyLine": -248,
       "spreadOdds": -110,
       "open": {
        "favorite": true,
@@ -871,12 +871,12 @@
         "american": "-110"
        },
        "moneyLine": {
-        "value": 1.41,
-        "displayValue": "100/239",
-        "alternateDisplayValue": "-239",
-        "decimal": 1.41,
-        "fraction": "100/239",
-        "american": "-239"
+        "value": 1.4,
+        "displayValue": "25/62",
+        "alternateDisplayValue": "-248",
+        "decimal": 1.4,
+        "fraction": "25/62",
+        "american": "-248"
        }
       },
       "team": {
@@ -909,20 +909,20 @@
      },
      "current": {
       "over": {
-       "value": 1.93,
-       "displayValue": "100/107",
-       "alternateDisplayValue": "-107",
-       "decimal": 1.93,
-       "fraction": "100/107",
-       "american": "-107"
+       "value": 1.86,
+       "displayValue": "20/23",
+       "alternateDisplayValue": "-115",
+       "decimal": 1.86,
+       "fraction": "20/23",
+       "american": "-115"
       },
       "under": {
-       "value": 1.88,
-       "displayValue": "100/113",
-       "alternateDisplayValue": "-113",
-       "decimal": 1.88,
-       "fraction": "100/113",
-       "american": "-113"
+       "value": 1.95,
+       "displayValue": "20/21",
+       "alternateDisplayValue": "-105",
+       "decimal": 1.95,
+       "fraction": "20/21",
+       "american": "-105"
       },
       "total": {
        "alternateDisplayValue": "141.5",

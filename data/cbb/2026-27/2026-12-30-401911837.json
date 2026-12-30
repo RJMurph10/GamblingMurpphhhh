@@ -477,13 +477,14 @@
    ]
   },
   "close": {
-   "at": "2026-12-30T16:31:25.584Z",
+   "at": "2026-12-30T17:41:18.653Z",
    "scoreboard": [
     {
      "provider": {
       "id": "100",
-      "name": "DraftKings",
-      "priority": 1
+      "name": "Draft Kings",
+      "priority": 1,
+      "displayName": "Draft Kings"
      },
      "details": "WCU -2.5",
      "overUnder": 149.5,
@@ -526,7 +527,7 @@
           "home",
           "desktop",
           "bets",
-          "draftkings"
+          "draft-kings"
          ],
          "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35269549%3Foutcomes%3D0ML87855034_1",
          "text": "Home Bet",
@@ -558,7 +559,7 @@
           "away",
           "desktop",
           "bets",
-          "draftkings"
+          "draft-kings"
          ],
          "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35269549%3Foutcomes%3D0ML87855034_3",
          "text": "Away Bet",
@@ -588,7 +589,7 @@
       "home": {
        "close": {
         "line": "-2.5",
-        "odds": "-113",
+        "odds": "-114",
         "link": {
          "language": "en-US",
          "rel": [
@@ -622,7 +623,7 @@
       "away": {
        "close": {
         "line": "+2.5",
-        "odds": "-107",
+        "odds": "-106",
         "link": {
          "language": "en-US",
          "rel": [
@@ -660,7 +661,7 @@
       "over": {
        "close": {
         "line": "o149.5",
-        "odds": "-104",
+        "odds": "-109",
         "link": {
          "language": "en-US",
          "rel": [
@@ -694,7 +695,7 @@
       "under": {
        "close": {
         "line": "u149.5",
-        "odds": "-116",
+        "odds": "-111",
         "link": {
          "language": "en-US",
          "rel": [
@@ -767,19 +768,19 @@
     {
      "provider": {
       "id": "100",
-      "name": "DraftKings",
+      "name": "Draft Kings",
       "priority": 1
      },
      "details": "WCU -2.5",
      "overUnder": 149.5,
      "spread": -2.5,
-     "overOdds": -104,
-     "underOdds": -116,
+     "overOdds": -109,
+     "underOdds": -111,
      "awayTeamOdds": {
       "favorite": false,
       "underdog": true,
       "moneyLine": 124,
-      "spreadOdds": -107,
+      "spreadOdds": -106,
       "open": {
        "favorite": false,
        "pointSpread": {
@@ -809,12 +810,12 @@
         "american": "+2.5"
        },
        "spread": {
-        "value": 1.93,
-        "displayValue": "100/107",
-        "alternateDisplayValue": "-107",
-        "decimal": 1.93,
-        "fraction": "100/107",
-        "american": "-107"
+        "value": 1.94,
+        "displayValue": "50/53",
+        "alternateDisplayValue": "-106",
+        "decimal": 1.94,
+        "fraction": "50/53",
+        "american": "-106"
        },
        "moneyLine": {
         "value": 2.24,
@@ -833,7 +834,7 @@
       "favorite": true,
       "underdog": false,
       "moneyLine": -150,
-      "spreadOdds": -113,
+      "spreadOdds": -114,
       "open": {
        "favorite": true,
        "pointSpread": {
@@ -863,12 +864,12 @@
         "american": "-2.5"
        },
        "spread": {
-        "value": 1.88,
-        "displayValue": "100/113",
-        "alternateDisplayValue": "-113",
-        "decimal": 1.88,
-        "fraction": "100/113",
-        "american": "-113"
+        "value": 1.87,
+        "displayValue": "50/57",
+        "alternateDisplayValue": "-114",
+        "decimal": 1.87,
+        "fraction": "50/57",
+        "american": "-114"
        },
        "moneyLine": {
         "value": 1.66,
@@ -909,20 +910,20 @@
      },
      "current": {
       "over": {
-       "value": 1.96,
-       "displayValue": "25/26",
-       "alternateDisplayValue": "-104",
-       "decimal": 1.96,
-       "fraction": "25/26",
-       "american": "-104"
+       "value": 1.91,
+       "displayValue": "100/109",
+       "alternateDisplayValue": "-109",
+       "decimal": 1.91,
+       "fraction": "100/109",
+       "american": "-109"
       },
       "under": {
-       "value": 1.86,
-       "displayValue": "25/29",
-       "alternateDisplayValue": "-116",
-       "decimal": 1.86,
-       "fraction": "25/29",
-       "american": "-116"
+       "value": 1.9,
+       "displayValue": "100/111",
+       "alternateDisplayValue": "-111",
+       "decimal": 1.9,
+       "fraction": "100/111",
+       "american": "-111"
       },
       "total": {
        "alternateDisplayValue": "149.5",
