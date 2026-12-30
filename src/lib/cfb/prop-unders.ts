@@ -97,7 +97,7 @@ export const isBowl = (when: string) => {
 };
 
 /**
- * The rule and the model like the same quarterback under. Not in bowls: the backtest behind it (103-39, regular
+ * The rule and the model like the same quarterback under. Not in bowls: the backtest behind it (120-42, regular
  * season) says nothing about them, and neither showed an edge there.
  */
 export const agrees = (p: Pick<PostedUnder, "market" | "date" | "model">) =>

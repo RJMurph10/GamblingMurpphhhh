@@ -122,8 +122,8 @@ export function CfbPropUnders() {
           Oct 23 and has a gap Nov 9–19. A quarterback averaging under half his line has mostly been
           a backup, so he gets ★★ from Dec 29: 57-28 since 2024, up in all three seasons, but only
           85 bets. Bowls are capped at ★★ too. When the projection model likes a quarterback under
-          as well, it ranks first: 103-39 (+37%) in the regular season since 2024, against 74-33
-          (+29%) without it. Backtest, with 2024 and 2025 at an assumed −114.
+          as well, it ranks first: 120-42 (+39%) in the regular season since 2024, against 57-30
+          (+23%) without it. Backtest, with 2024 and 2025 at an assumed −114.
         </p>
       </div>
       {recent.length ? (

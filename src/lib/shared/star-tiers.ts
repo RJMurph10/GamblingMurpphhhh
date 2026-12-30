@@ -393,9 +393,9 @@ export const TIER_RULES = {
   "cfb-prop-both": {
     league: "College football",
     name: "Quarterback unders the rule and the projection model both like",
-    won: 103,
-    lost: 39,
-    units: 51.9,
+    won: 120,
+    lost: 42,
+    units: 63.8,
     up: 3,
     of: 3,
     note: "Regular season backtest, 2024 and 2025 at an assumed −114. These picks show the rule's stars and rank ahead of its others",

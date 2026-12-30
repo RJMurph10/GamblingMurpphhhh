@@ -22,6 +22,8 @@ FIRST = 2018
 # market: (stat, what it's a share of, smallest season average that gets a line)
 MARKETS = {"Pass yds": ("y", "a", 100.0), "Pass att": ("a", "a", 15.0), "Completions": ("c", "a", 9.0), "Pass TDs": ("td", "a", 0.6),
            "Rush yds": ("ry", "car", 13.0), "Carries": ("car", "car", 4.5), "Rec yds": ("wy", "rec", 12.0), "Receptions": ("rec", "rec", 1.2)}
+# quarterbacks learn from smaller averages too: a backup getting a start has a line but not much of an average
+LEARN = {"Pass yds": 60.0, "Pass att": 11.0, "Completions": 7.0, "Pass TDs": 0.4}
 COUNTS = {"Pass att", "Completions", "Pass TDs", "Carries", "Receptions"}  # never below zero: Poisson loss
 SMALL = {"Pass TDs", "Receptions"}  # few enough to keep the chance of each number
 STATS = ["a", "c", "y", "td", "car", "ry", "rec", "wy"]
@@ -181,7 +183,7 @@ def boost(m, x, y, new, n=8):
 def project(m, tab, season, new, none):
     """Projection for each row of `new`, and what players projected about the same in earlier seasons did, closest counting most."""
     _, v, low = MARKETS[m]
-    tr = tab[(tab.yr < season) & (tab.avg >= low) & ~tab.next]; tr = tr[tr[v] >= 8] if v == "a" else tr
+    tr = tab[(tab.yr < season) & (tab.avg >= LEARN.get(m, low)) & ~tab.next]; tr = tr[tr[v] >= 8] if v == "a" else tr
     y = tr.Y.clip(lower=0) if m in COUNTS else tr.Y; seen = np.zeros(len(tr)); fold = tr.yr.values % 3
     for f in range(3):
         i = fold == f
