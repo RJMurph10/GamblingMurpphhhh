@@ -47,7 +47,8 @@ export function PlayerRanks({
   footer,
 }: {
   league: RankLeague;
-  eyebrow: string;
+  /** The page title's eyebrow; left out when the page draws its own title. */
+  eyebrow?: string;
   /** Draws the player's team. */
   logo: (p: RankedPlayer, season: string) => ReactNode;
   /** Wraps the name in a link to the player's page, where the league has them. */
@@ -79,7 +80,7 @@ export function PlayerRanks({
   const failed = seasons.isError || q.isError;
   return (
     <>
-      <PageTitle eyebrow={eyebrow} title="Players" />
+      {eyebrow ? <PageTitle eyebrow={eyebrow} title="Players" /> : null}
       {seasons.data?.length ? (
         <SeasonSelect
           value={season ?? ""}
