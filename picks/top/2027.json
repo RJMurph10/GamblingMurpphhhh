@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30T16:01:58.116Z",
+ "updated": "2026-12-30T19:26:07.339Z",
  "days": {
   "2027-01-02": {
    "at": "2026-12-30T16:01:58.116Z",
@@ -53,8 +53,31 @@
    ]
   },
   "2027-01-03": {
-   "at": "2026-12-30T16:01:58.116Z",
+   "at": "2026-12-30T19:26:07.339Z",
    "bets": [
+    {
+     "key": "nfl|401873169|total|under",
+     "league": "nfl",
+     "gameId": "espn-401873169",
+     "when": "2027-01-03T21:25Z",
+     "away": "DET",
+     "home": "CHI",
+     "text": "Under 49.5",
+     "price": -110,
+     "stars": 3,
+     "rule": "nfl-wind-strong",
+     "note": "0.9 pts off the line",
+     "result": null,
+     "units": 0,
+     "same": "nfl|401873169|total",
+     "side": "under",
+     "shop": {
+      "away": "Detroit Lions",
+      "home": "Chicago Bears",
+      "market": "total",
+      "side": "under"
+     }
+    },
     {
      "key": "nfl|401873170|total|under",
      "league": "nfl",
@@ -124,7 +147,7 @@
      "away": "BUF",
      "home": "MIA",
      "team": "MIA",
-     "text": "+17.5",
+     "text": "+15.5",
      "price": -110,
      "stars": 2,
      "rule": "nfl-underdog",
@@ -178,32 +201,13 @@
      "side": "Rec yds|under"
     },
     {
-     "key": "nfl|2027-01-03|lutherburdeniii|Rec yds|under",
-     "league": "nfl",
-     "gameId": "",
-     "when": "2027-01-03T21:25Z",
-     "away": "DET",
-     "home": "CHI",
-     "player": "Luther Burden III",
-     "team": "CHI",
-     "text": "Under 48.5 receiving yards",
-     "price": -110,
-     "stars": 1,
-     "rule": "nfl-weather-wr",
-     "note": "wind 16 mph",
-     "result": null,
-     "units": 0,
-     "same": "nfl|2027-01-03|lutherburdeniii",
-     "side": "Rec yds|under"
-    },
-    {
      "key": "nfl|401873163|total|under",
      "league": "nfl",
      "gameId": "espn-401873163",
      "when": "2027-01-03T18:00Z",
      "away": "MIN",
      "home": "NYJ",
-     "text": "Under 37.5",
+     "text": "Under 38.5",
      "price": -110,
      "stars": 1,
      "rule": "nfl-wind",
@@ -226,7 +230,7 @@
      "when": "2027-01-03T18:00Z",
      "away": "PIT",
      "home": "TEN",
-     "text": "Under 37.5",
+     "text": "Under 38.5",
      "price": -110,
      "stars": 1,
      "rule": "nfl-wind",

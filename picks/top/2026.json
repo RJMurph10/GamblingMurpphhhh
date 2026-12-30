@@ -1,8 +1,8 @@
 {
- "updated": "2026-12-30T16:01:58.116Z",
+ "updated": "2026-12-30T19:26:07.339Z",
  "days": {
   "2026-12-30": {
-   "at": "2026-12-30T16:01:58.116Z",
+   "at": "2026-12-30T19:26:07.339Z",
    "bets": [
     {
      "key": "cbb|401911834|total|over",
@@ -65,6 +65,30 @@
      "units": 0,
      "same": "nba|2026-12-30|bilalcoulibaly",
      "side": "Rebounds|under"
+    },
+    {
+     "key": "wcbb|401928091|total|over",
+     "league": "wcbb",
+     "gameId": "401928091",
+     "when": "2026-12-31T02:00Z",
+     "away": "UTEP",
+     "home": "UNM",
+     "text": "Over 124.5",
+     "price": null,
+     "stars": 3,
+     "rule": "wcbb-total",
+     "note": "7.3 pts off the line",
+     "result": null,
+     "units": 0,
+     "backtest": false,
+     "same": "wcbb|401928091|total",
+     "side": "over",
+     "shop": {
+      "away": "UTEP Miners",
+      "home": "New Mexico Lobos",
+      "market": "total",
+      "side": "over"
+     }
     },
     {
      "key": "nba|2026-12-30|jaxsonhayes|Rebounds|under",
@@ -189,25 +213,6 @@
      "units": 0,
      "same": "cfb|2026-12-30|jacksonvoth",
      "side": "Rec yds|under"
-    },
-    {
-     "key": "cfb|2026-12-30|javianmallory|Receptions|under",
-     "league": "cfb",
-     "gameId": "401874299",
-     "when": "2026-12-31T00:30Z",
-     "away": "MIA",
-     "home": "UTAH",
-     "player": "Javian Mallory",
-     "team": "MIA",
-     "text": "Under 1.5 receptions",
-     "price": -154,
-     "stars": 2,
-     "rule": "cfb-prop-rec",
-     "note": "averages 1",
-     "result": null,
-     "units": 0,
-     "same": "cfb|2026-12-30|javianmallory",
-     "side": "Receptions|under"
     }
    ],
    "locked": {
@@ -220,7 +225,7 @@
    }
   },
   "2026-12-31": {
-   "at": "2026-12-30T16:01:58.116Z",
+   "at": "2026-12-30T19:26:07.339Z",
    "bets": [
     {
      "key": "cfb|2026-12-31|tydieffenbach|Pass TDs|under",
@@ -297,6 +302,52 @@
      "units": 0,
      "same": "cfb|2026-12-31|braydenloftin",
      "side": "Rec yds|under"
+    },
+    {
+     "key": "nhl|401893035|total|under",
+     "league": "nhl",
+     "gameId": "401893035",
+     "when": "2026-12-31T19:00Z",
+     "away": "PIT",
+     "home": "OTT",
+     "text": "Under 6.5",
+     "price": -118,
+     "stars": 1,
+     "rule": "nhl-total",
+     "note": "6.1 goals",
+     "result": null,
+     "units": 0,
+     "same": "nhl|401893035|total",
+     "side": "under",
+     "shop": {
+      "away": "Pittsburgh Penguins",
+      "home": "Ottawa Senators",
+      "market": "total",
+      "side": "under"
+     }
+    },
+    {
+     "key": "nhl|401893039|total|under",
+     "league": "nhl",
+     "gameId": "401893039",
+     "when": "2026-12-31T20:00Z",
+     "away": "STL",
+     "home": "VGK",
+     "text": "Under 6.5",
+     "price": -115,
+     "stars": 1,
+     "rule": "nhl-total",
+     "note": "6.2 goals",
+     "result": null,
+     "units": 0,
+     "same": "nhl|401893039|total",
+     "side": "under",
+     "shop": {
+      "away": "St. Louis Blues",
+      "home": "Vegas Golden Knights",
+      "market": "total",
+      "side": "under"
+     }
     }
    ]
   }
