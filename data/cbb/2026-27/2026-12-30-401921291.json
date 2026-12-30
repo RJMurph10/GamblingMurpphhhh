@@ -7,7 +7,7 @@
   "id": "349",
   "abbr": "ARMY",
   "name": "Army Black Knights",
-  "score": 71
+  "score": 75
  },
  "home": {
   "id": "107",
@@ -18,7 +18,7 @@
  "neutral": false,
  "venue": "Hart Center Arena",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-29T21:16:28.822Z",
@@ -933,5 +933,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 75,
+  "home": 56
+ }
 }
