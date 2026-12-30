@@ -7,18 +7,18 @@
   "id": "2535",
   "abbr": "SAM",
   "name": "Samford Bulldogs",
-  "score": 28
+  "score": 64
  },
  "home": {
   "id": "333",
   "abbr": "ALA",
   "name": "Alabama Crimson Tide",
-  "score": 46
+  "score": 82
  },
  "neutral": false,
  "venue": "Coleman Coliseum",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-28T20:49:24.155Z",
@@ -851,5 +851,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 64,
+  "home": 82
+ }
 }

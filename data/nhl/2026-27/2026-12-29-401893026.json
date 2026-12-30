@@ -7,18 +7,18 @@
   "id": "19",
   "abbr": "STL",
   "name": "St. Louis Blues",
-  "score": 2
+  "score": 3
  },
  "home": {
   "id": "17",
   "abbr": "COL",
   "name": "Colorado Avalanche",
-  "score": 2
+  "score": 5
  },
  "neutral": false,
  "venue": "Ball Arena",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-28T16:58:03.403Z",
@@ -2361,5 +2361,9 @@
    "Ilya Nabokov",
    "COL"
   ]
+ },
+ "final": {
+  "away": 3,
+  "home": 5
  }
 }

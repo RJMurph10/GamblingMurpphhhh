@@ -7,18 +7,18 @@
   "id": "2674",
   "abbr": "VAL",
   "name": "Valparaiso Beacons",
-  "score": 64
+  "score": 78
  },
  "home": {
   "id": "71",
   "abbr": "BRAD",
   "name": "Bradley Braves",
-  "score": 57
+  "score": 82
  },
  "neutral": false,
  "venue": "Carver Arena",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-28T20:49:24.155Z",
@@ -851,5 +851,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 78,
+  "home": 82
+ }
 }

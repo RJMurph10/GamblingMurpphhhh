@@ -7,18 +7,18 @@
   "id": "2320",
   "abbr": "LAM",
   "name": "Lamar Cardinals",
-  "score": 75
+  "score": 106
  },
  "home": {
   "id": "68",
   "abbr": "BOIS",
   "name": "Boise State Broncos",
-  "score": 81
+  "score": 118
  },
  "neutral": false,
  "venue": "ExtraMile Arena",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-29T02:30:29.133Z",
@@ -851,5 +851,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 106,
+  "home": 118
+ }
 }
