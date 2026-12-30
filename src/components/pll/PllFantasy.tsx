@@ -1,9 +1,9 @@
-/** The Players page's Fantasy tab: PLL Fantasy points for a season, a week or the playoffs, game by game. */
+/** The Players page's Fantasy tab: a weekly team under the cap, and everyone's PLL Fantasy points. */
 import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Panel } from "@/components/shared/booth";
 import { SeasonSelect } from "@/components/shared/SeasonSelect";
-import { PllLogo } from "@/components/pll/PllBits";
+import { FantasyLogo, points } from "@/components/pll/PllFantasyBits";
 import {
   CT_POINTS,
   FANTASY_BONUS,
@@ -16,8 +16,7 @@ import {
   fantasyWeeks,
   type FantasySort,
 } from "@/lib/pll/fantasy";
-import { teamOf } from "@/lib/pll/pll";
-import { usePllSeason } from "@/lib/pll/use-pll";
+import { PllFantasyTeam } from "./PllFantasyTeam";
 
 const PAGE = 50;
 const POSITIONS: [string, string][] = [
@@ -29,15 +28,44 @@ const POSITIONS: [string, string][] = [
   ["FO", "Faceoff"],
   ["G", "Goalie"],
 ];
-const points = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1)).replace("-", "−");
 const signed = (n: number) => `${n > 0 ? "+" : "−"}${Math.abs(n)}`;
 
-function Logo({ season, team }: { season: number; team: string }) {
-  const q = usePllSeason(season);
-  return <PllLogo team={teamOf(q.data, team)} />;
-}
+const VIEWS = [
+  ["team", "Team"],
+  ["players", "Players"],
+] as const;
 
 export function PllFantasy() {
+  const [view, setView] = useState<(typeof VIEWS)[number][0]>("team");
+  return (
+    <>
+      <div
+        role="tablist"
+        aria-label="Fantasy"
+        className="mb-3 grid grid-cols-2 gap-1 rounded-full border border-line/10 bg-panel2/40 p-1"
+      >
+        {VIEWS.map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            aria-selected={view === key}
+            onClick={() => setView(key)}
+            className={`h-9 rounded-full text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acc ${
+              view === key ? "bg-line/15 text-foreground" : "text-mute hover:text-foreground"
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      {view === "team" ? <PllFantasyTeam /> : <FantasyPlayers />}
+    </>
+  );
+}
+
+/** Fantasy points for a season, a week or the playoffs, game by game. */
+function FantasyPlayers() {
   const seasons = useMemo(() => fantasySeasons(), []);
   const [season, setSeason] = useState(seasons[0]);
   const [scope, setScope] = useState("regular");
@@ -178,7 +206,7 @@ export function PllFantasy() {
                     <td className="px-2 py-2">
                       <div className="flex items-center gap-2.5">
                         <span className="grid size-6 shrink-0 place-items-center overflow-hidden">
-                          <Logo season={season} team={p.teamId} />
+                          <FantasyLogo season={season} team={p.teamId} />
                         </span>
                         <div className="min-w-0">
                           <Link
@@ -248,7 +276,7 @@ export function PllFantasy() {
                                 <p className="flex items-center gap-1.5 text-xs">
                                   {g.week} <span className="text-faint">vs</span>
                                   <span className="grid size-4 place-items-center overflow-hidden">
-                                    <Logo season={season} team={g.opponentId} />
+                                    <FantasyLogo season={season} team={g.opponentId} />
                                   </span>
                                 </p>
                                 <p className="font-mono text-[10px] text-mute">
