@@ -209,6 +209,12 @@ describe("the morning lock", () => {
     expect(saveTop(null, noon, at(`${day}T13:45:00Z`)).days[day].locked?.keys).toEqual(["early"]);
     expect(saveTop(null, [b("c", 1)], at(`${day}T17:00:00Z`)).days[day].locked).toBeUndefined();
   });
+  it("an early game below the top three doesn't hurry the lock", () => {
+    const four = [b("a", 3), b("b", 3), b("c", 3), b("early", 2, `${day}T16:30:00Z`)];
+    expect(saveTop(null, four, at(`${day}T15:10:00Z`)).days[day].locked).toBeUndefined();
+    const third = [b("a", 3), b("b", 3), b("early", 2, `${day}T16:30:00Z`)];
+    expect(saveTop(null, third, at(`${day}T15:10:00Z`)).days[day].locked).toBeDefined();
+  });
   it("waits for the morning load, but not past noon Eastern or for an early game", () => {
     const list = [b("a", 2)];
     const run = (time: string, loaded: string | null, bets = list) =>

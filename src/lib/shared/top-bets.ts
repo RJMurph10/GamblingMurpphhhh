@@ -254,7 +254,7 @@ export interface SavedDay {
   locked?: { at: string; keys: string[] };
 }
 
-/** The bet of the day and top three lock at 11 AM Eastern, or 90 minutes before the day's first top bet starts. */
+/** The bet of the day and top three lock at 11 AM Eastern, or 90 minutes before the first of the top three starts. */
 export const LOCK_HOUR = 11;
 const LOCK_LEAD = 90 * 60_000;
 const easternHour = (t: number) =>
@@ -265,18 +265,18 @@ const easternHour = (t: number) =>
       timeZone: "America/New_York",
     }).format(new Date(t)),
   );
+/** Only the top three hurry the lock: an early game further down can't become the bet of the day once it's started. */
+const startsSoon = (top: TopBet[], now: number) =>
+  top.slice(0, PODIUM).some((b) => Date.parse(b.when) - LOCK_LEAD <= now);
 export const lockDue = (day: string, top: TopBet[], now: number) =>
-  easternDayOf(now) === day &&
-  (easternHour(now) >= LOCK_HOUR || top.some((b) => Date.parse(b.when) - LOCK_LEAD <= now));
+  easternDayOf(now) === day && (easternHour(now) >= LOCK_HOUR || startsSoon(top, now));
 
 /**
  * Whether the lock should still wait for the morning load (.github/workflows/morning-load.yml), so it has every league's
  * picks to choose from. It waits until noon Eastern at most, and never for a day with an early game.
  */
 export const waitForLoad = (loadedDay: string | null | undefined, top: TopBet[], now: number) =>
-  loadedDay !== easternDayOf(now) &&
-  easternHour(now) < LOCK_HOUR + 1 &&
-  !top.some((b) => Date.parse(b.when) - LOCK_LEAD <= now);
+  loadedDay !== easternDayOf(now) && easternHour(now) < LOCK_HOUR + 1 && !startsSoon(top, now);
 
 /** Locks what's on top when it's time. Waits for a ★★ or better number one; fills up to three as bets come in. */
 function lock(day: string, d: SavedDay, now: number, loadedDay?: string | null): SavedDay {
