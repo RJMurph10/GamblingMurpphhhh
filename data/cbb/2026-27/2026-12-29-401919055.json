@@ -7,18 +7,18 @@
   "id": "198",
   "abbr": "ORU",
   "name": "Oral Roberts Golden Eagles",
-  "score": 30
+  "score": 67
  },
  "home": {
   "id": "2628",
   "abbr": "TCU",
   "name": "TCU Horned Frogs",
-  "score": 41
+  "score": 78
  },
  "neutral": false,
  "venue": "Schollmaier Arena",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-28T20:49:24.155Z",
@@ -851,5 +851,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 67,
+  "home": 78
+ }
 }

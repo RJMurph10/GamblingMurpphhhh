@@ -7,18 +7,18 @@
   "id": "37",
   "abbr": "VGK",
   "name": "Vegas Golden Knights",
-  "score": 0
+  "score": 5
  },
  "home": {
   "id": "4",
   "abbr": "CHI",
   "name": "Chicago Blackhawks",
-  "score": 1
+  "score": 2
  },
  "neutral": false,
  "venue": "United Center",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-28T20:49:24.155Z",
@@ -2827,5 +2827,9 @@
    "Juho Piiparinen",
    "VGK"
   ]
+ },
+ "final": {
+  "away": 5,
+  "home": 2
  }
 }

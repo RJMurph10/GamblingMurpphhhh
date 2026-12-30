@@ -7,18 +7,18 @@
   "id": "2437",
   "abbr": "OMA",
   "name": "Omaha Mavericks",
-  "score": 33
+  "score": 59
  },
  "home": {
   "id": "2306",
   "abbr": "KSU",
   "name": "Kansas State Wildcats",
-  "score": 36
+  "score": 76
  },
  "neutral": false,
  "venue": "Bramlage Coliseum",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-28T20:49:24.155Z",
@@ -851,5 +851,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 59,
+  "home": 76
+ }
 }

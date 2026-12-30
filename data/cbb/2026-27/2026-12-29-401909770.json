@@ -7,18 +7,18 @@
   "id": "2172",
   "abbr": "DEN",
   "name": "Denver Pioneers",
-  "score": 34
+  "score": 66
  },
  "home": {
   "id": "38",
   "abbr": "COLO",
   "name": "Colorado Buffaloes",
-  "score": 33
+  "score": 73
  },
  "neutral": false,
  "venue": "CU Events Center",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-28T20:49:24.155Z",
@@ -851,5 +851,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 66,
+  "home": 73
+ }
 }

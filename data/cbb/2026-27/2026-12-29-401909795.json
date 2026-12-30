@@ -7,18 +7,18 @@
   "id": "2443",
   "abbr": "NOLA",
   "name": "LSU New Orleans Privateers",
-  "score": 20
+  "score": 58
  },
  "home": {
   "id": "2305",
   "abbr": "KU",
   "name": "Kansas Jayhawks",
-  "score": 47
+  "score": 93
  },
  "neutral": false,
  "venue": "Allen Fieldhouse",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-29T02:30:29.133Z",
@@ -851,5 +851,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 58,
+  "home": 93
+ }
 }

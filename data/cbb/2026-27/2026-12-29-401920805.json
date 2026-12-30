@@ -7,18 +7,18 @@
   "id": "2415",
   "abbr": "MORG",
   "name": "Morgan State Bears",
-  "score": 10
+  "score": 56
  },
  "home": {
   "id": "2",
   "abbr": "AUB",
   "name": "Auburn Tigers",
-  "score": 36
+  "score": 109
  },
  "neutral": false,
  "venue": "Neville Arena",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-29T02:30:29.133Z",
@@ -851,5 +851,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 56,
+  "home": 109
+ }
 }

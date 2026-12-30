@@ -7,18 +7,18 @@
   "id": "152",
   "abbr": "NCSU",
   "name": "NC State Wolfpack",
-  "score": 37
+  "score": 75
  },
  "home": {
   "id": "2390",
   "abbr": "MIA",
   "name": "Miami Hurricanes",
-  "score": 39
+  "score": 85
  },
  "neutral": false,
  "venue": "Watsco Center",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-24T18:51:13.825Z",
@@ -851,5 +851,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 75,
+  "home": 85
+ }
 }
