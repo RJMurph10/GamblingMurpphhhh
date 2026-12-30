@@ -1,13 +1,13 @@
 {
  "day": "2026-12-31",
- "updated": "2026-12-30T20:48:32.212Z",
+ "updated": "2026-12-30T20:52:04.331Z",
  "picks": [
   {
    "game": "PIT @ OTT",
    "tip": "2026-12-31T19:00Z",
    "best": false,
    "firstSeen": "2026-12-30T16:12:29.958Z",
-   "latestAt": "2026-12-30T20:48:32.212Z",
+   "latestAt": "2026-12-30T20:52:04.331Z",
    "lastSeen": "2026-12-30T16:21:02.395Z",
    "id": "401893035-shots-total",
    "market": "total",
@@ -17,7 +17,16 @@
    "model": 6.11,
    "edge": 0.061,
    "tag": "shots-total",
-   "latest": 6.5
+   "latest": 6.5,
+   "shop": {
+    "book": "DraftKings",
+    "line": 6.5,
+    "price": -125,
+    "dkLine": 6.5,
+    "dkPrice": -125,
+    "books": 3,
+    "at": "2026-12-30T20:50:58.628Z"
+   }
   },
   {
    "id": "401893038-rest",
@@ -35,16 +44,25 @@
    "tag": "rested",
    "firstSeen": "2026-12-30T16:21:02.395Z",
    "latest": -102,
-   "latestAt": "2026-12-30T20:48:32.212Z",
-   "lastSeen": "2026-12-30T20:48:32.212Z"
+   "latestAt": "2026-12-30T20:52:04.331Z",
+   "lastSeen": "2026-12-30T20:52:04.331Z",
+   "shop": {
+    "book": "DraftKings",
+    "line": 0,
+    "price": -102,
+    "dkLine": 0,
+    "dkPrice": -102,
+    "books": 3,
+    "at": "2026-12-30T20:50:58.628Z"
+   }
   },
   {
    "game": "STL @ VGK",
    "tip": "2026-12-31T20:00Z",
    "best": false,
    "firstSeen": "2026-12-30T16:21:02.395Z",
-   "latestAt": "2026-12-30T20:48:32.212Z",
-   "lastSeen": "2026-12-30T20:48:32.212Z",
+   "latestAt": "2026-12-30T20:52:04.331Z",
+   "lastSeen": "2026-12-30T20:52:04.331Z",
    "id": "401893039-shots-total",
    "market": "total",
    "pick": "Under 6.5",
@@ -53,7 +71,16 @@
    "model": 6.19,
    "edge": 0.052,
    "tag": "shots-total",
-   "latest": 6.5
+   "latest": 6.5,
+   "shop": {
+    "book": "FanDuel",
+    "line": 6.5,
+    "price": -114,
+    "dkLine": 6.5,
+    "dkPrice": -115,
+    "books": 3,
+    "at": "2026-12-30T20:50:58.628Z"
+   }
   }
  ]
 }
