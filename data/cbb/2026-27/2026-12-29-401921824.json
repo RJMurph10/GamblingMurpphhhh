@@ -7,18 +7,18 @@
   "id": "2569",
   "abbr": "SCST",
   "name": "South Carolina State Bulldogs",
-  "score": 52
+  "score": 63
  },
  "home": {
   "id": "2579",
   "abbr": "SC",
   "name": "South Carolina Gamecocks",
-  "score": 79
+  "score": 99
  },
  "neutral": false,
  "venue": "Colonial Life Arena",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-28T23:33:06.112Z",
@@ -851,5 +851,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 63,
+  "home": 99
+ }
 }

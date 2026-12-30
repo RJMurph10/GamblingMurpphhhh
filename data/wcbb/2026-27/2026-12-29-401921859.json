@@ -7,18 +7,18 @@
   "id": "2509",
   "abbr": "PUR",
   "name": "Purdue Boilermakers",
-  "score": 64
+  "score": 70
  },
  "home": {
   "id": "213",
   "abbr": "PSU",
   "name": "Penn State Lady Lions",
-  "score": 52
+  "score": 59
  },
  "neutral": false,
  "venue": "Rec Hall",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-29T15:16:27.000Z",
@@ -933,5 +933,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 70,
+  "home": 59
+ }
 }

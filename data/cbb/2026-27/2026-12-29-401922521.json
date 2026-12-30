@@ -7,18 +7,18 @@
   "id": "2181",
   "abbr": "DRKE",
   "name": "Drake Bulldogs",
-  "score": 26
+  "score": 66
  },
  "home": {
   "id": "282",
   "abbr": "INST",
   "name": "Indiana State Sycamores",
-  "score": 29
+  "score": 74
  },
  "neutral": false,
  "venue": "Hulman Center",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-28T20:49:24.155Z",
@@ -933,5 +933,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 66,
+  "home": 74
+ }
 }

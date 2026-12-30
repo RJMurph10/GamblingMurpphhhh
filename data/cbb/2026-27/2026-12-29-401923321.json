@@ -7,18 +7,18 @@
   "id": "171",
   "abbr": "COLU",
   "name": "Columbia Lions",
-  "score": 55
+  "score": 80
  },
  "home": {
   "id": "399",
   "abbr": "UALB",
   "name": "UAlbany Great Danes",
-  "score": 50
+  "score": 75
  },
  "neutral": false,
  "venue": "Broadview Center",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-29T02:30:29.133Z",
@@ -933,5 +933,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 80,
+  "home": 75
+ }
 }

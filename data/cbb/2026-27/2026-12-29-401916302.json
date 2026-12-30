@@ -7,18 +7,18 @@
   "id": "2515",
   "abbr": "RAD",
   "name": "Radford Highlanders",
-  "score": 28
+  "score": 53
  },
  "home": {
   "id": "120",
   "abbr": "MD",
   "name": "Maryland Terrapins",
-  "score": 44
+  "score": 70
  },
  "neutral": false,
  "venue": "XFINITY Center",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-29T02:30:29.133Z",
@@ -885,5 +885,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 53,
+  "home": 70
+ }
 }
