@@ -83,10 +83,13 @@ jobs:
           node-version: 22
       - name: Pull prices and publish
         env:
+          GH_TOKEN: ${{ github.token }}
           SPORTSGAMEODDS_API_KEY: ${{ secrets.SPORTSGAMEODDS_API_KEY }}
         run: |
           set -e
           if [ -z "$SPORTSGAMEODDS_API_KEY" ]; then echo "SPORTSGAMEODDS_API_KEY secret not set; skipping."; exit 0; fi
+          # the morning load (morning-load.yml) has made this pull already: don't use the events twice
+          if [ "${{ github.event.schedule }}" = "41 15 * 1,2,9-12 *" ] && gh api "repos/${{ github.repository }}/contents/morning/loaded.json?ref=props-site" -H "Accept: application/vnd.github.raw" 2>/dev/null | grep -q "\"day\":\"$(TZ=America/Chicago date +%F)\""; then echo "the morning load did this"; exit 0; fi
           HOURS=30
           if [ "$(date -u +%u)" = "3" ] && [ "$(date -u +%H)" = "15" ]; then HOURS=132; fi
           case "${{ github.event.schedule }}" in

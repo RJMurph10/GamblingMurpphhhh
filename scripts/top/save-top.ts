@@ -37,19 +37,32 @@ async function load(file: string): Promise<TopFile | null> {
   }
 }
 
+/** The day the morning load last finished (.github/workflows/morning-load.yml). */
+async function loadedDay(): Promise<string | null> {
+  try {
+    const res = await fetch(
+      `https://raw.githubusercontent.com/RJMurph10/GamblingMurpphhhh/props-site/morning/loaded.json?t=${Date.now()}`,
+    );
+    return res.ok ? ((await res.json()) as { day: string }).day : null;
+  } catch {
+    return null;
+  }
+}
+
 async function main() {
   const [url, dir] = process.argv.slice(2);
   if (!url || !dir) throw new Error("usage: save-top.ts <site url> <out-dir>");
   const bets = await readPage(url.replace(/\/$/, ""));
   if (!bets.length) return console.log("no bets on the page, nothing saved");
   const now = Date.now();
+  const loaded = await loadedDay();
   await mkdir(dir, { recursive: true });
   const years = new Set(bets.map((b) => easternDayOf(b.when).slice(0, 4)));
   for (const year of years) {
     const path = join(dir, `${year}.json`);
     const mine = bets.filter((b) => easternDayOf(b.when).startsWith(year));
     const old = await load(path);
-    const next = saveTop(old, mine, now);
+    const next = saveTop(old, mine, now, loaded);
     if (!Object.keys(next.days).length) continue;
     if (JSON.stringify(old?.days) === JSON.stringify(next.days)) continue;
     await writeFile(path, `${JSON.stringify(next, null, 1)}\n`);

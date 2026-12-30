@@ -216,7 +216,7 @@ export function BetOfTheDay({
           {label}
           {b.result || lockedAt === undefined ? null : (
             <span className="block font-normal normal-case tracking-normal text-faint">
-              {lockedAt ? "Locked for today" : "Can change until it locks at 10 AM Central"}
+              {lockedAt ? "Locked for today" : "Can change until it locks around 10 AM Central"}
             </span>
           )}
         </h2>

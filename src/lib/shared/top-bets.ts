@@ -269,9 +269,19 @@ export const lockDue = (day: string, top: TopBet[], now: number) =>
   easternDayOf(now) === day &&
   (easternHour(now) >= LOCK_HOUR || top.some((b) => Date.parse(b.when) - LOCK_LEAD <= now));
 
+/**
+ * Whether the lock should still wait for the morning load (.github/workflows/morning-load.yml), so it has every league's
+ * picks to choose from. It waits until noon Eastern at most, and never for a day with an early game.
+ */
+export const waitForLoad = (loadedDay: string | null | undefined, top: TopBet[], now: number) =>
+  loadedDay !== easternDayOf(now) &&
+  easternHour(now) < LOCK_HOUR + 1 &&
+  !top.some((b) => Date.parse(b.when) - LOCK_LEAD <= now);
+
 /** Locks what's on top when it's time. Waits for a ★★ or better number one; fills up to three as bets come in. */
-function lock(day: string, d: SavedDay, now: number): SavedDay {
+function lock(day: string, d: SavedDay, now: number, loadedDay?: string | null): SavedDay {
   if (!isBestBet(d.bets[0]) || !lockDue(day, d.bets, now)) return d;
+  if (!d.locked && loadedDay !== undefined && waitForLoad(loadedDay, d.bets, now)) return d;
   const keys = d.bets.slice(0, PODIUM).map((b) => b.key);
   if (d.locked && d.locked.keys.length >= keys.length) return d;
   return { ...d, locked: { at: d.locked?.at ?? new Date(now).toISOString(), keys } };
@@ -364,7 +374,13 @@ export function topDays(
  * What the save job keeps: the days around now, each bet from before its start, with results filled in. A bet
  * that had already started when its day was first saved never gets in.
  */
-export function saveTop(file: TopFile | null, bets: TopBet[], now: number): TopFile {
+export function saveTop(
+  file: TopFile | null,
+  bets: TopBet[],
+  now: number,
+  /** The day the morning load last finished; null when it never has, left out to lock on time alone. */
+  loadedDay?: string | null,
+): TopFile {
   const at = new Date(now).toISOString();
   const days = { ...file?.days };
   // a league that didn't load this time keeps the bets saved for it before
@@ -377,7 +393,7 @@ export function saveTop(file: TopFile | null, bets: TopBet[], now: number): TopF
     const old = days[day];
     const top = dayTop(list, old ?? { at, bets: [] }, now);
     if (!top.length) continue;
-    const next = lock(day, { ...old, at, bets: top }, now);
+    const next = lock(day, { ...old, at, bets: top }, now, loadedDay);
     // nothing new: keep the old time, so a quiet run saves nothing
     const same = old && JSON.stringify({ ...next, at: old.at }) === JSON.stringify(old);
     days[day] = same ? old : next;

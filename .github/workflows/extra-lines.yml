@@ -24,6 +24,11 @@ on:
     - cron: "40 22 * * 1-5" # weekdays 4:40 / 5:40 PM Central: women's (Odds API), close to the evening tip-offs
     - cron: "10 17 * * 0,6" # weekends 11:10 AM / 12:10 PM Central: women's
   workflow_dispatch:
+    inputs:
+      mens_only:
+        description: "Only the men's morning pull (the morning load uses this)"
+        type: boolean
+        default: false
   push:
     branches: [odds-api-games]
     paths: [scripts/line-history/extra-lines.trigger]
@@ -53,6 +58,9 @@ jobs:
         run: |
           set -e
           cron="${{ github.event.schedule }}"
+          # the morning load (morning-load.yml) has made this pull already: don't use the events twice
+          if [ "$cron" = "10 15 * * *" ] && gh api "repos/${{ github.repository }}/contents/morning/loaded.json?ref=props-site" -H "Accept: application/vnd.github.raw" 2>/dev/null | grep -q "\"day\":\"$(TZ=America/Chicago date +%F)\""; then echo "the morning load did this"; exit 0; fi
+          if [ "${{ inputs.mens_only }}" = "true" ]; then cron="10 15 * * *"; fi
           # women's: every run except the morning one (manual runs too)
           if [ "$cron" != "10 15 * * *" ]; then
             node app/scripts/line-history/odds-api-games.mjs --sport basketball_wncaab --out pull/oddsapi/wcbb || echo "Odds API pull failed"
