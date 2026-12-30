@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageTitle, Panel, PanelHeader, RankedLogo } from "@/components/shared/booth";
+import { CfbModelUnders } from "@/components/cfb/CfbModelUnders";
 import { CfbPropUnders } from "@/components/cfb/CfbPropUnders";
 import { CfbScopePicker } from "@/components/cfb/CfbScope";
 import { GamePropAnalysis } from "@/components/shared/GamePropAnalysis";
@@ -143,8 +144,9 @@ function CfbPropsPage() {
         }
       />
 
-      <div className="mb-6 empty:hidden">
+      <div className="mb-6 grid gap-5 empty:hidden">
         <CfbPropUnders />
+        <CfbModelUnders />
       </div>
 
       {schedule.isLoading ? (

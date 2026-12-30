@@ -5,6 +5,7 @@ import {
   dayTop,
   rankBets,
   saveTop,
+  topDays,
   sureReturn,
   topFromLines,
   topRecord,
@@ -180,5 +181,51 @@ describe("the Bet of the day needs two stars", () => {
       dayTop([late, early(stars)], { at: "", bets: [early(stars)] }, now)[0].key;
     expect(first(1)).toBe("late");
     expect(first(2)).toBe("early");
+  });
+});
+
+describe("the morning lock", () => {
+  const day = "2026-12-30";
+  const night = `${day}T23:59:00Z`;
+  const b = (k: string, stars: 1 | 2 | 3, when = night) => bet(k, { stars, when, home: k });
+  const morning = saveTop(null, [b("a", 2), b("b", 2), b("c", 1)], at(`${day}T13:00:00Z`));
+  it("stays open before 11 AM Eastern", () => {
+    expect(morning.days[day].locked).toBeUndefined();
+    const next = saveTop(morning, [b("a", 2), b("new", 3)], at(`${day}T14:00:00Z`));
+    expect(next.days[day].bets[0].key).toBe("new");
+  });
+  it("then nothing replaces the bet of the day or the top three", () => {
+    const locked = saveTop(morning, [b("a", 2), b("b", 2), b("c", 1)], at(`${day}T16:05:00Z`));
+    expect(locked.days[day].locked?.keys).toEqual(["a", "b", "c"]);
+    // a stronger bet shows up, and the locked one has dropped off its model's list
+    const later = saveTop(locked, [b("b", 2), b("c", 1), b("new", 3)], at(`${day}T20:00:00Z`));
+    expect(later.days[day].bets.map((x) => x.key)).toEqual(["a", "b", "c", "new"]);
+    const page = topDays([b("b", 2), b("new", 3)], later, at(`${day}T21:00:00Z`)).get(day)!;
+    expect(page.bets[0].key).toBe("a");
+    expect(page.lockedAt).toBe(`${day}T16:05:00.000Z`);
+  });
+  it("locks early for an early game, and waits for a ★★ bet", () => {
+    const noon = [b("early", 2, `${day}T15:00:00Z`)];
+    expect(saveTop(null, noon, at(`${day}T13:45:00Z`)).days[day].locked?.keys).toEqual(["early"]);
+    expect(saveTop(null, [b("c", 1)], at(`${day}T17:00:00Z`)).days[day].locked).toBeUndefined();
+  });
+  it("an early game below the top three doesn't hurry the lock", () => {
+    const four = [b("a", 3), b("b", 3), b("c", 3), b("early", 2, `${day}T16:30:00Z`)];
+    expect(saveTop(null, four, at(`${day}T15:10:00Z`)).days[day].locked).toBeUndefined();
+    const third = [b("a", 3), b("b", 3), b("early", 2, `${day}T16:30:00Z`)];
+    expect(saveTop(null, third, at(`${day}T15:10:00Z`)).days[day].locked).toBeDefined();
+  });
+  it("waits for the morning load, but not past noon Eastern or for an early game", () => {
+    const list = [b("a", 2)];
+    const run = (time: string, loaded: string | null, bets = list) =>
+      saveTop(null, bets, at(`${day}T${time}:00Z`), loaded).days[day].locked?.keys;
+    expect(run("16:05", "2026-12-29")).toBeUndefined();
+    expect(run("16:05", day)).toEqual(["a"]);
+    expect(run("17:05", null)).toEqual(["a"]);
+    expect(run("13:45", null, [b("early", 2, `${day}T15:00:00Z`)])).toEqual(["early"]);
+  });
+  it("saves nothing when nothing changed", () => {
+    const again = saveTop(morning, [b("a", 2), b("b", 2), b("c", 1)], at(`${day}T13:20:00Z`));
+    expect(again.days).toEqual(morning.days);
   });
 });

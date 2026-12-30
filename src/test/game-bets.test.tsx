@@ -192,6 +192,12 @@ describe("college quarterback unders", () => {
     expect(cfbPropStars("Pass yds", at(110.25))).toBe(3);
     expect(cfbPropStars("Pass yds", at(170))).toBe(3);
   });
+  it("caps bowl unders at two stars from December 30, and not the regular season", () => {
+    expect(cfbPropStars("Pass yds", at(170, "2026-12-30T02:00Z"))).toBe(3);
+    expect(cfbPropStars("Pass yds", at(170, "2026-12-30T20:00Z"))).toBe(2);
+    expect(cfbPropStars("Pass yds", at(170, "2027-01-08T00:30Z"))).toBe(2);
+    expect(cfbPropStars("Pass yds", at(170, "2027-10-09T19:00Z"))).toBe(3);
+  });
   it("leaves earlier picks and receivers as they were", () => {
     expect(cfbPropStars("Pass yds", at(26.3, "2026-12-26T22:30Z"))).toBe(3);
     expect(cfbPropStars("Rec yds", at(26.3))).toBe(2);

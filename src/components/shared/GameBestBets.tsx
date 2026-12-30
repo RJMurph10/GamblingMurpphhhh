@@ -7,6 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import {
   cfbPastPropBets,
+  cfbModelBets,
   cfbPropBets,
   leadBets,
   loggedBets,
@@ -18,7 +19,7 @@ import { backfillBets, type BackfillLeague } from "@/lib/shared/backfill";
 import { getBackfill } from "@/lib/shared/backfill.functions";
 import { ACCENT_BAR, BarArrow } from "@/components/shared/SeasonSelect";
 import { progressOf, type Missing, type Progress, type StatNow } from "@/lib/shared/bet-progress";
-import { getCfbPropUnders } from "@/lib/cfb/cfb.functions";
+import { getCfbModelUnders, getCfbPropUnders } from "@/lib/cfb/cfb.functions";
 import { WhereLine, WhereProp } from "@/components/shared/WhereToBet";
 import { lineOf, shopOf } from "@/lib/shared/where-to-bet";
 import { getLivePicks } from "@/lib/shared/live-results.functions";
@@ -75,16 +76,21 @@ export function useCfbPropBets(gameId: string, enabled: boolean): GameBet[] {
     retry: 1,
     enabled,
   });
-  return useMemo(
-    () =>
-      enabled && q.data
-        ? [
-            ...cfbPropBets(q.data.posted, gameId),
-            ...cfbPastPropBets(q.data.picks, q.data.posted, gameId),
-          ]
-        : NONE,
-    [enabled, q.data, gameId],
-  );
+  const m = useQuery({
+    queryKey: ["cfb-model-unders"],
+    queryFn: () => getCfbModelUnders(),
+    staleTime: 5 * 60_000,
+    retry: 1,
+    enabled,
+  });
+  return useMemo(() => {
+    if (!enabled || !q.data) return NONE;
+    const own = [
+      ...cfbPropBets(q.data.posted, gameId),
+      ...cfbPastPropBets(q.data.picks, q.data.posted, gameId),
+    ];
+    return [...own, ...cfbModelBets(m.data?.posted ?? [], gameId, own)];
+  }, [enabled, q.data, m.data, gameId]);
 }
 
 /** Model props on this game (NBA ★, NHL tracked), and the NBA rebound unders to skip. */

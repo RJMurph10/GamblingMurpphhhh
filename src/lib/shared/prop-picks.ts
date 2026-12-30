@@ -7,9 +7,18 @@ import { isQbStar, QB_STAR_EDGE, type QbStarsFile } from "@/lib/nfl/qb-stars";
 import { isTailored, type RushUndersFile } from "@/lib/nfl/rush-unders";
 import { weatherText, type WeatherUndersFile } from "@/lib/nfl/weather-unders";
 import { isRebStrong, type RebSlatePick, type RebStarPick } from "@/lib/nba/nba-reb-stars";
-import type { PropUndersFile } from "@/lib/cfb/prop-unders";
+import {
+  backing,
+  modelChance,
+  type Backing,
+  type ModelUndersFile,
+  type PropUndersFile,
+} from "@/lib/cfb/prop-unders";
 import type { BackfillPick } from "./backfill";
-import { cfbPropStars, leadStars } from "./game-bets";
+import { bookName as sportsbook } from "./best-lines";
+import { cfbPropStars, leadStars, modelNote } from "./game-bets";
+import type { CbbModelUndersFile } from "@/lib/cbb/model-unders";
+import { bookName } from "./where-to-bet";
 import { modelPropStars, propKey, type ModelPropPick } from "./model-props";
 import { payout, tally, type GameRef, type LinePick, type Result, type Tally } from "./model-tabs";
 import type { LeadLeague, LeadPick } from "./prop-leads";
@@ -36,6 +45,8 @@ export interface PropPick {
   side: "over" | "under";
   line: number;
   price: number | null;
+  /** The book the price was saved from, when we know it. */
+  book?: string;
   stars: StarCount;
   rule?: string;
   ruleName?: string;
@@ -45,6 +56,10 @@ export interface PropPick {
   actual?: number;
   backtest?: boolean;
   tracked?: boolean;
+  /** The rule record it ranks by when a second model likes the same bet. */
+  backing?: Backing;
+  /** Orders bets under one rule that are otherwise equal, higher first (tieOrder). */
+  order?: number;
 }
 
 export type PropSport = "football" | "basketball" | "hockey" | "baseball";
@@ -276,6 +291,7 @@ export function nflPropPicks(f: {
       note?: string;
       since?: string;
       ruleName?: string;
+      order?: number;
     } = {},
   ) =>
     out.push(
@@ -293,6 +309,7 @@ export function nflPropPicks(f: {
         ruleName: rest.ruleName,
         note: rest.note,
         result: rest.result ?? null,
+        order: rest.order,
         actual: rest.actual,
         backtest: rest.since ? row[0].slice(0, 10) < rest.since : undefined,
       }),
@@ -306,6 +323,7 @@ export function nflPropPicks(f: {
       result: p[8],
       actual: p[7],
       note: `projected ${Math.round(p[6])}`,
+      order: p[0] >= TIE_FROM ? p[6] / p[4] - 1 : undefined,
       since: STARS_FROM,
       ruleName:
         p[6] / p[4] - 1 >= QB_STAR_EDGE
@@ -317,6 +335,8 @@ export function nflPropPicks(f: {
     if (isQbStar(u[0], u[7]) && (u[8] ?? starts) >= starts)
       add("nfl-qb-over", qbStars(u[7], u[0]), u, "over", "Pass yds", u[4], u[5], {
         note: `projected ${Math.round(u[6])}`,
+        // the further the projection is over the line, the more these have won
+        order: u[0] >= TIE_FROM ? u[7] : undefined,
       });
   const w = f.weather;
   const wx = (kind: "wr" | "qb") =>
@@ -363,6 +383,17 @@ export function nflPropPicks(f: {
   return firstOf(out);
 }
 
+/** From this game on a model's number for the single bet breaks ties; earlier days keep their order. */
+const TIE_FROM = "2026-12-30T12:00Z";
+/**
+ * What picks best among equal bets, by replaying past days (research/props/ties.py, December 30, 2026): a player's own
+ * chance for NBA rebounds and blocks. NHL blocked shots and every league's totals and spreads did no clearly better
+ * than the start time, so they have none. NHL shots did (edge over the price): add them if they earn a star.
+ */
+const tieOrder = (p: ModelPropPick, league: "nba" | "nhl"): number | undefined =>
+  league === "nba" && p.date >= TIE_FROM && /^(Rebounds|Blocks)$/.test(p.market)
+    ? p.chance
+    : undefined;
 export function modelPropPicks(picks: ModelPropPick[], league: "nba" | "nhl"): PropPick[] {
   // saves unders are tracked: they turn into a ★ once the posted ones pass
   const saves = picks.filter(
@@ -400,6 +431,8 @@ export function modelPropPicks(picks: ModelPropPick[], league: "nba" | "nhl"): P
       side: p.side,
       line: p.line,
       price: p.price,
+      // every pick in this file is saved at DraftKings (scripts/model-props)
+      book: "DraftKings",
       stars: rule === "nhl-saves" ? savesStars : modelPropStars(league, p),
       rule,
       ruleName: rule ? undefined : `${p.market} under, tracked`,
@@ -407,6 +440,7 @@ export function modelPropPicks(picks: ModelPropPick[], league: "nba" | "nhl"): P
         league === "nba" && !p.result
           ? `projected ${p.proj.toFixed(1)} · pass below ${p.line} or past ${last}`
           : `projected ${p.proj.toFixed(1)}`,
+      order: tieOrder(p, league),
       result: p.result ?? null,
       actual: p.actual,
     });
@@ -466,7 +500,30 @@ export function reboundPicks(
   ];
 }
 
-export function cfbPropPicks(f: PropUndersFile): PropPick[] {
+/** College basketball: the projection model's unders, tracked without a star. */
+export function cbbPropPicks(f: CbbModelUndersFile): PropPick[] {
+  return f.posted.map((p) =>
+    pick({
+      gameId: p.id,
+      when: p.date,
+      game: p.game,
+      player: p.player,
+      team: p.team,
+      market: p.market,
+      side: "under",
+      line: p.first.line,
+      price: p.first.under,
+      book: sportsbook(p.first.book),
+      stars: 0,
+      ruleName: "Projection model under, tracked",
+      note: modelNote(p.model),
+      result: p.result ?? null,
+      actual: p.actual,
+    }),
+  );
+}
+
+export function cfbPropPicks(f: PropUndersFile, model?: ModelUndersFile | null): PropPick[] {
   const rule = (market: string) => (/^rec/i.test(market) ? "cfb-prop-rec" : "cfb-prop-pass");
   const have = new Set(f.posted.map((p) => `${propKey(p.id, p.player)}|${p.market}`));
   return [
@@ -481,13 +538,37 @@ export function cfbPropPicks(f: PropUndersFile): PropPick[] {
         side: "under",
         line: p.first.line,
         price: p.first.under,
+        book: p.first.book ? bookName(p.first.book) : undefined,
         stars: cfbPropStars(p.market, { avg: p.avg, line: p.first.line, when: p.date }),
         rule: rule(p.market),
-        note: `averages ${p.avg}`,
+        note: [`averages ${p.avg}`, p.model ? modelNote(p.model) : ""].filter(Boolean).join(" · "),
+        ...(backing(p) ? { backing: backing(p) } : {}),
+        order: modelChance(p),
         result: p.result ?? null,
         actual: p.actual ?? undefined,
       }),
     ),
+    ...(model?.posted ?? [])
+      .filter((p) => !have.has(`${propKey(p.id, p.player)}|${p.market}`))
+      .map((p) =>
+        pick({
+          gameId: p.id,
+          when: p.date,
+          game: p.game,
+          player: p.player,
+          team: p.team,
+          market: p.market,
+          side: "under",
+          line: p.first.line,
+          price: p.first.under,
+          book: p.first.book ? bookName(p.first.book) : undefined,
+          stars: 0,
+          ruleName: "Projection model under, tracked",
+          note: modelNote(p.model),
+          result: p.result ?? null,
+          actual: p.actual ?? undefined,
+        }),
+      ),
     ...f.picks
       .filter((p) => !have.has(`${propKey(p[1], p[3])}|${p[5]}`))
       .map((p) =>

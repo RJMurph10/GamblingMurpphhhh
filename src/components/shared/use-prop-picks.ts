@@ -1,7 +1,8 @@
 /** Every prop pick a league has this season, for its model page. */
 import { useEffect, useMemo, useState } from "react";
 import { useQueries, useQuery } from "@tanstack/react-query";
-import { getCfbPropUnders } from "@/lib/cfb/cfb.functions";
+import { getCbbModelUnders } from "@/lib/cbb/cbb-props.functions";
+import { getCfbModelUnders, getCfbPropUnders } from "@/lib/cfb/cfb.functions";
 import { getNbaRebSlate, getNbaRebStars } from "@/lib/nba/nba.functions";
 import { getNextManUp } from "@/lib/nfl/next-man-up.functions";
 import { nflSeasonOf } from "@/lib/nfl/prop-seasons";
@@ -16,6 +17,7 @@ import { getLiveProps } from "@/lib/shared/prop-history.functions";
 import { getPropLeads } from "@/lib/shared/prop-leads.functions";
 import {
   backfillPropPicks,
+  cbbPropPicks,
   cfbPropPicks,
   gameFinder,
   leadPropPicks,
@@ -43,7 +45,7 @@ export function useBackfillSeason(league: BackfillLeague) {
 
 /** Picks on games that just ended, graded from the final box score until the grading job's own result is in. */
 function useSettled(
-  league: "nfl" | "nba" | "nhl" | "cfb" | "mlb",
+  league: "nfl" | "nba" | "nhl" | "cfb" | "mlb" | "cbb",
   picks: PropPick[],
   games: GameRef[],
 ) {
@@ -169,9 +171,25 @@ export function useCfbPropPicks(): { picks: PropPick[]; loading: boolean } {
     queryKey: ["cfb-prop-unders"],
     queryFn: () => getCfbPropUnders(),
   });
-  const picks = useMemo(() => (q.data ? cfbPropPicks(q.data) : []), [q.data]);
+  const m = useQuery({
+    ...FRESH,
+    queryKey: ["cfb-model-unders"],
+    queryFn: () => getCfbModelUnders(),
+  });
+  const picks = useMemo(() => (q.data ? cfbPropPicks(q.data, m.data) : []), [q.data, m.data]);
   const settled = useSettled("cfb", picks, NO_GAMES);
-  return { picks: settled, loading: q.isLoading };
+  return { picks: settled, loading: q.isLoading || m.isLoading };
+}
+
+/** Men's college basketball: the projection model's unders, tracked. */
+export function useCbbPropPicks(games: GameRef[]): { picks: PropPick[]; loading: boolean } {
+  const q = useQuery({
+    ...FRESH,
+    queryKey: ["cbb-model-unders"],
+    queryFn: () => getCbbModelUnders(),
+  });
+  const picks = useMemo(() => (q.data ? cbbPropPicks(q.data) : []), [q.data]);
+  return { picks: useSettled("cbb", picks, games), loading: q.isLoading };
 }
 
 /** MLB: the starters' earned runs unders, posted from Opening Day, and the season's backtests before them. */

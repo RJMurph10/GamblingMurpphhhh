@@ -390,6 +390,16 @@ export const TIER_RULES = {
     tracked: true,
     note: "2024 and 2025 had no prices, so they count at a harsh −150",
   },
+  "cfb-prop-sure": {
+    league: "College football",
+    name: "Quarterback unders the rule likes and the projection model gives a 70%+ chance",
+    won: 48,
+    lost: 9,
+    units: 32.6,
+    up: 3,
+    of: 3,
+    note: "Regular season backtest, 2024 and 2025 at an assumed −114. Part of the quarterback rule. These picks show the rule's stars and rank first",
+  },
   "cfb-prop-rec": {
     league: "College football",
     name: "Receiver props under, average 20%+ below the line",

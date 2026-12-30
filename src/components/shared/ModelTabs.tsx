@@ -6,7 +6,13 @@
 import { useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { BestBetsNow, type BestBetItem } from "@/components/shared/BestBetsNow";
-import { WhereLine, WhereProp } from "@/components/shared/WhereToBet";
+import {
+  BookedPrice,
+  LinePrice,
+  PropPrice,
+  WhereLine,
+  WhereProp,
+} from "@/components/shared/WhereToBet";
 import { Panel, PanelHeader, StatCard } from "@/components/shared/booth";
 import { splitMatchup, type LogoLeague } from "@/lib/shared/team-logos";
 import type { ShopLeague } from "@/lib/shared/best-lines";
@@ -258,6 +264,16 @@ function LineRow({
 }) {
   const g = p.game;
   const s = g.status === "scheduled" ? null : g.score;
+  const teamTotal = p.market === "total" && (p.side === "home" || p.side === "away");
+  const shop =
+    p.game.names && !p.result && !teamTotal
+      ? {
+          league,
+          when: p.game.when,
+          shop: { ...p.game.names, market: p.market, side: p.side },
+          line: p.line,
+        }
+      : null;
   return (
     <li>
       <Link
@@ -270,22 +286,15 @@ function LineRow({
             {p.stars ? <span className="text-acc">{starText(p.stars)}</span> : null}
             <PickName p={p} logo={logo} />
             {p.price !== null ? (
-              <span className="text-xs font-normal text-mute">{odds(p.price)}</span>
+              <span className="text-xs font-normal text-mute">
+                {shop ? <LinePrice {...shop} price={p.price} /> : odds(p.price)}
+              </span>
             ) : null}
             {p.tracked ? <Chip>Tracked</Chip> : null}
             {!p.stars && !p.tracked ? <Chip>Lean</Chip> : null}
             {p.backtest ? <Chip>Backtest</Chip> : null}
           </p>
-          {g.names &&
-          !p.result &&
-          !(p.market === "total" && (p.side === "home" || p.side === "away")) ? (
-            <WhereLine
-              league={league}
-              when={g.when}
-              shop={{ ...g.names, market: p.market, side: p.side }}
-              line={p.line}
-            />
-          ) : null}
+          {shop ? <WhereLine moved {...shop} /> : null}
           <p className="mt-1 flex items-center gap-1.5 font-mono text-[11px] text-mute">
             {logo?.(g, "away") ?? g.away}
             {s ? <span className="tabular-nums text-foreground">{s[0]}</span> : null}
@@ -352,9 +361,15 @@ function PropRow({
         </p>
         <p className="mt-0.5 font-mono text-[12px]">
           {p.side === "over" ? "Over" : "Under"} {p.line} {statName(p.market)}
-          {p.price !== null ? <span className="ml-1 text-mute">{odds(p.price)}</span> : null}
+          <span className="ml-1.5 text-mute">
+            {p.result ? (
+              <BookedPrice book={p.book} price={p.price} />
+            ) : (
+              <PropPrice league={league} when={p.when} bet={p} price={p.price} book={p.book} />
+            )}
+          </span>
         </p>
-        {p.result ? null : <WhereProp league={league} when={p.when} bet={p} />}
+        {p.result ? null : <WhereProp moved league={league} when={p.when} bet={p} />}
         <p className="mt-1 flex flex-wrap items-center gap-x-1 font-mono text-[10px] text-faint">
           <Matchup text={p.game} team={team} />
           {p.note ? ` · ${p.note}` : ""}

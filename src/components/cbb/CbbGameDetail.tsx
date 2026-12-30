@@ -37,6 +37,11 @@ import { withLiveDetail } from "@/lib/shared/live-sync";
 import { useCbbGameDetail, useCbbModel, useCbbSchedule } from "@/lib/cbb/use-cbb";
 import { CbbBestBetBanner } from "@/components/cbb/CbbBestBetBanner";
 import { CbbPropsTab } from "@/components/cbb/CbbPropsTab";
+import { useQuery } from "@tanstack/react-query";
+import { GameBestBets } from "@/components/shared/GameBestBets";
+import { getCbbModelUnders } from "@/lib/cbb/cbb-props.functions";
+import { nbaStat } from "@/lib/shared/bet-progress";
+import { cbbModelBets } from "@/lib/shared/game-bets";
 import { CBB_TIMEOUTS, cbbTimeoutsLeft } from "@/lib/cbb/cbb-live";
 
 type GameTab = "gamecast" | "stats" | "markets" | "props" | "information";
@@ -76,6 +81,12 @@ export function CbbGameDetailView({ gameId }: { gameId: string }) {
   const activeTab: GameTab = tab ?? (started0 ? "gamecast" : "markets");
 
   const rows = useCbbModel(schedule.games);
+  const unders = useQuery({
+    queryKey: ["cbb-model-unders"],
+    queryFn: () => getCbbModelUnders(),
+    staleTime: 15 * 60_000,
+    retry: 1,
+  });
   const row: NbaModelRow | null = useMemo(() => rows.find((r) => r.game.id === gameId) ?? null, [rows, gameId]);
 
   if (!game) {
@@ -108,6 +119,19 @@ export function CbbGameDetailView({ gameId }: { gameId: string }) {
     <>
       <Header game={game} plays={data?.plays ?? []} box={data?.box ?? []} />
       <CbbBestBetBanner row={row} />
+      <GameBestBets
+        bets={cbbModelBets(unders.data?.posted ?? [], {
+          away: game.away.team.abbr,
+          home: game.home.team.abbr,
+          when: game.date,
+        })}
+        status={game.status}
+        stat={nbaStat(data?.box ?? [])}
+        logo={(abbr) => {
+          const t = [game.away.team, game.home.team].find((x) => x.abbr === abbr);
+          return t ? <NbaLogo team={t} className="size-4 shrink-0" /> : null;
+        }}
+      />
       <nav
         className="grid grid-cols-5 border-b border-line/15"
         aria-label="Game details tabs"

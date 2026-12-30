@@ -12,7 +12,7 @@ import {
 } from "../../../scripts/line-history/prop-grading.mjs";
 import { gameEvents } from "../../../scripts/line-history/prop-markets.mjs";
 
-export type LivePropLeague = "nfl" | "nba" | "nhl" | "mlb" | "wnba" | "cfb";
+export type LivePropLeague = "nfl" | "nba" | "nhl" | "mlb" | "wnba" | "cfb" | "cbb";
 
 const SPORT: Record<LivePropLeague, string> = {
   nfl: "football/nfl",
@@ -21,6 +21,7 @@ const SPORT: Record<LivePropLeague, string> = {
   mlb: "baseball/mlb",
   wnba: "basketball/wnba",
   cfb: "football/college-football",
+  cbb: "basketball/mens-college-basketball",
 };
 
 /** Bets settled by one moment (the first / last scorer): a "no" is final once that moment has happened. */
@@ -70,7 +71,9 @@ async function load(league: LivePropLeague, id: string): Promise<LiveProps | nul
   );
   if (!res.ok) return null;
   const summary = await res.json();
-  const box = boxFrom(summary, league);
+  // college basketball box scores have the NBA's columns
+  const kind = league === "cbb" ? "nba" : league;
+  const box = boxFrom(summary, kind);
   // NFL: the play-by-play with the passer / rusher / receiver tagged, for the 1st-half and quarter props
   const plays =
     league === "nfl"
@@ -78,15 +81,15 @@ async function load(league: LivePropLeague, id: string): Promise<LiveProps | nul
       : league === "cfb"
         ? await corePlays(id, "college-football")
         : null;
-  const ev = (gameEvents(summary, league, box, plays) ?? undefined) as
+  const ev = (gameEvents(summary, kind, box, plays) ?? undefined) as
     Record<string, unknown> | undefined;
   const g = { box, ev };
   const status = summary?.header?.competitions?.[0]?.status?.type ?? {};
   const final = status.state === "post";
   const stats: LiveProps["stats"] = [];
   const specials: LiveProps["specials"] = [];
-  const fns = statsByLabel(league);
-  const bets = specialLabels(league);
+  const fns = statsByLabel(kind);
+  const bets = specialLabels(kind);
   for (const [a, bx] of Object.entries(box)) {
     for (const [label, fn] of fns) {
       // the last touchdown isn't known until the game ends

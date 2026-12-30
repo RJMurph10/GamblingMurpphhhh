@@ -9,9 +9,10 @@ on:
   schedule:
     - cron: "52 17 * * *"
     - cron: "52 23 * * *"
+    - cron: "52 5 * * *" # after the night games, so picks are graded the same night
   push:
     branches: [main]
-    paths: [scripts/cbb/grade-cbb-props.mjs, .github/workflows/cbb-props.yml]
+    paths: [scripts/cbb/grade-cbb-props.mjs, scripts/cbb/model-unders.mjs, scripts/cbb/projections/project.py, .github/workflows/cbb-props.yml]
   workflow_dispatch: {}
 
 permissions:
@@ -30,6 +31,17 @@ jobs:
         with:
           path: app
           sparse-checkout: scripts/cbb
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: app/scripts/cbb/projections/requirements.txt
+      # past seasons' box scores don't change; the season being played is always downloaded again
+      - uses: actions/cache@v4
+        with:
+          path: cache
+          key: cbb-box-${{ hashFiles('app/scripts/cbb/projections/project.py') }}
+          restore-keys: cbb-box-
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -37,12 +49,18 @@ jobs:
         run: |
           set -e
           url="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          # the projection model for the games still to come (about 3 minutes; box scores from sportsdataverse)
+          git clone -q --depth 1 --branch props-site "$url" site
+          pip install -q -r app/scripts/cbb/projections/requirements.txt
+          CBB_CACHE="$PWD/cache" python -W ignore app/scripts/cbb/projections/project.py --site site --out "$PWD/projections.json" || echo "::warning::college projections failed; no new model unders"
           for attempt in 1 2 3 4 5; do
             rm -rf site && git clone -q --depth 1 --branch props-site "$url" site
             node app/scripts/cbb/build-cbb-props.mjs --snaps site/extra-lines/sgo-props/cbb --out site/cbb/props
             # box scores fetched on an earlier attempt are kept, so a lost push race doesn't refetch them
             mkdir -p kept site/cbb/box && cp -n kept/*.json site/cbb/box/ 2>/dev/null || true
             node app/scripts/cbb/grade-cbb-props.mjs --site site || echo "::warning::grading failed; boards still published"
+            if [ -f projections.json ]; then cp projections.json site/cbb/projections.json; fi
+            node app/scripts/cbb/model-unders.mjs --site site || echo "::warning::college model unders failed"
             cp site/cbb/box/*.json kept/ 2>/dev/null || true
             cd site
             git config user.name "line-history-bot"

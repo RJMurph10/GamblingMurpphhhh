@@ -4,6 +4,8 @@
  * its model; src/components/shared/GameBestBets.tsx draws them.
  */
 import { isStrongWind } from "@/lib/nfl/wind-stars";
+import type { CbbModelUnder } from "@/lib/cbb/model-unders";
+import { bookName } from "./best-lines";
 import { LEADS, leadRecord, type LeadLeague, type LeadPick } from "./prop-leads";
 import type { TrackedProp } from "./bet-progress";
 import { liveRecord, type LivePick } from "./live-results";
@@ -16,7 +18,13 @@ import {
   type StarCount,
   type TierRuleId,
 } from "./star-tiers";
-import type { PostedUnder, UndersPick } from "@/lib/cfb/prop-unders";
+import {
+  isBowl,
+  type ModelView,
+  type PostedUnder,
+  type TrackedUnder,
+  type UndersPick,
+} from "@/lib/cfb/prop-unders";
 import { isRebStrong, type RebSlatePick, type RebStarPick } from "@/lib/nba/nba-reb-stars";
 
 export interface GameBet {
@@ -138,10 +146,16 @@ export function leadBets(picks: LeadPick[], league: LeadLeague, gameId: string):
 /** From this day a quarterback whose average is under half his line counts as a backup. */
 const BACKUP_FROM = "2026-12-29T22:00Z";
 
+/** From this day a quarterback under in a bowl or playoff game is ★★ at most. */
+const BOWL_FROM = "2026-12-30T12:00Z";
+
 /**
  * Receptions and receiving yards are the weaker half of the college prop unders. A quarterback averaging under
  * half his line has mostly been a backup, so the average says less: ★★ at most. Those bets were up in 2024,
  * 2025 and 2026 (57-28, +17.6u) but there are only 85, short of the 100 that ★★★ needs.
+ *
+ * Bowls are capped the same way: the unders only broke even there (13-12, +0.3u) against 180-73 in the regular
+ * season, before December 29, 2026. Picks posted earlier keep their stars.
  */
 export const cfbPropStars = (
   market: string,
@@ -149,8 +163,62 @@ export const cfbPropStars = (
 ): 0 | 1 | 2 | 3 => {
   if (/^rec/i.test(market)) return starsOf("cfb-prop-rec");
   const stars = starsOf("cfb-prop-pass");
-  return p && p.when >= BACKUP_FROM && p.avg < p.line / 2 && stars > 2 ? 2 : stars;
+  if (!p || stars <= 2) return stars;
+  const backup = p.when >= BACKUP_FROM && p.avg < p.line / 2;
+  const bowl = p.when >= BOWL_FROM && isBowl(p.when);
+  return backup || bowl ? 2 : stars;
 };
+
+/** "projected 226, 66% under" */
+export const modelNote = (m: Omit<ModelView, "pos">) =>
+  `projected ${Math.round(m.proj * 10) / 10}, ${Math.round(m.under * 100)}% under`;
+
+/** College basketball: the model's unders on one game (the same teams within 12 hours), tracked, no star. */
+export function cbbModelBets(
+  posted: CbbModelUnder[],
+  g: { away: string; home: string; when: string },
+): GameBet[] {
+  const teams = [g.away, g.home].sort().join();
+  return posted
+    .filter(
+      (p) =>
+        p.game.split(" @ ").sort().join() === teams &&
+        Math.abs(Date.parse(p.date) - Date.parse(g.when)) < 12 * 3_600_000,
+    )
+    .map((p) => ({
+      key: `cbb-model-${p.market}-${p.player}`,
+      stars: 0,
+      label: "Tracked",
+      text: propText({ ...p, side: "under", line: p.first.line, price: p.first.under }),
+      team: p.team,
+      why: `At ${bookName(p.first.book)}. Model: ${modelNote(p.model)}.`,
+      to: "/cbb/model",
+      result: p.result ?? null,
+      actual: p.actual,
+      track: { player: p.player, market: p.market, side: "under", line: p.first.line },
+    }));
+}
+
+/** The projection model's own unders on one game: tracked, no star. */
+export function cfbModelBets(posted: TrackedUnder[], gameId: string, have: GameBet[]): GameBet[] {
+  const taken = new Set(
+    have.map((b) => b.track && `${propKey("", b.track.player)}|${b.track.market}`),
+  );
+  return posted
+    .filter((p) => p.id === gameId && !taken.has(`${propKey("", p.player)}|${p.market}`))
+    .map((p) => ({
+      key: `cfb-model-${p.market}-${p.player}`,
+      stars: 0,
+      label: "Tracked",
+      text: propText({ ...p, side: "under", line: p.first.line, price: p.first.under }),
+      team: p.team,
+      why: `Model: ${modelNote(p.model)}${gone(p, "a pick")}`,
+      to: "/cfb/model",
+      result: p.result ?? null,
+      actual: p.actual ?? undefined,
+      track: { player: p.player, market: p.market, side: "under", line: p.first.line },
+    }));
+}
 
 /** College football prop unders on one game, at the line and price first posted. */
 export function cfbPropBets(posted: PostedUnder[], gameId: string): GameBet[] {
@@ -162,7 +230,7 @@ export function cfbPropBets(posted: PostedUnder[], gameId: string): GameBet[] {
       label: "Best bet",
       text: propText({ ...p, side: "under", line: p.first.line, price: p.first.under }),
       team: p.team,
-      why: `Averages ${p.avg} in ${p.games} games, 20%+ below the line${gone(p, "a pick")}`,
+      why: `Averages ${p.avg} in ${p.games} games, 20%+ below the line${p.model ? `. Model: ${modelNote(p.model)}` : ""}${gone(p, "a pick")}`,
       to: "/cfb/model",
       result: p.result ?? null,
       actual: p.actual ?? undefined,

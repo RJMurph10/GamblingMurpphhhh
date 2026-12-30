@@ -46,7 +46,7 @@ export const getLiveProps = createServerFn({ method: "GET" })
   .inputValidator((data) =>
     z
       .object({
-        league: z.enum(["nba", "nfl", "nhl", "mlb", "wnba", "cfb"]),
+        league: z.enum(["nba", "nfl", "nhl", "mlb", "wnba", "cfb", "cbb"]),
         id: z.string().regex(/^\d+$/).max(20),
       })
       .parse(data),

@@ -37,12 +37,24 @@ export const LABELS = {
   turnovers: "Turnovers",
 };
 const ORDER = ["draftkings", "fanduel", "betmgm", "caesars"];
-const TAGS = { fanduel: "FD", betmgm: "MGM", caesars: "CZR" };
+const TAGS = {
+  fanduel: "FD",
+  betmgm: "MGM",
+  caesars: "CZR",
+  espnbet: "theScore",
+  fanatics: "FAN",
+  hardrockbet: "HR",
+  bet365: "365",
+};
 const NAMES = {
   draftkings: "DraftKings",
   fanduel: "FanDuel",
   betmgm: "BetMGM",
   caesars: "Caesars",
+  espnbet: "theScore Bet",
+  fanatics: "Fanatics",
+  hardrockbet: "Hard Rock",
+  bet365: "bet365",
 };
 
 const imp = (o) => (o < 0 ? -o / (-o + 100) : 100 / (o + 100));

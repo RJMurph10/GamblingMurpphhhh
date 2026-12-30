@@ -14,7 +14,10 @@
  * Every run writes cfb/prop-unders-<season>.json:
  *   record  the season replayed at each game's closing line: [wins, losses, pushes, units]; picks: the bets
  *   live    the same for picks this job posted before kickoff, at the line and price when first posted
- *   posted  those picks; the ones still to play are the slate
+ *   posted  those picks; the ones still to play are the slate. `model` is the projection model's view when each was
+ *           posted (scripts/cfb/projections): { proj, under: chance of going under, edge: return at that price }
+ * and cfb/projection-unders-<season>.json: the model's own unders (receiving and running backs' rushing, tracked
+ * without a star) and `board`, every projected player's stats next to the line, for the player pages.
  */
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -26,6 +29,10 @@ export const MIN_GAMES = 4;
 export const WORST_PRICE = -160;
 const STATS = ["Pass att", "Completions", "Pass yds", "Pass TDs", "Receptions", "Rec yds"];
 export const MARKETS = new Set(STATS);
+
+/** The model's tracked unders: positions by market, and the return it has to see. */
+export const TRACKED = { "Rec yds": ["WR", "RB"], Receptions: ["TE"], "Rush yds": ["RB"] };
+export const TRACKED_EDGE = 0.15;
 
 const args = process.argv.slice(2);
 const opt = (n, d) => {
@@ -104,6 +111,47 @@ export const isUnder = (avg, games, line, under) =>
   under >= WORST_PRICE &&
   (avg - line) / Math.max(1, line) <= -GAP;
 
+/**
+ * Chance of finishing under a line, pushes left out, from a projection's spread (`under` in projections/project.py):
+ * small counts save the chance of k or fewer, the rest save percentiles.
+ */
+export function chanceUnder(file, market, dist, line) {
+  if (file.small.includes(market)) {
+    const at = (k) => (k < 0 ? 0 : k < dist.length ? dist[k] : 1);
+    const [lo, hi] = [at(Math.ceil(line) - 1), 1 - at(Math.floor(line))];
+    return lo + hi ? lo / (lo + hi) : 0.5;
+  }
+  if (line < dist[0]) return 0.01;
+  if (line >= dist.at(-1)) return 0.99;
+  const i = dist.findLastIndex((v) => v <= line);
+  const step = dist[i + 1] - dist[i];
+  return (
+    (file.qs[i] + (step ? ((line - dist[i]) / step) * (file.qs[i + 1] - file.qs[i]) : 0)) / 100
+  );
+}
+/** The number to show: the middle outcome for yards, the average for counts. */
+const shown = (file, market, [mean, , , dist]) =>
+  / yds$/.test(market) ? dist[file.qs.indexOf(50)] : mean;
+const pays = (o) => (o < 0 ? 100 / -o : o / 100);
+
+/** view(gameId, player, market, line, under price) → { proj, under, edge, pos }, or null without a projection. */
+export function views(file) {
+  const by = new Map((file?.players ?? []).map((p) => [`${p.g}|${norm(p.n)}`, p]));
+  return (id, player, market, line, price) => {
+    const p = by.get(`${id}|${norm(player)}`);
+    const m = p?.m[market];
+    if (!m || price == null) return null;
+    const under = chanceUnder(file, market, m[3], line);
+    const edge = under * (1 + pays(price)) - 1;
+    return {
+      proj: round1(shown(file, market, m)),
+      under: Math.round(under * 1000) / 1000,
+      edge: Math.round(edge * 1000) / 1000,
+      pos: p.pos,
+    };
+  };
+}
+
 /** [wins, losses, pushes, units] of [under price, result] pairs, 1 unit each. */
 export function recordOf(bets) {
   const r = [0, 0, 0, 0];
@@ -124,15 +172,122 @@ const resultOf = (actual, line) =>
   actual == null ? null : actual < line ? "win" : actual > line ? "loss" : "push";
 const round1 = (x) => Math.round(x * 10) / 10;
 
-/** The season's file: replay of the graded closing boards, posted picks and today's slate. */
-export function build({ season, logs, graded, upcoming, prev, now = new Date() }) {
-  const avg = averages(logs);
+/**
+ * Picks saved before kickoff at the line and price when each first qualified, then graded at them.
+ * look(game, prop row, saved pick) → null (not this rule's market) or { live, extra }.
+ */
+function post({ prev, graded, upcoming, now, look }) {
+  const posted = new Map(
+    (prev?.posted ?? []).map((p) => [`${p.id}|${norm(p.player)}|${p.market}`, p]),
+  );
+  for (const p of posted.values()) p.live = false;
+  for (const g of upcoming ?? []) {
+    if (!(Date.parse(g.date) > now.getTime())) continue;
+    for (const row of g.props) {
+      const [player, team, market, line, , under] = row;
+      const k = `${g.id}|${norm(player)}|${market}`;
+      const old = posted.get(k);
+      const seen = look(g, row, old);
+      if (!seen || (!seen.live && !old)) continue;
+      const tag = g.bk?.[`${player}|${market}`] ?? null;
+      const b = g.bp?.[`${player}|${market}`];
+      posted.set(k, {
+        id: g.id,
+        date: g.date,
+        game: g.name,
+        player,
+        team,
+        market,
+        ...seen.extra,
+        first: old?.first ?? { at: now.toISOString(), line, under, book: tag },
+        line,
+        under: under ?? null,
+        live: seen.live,
+        best: b?.[2] != null ? [b[2], b[3]] : null,
+      });
+    }
+  }
   const actual = new Map();
+  for (const g of graded)
+    for (const r of g.props) actual.set(`${g.id}|${norm(r[0])}|${r[2]}`, r[6]);
+  // games with results in: a player without one never got on the field (or a ball), so the bet is void
+  const over = new Set(graded.filter((g) => g.props.some((r) => r[6] != null)).map((g) => g.id));
+  for (const [k, p] of posted) {
+    if (p.result) continue;
+    if (actual.get(k) == null) {
+      const days = (now.getTime() - Date.parse(p.date)) / 86_400_000;
+      if (days > (over.has(p.id) ? 0.5 : 5)) p.result = "void";
+      continue;
+    }
+    p.actual = actual.get(k);
+    p.result = resultOf(p.actual, p.first.line);
+  }
+  return [...posted.values()].sort(
+    (x, y) => x.date.localeCompare(y.date) || x.player.localeCompare(y.player),
+  );
+}
+
+/** The model's own unders, tracked without a star, and every projected player next to his lines. */
+export function buildTracked({ season, graded, upcoming, prev, projections, now = new Date() }) {
+  const view = views(projections);
+  const posted = post({
+    prev,
+    graded,
+    upcoming,
+    now,
+    look: (g, [player, , market, line, , under], old) => {
+      if (!TRACKED[market]) return null;
+      const v = view(g.id, player, market, line, under);
+      const live =
+        !!v && TRACKED[market].includes(v.pos) && v.edge >= TRACKED_EDGE && under >= WORST_PRICE;
+      return { live, extra: { model: old?.model ?? v } };
+    },
+  });
+  const lines = new Map();
+  for (const g of upcoming ?? [])
+    for (const [player, , market, line, , under] of g.props)
+      lines.set(`${g.id}|${norm(player)}|${market}`, [line, under ?? null]);
+  const names = new Map((projections?.games ?? []).map((g) => [g.id, g]));
+  const board = {};
+  for (const p of projections?.players ?? []) {
+    const g = names.get(p.g);
+    if (!g) continue;
+    board[p.id] = {
+      id: p.g,
+      game: g.name,
+      date: g.date,
+      rows: Object.entries(p.m).map(([market, m]) => {
+        const [line, under] = lines.get(`${p.g}|${norm(p.n)}|${market}`) ?? [null, null];
+        const chance = line == null ? null : chanceUnder(projections, market, m[3], line);
+        return [
+          market,
+          round1(shown(projections, market, m)),
+          round1(m[2]),
+          line,
+          under,
+          chance == null ? null : Math.round(chance * 1000) / 1000,
+        ];
+      }),
+    };
+  }
+  return {
+    season,
+    updated: now.toISOString(),
+    rule: { edge: TRACKED_EDGE, worstPrice: WORST_PRICE },
+    live: recordOf(posted.map((p) => [p.first.under, p.result])),
+    posted,
+    board,
+  };
+}
+
+/** The season's file: replay of the graded closing boards, posted picks and today's slate. */
+export function build({ season, logs, graded, upcoming, prev, projections, now = new Date() }) {
+  const avg = averages(logs);
+  const view = views(projections);
   const picks = [];
   for (const g of graded)
     for (const [player, team, market, line, , under, value] of g.props) {
       if (!MARKETS.has(market)) continue;
-      actual.set(`${g.id}|${norm(player)}|${market}`, value);
       const [a, n] = avg(player, team, market, g.date);
       const result = resultOf(value, line);
       if (!result || !isUnder(a, n, line, under)) continue;
@@ -152,53 +307,22 @@ export function build({ season, logs, graded, upcoming, prev, now = new Date() }
     }
   picks.sort((x, y) => x[0].localeCompare(y[0]));
 
-  const posted = new Map(
-    (prev?.posted ?? []).map((p) => [`${p.id}|${norm(p.player)}|${p.market}`, p]),
-  );
-  for (const p of posted.values()) p.live = false;
-  for (const g of upcoming ?? []) {
-    if (!(Date.parse(g.date) > now.getTime())) continue;
-    for (const [player, team, market, line, , under] of g.props) {
-      if (!MARKETS.has(market)) continue;
-      const k = `${g.id}|${norm(player)}|${market}`;
+  const list = post({
+    prev,
+    graded,
+    upcoming,
+    now,
+    look: (g, [player, team, market, line, , under], old) => {
+      if (!MARKETS.has(market)) return null;
       const [a, n] = avg(player, team, market, g.date);
-      const live = isUnder(a, n, line, under);
-      const old = posted.get(k);
-      if (!live && !old) continue;
-      const tag = g.bk?.[`${player}|${market}`] ?? null;
-      const b = g.bp?.[`${player}|${market}`];
-      posted.set(k, {
-        id: g.id,
-        date: g.date,
-        game: g.name,
-        player,
-        team,
-        market,
-        avg: round1(a),
-        games: n,
-        first: old?.first ?? { at: now.toISOString(), line, under, book: tag },
-        line,
-        under: under ?? null,
-        live,
-        best: b?.[2] != null ? [b[2], b[3]] : null,
-      });
-    }
-  }
-  // games with results in: a player without one never got on the field (or a ball), so the bet is void
-  const over = new Set(graded.filter((g) => g.props.some((r) => r[6] != null)).map((g) => g.id));
-  for (const [k, p] of posted) {
-    if (p.result) continue;
-    if (actual.get(k) == null) {
-      const days = (now.getTime() - Date.parse(p.date)) / 86_400_000;
-      if (days > (over.has(p.id) ? 0.5 : 5)) p.result = "void";
-      continue;
-    }
-    p.actual = actual.get(k);
-    p.result = resultOf(p.actual, p.first.line);
-  }
-  const list = [...posted.values()].sort(
-    (x, y) => x.date.localeCompare(y.date) || x.player.localeCompare(y.player),
-  );
+      const first = old?.first ?? { line, under };
+      const model = old?.model ?? view(g.id, player, market, first.line, first.under);
+      return {
+        live: isUnder(a, n, line, under),
+        extra: { avg: round1(a), games: n, ...(model ? { model } : {}) },
+      };
+    },
+  });
   return {
     season,
     updated: now.toISOString(),
@@ -256,14 +380,17 @@ async function main() {
   for (const f of await readdir(join(dir, season)).catch(() => []))
     graded.push(...(await readJson(join(dir, season, f), [])));
   const file = join(dir, `prop-unders-${season}.json`);
-  const out = build({
-    season,
-    logs,
-    graded,
-    upcoming: await readJson(join(dir, "upcoming.json"), []),
-    prev: await readJson(file, null),
-  });
+  const upcoming = await readJson(join(dir, "upcoming.json"), []);
+  const projections = await readJson(join(dir, "projections.json"), null);
+  const base = { season, graded, upcoming, projections };
+  const out = build({ ...base, logs, prev: await readJson(file, null) });
   await writeFile(file, JSON.stringify(out));
+  const file2 = join(dir, `projection-unders-${season}.json`);
+  const mine = buildTracked({ ...base, prev: await readJson(file2, null) });
+  await writeFile(file2, JSON.stringify(mine));
+  console.log(
+    `cfb model unders: ${mine.posted.filter((p) => p.live).length} on the slate, ${Object.keys(mine.board).length} players projected`,
+  );
   const [w, l, , u] = out.record;
   console.log(
     `cfb prop unders ${season}: replay ${w}-${l} (${u}u), ${out.posted.filter((p) => p.live).length} on the slate`,
