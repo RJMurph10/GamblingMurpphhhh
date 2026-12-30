@@ -12,8 +12,26 @@ import {
 import { fantasyWeeks } from "@/lib/pll/fantasy";
 
 describe("PLL fantasy team", () => {
-  it("prices players the way the PLL app does (the owner's Week 16, 2026 team)", () => {
-    expect([35, 38, 11, 15, 8, 11.7, 32].map(fantasyPrice)).toEqual([42, 45, 18, 22, 14, 18, 39]);
+  it("prices players close to the PLL app (weeks 6-16, 2026)", () => {
+    const app: [number, number][] = [
+      [48, 50],
+      [44, 49],
+      [38, 45],
+      [35, 42],
+      [31, 36],
+      [23, 30],
+      [15, 22],
+      [11, 17],
+      [8, 14],
+    ];
+    for (const [projection, coins] of app)
+      expect(Math.abs(fantasyPrice(projection) - coins), String(projection)).toBeLessThanOrEqual(3);
+  });
+  it("lists each game of a two-game week as its own pick", () => {
+    const byrne = fantasyPool(2026, "Week 13").filter((p) => p.name === "Sean Byrne");
+    expect(byrne.map((p) => p.game).sort()).toEqual([1, 2]);
+    expect(new Set(byrne.map((p) => p.id)).size).toBe(2);
+    expect(fantasyPool(2026, "Championship").every((p) => p.game === null)).toBe(true);
   });
   it("scores that team as the app did", () => {
     const pool = fantasyPool(2026, "Championship");

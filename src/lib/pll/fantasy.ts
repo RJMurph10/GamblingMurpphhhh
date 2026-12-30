@@ -5,6 +5,13 @@
 import { pllPlayers, type PllPlayerGame, type PllStatLine } from "./player-stats";
 import { pllScheduledGame, pllWeekOf } from "./schedule";
 
+/** 1-point and 2-point goals against: scores against count a 2-pointer twice, goals against once. */
+const against = (s: PllStatLine): [number, number] => {
+  const scores = s.SA ?? 0;
+  const goals = s.GA ?? scores;
+  return [2 * goals - scores, scores - goals];
+};
+
 export const FANTASY_SCORING = [
   { label: "1-point goal", short: "G", points: 10, count: (s: PllStatLine) => s.G1 },
   { label: "2-point goal", short: "2PG", points: 20, count: (s: PllStatLine) => s.G2 },
@@ -13,8 +20,19 @@ export const FANTASY_SCORING = [
   { label: "Ground ball", short: "GB", points: 1, count: (s: PllStatLine) => s.GB },
   { label: "Turnover", short: "TO", points: -3, count: (s: PllStatLine) => s.TO ?? 0 },
   { label: "Save", short: "SV", points: 3, count: (s: PllStatLine) => s.Sv ?? 0 },
-  // a 2-point goal against is −2: scores against already count it twice
-  { label: "Score against", short: "SA", points: -1, count: (s: PllStatLine) => s.SA ?? 0 },
+  {
+    label: "1-point goal against",
+    short: "GA",
+    points: -1,
+    count: (s: PllStatLine) => against(s)[0],
+  },
+  // the PLL's page says −2, but its app takes 3 in all 36 goalie games checked (2026)
+  {
+    label: "2-point goal against",
+    short: "2PGA",
+    points: -3,
+    count: (s: PllStatLine) => against(s)[1],
+  },
   { label: "Faceoff won", short: "FOW", points: 0.8, count: (s: PllStatLine) => s.FOW ?? 0 },
   {
     label: "Faceoff lost",
@@ -86,6 +104,11 @@ function weekOf(g: PllPlayerGame): Pick<FantasyGame, "week" | "playoffs"> {
     : { week: day(g.date), playoffs: false };
 }
 
+/** Players the PLL's fantasy game lists at another position than the box score. */
+const FANTASY_POS: Record<number, Record<string, string>> = {
+  2026: { "jared-bernhardt": "M", "jack-regnery": "M" },
+};
+
 const cache = new Map<number, FantasyPlayer[]>();
 /** Everyone who played in a season, with each game's points. */
 export function fantasySeason(season: number): FantasyPlayer[] {
@@ -99,7 +122,7 @@ export function fantasySeason(season: number): FantasyPlayer[] {
     out.push({
       slug: p.slug,
       name: p.name,
-      pos: p.pos,
+      pos: FANTASY_POS[season]?.[p.slug] ?? p.pos,
       team: last.team,
       teamId: last.teamId,
       games: mine.map((g) => ({

@@ -3,8 +3,9 @@
  * 1 FO, 1 G). The PLL doesn't publish its projections or prices, so both are ours:
  *  - projection: a player's past games, recent ones counting more, pulled toward his position's average when
  *    he has few. Average miss 11.3 points a game on 2022-24 and on 2025-26 (a plain season average: 12.2);
- *  - price: the line the PLL app's own prices follow against its projections (seven of seven on the owner's
- *    Week 16, 2026 lineup).
+ *  - price: close to how the PLL app's own prices follow its projections (weeks 6-16, 2026, the owner's
+ *    screenshots); the biggest stars cost less than their projection says.
+ * A club with two games in a week: each game is its own pick with its own price, as in the app.
  * Only games before the week count, so a past week can be played as it stood.
  */
 import { fantasySeason, fantasySeasons, fantasyWeeks } from "./fantasy";
@@ -26,7 +27,7 @@ const HALF_LIFE = 8;
 const PRIOR_GAMES = 5;
 
 export const fantasyPrice = (projection: number) =>
-  Math.max(5, Math.round(1.02 * projection + 6.3));
+  Math.max(9, Math.round(projection + 6 - 0.4 * Math.max(0, projection - 38)));
 
 /** Expected points in one game from past games (oldest first) and the position's average. */
 export function projectGame(past: number[], posAverage: number): number {
@@ -41,17 +42,19 @@ export function projectGame(past: number[], posAverage: number): number {
 }
 
 export interface FantasyPick {
+  /** One player's one game: "cj-kirst@2026-09-20". */
+  id: string;
   slug: string;
   name: string;
   pos: string;
   team: string;
   teamId: string;
-  /** Games his club played that week; the projection and points cover all of them. */
-  games: number;
+  /** 1 or 2 when his club plays twice that week, else null. */
+  game: 1 | 2 | null;
   projection: number;
   price: number;
   points: number;
-  stats: PllStatLine[];
+  stats: PllStatLine;
 }
 
 const round = (n: number) => Math.round(n * 10) / 10;
@@ -85,26 +88,36 @@ export function fantasyPool(season: number, week: string): FantasyPick[] {
           t.n += 1;
           byPos.set(p.pos, t);
         }
-  const out = inWeek.map(({ p, games }) => {
+  const clubDates = new Map<string, string[]>();
+  for (const { games } of inWeek)
+    for (const g of games) {
+      const d = clubDates.get(g.teamId) ?? [];
+      if (!d.includes(g.date)) clubDates.set(g.teamId, [...d, g.date].sort());
+    }
+  const out = inWeek.flatMap(({ p, games }) => {
     const t = byPos.get(p.pos);
     const history = (past.get(p.slug) ?? [])
       .sort((a, b) => a.date.localeCompare(b.date))
       .map((g) => g.points);
-    const projection = round(projectGame(history, t ? t.sum / t.n : 0) * games.length);
-    return {
-      slug: p.slug,
-      name: p.name,
-      pos: p.pos,
-      team: p.team,
-      teamId: games[0].teamId,
-      games: games.length,
-      projection,
-      price: fantasyPrice(projection),
-      points: round(games.reduce((s, g) => s + g.points, 0)),
-      stats: games.map((g) => g.stats),
-    };
+    const projection = round(projectGame(history, t ? t.sum / t.n : 0));
+    return games.map((g): FantasyPick => {
+      const dates = clubDates.get(g.teamId)!;
+      return {
+        id: `${p.slug}@${g.date}`,
+        slug: p.slug,
+        name: p.name,
+        pos: p.pos,
+        team: p.team,
+        teamId: g.teamId,
+        game: dates.length > 1 ? (dates.indexOf(g.date) ? 2 : 1) : null,
+        projection,
+        price: fantasyPrice(projection),
+        points: g.points,
+        stats: g.stats,
+      };
+    });
   });
-  out.sort((a, b) => b.projection - a.projection || a.name.localeCompare(b.name));
+  out.sort((a, b) => b.projection - a.projection || a.id.localeCompare(b.id));
   pools.set(key, out);
   return out;
 }
@@ -128,7 +141,12 @@ export function bestLineup(pool: FantasyPick[], cap = FANTASY_CAP): (FantasyPick
     const can = pool.filter((p) => (slots[0].pos as readonly string[]).includes(p.pos));
     const choices =
       slots.length === 2
-        ? can.flatMap((a, i) => can.slice(i + 1).map((b) => pick([a, b])))
+        ? can.flatMap((a, i) =>
+            can
+              .slice(i + 1)
+              .filter((b) => b.slug !== a.slug)
+              .map((b) => pick([a, b])),
+          )
         : can.map((a) => pick([a]));
     const next = new Map<number, Choice>();
     for (const sofar of best.values())

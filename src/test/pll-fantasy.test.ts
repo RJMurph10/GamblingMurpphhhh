@@ -34,6 +34,8 @@ describe("PLL fantasy points", () => {
     expect(game("CJ Kirst", "2026-05-30")?.points).toBe(63);
   });
   it("scores goalies, faceoffs and the bonuses", () => {
+    // 45 + 5 for 15 saves, 10 goals against and a 2-pointer (3): 12 scores on 11 goals
+    expect(fantasyPoints(line({ Sv: 15, SA: 12, GA: 11 }))).toBe(37);
     // 15 saves 45 + 5, 11 scores against
     expect(fantasyPoints(line({ Sv: 15, SA: 11 }))).toBe(39);
     expect(fantasyPoints(line({ Sv: 14, SA: 11 }))).toBe(31);
@@ -54,6 +56,16 @@ describe("PLL fantasy points", () => {
     }
     for (const w of fantasyWeeks(2025))
       expect(fantasyRows(2025, w).every((r) => r.unplacedCT === 0)).toBe(true);
+  });
+  it("matches the app on goalies who gave up 2-point goals", () => {
+    const week = (name: string, w: string) =>
+      fantasySeason(2026)
+        .find((p) => p.name === name)
+        ?.games.find((g) => g.week === w)?.points;
+    expect(week("Liam Entenmann", "Week 13")).toBe(11);
+    expect(week("Liam Entenmann", "Week 9")).toBe(15);
+    expect(week("Emmet Carroll", "Week 6")).toBe(19);
+    expect(week("Blaze Riorden", "Week 6")).toBe(72);
   });
   it("ranks by season, playoffs and week", () => {
     expect(fantasySeasons()).toEqual([2026, 2025, 2024, 2023, 2022, 2021, 2020]);

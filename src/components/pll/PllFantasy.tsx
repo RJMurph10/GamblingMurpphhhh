@@ -333,8 +333,9 @@ function FantasyPlayers() {
           +{FANTASY_BONUS} each for {FANTASY_BONUSES.map((b) => b.label).join(", ")}.
         </p>
         <p className="mt-3 text-xs leading-relaxed text-faint">
-          The PLL&apos;s regular season scoring, used here for every season and the playoffs. The
-          box score leaves out most defenders&apos; turnovers, so theirs can run a few points high.
+          The PLL&apos;s regular season scoring, used here for every season and the playoffs. Its
+          page lists −2 for a 2-point goal against, but its app takes 3. The box score leaves out
+          most defenders&apos; and goalies&apos; turnovers, so theirs can run a few points high.
           {season > 2020 && season < 2026
             ? " Some attackmen's caused turnovers are known only as a season total: they count in season points, not in a single week."
             : ""}

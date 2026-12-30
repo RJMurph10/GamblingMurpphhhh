@@ -58,7 +58,7 @@ export function PllFantasyTeam() {
   const [slot, setSlot] = useState<number | null>(null);
   const weeks = useMemo(() => [...fantasyWeeks(season)].reverse(), [season]);
   const pool = useMemo(() => fantasyPool(season, week), [season, week]);
-  const picks = team.map((s) => pool.find((p) => p.slug === s) ?? null);
+  const picks = team.map((s) => pool.find((p) => p.id === s) ?? null);
   const sum = (f: (p: FantasyPick) => number) => picks.reduce((t, p) => t + (p ? f(p) : 0), 0);
   const left = FANTASY_CAP - sum((p) => p.price);
 
@@ -73,17 +73,17 @@ export function PllFantasyTeam() {
     save(season, week, next);
     setSlot(null);
   };
-  const put = (i: number, slug: string | null) => change(team.map((s, k) => (k === i ? slug : s)));
+  const put = (i: number, id: string | null) => change(team.map((s, k) => (k === i ? id : s)));
 
   if (slot != null)
     return (
       <Picker
         season={season}
         slot={slot}
-        pool={pool.filter((p) => !team.some((s, i) => s === p.slug && i !== slot))}
+        pool={pool.filter((p) => !picks.some((x, i) => x?.slug === p.slug && i !== slot))}
         current={picks[slot]}
         budget={left + (picks[slot]?.price ?? 0)}
-        onPick={(slug) => put(slot, slug)}
+        onPick={(id) => put(slot, id)}
         onBack={() => setSlot(null)}
       />
     );
@@ -109,7 +109,7 @@ export function PllFantasyTeam() {
         </select>
         <button
           type="button"
-          onClick={() => change(bestLineup(pool).map((p) => p?.slug ?? null))}
+          onClick={() => change(bestLineup(pool).map((p) => p?.id ?? null))}
           className="h-10 rounded-lg border border-acc/60 px-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-acc"
         >
           Auto-fill
@@ -170,7 +170,8 @@ export function PllFantasyTeam() {
                       <Coins n={p.price} className="text-xs text-win" />
                     </p>
                     <p className="font-mono text-[10px] text-mute">
-                      {p.stats.map(fantasyLine).join(" | ")}
+                      {p.game ? `Game ${p.game} · ` : ""}
+                      {fantasyLine(p.stats)}
                     </p>
                   </div>
                   <div className="shrink-0 text-right tabular-nums">
@@ -210,8 +211,8 @@ export function PllFantasyTeam() {
       </ul>
       <p className="mt-3 text-xs leading-relaxed text-faint">
         Bold is what he scored; under it is his projection. Projections are ours, from games before
-        that week. Prices follow the PLL app&apos;s pattern but aren&apos;t its prices. A club with
-        two games in a week counts both. Teams are saved on this device.
+        that week. Prices follow the PLL app&apos;s pattern but aren&apos;t its prices. When a club
+        plays twice in a week, each game is its own pick. Teams are saved on this device.
       </p>
     </>
   );
@@ -232,7 +233,7 @@ function Picker({
   current: FantasyPick | null;
   /** Coins free for this slot. */
   budget: number;
-  onPick: (slug: string | null) => void;
+  onPick: (id: string | null) => void;
   onBack: () => void;
 }) {
   const [search, setSearch] = useState("");
@@ -282,11 +283,11 @@ function Picker({
           rows.map((p) => {
             const over = p.price > budget;
             return (
-              <li key={p.slug}>
+              <li key={p.id}>
                 <button
                   type="button"
                   disabled={over}
-                  onClick={() => onPick(p.slug)}
+                  onClick={() => onPick(p.id)}
                   className="flex w-full items-center gap-3 px-3 py-2.5 text-left hover:bg-line/5 disabled:opacity-40"
                 >
                   <span className="grid size-6 shrink-0 place-items-center overflow-hidden">
@@ -294,13 +295,13 @@ function Picker({
                   </span>
                   <span className="min-w-0 flex-1">
                     <span
-                      className={`block text-sm font-medium ${p.slug === current?.slug ? "text-acc" : ""}`}
+                      className={`block text-sm font-medium ${p.id === current?.id ? "text-acc" : ""}`}
                     >
                       {p.name}
                     </span>
                     <span className="block font-mono text-[10px] text-mute">
                       {p.pos}
-                      {p.games > 1 ? ` · ${p.games} games` : ""}
+                      {p.game ? ` · Game ${p.game}` : ""}
                       {over ? " · too many coins" : ""}
                     </span>
                   </span>
