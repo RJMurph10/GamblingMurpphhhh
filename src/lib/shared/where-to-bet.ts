@@ -35,6 +35,8 @@ const TAGS: Record<string, string> = {
   HR: "Hard Rock Bet",
   "365": "bet365",
 };
+/** A saved tag's full name. */
+export const bookName = (tag: string) => TAGS[tag] ?? tag;
 const who = (name: string) => propKey("", name);
 
 /**
@@ -62,7 +64,7 @@ export function whereProp(
       price != null && book
         ? { book, line, price }
         : own != null
-          ? { book: tag ? (TAGS[tag] ?? tag) : "DraftKings", line, price: own }
+          ? { book: tag ? bookName(tag) : "DraftKings", line, price: own }
           : null;
     if (main && main.line === bet.line) return main;
     if (bet.side === "over") {

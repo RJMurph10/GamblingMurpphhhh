@@ -6,7 +6,7 @@ import { Panel, PanelHeader } from "@/components/shared/booth";
 import { BetOfTheDay, TopBetList } from "@/components/shared/TopBets";
 import { useBetStatus } from "@/components/shared/use-bet-status";
 import { easternDayOf } from "@/lib/shared/home-dates";
-import { PODIUM, topDays, type TopBet } from "@/lib/shared/top-bets";
+import { lockNote, PODIUM, topDays, type TopBet } from "@/lib/shared/top-bets";
 import { getTopFile } from "@/lib/shared/top-bets.functions";
 
 export function HomeTop({ bets, ready }: { bets: TopBet[]; ready: boolean }) {
@@ -26,11 +26,11 @@ export function HomeTop({ bets, ready }: { bets: TopBet[]; ready: boolean }) {
     retry: 1,
     enabled: Boolean(year),
   });
-  const ranked = useMemo(
-    () => (now && day ? (topDays(bets, file.data, now).get(day)?.bets ?? []) : []),
+  const cur = useMemo(
+    () => (now && day ? topDays(bets, file.data, now).get(day) : undefined),
     [bets, file.data, now, day],
   );
-  const top = useMemo(() => ranked.slice(0, PODIUM), [ranked]);
+  const top = useMemo(() => (cur?.bets ?? []).slice(0, PODIUM), [cur]);
   const { bets: list, status } = useBetStatus(top, day, now);
   // nothing today: no empty box
   if (ready && !list.length) return null;
@@ -50,7 +50,7 @@ export function HomeTop({ bets, ready }: { bets: TopBet[]; ready: boolean }) {
     );
   return (
     <>
-      <BetOfTheDay b={list[0]} s={status.get(list[0].key)} />
+      <BetOfTheDay b={list[0]} s={status.get(list[0].key)} lockedAt={lockNote(cur, now)} />
       {list.length > 1 ? (
         <Panel padded={false} className="mb-4">
           <PanelHeader title="Today's top 3" aside={link} />

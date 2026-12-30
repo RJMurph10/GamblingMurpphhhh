@@ -11,7 +11,7 @@ import { useAllModels } from "@/components/home/use-all-models";
 import { useBetStatus } from "@/components/shared/use-bet-status";
 import { useYearBets } from "@/components/home/use-year-bets";
 import { easternDayOf } from "@/lib/shared/home-dates";
-import { bestOf, PODIUM, TOP, topRecord, type TopBet } from "@/lib/shared/top-bets";
+import { bestOf, lockNote, PODIUM, TOP, topRecord, type TopBet } from "@/lib/shared/top-bets";
 
 export const Route = createFileRoute("/top")({
   head: () => ({
@@ -115,7 +115,7 @@ function TopPage() {
       </div>
 
       {list.length ? (
-        <BetOfTheDay b={list[0]} s={status.get(list[0].key)} />
+        <BetOfTheDay b={list[0]} s={status.get(list[0].key)} lockedAt={lockNote(cur, now)} />
       ) : (
         <Panel className="mb-4">
           <p className="py-4 text-center text-sm text-mute">

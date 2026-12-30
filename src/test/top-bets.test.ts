@@ -5,6 +5,7 @@ import {
   dayTop,
   rankBets,
   saveTop,
+  topDays,
   sureReturn,
   topFromLines,
   topRecord,
@@ -180,5 +181,36 @@ describe("the Bet of the day needs two stars", () => {
       dayTop([late, early(stars)], { at: "", bets: [early(stars)] }, now)[0].key;
     expect(first(1)).toBe("late");
     expect(first(2)).toBe("early");
+  });
+});
+
+describe("the morning lock", () => {
+  const day = "2026-12-30";
+  const night = `${day}T23:59:00Z`;
+  const b = (k: string, stars: 1 | 2 | 3, when = night) => bet(k, { stars, when, home: k });
+  const morning = saveTop(null, [b("a", 2), b("b", 2), b("c", 1)], at(`${day}T13:00:00Z`));
+  it("stays open before 11 AM Eastern", () => {
+    expect(morning.days[day].locked).toBeUndefined();
+    const next = saveTop(morning, [b("a", 2), b("new", 3)], at(`${day}T14:00:00Z`));
+    expect(next.days[day].bets[0].key).toBe("new");
+  });
+  it("then nothing replaces the bet of the day or the top three", () => {
+    const locked = saveTop(morning, [b("a", 2), b("b", 2), b("c", 1)], at(`${day}T16:05:00Z`));
+    expect(locked.days[day].locked?.keys).toEqual(["a", "b", "c"]);
+    // a stronger bet shows up, and the locked one has dropped off its model's list
+    const later = saveTop(locked, [b("b", 2), b("c", 1), b("new", 3)], at(`${day}T20:00:00Z`));
+    expect(later.days[day].bets.map((x) => x.key)).toEqual(["a", "b", "c", "new"]);
+    const page = topDays([b("b", 2), b("new", 3)], later, at(`${day}T21:00:00Z`)).get(day)!;
+    expect(page.bets[0].key).toBe("a");
+    expect(page.lockedAt).toBe(`${day}T16:05:00.000Z`);
+  });
+  it("locks early for an early game, and waits for a ★★ bet", () => {
+    const noon = [b("early", 2, `${day}T15:00:00Z`)];
+    expect(saveTop(null, noon, at(`${day}T13:45:00Z`)).days[day].locked?.keys).toEqual(["early"]);
+    expect(saveTop(null, [b("c", 1)], at(`${day}T17:00:00Z`)).days[day].locked).toBeUndefined();
+  });
+  it("saves nothing when nothing changed", () => {
+    const again = saveTop(morning, [b("a", 2), b("b", 2), b("c", 1)], at(`${day}T13:20:00Z`));
+    expect(again.days).toEqual(morning.days);
   });
 });

@@ -10,6 +10,7 @@ import { isRebStrong, type RebSlatePick, type RebStarPick } from "@/lib/nba/nba-
 import type { PropUndersFile } from "@/lib/cfb/prop-unders";
 import type { BackfillPick } from "./backfill";
 import { cfbPropStars, leadStars } from "./game-bets";
+import { bookName } from "./where-to-bet";
 import { modelPropStars, propKey, type ModelPropPick } from "./model-props";
 import { payout, tally, type GameRef, type LinePick, type Result, type Tally } from "./model-tabs";
 import type { LeadLeague, LeadPick } from "./prop-leads";
@@ -36,6 +37,8 @@ export interface PropPick {
   side: "over" | "under";
   line: number;
   price: number | null;
+  /** The book the price was saved from, when we know it. */
+  book?: string;
   stars: StarCount;
   rule?: string;
   ruleName?: string;
@@ -400,6 +403,8 @@ export function modelPropPicks(picks: ModelPropPick[], league: "nba" | "nhl"): P
       side: p.side,
       line: p.line,
       price: p.price,
+      // every pick in this file is saved at DraftKings (scripts/model-props)
+      book: "DraftKings",
       stars: rule === "nhl-saves" ? savesStars : modelPropStars(league, p),
       rule,
       ruleName: rule ? undefined : `${p.market} under, tracked`,
@@ -481,6 +486,7 @@ export function cfbPropPicks(f: PropUndersFile): PropPick[] {
         side: "under",
         line: p.first.line,
         price: p.first.under,
+        book: p.first.book ? bookName(p.first.book) : undefined,
         stars: cfbPropStars(p.market, { avg: p.avg, line: p.first.line, when: p.date }),
         rule: rule(p.market),
         note: `averages ${p.avg}`,

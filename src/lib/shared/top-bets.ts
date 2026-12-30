@@ -40,6 +40,8 @@ export interface TopBet {
   /** Without the team or player: "+7.5", "ML", "Under 44.5", "Under 6.5 rebounds". */
   text: string;
   price: number | null;
+  /** The book the price was saved from, when we know it. */
+  book?: string;
   stars: 1 | 2 | 3;
   rule?: string;
   ruleName?: string;
@@ -144,6 +146,7 @@ export function topFromProps(league: LogoLeague, picks: PropPick[]): TopBet[] {
         team: p.team,
         text: `${p.side === "over" ? "Over" : "Under"} ${p.line} ${STATS[p.market] ?? p.market.toLowerCase()}`,
         price: p.price,
+        book: p.book,
         stars: p.stars as 1 | 2 | 3,
         rule: p.rule,
         ruleName: p.ruleName,
@@ -247,6 +250,31 @@ export function topRecord(bets: Pick<TopBet, "result" | "units">[]): TopRecord {
 export interface SavedDay {
   at: string;
   bets: TopBet[];
+  /** The bet of the day and the top three once they're locked, in order: from then on nothing replaces them. */
+  locked?: { at: string; keys: string[] };
+}
+
+/** The bet of the day and top three lock at 11 AM Eastern, or 90 minutes before the day's first top bet starts. */
+export const LOCK_HOUR = 11;
+const LOCK_LEAD = 90 * 60_000;
+const easternHour = (t: number) =>
+  Number(
+    new Intl.DateTimeFormat("en-US", {
+      hour: "numeric",
+      hourCycle: "h23",
+      timeZone: "America/New_York",
+    }).format(new Date(t)),
+  );
+export const lockDue = (day: string, top: TopBet[], now: number) =>
+  easternDayOf(now) === day &&
+  (easternHour(now) >= LOCK_HOUR || top.some((b) => Date.parse(b.when) - LOCK_LEAD <= now));
+
+/** Locks what's on top when it's time. Waits for a ★★ or better number one; fills up to three as bets come in. */
+function lock(day: string, d: SavedDay, now: number): SavedDay {
+  if (!isBestBet(d.bets[0]) || !lockDue(day, d.bets, now)) return d;
+  const keys = d.bets.slice(0, PODIUM).map((b) => b.key);
+  if (d.locked && d.locked.keys.length >= keys.length) return d;
+  return { ...d, locked: { at: d.locked?.at ?? new Date(now).toISOString(), keys } };
 }
 export interface TopFile {
   updated: string;
@@ -280,13 +308,21 @@ function fill(kept: TopBet[], next: TopBet[]): TopBet[] {
 }
 
 /**
- * A day's top ten. A bet can join or leave the list only until its game starts: the started ones are the saved
- * ones, and the strongest bets still to start fill what's left. Without a saved list it's simply today's ranking.
+ * A day's top ten. The locked bets stay on top as they were posted. Below them a bet can join or leave only until
+ * its game starts: the started ones are the saved ones, and the strongest bets still to start fill what's left. Without a saved list it's simply today's ranking.
  */
 export function dayTop(ranked: TopBet[], saved: SavedDay | undefined, now: number): TopBet[] {
   if (!saved) return fill([], ranked);
   const started = (b: TopBet) => Date.parse(b.when) <= now;
-  const kept = withResults(saved.bets.filter(started), ranked);
+  const place = (b: TopBet) => {
+    const i = saved.locked?.keys.indexOf(b.key) ?? -1;
+    return i < 0 ? PODIUM : i;
+  };
+  const isLocked = (b: TopBet) => place(b) < PODIUM;
+  const kept = withResults(
+    saved.bets.filter((b) => started(b) || isLocked(b)),
+    ranked,
+  );
   const have = new Set(kept.map((b) => b.same));
   const filled = fill(
     kept,
@@ -294,7 +330,11 @@ export function dayTop(ranked: TopBet[], saved: SavedDay | undefined, now: numbe
   );
   // once every game has started the order is final, even if a rule is regraded later
   if (filled.length === kept.length) return kept;
-  const list = rankBets(filled);
+  const list = [
+    ...filled.filter(isLocked).sort((a, b) => place(a) - place(b)),
+    ...rankBets(filled.filter((b) => !isLocked(b))),
+  ];
+  if (saved.locked) return list;
   // the bet of the day stays number one once its game has started, whatever is posted later; a ★ top pick gives way
   const first = saved.bets[0];
   if (!isBestBet(first) || !started(first)) return list;
@@ -306,12 +346,16 @@ export function topDays(
   bets: TopBet[],
   file: TopFile | null | undefined,
   now: number,
-): Map<string, { bets: TopBet[]; saved: boolean }> {
+): Map<string, { bets: TopBet[]; saved: boolean; lockedAt?: string }> {
   const ranked = betsByDay(bets);
-  const out = new Map<string, { bets: TopBet[]; saved: boolean }>();
+  const out = new Map<string, { bets: TopBet[]; saved: boolean; lockedAt?: string }>();
   for (const day of new Set([...ranked.keys(), ...Object.keys(file?.days ?? {})])) {
     const saved = file?.days[day];
-    out.set(day, { bets: dayTop(ranked.get(day) ?? [], saved, now), saved: Boolean(saved) });
+    out.set(day, {
+      bets: dayTop(ranked.get(day) ?? [], saved, now),
+      saved: Boolean(saved),
+      lockedAt: saved?.locked?.at,
+    });
   }
   return out;
 }
@@ -332,10 +376,28 @@ export function saveTop(file: TopFile | null, bets: TopBet[], now: number): TopF
     if (day < today) continue;
     const old = days[day];
     const top = dayTop(list, old ?? { at, bets: [] }, now);
-    if (top.length) days[day] = { at, bets: top };
+    if (!top.length) continue;
+    const next = lock(day, { ...old, at, bets: top }, now);
+    // nothing new: keep the old time, so a quiet run saves nothing
+    const same = old && JSON.stringify({ ...next, at: old.at }) === JSON.stringify(old);
+    days[day] = same ? old : next;
   }
   for (const [day, d] of Object.entries(days))
     if (d.bets.some((b) => !b.result))
       days[day] = { ...d, bets: withResults(d.bets, ranked.get(day) ?? []) };
   return { updated: at, days };
+}
+
+/** What the card says about the lock: its time, null while it's still open, undefined when it no longer matters. */
+export function lockNote(
+  day: { bets: TopBet[]; lockedAt?: string } | undefined,
+  now: number | null,
+): string | null | undefined {
+  const top = day?.bets[0];
+  if (!top || !now) return undefined;
+  if (day.lockedAt) return day.lockedAt;
+  // once it's due (or the bet has started) a missing lock only means the save job is late
+  return Date.parse(top.when) > now && !lockDue(easternDayOf(top.when), day.bets, now)
+    ? null
+    : undefined;
 }

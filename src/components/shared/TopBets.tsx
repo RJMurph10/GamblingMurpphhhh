@@ -1,6 +1,12 @@
 /** The day's top bets, drawn the same on the Top Bets page and in the home page's Top 3. */
 import { Link } from "@tanstack/react-router";
-import { WhereLine, WhereProp } from "@/components/shared/WhereToBet";
+import {
+  BookedPrice,
+  LinePrice,
+  PropPrice,
+  WhereLine,
+  WhereProp,
+} from "@/components/shared/WhereToBet";
 import { AbbrLogo } from "@/components/shared/TeamText";
 import { LEAGUE_LOGOS } from "@/lib/shared/league-logos";
 import { LEAGUES } from "@/lib/shared/leagues";
@@ -79,13 +85,25 @@ function Result({ b, s }: { b: TopBet; s?: BetStatus }) {
   );
 }
 
-/** Which sportsbook to place it at, before the game. */
+/** The price with its book beside it. */
+function Price({ b, size }: { b: TopBet; size?: number }) {
+  const posted = { price: b.price, book: b.book, size };
+  const prop = b.result ? null : propOf(b);
+  if (prop) return <PropPrice league={b.league} when={b.when} bet={prop} {...posted} />;
+  return b.shop && !b.result ? (
+    <LinePrice league={b.league} when={b.when} shop={b.shop} line={lineOf(b.text)} {...posted} />
+  ) : (
+    <BookedPrice {...posted} />
+  );
+}
+
+/** Where the number is now, when no book has the pick's own any more. */
 function BetAt({ b }: { b: TopBet }) {
   if (b.result) return null;
   const prop = propOf(b);
-  if (prop) return <WhereProp league={b.league} when={b.when} bet={prop} />;
+  if (prop) return <WhereProp moved league={b.league} when={b.when} bet={prop} />;
   return b.shop ? (
-    <WhereLine league={b.league} when={b.when} shop={b.shop} line={lineOf(b.text)} />
+    <WhereLine moved league={b.league} when={b.when} shop={b.shop} line={lineOf(b.text)} />
   ) : null;
 }
 
@@ -115,13 +133,17 @@ function BetRow({ b, rank, s }: { b: TopBet; rank: number | null; s?: BetStatus 
           {b.team ? <AbbrLogo league={b.league} abbr={b.team} /> : null}
           <span className="font-semibold">{b.player ?? b.text}</span>
           {!b.player && b.price !== null ? (
-            <span className="font-mono text-xs text-mute">{odds(b.price)}</span>
+            <span className="font-mono text-xs text-mute">
+              <Price b={b} />
+            </span>
           ) : null}
         </p>
         {b.player ? (
           <p className="mt-0.5 font-mono text-[12px]">
             {b.text}
-            {b.price !== null ? <span className="ml-1 text-mute">{odds(b.price)}</span> : null}
+            <span className="ml-1.5 text-mute">
+              <Price b={b} />
+            </span>
           </p>
         ) : null}
         <p className="mt-1 flex items-center gap-1.5 text-faint">
@@ -177,10 +199,13 @@ export function BetOfTheDay({
   b,
   s,
   label = isBestBet(b) ? "Bet of the day" : "Top pick · no ★★ bet today",
+  lockedAt,
 }: {
   b: TopBet;
   s?: BetStatus;
   label?: string;
+  /** When it was locked for the day; null when it still can change, undefined to say nothing. */
+  lockedAt?: string | null;
 }) {
   const rule = ruleOf(b);
   const league = LEAGUES.find((l) => l.id === b.league)?.short ?? b.league;
@@ -189,6 +214,11 @@ export function BetOfTheDay({
       <div className="flex items-center justify-between gap-3">
         <h2 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-acc">
           {label}
+          {b.result || lockedAt === undefined ? null : (
+            <span className="block font-normal normal-case tracking-normal text-faint">
+              {lockedAt ? "Locked for today" : "Can change until it locks at 10 AM Central"}
+            </span>
+          )}
         </h2>
         <Result b={b} s={s} />
       </div>
@@ -200,7 +230,7 @@ export function BetOfTheDay({
         </div>
         {b.price !== null ? (
           <span className="ml-auto shrink-0 font-mono text-lg tabular-nums text-mute">
-            {odds(b.price)}
+            <Price b={b} size={24} />
           </span>
         ) : null}
       </div>
