@@ -378,6 +378,8 @@ export function nflPropPicks(f: {
   return firstOf(out);
 }
 
+/** From this game on an NBA pick's own chance breaks ties; earlier days keep their order. */
+const NBA_CHANCE_FROM = "2026-12-30T12:00Z";
 export function modelPropPicks(picks: ModelPropPick[], league: "nba" | "nhl"): PropPick[] {
   // saves unders are tracked: they turn into a ★ once the posted ones pass
   const saves = picks.filter(
@@ -424,6 +426,8 @@ export function modelPropPicks(picks: ModelPropPick[], league: "nba" | "nhl"): P
         league === "nba" && !p.result
           ? `projected ${p.proj.toFixed(1)} · pass below ${p.line} or past ${last}`
           : `projected ${p.proj.toFixed(1)}`,
+      // equal picks go in order of their own chance (research: rebounds-by-chance, December 30, 2026)
+      chance: league === "nba" && p.date >= NBA_CHANCE_FROM ? p.chance : undefined,
       result: p.result ?? null,
       actual: p.actual,
     });
