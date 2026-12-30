@@ -398,17 +398,7 @@ export const TIER_RULES = {
     units: 32.6,
     up: 3,
     of: 3,
-    note: "Regular season backtest, 2024 and 2025 at an assumed −114. Part of the row below. These picks show the rule's stars and rank first",
-  },
-  "cfb-prop-both": {
-    league: "College football",
-    name: "Quarterback unders the rule and the projection model both like",
-    won: 120,
-    lost: 42,
-    units: 63.8,
-    up: 3,
-    of: 3,
-    note: "Regular season backtest, 2024 and 2025 at an assumed −114. These picks show the rule's stars and rank ahead of its others",
+    note: "Regular season backtest, 2024 and 2025 at an assumed −114. Part of the quarterback rule. These picks show the rule's stars and rank first",
   },
   "cfb-prop-rec": {
     league: "College football",

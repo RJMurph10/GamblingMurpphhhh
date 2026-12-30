@@ -85,8 +85,6 @@ export interface ModelUndersFile {
   board: Record<string, PlayerOutlook>;
 }
 
-/** A quarterback under counts as backed by the model from this return at the posted price. */
-export const AGREE_EDGE = 0.1;
 /** The chance of going under that puts one on top. */
 export const SURE = 0.7;
 /** The first games ranked with the model's view; earlier days keep their order. */
@@ -98,20 +96,22 @@ export const isBowl = (when: string) => {
   return day >= "12-14" || day < "02-01";
 };
 
-/** Rule records (star-tiers.ts) a quarterback under ranks by when the model likes it too. */
-export type Backing = "cfb-prop-sure" | "cfb-prop-both";
+/** The rule record (star-tiers.ts) a quarterback under ranks by when the model is sure of it. */
+export type Backing = "cfb-prop-sure";
 type Viewed = Pick<PostedUnder, "market" | "date" | "model">;
 
 /**
- * The rule and the model like the same quarterback under: at a 70%+ chance it ranks above every other one, else by
- * the pair's record. Not in bowls: the backtests behind it (48-9 and 120-42, regular season) say nothing about them,
- * and neither showed an edge there.
+ * A quarterback under the rule likes and the model gives a 70%+ chance ranks above every other one. Moving up the ones
+ * under 70% too (a 10%+ return) was tried on past bets of the day and cost units, so they rank by the rule alone. Not
+ * in bowls: the backtest behind it (48-9, regular season) says nothing about them, and it showed no edge there.
  */
-export function backing(p: Viewed): Backing | undefined {
-  if (p.date < AGREE_FROM || isBowl(p.date) || /^rec/i.test(p.market) || !p.model) return undefined;
-  if (p.model.under >= SURE) return "cfb-prop-sure";
-  return p.model.edge >= AGREE_EDGE ? "cfb-prop-both" : undefined;
-}
+export const backing = (p: Viewed): Backing | undefined =>
+  p.date >= AGREE_FROM &&
+  !isBowl(p.date) &&
+  !/^rec/i.test(p.market) &&
+  (p.model?.under ?? 0) >= SURE
+    ? "cfb-prop-sure"
+    : undefined;
 
 /** The model's chance that a pick wins, for ordering equal bets; undefined before it was used. */
 export const modelChance = (p: Pick<PostedUnder, "date" | "model">) =>

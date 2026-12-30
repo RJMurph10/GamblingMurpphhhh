@@ -98,10 +98,9 @@ describe("the model's tracked unders", () => {
 describe("the model's view on a ★ under", () => {
   const model = { proj: 200, under: 0.7, edge: 0.3, pos: "QB" };
   const p = (over: object) => ({ market: "Pass yds", date: "2027-10-09T20:00Z", model, ...over });
-  it("backs regular season quarterbacks: 70%+ on top, then a 10% return", () => {
+  it("backs only regular season quarterbacks at a 70%+ chance", () => {
     expect(backing(p({}))).toBe("cfb-prop-sure");
-    expect(backing(p({ model: { ...model, under: 0.62 } }))).toBe("cfb-prop-both");
-    expect(backing(p({ model: { ...model, under: 0.55, edge: 0.09 } }))).toBeUndefined();
+    expect(backing(p({ model: { ...model, under: 0.69 } }))).toBeUndefined();
     expect(backing(p({ model: null }))).toBeUndefined();
     expect(backing(p({ market: "Rec yds" }))).toBeUndefined();
     expect(backing(p({ date: "2027-01-01T20:00Z" }))).toBeUndefined(); // the playoff
