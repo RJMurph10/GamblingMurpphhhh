@@ -7,9 +7,14 @@ import { isQbStar, QB_STAR_EDGE, type QbStarsFile } from "@/lib/nfl/qb-stars";
 import { isTailored, type RushUndersFile } from "@/lib/nfl/rush-unders";
 import { weatherText, type WeatherUndersFile } from "@/lib/nfl/weather-unders";
 import { isRebStrong, type RebSlatePick, type RebStarPick } from "@/lib/nba/nba-reb-stars";
-import type { PropUndersFile } from "@/lib/cfb/prop-unders";
+import {
+  agrees,
+  modelEdge,
+  type ModelUndersFile,
+  type PropUndersFile,
+} from "@/lib/cfb/prop-unders";
 import type { BackfillPick } from "./backfill";
-import { cfbPropStars, leadStars } from "./game-bets";
+import { cfbPropStars, leadStars, modelNote } from "./game-bets";
 import { bookName } from "./where-to-bet";
 import { modelPropStars, propKey, type ModelPropPick } from "./model-props";
 import { payout, tally, type GameRef, type LinePick, type Result, type Tally } from "./model-tabs";
@@ -48,6 +53,10 @@ export interface PropPick {
   actual?: number;
   backtest?: boolean;
   tracked?: boolean;
+  /** A second model likes the same bet, so it ranks by their joint record. */
+  agree?: true;
+  /** The model's expected return, to order bets that are otherwise equal. */
+  edge?: number;
 }
 
 export type PropSport = "football" | "basketball" | "hockey" | "baseball";
@@ -471,7 +480,7 @@ export function reboundPicks(
   ];
 }
 
-export function cfbPropPicks(f: PropUndersFile): PropPick[] {
+export function cfbPropPicks(f: PropUndersFile, model?: ModelUndersFile | null): PropPick[] {
   const rule = (market: string) => (/^rec/i.test(market) ? "cfb-prop-rec" : "cfb-prop-pass");
   const have = new Set(f.posted.map((p) => `${propKey(p.id, p.player)}|${p.market}`));
   return [
@@ -489,11 +498,34 @@ export function cfbPropPicks(f: PropUndersFile): PropPick[] {
         book: p.first.book ? bookName(p.first.book) : undefined,
         stars: cfbPropStars(p.market, { avg: p.avg, line: p.first.line, when: p.date }),
         rule: rule(p.market),
-        note: `averages ${p.avg}`,
+        note: [`averages ${p.avg}`, p.model ? modelNote(p.model) : ""].filter(Boolean).join(" · "),
+        ...(agrees(p) ? { agree: true as const } : {}),
+        edge: modelEdge(p),
         result: p.result ?? null,
         actual: p.actual ?? undefined,
       }),
     ),
+    ...(model?.posted ?? [])
+      .filter((p) => !have.has(`${propKey(p.id, p.player)}|${p.market}`))
+      .map((p) =>
+        pick({
+          gameId: p.id,
+          when: p.date,
+          game: p.game,
+          player: p.player,
+          team: p.team,
+          market: p.market,
+          side: "under",
+          line: p.first.line,
+          price: p.first.under,
+          book: p.first.book ? bookName(p.first.book) : undefined,
+          stars: 0,
+          ruleName: "Projection model under, tracked",
+          note: modelNote(p.model),
+          result: p.result ?? null,
+          actual: p.actual ?? undefined,
+        }),
+      ),
     ...f.picks
       .filter((p) => !have.has(`${propKey(p[1], p[3])}|${p[5]}`))
       .map((p) =>

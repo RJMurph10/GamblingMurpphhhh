@@ -1,4 +1,5 @@
 /** Player page body, shared by the NFL and college player routes. */
+import { CfbPlayerOutlook } from "@/components/cfb/CfbPlayerOutlook";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Panel, PanelHeader, StatCard, TeamLogo, TeamMark } from "@/components/shared/booth";
@@ -333,6 +334,7 @@ export function PlayerDetail({ playerId, league }: { playerId: string; league: L
       ) : null}
 
       <div className="mt-6 grid gap-5">
+        {college ? <CfbPlayerOutlook playerId={playerId} /> : null}
         <div className="grid gap-5 lg:grid-cols-2">
           <SeasonTable log={log} loading={logLoading} position={player.position} mode="totals" college={college} />
           <SeasonTable log={log} loading={logLoading} position={player.position} mode="averages" college={college} />

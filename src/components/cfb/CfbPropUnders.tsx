@@ -1,11 +1,11 @@
 /** The ★★ college prop unders: what's posted for the coming games, the record and the latest results. */
 import { AbbrLogo, MatchupText } from "@/components/shared/TeamText";
-import { cfbPropStars } from "@/lib/shared/game-bets";
+import { cfbPropStars, modelNote } from "@/lib/shared/game-bets";
 import { useQuery } from "@tanstack/react-query";
 import { Panel, PanelHeader } from "@/components/shared/booth";
 import { BookPrice } from "@/components/shared/BookLogo";
 import { getCfbPropUnders } from "@/lib/cfb/cfb.functions";
-import type { PostedUnder, UndersRecord } from "@/lib/cfb/prop-unders";
+import { agrees, type PostedUnder, type UndersRecord } from "@/lib/cfb/prop-unders";
 
 const price = (o: number | null) => (o == null ? "—" : o > 0 ? `+${o}` : `−${-o}`);
 const rec = ([w, l, p]: UndersRecord) => `${w}-${l}${p ? `-${p}` : ""}`;
@@ -34,6 +34,12 @@ function Upcoming({ p }: { p: PostedUnder }) {
           })}{" "}
           · avg {p.avg} in {p.games} games
         </p>
+        {p.model ? (
+          <p className="mt-0.5 font-mono text-[10px] text-mute">
+            Model: {modelNote(p.model)}
+            {agrees(p) ? <span className="text-win"> · agrees</span> : null}
+          </p>
+        ) : null}
       </div>
       <div className="shrink-0 text-right font-mono text-[12px] tabular-nums">
         <p>
@@ -115,7 +121,9 @@ export function CfbPropUnders() {
           three seasons, and 2026 is one the rule never saw when it was chosen. The replay starts
           Oct 23 and has a gap Nov 9–19. A quarterback averaging under half his line has mostly been
           a backup, so he gets ★★ from Dec 29: 57-28 since 2024, up in all three seasons, but only
-          85 bets.
+          85 bets. Bowls are capped at ★★ too. When the projection model likes a quarterback under
+          as well, it ranks first: 103-39 (+37%) in the regular season since 2024, against 74-33
+          (+29%) without it. Backtest, with 2024 and 2025 at an assumed −114.
         </p>
       </div>
       {recent.length ? (

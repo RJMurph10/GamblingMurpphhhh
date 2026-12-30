@@ -244,11 +244,9 @@ export function CfbProjections({ game, away, home }: { game: Game; away: Team; h
         </div>
       )}
       <p className="px-4 pb-3 pt-2 text-[11px] text-faint">
-        From each player&apos;s games this season (recent games count more), nudged for the
-        opponent&apos;s defense. Tested on past seasons: the actual result lands above the median
-        about half the time and inside the range about 80% of the time. Green and red mark a line
-        10%+ below or above the projection; that&apos;s information, not a tested edge, since
-        there&apos;s no archive of past college prop lines to test against.
+        From each player&apos;s role, recent form, the defense and the expected score. On past
+        seasons the result landed inside the range about 80% of the time. Green and red mark a line
+        10%+ below or above the projection; that&apos;s information, not a tested edge.
         {query.data
           ? ` Games used: ${home.abbr} ${query.data.gamesUsed[home.id] ?? 0}, ${away.abbr} ${
               query.data.gamesUsed[away.id] ?? 0

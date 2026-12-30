@@ -1,7 +1,7 @@
 /** Every prop pick a league has this season, for its model page. */
 import { useEffect, useMemo, useState } from "react";
 import { useQueries, useQuery } from "@tanstack/react-query";
-import { getCfbPropUnders } from "@/lib/cfb/cfb.functions";
+import { getCfbModelUnders, getCfbPropUnders } from "@/lib/cfb/cfb.functions";
 import { getNbaRebSlate, getNbaRebStars } from "@/lib/nba/nba.functions";
 import { getNextManUp } from "@/lib/nfl/next-man-up.functions";
 import { nflSeasonOf } from "@/lib/nfl/prop-seasons";
@@ -169,9 +169,14 @@ export function useCfbPropPicks(): { picks: PropPick[]; loading: boolean } {
     queryKey: ["cfb-prop-unders"],
     queryFn: () => getCfbPropUnders(),
   });
-  const picks = useMemo(() => (q.data ? cfbPropPicks(q.data) : []), [q.data]);
+  const m = useQuery({
+    ...FRESH,
+    queryKey: ["cfb-model-unders"],
+    queryFn: () => getCfbModelUnders(),
+  });
+  const picks = useMemo(() => (q.data ? cfbPropPicks(q.data, m.data) : []), [q.data, m.data]);
   const settled = useSettled("cfb", picks, NO_GAMES);
-  return { picks: settled, loading: q.isLoading };
+  return { picks: settled, loading: q.isLoading || m.isLoading };
 }
 
 /** MLB: the starters' earned runs unders, posted from Opening Day, and the season's backtests before them. */

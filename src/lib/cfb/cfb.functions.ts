@@ -1,4 +1,5 @@
-import type { PropUndersFile } from "./prop-unders";
+import type { ModelUndersFile, PlayerOutlook, PropUndersFile } from "./prop-unders";
+import { withModel, type ProjectionsFile } from "./projection";
 import { gameFirst, scheduleFirst } from "@/lib/shared/snapshots.server";
 import { createServerFn } from "@tanstack/react-start";
 import { fetchCfbConferenceLeaguePlayers } from "../shared/league-players.server";
@@ -65,7 +66,13 @@ export const getConferenceTeamOverviewStats = createServerFn({ method: "GET" })
 /** Player projections for a college game (both teams' box scores so far this season). */
 export const getCfbGameProjections = createServerFn({ method: "GET" })
   .inputValidator((data) => z.object({ gameId: z.string() }).parse(data))
-  .handler(async ({ data }) => fetchCfbGameProjections(data.gameId));
+  .handler(async ({ data }) => {
+    const [own, model] = await Promise.all([
+      fetchCfbGameProjections(data.gameId),
+      cfbFile<ProjectionsFile>("projections"),
+    ]);
+    return withModel(own, model, data.gameId);
+  });
 
 /** College players index for one conference (the Players page merges every conference). */
 export const getCfbConferenceLeaguePlayers = createServerFn({ method: "GET" })
@@ -113,19 +120,35 @@ export const getCfbPastPlaces = createServerFn({ method: "GET" })
     }
   });
 
+/** January bowls belong to the season that started the year before. */
+const cfbSeason = (now = new Date()) => now.getUTCFullYear() - (now.getUTCMonth() < 6 ? 1 : 0);
+/** A file the college football jobs save on props-site, or null before its first run. */
+async function cfbFile<T>(name: string): Promise<T | null> {
+  try {
+    const res = await fetch(
+      `https://raw.githubusercontent.com/RJMurph10/GamblingMurpphhhh/props-site/cfb/${name}.json`,
+    );
+    return res.ok ? ((await res.json()) as T) : null;
+  } catch {
+    return null;
+  }
+}
+
 /** This season's tracked prop unders (scripts/cfb/prop-unders.mjs, refreshed hourly); null before the first run. */
-export const getCfbPropUnders = createServerFn({ method: "GET" }).handler(
-  async (): Promise<PropUndersFile | null> => {
-    const now = new Date();
-    // January bowls belong to the season that started the year before
-    const season = now.getUTCFullYear() - (now.getUTCMonth() < 6 ? 1 : 0);
-    try {
-      const res = await fetch(
-        `https://raw.githubusercontent.com/RJMurph10/gamblingnfl/props-site/cfb/prop-unders-${season}.json`,
-      );
-      return res.ok ? ((await res.json()) as PropUndersFile) : null;
-    } catch {
-      return null;
-    }
-  },
+export const getCfbPropUnders = createServerFn({ method: "GET" }).handler(() =>
+  cfbFile<PropUndersFile>(`prop-unders-${cfbSeason()}`),
 );
+
+/** The projection model's own unders and their live record (no star yet). */
+export const getCfbModelUnders = createServerFn({ method: "GET" }).handler(async () => {
+  const f = await cfbFile<ModelUndersFile>(`projection-unders-${cfbSeason()}`);
+  return f ? { ...f, board: {} } : null;
+});
+
+/** One player's projected stats for his next game, next to the lines on them. */
+export const getCfbPlayerOutlook = createServerFn({ method: "GET" })
+  .inputValidator((data) => z.object({ playerId: z.string() }).parse(data))
+  .handler(async ({ data }): Promise<PlayerOutlook | null> => {
+    const f = await cfbFile<ModelUndersFile>(`projection-unders-${cfbSeason()}`);
+    return f?.board[data.playerId] ?? null;
+  });

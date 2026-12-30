@@ -1,0 +1,74 @@
+# College football player projections (scripts/cfb/projections/project.py) for the games with prop lines posted:
+# props-site/cfb/projections.json. Then the prop unders job reads them, so new picks carry the model's view and the
+# model's own receiving and running back unders are tracked. Free box scores from sportsdataverse, no odds requests.
+# The morning load runs it before the day's picks; the schedule catches lines posted later.
+name: CFB projections
+
+on:
+  schedule:
+    - cron: "22 13 * 1,8-12 *"
+    - cron: "22 19 * 1,8-12 *"
+    - cron: "22 1 * 1,8-12 *"
+  push:
+    branches: [main]
+    paths: [scripts/cfb/projections/project.py, .github/workflows/cfb-projections.yml]
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cfb-projections
+  cancel-in-progress: false
+
+jobs:
+  project:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: app
+          sparse-checkout: |
+            scripts/cfb
+            scripts/line-history
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: app/scripts/cfb/projections/requirements.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      # past seasons' box scores don't change; the season being played is always downloaded again
+      - uses: actions/cache@v4
+        with:
+          path: cache
+          key: cfb-box-${{ hashFiles('app/scripts/cfb/projections/project.py') }}
+          restore-keys: cfb-box-
+      - name: Project and publish
+        env:
+          CFB_CACHE: ${{ github.workspace }}/cache
+        run: |
+          set -e
+          pip install -q -r app/scripts/cfb/projections/requirements.txt
+          url="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          clone() { rm -rf site && git clone -q --depth 1 --filter=blob:none --sparse --branch props-site "$url" site && git -C site sparse-checkout set cfb; }
+          clone
+          python -W ignore app/scripts/cfb/projections/project.py --site site --out "$PWD/projections.json"
+          for attempt in 1 2 3 4 5; do
+            clone
+            cp projections.json site/cfb/projections.json
+            # on the fresh copy, so picks the hourly job just posted are kept
+            node app/scripts/cfb/prop-unders.mjs --site site
+            cd site
+            git config user.name "line-history-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A cfb
+            if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+            git commit -q -m "CFB projections $(date -u +%Y-%m-%dT%H:%MZ)"
+            if git push -q origin props-site; then exit 0; fi
+            cd ..
+            sleep $((attempt * 15))
+          done
+          exit 1
