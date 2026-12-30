@@ -7,18 +7,18 @@
   "id": "2441",
   "abbr": "NHVN",
   "name": "New Haven Chargers",
-  "score": 25
+  "score": 53
  },
  "home": {
   "id": "158",
   "abbr": "NEB",
   "name": "Nebraska Cornhuskers",
-  "score": 57
+  "score": 93
  },
  "neutral": false,
  "venue": "Pinnacle Bank Arena",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-29T23:46:55.741Z",
@@ -819,5 +819,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 53,
+  "home": 93
+ }
 }
