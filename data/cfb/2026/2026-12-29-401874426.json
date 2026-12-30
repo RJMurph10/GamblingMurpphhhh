@@ -477,7 +477,7 @@
    ]
   },
   "close": {
-   "at": "2026-12-29T23:46:55.741Z",
+   "at": "2026-12-30T00:46:46.982Z",
    "scoreboard": [
     {
      "provider": {
@@ -520,7 +520,7 @@
       "shortDisplayName": "ML",
       "home": {
        "close": {
-        "odds": "-230",
+        "odds": "-238",
         "link": {
          "language": "en-US",
          "rel": [
@@ -552,7 +552,7 @@
       },
       "away": {
        "close": {
-        "odds": "+190",
+        "odds": "+195",
         "link": {
          "language": "en-US",
          "rel": [
@@ -772,14 +772,14 @@
       "priority": 1
      },
      "details": "ORE -6.5",
-     "overUnder": 59.5,
+     "overUnder": 60.5,
      "spread": -6.5,
-     "overOdds": -115,
-     "underOdds": -105,
+     "overOdds": -105,
+     "underOdds": -115,
      "awayTeamOdds": {
       "favorite": false,
       "underdog": true,
-      "moneyLine": 190,
+      "moneyLine": 195,
       "spreadOdds": -112,
       "open": {
        "favorite": false,
@@ -818,12 +818,12 @@
         "american": "-112"
        },
        "moneyLine": {
-        "value": 2.9,
-        "displayValue": "19/10",
-        "alternateDisplayValue": "+190",
-        "decimal": 2.9,
-        "fraction": "19/10",
-        "american": "+190"
+        "value": 2.95,
+        "displayValue": "39/20",
+        "alternateDisplayValue": "+195",
+        "decimal": 2.95,
+        "fraction": "39/20",
+        "american": "+195"
        }
       },
       "team": {
@@ -833,7 +833,7 @@
      "homeTeamOdds": {
       "favorite": true,
       "underdog": false,
-      "moneyLine": -230,
+      "moneyLine": -238,
       "spreadOdds": -108,
       "open": {
        "favorite": true,
@@ -872,12 +872,12 @@
         "american": "-108"
        },
        "moneyLine": {
-        "value": 1.43,
-        "displayValue": "10/23",
-        "alternateDisplayValue": "-230",
-        "decimal": 1.43,
-        "fraction": "10/23",
-        "american": "-230"
+        "value": 1.42,
+        "displayValue": "50/119",
+        "alternateDisplayValue": "-238",
+        "decimal": 1.42,
+        "fraction": "50/119",
+        "american": "-238"
        }
       },
       "team": {
@@ -910,14 +910,6 @@
      },
      "current": {
       "over": {
-       "value": 1.86,
-       "displayValue": "20/23",
-       "alternateDisplayValue": "-115",
-       "decimal": 1.86,
-       "fraction": "20/23",
-       "american": "-115"
-      },
-      "under": {
        "value": 1.95,
        "displayValue": "20/21",
        "alternateDisplayValue": "-105",
@@ -925,9 +917,17 @@
        "fraction": "20/21",
        "american": "-105"
       },
+      "under": {
+       "value": 1.86,
+       "displayValue": "20/23",
+       "alternateDisplayValue": "-115",
+       "decimal": 1.86,
+       "fraction": "20/23",
+       "american": "-115"
+      },
       "total": {
-       "alternateDisplayValue": "59.5",
-       "american": "59.5"
+       "alternateDisplayValue": "60.5",
+       "american": "60.5"
       }
      }
     }

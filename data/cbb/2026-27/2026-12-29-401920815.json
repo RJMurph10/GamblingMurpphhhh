@@ -395,7 +395,7 @@
    ]
   },
   "close": {
-   "at": "2026-12-29T23:46:55.741Z",
+   "at": "2026-12-30T00:46:46.982Z",
    "scoreboard": [
     {
      "provider": {
@@ -403,9 +403,9 @@
       "name": "Draft Kings",
       "priority": 1
      },
-     "details": "TA&M -36.5",
+     "details": "TA&M -35.5",
      "overUnder": 163.5,
-     "spread": -36.5,
+     "spread": -35.5,
      "awayTeamOdds": {
       "favorite": false,
       "underdog": true,
@@ -481,8 +481,8 @@
       "shortDisplayName": "Spread",
       "home": {
        "close": {
-        "line": "-36.5",
-        "odds": "-110",
+        "line": "-35.5",
+        "odds": "-111",
         "link": {
          "language": "en-US",
          "rel": [
@@ -490,7 +490,7 @@
           "desktop",
           "bets"
          ],
-         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35247103%3Foutcomes%3D0HC87806875N3650_1",
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35247103%3Foutcomes%3D0HC87806875N3550_1",
          "text": "Home Point Spread",
          "shortText": "Home Point Spread",
          "isExternal": true,
@@ -503,7 +503,7 @@
            "gameId": 401920815,
            "betSide": "none",
            "betType": "straight",
-           "betDetails": "Spread:TA&M-36.5"
+           "betDetails": "Spread:TA&M-35.5"
           }
          }
         }
@@ -515,8 +515,8 @@
       },
       "away": {
        "close": {
-        "line": "+36.5",
-        "odds": "-110",
+        "line": "+35.5",
+        "odds": "-109",
         "link": {
          "language": "en-US",
          "rel": [
@@ -524,7 +524,7 @@
           "desktop",
           "bets"
          ],
-         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35247103%3Foutcomes%3D0HC87806875P3650_3",
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35247103%3Foutcomes%3D0HC87806875P3550_3",
          "text": "Away Point Spread",
          "shortText": "Away Point Spread",
          "isExternal": true,
@@ -537,7 +537,7 @@
            "gameId": 401920815,
            "betSide": "none",
            "betType": "straight",
-           "betDetails": "Spread:PV+36.5"
+           "betDetails": "Spread:PV+35.5"
           }
          }
         }
@@ -554,7 +554,7 @@
       "over": {
        "close": {
         "line": "o163.5",
-        "odds": "-113",
+        "odds": "-109",
         "link": {
          "language": "en-US",
          "rel": [
@@ -588,11 +588,35 @@
       "under": {
        "close": {
         "line": "u163.5",
-        "odds": "OFF"
+        "odds": "-111",
+        "link": {
+         "language": "en-US",
+         "rel": [
+          "under",
+          "desktop",
+          "bets"
+         ],
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35247103%3Foutcomes%3D0OU87806875U16350_3",
+         "text": "Under Odds",
+         "shortText": "Under Odds",
+         "isExternal": true,
+         "isPremium": false,
+         "tracking": {
+          "campaign": "betting-integrations",
+          "tags": {
+           "league": "mens-college-basketball",
+           "sport": "basketball",
+           "gameId": 401920815,
+           "betSide": "under",
+           "betType": "straight",
+           "betDetails": "Under:163.5"
+          }
+         }
+        }
        },
        "open": {
         "line": "u161.5",
-        "odds": "OFF"
+        "odds": "-112"
        }
       }
      },
@@ -640,15 +664,16 @@
       "name": "Draft Kings",
       "priority": 1
      },
-     "details": "TA&M -36.5",
+     "details": "TA&M -35.5",
      "overUnder": 163.5,
-     "spread": -36.5,
-     "overOdds": -113,
+     "spread": -35.5,
+     "overOdds": -109,
+     "underOdds": -111,
      "awayTeamOdds": {
       "favorite": false,
       "underdog": true,
       "moneyLine": 8100,
-      "spreadOdds": -110,
+      "spreadOdds": -109,
       "open": {
        "favorite": false,
        "pointSpread": {
@@ -674,16 +699,16 @@
       },
       "current": {
        "pointSpread": {
-        "alternateDisplayValue": "+36.5",
-        "american": "+36.5"
+        "alternateDisplayValue": "+35.5",
+        "american": "+35.5"
        },
        "spread": {
-        "value": 1.9,
-        "displayValue": "10/11",
-        "alternateDisplayValue": "-110",
-        "decimal": 1.9,
-        "fraction": "10/11",
-        "american": "-110"
+        "value": 1.91,
+        "displayValue": "100/109",
+        "alternateDisplayValue": "-109",
+        "decimal": 1.91,
+        "fraction": "100/109",
+        "american": "-109"
        },
        "moneyLine": {
         "value": 82,
@@ -701,7 +726,7 @@
      "homeTeamOdds": {
       "favorite": true,
       "underdog": false,
-      "spreadOdds": -110,
+      "spreadOdds": -111,
       "open": {
        "favorite": true,
        "pointSpread": {
@@ -719,16 +744,16 @@
       },
       "current": {
        "pointSpread": {
-        "alternateDisplayValue": "-36.5",
-        "american": "-36.5"
+        "alternateDisplayValue": "-35.5",
+        "american": "-35.5"
        },
        "spread": {
         "value": 1.9,
-        "displayValue": "10/11",
-        "alternateDisplayValue": "-110",
+        "displayValue": "100/111",
+        "alternateDisplayValue": "-111",
         "decimal": 1.9,
-        "fraction": "10/11",
-        "american": "-110"
+        "fraction": "100/111",
+        "american": "-111"
        }
       },
       "team": {
@@ -746,6 +771,14 @@
        "fraction": "25/27",
        "american": "-108"
       },
+      "under": {
+       "value": 1.89,
+       "displayValue": "25/28",
+       "alternateDisplayValue": "-112",
+       "decimal": 1.89,
+       "fraction": "25/28",
+       "american": "-112"
+      },
       "total": {
        "alternateDisplayValue": "161.5",
        "american": "161.5"
@@ -753,12 +786,20 @@
      },
      "current": {
       "over": {
-       "value": 1.88,
-       "displayValue": "100/113",
-       "alternateDisplayValue": "-113",
-       "decimal": 1.88,
-       "fraction": "100/113",
-       "american": "-113"
+       "value": 1.91,
+       "displayValue": "100/109",
+       "alternateDisplayValue": "-109",
+       "decimal": 1.91,
+       "fraction": "100/109",
+       "american": "-109"
+      },
+      "under": {
+       "value": 1.9,
+       "displayValue": "100/111",
+       "alternateDisplayValue": "-111",
+       "decimal": 1.9,
+       "fraction": "100/111",
+       "american": "-111"
       },
       "total": {
        "alternateDisplayValue": "163.5",
