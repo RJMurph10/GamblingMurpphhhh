@@ -7,18 +7,18 @@
   "id": "2550",
   "abbr": "HALL",
   "name": "Seton Hall Pirates",
-  "score": 57
+  "score": 64
  },
  "home": {
   "id": "305",
   "abbr": "DEP",
   "name": "DePaul Blue Demons",
-  "score": 67
+  "score": 73
  },
  "neutral": false,
  "venue": "Wintrust Arena",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-29T21:16:28.822Z",
@@ -933,5 +933,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 64,
+  "home": 73
+ }
 }

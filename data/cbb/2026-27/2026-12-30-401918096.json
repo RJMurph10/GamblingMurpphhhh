@@ -7,18 +7,18 @@
   "id": "25",
   "abbr": "CAL",
   "name": "California Golden Bears",
-  "score": 59
+  "score": 62
  },
  "home": {
   "id": "153",
   "abbr": "UNC",
   "name": "North Carolina Tar Heels",
-  "score": 74
+  "score": 79
  },
  "neutral": false,
  "venue": "Dean E. Smith Center",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-29T21:16:28.822Z",
@@ -933,5 +933,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 62,
+  "home": 79
+ }
 }

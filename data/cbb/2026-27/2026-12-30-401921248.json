@@ -7,18 +7,18 @@
   "id": "322",
   "abbr": "LAF",
   "name": "Lafayette Leopards",
-  "score": 64
+  "score": 67
  },
  "home": {
   "id": "2426",
   "abbr": "NAVY",
   "name": "Navy Midshipmen",
-  "score": 68
+  "score": 69
  },
  "neutral": false,
  "venue": "Alumni Hall (Navy)",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-29T21:16:28.822Z",
@@ -933,5 +933,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 67,
+  "home": 69
+ }
 }

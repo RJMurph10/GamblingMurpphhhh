@@ -7,18 +7,18 @@
   "id": "44",
   "abbr": "AMER",
   "name": "American University Eagles",
-  "score": 60
+  "score": 78
  },
  "home": {
   "id": "2329",
   "abbr": "LEH",
   "name": "Lehigh Mountain Hawks",
-  "score": 51
+  "score": 68
  },
  "neutral": false,
  "venue": "Stabler Arena",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-29T21:16:28.822Z",
@@ -933,5 +933,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 78,
+  "home": 68
+ }
 }
