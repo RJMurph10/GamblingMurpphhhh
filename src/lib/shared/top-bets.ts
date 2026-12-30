@@ -3,7 +3,7 @@
  * the day is the first of them, the top three and the top ten the head of the list.
  *
  * Order: more stars, then the rule's return per bet with one standard error taken off, so a long record beats
- * a lucky short one, then a model's own edge on the bet where there is one, then the earlier start. It's the rule that is graded, not a guess at the single game.
+ * a lucky short one, then a model's chance of the bet winning where there is one, then the earlier start. It's the rule that is graded, not a guess at the single game.
  * Each game's side, each game's total and each player shows once. From GAME_LIMIT_FROM a game's third bet can't
  * fill places 4 to 10 (research/roi/one_game_limit.md).
  */
@@ -53,10 +53,10 @@ export interface TopBet {
   unranked?: true;
   /** An exhibition game: preseason, spring training or Summer League. */
   preseason?: true;
-  /** A second model likes the same bet: it ranks by the record of the two together. */
-  agree?: true;
-  /** A model's expected return on it, to order bets that are otherwise equal. */
-  edge?: number;
+  /** A second model likes the same bet: the rule record it ranks by instead. */
+  backing?: string;
+  /** A model's chance of it winning, to order bets that are otherwise equal. */
+  chance?: number;
   /** Bets that share it are the same opinion: a game's side, a game's total, a player. */
   same: string;
   side: string;
@@ -158,8 +158,8 @@ export function topFromProps(league: LogoLeague, picks: PropPick[]): TopBet[] {
         result: p.result,
         units: p.units,
         backtest: p.backtest,
-        ...(p.agree ? { agree: p.agree } : {}),
-        ...(p.edge !== undefined ? { edge: p.edge } : {}),
+        ...(p.backing ? { backing: p.backing } : {}),
+        ...(p.chance !== undefined ? { chance: p.chance } : {}),
         same: `${league}|${day}|${who}`,
         side: `${p.market}|${p.side}`,
       },
@@ -177,8 +177,6 @@ const opposite = (a: string, b: string) => {
 /** From this day a rebound under that the model and the strong rebound rule both like ranks by their joint record. */
 const BOTH_FROM = "2026-12-29T10:00Z";
 const BOTH = "nba-reb-both";
-/** A quarterback under the average rule and the projection model both like (prop-unders.ts, `agrees`). */
-const CFB_BOTH = "cfb-prop-both";
 function bothAgree(bets: TopBet[]): Set<string> {
   const by = new Map<string, Set<string>>();
   for (const b of bets)
@@ -199,14 +197,14 @@ export function rankBets(bets: TopBet[]): TopBet[] {
     Math.max(
       grade.get(b.rule)!,
       both.has(b.key) ? sureReturn(BOTH) : 0,
-      b.agree ? sureReturn(CFB_BOTH) : 0,
+      b.backing ? sureReturn(b.backing) : 0,
     );
   const sorted = [...bets].sort(
     (a, b) =>
       b.stars - a.stars ||
       strength(b) - strength(a) ||
       Number(!!a.backtest) - Number(!!b.backtest) ||
-      (b.edge ?? 0) - (a.edge ?? 0) ||
+      (b.chance ?? 0) - (a.chance ?? 0) ||
       a.when.localeCompare(b.when) ||
       a.key.localeCompare(b.key),
   );

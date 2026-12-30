@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { cached } from "@/lib/shared/espn-core.server";
 import { nameMatch } from "@/lib/shared/best-lines";
+import type { CbbModelUndersFile } from "./model-unders";
 
 const RAW = "https://raw.githubusercontent.com/RJMurph10/gamblingnfl/props-site/cbb/props";
 
@@ -51,6 +52,23 @@ export function matchBoard(
   });
   return one.length === 1 ? one[0] : null;
 }
+
+/** The projection model's tracked unders this season; null before its first run. */
+export const getCbbModelUnders = createServerFn({ method: "GET" }).handler(
+  async (): Promise<CbbModelUndersFile | null> => {
+    const now = new Date();
+    const y = now.getUTCFullYear() - (now.getUTCMonth() < 6 ? 1 : 0);
+    const season = `${y}-${String((y + 1) % 100).padStart(2, "0")}`;
+    try {
+      const res = await fetch(
+        `https://raw.githubusercontent.com/RJMurph10/GamblingMurpphhhh/props-site/cbb/model-unders-${season}.json`,
+      );
+      return res.ok ? ((await res.json()) as CbbModelUndersFile) : null;
+    } catch {
+      return null;
+    }
+  },
+);
 
 /** A men's college basketball game's player props (the morning pull's lines), or null when none. */
 export const getCbbGameProps = createServerFn({ method: "GET" })

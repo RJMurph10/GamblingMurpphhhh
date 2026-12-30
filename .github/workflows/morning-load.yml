@@ -57,7 +57,7 @@ jobs:
           football=""; case " 9 10 11 12 1 2 " in *" $m "*) football=1;; esac
           hoops=""; case " 10 11 12 1 2 3 4 " in *" $m "*) hoops=1;; esac
           if [ -n "$football" ]; then run sgo-nfl-props.yml -f league=both; fi
-          if [ -n "$hoops" ]; then run extra-lines.yml -f mens_only=true; fi
+          if [ -n "$hoops" ]; then run extra-lines.yml -f mens_only=true; run cbb-props.yml; fi
           run line-history.yml
           case " 8 9 10 11 12 1 " in *" $m "*) run cfb-projections.yml;; esac  # needs the boards line-history just built
           case " 7 8 9 " in *" $m "*) ;; *) run model-props.yml; run nba-picks.yml;; esac

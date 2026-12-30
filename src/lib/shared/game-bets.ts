@@ -4,6 +4,8 @@
  * its model; src/components/shared/GameBestBets.tsx draws them.
  */
 import { isStrongWind } from "@/lib/nfl/wind-stars";
+import type { CbbModelUnder } from "@/lib/cbb/model-unders";
+import { bookName } from "./best-lines";
 import { LEADS, leadRecord, type LeadLeague, type LeadPick } from "./prop-leads";
 import type { TrackedProp } from "./bet-progress";
 import { liveRecord, type LivePick } from "./live-results";
@@ -17,7 +19,6 @@ import {
   type TierRuleId,
 } from "./star-tiers";
 import {
-  agrees,
   isBowl,
   type ModelView,
   type PostedUnder,
@@ -169,8 +170,34 @@ export const cfbPropStars = (
 };
 
 /** "projected 226, 66% under" */
-export const modelNote = (m: ModelView) =>
+export const modelNote = (m: Omit<ModelView, "pos">) =>
   `projected ${Math.round(m.proj * 10) / 10}, ${Math.round(m.under * 100)}% under`;
+
+/** College basketball: the model's unders on one game (the same teams within 12 hours), tracked, no star. */
+export function cbbModelBets(
+  posted: CbbModelUnder[],
+  g: { away: string; home: string; when: string },
+): GameBet[] {
+  const teams = [g.away, g.home].sort().join();
+  return posted
+    .filter(
+      (p) =>
+        p.game.split(" @ ").sort().join() === teams &&
+        Math.abs(Date.parse(p.date) - Date.parse(g.when)) < 12 * 3_600_000,
+    )
+    .map((p) => ({
+      key: `cbb-model-${p.market}-${p.player}`,
+      stars: 0,
+      label: "Tracked",
+      text: propText({ ...p, side: "under", line: p.first.line, price: p.first.under }),
+      team: p.team,
+      why: `At ${bookName(p.first.book)}. Model: ${modelNote(p.model)}.`,
+      to: "/cbb/model",
+      result: p.result ?? null,
+      actual: p.actual,
+      track: { player: p.player, market: p.market, side: "under", line: p.first.line },
+    }));
+}
 
 /** The projection model's own unders on one game: tracked, no star. */
 export function cfbModelBets(posted: TrackedUnder[], gameId: string, have: GameBet[]): GameBet[] {

@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Panel, PanelHeader } from "@/components/shared/booth";
 import { BookPrice } from "@/components/shared/BookLogo";
 import { getCfbPropUnders } from "@/lib/cfb/cfb.functions";
-import { agrees, type PostedUnder, type UndersRecord } from "@/lib/cfb/prop-unders";
+import { backing, type PostedUnder, type UndersRecord } from "@/lib/cfb/prop-unders";
 
 const price = (o: number | null) => (o == null ? "—" : o > 0 ? `+${o}` : `−${-o}`);
 const rec = ([w, l, p]: UndersRecord) => `${w}-${l}${p ? `-${p}` : ""}`;
@@ -37,7 +37,7 @@ function Upcoming({ p }: { p: PostedUnder }) {
         {p.model ? (
           <p className="mt-0.5 font-mono text-[10px] text-mute">
             Model: {modelNote(p.model)}
-            {agrees(p) ? <span className="text-win"> · agrees</span> : null}
+            {backing(p) ? <span className="text-win"> · agrees</span> : null}
           </p>
         ) : null}
       </div>
@@ -123,7 +123,8 @@ export function CfbPropUnders() {
           a backup, so he gets ★★ from Dec 29: 57-28 since 2024, up in all three seasons, but only
           85 bets. Bowls are capped at ★★ too. When the projection model likes a quarterback under
           as well, it ranks first: 120-42 (+39%) in the regular season since 2024, against 57-30
-          (+23%) without it. Backtest, with 2024 and 2025 at an assumed −114.
+          (+23%) without it. At a 70%+ chance they went 48-9. Backtest, with 2024 and 2025 at an
+          assumed −114.
         </p>
       </div>
       {recent.length ? (

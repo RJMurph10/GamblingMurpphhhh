@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 // @ts-expect-error plain .mjs script without types
 import * as u from "../../scripts/cfb/prop-unders.mjs";
 import { withModel, type ProjectionsFile } from "@/lib/cfb/projection";
-import { agrees, modelEdge } from "@/lib/cfb/prop-unders";
+import { backing, modelChance } from "@/lib/cfb/prop-unders";
 import { cfbPropPicks } from "@/lib/shared/prop-picks";
 import { rankBets, topFromProps, type TopBet } from "@/lib/shared/top-bets";
 
@@ -98,18 +98,19 @@ describe("the model's tracked unders", () => {
 describe("the model's view on a ★ under", () => {
   const model = { proj: 200, under: 0.7, edge: 0.3, pos: "QB" };
   const p = (over: object) => ({ market: "Pass yds", date: "2027-10-09T20:00Z", model, ...over });
-  it("agrees on regular season quarterbacks from a 10% return", () => {
-    expect(agrees(p({}))).toBe(true);
-    expect(agrees(p({ model: { ...model, edge: 0.09 } }))).toBe(false);
-    expect(agrees(p({ model: null }))).toBe(false);
-    expect(agrees(p({ market: "Rec yds" }))).toBe(false);
-    expect(agrees(p({ date: "2027-01-01T20:00Z" }))).toBe(false); // the playoff
-    expect(agrees(p({ date: "2026-12-29T22:30Z" }))).toBe(false); // before it was used
-    expect(modelEdge(p({ date: "2026-12-29T22:30Z" }))).toBeUndefined();
-    expect(modelEdge(p({ date: "2027-01-01T20:00Z" }))).toBe(0.3);
+  it("backs regular season quarterbacks: 70%+ on top, then a 10% return", () => {
+    expect(backing(p({}))).toBe("cfb-prop-sure");
+    expect(backing(p({ model: { ...model, under: 0.62 } }))).toBe("cfb-prop-both");
+    expect(backing(p({ model: { ...model, under: 0.55, edge: 0.09 } }))).toBeUndefined();
+    expect(backing(p({ model: null }))).toBeUndefined();
+    expect(backing(p({ market: "Rec yds" }))).toBeUndefined();
+    expect(backing(p({ date: "2027-01-01T20:00Z" }))).toBeUndefined(); // the playoff
+    expect(backing(p({ date: "2026-12-29T22:30Z" }))).toBeUndefined(); // before it was used
+    expect(modelChance(p({ date: "2026-12-29T22:30Z" }))).toBeUndefined();
+    expect(modelChance(p({ date: "2027-01-01T20:00Z" }))).toBe(0.7);
   });
 
-  const posted = (player: string, edge: number | null, date: string) => ({
+  const posted = (player: string, under: number | null, date: string) => ({
     id: player,
     date,
     game: "OU @ TEX",
@@ -123,7 +124,7 @@ describe("the model's view on a ★ under", () => {
     under: -110,
     live: true,
     best: null,
-    ...(edge === null ? {} : { model: { ...model, edge } }),
+    ...(under === null ? {} : { model: { ...model, under, edge: under * 1.909 - 1 } }),
   });
   const rank = (list: ReturnType<typeof posted>[], extra: TopBet[] = []) =>
     rankBets([
@@ -135,23 +136,24 @@ describe("the model's view on a ★ under", () => {
     ]).map((b) => b.player);
 
   it("ranks a pick the model backs ahead of one it doesn't, even if that starts first", () => {
-    const late = posted("Late Back", 0.2, "2027-10-10T00:00Z");
-    expect(rank([posted("Early None", 0.02, "2027-10-09T16:00Z"), late])).toEqual([
+    const late = posted("Late Back", 0.62, "2027-10-10T00:00Z");
+    expect(rank([posted("Early None", 0.53, "2027-10-09T16:00Z"), late])).toEqual([
       "Late Back",
       "Early None",
     ]);
+    expect(rank([late, posted("Sure", 0.71, "2027-10-10T03:00Z")])).toEqual(["Sure", "Late Back"]);
   });
-  it("in a bowl it only breaks ties: the bigger edge first", () => {
+  it("in a bowl it only breaks ties: the better chance first", () => {
     expect(
       rank([
-        posted("Early Low", 0.07, "2027-01-01T18:00Z"),
-        posted("Late High", 0.34, "2027-01-01T23:00Z"),
+        posted("Raiola", 0.57, "2027-01-01T18:00Z"),
+        posted("Vehrs", 0.77, "2027-01-01T23:00Z"),
         posted("No View", null, "2027-01-01T17:00Z"),
       ]),
-    ).toEqual(["Late High", "Early Low", "No View"]);
+    ).toEqual(["Vehrs", "Raiola", "No View"]);
   });
   it("shows a tracked model under once, and not next to a ★ on the same bet", () => {
-    const star = posted("Deion Burks", 0.3, "2027-10-09T16:00Z");
+    const star = posted("Deion Burks", 0.7, "2027-10-09T16:00Z");
     const file = { posted: [star], picks: [] } as unknown as Parameters<typeof cfbPropPicks>[0];
     const mine = { posted: [star, { ...star, market: "Rush yds" }] } as unknown as Parameters<
       typeof cfbPropPicks

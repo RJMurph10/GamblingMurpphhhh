@@ -18,6 +18,8 @@ const CBB_GROUPS = [
 
 import { ModelBoxes, ModelDetails, ModelTabs, sideLogos } from "@/components/shared/ModelTabs";
 import { hoopsLines } from "@/lib/shared/model-tabs";
+import { AbbrLogo } from "@/components/shared/TeamText";
+import { useCbbPropPicks } from "@/components/shared/use-prop-picks";
 import { TargetNumbers } from "@/components/shared/TargetNumbers";
 import { targetRows } from "@/lib/shared/target-numbers";
 
@@ -154,6 +156,18 @@ function CbbModelPage() {
   const { games, teams, conferences, rankings, isLoading } = useCbbSchedule(60_000);
   const modelRows = useCbbModel(games);
   const picks = useMemo(() => hoopsLines(modelRows, "cbb"), [modelRows]);
+  const refs = useMemo(
+    () =>
+      games.map((g) => ({
+        id: g.id,
+        when: g.date,
+        away: g.away.team.abbr,
+        home: g.home.team.abbr,
+        status: g.status === "final" || g.status === "live" ? g.status : ("scheduled" as const),
+      })),
+    [games],
+  );
+  const props = useCbbPropPicks(refs);
   const logo = useMemo(() => sideLogos(games, (t) => <CbbLogo team={t} className="size-5" />), [games]);
   const betItems = useMemo(() => [...bestBetItems(modelRows), ...spreadItems(modelRows)], [modelRows]);
   const [q, setQ] = useState("");
@@ -180,8 +194,22 @@ function CbbModelPage() {
       <ModelTabs
         props={{
           sport: "basketball",
-          picks: [],
-          none: "No player-prop picks in men's college basketball yet: no prop rule has proven itself here.",
+          picks: props.picks,
+          loading: props.loading,
+          team: (abbr) => <AbbrLogo league="cbb" abbr={abbr} className="size-4" />,
+          none: "No player-prop picks yet. The projection model's rebound, assist and 3-pointer unders are tracked here, without a star, once sportsbooks post real under prices.",
+          more: (
+            <Panel>
+              <h2 className="font-disp text-lg font-semibold uppercase tracking-tight">
+                How these are picked
+              </h2>
+              <p className="mt-1 text-sm text-mute">
+                The model projects each player from his minutes, shots, form and both teams, and takes the under when
+                it sees a 5%+ return at a price a sportsbook really posted. Tracked, no star: the backtest is only
+                35-20 on rebounds and assists (November 12 to December 19), and 3-pointers almost never had an under.
+              </p>
+            </Panel>
+          ),
         }}
         lines={{
           league: "cbb",

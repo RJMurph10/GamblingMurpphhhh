@@ -8,13 +8,16 @@ import { isTailored, type RushUndersFile } from "@/lib/nfl/rush-unders";
 import { weatherText, type WeatherUndersFile } from "@/lib/nfl/weather-unders";
 import { isRebStrong, type RebSlatePick, type RebStarPick } from "@/lib/nba/nba-reb-stars";
 import {
-  agrees,
-  modelEdge,
+  backing,
+  modelChance,
+  type Backing,
   type ModelUndersFile,
   type PropUndersFile,
 } from "@/lib/cfb/prop-unders";
 import type { BackfillPick } from "./backfill";
+import { bookName as sportsbook } from "./best-lines";
 import { cfbPropStars, leadStars, modelNote } from "./game-bets";
+import type { CbbModelUndersFile } from "@/lib/cbb/model-unders";
 import { bookName } from "./where-to-bet";
 import { modelPropStars, propKey, type ModelPropPick } from "./model-props";
 import { payout, tally, type GameRef, type LinePick, type Result, type Tally } from "./model-tabs";
@@ -53,10 +56,10 @@ export interface PropPick {
   actual?: number;
   backtest?: boolean;
   tracked?: boolean;
-  /** A second model likes the same bet, so it ranks by their joint record. */
-  agree?: true;
-  /** The model's expected return, to order bets that are otherwise equal. */
-  edge?: number;
+  /** The rule record it ranks by when a second model likes the same bet. */
+  backing?: Backing;
+  /** The model's chance of the bet winning, to order bets that are otherwise equal. */
+  chance?: number;
 }
 
 export type PropSport = "football" | "basketball" | "hockey" | "baseball";
@@ -480,6 +483,29 @@ export function reboundPicks(
   ];
 }
 
+/** College basketball: the projection model's unders, tracked without a star. */
+export function cbbPropPicks(f: CbbModelUndersFile): PropPick[] {
+  return f.posted.map((p) =>
+    pick({
+      gameId: p.id,
+      when: p.date,
+      game: p.game,
+      player: p.player,
+      team: p.team,
+      market: p.market,
+      side: "under",
+      line: p.first.line,
+      price: p.first.under,
+      book: sportsbook(p.first.book),
+      stars: 0,
+      ruleName: "Projection model under, tracked",
+      note: modelNote(p.model),
+      result: p.result ?? null,
+      actual: p.actual,
+    }),
+  );
+}
+
 export function cfbPropPicks(f: PropUndersFile, model?: ModelUndersFile | null): PropPick[] {
   const rule = (market: string) => (/^rec/i.test(market) ? "cfb-prop-rec" : "cfb-prop-pass");
   const have = new Set(f.posted.map((p) => `${propKey(p.id, p.player)}|${p.market}`));
@@ -499,8 +525,8 @@ export function cfbPropPicks(f: PropUndersFile, model?: ModelUndersFile | null):
         stars: cfbPropStars(p.market, { avg: p.avg, line: p.first.line, when: p.date }),
         rule: rule(p.market),
         note: [`averages ${p.avg}`, p.model ? modelNote(p.model) : ""].filter(Boolean).join(" · "),
-        ...(agrees(p) ? { agree: true as const } : {}),
-        edge: modelEdge(p),
+        ...(backing(p) ? { backing: backing(p) } : {}),
+        chance: modelChance(p),
         result: p.result ?? null,
         actual: p.actual ?? undefined,
       }),

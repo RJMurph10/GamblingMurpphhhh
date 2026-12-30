@@ -87,6 +87,8 @@ export interface ModelUndersFile {
 
 /** A quarterback under counts as backed by the model from this return at the posted price. */
 export const AGREE_EDGE = 0.1;
+/** The chance of going under that puts one on top. */
+export const SURE = 0.7;
 /** The first games ranked with the model's view; earlier days keep their order. */
 const AGREE_FROM = "2026-12-30T12:00Z";
 
@@ -96,19 +98,24 @@ export const isBowl = (when: string) => {
   return day >= "12-14" || day < "02-01";
 };
 
-/**
- * The rule and the model like the same quarterback under. Not in bowls: the backtest behind it (120-42, regular
- * season) says nothing about them, and neither showed an edge there.
- */
-export const agrees = (p: Pick<PostedUnder, "market" | "date" | "model">) =>
-  p.date >= AGREE_FROM &&
-  !isBowl(p.date) &&
-  !/^rec/i.test(p.market) &&
-  (p.model?.edge ?? 0) >= AGREE_EDGE;
+/** Rule records (star-tiers.ts) a quarterback under ranks by when the model likes it too. */
+export type Backing = "cfb-prop-sure" | "cfb-prop-both";
+type Viewed = Pick<PostedUnder, "market" | "date" | "model">;
 
-/** The model's return on a pick, for ordering equal bets; undefined before it was used. */
-export const modelEdge = (p: Pick<PostedUnder, "date" | "model">) =>
-  p.date >= AGREE_FROM ? p.model?.edge : undefined;
+/**
+ * The rule and the model like the same quarterback under: at a 70%+ chance it ranks above every other one, else by
+ * the pair's record. Not in bowls: the backtests behind it (48-9 and 120-42, regular season) say nothing about them,
+ * and neither showed an edge there.
+ */
+export function backing(p: Viewed): Backing | undefined {
+  if (p.date < AGREE_FROM || isBowl(p.date) || /^rec/i.test(p.market) || !p.model) return undefined;
+  if (p.model.under >= SURE) return "cfb-prop-sure";
+  return p.model.edge >= AGREE_EDGE ? "cfb-prop-both" : undefined;
+}
+
+/** The model's chance that a pick wins, for ordering equal bets; undefined before it was used. */
+export const modelChance = (p: Pick<PostedUnder, "date" | "model">) =>
+  p.date >= AGREE_FROM ? p.model?.under : undefined;
 
 /** The backtest behind each tracked under (2024 to 2026, regular season, 1 unit a bet). */
 export const MODEL_BACKTEST: { label: string; record: string; units: number; last: number }[] = [

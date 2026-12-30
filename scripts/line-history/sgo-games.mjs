@@ -32,6 +32,8 @@ const ALTS_OUT = opt("alts", "");
 const MARKETS_OUT = opt("markets", "");
 /** Books whose player props are kept (SportsGameOdds bookmaker ids). */
 export const PROP_BOOKS = ["draftkings", "fanduel", "betmgm", "caesars"];
+/** Few sportsbooks post an under on a college player, so that pull keeps every big one (same events, no extra cost). */
+export const COLLEGE_BOOKS = [...PROP_BOOKS, "espnbet", "fanatics", "hardrockbet", "bet365"];
 const KEY = process.env.SPORTSGAMEODDS_API_KEY;
 const BASE = "https://api.sportsgameodds.com/v2";
 
@@ -178,7 +180,9 @@ async function main() {
           full: fullLineOf(books),
           mk,
         });
-      const props = PROPS_OUT ? playerPropsOf(e) : [];
+      const props = PROPS_OUT
+        ? playerPropsOf(e, LEAGUE === "NCAAB" ? COLLEGE_BOOKS : PROP_BOOKS)
+        : [];
       if (props.length)
         propGames.push({
           id: e.eventID,
