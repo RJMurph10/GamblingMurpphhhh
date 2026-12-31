@@ -24,6 +24,7 @@ import { Route as TopRouteImport } from './routes/top'
 import { Route as CbaseIndexRouteImport } from './routes/cbase.index'
 import { Route as CbaseModelRouteImport } from './routes/cbase.model'
 import { Route as CbbIndexRouteImport } from './routes/cbb.index'
+import { Route as CbbFuturesRouteImport } from './routes/cbb.futures'
 import { Route as CbbModelRouteImport } from './routes/cbb.model'
 import { Route as CfbIndexRouteImport } from './routes/cfb.index'
 import { Route as CfbModelRouteImport } from './routes/cfb.model'
@@ -52,6 +53,7 @@ import { Route as PllModelRouteImport } from './routes/pll.model'
 import { Route as TeamsIndexRouteImport } from './routes/teams.index'
 import { Route as TeamsTeamIdRouteImport } from './routes/teams.$teamId'
 import { Route as WcbbIndexRouteImport } from './routes/wcbb.index'
+import { Route as WcbbFuturesRouteImport } from './routes/wcbb.futures'
 import { Route as WcbbModelRouteImport } from './routes/wcbb.model'
 import { Route as WnbaIndexRouteImport } from './routes/wnba.index'
 import { Route as WnbaModelRouteImport } from './routes/wnba.model'
@@ -193,6 +195,11 @@ const CbbIndexRoute = CbbIndexRouteImport.update({
   path: '/cbb/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CbbFuturesRoute = CbbFuturesRouteImport.update({
+  id: '/cbb/futures',
+  path: '/cbb/futures',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CbbModelRoute = CbbModelRouteImport.update({
   id: '/cbb/model',
   path: '/cbb/model',
@@ -331,6 +338,11 @@ const TeamsTeamIdRoute = TeamsTeamIdRouteImport.update({
 const WcbbIndexRoute = WcbbIndexRouteImport.update({
   id: '/wcbb/',
   path: '/wcbb/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WcbbFuturesRoute = WcbbFuturesRouteImport.update({
+  id: '/wcbb/futures',
+  path: '/wcbb/futures',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WcbbModelRoute = WcbbModelRouteImport.update({
@@ -673,6 +685,7 @@ export interface FileRoutesByFullPath {
   '/status': typeof StatusRoute
   '/top': typeof TopRoute
   '/cbase/model': typeof CbaseModelRoute
+  '/cbb/futures': typeof CbbFuturesRoute
   '/cbb/model': typeof CbbModelRoute
   '/cfb/model': typeof CfbModelRoute
   '/cfb/props': typeof CfbPropsRoute
@@ -690,6 +703,7 @@ export interface FileRoutesByFullPath {
   '/players/$playerId': typeof PlayersPlayerIdRoute
   '/pll/model': typeof PllModelRoute
   '/teams/$teamId': typeof TeamsTeamIdRoute
+  '/wcbb/futures': typeof WcbbFuturesRoute
   '/wcbb/model': typeof WcbbModelRoute
   '/wnba/model': typeof WnbaModelRoute
   '/wnba/props': typeof WnbaPropsRoute
@@ -783,6 +797,7 @@ export interface FileRoutesByTo {
   '/status': typeof StatusRoute
   '/top': typeof TopRoute
   '/cbase/model': typeof CbaseModelRoute
+  '/cbb/futures': typeof CbbFuturesRoute
   '/cbb/model': typeof CbbModelRoute
   '/cfb/model': typeof CfbModelRoute
   '/cfb/props': typeof CfbPropsRoute
@@ -800,6 +815,7 @@ export interface FileRoutesByTo {
   '/players/$playerId': typeof PlayersPlayerIdRoute
   '/pll/model': typeof PllModelRoute
   '/teams/$teamId': typeof TeamsTeamIdRoute
+  '/wcbb/futures': typeof WcbbFuturesRoute
   '/wcbb/model': typeof WcbbModelRoute
   '/wnba/model': typeof WnbaModelRoute
   '/wnba/props': typeof WnbaPropsRoute
@@ -894,6 +910,7 @@ export interface FileRoutesById {
   '/status': typeof StatusRoute
   '/top': typeof TopRoute
   '/cbase/model': typeof CbaseModelRoute
+  '/cbb/futures': typeof CbbFuturesRoute
   '/cbb/model': typeof CbbModelRoute
   '/cfb/model': typeof CfbModelRoute
   '/cfb/props': typeof CfbPropsRoute
@@ -911,6 +928,7 @@ export interface FileRoutesById {
   '/players/$playerId': typeof PlayersPlayerIdRoute
   '/pll/model': typeof PllModelRoute
   '/teams/$teamId': typeof TeamsTeamIdRoute
+  '/wcbb/futures': typeof WcbbFuturesRoute
   '/wcbb/model': typeof WcbbModelRoute
   '/wnba/model': typeof WnbaModelRoute
   '/wnba/props': typeof WnbaPropsRoute
@@ -1006,6 +1024,7 @@ export interface FileRouteTypes {
     | '/status'
     | '/top'
     | '/cbase/model'
+    | '/cbb/futures'
     | '/cbb/model'
     | '/cfb/model'
     | '/cfb/props'
@@ -1023,6 +1042,7 @@ export interface FileRouteTypes {
     | '/players/$playerId'
     | '/pll/model'
     | '/teams/$teamId'
+    | '/wcbb/futures'
     | '/wcbb/model'
     | '/wnba/model'
     | '/wnba/props'
@@ -1116,6 +1136,7 @@ export interface FileRouteTypes {
     | '/status'
     | '/top'
     | '/cbase/model'
+    | '/cbb/futures'
     | '/cbb/model'
     | '/cfb/model'
     | '/cfb/props'
@@ -1133,6 +1154,7 @@ export interface FileRouteTypes {
     | '/players/$playerId'
     | '/pll/model'
     | '/teams/$teamId'
+    | '/wcbb/futures'
     | '/wcbb/model'
     | '/wnba/model'
     | '/wnba/props'
@@ -1226,6 +1248,7 @@ export interface FileRouteTypes {
     | '/status'
     | '/top'
     | '/cbase/model'
+    | '/cbb/futures'
     | '/cbb/model'
     | '/cfb/model'
     | '/cfb/props'
@@ -1243,6 +1266,7 @@ export interface FileRouteTypes {
     | '/players/$playerId'
     | '/pll/model'
     | '/teams/$teamId'
+    | '/wcbb/futures'
     | '/wcbb/model'
     | '/wnba/model'
     | '/wnba/props'
@@ -1337,6 +1361,7 @@ export interface RootRouteChildren {
   StatusRoute: typeof StatusRoute
   TopRoute: typeof TopRoute
   CbaseModelRoute: typeof CbaseModelRoute
+  CbbFuturesRoute: typeof CbbFuturesRoute
   CbbModelRoute: typeof CbbModelRoute
   CfbModelRoute: typeof CfbModelRoute
   CfbPropsRoute: typeof CfbPropsRoute
@@ -1354,6 +1379,7 @@ export interface RootRouteChildren {
   PlayersPlayerIdRoute: typeof PlayersPlayerIdRoute
   PllModelRoute: typeof PllModelRoute
   TeamsTeamIdRoute: typeof TeamsTeamIdRoute
+  WcbbFuturesRoute: typeof WcbbFuturesRoute
   WcbbModelRoute: typeof WcbbModelRoute
   WnbaModelRoute: typeof WnbaModelRoute
   WnbaPropsRoute: typeof WnbaPropsRoute
@@ -1539,6 +1565,13 @@ declare module '@tanstack/react-router' {
       path: '/cbb'
       fullPath: '/cbb/'
       preLoaderRoute: typeof CbbIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cbb/futures': {
+      id: '/cbb/futures'
+      path: '/cbb/futures'
+      fullPath: '/cbb/futures'
+      preLoaderRoute: typeof CbbFuturesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cbb/model': {
@@ -1735,6 +1768,13 @@ declare module '@tanstack/react-router' {
       path: '/wcbb'
       fullPath: '/wcbb/'
       preLoaderRoute: typeof WcbbIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/wcbb/futures': {
+      id: '/wcbb/futures'
+      path: '/wcbb/futures'
+      fullPath: '/wcbb/futures'
+      preLoaderRoute: typeof WcbbFuturesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/wcbb/model': {
@@ -2209,6 +2249,7 @@ const rootRouteChildren: RootRouteChildren = {
   StatusRoute: StatusRoute,
   TopRoute: TopRoute,
   CbaseModelRoute: CbaseModelRoute,
+  CbbFuturesRoute: CbbFuturesRoute,
   CbbModelRoute: CbbModelRoute,
   CfbModelRoute: CfbModelRoute,
   CfbPropsRoute: CfbPropsRoute,
@@ -2226,6 +2267,7 @@ const rootRouteChildren: RootRouteChildren = {
   PlayersPlayerIdRoute: PlayersPlayerIdRoute,
   PllModelRoute: PllModelRoute,
   TeamsTeamIdRoute: TeamsTeamIdRoute,
+  WcbbFuturesRoute: WcbbFuturesRoute,
   WcbbModelRoute: WcbbModelRoute,
   WnbaModelRoute: WnbaModelRoute,
   WnbaPropsRoute: WnbaPropsRoute,
