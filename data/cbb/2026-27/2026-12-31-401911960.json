@@ -7,18 +7,18 @@
   "id": "2572",
   "abbr": "USM",
   "name": "Southern Miss Golden Eagles",
-  "score": 53
+  "score": 64
  },
  "home": {
   "id": "2247",
   "abbr": "GAST",
   "name": "Georgia State Panthers",
-  "score": 69
+  "score": 82
  },
  "neutral": false,
  "venue": "GSU Convocation Center",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-30T20:52:23.166Z",
@@ -935,5 +935,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 64,
+  "home": 82
+ }
 }
