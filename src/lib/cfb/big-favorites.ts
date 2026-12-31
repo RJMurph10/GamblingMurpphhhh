@@ -2,6 +2,7 @@
  * College football favorites of 35 or more: the 1st-half spread and the favorite's team total over (props-site
  * cfb/big-favorites.json, written by scripts/cfb/big-favorites.py from DraftKings' lines).
  */
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { Game } from "@/data/shared/games";
 import { teamById } from "@/data/shared/teams";
@@ -52,14 +53,19 @@ export const BIG_FAVORITE_BETS: Record<
 export const bigFavoriteBet = (p: Pick<BigFavoritePick, "kind" | "line">) =>
   p.kind === "half" ? `${String(p.line).replace("-", "−")} 1st half` : `Over ${p.line} points`;
 
-export const useBigFavorites = (enabled = true) =>
-  useQuery({
+/** Held back until the page has loaded: the server never has this file, and the first render must match it. */
+export function useBigFavorites(enabled = true) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
+  const q = useQuery({
     enabled,
     queryKey: ["cfb-big-favorites"],
     queryFn: () => fetchJson<BigFavoritesFile>(FILE),
     staleTime: 15 * 60_000,
     retry: 1,
   });
+  return { data: ready ? q.data : undefined, isLoading: !ready || q.isLoading };
+}
 
 const plain = (s: string) =>
   s
