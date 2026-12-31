@@ -215,6 +215,11 @@ function Upcoming() {
         Until then the Odds tab has every team&apos;s chances. Pick a past year above to see how
         each version did.
       </p>
+      <p className="mt-3 text-sm text-mute">
+        We&apos;ll fill them in once sportsbooks post the first-round lines that night. The lines
+        know about injuries and form that a season of scores doesn&apos;t, and in backtests they
+        made our picks more accurate.
+      </p>
     </Panel>
   );
 }
