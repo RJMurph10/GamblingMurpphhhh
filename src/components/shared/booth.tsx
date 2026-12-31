@@ -5,7 +5,7 @@ import type { Team } from "@/data/shared/teams";
 import type { GameWeather } from "@/lib/shared/weather.server";
 import type { Game, PlayByPlayItem, SeasonLeader, TeamGameStats } from "@/data/shared/games";
 import { gameScore } from "@/data/shared/games";
-import { teamByAbbr, teamById, teamLogo, teamLogoFallback } from "@/data/shared/teams";
+import { isCollegeId, teamByAbbr, teamById, teamLogo, teamLogoFallback } from "@/data/shared/teams";
 import { useMatchupColors } from "@/lib/shared/team-color";
 import { useRunningGameClock } from "@/lib/shared/use-running-game-clock";
 import { gameRoute, headshotUrl, playerRoute, teamRoute, teamShort, useLeague } from "@/lib/shared/league-links";
@@ -766,7 +766,8 @@ export function DriveTable({ game }: { game: Game }) {
                 const displayTop = hasValidTop ? rawTop : Number(d.plays || 0) > 0 ? estimatedTop : "—";
                 const startText = String(d.startAt ?? "").trim();
                 const startParts = startText.split(/\s+/);
-                const startTeam = startParts.length > 1 ? teamByAbbr(startParts[0]) : undefined;
+                const startTeam =
+                  startParts.length > 1 ? fieldTeam(startParts[0], game) : undefined;
                 const startYardLine = startTeam ? startParts.slice(1).join(" ") : startText;
                 const rawResult = String(d.result ?? "").trim();
                 const normalizedResult = rawResult.toUpperCase();
@@ -1149,13 +1150,30 @@ export function marketResultClass(
   return { spread, total };
 }
 
-/** Replace field-position text like "BAL 25" or "LA 5" with the team's logo + yard line. */
-function withFieldLogos(text: string): ReactNode {
-  const alias: Record<string, string> = { LA: "LAR", WAS: "WSH", JAC: "JAX", OAK: "LV" };
+type GameTeams = Pick<Game, "awayTeamId" | "homeTeamId">;
+
+/** ESPN sometimes writes an NFL team differently in play text than on the scoreboard. */
+const FIELD_ALIAS: Record<string, string> = { LA: "LAR", WAS: "WSH", JAC: "JAX", OAK: "LV" };
+
+/**
+ * The team a yard mark names. The game's own two teams come first, and a college game never falls back to
+ * the NFL list: "MIA 44" is Miami's end of the field there, not the Dolphins'.
+ */
+function fieldTeam(abbr: string, game: GameTeams): Team | undefined {
+  const name = abbr.toUpperCase();
+  const own = [game.awayTeamId, game.homeTeamId]
+    .map(teamById)
+    .find((t) => t?.abbr.toUpperCase() === name);
+  if (own || isCollegeId(game.awayTeamId) || isCollegeId(game.homeTeamId)) return own;
+  return teamByAbbr(FIELD_ALIAS[name] ?? name);
+}
+
+/** Replace field-position text like "BAL 25" or "UTAH 5" with the team's logo + yard line. */
+function withFieldLogos(text: string, game: GameTeams): ReactNode {
   const parts: ReactNode[] = [];
   let last = 0;
-  for (const m of text.matchAll(/\b([A-Z]{2,4})\s+(\d{1,2})\b/g)) {
-    const team = teamByAbbr(alias[m[1]] ?? m[1]);
+  for (const m of text.matchAll(/(?<![\w&'-])([A-Z][A-Z&'-]{1,7})\s+(\d{1,2})\b/g)) {
+    const team = fieldTeam(m[1], game);
     if (!team) continue;
     const start = m.index ?? 0;
     if (start > last) parts.push(text.slice(last, start));
@@ -1191,7 +1209,13 @@ function splitPlayDetail(text: string): { main: string; detail?: string } {
 }
 
 /** ESPN-style live play-by-play list (newest play first). */
-export function PlayByPlay({ plays }: { plays: PlayByPlayItem[] }) {
+export function PlayByPlay({
+  plays,
+  game,
+}: {
+  plays: PlayByPlayItem[];
+  game: GameTeams;
+}) {
   return (
     <Panel padded={false} className="mt-6">
       <PanelHeader
@@ -1222,7 +1246,7 @@ export function PlayByPlay({ plays }: { plays: PlayByPlayItem[] }) {
                 </div>
                 <div className="min-w-0 flex-1">
                   {play.header ? (
-                    <div className="font-mono text-xs font-semibold text-foreground">{withFieldLogos(play.header)}</div>
+                    <div className="font-mono text-xs font-semibold text-foreground">{withFieldLogos(play.header, game)}</div>
                   ) : null}
                   {(() => {
                     const { main, detail } = splitPlayDetail(play.text);

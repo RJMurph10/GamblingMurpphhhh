@@ -1038,7 +1038,7 @@ export function GameDetail({ gameId }: { gameId: string }) {
         }}
       />
 
-      {game.status === "live" ? <PlayByPlay plays={game.playByPlay ?? []} /> : null}
+      {game.status === "live" ? <PlayByPlay plays={game.playByPlay ?? []} game={game} /> : null}
 
       {showGameStatistics(game.status) ? (
         <>
