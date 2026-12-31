@@ -478,5 +478,291 @@
    ]
   }
  },
- "props": {}
+ "props": {
+  "open": {
+   "at": "2026-12-31T17:20:30.142Z",
+   "provider": 100,
+   "count": 1,
+   "rows": [
+  {"a":null,"t":"Will There Be Overtime?","ti":"153","cur":[null,250,null]}
+ ],
+   "sample": [
+    {
+     "competition": {
+      "id": "401893044"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "153",
+      "name": "Will There Be Overtime?"
+     },
+     "odds": {
+      "american": {
+       "value": "+250",
+       "open": "+250"
+      },
+      "decimal": {
+       "value": "3.50",
+       "open": "3.50"
+      },
+      "fraction": {
+       "value": "5/2",
+       "open": "5/2"
+      },
+      "total": {}
+     },
+     "lastUpdated": "2026-12-31T19:04Z",
+     "current": {},
+     "open": {}
+    }
+   ]
+  },
+  "latest": {
+   "at": "2026-12-31T17:20:30.142Z",
+   "count": 1,
+   "rows": [
+  {"a":null,"t":"Will There Be Overtime?","ti":"153","cur":[null,250,null]}
+ ]
+  }
+ },
+ "names": {
+  "4968": [
+   "Alex Killorn",
+   "ANA"
+  ],
+  "5111": [
+   "Jake Allen",
+   "NJ"
+  ],
+  "5831": [
+   "Mikael Granlund",
+   "ANA"
+  ],
+  "2554903": [
+   "Brenden Dillon",
+   "NJ"
+  ],
+  "2562605": [
+   "Dougie Hamilton",
+   "NJ"
+  ],
+  "2562623": [
+   "Stefan Noesen",
+   "NJ"
+  ],
+  "3020225": [
+   "Connor Hellebuyck",
+   "NJ"
+  ],
+  "3025535": [
+   "Brett Pesce",
+   "NJ"
+  ],
+  "3025608": [
+   "Nick Jensen",
+   "ANA"
+  ],
+  "3042037": [
+   "Anthony Mantha",
+   "NJ"
+  ],
+  "3067951": [
+   "Connor Brown",
+   "NJ"
+  ],
+  "3151137": [
+   "Ville Husso",
+   "ANA"
+  ],
+  "3527554": [
+   "Frank Vatrano",
+   "ANA"
+  ],
+  "3648008": [
+   "Evan Rodrigues",
+   "NJ"
+  ],
+  "3648015": [
+   "A.J. Greer",
+   "ANA"
+  ],
+  "3899978": [
+   "Timo Meier",
+   "NJ"
+  ],
+  "3904190": [
+   "Jonas Siegenthaler",
+   "NJ"
+  ],
+  "3942905": [
+   "Troy Terry",
+   "ANA"
+  ],
+  "4233555": [
+   "Nico Hischier",
+   "NJ"
+  ],
+  "4233568": [
+   "Cody Glass",
+   "NJ"
+  ],
+  "4233668": [
+   "Ryan Poehling",
+   "ANA"
+  ],
+  "4233872": [
+   "Jesper Boqvist",
+   "NJ"
+  ],
+  "4268771": [
+   "Jesper Bratt",
+   "NJ"
+  ],
+  "4565222": [
+   "Jack Hughes",
+   "NJ"
+  ],
+  "4565262": [
+   "Jackson LaCombe",
+   "ANA"
+  ],
+  "4565270": [
+   "Drew Helleson",
+   "ANA"
+  ],
+  "4565274": [
+   "Vladislav Kolyachonok",
+   "NJ"
+  ],
+  "4587929": [
+   "Declan Chisholm",
+   "NJ"
+  ],
+  "4587933": [
+   "Johnathan Kovacevic",
+   "NJ"
+  ],
+  "4588165": [
+   "Lukas Dostal",
+   "ANA"
+  ],
+  "4697441": [
+   "Sam Colangelo",
+   "ANA"
+  ],
+  "4697446": [
+   "Luke Evangelista",
+   "NJ"
+  ],
+  "4697691": [
+   "Ethan Edwards",
+   "NJ"
+  ],
+  "4755684": [
+   "Judd Caulfield",
+   "ANA"
+  ],
+  "4755696": [
+   "Nikita Nesterenko",
+   "ANA"
+  ],
+  "4874719": [
+   "Luke Hughes",
+   "NJ"
+  ],
+  "4895214": [
+   "Jeff Malott",
+   "ANA"
+  ],
+  "4915855": [
+   "Arseny Gritsyuk",
+   "NJ"
+  ],
+  "4996085": [
+   "Tim Washe",
+   "ANA"
+  ],
+  "4997137": [
+   "Ian Moore",
+   "ANA"
+  ],
+  "5080145": [
+   "Cutter Gauthier",
+   "ANA"
+  ],
+  "5080154": [
+   "Pavel Mintyukov",
+   "ANA"
+  ],
+  "5080210": [
+   "Noah Warren",
+   "ANA"
+  ],
+  "5080212": [
+   "Seamus Casey",
+   "NJ"
+  ],
+  "5080220": [
+   "Tristan Luneau",
+   "ANA"
+  ],
+  "5103702": [
+   "Tyson Hinds",
+   "ANA"
+  ],
+  "5149153": [
+   "Leo Carlsson",
+   "ANA"
+  ],
+  "5149221": [
+   "Nico Myatovic",
+   "ANA"
+  ],
+  "5149226": [
+   "Anton Wahlberg",
+   "ANA"
+  ],
+  "5149245": [
+   "Lenni Hameenaho",
+   "NJ"
+  ],
+  "5173500": [
+   "Amadeus Lombardi",
+   "NJ"
+  ],
+  "5173614": [
+   "Travis Mitchell",
+   "ANA"
+  ],
+  "5188389": [
+   "Dylan Roobroeck",
+   "ANA"
+  ],
+  "5216858": [
+   "Beckett Sennecke",
+   "ANA"
+  ],
+  "5216879": [
+   "Anton Silaev",
+   "NJ"
+  ],
+  "5216891": [
+   "Stian Solberg",
+   "ANA"
+  ],
+  "5229158": [
+   "Ben Steeves",
+   "NJ"
+  ],
+  "5361658": [
+   "Nikita Klepov",
+   "ANA"
+  ],
+  "5452947": [
+   "Elijah Neuenschwander",
+   "ANA"
+  ]
+ }
 }

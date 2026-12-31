@@ -479,5 +479,263 @@
    ]
   }
  },
- "props": {}
+ "props": {
+  "open": {
+   "at": "2026-12-31T17:20:30.142Z",
+   "provider": 100,
+   "count": 1,
+   "rows": [
+  {"a":null,"t":"Will There Be Overtime?","ti":"153","cur":[null,240,null]}
+ ],
+   "sample": [
+    {
+     "competition": {
+      "id": "401893042"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "153",
+      "name": "Will There Be Overtime?"
+     },
+     "odds": {
+      "american": {
+       "value": "+240",
+       "open": "+240"
+      },
+      "decimal": {
+       "value": "3.40",
+       "open": "3.40"
+      },
+      "fraction": {
+       "value": "12/5",
+       "open": "12/5"
+      },
+      "total": {}
+     },
+     "lastUpdated": "2026-12-31T19:04Z",
+     "current": {},
+     "open": {}
+    }
+   ]
+  },
+  "latest": {
+   "at": "2026-12-31T17:20:30.142Z",
+   "count": 1,
+   "rows": [
+  {"a":null,"t":"Will There Be Overtime?","ti":"153","cur":[null,240,null]}
+ ]
+  }
+ },
+ "names": {
+  "3852": [
+   "Brad Marchand",
+   "FLA"
+  ],
+  "3946": [
+   "Lars Eller",
+   "FLA"
+  ],
+  "5037": [
+   "Steven Stamkos",
+   "NSH"
+  ],
+  "5208": [
+   "Ryan O'Reilly",
+   "NSH"
+  ],
+  "5328": [
+   "Dmitry Kulikov",
+   "FLA"
+  ],
+  "5436": [
+   "Roman Josi",
+   "NSH"
+  ],
+  "5452": [
+   "Jacob Markstrom",
+   "FLA"
+  ],
+  "5502": [
+   "Radko Gudas",
+   "FLA"
+  ],
+  "5511": [
+   "Nino Niederreiter",
+   "NSH"
+  ],
+  "2967072": [
+   "Jonathan Marchessault",
+   "NSH"
+  ],
+  "2968772": [
+   "Filip Forsberg",
+   "NSH"
+  ],
+  "2976856": [
+   "Brady Skjei",
+   "NSH"
+  ],
+  "3041970": [
+   "Aleksander Barkov",
+   "FLA"
+  ],
+  "3041992": [
+   "Seth Jones",
+   "FLA"
+  ],
+  "3042088": [
+   "Carter Verhaeghe",
+   "FLA"
+  ],
+  "3042109": [
+   "Juuse Saros",
+   "NSH"
+  ],
+  "3069394": [
+   "Alexander Kerfoot",
+   "NSH"
+  ],
+  "3114717": [
+   "Aaron Ekblad",
+   "FLA"
+  ],
+  "3114722": [
+   "Sam Reinhart",
+   "FLA"
+  ],
+  "3114732": [
+   "Sam Bennett",
+   "FLA"
+  ],
+  "3149633": [
+   "Garnet Hathaway",
+   "FLA"
+  ],
+  "3151784": [
+   "Gustav Forsling",
+   "FLA"
+  ],
+  "3939856": [
+   "Bokondji Imama",
+   "FLA"
+  ],
+  "3942354": [
+   "Niko Mikkola",
+   "FLA"
+  ],
+  "4024854": [
+   "Matthew Tkachuk",
+   "FLA"
+  ],
+  "4233870": [
+   "Nicolas Hague",
+   "NSH"
+  ],
+  "4233877": [
+   "Eetu Luostarinen",
+   "FLA"
+  ],
+  "4233890": [
+   "Jonah Gadjovich",
+   "FLA"
+  ],
+  "4316979": [
+   "Jack Ahcan",
+   "NSH"
+  ],
+  "4319858": [
+   "Brady Tkachuk",
+   "FLA"
+  ],
+  "4378671": [
+   "Jack Drury",
+   "NSH"
+  ],
+  "4392471": [
+   "Ross Colton",
+   "NSH"
+  ],
+  "4393408": [
+   "Justus Annunen",
+   "NSH"
+  ],
+  "4419638": [
+   "Nick Perbix",
+   "NSH"
+  ],
+  "4565263": [
+   "Nils Hoglander",
+   "NSH"
+  ],
+  "4565269": [
+   "Jayden Struble",
+   "NSH"
+  ],
+  "4587845": [
+   "Akira Schmid",
+   "FLA"
+  ],
+  "4697395": [
+   "Anton Lundell",
+   "FLA"
+  ],
+  "4697413": [
+   "Mavrik Bourque",
+   "NSH"
+  ],
+  "4697711": [
+   "Daemon Hunt",
+   "NSH"
+  ],
+  "4697765": [
+   "Adam Wilsby",
+   "NSH"
+  ],
+  "4845286": [
+   "Cole Schwindt",
+   "FLA"
+  ],
+  "4894222": [
+   "Adam Edstrom",
+   "NSH"
+  ],
+  "4997013": [
+   "Jack Devine",
+   "FLA"
+  ],
+  "5080144": [
+   "Shane Wright",
+   "NSH"
+  ],
+  "5080180": [
+   "Reid Schaefer",
+   "NSH"
+  ],
+  "5103599": [
+   "Sandis Vilmanis",
+   "FLA"
+  ],
+  "5103808": [
+   "William Trudeau",
+   "NSH"
+  ],
+  "5104221": [
+   "Cole O'Hara",
+   "NSH"
+  ],
+  "5142461": [
+   "Uvis Balinskis",
+   "FLA"
+  ],
+  "5206956": [
+   "Cooper Black",
+   "FLA"
+  ],
+  "5346852": [
+   "Vitali Pinchuk",
+   "NSH"
+  ]
+ }
 }
