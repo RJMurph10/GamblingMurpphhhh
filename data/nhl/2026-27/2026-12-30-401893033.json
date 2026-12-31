@@ -7,18 +7,18 @@
   "id": "124292",
   "abbr": "SEA",
   "name": "Seattle Kraken",
-  "score": 0
+  "score": 1
  },
  "home": {
   "id": "22",
   "abbr": "VAN",
   "name": "Vancouver Canucks",
-  "score": 2
+  "score": 3
  },
  "neutral": false,
  "venue": "Rogers Arena",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-29T17:24:02.813Z",
@@ -2994,5 +2994,9 @@
    "Elias N. Pettersson",
    "VAN"
   ]
+ },
+ "final": {
+  "away": 1,
+  "home": 3
  }
 }

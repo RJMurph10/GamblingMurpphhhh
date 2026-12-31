@@ -7,18 +7,18 @@
   "id": "151",
   "abbr": "ECU",
   "name": "East Carolina Pirates",
-  "score": 34
+  "score": 73
  },
  "home": {
   "id": "235",
   "abbr": "MEM",
   "name": "Memphis Tigers",
-  "score": 43
+  "score": 89
  },
  "neutral": false,
  "venue": "FedExForum",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-29T21:57:12.296Z",
@@ -851,5 +851,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 73,
+  "home": 89
+ }
 }
