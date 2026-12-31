@@ -18,7 +18,7 @@ import { LineRecordStrip, RankLabel, type LineRanking } from "@/components/share
 import { SeasonSelect } from "@/components/shared/SeasonSelect";
 import { collegeSchool, isCollegeId, teamById, type Team } from "@/data/shared/teams";
 import { teamLineRecord } from "@/lib/shared/team-record";
-import { getCfbPastPlaces, getCfbPolls, getConferenceTeamOverviewStats } from "@/lib/cfb/cfb.functions";
+import { getCfbPastPlaces, getCfbFinalPoll, getConferenceTeamOverviewStats } from "@/lib/cfb/cfb.functions";
 import { playerRoute, teamKey, teamRoute, useLeague } from "@/lib/shared/league-links";
 import { useCfbSchedule, useCfbTop25 } from "@/lib/cfb/use-cfb";
 import { HeaderRank } from "@/components/shared/CollegeHoopsTeam";
@@ -64,10 +64,10 @@ export function TeamDetail({ team }: { team: Team }) {
   });
   const { games: collegeGames } = useCfbSchedule(5 * 60 * 1000, college);
   const liveGames = college ? collegeGames : nflGames;
-  // a past college season's weekly polls (the CFP's once out, else the AP's): each game's rank that week
-  const { data: pastPolls, isLoading: pollsLoading } = useQuery({
-    queryKey: ["cfb-polls", season],
-    queryFn: () => getCfbPolls({ data: { season } }),
+  // a past college season's final poll, for the rank beside the logo (saved by the CFB places job)
+  const { data: finalPoll } = useQuery({
+    queryKey: ["cfb-final-poll", season],
+    queryFn: () => getCfbFinalPoll({ data: { season } }),
     staleTime: Infinity,
     enabled: past && college,
     retry: 1,
@@ -81,18 +81,24 @@ export function TeamDetail({ team }: { team: Team }) {
     retry: 1,
   });
   const { data: pastGames, isLoading: pastGamesLoading } = useQuery({
-    queryKey: college ? ["cfb-past-season", season, team.id, pastPolls?.length ?? 0, Object.keys(pastPlaces ?? {}).length] : ["nfl-past-season", season],
-    queryFn: () => (college ? loadPastCfbTeamSeason(season, team.id, pastPolls, pastPlaces) : loadPastNflSeason(season)),
+    queryKey: college ? ["cfb-past-season-v2", season, team.id, Object.keys(pastPlaces ?? {}).length] : ["nfl-past-season", season],
+    queryFn: () => (college ? loadPastCfbTeamSeason(season, team.id, pastPlaces) : loadPastNflSeason(season)),
     staleTime: Infinity,
-    enabled: past && (!college || (!pollsLoading && !placesLoading)),
+    enabled: past && (!college || !placesLoading),
   });
-  const pastLoading = pastGamesLoading || (college && (pollsLoading || placesLoading));
+  const pastLoading = pastGamesLoading || (college && placesLoading);
   // The live poll (checked every 10 minutes): the page's rank, and the ranks on games not yet final
   // (finished games keep the rank at the time).
   const top25 = useCfbTop25(college);
   const pollRank = new Map(top25.ranks.map((r) => [r.team.id, r.rank]));
   const havePoll = college && pollRank.size > 0;
-  const rank = college && !past ? (havePoll ? pollRank.get(team.id) : team.rank) : undefined;
+  const rank = !college
+    ? undefined
+    : past
+      ? finalPoll?.[team.id.replace(/^cfb-/, "")]
+      : havePoll
+        ? pollRank.get(team.id)
+        : team.rank;
   const liveTeamGames = (past ? (pastGames ?? []) : (liveGames ?? []))
     .filter((g) => g.homeTeamId === team.id || g.awayTeamId === team.id)
     .map((g) =>

@@ -1,9 +1,13 @@
 # Where every FBS game of the past college football seasons was played (scripts/cfb/export-places.mjs),
 # from ESPN's weekly scoreboards only. Writes <year>-places.json to the cfb-history branch for the team
-# pages' past seasons. Run by hand (Actions → Run workflow).
+# pages' past seasons, and each season's final poll as <year>-final.json. Runs when the script changes, or
+# by hand (Actions → Run workflow).
 name: CFB places
 
 on:
+  push:
+    branches: [main]
+    paths: [scripts/cfb/export-places.mjs]
   workflow_dispatch: {}
 
 permissions:
