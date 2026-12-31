@@ -478,5 +478,235 @@
    ]
   }
  },
- "props": {}
+ "props": {
+  "open": {
+   "at": "2026-12-31T06:37:40.970Z",
+   "provider": 100,
+   "count": 5,
+   "rows": [
+  {"a":"3992","t":"First Basket","ti":"94","cur":[null,960,null]},
+  {"a":"3908809","t":"First Basket","ti":"94","cur":[null,566,null]},
+  {"a":"4066328","t":"First Basket","ti":"94","cur":[null,537,null]},
+  {"a":"4066757","t":"First Basket","ti":"94","cur":[null,880,null]},
+  {"a":"4432158","t":"First Basket","ti":"94","cur":[null,453,null]}
+ ],
+   "sample": [
+    {
+     "competition": {
+      "id": "401910228"
+     },
+     "athlete": {
+      "id": "3992"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "94",
+      "name": "First Basket"
+     },
+     "odds": {
+      "american": {
+       "value": "+960",
+       "open": "+960"
+      },
+      "decimal": {
+       "value": "10.60",
+       "open": "10.60"
+      },
+      "fraction": {
+       "value": "48/5",
+       "open": "48/5"
+      },
+      "total": {}
+     },
+     "lastUpdated": "2026-12-31T09:30Z",
+     "current": {},
+     "open": {}
+    },
+    {
+     "competition": {
+      "id": "401910228"
+     },
+     "athlete": {
+      "id": "3908809"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "94",
+      "name": "First Basket"
+     },
+     "odds": {
+      "american": {
+       "value": "+566",
+       "open": "+566"
+      },
+      "decimal": {
+       "value": "6.66",
+       "open": "6.66"
+      },
+      "fraction": {
+       "value": "283/50",
+       "open": "283/50"
+      },
+      "total": {}
+     },
+     "lastUpdated": "2026-12-31T09:30Z",
+     "current": {},
+     "open": {}
+    }
+   ]
+  },
+  "latest": {
+   "at": "2026-12-31T06:37:40.970Z",
+   "count": 5,
+   "rows": [
+  {"a":"3992","t":"First Basket","ti":"94","cur":[null,960,null]},
+  {"a":"3908809","t":"First Basket","ti":"94","cur":[null,566,null]},
+  {"a":"4066328","t":"First Basket","ti":"94","cur":[null,537,null]},
+  {"a":"4066757","t":"First Basket","ti":"94","cur":[null,880,null]},
+  {"a":"4432158","t":"First Basket","ti":"94","cur":[null,453,null]}
+ ]
+  }
+ },
+ "names": {
+  "3448": [
+   "Brook Lopez",
+   "LAC"
+  ],
+  "3992": [
+   "James Harden",
+   "CLE"
+  ],
+  "6580": [
+   "Bradley Beal",
+   "LAC"
+  ],
+  "2995706": [
+   "Mario Hezonja",
+   "CLE"
+  ],
+  "3064290": [
+   "Aaron Gordon",
+   "LAC"
+  ],
+  "3908809": [
+   "Donovan Mitchell",
+   "CLE"
+  ],
+  "3913176": [
+   "Brandon Ingram",
+   "LAC"
+  ],
+  "3934723": [
+   "Thomas Bryant",
+   "CLE"
+  ],
+  "4065778": [
+   "Max Strus",
+   "LAC"
+  ],
+  "4066328": [
+   "Jarrett Allen",
+   "CLE"
+  ],
+  "4066757": [
+   "Sam Merrill",
+   "CLE"
+  ],
+  "4396818": [
+   "Jordan Miller",
+   "LAC"
+  ],
+  "4396907": [
+   "Darius Garland",
+   "LAC"
+  ],
+  "4398390": [
+   "Jalen Pickett",
+   "LAC"
+  ],
+  "4431690": [
+   "Zeke Nnaji",
+   "LAC"
+  ],
+  "4432158": [
+   "Evan Mobley",
+   "CLE"
+  ],
+  "4432170": [
+   "Isaiah Jackson",
+   "LAC"
+  ],
+  "4576087": [
+   "Peyton Watson",
+   "CLE"
+  ],
+  "4683747": [
+   "Jaylon Tyson",
+   "CLE"
+  ],
+  "4701233": [
+   "Craig Porter Jr.",
+   "CLE"
+  ],
+  "4702099": [
+   "Zack Austin",
+   "CLE"
+  ],
+  "4702134": [
+   "Norchad Omier",
+   "CLE"
+  ],
+  "4702352": [
+   "Kobe Sanders",
+   "LAC"
+  ],
+  "4845363": [
+   "Cam Christie",
+   "LAC"
+  ],
+  "4997530": [
+   "Khalifa Diop",
+   "CLE"
+  ],
+  "5023693": [
+   "Tyrese Proctor",
+   "CLE"
+  ],
+  "5041951": [
+   "Meleek Thomas",
+   "CLE"
+  ],
+  "5075626": [
+   "Baba Miller",
+   "LAC"
+  ],
+  "5105832": [
+   "Nick Martinelli",
+   "LAC"
+  ],
+  "5106258": [
+   "Gradey Dick",
+   "LAC"
+  ],
+  "5106261": [
+   "Ernest Udeh Jr.",
+   "CLE"
+  ],
+  "5106268": [
+   "Nae'Qwan Tomlin",
+   "CLE"
+  ],
+  "5108024": [
+   "Yanic Konan Niederhauser",
+   "LAC"
+  ],
+  "5254165": [
+   "Keaton Wagler",
+   "LAC"
+  ]
+ }
 }
