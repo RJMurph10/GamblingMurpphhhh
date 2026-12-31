@@ -13,12 +13,12 @@ import {
 import { gamesByTeam } from "@/data/shared/games";
 import { playersByTeam } from "@/data/nfl/players";
 import { NFL_CURRENT_SEASON, NFL_PAST_SEASONS, loadPastNflSeason } from "@/data/nfl/past-seasons";
-import { CFB_CURRENT_SEASON, CFB_PAST_SEASONS, loadPastCfbTeamSeason } from "@/data/cfb/past-seasons";
+import { CFB_CURRENT_SEASON, CFB_PAST_SEASONS, loadPastCfbTeamSeason, finalCfbRank } from "@/data/cfb/past-seasons";
 import { LineRecordStrip, RankLabel, type LineRanking } from "@/components/shared/LineRecordStrip";
 import { SeasonSelect } from "@/components/shared/SeasonSelect";
 import { collegeSchool, isCollegeId, teamById, type Team } from "@/data/shared/teams";
 import { teamLineRecord } from "@/lib/shared/team-record";
-import { getCfbPastPlaces, getCfbFinalPoll, getConferenceTeamOverviewStats } from "@/lib/cfb/cfb.functions";
+import { getCfbPastPlaces, getConferenceTeamOverviewStats } from "@/lib/cfb/cfb.functions";
 import { playerRoute, teamKey, teamRoute, useLeague } from "@/lib/shared/league-links";
 import { useCfbSchedule, useCfbTop25 } from "@/lib/cfb/use-cfb";
 import { HeaderRank } from "@/components/shared/CollegeHoopsTeam";
@@ -64,14 +64,6 @@ export function TeamDetail({ team }: { team: Team }) {
   });
   const { games: collegeGames } = useCfbSchedule(5 * 60 * 1000, college);
   const liveGames = college ? collegeGames : nflGames;
-  // a past college season's final poll, for the rank beside the logo (saved by the CFB places job)
-  const { data: finalPoll } = useQuery({
-    queryKey: ["cfb-final-poll", season],
-    queryFn: () => getCfbFinalPoll({ data: { season } }),
-    staleTime: Infinity,
-    enabled: past && college,
-    retry: 1,
-  });
   // and where each of its games was played (saved by the CFB places job; empty until it's run)
   const { data: pastPlaces, isLoading: placesLoading } = useQuery({
     queryKey: ["cfb-places", season],
@@ -95,7 +87,7 @@ export function TeamDetail({ team }: { team: Team }) {
   const rank = !college
     ? undefined
     : past
-      ? finalPoll?.[team.id.replace(/^cfb-/, "")]
+      ? finalCfbRank(season, team.id)
       : havePoll
         ? pollRank.get(team.id)
         : team.rank;

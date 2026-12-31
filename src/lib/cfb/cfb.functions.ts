@@ -4,7 +4,6 @@ import { gameFirst, scheduleFirst } from "@/lib/shared/snapshots.server";
 import { createServerFn } from "@tanstack/react-start";
 import { fetchCfbConferenceLeaguePlayers } from "../shared/league-players.server";
 import { z } from "zod";
-import { fetchFinalPoll } from "@/lib/shared/college-hoops-history.server";
 import {
   fetchCfbGameProjections,
   fetchCfbPriorSeasonResults,
@@ -77,14 +76,6 @@ export const getCfbGameProjections = createServerFn({ method: "GET" })
 export const getCfbConferenceLeaguePlayers = createServerFn({ method: "GET" })
   .inputValidator((data) => z.object({ conference: z.string().min(1) }).parse(data))
   .handler(async ({ data }) => fetchCfbConferenceLeaguePlayers(data.conference));
-
-/**
- * A past season's final poll ({ teamId: rank }, after the national championship), saved by
- * .github/workflows/cfb-places.yml; empty until that's run.
- */
-export const getCfbFinalPoll = createServerFn({ method: "GET" })
-  .inputValidator((data) => z.object({ season: z.number().int().min(2000).max(2100) }).parse(data))
-  .handler(async ({ data }) => fetchFinalPoll("cfb-history", String(data.season)));
 
 const CFB_PLACES = "https://raw.githubusercontent.com/RJMurph10/gamblingnfl/cfb-history";
 const placesCache = new Map<
