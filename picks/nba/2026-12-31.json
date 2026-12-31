@@ -1,6 +1,6 @@
 {
  "day": "2026-12-31",
- "updated": "2026-12-31T00:25:14.722Z",
+ "updated": "2026-12-31T00:28:46.117Z",
  "picks": [
   {
    "id": "401910226-spread",
@@ -15,7 +15,7 @@
    "best": false,
    "firstSeen": "2026-12-31T00:01:56.804Z",
    "latest": 9.5,
-   "latestAt": "2026-12-31T00:25:14.722Z",
+   "latestAt": "2026-12-31T00:28:46.117Z",
    "alerted": false,
    "shop": {
     "book": "DraftKings",
@@ -40,7 +40,7 @@
    "best": false,
    "firstSeen": "2026-12-31T00:01:56.804Z",
    "latest": 209.5,
-   "latestAt": "2026-12-31T00:25:14.722Z",
+   "latestAt": "2026-12-31T00:28:46.117Z",
    "alerted": false,
    "shop": {
     "book": "DraftKings",
@@ -65,8 +65,17 @@
    "best": false,
    "firstSeen": "2026-12-31T00:08:12.411Z",
    "latest": -9.5,
-   "latestAt": "2026-12-31T00:25:14.722Z",
-   "alerted": false
+   "latestAt": "2026-12-31T00:28:46.117Z",
+   "alerted": false,
+   "shop": {
+    "book": "BetMGM",
+    "line": -9.5,
+    "price": -105,
+    "dkLine": -9.5,
+    "dkPrice": -106,
+    "books": 3,
+    "at": "2026-12-31T00:28:44.264Z"
+   }
   },
   {
    "id": "401910228-spread",
@@ -81,7 +90,7 @@
    "best": false,
    "firstSeen": "2026-12-31T00:03:36.178Z",
    "latest": -11.5,
-   "latestAt": "2026-12-31T00:25:14.722Z",
+   "latestAt": "2026-12-31T00:28:46.117Z",
    "alerted": false,
    "shop": {
     "book": "DraftKings",
@@ -92,6 +101,22 @@
     "books": 2,
     "at": "2026-12-31T00:08:10.781Z"
    }
+  },
+  {
+   "id": "401910230-spread",
+   "game": "DEN @ MIN",
+   "tip": "2026-12-31T21:00Z",
+   "market": "spread",
+   "pick": "MIN +1.5",
+   "line": 1.5,
+   "open": 1.5,
+   "model": 4.4,
+   "edge": 5.9,
+   "best": false,
+   "firstSeen": "2026-12-31T00:28:46.117Z",
+   "latest": 1.5,
+   "latestAt": "2026-12-31T00:28:46.117Z",
+   "alerted": false
   }
  ]
 }
