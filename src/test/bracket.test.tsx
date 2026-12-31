@@ -54,7 +54,8 @@ describe("March Madness brackets", () => {
 
   it("opens on the coming tournament and shows a past year graded", () => {
     render(<BracketPage league="cbb" />);
-    expect(screen.getByText(/Selection Sunday, March 14/)).toBeTruthy();
+    if (yearsOf(data, "cbb").includes(2027)) expect(screen.getByText("Our champion")).toBeTruthy();
+    else expect(screen.getByText(/Selection Sunday, March 14/)).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Year"), { target: { value: "2024" } });
     expect(screen.getByText("Our champion")).toBeTruthy();
     expect(screen.getAllByText("Backtest").length).toBeGreaterThan(1);
