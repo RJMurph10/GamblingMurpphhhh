@@ -1,6 +1,6 @@
 {
  "day": "2026-12-31",
- "updated": "2026-12-31T00:03:36.178Z",
+ "updated": "2026-12-31T00:08:12.411Z",
  "picks": [
   {
    "id": "401910226-spread",
@@ -15,7 +15,7 @@
    "best": false,
    "firstSeen": "2026-12-31T00:01:56.804Z",
    "latest": 9.5,
-   "latestAt": "2026-12-31T00:03:36.178Z",
+   "latestAt": "2026-12-31T00:08:12.411Z",
    "alerted": false,
    "shop": {
     "book": "DraftKings",
@@ -40,7 +40,7 @@
    "best": false,
    "firstSeen": "2026-12-31T00:01:56.804Z",
    "latest": 209.5,
-   "latestAt": "2026-12-31T00:03:36.178Z",
+   "latestAt": "2026-12-31T00:08:12.411Z",
    "alerted": false,
    "shop": {
     "book": "DraftKings",
@@ -51,6 +51,22 @@
     "books": 2,
     "at": "2026-12-31T00:01:55.256Z"
    }
+  },
+  {
+   "id": "401910227-spread",
+   "game": "MIL @ ATL",
+   "tip": "2026-12-31T20:00Z",
+   "market": "spread",
+   "pick": "ATL -9.5",
+   "line": -9.5,
+   "open": -9.5,
+   "model": 12,
+   "edge": 2.5,
+   "best": false,
+   "firstSeen": "2026-12-31T00:08:12.411Z",
+   "latest": -9.5,
+   "latestAt": "2026-12-31T00:08:12.411Z",
+   "alerted": false
   },
   {
    "id": "401910228-spread",
@@ -65,8 +81,17 @@
    "best": false,
    "firstSeen": "2026-12-31T00:03:36.178Z",
    "latest": -11.5,
-   "latestAt": "2026-12-31T00:03:36.178Z",
-   "alerted": false
+   "latestAt": "2026-12-31T00:08:12.411Z",
+   "alerted": false,
+   "shop": {
+    "book": "DraftKings",
+    "line": 11.5,
+    "price": -110,
+    "dkLine": 11.5,
+    "dkPrice": -110,
+    "books": 2,
+    "at": "2026-12-31T00:08:10.781Z"
+   }
   }
  ]
 }
