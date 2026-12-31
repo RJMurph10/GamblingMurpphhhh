@@ -204,6 +204,21 @@ export function milestonesOf(rows, league, close = true) {
   return new Map([...out].map(([k, m]) => [k, [...m].sort((x, y) => x[0] - y[0])]));
 }
 
+/**
+ * 1st-quarter "X or more" bets (DraftKings, basketball): [[athlete id, stat, X, price]], one row per number.
+ */
+export function quarterMarksOf(rows) {
+  const out = [];
+  for (const r of rows ?? []) {
+    const stat = /^(Points|Rebounds|Assists) Milestones - 1st Quarter$/.exec(r.t ?? "")?.[1];
+    if (!stat || !r.a) continue;
+    const x = r.cur?.[0] ?? r.op?.[0] ?? null;
+    const price = yesPrice(r, true);
+    if (x != null && price != null) out.push([String(r.a), stat, x, price]);
+  }
+  return out;
+}
+
 const lastName = (n) =>
   String(n ?? "")
     .replace(/\b(Jr|Sr|II|III|IV)\.?$/i, "")

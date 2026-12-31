@@ -16,3 +16,5 @@ export function footballPeriods(
   lc: Record<string, number>;
   bad: Record<string, string[]>;
 };
+/** 1st-quarter "X or more" bets: [athlete id, stat, X, price]. */
+export function quarterMarksOf(rows: unknown[] | undefined): [string, string, number, number][];
