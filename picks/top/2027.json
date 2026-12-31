@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T05:50:15.530Z",
+ "updated": "2026-12-31T16:02:03.305Z",
  "days": {
   "2027-01-02": {
    "at": "2026-12-31T00:35:18.838Z",
@@ -53,7 +53,7 @@
    ]
   },
   "2027-01-03": {
-   "at": "2026-12-31T00:35:18.838Z",
+   "at": "2026-12-31T16:02:03.305Z",
    "bets": [
     {
      "key": "nfl|401873169|total|under",
@@ -62,7 +62,7 @@
      "when": "2027-01-03T21:25Z",
      "away": "DET",
      "home": "CHI",
-     "text": "Under 50.5",
+     "text": "Under 49.5",
      "price": -110,
      "stars": 3,
      "rule": "nfl-wind-strong",
@@ -74,29 +74,6 @@
      "shop": {
       "away": "Detroit Lions",
       "home": "Chicago Bears",
-      "market": "total",
-      "side": "under"
-     }
-    },
-    {
-     "key": "nfl|401873170|total|under",
-     "league": "nfl",
-     "gameId": "espn-401873170",
-     "when": "2027-01-03T21:25Z",
-     "away": "PHI",
-     "home": "SF",
-     "text": "Under 41.5",
-     "price": -110,
-     "stars": 3,
-     "rule": "nfl-wind-strong",
-     "note": "0.9 pts off the line",
-     "result": null,
-     "units": 0,
-     "same": "nfl|401873170|total",
-     "side": "under",
-     "shop": {
-      "away": "Philadelphia Eagles",
-      "home": "San Francisco 49ers",
       "market": "total",
       "side": "under"
      }
@@ -114,7 +91,7 @@
      "price": -112,
      "stars": 2,
      "rule": "nfl-qb-over",
-     "note": "projected 255",
+     "note": "projected 256",
      "result": null,
      "units": 0,
      "same": "nfl|2027-01-03|jameiswinston",
@@ -163,23 +140,27 @@
      }
     },
     {
-     "key": "nfl|2027-01-03|jamesonwilliams|Rec yds|under",
+     "key": "nfl|401873163|total|under",
      "league": "nfl",
-     "gameId": "",
-     "when": "2027-01-03T21:25Z",
-     "away": "DET",
-     "home": "CHI",
-     "player": "Jameson Williams",
-     "team": "DET",
-     "text": "Under 64.5 receiving yards",
-     "price": -113,
+     "gameId": "espn-401873163",
+     "when": "2027-01-03T18:00Z",
+     "away": "MIN",
+     "home": "NYJ",
+     "text": "Under 38.5",
+     "price": -110,
      "stars": 1,
-     "rule": "nfl-weather-wr",
-     "note": "wind 15 mph",
+     "rule": "nfl-wind",
+     "note": "0.9 pts off the line",
      "result": null,
      "units": 0,
-     "same": "nfl|2027-01-03|jamesonwilliams",
-     "side": "Rec yds|under"
+     "same": "nfl|401873163|total",
+     "side": "under",
+     "shop": {
+      "away": "Minnesota Vikings",
+      "home": "New York Jets",
+      "market": "total",
+      "side": "under"
+     }
     },
     {
      "key": "nfl|401873166|total|under",
@@ -203,11 +184,34 @@
       "market": "total",
       "side": "under"
      }
+    },
+    {
+     "key": "nfl|401873170|total|under",
+     "league": "nfl",
+     "gameId": "espn-401873170",
+     "when": "2027-01-03T21:25Z",
+     "away": "PHI",
+     "home": "SF",
+     "text": "Under 41.5",
+     "price": -110,
+     "stars": 1,
+     "rule": "nfl-wind",
+     "note": "0.9 pts off the line",
+     "result": null,
+     "units": 0,
+     "same": "nfl|401873170|total",
+     "side": "under",
+     "shop": {
+      "away": "Philadelphia Eagles",
+      "home": "San Francisco 49ers",
+      "market": "total",
+      "side": "under"
+     }
     }
    ]
   },
   "2027-01-04": {
-   "at": "2026-12-31T05:50:15.530Z",
+   "at": "2026-12-31T16:02:03.305Z",
    "bets": [
     {
      "key": "nfl|2027-01-04|christianwatson|Rec yds|under",
@@ -222,7 +226,7 @@
      "price": -112,
      "stars": 1,
      "rule": "nfl-weather-wr",
-     "note": "wind 20 mph",
+     "note": "wind 23 mph",
      "result": null,
      "units": 0,
      "same": "nfl|2027-01-04|christianwatson",
@@ -241,34 +245,54 @@
      "price": -111,
      "stars": 1,
      "rule": "nfl-weather-wr",
-     "note": "wind 20 mph",
+     "note": "wind 23 mph",
      "result": null,
      "units": 0,
      "same": "nfl|2027-01-04|matthewgolden",
      "side": "Rec yds|under"
     },
     {
-     "key": "nfl|401873171|total|under",
+     "key": "nfl|2027-01-04|nicocollins|Rec yds|under",
      "league": "nfl",
-     "gameId": "espn-401873171",
+     "gameId": "",
      "when": "2027-01-05T01:15Z",
      "away": "HOU",
      "home": "GB",
-     "text": "Under 41.5",
-     "price": -110,
+     "player": "Nico Collins",
+     "team": "HOU",
+     "text": "Under 53.5 receiving yards",
+     "price": -112,
      "stars": 1,
-     "rule": "nfl-wind",
-     "note": "0.9 pts off the line",
+     "rule": "nfl-weather-wr",
+     "note": "wind 23 mph",
      "result": null,
      "units": 0,
-     "same": "nfl|401873171|total",
-     "side": "under",
-     "shop": {
-      "away": "Houston Texans",
-      "home": "Green Bay Packers",
-      "market": "total",
-      "side": "under"
-     }
+     "same": "nfl|2027-01-04|nicocollins",
+     "side": "Rec yds|under"
+    }
+   ]
+  },
+  "2027-01-01": {
+   "at": "2026-12-31T16:02:03.305Z",
+   "bets": [
+    {
+     "key": "cfb|2027-01-01|jamesflanigan|Rec yds|under",
+     "league": "cfb",
+     "gameId": "401874320",
+     "when": "2027-01-01T17:00Z",
+     "away": "IOWA",
+     "home": "ND",
+     "player": "James Flanigan",
+     "team": "ND",
+     "text": "Under 11.5 receiving yards",
+     "price": -110,
+     "stars": 2,
+     "rule": "cfb-prop-rec",
+     "note": "averages 3.7",
+     "result": null,
+     "units": 0,
+     "same": "cfb|2027-01-01|jamesflanigan",
+     "side": "Rec yds|under"
     }
    ]
   }
