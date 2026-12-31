@@ -75,6 +75,7 @@ const cbbNav = [
   { to: "/cbb/players", label: "Players" },
   { to: "/cbb/games", label: "Games" },
   { to: "/cbb/model", label: "Model" },
+  { to: "/cbb/bracket", label: "Bracket" },
 ] as const;
 
 const pllNav = [
@@ -107,6 +108,7 @@ const wcbbNav = [
   { to: "/wcbb/players", label: "Players" },
   { to: "/wcbb/games", label: "Games" },
   { to: "/wcbb/model", label: "Model" },
+  { to: "/wcbb/bracket", label: "Bracket" },
 ] as const;
 
 const cbaseNav = [
