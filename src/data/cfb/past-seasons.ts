@@ -1,11 +1,12 @@
 /**
  * Past college football seasons for the team pages' season picker: each FBS game's final score and closing
  * spread, total and moneylines (research data; built by scripts/cfb/build-past-seasons.mjs). One file per
- * season, loaded on demand. Ranks come from that season's weekly polls (see college-polls.ts).
+ * season, loaded on demand. Ranks, bowls, the playoff and FCS opponents are added by
+ * scripts/cfb/add-past-games.py.
  */
 import type { Game, TeamGameStats } from "@/data/shared/games";
-import { teamById } from "@/data/shared/teams";
-import { pollAt, type ApPoll } from "@/lib/shared/college-polls";
+import { registerTeams, teamById } from "@/data/shared/teams";
+import { collegeLogo } from "@/lib/shared/college-logos";
 
 export const CFB_CURRENT_SEASON = 2026;
 export const CFB_PAST_SEASONS = [
@@ -24,6 +25,9 @@ type Row = [
   homeSpread: number | null,
   total: number | null,
   moneylines: [number, number] | null,
+  /** 0 = unranked. The AP's rank when it was played, or the CFP's once it's out. */
+  awayRank?: number,
+  homeRank?: number,
 ];
 
 const files = import.meta.glob<{ default: Row[] }>("./seasons/*.json");
@@ -40,12 +44,25 @@ function spreadText(homeSpread: number | null, homeId: string, awayId: string): 
 /** Where each game was played: { gameId: [location, venue, note] } (cfb-history branch). */
 export type CfbPlaces = Record<string, [string, string, string]>;
 
-export function pastCfbGame(r: Row, polls?: ApPoll[], places?: CfbPlaces): Game {
-  const [id, week, iso, awayRaw, homeRaw, as, hs, neutral, homeSpread, total, ml] = r;
+export function pastCfbGame(r: Row, places?: CfbPlaces): Game {
+  const [
+    id,
+    week,
+    iso,
+    awayRaw,
+    homeRaw,
+    as,
+    hs,
+    neutral,
+    homeSpread,
+    total,
+    ml,
+    awayRank,
+    homeRank,
+  ] = r;
   const away = `cfb-${awayRaw}`;
   const home = `cfb-${homeRaw}`;
   const d = new Date(iso);
-  const poll = pollAt(polls, iso);
   const [location, venue, note] = places?.[id] ?? ["", "", ""];
   return {
     id: `espn-${id}`,
@@ -69,8 +86,8 @@ export function pastCfbGame(r: Row, polls?: ApPoll[], places?: CfbPlaces): Game 
     ...(note ? { note } : {}),
     awayTeamId: away,
     homeTeamId: home,
-    awayRank: poll?.ranks[awayRaw],
-    homeRank: poll?.ranks[homeRaw],
+    awayRank: awayRank || undefined,
+    homeRank: homeRank || undefined,
     quarters: { away: [as, 0, 0, 0], home: [hs, 0, 0, 0] },
     spread: spreadText(homeSpread, home, away),
     total: total ?? 0,
@@ -81,18 +98,39 @@ export function pastCfbGame(r: Row, polls?: ApPoll[], places?: CfbPlaces): Game 
   };
 }
 
-/** One team's games in a past season (empty when the season isn't saved), with that season's ranks. */
+/** FCS opponents aren't in the site's conferences: add the ones it doesn't know yet. */
+function registerFcs(list: Record<string, string[]>) {
+  registerTeams(
+    Object.entries(list)
+      .filter(([id]) => !teamById(`cfb-${id}`))
+      .map(([id, [city, abbr, name, color]]) => ({
+        id: `cfb-${id}`,
+        espnId: id,
+        league: "cfb" as const,
+        abbr: abbr!,
+        city: city!,
+        name: name!,
+        conference: "",
+        division: "",
+        color: color ? `#${color}` : "#8899aa",
+        record: { w: 0, l: 0, t: 0 },
+        pointsFor: 0,
+        pointsAgainst: 0,
+        logo: collegeLogo(`https://a.espncdn.com/i/teamlogos/ncaa/500/${id}.png`),
+      })),
+  );
+}
+
+/** One team's games in a past season (empty when the season isn't saved). */
 export async function loadPastCfbTeamSeason(
   season: number,
   teamId: string,
-  polls?: ApPoll[],
   places?: CfbPlaces,
 ): Promise<Game[]> {
   const load = files[`./seasons/${season}.json`];
   if (!load) return [];
   const raw = teamId.replace(/^cfb-/, "");
-  const mod = await load();
-  return mod.default
-    .filter((r) => r[3] === raw || r[4] === raw)
-    .map((r) => pastCfbGame(r, polls, places));
+  const [mod, fcs] = await Promise.all([load(), import("./fcs-teams.json")]);
+  registerFcs(fcs.default as Record<string, string[]>);
+  return mod.default.filter((r) => r[3] === raw || r[4] === raw).map((r) => pastCfbGame(r, places));
 }

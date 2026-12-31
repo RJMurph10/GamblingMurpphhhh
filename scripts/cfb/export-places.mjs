@@ -3,6 +3,7 @@
  * Where every FBS game of a past college football season was played, from ESPN's weekly scoreboards
  * (about 17 requests a season): <year>-places.json on the cfb-history branch,
  *   { gameId: [location, venue, note] }  ("Atlanta, GA", "Mercedes-Benz Stadium", "SEC Championship")
+ * and <year>-final.json, { teamId: rank }, the final AP poll (after the national championship),
  * for the team pages' past seasons (src/data/cfb/past-seasons.ts). Runs in .github/workflows/cfb-places.yml.
  *
  *   node scripts/cfb/export-places.mjs 2024 out   → out/2024-places.json
@@ -52,3 +53,24 @@ for (const [type, week] of slates) {
 await mkdir(OUT, { recursive: true });
 await writeFile(join(OUT, `${YEAR}-places.json`), JSON.stringify(places));
 console.log(`cfb ${YEAR}: ${Object.keys(places).length} games with a place (${pages} scoreboards)`);
+
+// The final AP poll sits in the postseason's week; the Coaches Poll only if a season has no AP there.
+const CORE = "https://sports.core.api.espn.com/v2/sports/football/leagues/college-football";
+const https = (u) => String(u ?? "").replace(/^http:\/\//, "https://");
+const polls = [];
+const list = await get(`${CORE}/seasons/${YEAR}/types/3/weeks/1/rankings`);
+for (const it of list?.items ?? []) polls.push(it?.$ref ? await get(https(it.$ref)) : it);
+const label = (p) => `${p?.type ?? ""} ${p?.name ?? ""} ${p?.shortName ?? ""}`;
+const poll =
+  polls.find((p) => /\bap\b/i.test(label(p))) ?? polls.find((p) => /coach/i.test(label(p)));
+const final = {};
+for (const x of poll?.ranks ?? []) {
+  const team = /\/teams\/(\d+)/.exec(String(x?.team?.$ref ?? ""))?.[1] ?? String(x?.team?.id ?? "");
+  const n = Number(x?.current);
+  if (team && n >= 1 && n <= 25) final[team] = n;
+}
+if (Object.keys(final).length) {
+  await writeFile(join(OUT, `${YEAR}-final.json`), JSON.stringify(final));
+  const top = Object.entries(final).find(([, n]) => n === 1)?.[0];
+  console.log(`cfb ${YEAR}: final poll (${label(poll).trim()}), #1 is team ${top}`);
+} else console.log(`cfb ${YEAR}: no final poll`);

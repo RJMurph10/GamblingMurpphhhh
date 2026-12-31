@@ -120,13 +120,9 @@ describe("history rows", () => {
 describe("past college football seasons", () => {
   it("puts that week's ranks and the closing line on a saved game", async () => {
     const { pastCfbGame } = await import("@/data/cfb/past-seasons");
-    const g = pastCfbGame(
-      ["401", 5, "2024-09-28T23:30Z", "194", "127", 38, 7, 0, 23.5, 48.5, [-2000, 1100]],
-      [
-        { start: "2024-09-01T07:00Z", ranks: { "194": 2 } },
-        { start: "2024-09-24T07:00Z", ranks: { "194": 3 } },
-      ],
-    );
+    const g = pastCfbGame([
+      "401", 5, "2024-09-28T23:30Z", "194", "127", 38, 7, 0, 23.5, 48.5, [-2000, 1100], 3, 0,
+    ]);
     expect(g.awayTeamId).toBe("cfb-194");
     expect(g.awayRank).toBe(3);
     expect(g.homeRank).toBeUndefined();
