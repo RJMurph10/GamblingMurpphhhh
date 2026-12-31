@@ -184,6 +184,8 @@ export function useQueryPersistence(queryClient: QueryClient) {
       tried.add(key);
       void read(key).then((entry) => {
         if (cancelled || !entry) return;
+        // an empty answer isn't worth keeping: load it again
+        if (entry.data == null) return void remove(key);
         if (Date.now() - entry.updatedAt > MAX_AGE_MS) return void remove(key);
         if (GAME_KEYS.has(String(queryKey[0])) && !gameCopyOk(entry.data)) return;
         restore(entry);
@@ -199,7 +201,7 @@ export function useQueryPersistence(queryClient: QueryClient) {
       if (event.type !== "updated" || event.action.type !== "success" || event.action.manual)
         return;
       const { query } = event;
-      if (!persisted(query.queryKey) || query.state.data === undefined) return;
+      if (!persisted(query.queryKey) || query.state.data == null) return;
       if (GAME_KEYS.has(String(query.queryKey[0])) && !gameCopyOk(query.state.data)) return;
       const key = query.queryHash;
       if (big.has(key)) return;
