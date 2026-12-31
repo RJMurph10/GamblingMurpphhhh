@@ -7,18 +7,18 @@
   "id": "6",
   "abbr": "USA",
   "name": "South Alabama Jaguars",
-  "score": 70
+  "score": 73
  },
  "home": {
   "id": "276",
   "abbr": "MRSH",
   "name": "Marshall Thundering Herd",
-  "score": 67
+  "score": 70
  },
  "neutral": false,
  "venue": "Cam Henderson Center",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-30T20:52:23.166Z",
@@ -766,5 +766,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 73,
+  "home": 70
+ }
 }

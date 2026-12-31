@@ -7,18 +7,18 @@
   "id": "2454",
   "abbr": "UNF",
   "name": "North Florida Ospreys",
-  "score": 69
+  "score": 76
  },
  "home": {
   "id": "2000",
   "abbr": "ACU",
   "name": "Abilene Christian Wildcats",
-  "score": 64
+  "score": 69
  },
  "neutral": false,
  "venue": "Moody Coliseum (Abilene)",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-31T02:43:56.863Z",
@@ -933,5 +933,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 76,
+  "home": 69
+ }
 }
