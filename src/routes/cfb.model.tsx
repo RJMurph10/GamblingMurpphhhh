@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Panel } from "@/components/shared/booth";
+import { CfbBigFavorites } from "@/components/cfb/CfbBigFavorites";
 import { CfbLab } from "@/components/cfb/CfbLab";
 import { CfbWatchList } from "@/components/cfb/CfbWatchList";
 import { ModelBoard, type TrackSeason } from "@/components/shared/ModelBoard";
@@ -178,6 +179,7 @@ function CfbModel() {
             footnote="Recorded every 3 hours the first time a ★ or watch-list angle shows for a game in the next week, at that line (flat 1u at −110). Beat the close: share of picks posted at a better number than ESPN's closing line, and the average points; this tells whether an edge is real within weeks, long before the win-loss record can. ▲/▼ on a pick = points better / worse than the close."
           />
           {rules}
+          <CfbBigFavorites />
         </>
       }
       watchList={<CfbWatchList games={games} season={SEASON} />}
