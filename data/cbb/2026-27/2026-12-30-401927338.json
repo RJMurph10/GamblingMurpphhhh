@@ -7,18 +7,18 @@
   "id": "257",
   "abbr": "RICH",
   "name": "Richmond Spiders",
-  "score": 59
+  "score": 74
  },
  "home": {
   "id": "2244",
   "abbr": "GMU",
   "name": "George Mason Patriots",
-  "score": 71
+  "score": 87
  },
  "neutral": false,
  "venue": "EagleBank Arena",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-29T21:16:28.822Z",
@@ -933,5 +933,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 74,
+  "home": 87
+ }
 }

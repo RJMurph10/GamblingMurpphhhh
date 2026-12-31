@@ -7,18 +7,18 @@
   "id": "2523",
   "abbr": "RMU",
   "name": "Robert Morris Colonials",
-  "score": 55
+  "score": 65
  },
  "home": {
   "id": "2870",
   "abbr": "PFW",
   "name": "Purdue Fort Wayne Mastodons",
-  "score": 49
+  "score": 59
  },
  "neutral": false,
  "venue": "Memorial Coliseum (IN)",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-29T21:16:28.822Z",
@@ -933,5 +933,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 65,
+  "home": 59
+ }
 }

@@ -7,18 +7,18 @@
   "id": "139",
   "abbr": "SLU",
   "name": "Saint Louis Billikens",
-  "score": 54
+  "score": 82
  },
  "home": {
   "id": "2230",
   "abbr": "FOR",
   "name": "Fordham Rams",
-  "score": 62
+  "score": 91
  },
  "neutral": false,
  "venue": "Rose Hill Gym",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-29T21:16:28.822Z",
@@ -934,5 +934,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 82,
+  "home": 91
+ }
 }

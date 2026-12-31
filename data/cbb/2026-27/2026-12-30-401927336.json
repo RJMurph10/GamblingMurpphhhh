@@ -7,18 +7,18 @@
   "id": "2325",
   "abbr": "LAS",
   "name": "La Salle Explorers",
-  "score": 60
+  "score": 66
  },
  "home": {
   "id": "2168",
   "abbr": "DAY",
   "name": "Dayton Flyers",
-  "score": 69
+  "score": 81
  },
  "neutral": false,
  "venue": "UD Arena",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-29T21:16:28.822Z",
@@ -851,5 +851,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 66,
+  "home": 81
+ }
 }

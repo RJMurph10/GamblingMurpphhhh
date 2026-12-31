@@ -7,18 +7,18 @@
   "id": "2305",
   "abbr": "KU",
   "name": "Kansas Jayhawks",
-  "score": 64
+  "score": 68
  },
  "home": {
   "id": "277",
   "abbr": "WVU",
   "name": "West Virginia Mountaineers",
-  "score": 65
+  "score": 77
  },
  "neutral": false,
  "venue": "Hope Coliseum",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-30T13:08:24.838Z",
@@ -934,5 +934,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 68,
+  "home": 77
+ }
 }

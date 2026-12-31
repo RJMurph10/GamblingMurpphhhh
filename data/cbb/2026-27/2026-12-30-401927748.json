@@ -7,18 +7,18 @@
   "id": "2655",
   "abbr": "TULN",
   "name": "Tulane Green Wave",
-  "score": 60
+  "score": 81
  },
  "home": {
   "id": "5",
   "abbr": "UAB",
   "name": "UAB Blazers",
-  "score": 58
+  "score": 80
  },
  "neutral": false,
  "venue": "Bartow Arena",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-29T21:16:28.822Z",
@@ -933,5 +933,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 81,
+  "home": 80
+ }
 }
