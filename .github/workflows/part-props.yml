@@ -1,0 +1,63 @@
+# When baseball and the WNBA start, checks whether SportsGameOdds has player props by inning, quarter or half
+# (scripts/line-history/sgo-part-props.mjs → props-site probes/part-props/<league>/<day>.json). It started saving these
+# after both seasons ended in 2026, so nobody has looked. 3 games a check and 3 checks a season (a day with no player
+# props posted yet costs 3 more events and does not count).
+name: Part-of-game prop check
+
+on:
+  schedule:
+    - cron: "41 15 20-31 3 *" # MLB opens in late March
+    - cron: "41 15 1-30 4 *"
+    - cron: "41 15 1-31 5 *" # WNBA opens in May
+  workflow_dispatch:
+    inputs:
+      league:
+        description: "MLB, WNBA, NHL, NBA, NCAAB"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: part-props
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: app
+          sparse-checkout: scripts/line-history
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check
+        env:
+          SPORTSGAMEODDS_API_KEY: ${{ secrets.SPORTSGAMEODDS_API_KEY }}
+        run: |
+          set -e
+          [ -n "$SPORTSGAMEODDS_API_KEY" ] || { echo "no key"; exit 0; }
+          url="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          git clone -q --depth 1 --filter=blob:none --sparse --branch props-site "$url" site
+          git -C site sparse-checkout set --no-cone "/probes/part-props/"
+          leagues="${{ inputs.league }}"
+          if [ -z "$leagues" ]; then leagues=MLB; [ "$(date -u +%-m)" = 5 ] && leagues=WNBA; fi
+          for lg in $leagues; do
+            node app/scripts/line-history/sgo-part-props.mjs --league "$lg" --out "site/probes/part-props/$(echo "$lg" | tr A-Z a-z)"
+          done
+          cd site
+          git config user.name "line-history-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          git commit -q -m "Part-of-game prop check $(date -u +%Y-%m-%d)"
+          for attempt in 1 2 3 4 5; do
+            if git push -q origin HEAD:props-site; then exit 0; fi
+            git pull -q --rebase origin props-site
+            sleep $((attempt * 10))
+          done
+          exit 1

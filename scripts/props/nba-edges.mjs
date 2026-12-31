@@ -21,7 +21,12 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { booksOf, playerPropsOf } from "../line-history/sgo-games.mjs";
-import { fullLineOf, marketsOf } from "../line-history/sgo-markets.mjs";
+import {
+  fullLineOf,
+  HOOPS_PERIOD_STATS,
+  marketsOf,
+  periodPropsOf,
+} from "../line-history/sgo-markets.mjs";
 
 const args = process.argv.slice(2);
 const opt = (n, d) => {
@@ -184,8 +189,10 @@ export function bestPricesOf(e) {
     if (!label) continue;
     const k = `${name}|${label}|${line}`;
     const row = best.get(k) ?? [name, label, line, null, null, null, null];
-    if (o != null && (row[3] == null || pay(o) > pay(row[3]))) [row[3], row[4]] = [o, BETTABLE[book]];
-    if (u != null && (row[5] == null || pay(u) > pay(row[5]))) [row[5], row[6]] = [u, BETTABLE[book]];
+    if (o != null && (row[3] == null || pay(o) > pay(row[3])))
+      [row[3], row[4]] = [o, BETTABLE[book]];
+    if (u != null && (row[5] == null || pay(u) > pay(row[5])))
+      [row[5], row[6]] = [u, BETTABLE[book]];
     best.set(k, row);
   }
   return [...best.values()];
@@ -296,6 +303,7 @@ async function pull(file, now) {
   const prices = [];
   const more = [];
   const full = [];
+  const quarters = [];
   for (const e of events) {
     const start = e.status?.startsAt;
     if (!start || e.status?.started) continue;
@@ -310,6 +318,9 @@ async function pull(file, now) {
     const mk = marketsOf(e);
     if (books.length) full.push({ ...g, books });
     if (mk.length) more.push({ ...g, full: fullLineOf(books), mk, pp: [] });
+    // 1st-quarter player props, for scripts/nba/quarters/quarters.py
+    const pp = periodPropsOf(e, HOOPS_PERIOD_STATS);
+    if (pp.length) quarters.push({ ...g, home: espnName(g.home), away: espnName(g.away), pp });
     const bp = bestPricesOf(e);
     if (bp.length)
       prices.push({
@@ -371,6 +382,13 @@ async function pull(file, now) {
       JSON.stringify(prices),
     );
     console.log(`best prices: ${prices.length} games → ${dir}`);
+  }
+  if (quarters.length) {
+    const at = new Date(now).toISOString();
+    const dir = join(OUT, "nba", "period-props");
+    await mkdir(dir, { recursive: true });
+    await writeFile(join(dir, `${at.slice(0, 13)}.json`), JSON.stringify({ at, games: quarters }));
+    console.log(`1st-quarter player props: ${quarters.length} games`);
   }
   // the Markets tab's game lines (scripts/line-history/save-market-games.mjs <site>/markets/nba <more> <best>)
   if (more.length || full.length) {

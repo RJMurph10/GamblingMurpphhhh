@@ -1,0 +1,83 @@
+# NBA 1st-quarter points, rebounds and assists (scripts/nba/quarters/quarters.py): picks at the first price we see, the last
+# price before tip-off beside it, and results. Uses prices already pulled: no odds requests.
+# Output: props-site/nba/quarters-<season>.json. Runs after every job that saves NBA prices or results.
+name: NBA quarter model
+
+on:
+  workflow_run:
+    workflows: ["Line history", "NBA prop edge finder", "Props daily"]
+    types: [completed]
+    branches: [main]
+  push:
+    branches: [main]
+    paths: [scripts/nba/quarters/quarters.py, .github/workflows/nba-quarters.yml]
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nba-quarters
+  cancel-in-progress: false
+
+jobs:
+  quarters:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: In season
+        id: season
+        run: |
+          case "$(date -u +%-m)" in 7|8|9) echo "on=" >> "$GITHUB_OUTPUT";; *) echo "on=1" >> "$GITHUB_OUTPUT";; esac
+
+      - uses: actions/checkout@v4
+        if: steps.season.outputs.on
+        with:
+          path: app
+          sparse-checkout: scripts/nba/quarters
+
+      - name: Check out saved files
+        if: steps.season.outputs.on
+        run: |
+          set -e
+          url="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          git clone -q --depth 1 --filter=blob:none --sparse --branch props-site "$url" site
+          git -C site sparse-checkout set --no-cone "/nba/*.json" "/nba/period-props/" "/markets/nba/games/$(date -u +%Y-%m)-*" "/markets/nba/games/$(date -u -d '-3 days' +%Y-%m)-*"
+          git clone -q --depth 1 --filter=blob:none --sparse --branch props-history "$url" history
+          git -C history sparse-checkout set --no-cone "/nba/" "/nba-lines/"
+
+      - uses: actions/setup-python@v5
+        if: steps.season.outputs.on
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: app/scripts/nba/quarters/requirements.txt
+
+      # past seasons' play-by-play never changes; this season's is downloaded fresh each run
+      - uses: actions/cache@v4
+        if: steps.season.outputs.on
+        with:
+          path: cache
+          key: nba-quarters-v1
+
+      - name: Picks and results
+        if: steps.season.outputs.on
+        run: |
+          pip install -q -r app/scripts/nba/quarters/requirements.txt
+          python -W ignore app/scripts/nba/quarters/quarters.py --site site --history history --cache "$PWD/cache"
+
+      - name: Save
+        if: steps.season.outputs.on
+        run: |
+          cd site
+          git config user.name "line-history-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add nba/quarters-*.json
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -q -m "NBA quarter model $(date -u +%Y-%m-%dT%H:%MZ)"
+          for attempt in 1 2 3 4 5; do
+            if git push -q origin HEAD:props-site; then exit 0; fi
+            git pull -q --rebase origin props-site
+            sleep $((attempt * 10))
+          done
+          exit 1

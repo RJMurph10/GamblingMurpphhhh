@@ -61,6 +61,8 @@ jobs:
             rm -rf site-repo && git clone -q --depth 1 --branch props-site "$url" site-repo
             mkdir -p site-repo/nba/odds-api && cp out/nba/edges-*.json site-repo/nba/
             cp out/nba/odds-api/*.json site-repo/nba/odds-api/ 2>/dev/null || true
+            # every book's 1st-quarter player props, kept for research and the NBA quarter model
+            mkdir -p site-repo/nba/period-props && cp out/nba/period-props/*.json site-repo/nba/period-props/ 2>/dev/null || true
             # every book's quarters, halves, team totals and races for the game pages' Markets tab
             if [ -f out/nba/more-markets.json ]; then
               node app/scripts/line-history/save-market-games.mjs site-repo/markets/nba out/nba/more-markets.json out/nba/best-lines.json

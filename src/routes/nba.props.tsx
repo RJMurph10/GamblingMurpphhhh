@@ -4,6 +4,7 @@ import { PageTitle, Panel, PanelHeader } from "@/components/shared/booth";
 import { ModelPropsPanel } from "@/components/shared/ModelPropsPanel";
 import { EmptyPanel, NbaLogo, statusText } from "@/components/nba/NbaBits";
 import { NbaPropEdges } from "@/components/nba/NbaPropEdges";
+import { NbaQuarterPicks } from "@/components/nba/QuarterPicks";
 import { PropLeadsPanel } from "@/components/shared/PropLeadsPanel";
 import { NbaPropsBoard, NbaRebStarsRecord } from "@/components/nba/NbaPropsBoard";
 import { etDayKey, localTip, type NbaGame } from "@/lib/nba/nba";
@@ -210,6 +211,8 @@ function NbaPropsPage() {
           <NbaPropEdges />
 
           <NbaRebStarsRecord />
+
+          <NbaQuarterPicks />
 
           <PropLeadsPanel league="nba" />
 

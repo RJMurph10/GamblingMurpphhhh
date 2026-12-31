@@ -34,6 +34,15 @@ export const PERIOD_STATS = {
   "rushing+receiving_yards": "Rush+Rec yds",
 };
 
+/** The same for basketball (books post the 1st quarter; a half is kept if one ever does). */
+export const HOOPS_PERIOD_STATS = {
+  points: "Points",
+  rebounds: "Rebounds",
+  assists: "Assists",
+  threePointersMade: "3-pointers",
+  "points+rebounds+assists": "Pts+Reb+Ast",
+};
+
 const SIDE_SLOT = {
   ou: { over: 1, under: 2 },
   sp: { home: 1, away: 2 },
@@ -88,12 +97,12 @@ export function marketsOf(e) {
 }
 
 /** Player props for the 1st half and quarters (see the header). */
-export function periodPropsOf(e) {
+export function periodPropsOf(e, stats = PERIOD_STATS) {
   const out = new Map();
   for (const m of Object.values(e.odds ?? {})) {
     if (!m.playerID || m.periodID === "game" || m.started) continue;
     const td = m.statID === "touchdowns" && m.betTypeID === "yn" && m.sideID === "yes";
-    const label = td ? "Anytime TD" : m.betTypeID === "ou" ? PERIOD_STATS[m.statID] : null;
+    const label = td ? "Anytime TD" : m.betTypeID === "ou" ? stats[m.statID] : null;
     if (!label) continue;
     const p = e.players?.[m.playerID];
     const name = p?.name ?? [p?.firstName, p?.lastName].filter(Boolean).join(" ");

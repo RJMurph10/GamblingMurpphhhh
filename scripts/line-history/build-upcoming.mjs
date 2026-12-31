@@ -12,7 +12,7 @@
 import { mkdir, readdir, readFile, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { loadPrices } from "./odds-api-prices.mjs";
-import { EXTRA_OU, milestonesOf, specialsOf } from "./prop-markets.mjs";
+import { EXTRA_OU, milestonesOf, quarterMarksOf, specialsOf } from "./prop-markets.mjs";
 
 const args = process.argv.slice(2);
 const opt = (n, d) => {
@@ -270,6 +270,13 @@ function boardOf(rec, price) {
           ...px,
         ])
     : null;
+  // 1st-quarter "X or more" bets (NBA): [[athlete id, player, team, stat, X, price]], read by scripts/nba/quarters
+  const q1 =
+    KEY === "nba" || KEY === "wnba"
+      ? quarterMarksOf(snap.rows)
+          .filter(([a]) => names[a])
+          .map(([a, stat, x, px]) => [a, names[a][0], names[a][1], stat, x, px])
+      : [];
   if (!props.length && !sp.length && !td?.length) return null;
   props.sort(
     (x, y) => x[1].localeCompare(y[1]) || x[0].localeCompare(y[0]) || x[2].localeCompare(y[2]),
@@ -284,6 +291,7 @@ function boardOf(rec, price) {
     props,
     ...(td?.length ? { td } : {}),
     ...(sp.length ? { sp } : {}),
+    ...(q1.length ? { q1 } : {}),
     ...(Object.keys(bk).length ? { bk } : {}),
     ...(Object.keys(bp).length ? { bp } : {}),
   };
