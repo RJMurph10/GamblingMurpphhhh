@@ -315,9 +315,8 @@ export function AllLines({
           <span className="font-semibold text-foreground">Quarter &amp; half edges.</span> Each
           book&apos;s 1st-quarter, 1st-half and team totals priced off the full-game line, from how
           2012-25 games with a similar spread and total split by quarter. Tagged at 5%+ expected
-          value. <span className="text-win">Watch</span> (1st-quarter total, team 1st-half totals):
-          the model&apos;s side hit 58-61% against 2025-26 openers at two books; bet small.{" "}
-          <span className="text-faint">Track</span>: no edge shown yet, graded to find out.
+          value to find out whether they win. So far they haven&apos;t, so don&apos;t bet them on
+          the tag alone.
         </p>
         <p className="font-mono text-[10px] text-faint">
           This season: watch {record(rec?.watch)} · track {record(rec?.track)}

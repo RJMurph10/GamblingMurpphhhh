@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { PageTitle, Panel, PanelHeader } from "@/components/shared/booth";
 import { GamePropAnalysis, TeamLink } from "@/components/shared/GamePropAnalysis";
+import { QuarterPicks } from "@/components/nfl/QuarterModel";
 import type { Game } from "@/data/shared/games";
 import { teamById } from "@/data/shared/teams";
 import { getLiveSchedule } from "@/lib/shared/espn.functions";
@@ -216,6 +217,8 @@ function PropsPage() {
               </Link>
             </p>
           </Panel>
+
+          <QuarterPicks />
 
           {/* Level 3: the selected game's offensive projections */}
           {selectedGame && away && home ? (
