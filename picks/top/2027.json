@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T16:02:03.305Z",
+ "updated": "2026-12-31T19:46:33.883Z",
  "days": {
   "2027-01-02": {
    "at": "2026-12-31T00:35:18.838Z",
@@ -53,7 +53,7 @@
    ]
   },
   "2027-01-03": {
-   "at": "2026-12-31T16:02:03.305Z",
+   "at": "2026-12-31T19:46:33.883Z",
    "bets": [
     {
      "key": "nfl|401873169|total|under",
@@ -124,7 +124,7 @@
      "away": "BUF",
      "home": "MIA",
      "team": "MIA",
-     "text": "+15.5",
+     "text": "+16.5",
      "price": -110,
      "stars": 2,
      "rule": "nfl-underdog",
@@ -137,29 +137,6 @@
       "home": "Miami Dolphins",
       "market": "spread",
       "side": "home"
-     }
-    },
-    {
-     "key": "nfl|401873163|total|under",
-     "league": "nfl",
-     "gameId": "espn-401873163",
-     "when": "2027-01-03T18:00Z",
-     "away": "MIN",
-     "home": "NYJ",
-     "text": "Under 38.5",
-     "price": -110,
-     "stars": 1,
-     "rule": "nfl-wind",
-     "note": "0.9 pts off the line",
-     "result": null,
-     "units": 0,
-     "same": "nfl|401873163|total",
-     "side": "under",
-     "shop": {
-      "away": "Minnesota Vikings",
-      "home": "New York Jets",
-      "market": "total",
-      "side": "under"
      }
     },
     {
@@ -181,29 +158,6 @@
      "shop": {
       "away": "Pittsburgh Steelers",
       "home": "Tennessee Titans",
-      "market": "total",
-      "side": "under"
-     }
-    },
-    {
-     "key": "nfl|401873170|total|under",
-     "league": "nfl",
-     "gameId": "espn-401873170",
-     "when": "2027-01-03T21:25Z",
-     "away": "PHI",
-     "home": "SF",
-     "text": "Under 41.5",
-     "price": -110,
-     "stars": 1,
-     "rule": "nfl-wind",
-     "note": "0.9 pts off the line",
-     "result": null,
-     "units": 0,
-     "same": "nfl|401873170|total",
-     "side": "under",
-     "shop": {
-      "away": "Philadelphia Eagles",
-      "home": "San Francisco 49ers",
       "market": "total",
       "side": "under"
      }
@@ -273,7 +227,7 @@
    ]
   },
   "2027-01-01": {
-   "at": "2026-12-31T16:02:03.305Z",
+   "at": "2026-12-31T19:46:33.883Z",
    "bets": [
     {
      "key": "cfb|2027-01-01|jamesflanigan|Rec yds|under",
@@ -293,6 +247,214 @@
      "units": 0,
      "same": "cfb|2027-01-01|jamesflanigan",
      "side": "Rec yds|under"
+    },
+    {
+     "key": "nhl|401893043|total|under",
+     "league": "nhl",
+     "gameId": "401893043",
+     "when": "2027-01-01T20:00Z",
+     "away": "BOS",
+     "home": "CHI",
+     "text": "Under 6.5",
+     "price": -118,
+     "stars": 1,
+     "rule": "nhl-total",
+     "note": "6.0 goals",
+     "result": null,
+     "units": 0,
+     "same": "nhl|401893043|total",
+     "side": "under",
+     "shop": {
+      "away": "Boston Bruins",
+      "home": "Chicago Blackhawks",
+      "market": "total",
+      "side": "under"
+     }
+    },
+    {
+     "key": "nhl|401893044|total|under",
+     "league": "nhl",
+     "gameId": "401893044",
+     "when": "2027-01-01T21:00Z",
+     "away": "NJ",
+     "home": "ANA",
+     "text": "Under 6.5",
+     "price": 114,
+     "stars": 1,
+     "rule": "nhl-total",
+     "note": "6.6 goals",
+     "result": null,
+     "units": 0,
+     "same": "nhl|401893044|total",
+     "side": "under",
+     "shop": {
+      "away": "New Jersey Devils",
+      "home": "Anaheim Ducks",
+      "market": "total",
+      "side": "under"
+     }
+    },
+    {
+     "key": "nhl|401893045|total|under",
+     "league": "nhl",
+     "gameId": "401893045",
+     "when": "2027-01-01T21:00Z",
+     "away": "PHI",
+     "home": "SJ",
+     "text": "Under 6.5",
+     "price": -125,
+     "stars": 1,
+     "rule": "nhl-total",
+     "note": "5.9 goals",
+     "result": null,
+     "units": 0,
+     "same": "nhl|401893045|total",
+     "side": "under",
+     "shop": {
+      "away": "Philadelphia Flyers",
+      "home": "San Jose Sharks",
+      "market": "total",
+      "side": "under"
+     }
+    },
+    {
+     "key": "cbb|401920284|total|under",
+     "league": "cbb",
+     "gameId": "401920284",
+     "when": "2027-01-01T19:00Z",
+     "away": "CAN",
+     "home": "MRST",
+     "text": "Under 133.5",
+     "price": null,
+     "stars": 1,
+     "ruleName": "MAAC conference unders",
+     "result": null,
+     "units": 0,
+     "backtest": false,
+     "same": "cbb|401920284|total",
+     "side": "under",
+     "shop": {
+      "away": "Canisius Golden Griffins",
+      "home": "Marist Red Foxes",
+      "market": "total",
+      "side": "under"
+     }
+    },
+    {
+     "key": "cbb|401924783|total|under",
+     "league": "cbb",
+     "gameId": "401924783",
+     "when": "2027-01-01T19:00Z",
+     "away": "MRMK",
+     "home": "MAN",
+     "text": "Under 135.5",
+     "price": null,
+     "stars": 1,
+     "ruleName": "MAAC conference unders",
+     "result": null,
+     "units": 0,
+     "backtest": false,
+     "same": "cbb|401924783|total",
+     "side": "under",
+     "shop": {
+      "away": "Merrimack Warriors",
+      "home": "Manhattan Jaspers",
+      "market": "total",
+      "side": "under"
+     }
+    },
+    {
+     "key": "cbb|401924849|total|under",
+     "league": "cbb",
+     "gameId": "401924849",
+     "when": "2027-01-01T19:00Z",
+     "away": "NIA",
+     "home": "SHU",
+     "text": "Under 152.5",
+     "price": null,
+     "stars": 1,
+     "ruleName": "MAAC conference unders",
+     "result": null,
+     "units": 0,
+     "backtest": false,
+     "same": "cbb|401924849|total",
+     "side": "under",
+     "shop": {
+      "away": "Niagara Purple Eagles",
+      "home": "Sacred Heart Pioneers",
+      "market": "total",
+      "side": "under"
+     }
+    },
+    {
+     "key": "cbb|401924865|total|under",
+     "league": "cbb",
+     "gameId": "401924865",
+     "when": "2027-01-01T19:00Z",
+     "away": "SPU",
+     "home": "QUIN",
+     "text": "Under 133.5",
+     "price": null,
+     "stars": 1,
+     "ruleName": "MAAC conference unders",
+     "result": null,
+     "units": 0,
+     "backtest": false,
+     "same": "cbb|401924865|total",
+     "side": "under",
+     "shop": {
+      "away": "Saint Peter's Peacocks",
+      "home": "Quinnipiac Bobcats",
+      "market": "total",
+      "side": "under"
+     }
+    },
+    {
+     "key": "cbb|401921197|total|under",
+     "league": "cbb",
+     "gameId": "401921197",
+     "when": "2027-01-01T20:00Z",
+     "away": "IONA",
+     "home": "SIE",
+     "text": "Under 162.5",
+     "price": null,
+     "stars": 1,
+     "ruleName": "MAAC conference unders",
+     "note": "5.9 pts off the line",
+     "result": null,
+     "units": 0,
+     "backtest": false,
+     "same": "cbb|401921197|total",
+     "side": "under",
+     "shop": {
+      "away": "Iona Gaels",
+      "home": "Siena Saints",
+      "market": "total",
+      "side": "under"
+     }
+    },
+    {
+     "key": "cbb|401924768|total|under",
+     "league": "cbb",
+     "gameId": "401924768",
+     "when": "2027-01-02T00:00Z",
+     "away": "FAIR",
+     "home": "RID",
+     "text": "Under 140.5",
+     "price": null,
+     "stars": 1,
+     "ruleName": "MAAC conference unders",
+     "result": null,
+     "units": 0,
+     "backtest": false,
+     "same": "cbb|401924768|total",
+     "side": "under",
+     "shop": {
+      "away": "Fairfield Stags",
+      "home": "Rider Broncs",
+      "market": "total",
+      "side": "under"
+     }
     }
    ]
   }

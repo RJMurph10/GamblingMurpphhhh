@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T16:02:03.305Z",
+ "updated": "2026-12-31T19:46:33.883Z",
  "days": {
   "2026-12-30": {
    "at": "2026-12-31T00:35:18.838Z",
@@ -225,7 +225,7 @@
    }
   },
   "2026-12-31": {
-   "at": "2026-12-31T16:02:03.305Z",
+   "at": "2026-12-31T19:46:33.883Z",
    "bets": [
     {
      "key": "cfb|2026-12-31|tydieffenbach|Pass TDs|under",
@@ -258,8 +258,8 @@
      "stars": 3,
      "rule": "wcbb-total",
      "note": "5.0 pts off the line",
-     "result": null,
-     "units": 0,
+     "result": "win",
+     "units": 0.9090909090909091,
      "backtest": false,
      "same": "wcbb|401918044|total",
      "side": "under",
@@ -292,6 +292,54 @@
       "home": "Georgia Lady Bulldogs",
       "market": "total",
       "side": "over"
+     }
+    },
+    {
+     "key": "wcbb|401912826|total|under",
+     "league": "wcbb",
+     "gameId": "401912826",
+     "when": "2026-12-31T20:00Z",
+     "away": "TENN",
+     "home": "TA&M",
+     "text": "Under 153.5",
+     "price": null,
+     "stars": 3,
+     "rule": "wcbb-total",
+     "note": "4.1 pts off the line",
+     "result": null,
+     "units": 0,
+     "backtest": false,
+     "same": "wcbb|401912826|total",
+     "side": "under",
+     "shop": {
+      "away": "Tennessee Lady Volunteers",
+      "home": "Texas A&M Aggies",
+      "market": "total",
+      "side": "under"
+     }
+    },
+    {
+     "key": "wcbb|401912825|total|under",
+     "league": "wcbb",
+     "gameId": "401912825",
+     "when": "2026-12-31T21:00Z",
+     "away": "MSST",
+     "home": "MIZ",
+     "text": "Under 157.5",
+     "price": null,
+     "stars": 3,
+     "rule": "wcbb-total",
+     "note": "9.3 pts off the line",
+     "result": null,
+     "units": 0,
+     "backtest": false,
+     "same": "wcbb|401912825|total",
+     "side": "under",
+     "shop": {
+      "away": "Mississippi State Bulldogs",
+      "home": "Missouri Tigers",
+      "market": "total",
+      "side": "under"
      }
     },
     {
@@ -377,7 +425,7 @@
      "price": null,
      "stars": 3,
      "rule": "wcbb-total",
-     "note": "5.4 pts off the line",
+     "note": "5.5 pts off the line",
      "result": null,
      "units": 0,
      "backtest": false,
@@ -401,7 +449,7 @@
      "price": null,
      "stars": 3,
      "rule": "wcbb-total",
-     "note": "11.5 pts off the line",
+     "note": "11.6 pts off the line",
      "result": null,
      "units": 0,
      "backtest": false,
@@ -413,44 +461,6 @@
       "market": "total",
       "side": "under"
      }
-    },
-    {
-     "key": "nba|2026-12-31|christianbraun|Rebounds|under",
-     "league": "nba",
-     "gameId": "401910230",
-     "when": "2026-12-31T21:00Z",
-     "away": "DEN",
-     "home": "MIN",
-     "player": "Christian Braun",
-     "team": "DEN",
-     "text": "Under 4.5 rebounds",
-     "price": 103,
-     "stars": 2,
-     "rule": "nba-prop",
-     "note": "projected 4.3 · pass below 4.5 or past +102 · Both rebound rules agree",
-     "result": null,
-     "units": 0,
-     "same": "nba|2026-12-31|christianbraun",
-     "side": "Rebounds|under"
-    },
-    {
-     "key": "nba|2026-12-31|codywilliams|Rebounds|under",
-     "league": "nba",
-     "gameId": "401910230",
-     "when": "2026-12-31T21:00Z",
-     "away": "DEN",
-     "home": "MIN",
-     "player": "Cody Williams",
-     "team": "MIN",
-     "text": "Under 2.5 rebounds",
-     "price": 106,
-     "stars": 2,
-     "rule": "nba-prop",
-     "note": "projected 2.2 · pass below 2.5 or past −102 · Both rebound rules agree",
-     "result": null,
-     "units": 0,
-     "same": "nba|2026-12-31|codywilliams",
-     "side": "Rebounds|under"
     }
    ],
    "locked": {
