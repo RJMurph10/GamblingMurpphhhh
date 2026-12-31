@@ -7,18 +7,18 @@
   "id": "56",
   "abbr": "STET",
   "name": "Stetson Hatters",
-  "score": 57
+  "score": 88
  },
  "home": {
   "id": "2031",
   "abbr": "LR",
   "name": "Little Rock Trojans",
-  "score": 65
+  "score": 90
  },
  "neutral": false,
  "venue": "Jack Stephens Center",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-29T21:16:28.822Z",
@@ -719,5 +719,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 88,
+  "home": 90
+ }
 }

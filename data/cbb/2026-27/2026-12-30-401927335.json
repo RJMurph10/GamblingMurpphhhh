@@ -7,18 +7,18 @@
   "id": "45",
   "abbr": "GW",
   "name": "George Washington Revolutionaries",
-  "score": 60
+  "score": 98
  },
  "home": {
   "id": "2350",
   "abbr": "LUC",
   "name": "Loyola Chicago Ramblers",
-  "score": 63
+  "score": 93
  },
  "neutral": false,
  "venue": "Gentile Arena",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-29T21:57:12.296Z",
@@ -933,5 +933,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 98,
+  "home": 93
+ }
 }

@@ -7,18 +7,18 @@
   "id": "36",
   "abbr": "CSU",
   "name": "Colorado State Rams",
-  "score": 48
+  "score": 61
  },
  "home": {
   "id": "275",
   "abbr": "WIS",
   "name": "Wisconsin Badgers",
-  "score": 52
+  "score": 69
  },
  "neutral": false,
  "venue": "Kohl Center",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-29T21:57:12.296Z",
@@ -867,5 +867,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 61,
+  "home": 69
+ }
 }

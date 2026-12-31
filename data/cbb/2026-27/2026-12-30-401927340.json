@@ -7,18 +7,18 @@
   "id": "2670",
   "abbr": "VCU",
   "name": "VCU Rams",
-  "score": 48
+  "score": 64
  },
  "home": {
   "id": "179",
   "abbr": "SBU",
   "name": "St. Bonaventure Bonnies",
-  "score": 60
+  "score": 78
  },
  "neutral": false,
  "venue": "Reilly Center",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-29T21:57:12.296Z",
@@ -933,5 +933,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 64,
+  "home": 78
+ }
 }
