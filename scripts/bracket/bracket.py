@@ -5,20 +5,27 @@
 
 The odds before the field is out are in futures.py.
 
-FIELD.json: {"m": [64 entries], "w": [...]}, each entry [espn team id, seed], region by region in bracket order
+FIELD.json: {"m": [64 entries], "w": [...], "lines": {"m": [32 numbers], "w": [...]}}, each entry [espn team id, seed], region by region in bracket order
 (1,16,8,9,5,12,4,13,6,11,3,14,7,10,2,15); regions 1 and 2 meet in the Final Four, as do 3 and 4. The 2027
 field is 76: for each of the 12 opening-round games (March 16-17) put the better-rated team in, then swap and refill
 if the other one wins.  An entry can carry a third number: points to
-take off the team's rating for an injury the season's results don't show yet.
+take off the team's rating for an injury the season's results don't show yet. "lines" are the first-round spreads
+in the same order: points the first team listed is favored by (negative when it's the underdog, null if not posted).
 
 What it uses: a rating from every game's score (margins past 25 count as 25, home court 3.5 points), last season's
-final rating, and the seed. How much each one counts is learned from the tournaments before that year (2003 on).
-Travel, recent form and closing spreads were tried and didn't help. Points: 10-20-40-80-160-320.
+final rating, the seed, and for the women a rating from wins alone. Together they predict a margin; how much each one
+counts, and how far results stray from it, is learned from the tournaments before that year (2003 on).
+First-round lines (Dec 31, 2026): a sportsbook knows about injuries and form that a season of scores doesn't. The line
+counts 75% in the first round, and 40% of its gap with our number stays with both teams for the rest of the bracket.
+Tried and no help: points per possession, shooting, turnovers, rebounding and free throws (offense and defense), taking
+out 3-point luck, pace, star players, players who stopped playing, a rating that remembers many seasons, recent form,
+travel. Points: 10-20-40-80-160-320.
 Data: sportsdataverse schedules (ESPN), seeds from danvk/march-madness-data and FiveThirtyEight (CC BY 4.0).
 """
 import gzip, json, math, os, sys, urllib.request
 import numpy as np
 from scipy.optimize import minimize
+from scipy.special import log_ndtr, ndtr
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "../../src/data/shared/brackets.json")
@@ -66,6 +73,60 @@ def chances(teams, w, lg, year):
             for k in (0, 1):
                 home = (teams[a][2] <= 4) - (teams[b][2] <= 4) if k and hosts else 0
                 M[k, a, b] = 0 if a == b else 1 / (1 + math.exp(-np.dot(edge(teams[a], teams[b], home), w)))
+    return M
+
+
+LINE, CARRY = 0.75, 0.4  # how much a first-round line counts, and how much of its gap with us stays with the teams
+
+
+def parts(t, lg):
+    """What a team brings: rating, last season's rating, seed, and (women) its rating from wins alone."""
+    return [t[3], t[4], -math.log(t[2])] + ([t[5]] if lg == "w" else [])
+
+
+def margin_model(past, lg, before):
+    """Points each part is worth, home court last, and how far results stray, from the tournaments before a year."""
+    X, y = [], []
+    for key, t in past.items():
+        if key[0] != lg or int(key[1:]) >= before:
+            continue
+        P = np.array([parts(x, lg) for x in t["teams"]])
+        for a, b, margin, home in t["games"]:
+            X.append([*(P[a] - P[b]), home])
+            y.append(margin)
+    X, y = np.array(X, float), np.clip(np.array(y, float), -30, 30)
+    s = X.std(0) + 1e-9
+    Z = X / s
+    w = np.linalg.solve(2 * Z.T @ Z + 40 * np.eye(Z.shape[1]), 2 * Z.T @ y) / s
+    # men's upsets are as common as the misses in points say; women's favorites hold up better than that, so theirs
+    # is fitted to who won (picked from four ways to set it, on 2010-26)
+    if lg == "m":
+        return w, float(np.std(y - X @ w))
+    off = (X @ w) * np.sign(y)
+    spread = minimize(lambda k: -log_ndtr(off * math.exp(k[0])).sum(), [-2.3], method="Nelder-Mead").x[0]
+    return w, math.exp(-spread)
+
+
+def tournament_chances(teams, model, lg, year, lines=None):
+    """The same shape as chances(), from predicted margins, with the first-round lines when they're out."""
+    w, sd = model
+    r = np.array([parts(t, lg) for t in teams]) @ w[:-1]
+    hosts = lg == "w" and year >= 2015 and year != 2021
+    h = np.array([t[2] <= 4 for t in teams]) * (w[-1] if hosts else 0.0)
+    gap = lambda x: x[:, None] - x[None]
+    first, carry = {}, np.zeros(64)
+    for g, line in enumerate(lines or []):
+        if line is None:
+            continue
+        a, b = 2 * g, 2 * g + 1
+        ours = r[a] + h[a] - r[b] - h[b]
+        first[a, b] = (1 - LINE) * ours + LINE * line
+        carry[a], carry[b] = CARRY * (line - ours), -CARRY * (line - ours)
+    E = np.array([gap(r + carry), gap(r + carry + h)])
+    for (a, b), m in first.items():
+        E[1, a, b], E[1, b, a] = m, -m
+    M = ndtr(E / sd)
+    M[:, np.arange(64), np.arange(64)] = 0
     return M
 
 
@@ -162,8 +223,8 @@ def favorites(teams, results):
     return int(round(points(out, [results]).mean()))
 
 
-def entry(teams, lg, year, past):
-    M = chances(teams, learn(past, lg, year), lg, year)
+def entry(teams, lg, year, past, lines=None):
+    M = tournament_chances(teams, margin_model(past, lg, year), lg, year, lines)
     S = chances(teams, learn(past, lg, year, SEED_ONLY), lg, year)
     R, picks = three(M, S)
     return dict(
@@ -198,14 +259,15 @@ def games_of(lg, year):
     return d
 
 
-def rate(d):
-    """Every team's rating in points against an average team, from the scores."""
+def rate(d, wins=False):
+    """Every team's rating in points against an average team, from the scores (or from who won, by 8 points each)."""
     h, a = d.home_id.astype(str).values, d.away_id.astype(str).values
     ids = sorted(set(h) | set(a))
     I = {t: i for i, t in enumerate(ids)}
     H, A = np.array([I[t] for t in h]), np.array([I[t] for t in a])
     neutral = d.neutral_site.fillna(False).astype(bool).values
-    y = np.clip((d.home_score - d.away_score).values.astype(float) - np.where(neutral, 0, 3.5), -25, 25)
+    margin, court = (d.home_score - d.away_score).values.astype(float), np.where(neutral, 0, 3.5)
+    y = np.where(margin > 0, 8.0, -8.0) - court if wins else np.clip(margin - court, -25, 25)
     n = len(ids)
     M = np.zeros((n, n))
     for r, c, v in ((H, H, 1), (A, A, 1), (H, A, -1), (A, H, -1)):
@@ -231,7 +293,7 @@ def main():
                 t = past.get(f"{lg}{year}")
                 if not t:
                     continue
-                e = entry(t["teams"], lg, year, past)
+                e = entry(t["teams"], lg, year, past, t.get("lines"))
                 e.update(results=t["results"], favorites=favorites(t["teams"], t["results"]))
                 data["past"][f"{lg}{year}"] = e
                 p = {k: int(points([b], [t["results"]])[0, 0]) for k, b in e["picks"].items()}
@@ -242,14 +304,17 @@ def main():
             now = games_of(lg, SEASON)
             now = now[now.tournament_id.astype(str).str.split(".").str[0] != "22"]
             r, names = rate(now)
-            rated[lg] = (r, rate(games_of(lg, SEASON - 1))[0], names, str(now.date.max())[:10], len(now))
+            rated[lg] = (r, rate(games_of(lg, SEASON - 1))[0], names, rate(now, wins=True)[0])
         if cmd == "fill":
             field = json.load(open(sys.argv[2]))
+            lines = field.pop("lines", {})
             for lg, rows in field.items():
-                r, prev, names, *_ = rated[lg]
+                r, prev, names, won = rated[lg]
+                posted = lines.get(lg)
+                assert not posted or len(posted) == 32, "one line per first-round game, null if not posted"
                 assert len(rows) == 64 and [x[1] for x in rows] == ORDER * 4, "field isn't in bracket order"
-                teams = [[str(x[0]), names[str(x[0])], x[1], float(r[str(x[0])]) - (x[2] if len(x) > 2 else 0), float(prev.get(str(x[0]), -10))] for x in rows]
-                data["past"][f"{lg}{SEASON}"] = e = entry(teams, lg, SEASON, past)
+                teams = [[str(x[0]), names[str(x[0])], x[1], float(r[str(x[0])]) - (x[2] if len(x) > 2 else 0), float(prev.get(str(x[0]), -10)), float(won[str(x[0])])] for x in rows]
+                data["past"][f"{lg}{SEASON}"] = e = entry(teams, lg, SEASON, past, posted)
                 print(lg, {k: [teams[i][1] for i in b[56:]] for k, b in e["picks"].items()})
     save(data)
 
