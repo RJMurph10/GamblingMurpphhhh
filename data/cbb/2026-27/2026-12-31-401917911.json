@@ -7,18 +7,18 @@
   "id": "2698",
   "abbr": "WGA",
   "name": "West Georgia Wolves",
-  "score": 64
+  "score": 74
  },
  "home": {
   "id": "288",
   "abbr": "LIP",
   "name": "Lipscomb Bisons",
-  "score": 71
+  "score": 83
  },
  "neutral": false,
  "venue": "Allen Arena",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-31T02:43:56.863Z",
@@ -933,5 +933,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 74,
+  "home": 83
+ }
 }

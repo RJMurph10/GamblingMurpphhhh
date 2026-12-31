@@ -7,18 +7,18 @@
   "id": "15",
   "abbr": "MIL",
   "name": "Milwaukee Bucks",
-  "score": 88
+  "score": 111
  },
  "home": {
   "id": "1",
   "abbr": "ATL",
   "name": "Atlanta Hawks",
-  "score": 100
+  "score": 128
  },
  "neutral": false,
  "venue": "State Farm Arena",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-31T01:43:22.440Z",
@@ -4487,5 +4487,9 @@
    "Bogoljub Markovic",
    "MIL"
   ]
+ },
+ "final": {
+  "away": 111,
+  "home": 128
  }
 }

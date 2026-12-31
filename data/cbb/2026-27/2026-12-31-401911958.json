@@ -7,18 +7,18 @@
   "id": "2348",
   "abbr": "LT",
   "name": "Louisiana Tech Bulldogs",
-  "score": 74
+  "score": 86
  },
  "home": {
   "id": "324",
   "abbr": "CCU",
   "name": "Coastal Carolina Chanticleers",
-  "score": 63
+  "score": 68
  },
  "neutral": false,
  "venue": "The HTC Center",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-30T20:52:23.166Z",
@@ -933,5 +933,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 86,
+  "home": 68
+ }
 }

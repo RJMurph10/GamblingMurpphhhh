@@ -7,18 +7,18 @@
   "id": "12",
   "abbr": "LAC",
   "name": "LA Clippers",
-  "score": 87
+  "score": 123
  },
  "home": {
   "id": "5",
   "abbr": "CLE",
   "name": "Cleveland Cavaliers",
-  "score": 105
+  "score": 135
  },
  "neutral": false,
  "venue": "Rocket Arena",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-31T01:43:22.440Z",
@@ -3657,5 +3657,9 @@
    "Keaton Wagler",
    "LAC"
   ]
+ },
+ "final": {
+  "away": 123,
+  "home": 135
  }
 }

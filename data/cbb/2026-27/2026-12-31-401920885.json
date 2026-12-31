@@ -7,18 +7,18 @@
   "id": "294",
   "abbr": "JAX",
   "name": "Jacksonville Dolphins",
-  "score": 70
+  "score": 76
  },
  "home": {
   "id": "250",
   "abbr": "UTA",
   "name": "UT Arlington Mavericks",
-  "score": 62
+  "score": 65
  },
  "neutral": false,
  "venue": "College Park Center",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-31T02:43:56.863Z",
@@ -934,5 +934,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 76,
+  "home": 65
+ }
 }
