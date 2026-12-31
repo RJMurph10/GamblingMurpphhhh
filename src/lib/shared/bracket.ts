@@ -21,7 +21,6 @@ export interface BracketEntry {
 }
 export interface BracketData {
   past: Record<string, BracketEntry>;
-  now: Record<string, { day: string; teams: [string, string, number][] }>;
 }
 
 export const MAX_POINTS = 1920;

@@ -1,8 +1,9 @@
 """March Madness brackets, men's and women's.
 
   python3 scripts/bracket/bracket.py past           rebuild every past bracket (backtest, each year learned from earlier years only)
-  python3 scripts/bracket/bracket.py now            today's team ratings for the coming tournament
   python3 scripts/bracket/bracket.py fill FIELD.json   fill in this year's brackets once the field is out
+
+The odds before the field is out are in futures.py.
 
 FIELD.json: {"m": [64 entries], "w": [...]}, each entry [espn team id, seed], region by region in bracket order
 (1,16,8,9,5,12,4,13,6,11,3,14,7,10,2,15); regions 1 and 2 meet in the Final Four, as do 3 and 4. The 2027
@@ -177,14 +178,20 @@ def load_past():
     return json.load(gzip.open(os.path.join(HERE, "tournaments.json.gz"), "rt"))
 
 
-def games_of(lg, year):
+def raw_games(lg, year):
     import pandas as pd
 
     name, sex = ("mbb", "mens") if lg == "m" else ("wbb", "womens")
     path = f"/tmp/{name}_{year}.parquet"
     base = "https://github.com/sportsdataverse/sportsdataverse-data/releases/download"
     urllib.request.urlretrieve(f"{base}/espn_{sex}_college_basketball_schedules/{name}_schedule_{year}.parquet", path)
-    d = pd.read_parquet(path)
+    return pd.read_parquet(path)
+
+
+def games_of(lg, year):
+    import pandas as pd
+
+    d = raw_games(lg, year)
     for c in ("home_score", "away_score"):
         d[c] = pd.to_numeric(d[c], errors="coerce").fillna(0)
     d = d[(d.home_score + d.away_score > 0) & d.status_type_completed.fillna(False).astype(bool)].drop_duplicates("id")
@@ -236,16 +243,7 @@ def main():
             now = now[now.tournament_id.astype(str).str.split(".").str[0] != "22"]
             r, names = rate(now)
             rated[lg] = (r, rate(games_of(lg, SEASON - 1))[0], names, str(now.date.max())[:10], len(now))
-        if cmd == "now":
-            data["now"] = {}
-            for lg, (r, prev, names, day, n) in rated.items():
-                w = learn(past, lg, SEASON)
-                # the seed isn't known yet, so this is the rating and last season's only
-                score = {t: x + prev.get(t, -10) * w[1] / w[0] for t, x in r.items()}
-                top = sorted(score, key=lambda t: -score[t])[:16]
-                data["now"][lg] = dict(day=day, teams=[[t, names[t], round(float(r[t]), 1)] for t in top])
-                print(lg, day, n, "games", [(names[t], round(float(r[t]), 1), round(float(prev.get(t, -10)), 1)) for t in top])
-        else:
+        if cmd == "fill":
             field = json.load(open(sys.argv[2]))
             for lg, rows in field.items():
                 r, prev, names, *_ = rated[lg]

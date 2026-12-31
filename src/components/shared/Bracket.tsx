@@ -1,11 +1,11 @@
 /**
- * The March Madness page, men's and women's: three brackets a year (safe, balanced, upsets), region by region. Past
+ * March Madness brackets, men's and women's: three brackets a year (safe, balanced, upsets), region by region. Past
  * years are a backtest, filled in from what was known before the first game; the coming one fills in on Selection
  * Sunday (scripts/bracket/bracket.py).
  */
 import { useState } from "react";
 import raw from "@/data/shared/brackets.json";
-import { PageTitle, Panel, PanelHeader, StatCard } from "@/components/shared/booth";
+import { Panel, PanelHeader, StatCard } from "@/components/shared/booth";
 import { SeasonSelect } from "@/components/shared/SeasonSelect";
 import { TeamIcon } from "@/components/shared/TeamText";
 import {
@@ -38,7 +38,15 @@ const ABOUT: Record<Version, string> = {
 const ROUNDS = ["First round", "Second round", "Sweet 16", "Elite Eight"];
 const pct = (n: number) => (n > 0 && n < 1 ? "<1%" : `${Math.round(n)}%`);
 
-function Logo({ id, name, className }: { id: string; name: string; className?: string }) {
+export function SchoolLogo({
+  id,
+  name,
+  className,
+}: {
+  id: string;
+  name: string;
+  className?: string;
+}) {
   return (
     <TeamIcon
       team={{
@@ -51,7 +59,7 @@ function Logo({ id, name, className }: { id: string; name: string; className?: s
   );
 }
 
-function Tabs<T extends string | number>({
+export function Tabs<T extends string | number>({
   label,
   value,
   onChange,
@@ -111,7 +119,7 @@ function Side({
   return (
     <div className="flex h-7 items-center gap-1.5 px-2 text-xs">
       <span className="w-4 shrink-0 text-right font-mono text-[10px] text-faint">{seed}</span>
-      <Logo id={id} name={name} className="size-4" />
+      <SchoolLogo id={id} name={name} className="size-4" />
       <span className={`min-w-0 flex-1 truncate ${color}`}>{name}</span>
       {picked ? (
         <span className="font-mono text-[10px] tabular-nums text-mute">
@@ -199,48 +207,15 @@ function FinalFour({ entry, picks }: { entry: BracketEntry; picks: number[] }) {
   );
 }
 
-function Upcoming({ league }: { league: BracketLeague }) {
-  const now = DATA.now[leagueKey(league)];
+function Upcoming() {
   return (
-    <>
-      <Panel className="mb-4">
-        <p className="text-sm">
-          The {NEXT.year} brackets fill in once the field is set on Selection Sunday, {NEXT.day}.
-          Pick a past year above to see how each version did.
-        </p>
-      </Panel>
-      {now ? (
-        <Panel padded={false}>
-          <PanelHeader
-            title="Strongest right now"
-            aside={
-              <span className="text-xs text-mute">
-                Through{" "}
-                {new Date(`${now.day}T12:00:00Z`).toLocaleDateString("en-US", {
-                  month: "short",
-                  day: "numeric",
-                  timeZone: "UTC",
-                })}
-              </span>
-            }
-          />
-          <ol className="divide-y divide-line/10">
-            {now.teams.map(([id, name, rating], i) => (
-              <li key={id} className="flex items-center gap-3 px-4 py-2 text-sm">
-                <span className="w-5 text-right font-mono text-xs text-faint">{i + 1}</span>
-                <Logo id={id} name={name} className="size-6" />
-                <span className="flex-1">{name}</span>
-                <span className="font-mono tabular-nums">+{rating.toFixed(1)}</span>
-              </li>
-            ))}
-          </ol>
-          <p className="border-t border-line/10 px-4 py-3 text-xs text-mute">
-            Points better than an average team this season. The order also counts last season&apos;s
-            rating.
-          </p>
-        </Panel>
-      ) : null}
-    </>
+    <Panel>
+      <p className="text-sm">
+        The {NEXT.year} brackets fill in once the field is set on Selection Sunday, {NEXT.day}.
+        Until then the Odds tab has every team&apos;s chances. Pick a past year above to see how
+        each version did.
+      </p>
+    </Panel>
   );
 }
 
@@ -295,7 +270,8 @@ const Backtest = () => (
   <span className="rounded-md bg-line/10 px-2 py-0.5 text-[11px] text-mute">Backtest</span>
 );
 
-export function BracketPage({ league }: { league: BracketLeague }) {
+/** The Futures tab's Bracket view. */
+export function BracketView({ league }: { league: BracketLeague }) {
   const past = yearsOf(DATA, league);
   const years = past.includes(NEXT.year) ? past : [NEXT.year, ...past];
   const [year, setYear] = useState(years[0]!);
@@ -309,10 +285,6 @@ export function BracketPage({ league }: { league: BracketLeague }) {
   const winner = entry?.results ? entry.teams[entry.results[62]!]! : null;
   return (
     <>
-      <PageTitle
-        eyebrow={league === "cbb" ? "Men's college basketball" : "Women's college basketball"}
-        title="Bracket"
-      />
       <SeasonSelect
         label="Year"
         value={String(year)}
@@ -332,7 +304,7 @@ export function BracketPage({ league }: { league: BracketLeague }) {
             <Panel>
               <p className="label-mono">Our champion</p>
               <p className="mt-2 flex items-center gap-2 font-semibold">
-                <Logo id={champion[0]} name={champion[1]} className="size-7" />
+                <SchoolLogo id={champion[0]} name={champion[1]} className="size-7" />
                 <span className="min-w-0 truncate">{champion[1]}</span>
               </p>
               <p className="mt-1 text-xs text-mute">
@@ -343,7 +315,7 @@ export function BracketPage({ league }: { league: BracketLeague }) {
               <Panel>
                 <p className="label-mono">Who won</p>
                 <p className="mt-2 flex items-center gap-2 font-semibold">
-                  <Logo id={winner[0]} name={winner[1]} className="size-7" />
+                  <SchoolLogo id={winner[0]} name={winner[1]} className="size-7" />
                   <span className="min-w-0 truncate">{winner[1]}</span>
                 </p>
                 <p className="mt-1 text-xs text-mute">
@@ -377,7 +349,7 @@ export function BracketPage({ league }: { league: BracketLeague }) {
                 return {
                   value: r,
                   name: `${name}'s region`,
-                  label: <Logo id={id} name={name} className="size-6" />,
+                  label: <SchoolLogo id={id} name={name} className="size-6" />,
                 };
               }),
               { value: 4, name: "Final Four", label: "Final 4" },
@@ -400,7 +372,7 @@ export function BracketPage({ league }: { league: BracketLeague }) {
           </Panel>
         </>
       ) : (
-        <Upcoming league={league} />
+        <Upcoming />
       )}
       <History league={league} />
     </>
