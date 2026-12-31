@@ -6,6 +6,7 @@ name: CFB big favorites
 on:
   schedule:
     - cron: "26 13,17,21 * 8-12 *"
+    - cron: "26 19,23 * 8-12 6" # Saturdays: late lines and early results
     - cron: "26 5 * 8-12 0" # Saturday's results
   push:
     branches: [main]

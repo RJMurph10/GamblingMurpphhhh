@@ -90,6 +90,8 @@ function standing(b: TopBet, g: TodayGame, stats?: LiveProps["stats"]) {
     return { kind: "count" as const, over: side === "over", line, value: v, seen: mine.length > 0 };
   }
   const { away, home } = g;
+  // the scoreboard only has the full score: these are graded from the quarters (cfb/big-favorites.ts)
+  if (market === "half") return null;
   if (away.score === null || home.score === null) return null;
   if (market === "total") {
     const team = side === "home" || side === "away";

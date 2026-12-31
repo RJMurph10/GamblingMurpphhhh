@@ -13,6 +13,8 @@ import { getNflHistory } from "@/lib/shared/history.functions";
 import { pastRunsReady, readHistory, runModelWithHistory } from "@/lib/nfl/model-history";
 import { useKickoffForecasts } from "@/components/nfl/WatchList";
 import { runCfbModel } from "@/lib/cfb/cfb-model";
+import { bigFavoriteTop } from "@/lib/cfb/big-favorites";
+import { useFavoriteBets } from "@/components/cfb/use-big-favorites";
 import { useCfbPriorSeason, useCfbSchedule } from "@/lib/cfb/use-cfb";
 import { summarizeNba } from "@/lib/nba/nba-model";
 import { useNbaModelRows, useNbaSchedule } from "@/lib/nba/use-nba";
@@ -206,7 +208,8 @@ export function CfbProbe({ report }: { report: Report }) {
   const { games, isLoading } = useCfbSchedule(false);
   const prior = useCfbPriorSeason();
   const props = useCfbPropPicks();
-  const ready = !isLoading && games.length > 0 && !props.loading;
+  const big = useFavoriteBets(games);
+  const ready = !isLoading && games.length > 0 && !props.loading && !big.loading;
   const value = useMemo(() => {
     if (!ready) return null;
     const rows = runCfbModel(games, prior);
@@ -214,14 +217,16 @@ export function CfbProbe({ report }: { report: Report }) {
     const dates = games.map((g) => g.kickoffIso ?? "").filter(Boolean);
     return withProps(
       "cfb",
-      bets.overall,
-      weekPoints(bets.unitsByWeek, games),
+      recOf(addTallies(tallyOf(bets.overall), big.record.all)),
+      weekPoints(bets.unitsByWeek, games).map(
+        ([t, u]) => [t, u + big.record.before(t + 86_400_000).u] as [number, number],
+      ),
       props.picks,
       seasonOf(dates),
-      footballDays(rows),
-      topFromLines("cfb", footballLines(rows)),
+      addDays(footballDays(rows), big.record.days),
+      [...topFromLines("cfb", footballLines(rows)), ...bigFavoriteTop(big.placed)],
     );
-  }, [ready, games, prior, props.picks]);
+  }, [ready, games, prior, props.picks, big.record, big.placed]);
   useReport(ready, value, report);
   return null;
 }
