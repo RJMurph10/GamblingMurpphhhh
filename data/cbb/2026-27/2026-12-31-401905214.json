@@ -7,18 +7,18 @@
   "id": "2448",
   "abbr": "NCAT",
   "name": "North Carolina A&T Aggies",
-  "score": 61
+  "score": 74
  },
  "home": {
   "id": "2210",
   "abbr": "ELON",
   "name": "Elon Phoenix",
-  "score": 55
+  "score": 65
  },
  "neutral": false,
  "venue": "Schar Center",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-30T20:52:23.166Z",
@@ -649,5 +649,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 74,
+  "home": 65
+ }
 }

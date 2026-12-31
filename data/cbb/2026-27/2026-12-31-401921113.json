@@ -7,18 +7,18 @@
   "id": "2453",
   "abbr": "UNA",
   "name": "North Alabama Lions",
-  "score": 57
+  "score": 73
  },
  "home": {
   "id": "91",
   "abbr": "BELL",
   "name": "Bellarmine Knights",
-  "score": 56
+  "score": 63
  },
  "neutral": false,
  "venue": "Knights Hall",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-31T02:43:56.863Z",
@@ -934,5 +934,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 73,
+  "home": 63
+ }
 }

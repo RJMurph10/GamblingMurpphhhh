@@ -7,18 +7,18 @@
   "id": "526",
   "abbr": "FGCU",
   "name": "Florida Gulf Coast Eagles",
-  "score": 64
+  "score": 67
  },
  "home": {
   "id": "2110",
   "abbr": "CARK",
   "name": "Central Arkansas Bears",
-  "score": 50
+  "score": 64
  },
  "neutral": false,
  "venue": "Farris Center",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-31T02:43:56.863Z",
@@ -933,5 +933,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 67,
+  "home": 64
+ }
 }

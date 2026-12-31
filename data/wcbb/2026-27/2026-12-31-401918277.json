@@ -7,18 +7,18 @@
   "id": "259",
   "abbr": "VT",
   "name": "Virginia Tech Hokies",
-  "score": 81
+  "score": 98
  },
  "home": {
   "id": "221",
   "abbr": "PITT",
   "name": "Pittsburgh Panthers",
-  "score": 58
+  "score": 70
  },
  "neutral": false,
  "venue": "Petersen Events Center",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-31T13:28:59.633Z",
@@ -933,5 +933,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 98,
+  "home": 70
+ }
 }

@@ -7,18 +7,18 @@
   "id": "52",
   "abbr": "FSU",
   "name": "Florida State Seminoles",
-  "score": 53
+  "score": 76
  },
  "home": {
   "id": "59",
   "abbr": "GT",
   "name": "Georgia Tech Yellow Jackets",
-  "score": 59
+  "score": 82
  },
  "neutral": false,
  "venue": "McCamish Pavilion",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-31T17:20:30.142Z",
@@ -933,5 +933,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 76,
+  "home": 82
+ }
 }

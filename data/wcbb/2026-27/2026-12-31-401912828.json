@@ -7,18 +7,18 @@
   "id": "251",
   "abbr": "TEX",
   "name": "Texas Longhorns",
-  "score": 47
+  "score": 70
  },
  "home": {
   "id": "61",
   "abbr": "UGA",
   "name": "Georgia Lady Bulldogs",
-  "score": 35
+  "score": 50
  },
  "neutral": false,
  "venue": "Stegeman Coliseum",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-31T13:28:59.633Z",
@@ -934,5 +934,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 70,
+  "home": 50
+ }
 }
