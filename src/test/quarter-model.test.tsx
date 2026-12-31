@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { GameQuarters, QuarterPicks } from "@/components/nfl/QuarterModel";
-import { nflSeasonOf, quarterGame, type QuarterFile } from "@/lib/nfl/quarter-model";
+import { nflSeasonOf, passUnders, quarterGame, type QuarterFile } from "@/lib/nfl/quarter-model";
 
 const state = vi.hoisted(() => ({ data: null as unknown }));
 vi.mock("@tanstack/react-query", () => ({ useQuery: () => ({ data: state.data }) }));
@@ -111,5 +111,21 @@ describe("NFL quarter model", () => {
     render(<QuarterPicks />);
     expect(screen.getByText("Jahmyr Gibbs")).toBeTruthy();
     expect(screen.getByText("Finished with 12")).toBeTruthy();
+  });
+
+  it("keeps a record of passing yards unders alone", () => {
+    const pick = { ...file.picks[0]!, stat: "py" as const, side: "under" as const };
+    const r = passUnders({
+      ...file,
+      picks: [
+        { ...pick, result: "win", units: 0.9 },
+        { ...pick, result: "loss", units: -1 },
+        { ...pick, side: "over", result: "win", units: 1 },
+        { ...pick, stat: "ry", result: "win", units: 1 },
+        pick,
+      ],
+    });
+    expect([r.wins, r.losses, r.open.length]).toEqual([1, 1, 1]);
+    expect(r.units).toBeCloseTo(-0.1);
   });
 });

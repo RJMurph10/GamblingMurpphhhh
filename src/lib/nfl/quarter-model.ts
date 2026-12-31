@@ -103,3 +103,20 @@ export function useQuarterModel(season: number) {
     retry: 1,
   });
 }
+
+/** Passing yards unders among the quarter picks: tracked as their own lead. Backtest at first prices, 2025-26. */
+export const PASS_UNDERS = {
+  name: "QB passing yards under in a quarter or half, our picks",
+  past: [42, 22, 24.4],
+};
+
+export function passUnders(file: QuarterFile | null | undefined) {
+  const picks = (file?.picks ?? []).filter((p) => p.stat === "py" && p.side === "under");
+  const count = (r: QuarterPick["result"]) => picks.filter((p) => p.result === r).length;
+  return {
+    wins: count("win"),
+    losses: count("loss"),
+    units: picks.reduce((sum, p) => sum + (p.units ?? 0), 0),
+    open: picks.filter((p) => !p.result),
+  };
+}

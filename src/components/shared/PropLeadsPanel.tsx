@@ -13,6 +13,7 @@ import {
   type LeadPick,
   type LeadRecord,
 } from "@/lib/shared/prop-leads";
+import { nflSeasonOf, PASS_UNDERS, passUnders, useQuarterModel } from "@/lib/nfl/quarter-model";
 import { getPropLeads } from "@/lib/shared/prop-leads.functions";
 
 const odds = (p: number) => (p > 0 ? `+${p}` : `−${-p}`);
@@ -64,6 +65,43 @@ function PickRow({ p }: { p: LeadPick }) {
         </p>
       </div>
     </li>
+  );
+}
+
+/** Passing yards unders from the NFL quarter model: their own record beside the rules. */
+function PassUndersRow() {
+  const { data } = useQuarterModel(nflSeasonOf());
+  const r = passUnders(data);
+  const [w, l, roi] = PASS_UNDERS.past as [number, number, number];
+  return (
+    <tr>
+      <td className="px-4 py-2 text-[13px] leading-snug">
+        {PASS_UNDERS.name}
+        {r.open.length ? (
+          <span className="block text-[11px] text-mute">
+            Open now: {r.open.map((p) => p.name).join(", ")}
+          </span>
+        ) : null}
+      </td>
+      <td className="whitespace-nowrap px-2 py-2 text-right font-mono text-[11px]">
+        {r.wins + r.losses ? (
+          <>
+            {r.wins}-{r.losses}
+            <span
+              className={`block ${r.units > 0 ? "text-win" : r.units < 0 ? "text-loss" : "text-mute"}`}
+            >
+              {signed(r.units)}u
+            </span>
+          </>
+        ) : (
+          <span className="text-faint">—</span>
+        )}
+      </td>
+      <td className="whitespace-nowrap px-4 py-2 text-right font-mono text-[11px] text-mute">
+        {w}-{l}
+        <span className="block text-faint">{signed(roi)}% · 2025–26</span>
+      </td>
+    </tr>
   );
 }
 
@@ -152,6 +190,7 @@ export function PropLeadsPanel({ league }: { league: LeadLeague }) {
                 </tr>
               );
             })}
+            {league === "nfl" ? <PassUndersRow /> : null}
           </tbody>
         </table>
       </div>
