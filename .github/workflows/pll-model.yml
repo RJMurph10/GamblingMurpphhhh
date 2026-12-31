@@ -6,6 +6,9 @@ name: PLL model
 on:
   schedule:
     - cron: "17 13 * 5-9 1"
+  push: # a merged change to the model rebuilds its record
+    branches: [main]
+    paths: [scripts/pll/model.py]
   workflow_dispatch:
 
 permissions:

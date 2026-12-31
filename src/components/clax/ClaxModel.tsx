@@ -252,10 +252,10 @@ export function ClaxModelRecord() {
         <RecordTable f={f} rules={rules} book="record" />
         <p className="border-t border-line/10 px-4 py-2 font-mono text-[10px] text-faint">
           One total and one side a game, 1 unit at DraftKings&apos; posted price. Model totals are
-          graded on fits that never saw that season. Indoor games (the Syracuse dome, games moved
-          indoors) don&apos;t count as cold. Upcoming games use the faceoff-hour forecast (up to 15
-          days out), so a cold pick can change as the forecast does; past games are graded on the
-          measured weather.
+          graded with fits on earlier seasons only, so they start in 2024. Indoor games (the
+          Syracuse dome, games moved indoors) don&apos;t count as cold. Upcoming games use the
+          faceoff-hour forecast (up to 15 days out), so a cold pick can change as the forecast does;
+          past games are graded on the measured weather.
         </p>
       </Panel>
       {f.original ? (

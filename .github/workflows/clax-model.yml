@@ -6,6 +6,9 @@ name: College lacrosse model
 on:
   schedule:
     - cron: "23 11 * 2-6 *"
+  push: # a merged change to the model rebuilds its record
+    branches: [main]
+    paths: [scripts/clax/model.py]
   workflow_dispatch:
 
 permissions:

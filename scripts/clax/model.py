@@ -13,8 +13,8 @@ Writes clax/model-v2.json (model.json was the first version, before the tiers):
           every: the every-game picks like the NFL model — [predicted home margin, winner side, result,
           spread side, result, over/under, result] (a best bet on the game sets its side)
           picks: [rule, side, line, price, result] — side "over"/"under"/"home"/"away"; result 1 win,
-          0 loss, 0.5 push, null not played. History (2023-2026) uses leave-one-season-out predictions,
-          so no season is graded on a fit that saw it.
+          0 loss, 0.5 push, null not played. Each past season uses predictions learned from
+          earlier seasons only.
   teams   each team's current-season rates (for the site to predict games with no saved line yet)
   record  per rule and season: wins, losses, pushes, units at the posted price
   every   every-game picks by season: winner / ats / ou → [wins, losses, pushes]
@@ -269,11 +269,13 @@ def predict(m, g):
 
 
 full = fit(train)
-by_season = {y: fit([g for g in train if g["season"] != y]) for y in sorted({g["season"] for g in train})}
+# a finished season is graded with a model that learned only from the seasons before it, as it would have been live
+# (until Dec 31, 2026 it left out just the season being graded). The first season has nothing to learn from.
+prior = {y: fit([g for g in train if g["season"] < y]) for y in sorted({g["season"] for g in train})[1:]}
 
 # ---------- sides model: every game's winner and spread pick, like the NFL model ----------
 # Ridge on the home team's result against the spread (margin + spread) from the gap between the two
-# teams' season-to-date rates; predicted home margin = −spread + that. Graded leave-one-season-out.
+# teams' season-to-date rates; predicted home margin = −spread + that. Graded like the totals: earlier seasons only.
 SIDE_FEATS = ["spread", "d_gf", "d_ga", "d_shp", "d_sv", "d_fo", "d_to", "d_clr"]
 SIDE_LAMBDA = 200.0
 
@@ -307,7 +309,7 @@ def side_predict(m, g):
 
 
 side_full = side_fit(train)
-side_by = {y: side_fit([g for g in train if g["season"] != y]) for y in sorted({g["season"] for g in train})}
+side_prior = {y: side_fit([g for g in train if g["season"] < y]) for y in sorted({g["season"] for g in train})[1:]}
 
 
 def pay(price):
@@ -325,8 +327,8 @@ full_rec = {}  # every-game picks: kind → season → [wins, losses, pushes]
 record = {}
 original = {}
 for g in lined:
-    if minn(g) >= 4:
-        m = by_season.get(g["season"], full) if g["state"] == "final" else full
+    m = prior.get(g["season"]) if g["state"] == "final" else full
+    if minn(g) >= 4 and m:
         pt = g["total"] + predict(m, g)
     else:
         pt = None
@@ -391,7 +393,7 @@ for g in lined:
     # every-game picks (like the NFL model): winner, side against the spread, over/under
     every = None
     if pt is not None:
-        sm = side_by.get(g["season"], side_full) if g["state"] == "final" else side_full
+        sm = side_prior[g["season"]] if g["state"] == "final" else side_full
         ats = side_predict(sm, g)  # home result vs the spread
         pm = -g["spread"] + ats  # predicted home margin
         win_home = pm > 0 if pm != 0 else g["spread"] <= 0

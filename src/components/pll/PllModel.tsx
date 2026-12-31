@@ -217,8 +217,8 @@ export function PllModelRecord() {
       </div>
       <p className="border-t border-line/10 px-4 py-2 font-mono text-[10px] text-faint">
         Early model, small samples (about 40 lined games a season). Moneylines at the saved price;
-        totals at DraftKings&apos; price or −115. Model totals are graded on fits that never saw
-        that season.
+        totals at DraftKings&apos; price or −115. The model learns from earlier seasons only, so its
+        picks start in 2024.
       </p>
     </Panel>
   );

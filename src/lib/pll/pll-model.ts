@@ -61,12 +61,18 @@ export type PllEvery = [
 ];
 
 export const PLL_RULES: Record<PllRule, { name: string; what: string }> = {
-  model: { name: "Model total", what: "Totals model 1+ goal off the posted total" },
-  hot: { name: "Hot over", what: "85°F+ at faceoff → over (when the model has no pick)" },
-  altitude: { name: "Altitude under", what: "Denver or Salt Lake City → under" },
+  model: {
+    name: "Model total",
+    what: "Totals model 1+ goal off the posted total, when no rule applies",
+  },
+  hot: { name: "Hot over", what: "85°F+ at faceoff → over" },
+  altitude: {
+    name: "Altitude under",
+    what: "Denver or Salt Lake City → under, when neither of the two above",
+  },
   "faceoff-under": {
     name: "Faceoff under",
-    what: "Since 2024: a 10+ point faceoff gap → under, when no stronger total pick",
+    what: "Since 2024: a 10+ point faceoff gap → under, unless it's 85°F+",
   },
   "home-dog": {
     name: "Home underdog",
