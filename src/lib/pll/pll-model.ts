@@ -5,6 +5,7 @@
  * Early: about 40 lined games a season. Research: GamblingNFL project doc claude/pll-model.md.
  */
 import { useQuery } from "@tanstack/react-query";
+import { fetchJson } from "@/lib/shared/fetch-json";
 
 const FILE =
   "https://raw.githubusercontent.com/RJMurph10/GamblingMurpphhhh/props-site/pll/model.json";
@@ -84,14 +85,7 @@ export const PLL_RULES: Record<PllRule, { name: string; what: string }> = {
 export function usePllModel() {
   return useQuery({
     queryKey: ["pll-model"],
-    queryFn: async (): Promise<PllModelFile | null> => {
-      try {
-        const r = await fetch(FILE);
-        return r.ok ? ((await r.json()) as PllModelFile) : null;
-      } catch {
-        return null;
-      }
-    },
+    queryFn: () => fetchJson<PllModelFile>(FILE),
     staleTime: 30 * 60_000,
   });
 }

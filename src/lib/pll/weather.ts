@@ -3,6 +3,7 @@
  * game id → [°F, precipitation in, wind mph, gusts mph, WMO code, indoor flag].
  */
 import { useQuery } from "@tanstack/react-query";
+import { fetchJson } from "@/lib/shared/fetch-json";
 import { weatherText } from "@/lib/clax/clax";
 
 const FILE =
@@ -13,14 +14,7 @@ type Row = [number | null, number | null, number | null, number | null, number |
 export function usePllWeather() {
   return useQuery({
     queryKey: ["pll-weather"],
-    queryFn: async (): Promise<Record<string, Row> | null> => {
-      try {
-        const r = await fetch(FILE);
-        return r.ok ? ((await r.json()) as { games: Record<string, Row> }).games : null;
-      } catch {
-        return null;
-      }
-    },
+    queryFn: async () => (await fetchJson<{ games: Record<string, Row> }>(FILE))?.games ?? null,
     staleTime: 6 * 3_600_000,
   });
 }

@@ -5,7 +5,7 @@
 import { starsLive, TIER_RULES, type TierRuleId } from "@/lib/shared/star-tiers";
 import { GameBestBets } from "@/components/shared/GameBestBets";
 import { Panel, PanelHeader } from "@/components/shared/booth";
-import { ModelPulseCards } from "@/components/shared/ModelPulse";
+import { ModelPulseCards, ModelPulseError } from "@/components/shared/ModelPulse";
 import type { ClaxGame } from "@/lib/clax/clax";
 import {
   ORIGINAL_RULES,
@@ -322,6 +322,7 @@ function EveryPicks({ game, every }: { game: ClaxGame; every: ClaxEvery }) {
 export function ClaxModelPulse({ season }: { season: number }) {
   const q = useClaxModel();
   const f = q.data;
+  if (!f && q.isError) return <ModelPulseError onRetry={() => void q.refetch()} />;
   if (!f?.every) return null;
   const have = Object.keys(f.every.winner ?? {}).sort();
   const s = have.includes(String(season)) ? String(season) : have[have.length - 1];

@@ -2,7 +2,7 @@
  * The NFL-style model row for a dashboard: the model's winner, totals and cover records for the season,
  * and the ★ best bets in units. Used by the lacrosse dashboards (GamblingCLAX, GamblingPLL).
  */
-import { StatCard } from "@/components/shared/booth";
+import { Panel, StatCard } from "@/components/shared/booth";
 
 export interface WLP {
   w: number;
@@ -76,5 +76,17 @@ export function ModelPulseCards({
         tone={best.w + best.l ? (best.u >= 0 ? "win" : "loss") : "mute"}
       />
     </div>
+  );
+}
+
+/** In the cards' place when the model file couldn't be loaded. */
+export function ModelPulseError({ onRetry }: { onRetry: () => void }) {
+  return (
+    <Panel className="mb-6">
+      <p className="text-sm">The model&apos;s record didn&apos;t load.</p>
+      <button type="button" onClick={onRetry} className="mt-2 text-sm font-semibold text-acc">
+        Try again
+      </button>
+    </Panel>
   );
 }

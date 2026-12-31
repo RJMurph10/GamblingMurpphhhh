@@ -4,6 +4,7 @@
  * are worked out on the page the way each dashboard does (components/home/HomeModelProbes.tsx).
  */
 import { useQuery } from "@tanstack/react-query";
+import { fetchJson } from "@/lib/shared/fetch-json";
 import { daysOfBets, type Days } from "@/lib/shared/calendar";
 import type { TopBet } from "@/lib/shared/top-bets";
 import PLL_2026 from "@/data/pll-2026-schedule.json";
@@ -35,15 +36,6 @@ export function seasonLabel(now = new Date()) {
   const y = now.getUTCFullYear();
   const start = now.getUTCMonth() >= 6 ? y : y - 1;
   return `${start}-${String(start + 1).slice(2)}`;
-}
-
-async function getJson<T>(url: string): Promise<T | null> {
-  try {
-    const r = await fetch(url);
-    return r.ok ? ((await r.json()) as T) : null;
-  } catch {
-    return null;
-  }
 }
 
 type Pick = [string, string, number, number | null, number | null, string];
@@ -116,9 +108,9 @@ async function loadModels(): Promise<HomeModels> {
   let year = lacrosseYear();
   const load = (y: string) =>
     Promise.all([
-      getJson<ModelFile>(`${RAW}/clax/model-v2.json`),
-      getJson<{ games?: [string, string][] } | [string, string][]>(`${RAW}/clax/ncaa-${y}.json`),
-      getJson<ModelFile>(`${RAW}/pll/model.json`),
+      fetchJson<ModelFile>(`${RAW}/clax/model-v2.json`),
+      fetchJson<{ games?: [string, string][] } | [string, string][]>(`${RAW}/clax/ncaa-${y}.json`),
+      fetchJson<ModelFile>(`${RAW}/pll/model.json`),
     ]);
   let [clax, ncaa, pll] = await load(year);
   // before a new season has a schedule, stay on the last one

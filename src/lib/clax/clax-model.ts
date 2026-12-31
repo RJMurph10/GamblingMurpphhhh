@@ -7,6 +7,7 @@
  * file doesn't have yet (this season's upcoming games) is predicted here from the teams' current rates.
  */
 import { useQuery } from "@tanstack/react-query";
+import { fetchJson } from "@/lib/shared/fetch-json";
 import type { ClaxGame } from "./clax";
 
 const FILE =
@@ -132,14 +133,7 @@ export const ORIGINAL_RULES: Record<ClaxOriginalRule, { name: string; what: stri
 export function useClaxModel() {
   return useQuery({
     queryKey: ["clax-model"],
-    queryFn: async (): Promise<ClaxModelFile | null> => {
-      try {
-        const r = await fetch(FILE);
-        return r.ok ? ((await r.json()) as ClaxModelFile) : null;
-      } catch {
-        return null;
-      }
-    },
+    queryFn: () => fetchJson<ClaxModelFile>(FILE),
     staleTime: 30 * 60_000,
   });
 }

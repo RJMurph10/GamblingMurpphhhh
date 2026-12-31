@@ -4,7 +4,7 @@
 import { starsOf, TIER_RULES, type TierRuleId } from "@/lib/shared/star-tiers";
 import { GameBestBets } from "@/components/shared/GameBestBets";
 import { Panel, PanelHeader } from "@/components/shared/booth";
-import { ModelPulseCards } from "@/components/shared/ModelPulse";
+import { ModelPulseCards, ModelPulseError } from "@/components/shared/ModelPulse";
 import type { PllGame, PllTeam } from "@/lib/pll/pll";
 import {
   PLL_RULES,
@@ -259,6 +259,7 @@ function EveryPicks({ every, away, home }: { every: PllEvery; away?: PllTeam; ho
 export function PllModelPulse({ season }: { season: number }) {
   const q = usePllModel();
   const f = q.data;
+  if (!f && q.isError) return <ModelPulseError onRetry={() => void q.refetch()} />;
   if (!f?.every) return null;
   const have = Object.keys(f.every.winner ?? {}).sort();
   const s = have.includes(String(season)) ? String(season) : have[have.length - 1];
