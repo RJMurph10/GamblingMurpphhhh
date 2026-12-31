@@ -12,16 +12,17 @@ Writes pll/model.json:
           spread side, result, over/under, result, home spread, total] (a total best bet sets the
           over/under)
           picks: [rule, side, line, price, result, tier]; side "over"/"under"/"home"/"away"; result 1 win,
-          0 loss, 0.5 push, null not played. History (2023-2026) uses leave-one-season-out fits.
+          0 loss, 0.5 push, null not played. Each past season is graded with fits on earlier seasons only.
   record  per rule and season: [wins, losses, pushes, units]
   every   every-game picks by season: winner / ats / ou → [wins, losses, pushes]
 
 Tiers come from each rule's own record (owner, Dec 20): ★★ positive in all 4 seasons 2023-2026, ★ in
 3 of 4, else lean (research doc claude/pll-model.md). Samples are small (~40 lined games a season), so
 this is an early model. The rules:
-  model     totals model 1+ goal off the posted total → over / under
-  hot       85°F+ at faceoff → over (when there's no model pick)
-  altitude  Denver / Salt Lake City → under (when no model pick and not hot)
+  model     totals model 1+ goal off the posted total → over / under (only when no rule above applies)
+  hot       85°F+ at faceoff → over
+  faceoff-under  since 2024: a 10+ point faceoff gap → under (when not hot)
+  altitude  Denver / Salt Lake City → under (when neither of those)
   home-dog  regular season: the listed home team as a moneyline underdog, only when a roster edge agrees
             (owner, Dec 20): its biggest one-college group is 3+ players bigger, or 15%+ less of its dressed
             roster played for it last season (a rebuilt roster). Needs both clubs' roster graphics
@@ -48,9 +49,11 @@ FO_UNDER = os.environ.get("FO_UNDER", "1") == "1"
 FO_SETS_EVERY = os.environ.get("FO_SETS_EVERY", "1") == "1"
 # when two rules want the same game, the stronger edge takes it (the college football approach), set by
 # testing every order on 2023-26: home underdog beat the faceoff team head-to-head (3-2) and as a whole
-# (faceoff first lost 3.6u), and the totals model and hot overs beat the faceoff under
+# (faceoff first lost 3.6u). Totals (Dec 31, 2026): the fixed rules come first and the model last. Graded on
+# earlier seasons only, the model was 28-25 (-0.2u) while hot overs, faceoff unders and altitude unders were up
+# every season
 SIDE_ORDER = os.environ.get("SIDE_ORDER", "home-dog,faceoff,playoff").split(",")
-TOTAL_ORDER = os.environ.get("TOTAL_ORDER", "model,hot,faceoff-under,altitude").split(",")  # faceoff edge: season faceoff % 10+ points better (owner, Dec 20)
+TOTAL_ORDER = os.environ.get("TOTAL_ORDER", "hot,faceoff-under,altitude,model").split(",")  # faceoff edge: season faceoff % 10+ points better (owner, Dec 20)
 FO_GAMES = 3
 ALTITUDE = ("Denver", "Salt Lake")
 FEATS = ["total", "temp", "alt", "shoot", "pace"]
@@ -321,11 +324,14 @@ def predict(m, g):
 
 
 full = fit(train)
-loo = {s: fit([g for g in train if g["season"] != s]) for s in sorted({g["season"] for g in train})}
+# a past season is graded with a model that learned only from the seasons before it, as it would have been live.
+# (Until Dec 31, 2026 it left out just the season being graded, so 2024 learned from 2025 and 2026.) The first
+# season has nothing to learn from: no model picks.
+prior = {s: fit([g for g in train if g["season"] < s]) for s in sorted({g["season"] for g in train})[1:]}
 
 # ---------- sides model: every game's winner and spread pick, like the NFL model ----------
 # Ridge on the home team's result against the spread (margin + spread) from the gap between the two
-# clubs' season-to-date rates; predicted home margin = −spread + that. Graded leave-one-season-out.
+# clubs' season-to-date rates; predicted home margin = −spread + that. Graded like the totals: earlier seasons only.
 SIDE_FEATS = ["spread", "d_gf", "d_ga", "d_shoot"]
 SIDE_LAMBDA = 60.0
 
@@ -356,7 +362,7 @@ def side_predict(m, g):
 
 
 side_full = side_fit(side_train)
-side_loo = {s: side_fit([g for g in side_train if g["season"] != s]) for s in sorted({g["season"] for g in side_train})}
+side_prior = {s: side_fit([g for g in side_train if g["season"] < s]) for s in sorted({g["season"] for g in side_train})[1:]}
 
 
 def pay(p):
@@ -377,8 +383,8 @@ for g in games:
     done = g["hs"] is not None and g["as_"] is not None
     edge = None
     if ready(g):
-        m = loo.get(g["season"], full) if done else full
-        edge = predict(m, g)
+        m = prior.get(g["season"]) if done else full
+        edge = predict(m, g) if m else None
     pt = None if edge is None else ln["total"] + edge
     tot = (g["hs"] + g["as_"] - ln["total"]) if done and ln["total"] is not None else None
     picks = []
@@ -433,11 +439,12 @@ for g in games:
     # every game with a spread and a total gets picks; before a club's 3rd game its rates are mostly the
     # league prior, so those lean on the line
     full_edge = edge
-    if full_edge is None and ln["total"] is not None:
-        full_edge = predict(loo.get(g["season"], full) if done else full, g)
+    m = prior.get(g["season"]) if done else full
+    if full_edge is None and ln["total"] is not None and m:
+        full_edge = predict(m, g)
     if ln["spread"] is not None and full_edge is not None:
         edge_e = full_edge
-        sm = side_loo.get(g["season"], side_full) if done else side_full
+        sm = side_prior[g["season"]] if done else side_full
         ats = side_predict(sm, g)
         pm = -ln["spread"] + ats
         win_home = pm > 0 if pm != 0 else ln["spread"] <= 0
@@ -492,6 +499,10 @@ for rule, seasons in record.items():
     tiers[rule] = (
         "★★" if won == len(eligible) and won >= 3 else "★" if won >= 3 and won >= len(eligible) - 1 else "lean"
     )
+# their place in the order was chosen after seeing these seasons, and they're 17 and 24 bets: ★ at most for now
+for rule in ("altitude", "faceoff-under"):
+    if tiers.get(rule) == "★★":
+        tiers[rule] = "★"
 for _pt, _e, picks, _ev in out.values():
     for p in picks:
         p[5] = tiers.get(p[0], p[5])

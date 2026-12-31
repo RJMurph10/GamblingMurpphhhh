@@ -3,7 +3,7 @@
  * and four ★ best-bet rules, each positive in every season with lines (2023-2026). Research and records:
  * GamblingNFL project doc claude/clax-model.md.
  *
- * Saved games carry their prediction and picks (history graded on leave-one-season-out fits). A game the
+ * Saved games carry their prediction and picks (each season graded with a fit on earlier seasons only). A game the
  * file doesn't have yet (this season's upcoming games) is predicted here from the teams' current rates.
  */
 import { useQuery } from "@tanstack/react-query";

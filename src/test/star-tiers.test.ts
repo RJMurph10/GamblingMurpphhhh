@@ -28,9 +28,9 @@ const rule = (over: Partial<TierRule>): TierRule => ({
 
 describe("stars from a rule's record", () => {
   it("needs a winning record for any star, not just a profit", () => {
-    // the one exception, starred by its own `keep` until the owner decides: 1-1
+    // the one exception, starred by its own `keep` until the owner decides: 1-1 (tracked rules have no star)
     const even = (Object.entries(TIER_RULES) as [string, TierRule][])
-      .filter(([, r]) => r.won <= r.lost)
+      .filter(([, r]) => !r.tracked && r.won <= r.lost)
       .map(([id]) => id);
     expect(even).toEqual(["nfl-rest"]);
     const r = { league: "", name: "", won: 55, lost: 68, units: 71.6, up: 5, of: 5 };
