@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T00:35:18.838Z",
+ "updated": "2026-12-31T05:50:15.530Z",
  "days": {
   "2026-12-30": {
    "at": "2026-12-31T00:35:18.838Z",
@@ -16,8 +16,8 @@
      "stars": 2,
      "rule": "cbb-total-strong",
      "note": "6.5 pts off the line · line moved 2, pass",
-     "result": null,
-     "units": 0,
+     "result": "win",
+     "units": 0.9090909090909091,
      "backtest": false,
      "same": "cbb|401911834|total",
      "side": "over",
@@ -42,8 +42,8 @@
      "stars": 2,
      "rule": "nba-prop",
      "note": "projected 6.8 · pass below 7.5 or past +103",
-     "result": null,
-     "units": 0,
+     "result": "win",
+     "units": 1.09,
      "same": "nba|2026-12-30|paulreed",
      "side": "Rebounds|under"
     },
@@ -61,8 +61,8 @@
      "stars": 2,
      "rule": "nba-prop",
      "note": "projected 3.1 · pass below 3.5 or past −112",
-     "result": null,
-     "units": 0,
+     "result": "win",
+     "units": 0.9090909090909091,
      "same": "nba|2026-12-30|bilalcoulibaly",
      "side": "Rebounds|under"
     },
@@ -78,8 +78,8 @@
      "stars": 3,
      "rule": "wcbb-total",
      "note": "7.3 pts off the line",
-     "result": null,
-     "units": 0,
+     "result": "win",
+     "units": 0.9090909090909091,
      "backtest": false,
      "same": "wcbb|401928091|total",
      "side": "over",
@@ -104,8 +104,8 @@
      "stars": 2,
      "rule": "nba-prop",
      "note": "projected 3.8 · pass below 4.5 or past −117 · Both rebound rules agree",
-     "result": null,
-     "units": 0,
+     "result": "loss",
+     "units": -1,
      "same": "nba|2026-12-30|deanwade",
      "side": "Rebounds|under"
     },
@@ -123,7 +123,7 @@
      "stars": 2,
      "rule": "nba-prop",
      "note": "projected 5.3 · pass below 5.5 or past +107",
-     "result": null,
+     "result": "void",
      "units": 0,
      "same": "nba|2026-12-30|jaxsonhayes",
      "side": "Rebounds|under"
@@ -142,8 +142,8 @@
      "stars": 2,
      "rule": "nba-prop",
      "note": "projected 1.8 · pass below 2.5 or past −179 · Both rebound rules agree",
-     "result": null,
-     "units": 0,
+     "result": "win",
+     "units": 0.5649717514124294,
      "same": "nba|2026-12-30|reedsheppard",
      "side": "Rebounds|under"
     },
@@ -184,8 +184,8 @@
      "stars": 2,
      "rule": "cbb-spread",
      "note": "5.0 pts off the line",
-     "result": null,
-     "units": 0,
+     "result": "win",
+     "units": 0.9090909090909091,
      "same": "cbb|401911838|side",
      "side": "home",
      "shop": {

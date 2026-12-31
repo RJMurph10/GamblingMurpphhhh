@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T00:35:18.838Z",
+ "updated": "2026-12-31T05:50:15.530Z",
  "days": {
   "2027-01-02": {
    "at": "2026-12-31T00:35:18.838Z",
@@ -200,6 +200,72 @@
      "shop": {
       "away": "Pittsburgh Steelers",
       "home": "Tennessee Titans",
+      "market": "total",
+      "side": "under"
+     }
+    }
+   ]
+  },
+  "2027-01-04": {
+   "at": "2026-12-31T05:50:15.530Z",
+   "bets": [
+    {
+     "key": "nfl|2027-01-04|christianwatson|Rec yds|under",
+     "league": "nfl",
+     "gameId": "",
+     "when": "2027-01-05T01:15Z",
+     "away": "HOU",
+     "home": "GB",
+     "player": "Christian Watson",
+     "team": "GB",
+     "text": "Under 67.5 receiving yards",
+     "price": -112,
+     "stars": 1,
+     "rule": "nfl-weather-wr",
+     "note": "wind 20 mph",
+     "result": null,
+     "units": 0,
+     "same": "nfl|2027-01-04|christianwatson",
+     "side": "Rec yds|under"
+    },
+    {
+     "key": "nfl|2027-01-04|matthewgolden|Rec yds|under",
+     "league": "nfl",
+     "gameId": "",
+     "when": "2027-01-05T01:15Z",
+     "away": "HOU",
+     "home": "GB",
+     "player": "Matthew Golden",
+     "team": "GB",
+     "text": "Under 59.5 receiving yards",
+     "price": -111,
+     "stars": 1,
+     "rule": "nfl-weather-wr",
+     "note": "wind 20 mph",
+     "result": null,
+     "units": 0,
+     "same": "nfl|2027-01-04|matthewgolden",
+     "side": "Rec yds|under"
+    },
+    {
+     "key": "nfl|401873171|total|under",
+     "league": "nfl",
+     "gameId": "espn-401873171",
+     "when": "2027-01-05T01:15Z",
+     "away": "HOU",
+     "home": "GB",
+     "text": "Under 41.5",
+     "price": -110,
+     "stars": 1,
+     "rule": "nfl-wind",
+     "note": "0.9 pts off the line",
+     "result": null,
+     "units": 0,
+     "same": "nfl|401873171|total",
+     "side": "under",
+     "shop": {
+      "away": "Houston Texans",
+      "home": "Green Bay Packers",
       "market": "total",
       "side": "under"
      }
