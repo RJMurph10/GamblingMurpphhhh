@@ -7,18 +7,18 @@
   "id": "2599",
   "abbr": "SJU",
   "name": "St. John's Red Storm",
-  "score": 27
+  "score": 58
  },
  "home": {
   "id": "2507",
   "abbr": "PROV",
   "name": "Providence Friars",
-  "score": 29
+  "score": 79
  },
  "neutral": false,
  "venue": "Amica Mutual Pavilion",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-29T21:16:28.822Z",
@@ -934,5 +934,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 58,
+  "home": 79
+ }
 }

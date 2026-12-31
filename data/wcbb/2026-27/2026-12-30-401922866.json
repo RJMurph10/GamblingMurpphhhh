@@ -7,18 +7,18 @@
   "id": "2116",
   "abbr": "UCF",
   "name": "UCF Knights",
-  "score": 6
+  "score": 53
  },
  "home": {
   "id": "2132",
   "abbr": "CIN",
   "name": "Cincinnati Bearcats",
-  "score": 6
+  "score": 77
  },
  "neutral": false,
  "venue": "Fifth Third Arena (OH)",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-30T13:08:24.838Z",
@@ -767,5 +767,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 53,
+  "home": 77
+ }
 }

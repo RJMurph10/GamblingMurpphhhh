@@ -7,18 +7,18 @@
   "id": "231",
   "abbr": "FUR",
   "name": "Furman Paladins",
-  "score": 36
+  "score": 83
  },
  "home": {
   "id": "2678",
   "abbr": "VMI",
   "name": "VMI Keydets",
-  "score": 22
+  "score": 78
  },
  "neutral": false,
  "venue": "Cameron Hall",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-29T21:16:28.822Z",
@@ -933,5 +933,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 83,
+  "home": 78
+ }
 }

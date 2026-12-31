@@ -7,18 +7,18 @@
   "id": "30",
   "abbr": "USC",
   "name": "USC Trojans",
-  "score": 20
+  "score": 76
  },
  "home": {
   "id": "2509",
   "abbr": "PUR",
   "name": "Purdue Boilermakers",
-  "score": 30
+  "score": 81
  },
  "neutral": false,
  "venue": "Mackey Arena",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-29T21:16:28.822Z",
@@ -933,5 +933,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 76,
+  "home": 81
+ }
 }

@@ -7,18 +7,18 @@
   "id": "2635",
   "abbr": "TNTC",
   "name": "Tennessee Tech Golden Eagles",
-  "score": 33
+  "score": 81
  },
  "home": {
   "id": "2747",
   "abbr": "WOF",
   "name": "Wofford Terriers",
-  "score": 34
+  "score": 79
  },
  "neutral": false,
  "venue": "Jerry Richardson Indoor Stadium",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-29T21:16:28.822Z",
@@ -851,5 +851,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 81,
+  "home": 79
+ }
 }
