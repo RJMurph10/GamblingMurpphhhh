@@ -477,7 +477,7 @@
    ]
   },
   "close": {
-   "at": "2026-12-31T17:20:30.142Z",
+   "at": "2026-12-31T18:11:48.031Z",
    "scoreboard": [
     {
      "provider": {
@@ -772,10 +772,10 @@
       "priority": 1
      },
      "details": "UCLA -10.5",
-     "overUnder": 49.5,
+     "overUnder": 48.5,
      "spread": -10.5,
-     "overOdds": -105,
-     "underOdds": -115,
+     "overOdds": -115,
+     "underOdds": -105,
      "awayTeamOdds": {
       "favorite": false,
       "underdog": true,
@@ -910,14 +910,6 @@
      },
      "current": {
       "over": {
-       "value": 1.95,
-       "displayValue": "20/21",
-       "alternateDisplayValue": "-105",
-       "decimal": 1.95,
-       "fraction": "20/21",
-       "american": "-105"
-      },
-      "under": {
        "value": 1.86,
        "displayValue": "20/23",
        "alternateDisplayValue": "-115",
@@ -925,9 +917,17 @@
        "fraction": "20/23",
        "american": "-115"
       },
+      "under": {
+       "value": 1.95,
+       "displayValue": "20/21",
+       "alternateDisplayValue": "-105",
+       "decimal": 1.95,
+       "fraction": "20/21",
+       "american": "-105"
+      },
       "total": {
-       "alternateDisplayValue": "49.5",
-       "american": "49.5"
+       "alternateDisplayValue": "48.5",
+       "american": "48.5"
       }
      }
     }
