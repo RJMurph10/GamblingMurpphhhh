@@ -3,7 +3,7 @@
  * AbbrLogo / PickText / MatchupText where there's only text. The abbreviation is only the fallback for a
  * logo that doesn't load, and what screen readers hear.
  */
-import { isValidElement, useState, type ReactNode } from "react";
+import { cloneElement, isValidElement, useState, type ReactNode } from "react";
 import { isTeam, teamLogo } from "@/data/shared/teams";
 import { logoTeam, splitMatchup, splitPick, type LogoLeague } from "@/lib/shared/team-logos";
 
@@ -27,8 +27,11 @@ export function TeamIcon({
   if (!team) return null;
   if (typeof team.logo === "function")
     return <>{team.logo(`inline-block align-middle ${className}`)}</>;
-  if (isValidElement(team.logo))
-    return <span className="inline-block align-middle">{team.logo}</span>;
+  // drawn for another spot on the page (a pregame donut's is 48px): give it this spot's size
+  if (isValidElement<{ className?: string }>(team.logo))
+    return cloneElement(team.logo, {
+      className: `inline-block shrink-0 object-contain align-middle ${className}`,
+    });
   const main = isTeam(team)
     ? teamLogo(team)
     : typeof team.logo === "string"
