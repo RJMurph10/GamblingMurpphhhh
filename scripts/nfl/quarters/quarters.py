@@ -10,10 +10,10 @@ split by quarter, and what the defense allows by quarter. Older seasons have no 
 average stands in for one and those games count about a third. For any number it gives the chance of going over.
 
 A pick needs our chance averaged with the sportsbook's (vig out) to beat the price by 2%, at DraftKings, FanDuel,
-theScore Bet or Caesars; the best one per player per game, kept at the first price it showed. Backtest of this code
-at first prices: 2025 200-140 (+11.2%), and 2026 from November 14, which the model hadn't seen, 113-80 (+16.7%). At the
-last price before kickoff: +3.5% and +19.4%. One bet a player was chosen after seeing both, so expect less. Two seasons,
-so it's tracked, not a star.
+theScore Bet or Caesars; the best one per player per game at +120 or shorter, kept at the first price it showed. Backtest of
+this code at first prices: 2025 198-136 (+11.7%), and 2026 from November 14, which the model hadn't seen, 105-58
+(+21.4%). At the last price before kickoff: +3.1% and +26.1%. One bet a player and the +120 limit were chosen after
+seeing both, so expect less. Two seasons, so it's tracked, not a star.
 """
 import argparse, collections, datetime, glob, json, os, re, urllib.request
 import numpy as np
@@ -30,6 +30,7 @@ LABEL = {v: k for k, v in MARKET.items()}
 PART = {"1q": "1", "2q": "2", "3q": "3", "4q": "4", "1h": "h1", "2h": "h2"}
 BOOKS = ("draftkings", "fanduel", "espnbet", "caesars")
 EDGE = 0.02
+LONGEST = 120  # longer prices only broke even
 FIRST = 2014
 FEATURES = ["lr", "m", "L", "psh", "own", "ownn", "oppr", "sp", "tot", "team", "home", "rb", "te", "qb", "old", "per"]
 NFLVERSE = "https://github.com/nflverse/nflverse-data/releases/download"
@@ -291,7 +292,7 @@ def run(site, cache, season, now):
         mix = 1 / (1 + np.exp(-(logit(z.p.clip(0.01, 0.99)) + logit(book)) / 2))
         eo, eu = mix * z.over.map(decimal) - 1, (1 - mix) * z.under.map(decimal) - 1
         z = z.assign(edge=np.maximum(eo, eu), side=np.where(eo > eu, "over", "under"), price=np.where(eo > eu, z.over, z.under), chance=np.where(eo > eu, mix, 1 - mix), ours=np.where(eo > eu, z.p, 1 - z.p))
-        z = z[z.edge > EDGE].sort_values("edge", ascending=False).drop_duplicates(["game", "id"])
+        z = z[(z.edge > EDGE) & (z.price <= LONGEST)].sort_values("edge", ascending=False).drop_duplicates(["game", "id"])
         taken = {(p["game"], p["id"]) for p in picks}
         for r in z.itertuples():
             if (r.game, r.id) in taken:

@@ -138,9 +138,9 @@ function About() {
     <p className="border-t border-line/10 px-4 py-3 text-xs text-mute">
       Starts from the player&apos;s full-game line and learns how yards really fall by quarter from
       every game since 2014. A pick needs our chance, averaged with the sportsbook&apos;s, to beat
-      the price by 2%: one a player, at the first price we saw. Backtest: 200-140 (+11%) in 2025,
-      and 113-80 (+17%) in 2026 games the model hadn&apos;t seen. Two seasons only, so it&apos;s
-      tracked, not a ★.
+      the price by 2%: one a player, at +120 or shorter, at the first price we saw. Backtest:
+      198-136 (+12%) in 2025, and 105-58 (+21%) in 2026 games the model hadn&apos;t seen. Two
+      seasons only, so it&apos;s tracked, not a ★.
     </p>
   );
 }
