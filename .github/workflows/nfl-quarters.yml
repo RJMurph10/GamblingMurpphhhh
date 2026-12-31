@@ -1,0 +1,70 @@
+# NFL quarter and half player yards (scripts/nfl/quarters/quarters.py): our number for each part of the game, the picks
+# that beat a saved price by 2%, and their results. Uses prices already pulled: no odds requests.
+# Output: props-site/nfl/quarters-<season>.json. Runs after every NFL price pull.
+name: NFL quarter model
+
+on:
+  workflow_run:
+    workflows: ["NFL prop prices (SportsGameOdds)"]
+    types: [completed]
+    branches: [main]
+  push:
+    branches: [main]
+    paths: [scripts/nfl/quarters/quarters.py, .github/workflows/nfl-quarters.yml]
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nfl-quarters
+  cancel-in-progress: false
+
+jobs:
+  quarters:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: app
+          sparse-checkout: scripts/nfl/quarters
+
+      - name: Check out saved files
+        run: |
+          set -e
+          url="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          git clone -q --depth 1 --filter=blob:none --sparse --branch props-site "$url" site
+          git -C site sparse-checkout set --no-cone "/nfl/20*/" "/nfl/*.json" "/markets/nfl.json"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: app/scripts/nfl/quarters/requirements.txt
+
+      # past seasons' play-by-play never changes; this season's is downloaded fresh each run
+      - uses: actions/cache@v4
+        with:
+          path: cache
+          key: nfl-quarters-v1
+
+      - name: Estimates and picks
+        run: |
+          pip install -q -r app/scripts/nfl/quarters/requirements.txt
+          python -W ignore app/scripts/nfl/quarters/quarters.py --site site --cache "$PWD/cache"
+
+      - name: Save
+        run: |
+          cd site
+          git config user.name "line-history-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add nfl/quarters-*.json
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -q -m "NFL quarter model $(date -u +%Y-%m-%dT%H:%MZ)"
+          for attempt in 1 2 3 4 5; do
+            if git push -q origin HEAD:props-site; then exit 0; fi
+            git pull -q --rebase origin props-site
+            sleep $((attempt * 10))
+          done
+          exit 1

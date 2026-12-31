@@ -58,6 +58,7 @@ import { showGameStatistics } from "@/lib/shared/game-visibility";
 import { GamePropsTab } from "@/components/shared/GamePropsTab";
 import { HalftimeLines, LivePropsViews } from "@/components/shared/HalftimeLines";
 import { AllLines, fullName } from "@/components/nfl/MoreMarkets";
+import { GameQuarters } from "@/components/nfl/QuarterModel";
 import { useLineGame } from "@/lib/shared/use-all-lines";
 import { fullGameRows, mainLine, type FullBookLine } from "@/lib/nfl/more-markets";
 import type { PregameLines } from "@/lib/shared/pregame";
@@ -1730,6 +1731,9 @@ export function GameDetail({ gameId }: { gameId: string }) {
                       />
                     }
                   />
+                  {isCollegeId(game.id) ? null : (
+                <GameQuarters away={fullName(away)} home={fullName(home)} when={game.kickoffIso ?? ""} />
+              )}
                 </section>
               ) : null}
             </>
@@ -1783,6 +1787,9 @@ export function GameDetail({ gameId }: { gameId: string }) {
             /* Upcoming / Scheduled games Props tab */
             <section className="mt-6">
               <GamePropsTab game={game} away={away} home={home} />
+              {isCollegeId(game.id) ? null : (
+                <GameQuarters away={fullName(away)} home={fullName(home)} when={game.kickoffIso ?? ""} />
+              )}
             </section>
           ) : activeGameTab === "gamecast" ? (
             <section className="mt-6">
