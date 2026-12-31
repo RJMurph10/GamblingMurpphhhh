@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { loadPastCfbTeamSeason } from "@/data/cfb/past-seasons";
+import { finalCfbRank, loadPastCfbTeamSeason } from "@/data/cfb/past-seasons";
 import { teamById } from "@/data/shared/teams";
 import type { Game } from "@/data/shared/games";
 
@@ -34,6 +34,18 @@ describe("past college football seasons", () => {
     const boise = await loadPastCfbTeamSeason(2024, "cfb-68");
     const g = boise[boise.length - 1]!;
     expect(g.homeTeamId === "cfb-68" ? g.homeRank : g.awayRank).toBe(9);
+  });
+
+  it("has every season's final poll", () => {
+    // Florida State, Michigan, Ohio State and Indiana finished No. 1
+    for (const [y, id] of [
+      [2013, 52],
+      [2023, 130],
+      [2024, 194],
+      [2025, 84],
+    ] as const)
+      expect(finalCfbRank(y, `cfb-${id}`)).toBe(1);
+    expect(finalCfbRank(2023, "cfb-0")).toBeUndefined();
   });
 
   it("knows FCS opponents by name", async () => {

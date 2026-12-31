@@ -6,6 +6,7 @@
  */
 import type { Game, TeamGameStats } from "@/data/shared/games";
 import { registerTeams, teamById } from "@/data/shared/teams";
+import finalPolls from "./final-polls.json";
 import { collegeLogo } from "@/lib/shared/college-logos";
 
 export const CFB_CURRENT_SEASON = 2026;
@@ -31,6 +32,10 @@ type Row = [
 ];
 
 const files = import.meta.glob<{ default: Row[] }>("./seasons/*.json");
+
+/** A team's place in a past season's final AP poll (from the cfb-history branch), or undefined. */
+export const finalCfbRank = (season: number, teamId: string): number | undefined =>
+  (finalPolls as Record<string, Record<string, number>>)[season]?.[teamId.replace(/^cfb-/, "")];
 
 const zero = {} as TeamGameStats;
 
