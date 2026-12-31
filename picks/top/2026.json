@@ -1,8 +1,8 @@
 {
- "updated": "2026-12-30T19:26:07.339Z",
+ "updated": "2026-12-31T00:35:18.838Z",
  "days": {
   "2026-12-30": {
-   "at": "2026-12-30T19:26:07.339Z",
+   "at": "2026-12-31T00:35:18.838Z",
    "bets": [
     {
      "key": "cbb|401911834|total|over",
@@ -91,6 +91,25 @@
      }
     },
     {
+     "key": "nba|2026-12-30|deanwade|Rebounds|under",
+     "league": "nba",
+     "gameId": "401910223",
+     "when": "2026-12-31T02:00Z",
+     "away": "PHI",
+     "home": "PHX",
+     "player": "Dean Wade",
+     "team": "PHI",
+     "text": "Under 4.5 rebounds",
+     "price": -111,
+     "stars": 2,
+     "rule": "nba-prop",
+     "note": "projected 3.8 · pass below 4.5 or past −117 · Both rebound rules agree",
+     "result": null,
+     "units": 0,
+     "same": "nba|2026-12-30|deanwade",
+     "side": "Rebounds|under"
+    },
+    {
      "key": "nba|2026-12-30|jaxsonhayes|Rebounds|under",
      "league": "nba",
      "gameId": "401910224",
@@ -110,25 +129,6 @@
      "side": "Rebounds|under"
     },
     {
-     "key": "nba|2026-12-30|marcussmart|Rebounds|under",
-     "league": "nba",
-     "gameId": "401910225",
-     "when": "2026-12-31T03:00Z",
-     "away": "HOU",
-     "home": "GS",
-     "player": "Marcus Smart",
-     "team": "HOU",
-     "text": "Under 2.5 rebounds",
-     "price": -109,
-     "stars": 2,
-     "rule": "nba-prop",
-     "note": "projected 2.2 · pass below 2.5 or past −110",
-     "result": null,
-     "units": 0,
-     "same": "nba|2026-12-30|marcussmart",
-     "side": "Rebounds|under"
-    },
-    {
      "key": "nba|2026-12-30|reedsheppard|Rebounds|under",
      "league": "nba",
      "gameId": "401910225",
@@ -141,7 +141,7 @@
      "price": -177,
      "stars": 2,
      "rule": "nba-prop",
-     "note": "projected 1.8 · pass below 2.5 or past −179",
+     "note": "projected 1.8 · pass below 2.5 or past −179 · Both rebound rules agree",
      "result": null,
      "units": 0,
      "same": "nba|2026-12-30|reedsheppard",
@@ -160,8 +160,8 @@
      "stars": 2,
      "rule": "cbb-spread",
      "note": "6.9 pts off the line",
-     "result": null,
-     "units": 0,
+     "result": "loss",
+     "units": -1,
      "same": "cbb|401926066|side",
      "side": "away",
      "shop": {
@@ -209,8 +209,8 @@
      "stars": 2,
      "rule": "cfb-prop-rec",
      "note": "averages 10.4",
-     "result": null,
-     "units": 0,
+     "result": "loss",
+     "units": -1,
      "same": "cfb|2026-12-30|jacksonvoth",
      "side": "Rec yds|under"
     }
@@ -225,7 +225,7 @@
    }
   },
   "2026-12-31": {
-   "at": "2026-12-30T19:26:07.339Z",
+   "at": "2026-12-31T00:35:18.838Z",
    "bets": [
     {
      "key": "cfb|2026-12-31|tydieffenbach|Pass TDs|under",
@@ -245,6 +245,30 @@
      "units": 0,
      "same": "cfb|2026-12-31|tydieffenbach",
      "side": "Pass TDs|under"
+    },
+    {
+     "key": "cbb|401924727|spread|away",
+     "league": "cbb",
+     "gameId": "401924727",
+     "when": "2027-01-01T01:00Z",
+     "away": "COR",
+     "home": "GONZ",
+     "team": "COR",
+     "text": "+33.5",
+     "price": null,
+     "stars": 2,
+     "rule": "cbb-spread",
+     "note": "12.2 pts off the line",
+     "result": null,
+     "units": 0,
+     "same": "cbb|401924727|side",
+     "side": "away",
+     "shop": {
+      "away": "Cornell Big Red",
+      "home": "Gonzaga Bulldogs",
+      "market": "spread",
+      "side": "away"
+     }
     },
     {
      "key": "cfb|2026-12-31|dukeclark|Rec yds|under",

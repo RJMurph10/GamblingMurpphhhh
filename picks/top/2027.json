@@ -1,8 +1,8 @@
 {
- "updated": "2026-12-30T19:26:07.339Z",
+ "updated": "2026-12-31T00:35:18.838Z",
  "days": {
   "2027-01-02": {
-   "at": "2026-12-30T16:01:58.116Z",
+   "at": "2026-12-31T00:35:18.838Z",
    "bets": [
     {
      "key": "nfl|401873158|spread|home",
@@ -35,7 +35,7 @@
      "away": "ISU",
      "home": "LSU",
      "team": "ISU",
-     "text": "+6.5",
+     "text": "+7",
      "price": -110,
      "stars": 1,
      "rule": "cfb-bowl-cold",
@@ -53,7 +53,7 @@
    ]
   },
   "2027-01-03": {
-   "at": "2026-12-30T19:26:07.339Z",
+   "at": "2026-12-31T00:35:18.838Z",
    "bets": [
     {
      "key": "nfl|401873169|total|under",
@@ -62,7 +62,7 @@
      "when": "2027-01-03T21:25Z",
      "away": "DET",
      "home": "CHI",
-     "text": "Under 49.5",
+     "text": "Under 50.5",
      "price": -110,
      "stars": 3,
      "rule": "nfl-wind-strong",
@@ -85,7 +85,7 @@
      "when": "2027-01-03T21:25Z",
      "away": "PHI",
      "home": "SF",
-     "text": "Under 40.5",
+     "text": "Under 41.5",
      "price": -110,
      "stars": 3,
      "rule": "nfl-wind-strong",
@@ -133,7 +133,7 @@
      "price": -112,
      "stars": 2,
      "rule": "nfl-qb-over",
-     "note": "projected 197",
+     "note": "projected 199",
      "result": null,
      "units": 0,
      "same": "nfl|2027-01-03|kylemccord",
@@ -163,25 +163,6 @@
      }
     },
     {
-     "key": "nfl|2027-01-03|devontasmith|Rec yds|under",
-     "league": "nfl",
-     "gameId": "",
-     "when": "2027-01-03T21:25Z",
-     "away": "PHI",
-     "home": "SF",
-     "player": "DeVonta Smith",
-     "team": "PHI",
-     "text": "Under 50.5 receiving yards",
-     "price": null,
-     "stars": 1,
-     "rule": "nfl-weather-wr",
-     "note": "rain 2.1 mm",
-     "result": null,
-     "units": 0,
-     "same": "nfl|2027-01-03|devontasmith",
-     "side": "Rec yds|under"
-    },
-    {
      "key": "nfl|2027-01-03|jamesonwilliams|Rec yds|under",
      "league": "nfl",
      "gameId": "",
@@ -194,34 +175,11 @@
      "price": -113,
      "stars": 1,
      "rule": "nfl-weather-wr",
-     "note": "wind 16 mph",
+     "note": "wind 15 mph",
      "result": null,
      "units": 0,
      "same": "nfl|2027-01-03|jamesonwilliams",
      "side": "Rec yds|under"
-    },
-    {
-     "key": "nfl|401873163|total|under",
-     "league": "nfl",
-     "gameId": "espn-401873163",
-     "when": "2027-01-03T18:00Z",
-     "away": "MIN",
-     "home": "NYJ",
-     "text": "Under 38.5",
-     "price": -110,
-     "stars": 1,
-     "rule": "nfl-wind",
-     "note": "0.9 pts off the line",
-     "result": null,
-     "units": 0,
-     "same": "nfl|401873163|total",
-     "side": "under",
-     "shop": {
-      "away": "Minnesota Vikings",
-      "home": "New York Jets",
-      "market": "total",
-      "side": "under"
-     }
     },
     {
      "key": "nfl|401873166|total|under",
