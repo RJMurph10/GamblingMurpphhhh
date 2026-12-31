@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30T18:43:12.297Z",
+ "updated": "2026-12-31T19:00:35.247Z",
  "note": "Kickoff wind (mph, Open-Meteo 10 m wind x 1.09) for finished outdoor NFL games nflverse left without weather; keyed by ESPN game id.",
  "factor": 1.09,
  "games": {
@@ -2291,21 +2291,21 @@
   },
   "401873140": {
    "game": "2026_16_HOU_PHI",
-   "wind": 8,
-   "raw": 7,
-   "gust": 23,
-   "precip": 0.173,
+   "wind": 12,
+   "raw": 11.4,
+   "gust": 31.1,
+   "precip": 0.259,
    "temp": 62,
-   "source": "forecast"
+   "source": "archive"
   },
   "401873141": {
    "game": "2026_16_GB_CHI",
-   "wind": 16,
-   "raw": 14.8,
-   "gust": 30.9,
+   "wind": 13,
+   "raw": 12.2,
+   "gust": 31.3,
    "precip": 0,
-   "temp": 29,
-   "source": "forecast"
+   "temp": 30,
+   "source": "archive"
   },
   "401873142": {
    "game": "2026_16_BUF_DEN",
