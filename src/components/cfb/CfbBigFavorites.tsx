@@ -140,7 +140,8 @@ export function CfbBigFavorites() {
         When DraftKings has a team favored by 35 or more: lay the 1st-half spread, and take that
         team&apos;s total over. 2024 to 2026 are a backtest at DraftKings&apos; prices. ★ at most
         for now: with estimated lines, 2023 lost a little, and favorites this big covered less than
-        half the time before 2021. The two bets often win and lose together.
+        half the time before 2021. The two bets often win and lose together. Team totals of 46 or
+        lower have been the strongest: 28-11, against 73-53 above that.
       </p>
     </Panel>
   );
