@@ -7,18 +7,18 @@
   "id": "3101",
   "abbr": "UTU",
   "name": "Utah Tech Trailblazers",
-  "score": 72
+  "score": 76
  },
  "home": {
   "id": "70",
   "abbr": "IDHO",
   "name": "Idaho Vandals",
-  "score": 91
+  "score": 94
  },
  "neutral": false,
  "venue": "ICCU Arena",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-30T20:52:23.166Z",
@@ -649,5 +649,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 76,
+  "home": 94
+ }
 }
