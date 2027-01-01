@@ -22,6 +22,13 @@ describe("past game pages", () => {
     expect(await findPastCfbGame("cfb-1")).toBeUndefined();
   });
 
+  it("has no quarter-point lines in college football", () => {
+    for (const f of readdirSync("src/data/cfb/seasons"))
+      for (const r of JSON.parse(readFileSync(`src/data/cfb/seasons/${f}`, "utf8")))
+        for (const line of [r[8], r[9]])
+          expect(line === null || Number.isInteger(line * 2)).toBe(true);
+  });
+
   it("finds ESPN's id for a past baseball game, doubleheaders included", async () => {
     const event = (id: string, date: string, home: string, away: string) => ({
       id,

@@ -3,6 +3,7 @@ was played, plus the games the research data leaves out (bowls, the playoff, FCS
 
   node scripts/cfb/build-past-seasons.mjs
   python3 scripts/cfb/add-past-games.py cfb_schedule_master.parquet cfb_line_odds.csv.gz
+  python3 scripts/cfb/real-lines.py cfb_line_odds.csv.gz src/data/cfb/seasons
 
 Both files are sportsdataverse's, built from ESPN and CollegeFootballData:
   https://raw.githubusercontent.com/sportsdataverse/cfbfastR-cfb-raw/main/cfb/cfb_schedule_master.parquet

@@ -73,7 +73,7 @@ export function TeamDetail({ team }: { team: Team }) {
     retry: 1,
   });
   const { data: pastGames, isLoading: pastGamesLoading } = useQuery({
-    queryKey: college ? ["cfb-past-season-v2", season, team.id, Object.keys(pastPlaces ?? {}).length] : ["nfl-past-season", season],
+    queryKey: college ? ["cfb-past-season-v3", season, team.id, Object.keys(pastPlaces ?? {}).length] : ["nfl-past-season", season],
     queryFn: () => (college ? loadPastCfbTeamSeason(season, team.id, pastPlaces) : loadPastNflSeason(season)),
     staleTime: Infinity,
     enabled: past && (!college || !placesLoading),
