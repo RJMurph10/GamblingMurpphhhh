@@ -70,7 +70,8 @@ export function pastCfbGame(r: Row, places?: CfbPlaces): Game {
   const d = new Date(iso);
   const [location, venue, note] = places?.[id] ?? ["", "", ""];
   return {
-    id: `espn-${id}`,
+    // "cfb-" opens the college game page (an "espn-" id is looked up in the NFL's feed)
+    id: `cfb-${id}`,
     week,
     kickoff: d.toLocaleString("en-US", {
       weekday: "short",
@@ -124,6 +125,18 @@ function registerFcs(list: Record<string, string[]>) {
         logo: collegeLogo(`https://a.espncdn.com/i/teamlogos/ncaa/500/${id}.png`),
       })),
   );
+}
+
+/** A past game by its page id ("cfb-401…"), for when ESPN has nothing on it. */
+export async function findPastCfbGame(gameId: string): Promise<Game | undefined> {
+  const raw = gameId.replace(/^cfb-/, "");
+  for (const season of CFB_PAST_SEASONS) {
+    const row = (await files[`./seasons/${season}.json`]?.())?.default.find((r) => r[0] === raw);
+    if (!row) continue;
+    registerFcs((await import("./fcs-teams.json")).default as Record<string, string[]>);
+    return pastCfbGame(row);
+  }
+  return undefined;
 }
 
 /** One team's games in a past season (empty when the season isn't saved). */
