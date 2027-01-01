@@ -5,6 +5,10 @@ import { retime, type PropPick } from "@/lib/shared/prop-picks";
 // @ts-expect-error plain JS module without types
 import { addPicks } from "../../scripts/line-history/prop-leads.mjs";
 // @ts-expect-error plain JS module without types
+import { currentFiles } from "../../scripts/line-history/build-upcoming.mjs";
+// @ts-expect-error plain JS module without types
+import { carryOver } from "../../scripts/line-history/snapshot.mjs";
+// @ts-expect-error plain JS module without types
 import { onePerGame, rescheduled } from "../../scripts/picks/grade-picks.mjs";
 
 // the Rose Bowl: Friday 7 PM Central, moved to Saturday 3 PM for a storm (January 1, 2027)
@@ -102,5 +106,29 @@ describe("rescheduled games", () => {
     expect(rescheduled("cfb", WAS, "STATUS_CANCELED", WAS, at(3))).toBe("void");
     // still being played
     expect(rescheduled("cfb", WAS, "STATUS_IN_PROGRESS", WAS, at(3))).toBeNull();
+  });
+  it("goes by the file saved last when a moved game has one for each day", () => {
+    const rec = (date: string, at: string, id = "1") => ({
+      rec: { id, date, lines: { open: { at } }, props: {} },
+    });
+    const old = rec(WAS, "2026-12-26T03:20Z");
+    const now = rec(IS, "2027-01-01T20:31Z");
+    const other = rec(WAS, "2026-12-26T03:20Z", "2");
+    const out = currentFiles([old, now, other]);
+    expect(out).toHaveLength(2);
+    expect(out[0].rec).toMatchObject({ date: IS, movedFrom: WAS });
+    expect(out[1]).toBe(other);
+  });
+  it("brings a moved game's opening line to its new file", () => {
+    const open = (at: string, line: number) => ({ open: { at, line } });
+    const old = { id: "1", date: WAS, lines: open("2026-12-26T03:20Z", -3), props: {} };
+    // first time in its new day, and when that file had already been started
+    expect(carryOver({}, old)).toMatchObject({ date: WAS, lines: { open: { line: -3 } } });
+    const started = { id: "1", date: IS, lines: open("2027-01-01T20:31Z", -3.5), props: {} };
+    expect(carryOver(started, old)).toMatchObject({
+      date: IS,
+      movedFrom: WAS,
+      lines: { open: { line: -3 } },
+    });
   });
 });
