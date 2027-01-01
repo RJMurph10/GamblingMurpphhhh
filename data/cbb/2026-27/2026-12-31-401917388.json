@@ -7,18 +7,18 @@
   "id": "300",
   "abbr": "UCI",
   "name": "UC Irvine Anteaters",
-  "score": 56
+  "score": 59
  },
  "home": {
   "id": "299",
   "abbr": "LBSU",
   "name": "Long Beach State Beach",
-  "score": 45
+  "score": 51
  },
  "neutral": false,
  "venue": "LBS Financial Credit Union Pyramid",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-30T21:41:02.187Z",
@@ -933,5 +933,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 59,
+  "home": 51
+ }
 }

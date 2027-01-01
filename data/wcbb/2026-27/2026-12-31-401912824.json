@@ -7,18 +7,18 @@
   "id": "99",
   "abbr": "LSU",
   "name": "LSU Tigers",
-  "score": 51
+  "score": 91
  },
  "home": {
   "id": "2",
   "abbr": "AUB",
   "name": "Auburn Tigers",
-  "score": 26
+  "score": 64
  },
  "neutral": false,
  "venue": "Neville Arena",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-31T15:22:38.144Z",
@@ -933,5 +933,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 91,
+  "home": 64
+ }
 }

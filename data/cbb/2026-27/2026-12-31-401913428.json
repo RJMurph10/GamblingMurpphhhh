@@ -7,18 +7,18 @@
   "id": "2458",
   "abbr": "UNCO",
   "name": "Northern Colorado Bears",
-  "score": 62
+  "score": 71
  },
  "home": {
   "id": "149",
   "abbr": "MONT",
   "name": "Montana Grizzlies",
-  "score": 76
+  "score": 80
  },
  "neutral": false,
  "venue": "Dahlberg Arena",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-30T21:41:02.187Z",
@@ -933,5 +933,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 71,
+  "home": 80
+ }
 }
