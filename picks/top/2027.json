@@ -1,8 +1,8 @@
 {
- "updated": "2027-01-01T06:12:40.212Z",
+ "updated": "2027-01-01T16:01:59.842Z",
  "days": {
   "2027-01-02": {
-   "at": "2026-12-31T00:35:18.838Z",
+   "at": "2027-01-01T16:01:59.842Z",
    "bets": [
     {
      "key": "nfl|401873158|spread|home",
@@ -26,6 +26,27 @@
       "market": "spread",
       "side": "home"
      }
+    },
+    {
+     "key": "cfb|2027-01-02|lloydavant|Rec yds|under",
+     "league": "cfb",
+     "gameId": "401874432",
+     "when": "2027-01-02T17:00Z",
+     "away": "OU",
+     "home": "WIS",
+     "player": "Lloyd Avant",
+     "team": "OU",
+     "text": "Under 10.5 receiving yards",
+     "price": -114,
+     "book": "FanDuel",
+     "stars": 2,
+     "rule": "cfb-prop-rec",
+     "note": "averages 8.2 · projected 7.7, 58% under",
+     "result": null,
+     "units": 0,
+     "order": 0.579,
+     "same": "cfb|2027-01-02|lloydavant",
+     "side": "Rec yds|under"
     },
     {
      "key": "cfb|cfb-401874395|spread|away",
@@ -53,7 +74,7 @@
    ]
   },
   "2027-01-03": {
-   "at": "2027-01-01T06:12:40.212Z",
+   "at": "2027-01-01T16:01:59.842Z",
    "bets": [
     {
      "key": "nfl|401873169|total|under",
@@ -91,10 +112,10 @@
      "price": -112,
      "stars": 2,
      "rule": "nfl-qb-over",
-     "note": "projected 198",
+     "note": "projected 201",
      "result": null,
      "units": 0,
-     "order": 0.156,
+     "order": 0.171,
      "same": "nfl|2027-01-03|kylemccord",
      "side": "Pass yds|over"
     },
@@ -142,6 +163,44 @@
      }
     },
     {
+     "key": "nfl|2027-01-03|garrettwilson|Rec yds|under",
+     "league": "nfl",
+     "gameId": "",
+     "when": "2027-01-03T18:00Z",
+     "away": "MIN",
+     "home": "NYJ",
+     "player": "Garrett Wilson",
+     "team": "NYJ",
+     "text": "Under 51.5 receiving yards",
+     "price": -111,
+     "stars": 1,
+     "rule": "nfl-weather-wr",
+     "note": "wind 15 mph",
+     "result": null,
+     "units": 0,
+     "same": "nfl|2027-01-03|garrettwilson",
+     "side": "Rec yds|under"
+    },
+    {
+     "key": "nfl|2027-01-03|jordanaddison|Rec yds|under",
+     "league": "nfl",
+     "gameId": "",
+     "when": "2027-01-03T18:00Z",
+     "away": "MIN",
+     "home": "NYJ",
+     "player": "Jordan Addison",
+     "team": "MIN",
+     "text": "Under 41.5 receiving yards",
+     "price": -110,
+     "stars": 1,
+     "rule": "nfl-weather-wr",
+     "note": "wind 15 mph",
+     "result": null,
+     "units": 0,
+     "same": "nfl|2027-01-03|jordanaddison",
+     "side": "Rec yds|under"
+    },
+    {
      "key": "nfl|401873166|total|under",
      "league": "nfl",
      "gameId": "espn-401873166",
@@ -167,7 +226,7 @@
    ]
   },
   "2027-01-04": {
-   "at": "2027-01-01T00:58:58.895Z",
+   "at": "2027-01-01T16:01:59.842Z",
    "bets": [
     {
      "key": "nfl|2027-01-04|christianwatson|Rec yds|under",
@@ -182,7 +241,7 @@
      "price": -112,
      "stars": 1,
      "rule": "nfl-weather-wr",
-     "note": "wind 21 mph",
+     "note": "wind 19 mph",
      "result": null,
      "units": 0,
      "same": "nfl|2027-01-04|christianwatson",
@@ -201,7 +260,7 @@
      "price": -111,
      "stars": 1,
      "rule": "nfl-weather-wr",
-     "note": "wind 21 mph",
+     "note": "wind 19 mph",
      "result": null,
      "units": 0,
      "same": "nfl|2027-01-04|matthewgolden",
@@ -220,7 +279,7 @@
      "price": -112,
      "stars": 1,
      "rule": "nfl-weather-wr",
-     "note": "wind 21 mph",
+     "note": "wind 19 mph",
      "result": null,
      "units": 0,
      "same": "nfl|2027-01-04|nicocollins",
@@ -229,8 +288,53 @@
    ]
   },
   "2027-01-01": {
-   "at": "2027-01-01T06:12:40.212Z",
+   "at": "2027-01-01T16:01:59.842Z",
    "bets": [
+    {
+     "key": "wcbb|401922068|total|under",
+     "league": "wcbb",
+     "gameId": "401922068",
+     "when": "2027-01-01T21:00Z",
+     "away": "ORE",
+     "home": "PSU",
+     "text": "Under 148.5",
+     "price": null,
+     "stars": 3,
+     "rule": "wcbb-total",
+     "note": "9.1 pts off the line",
+     "result": null,
+     "units": 0,
+     "backtest": false,
+     "same": "wcbb|401922068|total",
+     "side": "under",
+     "shop": {
+      "away": "Oregon Ducks",
+      "home": "Penn State Lady Lions",
+      "market": "total",
+      "side": "under"
+     }
+    },
+    {
+     "key": "nba|2027-01-01|camthomas|Rebounds|under",
+     "league": "nba",
+     "gameId": "401910240",
+     "when": "2027-01-02T02:30Z",
+     "away": "BOS",
+     "home": "UTAH",
+     "player": "Cam Thomas",
+     "team": "UTAH",
+     "text": "Under 2.5 rebounds",
+     "price": -154,
+     "book": "DraftKings",
+     "stars": 2,
+     "rule": "nba-prop",
+     "note": "projected 1.8 · pass below 2.5 or past −161",
+     "result": null,
+     "units": 0,
+     "order": 0.627,
+     "same": "nba|2027-01-01|camthomas",
+     "side": "Rebounds|under"
+    },
     {
      "key": "nba|2027-01-01|santialdama|Rebounds|under",
      "league": "nba",
@@ -250,6 +354,48 @@
      "units": 0,
      "order": 0.611,
      "same": "nba|2027-01-01|santialdama",
+     "side": "Rebounds|under"
+    },
+    {
+     "key": "nba|2027-01-01|alexsarr|Rebounds|under",
+     "league": "nba",
+     "gameId": "401910235",
+     "when": "2027-01-01T22:00Z",
+     "away": "SA",
+     "home": "WSH",
+     "player": "Alex Sarr",
+     "team": "WSH",
+     "text": "Under 6.5 rebounds",
+     "price": 111,
+     "book": "DraftKings",
+     "stars": 2,
+     "rule": "nba-prop",
+     "note": "projected 6.3 · pass below 6.5 or past +110",
+     "result": null,
+     "units": 0,
+     "order": 0.486,
+     "same": "nba|2027-01-01|alexsarr",
+     "side": "Rebounds|under"
+    },
+    {
+     "key": "nba|2027-01-01|joshokogie|Rebounds|under",
+     "league": "nba",
+     "gameId": "401910240",
+     "when": "2027-01-02T02:30Z",
+     "away": "BOS",
+     "home": "UTAH",
+     "player": "Josh Okogie",
+     "team": "UTAH",
+     "text": "Under 4.5 rebounds",
+     "price": -152,
+     "book": "DraftKings",
+     "stars": 2,
+     "rule": "nba-prop-strong",
+     "note": "projected 2.4 · pass below 4.5 or past −180 · Both rebound rules agree",
+     "result": null,
+     "units": 0,
+     "order": 0.684,
+     "same": "nba|2027-01-01|joshokogie",
      "side": "Rebounds|under"
     },
     {
@@ -274,27 +420,6 @@
      "side": "Rebounds|under"
     },
     {
-     "key": "nba|2027-01-01|najimarshall|Rebounds|under",
-     "league": "nba",
-     "gameId": "401910239",
-     "when": "2027-01-02T01:30Z",
-     "away": "DAL",
-     "home": "HOU",
-     "player": "Naji Marshall",
-     "team": "DAL",
-     "text": "Under 3.5 rebounds",
-     "price": -110,
-     "book": "DraftKings",
-     "stars": 2,
-     "rule": "nba-prop-strong",
-     "note": "projected 2.6 · pass below 3.5 or past −125 · Both rebound rules agree",
-     "result": null,
-     "units": 0,
-     "order": 0.566,
-     "same": "nba|2027-01-01|najimarshall",
-     "side": "Rebounds|under"
-    },
-    {
      "key": "cfb|2027-01-01|jamesflanigan|Receptions|under",
      "league": "cfb",
      "gameId": "401874320",
@@ -314,6 +439,24 @@
      "order": 0.644,
      "same": "cfb|2027-01-01|jamesflanigan",
      "side": "Receptions|under"
+    },
+    {
+     "key": "nba|2027-01-01|victorwembanyama|Blocks|under",
+     "league": "nba",
+     "gameId": "401910235",
+     "when": "2027-01-01T22:00Z",
+     "away": "SA",
+     "home": "WSH",
+     "player": "Victor Wembanyama",
+     "team": "SA",
+     "text": "Under 2.5 blocks",
+     "price": 131,
+     "stars": 2,
+     "rule": "lead-b2b-blocks",
+     "result": null,
+     "units": 0,
+     "same": "nba|2027-01-01|victorwembanyama",
+     "side": "Blocks|under"
     },
     {
      "key": "nhl|401893043|total|under",
@@ -360,100 +503,16 @@
       "market": "total",
       "side": "under"
      }
-    },
-    {
-     "key": "nhl|401893045|total|under",
-     "league": "nhl",
-     "gameId": "401893045",
-     "when": "2027-01-01T21:00Z",
-     "away": "PHI",
-     "home": "SJ",
-     "text": "Under 6.5",
-     "price": -125,
-     "stars": 1,
-     "rule": "nhl-total",
-     "note": "5.9 goals",
-     "result": null,
-     "units": 0,
-     "same": "nhl|401893045|total",
-     "side": "under",
-     "shop": {
-      "away": "Philadelphia Flyers",
-      "home": "San Jose Sharks",
-      "market": "total",
-      "side": "under"
-     }
-    },
-    {
-     "key": "cbb|401920284|total|under",
-     "league": "cbb",
-     "gameId": "401920284",
-     "when": "2027-01-01T19:00Z",
-     "away": "CAN",
-     "home": "MRST",
-     "text": "Under 133.5",
-     "price": null,
-     "stars": 1,
-     "ruleName": "MAAC conference unders",
-     "result": null,
-     "units": 0,
-     "backtest": false,
-     "same": "cbb|401920284|total",
-     "side": "under",
-     "shop": {
-      "away": "Canisius Golden Griffins",
-      "home": "Marist Red Foxes",
-      "market": "total",
-      "side": "under"
-     }
-    },
-    {
-     "key": "cbb|401924783|total|under",
-     "league": "cbb",
-     "gameId": "401924783",
-     "when": "2027-01-01T19:00Z",
-     "away": "MRMK",
-     "home": "MAN",
-     "text": "Under 135.5",
-     "price": null,
-     "stars": 1,
-     "ruleName": "MAAC conference unders",
-     "result": null,
-     "units": 0,
-     "backtest": false,
-     "same": "cbb|401924783|total",
-     "side": "under",
-     "shop": {
-      "away": "Merrimack Warriors",
-      "home": "Manhattan Jaspers",
-      "market": "total",
-      "side": "under"
-     }
-    },
-    {
-     "key": "cbb|401924849|total|under",
-     "league": "cbb",
-     "gameId": "401924849",
-     "when": "2027-01-01T19:00Z",
-     "away": "NIA",
-     "home": "SHU",
-     "text": "Under 152.5",
-     "price": null,
-     "stars": 1,
-     "ruleName": "MAAC conference unders",
-     "result": null,
-     "units": 0,
-     "backtest": false,
-     "same": "cbb|401924849|total",
-     "side": "under",
-     "shop": {
-      "away": "Niagara Purple Eagles",
-      "home": "Sacred Heart Pioneers",
-      "market": "total",
-      "side": "under"
-     }
     }
-   ]
+   ],
+   "locked": {
+    "at": "2027-01-01T16:01:59.842Z",
+    "keys": [
+     "wcbb|401922068|total|under",
+     "nba|2027-01-01|camthomas|Rebounds|under",
+     "nba|2027-01-01|santialdama|Rebounds|under"
+    ]
+   }
   }
  }
 }
