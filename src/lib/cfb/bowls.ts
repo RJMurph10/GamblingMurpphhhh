@@ -80,6 +80,7 @@ const BOWLS: [note: RegExp, name: string, file: string, from?: number, to?: numb
   [/vrbo citrus bowl/i, "Citrus Bowl", "citrus-vrbo-2018", 2018, 2018],
   [/vrbo citrus bowl/i, "Citrus Bowl", "citrus-vrbo"],
   [/cheez-it citrus bowl/i, "Citrus Bowl", "citrus-cheez-it"],
+  [/ethos citrus bowl/i, "Citrus Bowl", "citrus-ethos"],
   [/popeyes bahamas bowl/i, "Bahamas Bowl", "bahamas-popeyes"],
   [/^bahamas bowl$/i, "Bahamas Bowl", "bahamas-2017", 2017, 2017],
   [/makers wanted bahamas bowl/i, "Bahamas Bowl", "bahamas-makers-wanted"],
@@ -90,12 +91,18 @@ const BOWLS: [note: RegExp, name: string, file: string, from?: number, to?: numb
   [/ticketcity cactus bowl/i, "Cactus Bowl", "phoenix-ticketcity"],
   [/motel 6 cactus bowl/i, "Cactus Bowl", "phoenix-motel-6"],
   [/^cactus bowl$/i, "Cactus Bowl", "phoenix-cactus", 2017, 2017],
+  // the name came back in 2026, with no sponsor
+  [/^cactus bowl$/i, "Cactus Bowl", "phoenix-cactus-2026", 2026, 2026],
   [/^cheez-it bowl/i, "Cheez-It Bowl", "phoenix-cheez-it", 2018, 2019],
   [/guaranteed rate bowl/i, "Guaranteed Rate Bowl", "phoenix-guaranteed-rate"],
+  [/^rate bowl/i, "Rate Bowl", "phoenix-rate"],
+  [/little caesars (pizza )?bowl/i, "Little Caesars Pizza Bowl", "detroit-little-caesars"],
   [/quick lane bowl/i, "Quick Lane Bowl", "detroit-quick-lane-2014", 2014, 2019],
   [/quick lane bowl/i, "Quick Lane Bowl", "detroit-quick-lane"],
+  [/gameabove sports bowl/i, "GameAbove Sports Bowl", "detroit-gameabove"],
   // the note's okina is an apostrophe some years, a letter in others
   [/sheraton hawai.?i bowl/i, "Hawai'i Bowl", "hawaii-sheraton-2013", 2012, 2013],
+  [/sheraton hawai.?i bowl/i, "Hawai'i Bowl", "hawaii-sheraton", 2025],
   [/^hawai.?i bowl$/i, "Hawai'i Bowl", "hawaii-plain", 2014, 2017],
   [/sofi hawai.?i bowl/i, "Hawai'i Bowl", "hawaii-sofi-2018", 2018, 2018],
   [/sofi hawai.?i bowl/i, "Hawai'i Bowl", "hawaii-sofi-2019"],
@@ -104,6 +111,7 @@ const BOWLS: [note: RegExp, name: string, file: string, from?: number, to?: numb
   [/^military bowl.*northrop/i, "Military Bowl", "military-10th", 2017, 2017],
   [/^military bowl.*northrop/i, "Military Bowl", "military-northrop-grumman"],
   [/r\+l carriers new orleans bowl/i, "New Orleans Bowl", "new-orleans-rl-carriers"],
+  [/awm new orleans bowl/i, "New Orleans Bowl", "new-orleans-awm"],
   [/kinder['’]s texas bowl/i, "Texas Bowl", "texas-kinders"],
 ];
 
