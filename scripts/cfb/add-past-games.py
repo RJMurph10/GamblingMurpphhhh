@@ -30,6 +30,8 @@ games["season_type"] = games.season_type.astype(int)
 by_id = {g.id: g for g in games.itertuples()}
 # ESPN has the 2013 season's Gator Bowl under two ids: 400521191 is the one with its stadium
 by_id.pop("340010061", None)
+# and the New Orleans Bowl: 333550309 is the one with its lines and box score
+by_id.pop("400520954", None)
 
 
 def rank(g, side):

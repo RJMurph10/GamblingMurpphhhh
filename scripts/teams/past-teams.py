@@ -225,6 +225,8 @@ def cfb(src):
                if pd.notna(r.totalYards)}
         p = read("player_box", y)
         p["game_id"], p["tid"], p["pid"] = sid(p.game_id), sid(p.team_id), sid(p.athlete_id)
+        # the 2013 Gator Bowl: its box score is under ESPN's other id for the game
+        p["game_id"] = p.game_id.replace({"340010061": "400521191"})
         p = p[p.athlete_id.notna() & p.athlete_name.notna() & (p.athlete_id > 0)].copy()
         for made, att, c in (("cmp", "att", "completions/passingAttempts"),
                              ("fg", "fga", "fieldGoalsMade/fieldGoalAttempts"),
