@@ -557,7 +557,8 @@ async function fetchGameRecords(eventId: string): Promise<GameRecord[]> {
 export async function fetchLeaguePlayers(): Promise<LeaguePlayer[]> {
   return memoize("league-players", TOTALS_TTL_MS, async () => {
     const schedule = await fetchSchedule();
-    const finals = schedule.filter((g) => g.status === "final");
+    // season totals and leaders are the regular season's, as everywhere else
+    const finals = schedule.filter((g) => g.status === "final" && !g.playoffRound);
 
     // Real positions come from each team's roster.
     const positionById = new Map<string, string>();

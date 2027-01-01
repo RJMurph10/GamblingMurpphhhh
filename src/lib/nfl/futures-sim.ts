@@ -41,6 +41,8 @@ export interface SimGame {
 }
 
 export interface SimOptions {
+  /** Playoff games so far: results, and lines on the ones set. Oldest first. */
+  playoffs?: SimGame[];
   /** Net rating per team: points per game better than an average team (offense minus defense allowed). */
   power: Record<string, number>;
   homeField: number;
@@ -292,8 +294,28 @@ export function simulateSeason(
     seed: new Array(seeds).fill(0),
   }));
   const strength = new Float64Array(n);
-  const play = (home: number, away: number, hf: number) =>
-    hf + strength[home] - strength[away] + normal() * gameSd > 0;
+  // the real playoffs: who is out (and how late), and the lines on games still to play
+  const outAt = new Float64Array(n).fill(Infinity);
+  const posted = new Map<number, number>();
+  (opts.playoffs ?? []).forEach((g, k) => {
+    const h = idx.get(g.home);
+    const a = idx.get(g.away);
+    if (h === undefined || a === undefined) return;
+    if (g.homeScore != null && g.awayScore != null) outAt[g.homeScore > g.awayScore ? a : h] = k;
+    else if (g.homeLine != null) {
+      posted.set(h * n + a, -g.homeLine);
+      posted.set(a * n + h, g.homeLine);
+    }
+  });
+  const play = (home: number, away: number, hf: number) => {
+    if (outAt[home] !== outAt[away]) return outAt[home] > outAt[away];
+    const line = posted.get(home * n + away);
+    const mean =
+      line !== undefined
+        ? line + (strength[home] - power[home]) - (strength[away] - power[away])
+        : hf + strength[home] - strength[away];
+    return mean + normal() * gameSd > 0;
+  };
 
   for (let s = 0; s < sims; s++) {
     for (let i = 0; i < n; i++) strength[i] = power[i] + normal() * strengthSd;
@@ -619,6 +641,8 @@ export function nflFutures(schedule: Game[], sims = 10_000, qb?: FuturesQbInput)
   const nfl = NFL_TEAMS.filter((t) => t.conference === "AFC" || t.conference === "NFC");
   if (!schedule.length) return [];
   const ids = nfl.map((t) => t.id);
+  // standings and seeds come from the regular season; the playoffs are played on top of them
+  const regular = schedule.filter((g) => !g.playoffRound);
   const open = schedule.filter((g) => g.status !== "final").map((g) => g.week);
   const week = open.length ? Math.min(...open) : Math.max(...schedule.map((g) => g.week)) + 1;
   const S = FUTURES_SETTINGS;
@@ -636,7 +660,7 @@ export function nflFutures(schedule: Game[], sims = 10_000, qb?: FuturesQbInput)
       h: g.homeTeamId,
       a: g.awayTeamId,
       spread: -(homeLine(g) as number),
-      neutral: Boolean(g.neutralSite),
+      neutral: Boolean(g.neutralSite) || g.playoffRound === "SB",
       w: Math.pow(0.5, Math.max(0, week - g.week) / S.halfLife),
     }));
   const fit = marketFit(lined, ids, prior, S.lambda);
@@ -653,7 +677,7 @@ export function nflFutures(schedule: Game[], sims = 10_000, qb?: FuturesQbInput)
       qbGap.set(g.awayTeamId, tools.value(g.awayTeamId, u.awayQb ?? undefined, qb.season, week));
     }
   }
-  const games: SimGame[] = schedule.map((g) => {
+  const simGame = (g: Game): SimGame => {
     if (g.status === "final") {
       const s = gameScore(g);
       return { home: g.homeTeamId, away: g.awayTeamId, homeScore: s.home, awayScore: s.away };
@@ -668,10 +692,15 @@ export function nflFutures(schedule: Game[], sims = 10_000, qb?: FuturesQbInput)
       neutral: Boolean(g.neutralSite),
       homeAdj,
     };
-  });
+  };
+  const games = regular.map(simGame);
+  const playoffs = schedule
+    .filter((g) => g.playoffRound)
+    .sort((a, b) => a.week - b.week)
+    .map(simGame);
   return simulateSeason(
     nfl.map((t) => ({ id: t.id, conf: t.conference, div: `${t.conference} ${t.division}` })),
     games,
-    { power: fit.power, homeField: fit.hf, sims, strengthSd: S.strengthSd, seeds: 7 },
+    { power: fit.power, homeField: fit.hf, sims, strengthSd: S.strengthSd, seeds: 7, playoffs },
   );
 }

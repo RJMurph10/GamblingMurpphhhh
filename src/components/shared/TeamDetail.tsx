@@ -197,7 +197,8 @@ export function TeamDetail({ team }: { team: Team }) {
   const rankScope = college ? `every ${team.conference || "conference"} team` : "all 32 teams";
   let record = team.record;
   if (liveTeamGames.length) {
-    const finals = schedule.filter((g) => g.status === "final");
+    // a team's record is its regular season
+    const finals = schedule.filter((g) => g.status === "final" && !g.playoffRound);
     let w = 0;
     let l = 0;
     let t = 0;
@@ -262,7 +263,7 @@ export function TeamDetail({ team }: { team: Team }) {
         onChange={setSeason}
       />
 
-      <LineRecordStrip record={teamLineRecord(schedule, team.id)} ranking={ranking} />
+      <LineRecordStrip record={teamLineRecord(schedule.filter((g) => !g.playoffRound), team.id)} ranking={ranking} />
 
       {showTeamMetrics ? (
       <div className="mt-5 space-y-5">

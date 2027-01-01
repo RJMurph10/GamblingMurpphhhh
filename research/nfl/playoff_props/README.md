@@ -41,4 +41,34 @@ Regular-season games between two playoff teams don't show the quarterback or run
 | 100+ yards last game, catches under (tracked) | 73-66, same as the regular season | stays on |
 | Tackles under (tracked) | 166-168; real 8-5 | still tracked |
 
-The 5+ cutoff was picked after seeing the history. Scripts read the workspace's files: `build.py`, `expected.py`, `rules.py`, `rules_2.py`, `real_lines.py`, `real_lines_by_position.py`, `qb_carries.py`, `replay.mjs`.
+## Spreads and totals (309 games, 1999 to 2025, closing lines, 1 unit at -110)
+About 60 spots were checked, so one or two would look this good by luck.
+
+| Spot | Record | Return | 1999-07 / 2008-16 / 2017-25 |
+|---|---|---|---|
+| Wild card game, under | 72-48 | +15% | 22-14 / 22-14 / 28-20 |
+| Underdog of less than 3 | 36-18 | +27% | 5-3 / 13-4 / 18-11 |
+| Underdog of 7+, its team total over (total and spread split) | 61-42 | +13% | 20-15 / 18-13 / 23-14 |
+| Home underdog, really at home | 26-13 | +27% | 5-3 / 9-7 / 12-3 |
+| Favorites | 137-165 | -13% | 44-52 / 48-47 / 45-66 |
+| Home off a bye | 45-49 | -8% | 16-19 / 16-19 / 13-11 |
+| QB in his first playoff start, bet against | 46-38 | +5% | 18-14 / 14-7 / 14-17 |
+| Over, whole playoffs | 146-156 | -8% | 44-52 / 51-46 / 51-58 |
+
+- **An honest test:** every spot that had won 58%+ through 2008, bet from 2009 on, went 399-368 (52.0%); through 2012, 367-356 (50.8%). As a group they don't beat the vig. Wild card unders are the one that kept going: 47-33 and 39-25.
+- Wild card unders were up in two of the last five seasons (1-5 in 2022): no star. Outdoors 55-32, domes 17-16. Without the 15+ mph games, 61-45.
+- Short underdogs: regular season 709-720. 29 of 49 won outright, +13.5u on the moneyline.
+- The earlier note's home underdogs (36-19-3) counted the Super Bowl's listed home team. Really at home it's 26-13-2, and 4-0 at 7+ (not 6-0-1).
+
+## Props by spot
+- **Top receiver (5+ catches a game), team getting 6+, receiving yards over:** 48-20 (71%) against our estimated line, 49% in the regular season. 60% / 77% / 65% by era; 61% at 3.5+, 67% at 5+, 76% at 7+. With 4+ catches a game, 60%. Real lines: 4-0 in 2024, 38-36 in the regular season. About 200 splits were looked at.
+- Running backs on the road: carries under 63%, but 8-6 on real lines at no profit. Books cut backs' yards lines to 83% of their average in the playoffs (93% late in the season), which is the whole drop.
+- Books raise running quarterbacks' carries lines only from 98% to 105% of average; they really ran 115%.
+- QB pass TDs under with a total of 42 or less: 68% against 65% in the regular season at the usual 1.5. Nothing there.
+
+## On the site
+- Watch list (tracked, no star): wild card unders, playoff underdogs of less than 3. Prop lead (tracked): the top receiver over.
+- The NFL schedule now loads the playoffs as weeks 19 to 22 from January. Before this, playoff games wouldn't have shown or reached the picks. Team records, season leaders and standings stay regular season; the futures keep beaten teams out.
+- The home underdog star skips the Super Bowl.
+
+The 5+ cutoff was picked after seeing the history. Scripts read the workspace's files: `build.py`, `expected.py`, `rules.py`, `rules_2.py`, `real_lines.py`, `real_lines_by_position.py`, `qb_carries.py`, `replay.mjs`, `game_lines.py`, `game_lines_stress.py`, `props_by_spot.py`, `top_wr.py`, `spots_real_lines.py`.

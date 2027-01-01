@@ -16,7 +16,7 @@ import {
   TeamLogo,
   TeamMark,
 } from "@/components/shared/booth";
-import type { Game } from "@/data/shared/games";
+import { weekName, type Game } from "@/data/shared/games";
 import { players } from "@/data/nfl/players";
 import { teams } from "@/data/shared/teams";
 import { getLiveSchedule, getPriorSeasonResults } from "@/lib/shared/espn.functions";
@@ -216,7 +216,8 @@ function Dashboard() {
         <BestBetsNote best={best} loading={scheduleLoading || props.loading} />
         {pulse.throughWeek !== null ? (
           <p className="mt-2 font-mono text-[10px] uppercase tracking-wider text-faint">
-            Through week {pulse.throughWeek} · flat 1u per pick at closing ESPN odds ·{" "}
+            Through {weekName(pulse.throughWeek).replace("Week", "week")} · flat 1u per pick at
+            closing ESPN odds ·{" "}
             <Link to="/model" className="text-acc">
               Model picks →
             </Link>

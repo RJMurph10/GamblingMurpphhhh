@@ -193,6 +193,17 @@ export const TIER_RULES = {
     of: 2,
     tracked: true,
   },
+  "lead-playoff-top-wr": {
+    league: "NFL",
+    name: "Playoffs: top receiver on a 6+ underdog, receiving yards over",
+    // real lines: the 2024 playoffs only (48-20 since 1999 against lines we estimated)
+    won: 4,
+    lost: 0,
+    units: 3.2,
+    up: 1,
+    of: 1,
+    tracked: true,
+  },
   "lead-first-back": {
     league: "NFL",
     name: "First game back, receptions under, -130 or better",

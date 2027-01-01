@@ -3,7 +3,7 @@ import { Fragment, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Panel, TeamLogo } from "@/components/shared/booth";
-import type { Game } from "@/data/shared/games";
+import { weekName, weekShort, type Game } from "@/data/shared/games";
 import type { Team } from "@/data/shared/teams";
 import {
   gameRoute,
@@ -966,7 +966,9 @@ function GameLogBars({ summary }: { summary: MarketSummary }) {
                 style={{ height: `${pct}%` }}
               />
             </div>
-            <span className="font-mono text-[9px] uppercase text-faint">W{g.week}</span>
+            <span className="font-mono text-[9px] uppercase text-faint">
+              {weekShort(g.week).replace("Wk ", "W")}
+            </span>
             <span className="font-mono text-[9px] uppercase text-mute">
               {g.home ? "" : "@"}
               {g.opponent}
@@ -1312,10 +1314,10 @@ function ModelHistory({ statKey, model }: { statKey: string; model: PlayerStatMo
             <div
               key={`${h.week}-${h.opponent}`}
               className="w-[4.5rem] shrink-0 rounded-md bg-panel2/60 px-2 py-1.5 text-center ring-1 ring-line/10"
-              title={`Week ${h.week} vs ${h.opponent}: projected ${statText(statKey, h.projected)} (${h.lower}–${h.upper}), actual ${wholeText(h.actual)}`}
+              title={`${weekName(h.week)} vs ${h.opponent}: projected ${statText(statKey, h.projected)} (${h.lower}–${h.upper}), actual ${wholeText(h.actual)}`}
             >
               <p className="font-mono text-[9px] uppercase text-faint">
-                W{h.week} {h.opponent}
+                {weekShort(h.week).replace("Wk ", "W")} {h.opponent}
               </p>
               <p className={`font-mono text-sm tabular-nums ${hit ? "text-win" : "text-loss"}`}>
                 {wholeText(h.actual)}

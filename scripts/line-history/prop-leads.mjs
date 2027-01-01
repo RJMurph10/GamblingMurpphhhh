@@ -141,6 +141,11 @@ export function nflContext({ games, snaps, stats, rosters, injuries, players }) 
       const mine = (statRows.get(id) ?? []).filter((s) => s.week < wk && Number(s.attempts) >= 10);
       return mine.length ? mean(mine.map((s) => Number(s.carries) || 0)) : null;
     },
+    /** Average catches this season; null before his third game. */
+    catches(id, wk) {
+      const mine = (statRows.get(id) ?? []).filter((s) => s.week < wk);
+      return mine.length >= 3 ? mean(mine.map((s) => Number(s.receptions) || 0)) : null;
+    },
     lastRecYards(id, wk) {
       const s = (statRows.get(id) ?? []).filter((x) => x.week < wk).at(-1);
       return s ? Number(s.receiving_yards) || 0 : null;
@@ -216,6 +221,11 @@ export function nflLeads(g, [name, abbr, market, line, over, under], ctx, histor
   if (!p) return out;
   const back = p.pos === "RB" || p.pos === "FB";
   const playoffs = wk > LAST_WEEK;
+  if (playoffs && market === "Rec yds" && p.pos === "WR" && spread !== null && spread <= -6) {
+    // a team expected to trail throws to its best receiver (research/nfl/playoff_props)
+    const avg = ctx.catches(p.id, wk);
+    if (avg >= 5) add("playoff-top-wr", "over", `Averages ${avg.toFixed(1)} catches`, -130);
+  }
   if (playoffs && market === "Carries" && p.pos === "QB") {
     // quarterbacks run more in January (research/nfl/playoff_props): the carries unders stop, and the over on
     // one who averages 5+ is tracked instead
@@ -409,6 +419,7 @@ async function loadNfl(season) {
     csv(f("stats_player", `stats_player_week_${season}`), [
       "player_id",
       "week",
+      "receptions",
       "receiving_yards",
       "target_share",
       "carries",

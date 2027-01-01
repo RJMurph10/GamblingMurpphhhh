@@ -6,7 +6,7 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Panel, PanelHeader, TeamLogo } from "@/components/shared/booth";
-import { gameScore, type Game } from "@/data/shared/games";
+import { gameScore, weekShort, type Game } from "@/data/shared/games";
 import { teamById } from "@/data/shared/teams";
 import { unitsText, type GameModelRow } from "@/lib/shared/game-model";
 import { getAngleForecasts } from "@/lib/shared/history.functions";
@@ -40,7 +40,7 @@ function HitRow({ hit, against = [] }: { hit: AngleHit; against?: AngleHit[] }) 
   return (
     <li className="flex flex-wrap items-center gap-x-3 gap-y-1 py-1.5 text-sm">
       <span className="w-20 font-mono text-[11px] text-faint">
-        {hit.season} · Wk {hit.game.week}
+        {hit.season} · {weekShort(hit.game.week)}
       </span>
       {away && home ? (
         <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
@@ -151,100 +151,121 @@ export function WatchList({
         <p className="px-4 py-6 text-center font-mono text-xs text-mute">Loading past seasons…</p>
       ) : (
         <div className="grid gap-4 p-4 lg:grid-cols-2">
-          {WATCH_ANGLES.map((angle) => {
-            const hits = list.hits.filter((h) => h.angle === angle.id);
-            const all = angleRecord(hits);
-            const thisWeek = hits.filter((h) => h.result === "pending");
-            const recent = hits.filter((h) => h.result !== "pending").slice(0, 6);
-            return (
-              <div key={angle.id} className="rounded-lg border border-line/10 bg-panel2/20 p-3">
-                <h3 className="font-disp text-base font-semibold uppercase tracking-tight">
-                  {angle.title}
-                </h3>
-                <p className="mt-0.5 text-[12px] text-mute">
-                  Bet: {angle.bet}. {angle.why}
-                </p>
-                <table className="mt-3 w-full text-sm">
-                  <thead>
-                    <tr className="border-b border-line/10 text-left font-mono text-[10px] uppercase tracking-wider text-faint">
-                      <th className="py-1.5 font-normal">Season</th>
-                      <th className="py-1.5 text-right font-normal">Record</th>
-                      <th className="py-1.5 text-right font-normal">Win %</th>
-                      <th className="py-1.5 text-right font-normal">Units</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {list.seasons.map((season) => {
-                      const r = angleRecord(hits.filter((h) => h.season === season));
-                      return (
-                        <tr key={season} className="border-b border-line/10">
-                          <td className="py-1.5 font-mono">
-                            {season}
-                            {season === currentSeason ? " so far" : ""}
+          {[...WATCH_ANGLES]
+            // the playoff angles come first once the playoffs are next
+            .sort((a, b) => (nextWeek !== null && nextWeek > 18 ? +!!b.past - +!!a.past : 0))
+            .map((angle) => {
+              const hits = list.hits.filter((h) => h.angle === angle.id);
+              const all = angleRecord(hits);
+              const thisWeek = hits.filter((h) => h.result === "pending");
+              const recent = hits.filter((h) => h.result !== "pending").slice(0, 6);
+              return (
+                <div key={angle.id} className="rounded-lg border border-line/10 bg-panel2/20 p-3">
+                  <h3 className="font-disp text-base font-semibold uppercase tracking-tight">
+                    {angle.title}
+                  </h3>
+                  <p className="mt-0.5 text-[12px] text-mute">
+                    Bet: {angle.bet}. {angle.why}
+                  </p>
+                  <table className="mt-3 w-full text-sm">
+                    <thead>
+                      <tr className="border-b border-line/10 text-left font-mono text-[10px] uppercase tracking-wider text-faint">
+                        <th className="py-1.5 font-normal">Season</th>
+                        <th className="py-1.5 text-right font-normal">Record</th>
+                        <th className="py-1.5 text-right font-normal">Win %</th>
+                        <th className="py-1.5 text-right font-normal">Units</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {(angle.past ? [currentSeason] : list.seasons).map((season) => {
+                        const r = angleRecord(hits.filter((h) => h.season === season));
+                        return (
+                          <tr key={season} className="border-b border-line/10">
+                            <td className="py-1.5 font-mono">
+                              {season}
+                              {season === currentSeason ? " so far" : ""}
+                            </td>
+                            <td className="py-1.5 text-right font-mono tabular-nums">
+                              {recordText(r)}
+                            </td>
+                            <td className="py-1.5 text-right font-mono tabular-nums">
+                              {r.winPct === null ? "—" : `${one(r.winPct)}%`}
+                            </td>
+                            <td
+                              className={`py-1.5 text-right font-mono tabular-nums ${toneOf(r.units)}`}
+                            >
+                              {unitsText(r.units)}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                      {angle.past ? (
+                        <tr className="border-b border-line/10">
+                          <td className="py-1.5 font-mono">{angle.past.seasons}</td>
+                          <td className="py-1.5 text-right font-mono tabular-nums">
+                            {recordText({ ...angle.past, winPct: null })}
                           </td>
                           <td className="py-1.5 text-right font-mono tabular-nums">
-                            {recordText(r)}
-                          </td>
-                          <td className="py-1.5 text-right font-mono tabular-nums">
-                            {r.winPct === null ? "—" : `${one(r.winPct)}%`}
+                            {one((angle.past.wins / (angle.past.wins + angle.past.losses)) * 100)}%
                           </td>
                           <td
-                            className={`py-1.5 text-right font-mono tabular-nums ${toneOf(r.units)}`}
+                            className={`py-1.5 text-right font-mono tabular-nums ${toneOf(angle.past.units)}`}
                           >
-                            {unitsText(r.units)}
+                            {unitsText(angle.past.units)}
                           </td>
                         </tr>
-                      );
-                    })}
-                    <tr>
-                      <td className="py-1.5 font-mono font-semibold">All</td>
-                      <td className="py-1.5 text-right font-mono font-semibold tabular-nums">
-                        {recordText(all)}
-                      </td>
-                      <td className="py-1.5 text-right font-mono font-semibold tabular-nums">
-                        {all.winPct === null ? "—" : `${one(all.winPct)}%`}
-                      </td>
-                      <td
-                        className={`py-1.5 text-right font-mono font-semibold tabular-nums ${toneOf(all.units)}`}
-                      >
-                        {unitsText(all.units)}
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
+                      ) : null}
+                      <tr className={angle.past ? "hidden" : undefined}>
+                        <td className="py-1.5 font-mono font-semibold">All</td>
+                        <td className="py-1.5 text-right font-mono font-semibold tabular-nums">
+                          {recordText(all)}
+                        </td>
+                        <td className="py-1.5 text-right font-mono font-semibold tabular-nums">
+                          {all.winPct === null ? "—" : `${one(all.winPct)}%`}
+                        </td>
+                        <td
+                          className={`py-1.5 text-right font-mono font-semibold tabular-nums ${toneOf(all.units)}`}
+                        >
+                          {unitsText(all.units)}
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
 
-                <p className="label-mono mt-3">This week</p>
-                {thisWeek.length ? (
-                  <ul>
-                    {thisWeek.map((h) => (
-                      <HitRow
-                        key={`${h.angle}-${h.game.id}`}
-                        hit={h}
-                        against={opposingHits(h, list.hits)}
-                      />
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="mt-1 text-[12px] text-faint">
-                    {forecastLoading
-                      ? "Checking kickoff forecasts…"
-                      : "No games qualify on the current forecast."}
-                  </p>
-                )}
+                  <p className="label-mono mt-3">This week</p>
+                  {thisWeek.length ? (
+                    <ul>
+                      {thisWeek.map((h) => (
+                        <HitRow
+                          key={`${h.angle}-${h.game.id}`}
+                          hit={h}
+                          against={opposingHits(h, list.hits)}
+                        />
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="mt-1 text-[12px] text-faint">
+                      {angle.past
+                        ? "No playoff game fits right now."
+                        : forecastLoading
+                          ? "Checking kickoff forecasts…"
+                          : "No games qualify on the current forecast."}
+                    </p>
+                  )}
 
-                <p className="label-mono mt-3">Most recent</p>
-                {recent.length ? (
-                  <ul>
-                    {recent.map((h) => (
-                      <HitRow key={`${h.angle}-${h.game.id}`} hit={h} />
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="mt-1 text-[12px] text-faint">No qualifying games yet.</p>
-                )}
-              </div>
-            );
-          })}
+                  <p className="label-mono mt-3">Most recent</p>
+                  {recent.length ? (
+                    <ul>
+                      {recent.map((h) => (
+                        <HitRow key={`${h.angle}-${h.game.id}`} hit={h} />
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="mt-1 text-[12px] text-faint">No qualifying games yet.</p>
+                  )}
+                </div>
+              );
+            })}
         </div>
       )}
       <p className="px-4 pb-3 text-[11px] text-faint">
