@@ -7,18 +7,18 @@
   "id": "41",
   "abbr": "CONN",
   "name": "UConn Huskies",
-  "score": 65
+  "score": 72
  },
  "home": {
   "id": "2086",
   "abbr": "BTLR",
   "name": "Butler Bulldogs",
-  "score": 40
+  "score": 60
  },
  "neutral": false,
  "venue": "Hinkle Fieldhouse",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-30T19:56:34.174Z",
@@ -893,5 +893,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 72,
+  "home": 60
+ }
 }
