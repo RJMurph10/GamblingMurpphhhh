@@ -3,8 +3,6 @@
 export interface Bowl {
   name: string;
   logo: string;
-  /** "Quarterfinal" / "Semifinal" when the bowl was a playoff game. */
-  round?: string;
 }
 
 const BOWLS: [RegExp, string, string][] = [
@@ -21,10 +19,5 @@ const BOWLS: [RegExp, string, string][] = [
 export function bowlOf(note: string | undefined): Bowl | undefined {
   const found = note ? BOWLS.find(([re]) => re.test(note)) : undefined;
   if (!found) return undefined;
-  const round = /quarterfinal/i.test(note!)
-    ? "Quarterfinal"
-    : /semifinal/i.test(note!)
-      ? "Semifinal"
-      : undefined;
-  return { name: found[1], logo: `/logos/bowls/${found[2]}.png`, ...(round ? { round } : {}) };
+  return { name: found[1], logo: `/logos/bowls/${found[2]}.png` };
 }

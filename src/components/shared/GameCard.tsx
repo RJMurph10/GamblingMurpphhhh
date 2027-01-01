@@ -56,11 +56,10 @@ export function GameCard({ game }: { game: Game }) {
       </div>
       {bowl ? (
         <div
-          className="mt-1.5 flex items-center gap-2 font-mono text-[10px] uppercase tracking-wider text-acc"
+          className="mt-1.5 flex justify-center font-mono text-[10px] uppercase tracking-wider text-acc"
           title={game.note}
         >
           <BowlMark key={bowl.logo} bowl={bowl} className="h-8 max-w-16" />
-          {bowl.round ?? bowl.name}
         </div>
       ) : game.note ? (
         <div className="mt-1 truncate font-mono text-[10px] uppercase tracking-wider text-acc">

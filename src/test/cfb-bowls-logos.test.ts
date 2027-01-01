@@ -7,17 +7,16 @@ describe("bowl logos", () => {
     [
       "College Football Playoff Quarterfinal at the Rose Bowl Game Pres. by Prudential",
       "Rose Bowl",
-      "Quarterfinal",
     ],
-    ["CFP Semifinal at the Chick-fil-A Peach Bowl", "Peach Bowl", "Semifinal"],
-    ["Chick-fil-A BOWL", "Peach Bowl", undefined],
-    ["Goodyear Cotton Bowl Classic - CFP Semifinal", "Cotton Bowl", "Semifinal"],
-    ["ALLSTATE SUGAR BOWL", "Sugar Bowl", undefined],
-    ["BattleFrog Fiesta Bowl", "Fiesta Bowl", undefined],
-    ["DISCOVER ORANGE BOWL", "Orange Bowl", undefined],
-  ])("%s", (note, name, round) => {
+    ["CFP Semifinal at the Chick-fil-A Peach Bowl", "Peach Bowl"],
+    ["Chick-fil-A BOWL", "Peach Bowl"],
+    ["Goodyear Cotton Bowl Classic - CFP Semifinal", "Cotton Bowl"],
+    ["ALLSTATE SUGAR BOWL", "Sugar Bowl"],
+    ["BattleFrog Fiesta Bowl", "Fiesta Bowl"],
+    ["DISCOVER ORANGE BOWL", "Orange Bowl"],
+  ])("%s", (note, name) => {
     const bowl = bowlOf(note);
-    expect([bowl?.name, bowl?.round]).toEqual([name, round]);
+    expect(bowl?.name).toBe(name);
     expect(existsSync(`public${bowl?.logo}`)).toBe(true);
   });
   it("leaves other games alone", () => {

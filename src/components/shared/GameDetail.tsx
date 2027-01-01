@@ -1920,17 +1920,16 @@ function NflRoundBanner({ game, home }: { game: Game; home: Team | undefined }) 
   );
 }
 
-/** The bowl's logo over the matchup, with the playoff round when it was one: "[Rose Bowl] Quarterfinal". */
+/** The bowl's logo, centered over the matchup. */
 function BowlBanner({ note }: { note?: string }) {
   const bowl = bowlOf(note);
   if (!bowl) return null;
   return (
     <div
-      className="mb-3 flex items-center justify-center gap-3 font-disp text-base font-semibold uppercase tracking-[0.15em] text-ink sm:text-lg"
+      className="mb-3 flex justify-center font-disp text-base font-semibold uppercase tracking-[0.15em] text-ink sm:text-lg"
       title={note}
     >
       <BowlMark key={bowl.logo} bowl={bowl} className="h-14 max-w-[7rem] sm:h-16 sm:max-w-[8rem]" />
-      {bowl.round ? <span>{bowl.round}</span> : null}
     </div>
   );
 }

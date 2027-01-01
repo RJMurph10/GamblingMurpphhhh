@@ -1,6 +1,4 @@
 import { parseSpread, spreadFavorite } from "@/lib/shared/spread-favorite";
-import { BowlMark } from "@/components/cfb/BowlMark";
-import { bowlOf } from "@/lib/cfb/bowls";
 import { useState, type ReactNode, type SyntheticEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import type { Team } from "@/data/shared/teams";
@@ -1384,22 +1382,9 @@ function MarketCells({
   );
 }
 
-/** Where a game is played, under the logo of its bowl when it's one of the big six. */
 function RowLocation({ game }: { game: Game }) {
-  const bowl = bowlOf(game.note);
   const where = game.location || game.venue;
-  if (!bowl) return where ? <RowPlace game={game} where={where} /> : null;
-  return (
-    <>
-      <span className="mt-1 block text-[10px] text-mute">
-        <BowlMark key={bowl.logo} bowl={bowl} className="h-7 max-w-14" />
-      </span>
-      {where ? <RowPlace game={game} where={where} /> : null}
-    </>
-  );
-}
-
-function RowPlace({ game, where }: { game: Game; where: string }) {
+  if (!where) return null;
   return (
     <span
       className="mx-auto block max-w-[12rem] truncate text-[10px] text-faint"
