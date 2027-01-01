@@ -7,18 +7,18 @@
   "id": "2241",
   "abbr": "GWEB",
   "name": "Gardner-Webb Runnin' Bulldogs",
-  "score": 50
+  "score": 72
  },
  "home": {
   "id": "2737",
   "abbr": "WIN",
   "name": "Winthrop Eagles",
-  "score": 61
+  "score": 90
  },
  "neutral": false,
  "venue": "Winthrop Coliseum",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2027-01-01T03:45:19.557Z",
@@ -933,5 +933,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 72,
+  "home": 90
+ }
 }

@@ -7,18 +7,18 @@
   "id": "2612",
   "abbr": "SPU",
   "name": "Saint Peter's Peacocks",
-  "score": 50
+  "score": 60
  },
  "home": {
   "id": "2514",
   "abbr": "QUIN",
   "name": "Quinnipiac Bobcats",
-  "score": 52
+  "score": 61
  },
  "neutral": false,
  "venue": "M&T Bank Arena",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-31T19:41:21.194Z",
@@ -935,5 +935,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 60,
+  "home": 61
+ }
 }
