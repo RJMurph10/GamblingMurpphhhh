@@ -321,6 +321,31 @@ async function espnTeams(id) {
   }
 }
 
+const lastSaved = (rec) =>
+  ["lines", "props"]
+    .flatMap((k) => Object.values(rec[k] ?? {}).map((s) => s?.at ?? ""))
+    .reduce((a, b) => (a > b ? a : b), "");
+
+/** One record per game: a game moved to another day can have a file for each. The last one written to has its time. */
+export function currentFiles(recs) {
+  const byId = new Map();
+  for (const r of recs) byId.set(r.rec.id, [...(byId.get(r.rec.id) ?? []), r]);
+  return [...byId.values()].map((list) => {
+    const [now, old] = list.sort((a, b) => lastSaved(b.rec).localeCompare(lastSaved(a.rec)));
+    return old && old.rec.date !== now.rec.date && !now.rec.movedFrom
+      ? { ...now, rec: { ...now.rec, movedFrom: old.rec.date } }
+      : now;
+  });
+}
+
+/** The game's board; for a rescheduled one, with the sportsbook pulls still filed under its old time when newer ones aren't in. */
+function boardNow(rec, price) {
+  const board = boardOf(rec, price);
+  if (!rec.movedFrom || board?.props.length) return board;
+  const old = boardOf({ ...rec, date: rec.movedFrom }, price);
+  return old ? { ...old, date: rec.date } : board;
+}
+
 async function main() {
   const root = join(DATA, KEY);
   const seasons = (await readdir(root).catch(() => [])).sort().slice(-2);
@@ -328,19 +353,23 @@ async function main() {
   const price = await loadPrices(PRICES, { allPulled: PULLED });
   let closed = 0;
   for (const season of seasons) {
+    const found = [];
     for (const f of await readdir(join(root, season)).catch(() => [])) {
       if (!f.endsWith(".json")) continue;
       // file names start with the game's US day; skip anything clearly past
       const day = Date.parse(`${f.slice(0, 10)}T12:00:00Z`);
       const upcoming = day >= NOW - 2 * 86_400_000 && day <= NOW + AHEAD;
-      const closedFile = (id) => join(OUT, KEY, "closed", `${id}.json`);
       if (!upcoming && !(CLOSED.has(KEY) && day <= NOW + 86_400_000)) continue;
       const rec = JSON.parse(await readFile(join(root, season, f), "utf8"));
+      found.push({ rec, upcoming });
+    }
+    const closedFile = (id) => join(OUT, KEY, "closed", `${id}.json`);
+    for (const { rec, upcoming } of currentFiles(found)) {
       const start = Date.parse(rec.date);
       if (CLOSED.has(KEY) && rec.id && (start <= NOW || rec.state === "post")) {
         // started or finished: its closing board, once (and refreshed while recent)
         if (start > NOW - RECENT || !(await stat(closedFile(rec.id)).catch(() => null))) {
-          const board = boardOf(rec, price);
+          const board = boardNow(rec, price);
           if (board && PULLED && board.props.some((r) => !r[1])) {
             const teams = await espnTeams(rec.id);
             for (const r of board.props) if (!r[1]) r[1] = teams.get(pname(r[0])) ?? "";
@@ -359,7 +388,7 @@ async function main() {
       }
       if (!upcoming) continue;
       if (!(start > NOW && start <= NOW + AHEAD) || rec.state === "post") continue;
-      const board = boardOf(rec, price);
+      const board = boardNow(rec, price);
       if (board) games.push(board);
     }
   }
@@ -371,7 +400,8 @@ async function main() {
   );
 }
 
-main().catch((e) => {
-  console.error(e);
-  process.exit(1);
-});
+if (import.meta.url === `file://${process.argv[1]}`)
+  main().catch((e) => {
+    console.error(e);
+    process.exit(1);
+  });

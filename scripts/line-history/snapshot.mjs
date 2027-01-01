@@ -15,7 +15,7 @@
  *
  *   node scripts/line-history/snapshot.mjs [--out <dir>] [--leagues nfl,nba] [--dry]
  */
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, unlink, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 
 const args = process.argv.slice(2);
@@ -303,6 +303,8 @@ export async function updateGame(g, rec, now, fetchers = { gameLines, props, nam
   const before = stable(rec);
   rec.id = g.id;
   rec.league = g.league;
+  // rescheduled: lines pulled before the move are filed under the old time (build-upcoming.mjs)
+  if (rec.date && Math.abs(Date.parse(rec.date) - start) > MOVED) rec.movedFrom = rec.date;
   rec.date = g.date;
   rec.name = g.name;
   rec.away = { ...rec.away, ...g.away };
@@ -372,6 +374,27 @@ export async function updateGame(g, rec, now, fetchers = { gameLines, props, nam
   return Boolean(has) && stable(rec) !== before;
 }
 
+/** A start time this far from the saved one is a rescheduled game, not a tidied kickoff. */
+const MOVED = 6 * HOUR;
+/**
+ * A game moved to another day gets a new file (names start with the day). What its old one saved comes along:
+ * the opening lines, and the old time. `rec` is the new file's record ({} the first time).
+ */
+export function carryOver(rec, old) {
+  const out = structuredClone(rec);
+  out.names = { ...old.names, ...rec.names };
+  for (const part of ["lines", "props"]) {
+    out[part] = { ...old[part], ...rec[part] };
+    const opens = [old[part]?.open, rec[part]?.open].filter(Boolean);
+    if (opens.length) out[part].open = opens.sort((a, b) => a.at.localeCompare(b.at))[0];
+  }
+  out.date = rec.date ?? old.date;
+  const from = old.movedFrom ?? old.date;
+  if (rec.date && from && Math.abs(Date.parse(from) - Date.parse(rec.date)) > MOVED)
+    out.movedFrom = from;
+  return out;
+}
+
 /** Pretty enough to diff, but each prop row on one line so files stay compact. */
 export function serialize(rec) {
   const rows = new Map();
@@ -401,16 +424,28 @@ async function main() {
     for (let d = -4; d <= 7; d++) days.push(ymd(NOW + d * DAY));
     const games = new Map();
     for (const day of days) for (const g of await scoreboard(key, day)) games.set(g.id, g);
+    const files = new Map(); // season folder → its file names
     for (const g of games.values()) {
       seen += 1;
       const path = join(OUT, key, seasonOf(key, g.date), `${etDay(g.date)}-${g.id}.json`);
-      const rec = (await load(path)) ?? {};
+      let rec = (await load(path)) ?? {};
+      const dir = dirname(path);
+      if (!files.has(dir)) files.set(dir, await readdir(dir).catch(() => []));
+      const before = [];
+      for (const f of files.get(dir)) {
+        if (!f.endsWith(`-${g.id}.json`) || join(dir, f) === path) continue;
+        const old = await load(join(dir, f));
+        if (!old || old.final || old.lines?.final) continue;
+        rec = carryOver(rec, old);
+        before.push(join(dir, f));
+      }
       try {
-        if (await updateGame(g, rec, NOW)) {
+        if ((await updateGame(g, rec, NOW)) || before.length) {
           changed += 1;
           if (!DRY) {
             await mkdir(dirname(path), { recursive: true });
             await writeFile(path, serialize(rec));
+            for (const f of before) await unlink(f);
           }
         }
       } catch (e) {
