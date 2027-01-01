@@ -75,6 +75,7 @@ describe("NBA team page, NFL layout", () => {
     fireEvent.change(screen.getByLabelText("Season"), { target: { value: "2025-26" } });
     await waitFor(() => expect(screen.getByText("2025-26 · closing lines")).toBeTruthy());
     await waitFor(() => expect(screen.getAllByRole("row").length).toBeGreaterThan(80));
-    expect(screen.queryByRole("tab", { name: "Stats" })).toBeNull();
+    for (const name of ["Schedule", "Stats", "Roster"])
+      expect(screen.getByRole("tab", { name })).toBeTruthy();
   });
 });

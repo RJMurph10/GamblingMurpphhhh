@@ -14,7 +14,7 @@ export const Route = createFileRoute("/teams/$teamId")({
     }
     const { team } = loaderData;
     const title = `${team.city} ${team.name} Analytics — GamblingNFL`;
-    const description = `${team.city} ${team.name} team page with schedule, season player statistics, roster, and depth chart.`;
+    const description = `${team.city} ${team.name} team page with schedule, season player statistics, and roster.`;
     return {
       meta: [
         { title },

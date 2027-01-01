@@ -13,6 +13,8 @@ import { SeasonSelect } from "@/components/shared/SeasonSelect";
 import { WnbaLogo } from "@/components/wnba/WnbaBits";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { WNBA_PAST_SEASONS, loadPastWnbaSeason } from "@/data/wnba/past-seasons";
+import { PastHoopsRoster, PastHoopsStats, homeRoad } from "@/components/shared/PastHoops";
+import { usePastTeam, type PastHoopsTeam } from "@/lib/shared/past-teams";
 import { addGameUnits, newUnits, type TeamLineRecord } from "@/lib/shared/team-record";
 import {
   buildWnbaStandings,
@@ -150,6 +152,8 @@ export function WnbaTeamDetail({
   const shown = season ?? nextSeason ?? currentSeason;
   const upcoming = nextSeason !== null && shown === nextSeason;
   const past = !upcoming && shown !== currentSeason;
+  // a past season's stats and roster are saved files; this season's are ESPN's
+  const pastTeam = usePastTeam<PastHoopsTeam>("wnba", shown, liveTeam.abbr, past && tab !== "schedule");
   const pastQ = useQuery({
     queryKey: ["wnba-past-season", season, teams.length > 0],
     queryFn: () => loadPastWnbaSeason(season!, teams),
@@ -254,23 +258,41 @@ export function WnbaTeamDetail({
           </Panel>
         </TabsContent>
         <TabsContent value="stats" className="mt-5">
-          <StatsTab
-            team={team}
-            row={row}
-            standings={standings}
-            games={games}
-            past={past}
-            season={Number(season ?? currentSeason)}
-          />
+          {past ? (
+            <PastHoopsStats
+              data={pastTeam.team}
+              loading={pastTeam.isLoading}
+              split={homeRoad(teamGames, (t) => t.id === team.id)}
+              note={`${shown} regular season`}
+              path="/wnba/players/$playerId"
+            />
+          ) : (
+            <StatsTab
+              team={team}
+              row={row}
+              standings={standings}
+              games={games}
+              season={Number(season ?? currentSeason)}
+            />
+          )}
         </TabsContent>
         <TabsContent value="roster" className="mt-5">
-          <Panel padded={false}>
-            <PanelHeader
-              title="Roster"
-              aside={<span className="label-mono">ESPN · current roster</span>}
+          {past ? (
+            <PastHoopsRoster
+              data={pastTeam.team}
+              loading={pastTeam.isLoading}
+              season={shown}
+              path="/wnba/players/$playerId"
             />
-            <Roster team={team} />
-          </Panel>
+          ) : (
+            <Panel padded={false}>
+              <PanelHeader
+                title="Roster"
+                aside={<span className="label-mono">ESPN · current roster</span>}
+              />
+              <Roster team={team} />
+            </Panel>
+          )}
         </TabsContent>
       </Tabs>
     </>
@@ -295,24 +317,20 @@ function StatsTab({
   row,
   standings,
   games,
-  past,
   season,
 }: {
   team: WnbaTeamRef;
   row: WnbaStandingRow | undefined;
   standings: Map<string, WnbaStandingRow>;
   games: WnbaGame[];
-  /** Past seasons have scores and lines but no box scores, so no possessions for the model. */
-  past: boolean;
   season: number;
 }) {
   const [view, setView] = useState<"team" | "players">("team");
   const all = [...standings.values()].filter((r) => r.overall.wins + r.overall.losses > 0);
   const ratings = useMemo(() => {
-    if (past) return [];
     const rows = ratingRows(buildRatings(games.filter((g) => g.status === "final")));
     return rows.filter((r) => standings.has(r.teamId));
-  }, [games, standings, past]);
+  }, [games, standings]);
   const mine = ratings.find((r) => r.teamId === team.id);
   const rankBy = (get: (r: (typeof ratings)[number]) => number, high = true) =>
     mine
@@ -373,28 +391,28 @@ function StatsTab({
             value={mine ? `${mine.net >= 0 ? "+" : ""}${mine.net.toFixed(1)}` : "—"}
             rank={mine?.rank}
             of={ratings.length}
-            sub={past ? "this season only" : "per 100 possessions vs average"}
+            sub="per 100 possessions vs average"
           />
           <Metric
             label="Model offense"
             value={mine ? mine.offense.toFixed(1) : "—"}
             rank={rankBy((r) => r.offense)}
             of={ratings.length}
-            sub={past ? "this season only" : "points per 100 possessions"}
+            sub="points per 100 possessions"
           />
           <Metric
             label="Model defense"
             value={mine ? mine.defense.toFixed(1) : "—"}
             rank={rankBy((r) => r.defense, false)}
             of={ratings.length}
-            sub={past ? "this season only" : "allowed per 100, lower is better"}
+            sub="allowed per 100, lower is better"
           />
           <Metric
             label="Tempo"
             value={mine ? mine.tempo.toFixed(1) : "—"}
             rank={rankBy((r) => r.tempo)}
             of={ratings.length}
-            sub={past ? "this season only" : "possessions per game"}
+            sub="possessions per game"
           />
           <Metric
             label="Last 10"

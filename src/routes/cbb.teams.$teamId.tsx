@@ -7,6 +7,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageTitle, Panel, PanelHeader } from "@/components/shared/booth";
 import { LineRecordStrip, RankLabel, sideRanking } from "@/components/shared/LineRecordStrip";
 import { pastHoopsConference } from "@/lib/shared/past-hoops-conference";
+import { PastHoopsRoster, PastHoopsStats, homeRoad } from "@/components/shared/PastHoops";
+import { usePastTeam, type PastHoopsTeam } from "@/lib/shared/past-teams";
 import { ConferenceMark } from "@/components/shared/ConferenceMark";
 import { CbbEmpty, CbbLogo } from "@/components/cbb/CbbBits";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -75,6 +77,8 @@ function CbbTeamPage() {
     g.home.team.id === teamId || g.away.team.id === teamId;
   const team = teams.get(teamId);
   const [tab, setTab] = useState("schedule");
+  // a past season's stats and roster are saved files; this season's are ESPN's
+  const pastTeam = usePastTeam<PastHoopsTeam>("cbb", shown, teamId, past && tab !== "schedule");
   const standings = useMemo(() => buildCbbStandings(games, [...teams.values()]), [games, teams]);
   const ratings = useMemo(() => {
     const d1 = new Set(
@@ -192,17 +196,12 @@ function CbbTeamPage() {
           <TabsTrigger value="schedule" className={tabClass}>
             Schedule
           </TabsTrigger>
-          {/* stats and roster are this season's (ESPN); a past season shows its schedule only */}
-          {past ? null : (
-            <>
-              <TabsTrigger value="stats" className={tabClass}>
-                Stats
-              </TabsTrigger>
-              <TabsTrigger value="roster" className={tabClass}>
-                Roster
-              </TabsTrigger>
-            </>
-          )}
+          <TabsTrigger value="stats" className={tabClass}>
+            Stats
+          </TabsTrigger>
+          <TabsTrigger value="roster" className={tabClass}>
+            Roster
+          </TabsTrigger>
         </TabsList>
         <TabsContent value="schedule" className="mt-5">
           <Panel padded={false}>
@@ -225,24 +224,37 @@ function CbbTeamPage() {
           </Panel>
         </TabsContent>
         <TabsContent value="stats" className="mt-5">
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <StatsTiles
-              row={row}
-              confShort={conf?.short}
-              confRank={confRank}
-              rating={rating}
-              ratedOf={ratings.length}
+          {past ? (
+            <PastHoopsStats
+              data={pastTeam.team}
+              loading={pastTeam.isLoading}
+              split={homeRoad(mine, (t) => t.id === teamId)}
+              note={`${shown} · every game`}
             />
-          </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+              <StatsTiles
+                row={row}
+                confShort={conf?.short}
+                confRank={confRank}
+                rating={rating}
+                ratedOf={ratings.length}
+              />
+            </div>
+          )}
         </TabsContent>
         <TabsContent value="roster" className="mt-5">
-          <Panel padded={false}>
-            <PanelHeader
-              title="Roster"
-              aside={<span className="label-mono">ESPN · current roster</span>}
-            />
-            <Roster teamId={teamId} />
-          </Panel>
+          {past ? (
+            <PastHoopsRoster data={pastTeam.team} loading={pastTeam.isLoading} season={shown} />
+          ) : (
+            <Panel padded={false}>
+              <PanelHeader
+                title="Roster"
+                aside={<span className="label-mono">ESPN · current roster</span>}
+              />
+              <Roster teamId={teamId} />
+            </Panel>
+          )}
         </TabsContent>
       </Tabs>
     </>
