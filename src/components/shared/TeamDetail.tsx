@@ -13,7 +13,13 @@ import {
 import { gamesByTeam } from "@/data/shared/games";
 import { playersByTeam } from "@/data/nfl/players";
 import { NFL_CURRENT_SEASON, NFL_PAST_SEASONS, loadPastNflSeason } from "@/data/nfl/past-seasons";
-import { CFB_CURRENT_SEASON, CFB_PAST_SEASONS, loadPastCfbTeamSeason, finalCfbRank } from "@/data/cfb/past-seasons";
+import {
+  CFB_CURRENT_SEASON,
+  CFB_PAST_SEASONS,
+  finalCfbRank,
+  loadPastCfbTeamSeason,
+  pastCfbConference,
+} from "@/data/cfb/past-seasons";
 import { LineRecordStrip, RankLabel, type LineRanking } from "@/components/shared/LineRecordStrip";
 import { SeasonSelect } from "@/components/shared/SeasonSelect";
 import { collegeSchool, isCollegeId, teamById, type Team } from "@/data/shared/teams";
@@ -174,6 +180,11 @@ export function TeamDetail({ team }: { team: Team }) {
     retry: 1,
   });
 
+  // a past season shows the conference the school was in then
+  const conference = (past && college ? pastCfbConference(season, team.id) : undefined) ?? {
+    id: team.conferenceId,
+    name: team.conference,
+  };
   const rankScope = college ? `every ${team.conference || "conference"} team` : "all 32 teams";
   let record = team.record;
   if (liveTeamGames.length) {
@@ -209,8 +220,8 @@ export function TeamDetail({ team }: { team: Team }) {
                 title={collegeSchool(team)}
                 under={
                   <>
-                    {isIndependent(team.conference) ? null : (
-                      <ConferenceMark key={team.conference} name={team.conference} id={team.conferenceId} />
+                    {isIndependent(conference.name) ? null : (
+                      <ConferenceMark key={conference.name} name={conference.name} id={conference.id} />
                     )}
                     <span className="font-mono text-sm font-semibold tabular-nums text-mute">
                       {record.w}-{record.l}{record.t ? `-${record.t}` : ""}

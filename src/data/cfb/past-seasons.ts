@@ -7,6 +7,7 @@
 import type { Game, TeamGameStats } from "@/data/shared/games";
 import { registerTeams, teamById } from "@/data/shared/teams";
 import finalPolls from "./final-polls.json";
+import pastConferences from "./past-conferences.json";
 import { collegeLogo } from "@/lib/shared/college-logos";
 
 export const CFB_CURRENT_SEASON = 2026;
@@ -151,4 +152,41 @@ export async function loadPastCfbTeamSeason(
   const [mod, fcs] = await Promise.all([load(), import("./fcs-teams.json")]);
   registerFcs(fcs.default as Record<string, string[]>);
   return mod.default.filter((r) => r[3] === raw || r[4] === raw).map((r) => pastCfbGame(r, places));
+}
+
+/** ESPN's conference ids, as the team pages name them ("" = an independent, or no logo or short name). */
+const CONFERENCE: Record<string, string> = {
+  "1": "ACC",
+  "4": "Big 12",
+  "5": "Big Ten",
+  "8": "SEC",
+  "9": "Pac-12",
+  "12": "Conference USA",
+  "15": "MAC",
+  "16": "WAC",
+  "17": "Mountain West",
+  "20": "Big Sky",
+  "21": "Missouri Valley Football",
+  "26": "Ohio Valley",
+  "29": "Southern",
+  "30": "Southland",
+  "37": "Sun Belt",
+  "40": "Big South",
+  "48": "CAA",
+  "151": "American",
+};
+
+/**
+ * The conference a school was in that season when it isn't today's (Oregon in the Pac-12 through 2023), or
+ * undefined when it hasn't moved. An independent's name is "". From scripts/cfb/past-conferences.py.
+ */
+export function pastCfbConference(
+  season: number,
+  teamId: string,
+): { id: string; name: string } | undefined {
+  const spans = (pastConferences as unknown as Record<string, [number, number, string][]>)[
+    teamId.replace(/^cfb-/, "")
+  ];
+  const id = spans?.find(([from, to]) => season >= from && season <= to)?.[2];
+  return id ? { id, name: CONFERENCE[id] ?? "" } : undefined;
 }
