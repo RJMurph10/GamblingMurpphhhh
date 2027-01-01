@@ -31,10 +31,20 @@ describe("bowl logos", () => {
     expect(existsSync(`public${bowl?.logo}`)).toBe(true);
   });
 
+  it("has every Fiesta Bowl sponsor's own logo since 2013", () => {
+    const file = (note: string) => bowlOf(note)?.logo.match(/fiesta[\w-]*/)?.[0];
+    expect(file("TOSTITOS FIESTA BOWL")).toBe("fiesta-tostitos");
+    expect(file("Vizio Fiesta Bowl")).toBe("fiesta-vizio");
+    expect(file("BattleFrog Fiesta Bowl")).toBe("fiesta-battlefrog");
+    expect(file("PlayStation Fiesta Bowl - CFP Semifinal")).toBe("fiesta-playstation");
+    expect(file("CFP Semifinal at the Vrbo Fiesta Bowl")).toBe("fiesta");
+    for (const s of ["tostitos", "vizio", "battlefrog", "playstation"])
+      expect(existsSync(`public/logos/bowls/fiesta-${s}.png`)).toBe(true);
+  });
+
   it("keeps a sponsor's logo off the seasons it didn't have the bowl", () => {
     for (const note of [
       "AT&T COTTON BOWL",
-      "TOSTITOS FIESTA BOWL",
       "DISCOVER ORANGE BOWL",
       "Chick-fil-A BOWL",
       "Kinder's Texas Bowl",

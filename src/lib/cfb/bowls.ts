@@ -11,6 +11,10 @@ export interface Bowl {
 const BOWLS: [RegExp, string, string][] = [
   [/goodyear cotton bowl/i, "Cotton Bowl", "cotton"],
   [/vrbo fiesta bowl/i, "Fiesta Bowl", "fiesta"],
+  [/playstation fiesta bowl/i, "Fiesta Bowl", "fiesta-playstation"],
+  [/battlefrog fiesta bowl/i, "Fiesta Bowl", "fiesta-battlefrog"],
+  [/vizio fiesta bowl/i, "Fiesta Bowl", "fiesta-vizio"],
+  [/tostitos fiesta bowl/i, "Fiesta Bowl", "fiesta-tostitos"],
   [/capital one orange bowl/i, "Orange Bowl", "orange"],
   [/chick-fil-a peach bowl/i, "Peach Bowl", "peach"],
   // no sponsor on this one, so it's right for every season
