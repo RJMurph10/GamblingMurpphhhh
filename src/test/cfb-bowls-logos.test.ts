@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { bowlName, bowlOf } from "@/lib/cfb/bowls";
 
@@ -32,30 +32,47 @@ describe("bowl logos", () => {
     expect(existsSync(`public${bowl?.logo}`)).toBe(true);
   });
 
-  it("has every Fiesta Bowl sponsor's own logo since 2013", () => {
-    const file = (note: string) => bowlOf(note)?.logo.match(/fiesta[\w-]*/)?.[0];
-    expect(file("TOSTITOS FIESTA BOWL")).toBe("fiesta-tostitos");
-    expect(file("Vizio Fiesta Bowl")).toBe("fiesta-vizio");
-    expect(file("BattleFrog Fiesta Bowl")).toBe("fiesta-battlefrog");
+  it("uses each sponsor's own logo, and the version from that season", () => {
+    const file = (note: string, kickoff?: string) =>
+      bowlOf(note, kickoff)?.logo.replace(/^.*\/|\.png$/g, "");
+    expect(file("TOSTITOS FIESTA BOWL", "2014-01-02T01:30Z")).toBe("fiesta-tostitos");
     expect(file("PlayStation Fiesta Bowl - CFP Semifinal")).toBe("fiesta-playstation");
     expect(file("CFP Semifinal at the Vrbo Fiesta Bowl")).toBe("fiesta");
-    for (const s of ["tostitos", "vizio", "battlefrog", "playstation"])
-      expect(existsSync(`public/logos/bowls/fiesta-${s}.png`)).toBe(true);
+    // redrawn for the 2026 season; a January game belongs to the fall before
+    const cotton = "College Football Playoff Quarterfinal at the Goodyear Cotton Bowl Classic";
+    expect(file(cotton, "2027-01-01T17:00Z")).toBe("cotton-2026");
+    expect(file(cotton, "2026-01-01T00:30Z")).toBe("cotton");
+    expect(file("BELK BOWL", "2014-12-30T23:30Z")).toBe("mayo-belk-2013");
+    expect(file("BELK BOWL", "2016-12-29T22:30Z")).toBe("mayo-belk-2015");
+    expect(file("BELK BOWL", "2019-12-31T17:00Z")).toBe("mayo-belk-2017");
+    expect(file("OUTBACK BOWL", "2021-01-02T17:30Z")).toBe("reliaquest-outback-35");
+    // the Cheez-It Bowl was in Phoenix before it was in Orlando
+    expect(file("CHEEZ-IT BOWL", "2018-12-27T02:00Z")).toBeUndefined();
+    expect(file("CHEEZ-IT BOWL", "2020-12-29T22:30Z")).toBe("pop-tarts-cheez-it");
+  });
+
+  it("has a file for every logo it names", () => {
+    const named = [
+      ...readFileSync("src/lib/cfb/bowls.ts", "utf8").matchAll(
+        /^ {2}\[\/.*\/i, "[^"]+", "([\w-]+)"/gm,
+      ),
+    ].map((m) => m[1]);
+    expect(named.length).toBeGreaterThan(45);
+    for (const f of named) expect(existsSync(`public/logos/bowls/${f}.png`)).toBe(true);
   });
 
   it("keeps a sponsor's logo off the seasons it didn't have the bowl", () => {
     for (const note of [
-      "AT&T COTTON BOWL",
-      "Chick-fil-A BOWL",
       "Kinder's Texas Bowl",
+      "Old El Paso Sun Bowl",
+      "CAMPING WORLD INDEPENDENCE BOWL",
+      "Cheez-It Citrus Bowl",
       "TAXACT CAMELLIA BOWL",
       "TransPerfect San Juan Bowl",
       "San Diego County Credit Union Poinsettia Bowl",
       "Las Vegas Bowl",
-      "TAXSLAYER BOWL",
-      "TAXSLAYER.com GATOR BOWL",
     ]) {
-      expect(bowlOf(note)).toBeUndefined();
+      expect(bowlOf(note, "2026-12-31T19:00Z")).toBeUndefined();
       expect(bowlName(note)).toBe(note);
     }
   });

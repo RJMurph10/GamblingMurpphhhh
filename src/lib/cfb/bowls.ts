@@ -7,9 +7,14 @@ export interface Bowl {
   logo: string;
 }
 
-/** What ESPN's note says when the logo is right for that season, the bowl, and the logo's file. */
-const BOWLS: [RegExp, string, string][] = [
+/**
+ * What ESPN's note says when the logo is right, the bowl, the logo's file, and the seasons it's for when
+ * the sponsor changed it along the way (an anniversary, a redesign). The first match wins.
+ */
+const BOWLS: [note: RegExp, name: string, file: string, from?: number, to?: number][] = [
+  [/goodyear cotton bowl/i, "Cotton Bowl", "cotton-2026", 2026],
   [/goodyear cotton bowl/i, "Cotton Bowl", "cotton"],
+  [/at&t cotton bowl/i, "Cotton Bowl", "cotton-att"],
   [/vrbo fiesta bowl/i, "Fiesta Bowl", "fiesta"],
   [/playstation fiesta bowl/i, "Fiesta Bowl", "fiesta-playstation"],
   [/battlefrog fiesta bowl/i, "Fiesta Bowl", "fiesta-battlefrog"],
@@ -17,29 +22,74 @@ const BOWLS: [RegExp, string, string][] = [
   [/tostitos fiesta bowl/i, "Fiesta Bowl", "fiesta-tostitos"],
   [/capital one orange bowl/i, "Orange Bowl", "orange"],
   [/discover orange bowl/i, "Orange Bowl", "orange-discover"],
+  [/chick-fil-a peach bowl/i, "Peach Bowl", "peach-50", 2017, 2017],
   [/chick-fil-a peach bowl/i, "Peach Bowl", "peach"],
+  [/chick-fil-a bowl/i, "Chick-fil-A Bowl", "peach-chick-fil-a"],
   // no sponsor on this one, so it's right for every season
   [/rose bowl/i, "Rose Bowl", "rose"],
   [/allstate sugar bowl/i, "Sugar Bowl", "sugar"],
   [/valero alamo bowl/i, "Alamo Bowl", "alamo"],
   [/duke['’]s mayo bowl/i, "Duke's Mayo Bowl", "mayo"],
+  [/belk bowl/i, "Belk Bowl", "mayo-belk-2013", 2011, 2014],
+  [/belk bowl/i, "Belk Bowl", "mayo-belk-2015", 2015, 2016],
+  [/belk bowl/i, "Belk Bowl", "mayo-belk-2017"],
+  [/taxslayer gator bowl/i, "Gator Bowl", "gator-2018", 2018, 2018],
   [/taxslayer gator bowl/i, "Gator Bowl", "gator"],
+  [/taxslayer\.com gator bowl/i, "Gator Bowl", "gator-taxslayer-com"],
+  [/taxslayer bowl/i, "TaxSlayer Bowl", "gator-taxslayer-bowl"],
+  [/national university holiday bowl/i, "Holiday Bowl", "holiday-national-university"],
+  [/national funding holiday bowl/i, "Holiday Bowl", "holiday-plain", 2015, 2015],
+  [/national funding holiday bowl/i, "Holiday Bowl", "holiday-national-funding"],
+  [/san diego county credit union holiday bowl/i, "Holiday Bowl", "holiday-40", 2017, 2017],
+  [/san diego county credit union holiday bowl/i, "Holiday Bowl", "holiday-petco", 2021],
   [/san diego county credit union holiday bowl/i, "Holiday Bowl", "holiday"],
+  [/royal purple las vegas bowl/i, "Las Vegas Bowl", "las-vegas-royal-purple"],
+  [/las vegas bowl presented by geico/i, "Las Vegas Bowl", "las-vegas-25"],
+  [/^las vegas bowl$/i, "Las Vegas Bowl", "las-vegas-plain", 2017, 2017],
+  [/mitsubishi (motors )?las vegas bowl/i, "Las Vegas Bowl", "las-vegas-mitsubishi"],
   [/srs distribution las vegas bowl/i, "Las Vegas Bowl", "las-vegas"],
+  [/franklin american.* music city bowl/i, "Music City Bowl", "music-city-franklin-20", 2017, 2017],
+  [/franklin american.* music city bowl/i, "Music City Bowl", "music-city-franklin"],
   [/transperfect music city bowl/i, "Music City Bowl", "music-city"],
+  [/new era pinstripe bowl/i, "Pinstripe Bowl", "pinstripe-new-era"],
   [/bad boy mowers pinstripe bowl/i, "Pinstripe Bowl", "pinstripe"],
+  [/russell athletic bowl/i, "Russell Athletic Bowl", "pop-tarts-russell"],
+  [/camping world bowl/i, "Camping World Bowl", "pop-tarts-camping-world"],
+  // Orlando's; the Cheez-It Bowl of 2018 and 2019 was the one in Phoenix
+  [/cheez-it bowl/i, "Cheez-It Bowl", "pop-tarts-cheez-it", 2020],
   [/pop-tarts bowl/i, "Pop-Tarts Bowl", "pop-tarts"],
+  [/outback bowl/i, "Outback Bowl", "reliaquest-outback-30", 2015, 2015],
+  [/outback bowl/i, "Outback Bowl", "reliaquest-outback-35", 2020, 2020],
+  [/outback bowl/i, "Outback Bowl", "reliaquest-outback"],
   [/reliaquest bowl/i, "ReliaQuest Bowl", "reliaquest"],
+  [/hyundai sun bowl/i, "Sun Bowl", "sun-hyundai"],
   [/tony the tiger sun bowl/i, "Sun Bowl", "sun"],
+  [/^texas bowl$/i, "Texas Bowl", "texas-plain", 2013, 2013],
+  [/advocare.* texas bowl/i, "Texas Bowl", "texas-advocare"],
+  [/academy.* texas bowl/i, "Texas Bowl", "texas-academy"],
   [/taxact texas bowl/i, "Texas Bowl", "texas"],
 ];
 
 /** The note without what follows a dash ("Goodyear Cotton Bowl Classic - CFP Semifinal"). */
 const head = (note: string) => note.split(" - ")[0];
 
-/** The bowl whose logo belongs on a college football game, from ESPN's note, or undefined. */
-export function bowlOf(note: string | undefined): Bowl | undefined {
-  const found = note ? BOWLS.find(([re]) => re.test(head(note))) : undefined;
+/** The season of a bowl played on this day: January's belong to the fall before. */
+function seasonOf(kickoff: string | undefined): number | undefined {
+  const day = kickoff ? new Date(kickoff) : undefined;
+  if (!day || Number.isNaN(day.getTime())) return undefined;
+  return day.getUTCMonth() < 6 ? day.getUTCFullYear() - 1 : day.getUTCFullYear();
+}
+
+/** The bowl whose logo belongs on a college football game, from ESPN's note and the kickoff, or undefined. */
+export function bowlOf(note: string | undefined, kickoff?: string): Bowl | undefined {
+  if (!note) return undefined;
+  const season = seasonOf(kickoff);
+  const found = BOWLS.find(
+    ([re, , , from, to]) =>
+      re.test(head(note)) &&
+      (from === undefined ||
+        (season !== undefined && season >= from && season <= (to ?? Infinity))),
+  );
   return found && { name: found[1], logo: `/logos/bowls/${found[2]}.png` };
 }
 

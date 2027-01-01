@@ -887,7 +887,7 @@ export function GameDetail({ gameId }: { gameId: string }) {
         {college ? (
           <>
             <TitleGameBanner note={game.note} />
-            <BowlBanner note={game.note} />
+            <BowlBanner note={game.note} kickoff={game.kickoffIso} />
           </>
         ) : (
           <NflRoundBanner game={game} home={home} />
@@ -1921,8 +1921,8 @@ function NflRoundBanner({ game, home }: { game: Game; home: Team | undefined }) 
 }
 
 /** The bowl's logo, centered over the matchup; its name that season when there's no logo for it. */
-function BowlBanner({ note }: { note?: string }) {
-  const bowl = bowlOf(note);
+function BowlBanner({ note, kickoff }: { note?: string; kickoff?: string }) {
+  const bowl = bowlOf(note, kickoff);
   const name = bowlName(note);
   if (!bowl && !name) return null;
   return (
