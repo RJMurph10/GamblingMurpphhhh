@@ -156,6 +156,39 @@ export function gameFinder(games: GameRef[]) {
 }
 
 const HOUR = 3_600_000;
+/**
+ * Open picks at their game's start time now. The picks files keep the time a bet was posted with, so a game moved
+ * for weather would close its bets at the old kickoff. Found by game id, or in football (where two teams
+ * rarely meet twice) by the two teams within a week. Graded picks keep their time.
+ */
+export function retime(picks: PropPick[], games: GameRef[], football = false): PropPick[] {
+  if (!games.length) return picks;
+  const byId = new Map(games.map((g) => [g.id.replace(/^(espn|cfb)-/, ""), g]));
+  const byTeams = new Map<string, GameRef[]>();
+  if (football)
+    for (const g of games) {
+      const k = teamsOf(`${g.away} @ ${g.home}`);
+      byTeams.set(k, [...(byTeams.get(k) ?? []), g]);
+    }
+  const gameOf = (p: PropPick) => {
+    if (p.gameId) return byId.get(p.gameId.replace(/^(espn|cfb)-/, ""));
+    const near = byTeams
+      .get(teamsOf(p.game))
+      ?.filter((g) => Math.abs(Date.parse(g.when) - Date.parse(p.when)) < 7 * 24 * HOUR);
+    return near?.length === 1 ? near[0] : undefined;
+  };
+  let moved = false;
+  const out = picks.map((p) => {
+    if (p.result || p.backtest) return p;
+    const when = gameOf(p)?.when;
+    if (!when || !/^\d{4}-\d\d-\d\dT/.test(when) || Date.parse(when) === Date.parse(p.when))
+      return p;
+    moved = true;
+    return { ...p, when };
+  });
+  return moved ? out : picks;
+}
+
 /** Games over for a while whose picks have no result yet: the grading jobs run a few times a day at most. */
 export function unsettledGames(
   picks: PropPick[],

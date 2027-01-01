@@ -173,6 +173,59 @@ export function gradeShop(p, score) {
   return { best: r(at(s.line, s.price)), dk: r(at(s.dkLine, s.dkPrice)) };
 }
 
+const HOUR = 3_600_000;
+const DAY = 24 * HOUR;
+const etDay = (iso) => new Date(iso).toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+
+/**
+ * What a game that should be over but isn't means for its bet: "void", a new start time, or null (wait).
+ * A game put back by up to a week keeps its bets, at its new time. Baseball's don't: sportsbooks refund a game
+ * not played that day. A postponed game with no new date is void after three days.
+ */
+export function rescheduled(league, tip, status, date, now) {
+  if (status === "STATUS_CANCELED") return "void";
+  const was = Date.parse(tip);
+  const is = Date.parse(date ?? "");
+  const moved = Number.isFinite(is) && Math.abs(is - was) > 0.5 * HOUR;
+  if (moved) {
+    if (league === "mlb" ? etDay(date) !== etDay(tip) : Math.abs(is - was) > 7 * DAY) return "void";
+    return date;
+  }
+  if (status !== "STATUS_POSTPONED") return null;
+  return league === "mlb" || now - was > 3 * DAY ? "void" : null;
+}
+
+/**
+ * One copy of each open pick, in its game's day: a game that moves to another day is found again there by the pick
+ * job. The first one posted stays (its line is the bet), at the newest start time. `docs` is file name -> data,
+ * changed in place; returns the names of the files that changed.
+ */
+export function onePerGame(docs, stamp = new Date().toISOString()) {
+  const changed = new Set();
+  const seen = new Map();
+  for (const [f, d] of docs)
+    for (const p of d.picks ?? [])
+      if (!p.score && !p.void) seen.set(p.id, [...(seen.get(p.id) ?? []), [f, p]]);
+  for (const list of seen.values()) {
+    const by = (k) => (a, b) => String(a[1][k] ?? "").localeCompare(String(b[1][k] ?? ""));
+    const [, keep] = [...list].sort(by("firstSeen"))[0];
+    const [, newest] = [...list].sort(by("lastSeen")).at(-1);
+    const home = `${etDay(newest.tip)}.json`;
+    if (list.length === 1 && list[0][0] === home) continue;
+    const pick = { ...keep, tip: newest.tip, lastSeen: newest.lastSeen ?? keep.lastSeen };
+    if (pick.tip !== keep.tip) pick.movedFrom = keep.movedFrom ?? keep.tip;
+    for (const [f, p] of list) {
+      const d = docs.get(f);
+      d.picks = d.picks.filter((x) => x !== p);
+      changed.add(f);
+    }
+    if (!docs.has(home)) docs.set(home, { day: home.slice(0, 10), updated: stamp, picks: [] });
+    docs.get(home).picks.push(pick);
+    changed.add(home);
+  }
+  return changed;
+}
+
 async function main() {
   const now = Date.now();
   const only = process.argv.slice(3);
@@ -188,12 +241,12 @@ async function main() {
     }
     const seasons = new Map();
     let graded = 0;
-    for (const f of files) {
-      const file = join(DIR, league, f);
-      const data = JSON.parse(await readFile(file, "utf8"));
-      let changed = false;
+    const docs = new Map();
+    for (const f of files) docs.set(f, JSON.parse(await readFile(join(DIR, league, f), "utf8")));
+    const dirty = onePerGame(docs);
+    for (const [f, data] of docs) {
       for (const p of data.picks ?? []) {
-        if (p.score || Date.parse(p.tip) > now - 2.5 * 3_600_000) continue;
+        if (p.score || p.void || Date.parse(p.tip) > now - 2.5 * 3_600_000) continue;
         const id = p.id.match(/^\d+/)?.[0];
         if (!id) continue;
         const s = await get(
@@ -201,13 +254,18 @@ async function main() {
         );
         const c = s?.header?.competitions?.[0];
         const st = c?.status?.type;
-        if (st?.name === "STATUS_POSTPONED" || st?.name === "STATUS_CANCELED") {
-          p.score = null;
-          p.void = true;
-          changed = true;
+        if (!st?.completed) {
+          const next = rescheduled(league, p.tip, st?.name, c?.date, now);
+          if (next === "void") {
+            p.score = null;
+            p.void = true;
+          } else if (next) {
+            p.movedFrom ??= p.tip;
+            p.tip = next;
+          }
+          if (next) dirty.add(f);
           continue;
         }
-        if (!st?.completed) continue;
         const sc = (h) => Number(c.competitors.find((x) => x.homeAway === h)?.score);
         p.score = [sc("away"), sc("home")];
         const close = closeFrom(s);
@@ -220,10 +278,14 @@ async function main() {
           const c2 = close ? (p.market === "total" ? close.total : close.home) : null;
           if (c2 != null) p.close = c2;
         }
-        changed = true;
+        dirty.add(f);
         graded++;
       }
-      if (changed) await writeFile(file, JSON.stringify(data, null, 1));
+    }
+    for (const f of onePerGame(docs)) dirty.add(f);
+    for (const f of dirty)
+      await writeFile(join(DIR, league, f), JSON.stringify(docs.get(f), null, 1));
+    for (const [f, data] of [...docs].sort(([a], [b]) => a.localeCompare(b))) {
       const day = f.slice(0, 10);
       const list = seasons.get(seasonFor(league, day)) ?? [];
       for (const p of data.picks ?? []) {

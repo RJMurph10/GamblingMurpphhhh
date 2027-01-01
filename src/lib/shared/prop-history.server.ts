@@ -4,6 +4,7 @@
  * daily by .github/workflows/props-daily.yml). Past seasons are cached long-term.
  */
 import { finalCached } from "./final-cache.server";
+import { atScheduledStart } from "./snapshots.server";
 
 const BASE = "https://raw.githubusercontent.com/RJMurph10/gamblingnfl/props-site";
 const MINUTE = 60_000;
@@ -194,7 +195,8 @@ async function allUpcomingProps(league: PropLeague): Promise<UpcomingPropGame[]>
       // jsDelivr's copy of the same branch (can lag a few hours, but keeps the games up)
       `https://cdn.jsdelivr.net/gh/RJMurph10/gamblingnfl@props-site/${league}/upcoming.json`,
     )) ?? [];
-  return games;
+  // a rescheduled game at its new time
+  return atScheduledStart(league, games);
 }
 
 /**

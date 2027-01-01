@@ -1,6 +1,6 @@
 import type { ModelUndersFile, PlayerOutlook, PropUndersFile } from "./prop-unders";
 import { withModel, type ProjectionsFile } from "./projection";
-import { gameFirst, scheduleFirst } from "@/lib/shared/snapshots.server";
+import { atScheduledStart, gameFirst, scheduleFirst } from "@/lib/shared/snapshots.server";
 import { createServerFn } from "@tanstack/react-start";
 import { fetchCfbConferenceLeaguePlayers } from "../shared/league-players.server";
 import { z } from "zod";
@@ -119,14 +119,15 @@ async function cfbFile<T>(name: string): Promise<T | null> {
 }
 
 /** This season's tracked prop unders (scripts/cfb/prop-unders.mjs, refreshed hourly); null before the first run. */
-export const getCfbPropUnders = createServerFn({ method: "GET" }).handler(() =>
-  cfbFile<PropUndersFile>(`prop-unders-${cfbSeason()}`),
-);
+export const getCfbPropUnders = createServerFn({ method: "GET" }).handler(async () => {
+  const f = await cfbFile<PropUndersFile>(`prop-unders-${cfbSeason()}`);
+  return f ? { ...f, posted: await atScheduledStart("cfb", f.posted) } : null;
+});
 
 /** The projection model's own unders and their live record (no star yet). */
 export const getCfbModelUnders = createServerFn({ method: "GET" }).handler(async () => {
   const f = await cfbFile<ModelUndersFile>(`projection-unders-${cfbSeason()}`);
-  return f ? { ...f, board: {} } : null;
+  return f ? { ...f, posted: await atScheduledStart("cfb", f.posted), board: {} } : null;
 });
 
 /** One player's projected stats for his next game, next to the lines on them. */

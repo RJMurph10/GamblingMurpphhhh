@@ -2,6 +2,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { getCbbModelUnders } from "@/lib/cbb/cbb-props.functions";
+import { teamById } from "@/data/shared/teams";
+import { useCfbSchedule } from "@/lib/cfb/use-cfb";
 import { getCfbModelUnders, getCfbPropUnders } from "@/lib/cfb/cfb.functions";
 import { getNbaRebSlate, getNbaRebStars } from "@/lib/nba/nba.functions";
 import { getNextManUp } from "@/lib/nfl/next-man-up.functions";
@@ -24,12 +26,12 @@ import {
   modelPropPicks,
   nflPropPicks,
   reboundPicks,
+  retime,
   settlePicks,
   unsettledGames,
   type PropPick,
 } from "@/lib/shared/prop-picks";
 
-const NO_GAMES: GameRef[] = [];
 const FRESH = { staleTime: 15 * 60_000, retry: 1 } as const;
 
 /** The season's backfilled picks by game id ({} until they load). */
@@ -46,9 +48,14 @@ export function useBackfillSeason(league: BackfillLeague) {
 /** Picks on games that just ended, graded from the final box score until the grading job's own result is in. */
 function useSettled(
   league: "nfl" | "nba" | "nhl" | "cfb" | "mlb" | "cbb",
-  picks: PropPick[],
+  posted: PropPick[],
   games: GameRef[],
 ) {
+  // a rescheduled game's bets follow it to the new time
+  const picks = useMemo(
+    () => retime(posted, games, league === "nfl" || league === "cfb"),
+    [posted, games, league],
+  );
   // read after the first render: the server's clock would give another answer
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => setNow(Date.now()), []);
@@ -177,7 +184,19 @@ export function useCfbPropPicks(): { picks: PropPick[]; loading: boolean } {
     queryFn: () => getCfbModelUnders(),
   });
   const picks = useMemo(() => (q.data ? cfbPropPicks(q.data, m.data) : []), [q.data, m.data]);
-  const settled = useSettled("cfb", picks, NO_GAMES);
+  const { games } = useCfbSchedule(5 * 60_000);
+  const refs = useMemo(
+    () =>
+      games.map((g): GameRef => ({
+        id: g.id.replace(/^cfb-/, ""),
+        when: g.kickoffIso ?? g.date,
+        away: teamById(g.awayTeamId)?.abbr ?? "",
+        home: teamById(g.homeTeamId)?.abbr ?? "",
+        status: g.status,
+      })),
+    [games],
+  );
+  const settled = useSettled("cfb", picks, refs);
   return { picks: settled, loading: q.isLoading || m.isLoading };
 }
 
