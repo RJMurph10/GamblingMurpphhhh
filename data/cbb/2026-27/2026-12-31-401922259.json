@@ -7,18 +7,18 @@
   "id": "2198",
   "abbr": "EKU",
   "name": "Eastern Kentucky Colonels",
-  "score": 45
+  "score": 70
  },
  "home": {
   "id": "2697",
   "abbr": "UWF",
   "name": "West Florida Argonauts",
-  "score": 46
+  "score": 69
  },
  "neutral": false,
  "venue": "UWF Field House",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-31T02:43:56.863Z",
@@ -852,5 +852,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 70,
+  "home": 69
+ }
 }

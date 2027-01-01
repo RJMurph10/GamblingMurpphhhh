@@ -7,18 +7,18 @@
   "id": "28",
   "abbr": "UCSD",
   "name": "UC San Diego Tritons",
-  "score": 74
+  "score": 101
  },
  "home": {
   "id": "2239",
   "abbr": "CSUF",
   "name": "Cal State Fullerton Titans",
-  "score": 70
+  "score": 92
  },
  "neutral": false,
  "venue": "Titan Gym",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-30T20:52:23.166Z",
@@ -649,5 +649,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 101,
+  "home": 92
+ }
 }
