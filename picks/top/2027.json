@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-01T00:58:58.895Z",
+ "updated": "2027-01-01T06:12:40.212Z",
  "days": {
   "2027-01-02": {
    "at": "2026-12-31T00:35:18.838Z",
@@ -53,7 +53,7 @@
    ]
   },
   "2027-01-03": {
-   "at": "2027-01-01T00:58:58.895Z",
+   "at": "2027-01-01T06:12:40.212Z",
    "bets": [
     {
      "key": "nfl|401873169|total|under",
@@ -79,25 +79,6 @@
      }
     },
     {
-     "key": "nfl|2027-01-03|jameiswinston|Pass yds|over",
-     "league": "nfl",
-     "gameId": "",
-     "when": "2027-01-03T18:00Z",
-     "away": "NYG",
-     "home": "DAL",
-     "player": "Jameis Winston",
-     "team": "NYG",
-     "text": "Over 222.5 passing yards",
-     "price": -112,
-     "stars": 2,
-     "rule": "nfl-qb-over",
-     "note": "projected 255",
-     "result": null,
-     "units": 0,
-     "same": "nfl|2027-01-03|jameiswinston",
-     "side": "Pass yds|over"
-    },
-    {
      "key": "nfl|2027-01-03|kylemccord|Pass yds|over",
      "league": "nfl",
      "gameId": "",
@@ -113,7 +94,28 @@
      "note": "projected 198",
      "result": null,
      "units": 0,
+     "order": 0.156,
      "same": "nfl|2027-01-03|kylemccord",
+     "side": "Pass yds|over"
+    },
+    {
+     "key": "nfl|2027-01-03|jameiswinston|Pass yds|over",
+     "league": "nfl",
+     "gameId": "",
+     "when": "2027-01-03T18:00Z",
+     "away": "NYG",
+     "home": "DAL",
+     "player": "Jameis Winston",
+     "team": "NYG",
+     "text": "Over 222.5 passing yards",
+     "price": -112,
+     "stars": 2,
+     "rule": "nfl-qb-over",
+     "note": "projected 255",
+     "result": null,
+     "units": 0,
+     "order": 0.147,
+     "same": "nfl|2027-01-03|jameiswinston",
      "side": "Pass yds|over"
     },
     {
@@ -227,10 +229,73 @@
    ]
   },
   "2027-01-01": {
-   "at": "2027-01-01T00:58:58.895Z",
+   "at": "2027-01-01T06:12:40.212Z",
    "bets": [
     {
-     "key": "cfb|2027-01-01|jamesflanigan|Rec yds|under",
+     "key": "nba|2027-01-01|santialdama|Rebounds|under",
+     "league": "nba",
+     "gameId": "401910239",
+     "when": "2027-01-02T01:30Z",
+     "away": "DAL",
+     "home": "HOU",
+     "player": "Santi Aldama",
+     "team": "DAL",
+     "text": "Under 6.5 rebounds",
+     "price": -144,
+     "book": "DraftKings",
+     "stars": 2,
+     "rule": "nba-prop",
+     "note": "projected 5.1 · pass below 6.5 or past −150 · Both rebound rules agree",
+     "result": null,
+     "units": 0,
+     "order": 0.611,
+     "same": "nba|2027-01-01|santialdama",
+     "side": "Rebounds|under"
+    },
+    {
+     "key": "nba|2027-01-01|maxchristie|Rebounds|under",
+     "league": "nba",
+     "gameId": "401910239",
+     "when": "2027-01-02T01:30Z",
+     "away": "DAL",
+     "home": "HOU",
+     "player": "Max Christie",
+     "team": "DAL",
+     "text": "Under 3.5 rebounds",
+     "price": -114,
+     "book": "DraftKings",
+     "stars": 2,
+     "rule": "nba-prop-strong",
+     "note": "projected 2.1 · pass below 3.5 or past −149 · Both rebound rules agree",
+     "result": null,
+     "units": 0,
+     "order": 0.609,
+     "same": "nba|2027-01-01|maxchristie",
+     "side": "Rebounds|under"
+    },
+    {
+     "key": "nba|2027-01-01|najimarshall|Rebounds|under",
+     "league": "nba",
+     "gameId": "401910239",
+     "when": "2027-01-02T01:30Z",
+     "away": "DAL",
+     "home": "HOU",
+     "player": "Naji Marshall",
+     "team": "DAL",
+     "text": "Under 3.5 rebounds",
+     "price": -110,
+     "book": "DraftKings",
+     "stars": 2,
+     "rule": "nba-prop-strong",
+     "note": "projected 2.6 · pass below 3.5 or past −125 · Both rebound rules agree",
+     "result": null,
+     "units": 0,
+     "order": 0.566,
+     "same": "nba|2027-01-01|najimarshall",
+     "side": "Rebounds|under"
+    },
+    {
+     "key": "cfb|2027-01-01|jamesflanigan|Receptions|under",
      "league": "cfb",
      "gameId": "401874320",
      "when": "2027-01-01T17:00Z",
@@ -238,15 +303,17 @@
      "home": "ND",
      "player": "James Flanigan",
      "team": "ND",
-     "text": "Under 11.5 receiving yards",
-     "price": -110,
+     "text": "Under 1.5 receptions",
+     "price": -135,
+     "book": "theScore Bet",
      "stars": 2,
      "rule": "cfb-prop-rec",
-     "note": "averages 3.7",
+     "note": "averages 0.9 · projected 1.3, 64% under",
      "result": null,
      "units": 0,
+     "order": 0.644,
      "same": "cfb|2027-01-01|jamesflanigan",
-     "side": "Rec yds|under"
+     "side": "Receptions|under"
     },
     {
      "key": "nhl|401893043|total|under",
@@ -382,76 +449,6 @@
      "shop": {
       "away": "Niagara Purple Eagles",
       "home": "Sacred Heart Pioneers",
-      "market": "total",
-      "side": "under"
-     }
-    },
-    {
-     "key": "cbb|401924865|total|under",
-     "league": "cbb",
-     "gameId": "401924865",
-     "when": "2027-01-01T19:00Z",
-     "away": "SPU",
-     "home": "QUIN",
-     "text": "Under 133.5",
-     "price": null,
-     "stars": 1,
-     "ruleName": "MAAC conference unders",
-     "result": null,
-     "units": 0,
-     "backtest": false,
-     "same": "cbb|401924865|total",
-     "side": "under",
-     "shop": {
-      "away": "Saint Peter's Peacocks",
-      "home": "Quinnipiac Bobcats",
-      "market": "total",
-      "side": "under"
-     }
-    },
-    {
-     "key": "cbb|401921197|total|under",
-     "league": "cbb",
-     "gameId": "401921197",
-     "when": "2027-01-01T20:00Z",
-     "away": "IONA",
-     "home": "SIE",
-     "text": "Under 162.5",
-     "price": null,
-     "stars": 1,
-     "ruleName": "MAAC conference unders",
-     "note": "5.8 pts off the line",
-     "result": null,
-     "units": 0,
-     "backtest": false,
-     "same": "cbb|401921197|total",
-     "side": "under",
-     "shop": {
-      "away": "Iona Gaels",
-      "home": "Siena Saints",
-      "market": "total",
-      "side": "under"
-     }
-    },
-    {
-     "key": "cbb|401924768|total|under",
-     "league": "cbb",
-     "gameId": "401924768",
-     "when": "2027-01-02T00:00Z",
-     "away": "FAIR",
-     "home": "RID",
-     "text": "Under 140.5",
-     "price": null,
-     "stars": 1,
-     "ruleName": "MAAC conference unders",
-     "result": null,
-     "units": 0,
-     "backtest": false,
-     "same": "cbb|401924768|total",
-     "side": "under",
-     "shop": {
-      "away": "Fairfield Stags",
-      "home": "Rider Broncs",
       "market": "total",
       "side": "under"
      }
