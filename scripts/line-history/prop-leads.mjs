@@ -70,6 +70,8 @@ const WEST = new Set(["SEA", "SF", "LA", "LAC", "LV", "ARI"]);
 // the lightest third of defenses, 2024-26: snap-weighted pounds over their last 5 games
 const LIGHT_FRONT = 266.18;
 const LIGHT_LINE = 287.48;
+/** The regular season's last week; nflverse numbers the playoffs on from it. */
+const LAST_WEEK = 18;
 
 /** Lookups from nflverse's rows. Every one takes the week being bet and reads earlier weeks only. */
 export function nflContext({ games, snaps, stats, rosters, injuries, players }) {
@@ -213,7 +215,14 @@ export function nflLeads(g, [name, abbr, market, line, over, under], ctx, histor
   }
   if (!p) return out;
   const back = p.pos === "RB" || p.pos === "FB";
-  if (market === "Carries" && p.pos === "QB" && road && line >= 4) {
+  const playoffs = wk > LAST_WEEK;
+  if (playoffs && market === "Carries" && p.pos === "QB") {
+    // quarterbacks run more in January (research/nfl/playoff_props): the carries unders stop, and the over on
+    // one who averages 5+ is tracked instead
+    const avg = ctx.qbCarries(p.id, wk);
+    if (avg >= 5) add("playoff-qb-carries", "over", `Averages ${avg.toFixed(1)}`, -150);
+  }
+  if (!playoffs && market === "Carries" && p.pos === "QB" && road && line >= 4) {
     // split on Dec 26, 2026: line at or below his average 85-33 (+36.7%), the rest 52-35 (+5.5%)
     const avg = ctx.qbCarries(p.id, wk);
     const strong = avg != null && line <= avg;

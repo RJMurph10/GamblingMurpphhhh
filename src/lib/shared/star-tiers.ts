@@ -183,6 +183,16 @@ export const TIER_RULES = {
     of: 3,
     tracked: true,
   },
+  "lead-playoff-qb-carries": {
+    league: "NFL",
+    name: "Playoffs: running QB carries over",
+    won: 8,
+    lost: 6,
+    units: 1.7,
+    up: 1,
+    of: 2,
+    tracked: true,
+  },
   "lead-first-back": {
     league: "NFL",
     name: "First game back, receptions under, -130 or better",

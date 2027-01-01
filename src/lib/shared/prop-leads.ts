@@ -55,6 +55,13 @@ export const LEADS: Lead[] = [
     seasons: "2024–26",
   },
   {
+    key: "playoff-qb-carries",
+    league: "nfl",
+    name: "Playoffs: QB who averages 5+ carries, carries over, -150 or better",
+    past: [8, 6, 12.3],
+    seasons: "2024–25 playoffs",
+  },
+  {
     key: "first-back",
     league: "nfl",
     name: "First game back, receptions under, -130 or better",

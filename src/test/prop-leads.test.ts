@@ -107,6 +107,23 @@ describe("NFL prop leads", () => {
     expect(leads(row)).toEqual([]);
     expect(leads(["Any Kicker", "WSH", "FGs made", 1.5, -105, -125])).toEqual(["dog-kicker"]);
   });
+  it("in the playoffs, swaps the quarterback carries unders for a running quarterback's over", () => {
+    const at = (week: number, line: number, over = -110) =>
+      job
+        .nflLeads(g, ["Run Passer", "WSH", "Carries", line, over, -110], {
+          ...ctx,
+          game: () => ({ ...ctx.game("9"), week: String(week) }),
+        })
+        .map((l: unknown[]) => [l[0], l[1]]);
+    // he averages 10 by then (4, 6 and 20)
+    expect(at(18, 4.5)).toEqual([["qb-carries", "under"]]);
+    expect(at(19, 4.5)).toEqual([["playoff-qb-carries", "over"]]);
+    expect(at(22, 4.5, 120)).toEqual([["playoff-qb-carries", "over"]]);
+    expect(at(19, 4.5, -165)).toEqual([]);
+    // a pocket passer: neither side
+    const pocket = { ...ctx, game: () => ({ ...ctx.game("9"), week: "19" }), qbCarries: () => 2 };
+    expect(job.nflLeads(g, ["Run Passer", "WSH", "Carries", 4.5, -110, -110], pocket)).toEqual([]);
+  });
   it("waits for a price", () => {
     expect(leads(["Run Passer", "WSH", "Carries", 4.5, null, null])).toEqual([]);
   });

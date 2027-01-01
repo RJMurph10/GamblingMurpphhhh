@@ -63,7 +63,8 @@ def get(url, path=None, tries=3):
 # --- games: stadium, roof, kickoff (UTC)
 get("https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv", f"{args.cache}/games.csv")
 G = pd.read_csv(f"{args.cache}/games.csv", low_memory=False)
-G = G[(G.game_type == "REG") & (G.season == SEASON)].copy()
+G = G[G.season == SEASON].copy()
+PLAYOFFS = set(G[G.game_type != "REG"].game_id)
 src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "kickoff-wind.mjs")).read()
 STAD = {k: (float(a), float(b)) for k, a, b in re.findall(r"([A-Z]{3}\d{2}): \[(-?[\d.]+), (-?[\d.]+)\]", src)}
 
@@ -175,12 +176,18 @@ local_day = lambda iso: (pd.Timestamp(iso) - pd.Timedelta(hours=5)).strftime("%Y
 locked = _prev.get("locked", {})
 
 
-def candidates(g, props):
-    """(kind, prop) for WR receiving-yards and QB passing-yards lines in this game."""
+def candidates(g, props, sched):
+    """(kind, prop) for WR receiving-yards and QB passing-yards lines in this game. `sched` is its schedule row.
+
+    Playoffs: quarterbacks only. In 15+ mph wind their passing yards still fell short (42-23 under what was expected
+    since 1999), the big-play receivers' yards didn't (29-32). research/nfl/playoff_props
+    """
+    playoff = sched is not None and sched.game_id in PLAYOFFS
     qbs = {p[0] for p in props if p[2] in ("Pass yds", "Completions", "Pass att")}
     for p in props:
         if p[2] == "Rec yds" and p[0] not in qbs:
-            yield "wr", p
+            if not playoff:
+                yield "wr", p
         elif p[2] == "Pass yds":
             yield "qb", p
 
@@ -198,7 +205,7 @@ for gm in upcoming:
     wx = weather(g)
     if wx is None:
         continue
-    for kind, p in candidates(gm, gm.get("props", [])):
+    for kind, p in candidates(gm, gm.get("props", []), g):
         line = p[3]
         bp = big_play(p[0], g.week) if kind == "wr" else None
         if not qualifies(kind, line, wx, bp):
@@ -215,7 +222,7 @@ for f in sorted(glob.glob(f"{args.site}/nfl/{SEASON}/*.json")):
     for gm in json.load(open(f)):
         live_game = local_day(gm["date"]) >= LIVE_FROM
         g = game_of(gm["date"], gm["name"])
-        for kind, p in candidates(gm, gm.get("props", [])):
+        for kind, p in candidates(gm, gm.get("props", []), g):
             if p[3] is None or p[6] is None:
                 continue
             k = f"{gm['date']}|{gm['name']}|{p[0]}|{kind}"
