@@ -47,8 +47,52 @@ describe("bowl logos", () => {
     expect(file("BELK BOWL", "2019-12-31T17:00Z")).toBe("mayo-belk-2017");
     expect(file("OUTBACK BOWL", "2021-01-02T17:30Z")).toBe("reliaquest-outback-35");
     // the Cheez-It Bowl was in Phoenix before it was in Orlando
-    expect(file("CHEEZ-IT BOWL", "2018-12-27T02:00Z")).toBeUndefined();
+    expect(file("CHEEZ-IT BOWL", "2018-12-27T02:00Z")).toBe("phoenix-cheez-it");
     expect(file("CHEEZ-IT BOWL", "2020-12-29T22:30Z")).toBe("pop-tarts-cheez-it");
+    // January games belong to the fall before
+    expect(file("Cheez-It Citrus Bowl", "2023-01-02T18:00Z")).toBe("citrus-cheez-it");
+    expect(file("VRBO CITRUS BOWL", "2019-01-01T18:00Z")).toBe("citrus-vrbo-2018");
+    expect(file("VRBO CITRUS BOWL", "2020-01-01T18:00Z")).toBe("citrus-vrbo");
+    expect(file("CITRUS BOWL PRESENTED BY OVERTON'S", "2018-01-01T18:00Z")).toBe("citrus-overtons");
+    expect(file("MILITARY BOWL - PRES. BY NORTHROP GRUMMAN", "2013-12-27T19:30Z")).toBe(
+      "military-2013",
+    );
+    expect(file("EasyPost Hawaiʻi Bowl", "2023-12-24T03:30Z")).toBe("hawaii-easypost");
+    expect(file("SHERATON HAWAI'I BOWL", "2013-12-25T01:00Z")).toBe("hawaii-sheraton-2013");
+    expect(file("Sheraton Hawaiʻi Bowl", "2025-12-25T01:00Z")).toBe("hawaii-sheraton");
+    expect(file("CACTUS BOWL", "2017-12-27T02:00Z")).toBe("phoenix-cactus");
+    expect(file("Cactus Bowl", "2026-12-26T21:30Z")).toBe("phoenix-cactus-2026");
+    expect(file("Guaranteed Rate Bowl", "2023-12-27T02:00Z")).toBe("phoenix-guaranteed-rate");
+    expect(file("Rate Bowl", "2024-12-26T22:30Z")).toBe("phoenix-rate");
+    expect(file("LITTLE CAESARS BOWL", "2013-12-26T23:00Z")).toBe("detroit-little-caesars");
+    expect(file("GameAbove Sports Bowl", "2025-12-26T18:00Z")).toBe("detroit-gameabove");
+    expect(file("AWM New Orleans Bowl", "2026-12-19T17:00Z")).toBe("new-orleans-awm");
+    expect(file("Ethos Citrus Bowl", "2027-01-01T18:00Z")).toBe("citrus-ethos");
+    expect(file("Military Bowl Presented by Peraton", "2022-12-28T19:00Z")).toBe(
+      "military-peraton",
+    );
+    for (const note of ["Military Bowl Presented by GoBowling.com", "Go Bowling Military Bowl"])
+      expect(file(note, "2023-12-27T19:00Z")).toBe("military-go-bowling");
+    expect(file("Freedom Mortgage Military Bowl", "2026-12-28T19:00Z")).toBe(
+      "military-freedom-mortgage",
+    );
+    expect(file("New Orleans Bowl", "2025-12-23T22:30Z")).toBe("new-orleans-2025");
+    expect(file("Hawaiʻi Bowl", "2024-12-25T01:00Z")).toBe("hawaii-2024");
+    expect(file("HAWAI'I BOWL", "2016-12-25T01:00Z")).toBe("hawaii-plain");
+    expect(file("Bahamas Bowl Presented by Atlantis Resorts", "2025-01-04T16:00Z")).toBe(
+      "bahamas-2024",
+    );
+    expect(file("AdvoCare V100 BOWL", "2013-12-31T17:30Z")).toBe("independence-advocare");
+    expect(file("ADVOCARE V100 TEXAS BOWL", "2015-12-30T02:00Z")).toBe("texas-advocare");
+    expect(file("CAMPING WORLD INDEPENDENCE BOWL", "2015-12-26T22:45Z")).toBe(
+      "independence-camping-world",
+    );
+    const forces = "LOCKHEED MARTIN ARMED FORCES BOWL";
+    expect(file(forces, "2017-12-23T20:30Z")).toBe("armed-forces-2017");
+    expect(file(forces, "2022-12-23T00:30Z")).toBe("armed-forces-2022");
+    expect(file(forces, "2024-01-01T18:00Z")).toBe("armed-forces");
+    expect(file("FAMOUS IDAHO POTATO BOWL", "2016-12-23T00:00Z")).toBe("potato-20");
+    expect(file("Famous Idaho Potato Bowl", "2026-12-22T19:00Z")).toBe("potato");
     expect(file("DirecTV Holiday Bowl", "2024-12-28T01:00Z")).toBe("holiday-directv");
     expect(file("Trust & Will Holiday Bowl", "2026-01-03T01:00Z")).toBe("holiday-trust-will");
     expect(file("The Onion Holiday Bowl", "2026-12-28T22:00Z")).toBe("holiday-onion");
@@ -59,6 +103,24 @@ describe("bowl logos", () => {
     expect(file("LAS VEGAS BOWL", "2017-12-16T20:30Z")).toBe("las-vegas-plain");
     expect(file("Las Vegas Bowl", "2026-12-31T20:45Z")).toBe("las-vegas-35");
     expect(file("Las Vegas Bowl", "2027-12-31T20:45Z")).toBeUndefined();
+  });
+
+  it("puts words beside the CFP logo on the playoff games that aren't bowls", () => {
+    for (const [note, label] of [
+      ["College Football Playoff First Round Presented by Allstate", "Playoffs · First Round"],
+      ["College Football Playoff First Round Game", "Playoffs · First Round"],
+      ["CFP NATIONAL CHAMPIONSHIP GAME PRES. BY AT&T", "National Championship"],
+      ["College Football Playoff National Championship", "National Championship"],
+    ]) {
+      const bowl = bowlOf(note);
+      expect(bowl).toMatchObject({ logo: "/logos/bowls/playoff.png", label });
+      expect(existsSync(`public${bowl?.logo}`)).toBe(true);
+    }
+    // the quarterfinals and semifinals show the bowl alone
+    expect(bowlOf("College Football Playoff Quarterfinal at the Allstate Sugar Bowl")).toEqual({
+      name: "Sugar Bowl",
+      logo: "/logos/bowls/sugar.png",
+    });
   });
 
   it("has a file for every logo it names", () => {
@@ -76,8 +138,7 @@ describe("bowl logos", () => {
       "Mercari Texas Bowl",
       "Liberty Mutual Music City Kickoff",
       "Old El Paso Sun Bowl",
-      "CAMPING WORLD INDEPENDENCE BOWL",
-      "Cheez-It Citrus Bowl",
+      "New Orleans Bowl",
       "TAXACT CAMELLIA BOWL",
       "TransPerfect San Juan Bowl",
       "San Diego County Credit Union Poinsettia Bowl",
@@ -96,8 +157,8 @@ describe("bowl logos", () => {
     for (const note of [
       undefined,
       "Chick-fil-A Kickoff Game",
-      "College Football Playoff National Championship Presented by AT&T",
-      "College Football Playoff First Round Presented by Allstate",
+      "FCS Championship - First Round",
+      "FCS Championship",
     ])
       expect([bowlOf(note), bowlName(note)]).toEqual([undefined, undefined]);
   });

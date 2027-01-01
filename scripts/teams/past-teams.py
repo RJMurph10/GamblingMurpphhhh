@@ -198,6 +198,10 @@ def pair(s, i):
     return pd.to_numeric(s.astype(str).str.split(r"[-/]", regex=True).str[i], errors="coerce")
 
 
+# the 2013 Gator Bowl: its box score is under ESPN's other id for the game
+GATOR = {"340010061": "400521191"}
+
+
 def cfb(src):
     read = lambda k, y: pd.read_parquet(src(f"cfb_{k}_{y}"))
     sid = lambda s: s.astype("Int64").astype(str)
@@ -210,7 +214,7 @@ def cfb(src):
             for t in (g[3], g[4]):
                 sched.setdefault(t, []).append(g[0])
         t = read("team_box", y)
-        t["gid"], t["tid"] = sid(t.game_id), sid(t.team_id)
+        t["gid"], t["tid"] = sid(t.game_id).replace(GATOR), sid(t.team_id)
         n = lambda c: pd.to_numeric(t[c], errors="coerce")
         clock = t.possessionTime.astype(str).str.extract(r"(\d+):(\d+)").astype(float)
         cols = pd.DataFrame({
@@ -225,6 +229,7 @@ def cfb(src):
                if pd.notna(r.totalYards)}
         p = read("player_box", y)
         p["game_id"], p["tid"], p["pid"] = sid(p.game_id), sid(p.team_id), sid(p.athlete_id)
+        p["game_id"] = p.game_id.replace(GATOR)
         p = p[p.athlete_id.notna() & p.athlete_name.notna() & (p.athlete_id > 0)].copy()
         for made, att, c in (("cmp", "att", "completions/passingAttempts"),
                              ("fg", "fga", "fieldGoalsMade/fieldGoalAttempts"),

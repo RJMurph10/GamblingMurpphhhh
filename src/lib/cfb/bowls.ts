@@ -5,6 +5,8 @@
 export interface Bowl {
   name: string;
   logo: string;
+  /** Words beside the logo, for the playoff games that aren't bowls: the CFP logo alone doesn't say which. */
+  label?: string;
 }
 
 /**
@@ -74,7 +76,72 @@ const BOWLS: [note: RegExp, name: string, file: string, from?: number, to?: numb
   [/advocare.* texas bowl/i, "Texas Bowl", "texas-advocare"],
   [/academy.* texas bowl/i, "Texas Bowl", "texas-academy"],
   [/taxact texas bowl/i, "Texas Bowl", "texas"],
+  [/^capital one bowl/i, "Capital One Bowl", "citrus-capital-one"],
+  [/buffalo wild wings citrus bowl/i, "Citrus Bowl", "citrus-buffalo-wild-wings"],
+  [/citrus bowl.*overton/i, "Citrus Bowl", "citrus-overtons"],
+  [/vrbo citrus bowl/i, "Citrus Bowl", "citrus-vrbo-2018", 2018, 2018],
+  [/vrbo citrus bowl/i, "Citrus Bowl", "citrus-vrbo"],
+  [/cheez-it citrus bowl/i, "Citrus Bowl", "citrus-cheez-it"],
+  [/ethos citrus bowl/i, "Citrus Bowl", "citrus-ethos"],
+  [/popeyes bahamas bowl/i, "Bahamas Bowl", "bahamas-popeyes"],
+  [/^bahamas bowl$/i, "Bahamas Bowl", "bahamas-2017", 2017, 2017],
+  [/makers wanted bahamas bowl/i, "Bahamas Bowl", "bahamas-makers-wanted"],
+  [/^bahamas bowl$/i, "Bahamas Bowl", "bahamas-2021", 2020, 2021],
+  [/hometown lenders bahamas bowl/i, "Bahamas Bowl", "bahamas-hometown"],
+  [/^bahamas bowl presented by atlantis/i, "Bahamas Bowl", "bahamas-2024"],
+  // Phoenix's bowl
+  [/^buffalo wild wings bowl/i, "Buffalo Wild Wings Bowl", "phoenix-buffalo-wild-wings"],
+  [/ticketcity cactus bowl/i, "Cactus Bowl", "phoenix-ticketcity"],
+  [/motel 6 cactus bowl/i, "Cactus Bowl", "phoenix-motel-6"],
+  [/^cactus bowl$/i, "Cactus Bowl", "phoenix-cactus", 2017, 2017],
+  // the name came back in 2026, with no sponsor
+  [/^cactus bowl$/i, "Cactus Bowl", "phoenix-cactus-2026", 2026, 2026],
+  [/^cheez-it bowl/i, "Cheez-It Bowl", "phoenix-cheez-it", 2018, 2019],
+  [/guaranteed rate bowl/i, "Guaranteed Rate Bowl", "phoenix-guaranteed-rate"],
+  [/^rate bowl/i, "Rate Bowl", "phoenix-rate"],
+  [/little caesars (pizza )?bowl/i, "Little Caesars Pizza Bowl", "detroit-little-caesars"],
+  [/quick lane bowl/i, "Quick Lane Bowl", "detroit-quick-lane-2014", 2014, 2019],
+  [/quick lane bowl/i, "Quick Lane Bowl", "detroit-quick-lane"],
+  [/gameabove sports bowl/i, "GameAbove Sports Bowl", "detroit-gameabove"],
+  // the note's okina is an apostrophe some years, a letter in others
+  [/sheraton hawai.?i bowl/i, "Hawai'i Bowl", "hawaii-sheraton-2013", 2012, 2013],
+  [/sheraton hawai.?i bowl/i, "Hawai'i Bowl", "hawaii-sheraton", 2025],
+  [/^hawai.?i bowl$/i, "Hawai'i Bowl", "hawaii-plain", 2014, 2017],
+  [/^hawai.?i bowl$/i, "Hawai'i Bowl", "hawaii-2024", 2024, 2024],
+  [/sofi hawai.?i bowl/i, "Hawai'i Bowl", "hawaii-sofi-2018", 2018, 2018],
+  [/sofi hawai.?i bowl/i, "Hawai'i Bowl", "hawaii-sofi-2019"],
+  [/easypost hawai.?i bowl/i, "Hawai'i Bowl", "hawaii-easypost", 2022],
+  [/^military bowl/i, "Military Bowl", "military-2013", 2010, 2013],
+  [/^military bowl.*northrop/i, "Military Bowl", "military-10th", 2017, 2017],
+  [/^military bowl.*northrop/i, "Military Bowl", "military-northrop-grumman"],
+  [/^military bowl.*peraton/i, "Military Bowl", "military-peraton"],
+  [/^military bowl.*go ?bowling/i, "Military Bowl", "military-go-bowling"],
+  [/go bowling military bowl/i, "Military Bowl", "military-go-bowling"],
+  [/freedom mortgage military bowl/i, "Military Bowl", "military-freedom-mortgage"],
+  [/r\+l carriers new orleans bowl/i, "New Orleans Bowl", "new-orleans-rl-carriers"],
+  [/awm new orleans bowl/i, "New Orleans Bowl", "new-orleans-awm"],
+  // no sponsor that year
+  [/^new orleans bowl$/i, "New Orleans Bowl", "new-orleans-2025", 2025, 2025],
   [/kinder['’]s texas bowl/i, "Texas Bowl", "texas-kinders"],
+  [/^advocare v100 bowl/i, "AdvoCare V100 Bowl", "independence-advocare"],
+  [/duck commander independence bowl/i, "Independence Bowl", "independence-duck-commander"],
+  [/camping world independence bowl/i, "Independence Bowl", "independence-camping-world"],
+  [/walk-on['’]s independence bowl/i, "Independence Bowl", "independence-walk-ons"],
+  [/radiance technologies independence bowl/i, "Independence Bowl", "independence-radiance"],
+  [/bell helicopter armed forces bowl/i, "Armed Forces Bowl", "armed-forces-bell-2013", 2013, 2013],
+  // the 15th and the 20th have their numerals on them
+  [/lockheed martin armed forces bowl/i, "Armed Forces Bowl", "armed-forces-2017", 2017, 2017],
+  [/lockheed martin armed forces bowl/i, "Armed Forces Bowl", "armed-forces-2022", 2022, 2022],
+  [/lockheed martin armed forces bowl/i, "Armed Forces Bowl", "armed-forces"],
+  [/famous idaho potato bowl/i, "Famous Idaho Potato Bowl", "potato-20", 2016, 2016],
+  [/famous idaho potato bowl/i, "Famous Idaho Potato Bowl", "potato"],
+  [/autozone liberty bowl/i, "Liberty Bowl", "liberty"],
+];
+
+/** The playoff games with no bowl: the CFP logo, and what to say beside it. */
+const PLAYOFF: [note: RegExp, label: string][] = [
+  [/^(cfp|college football playoff) first round/i, "Playoffs · First Round"],
+  [/^(cfp|college football playoff) national championship/i, "National Championship"],
 ];
 
 /** The note without what follows a dash ("Goodyear Cotton Bowl Classic - CFP Semifinal"). */
@@ -90,6 +157,13 @@ function seasonOf(kickoff: string | undefined): number | undefined {
 /** The bowl whose logo belongs on a college football game, from ESPN's note and the kickoff, or undefined. */
 export function bowlOf(note: string | undefined, kickoff?: string): Bowl | undefined {
   if (!note) return undefined;
+  const playoff = PLAYOFF.find(([re]) => re.test(note));
+  if (playoff)
+    return {
+      name: "College Football Playoff",
+      logo: "/logos/bowls/playoff.png",
+      label: playoff[1],
+    };
   const season = seasonOf(kickoff);
   const found = BOWLS.find(
     ([re, , , from, to]) =>
