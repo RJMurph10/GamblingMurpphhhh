@@ -7,18 +7,18 @@
   "id": "201",
   "abbr": "OU",
   "name": "Oklahoma Sooners",
-  "score": 57
+  "score": 77
  },
  "home": {
   "id": "145",
   "abbr": "MISS",
   "name": "Ole Miss Rebels",
-  "score": 52
+  "score": 85
  },
  "neutral": false,
  "venue": "The Sandy and John Black Pavilion at Ole Miss",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-31T15:22:38.144Z",
@@ -933,5 +933,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 77,
+  "home": 85
+ }
 }

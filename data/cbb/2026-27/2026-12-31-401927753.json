@@ -7,18 +7,18 @@
   "id": "249",
   "abbr": "UNT",
   "name": "North Texas Mean Green",
-  "score": 63
+  "score": 78
  },
  "home": {
   "id": "2724",
   "abbr": "WICH",
   "name": "Wichita State Shockers",
-  "score": 62
+  "score": 80
  },
  "neutral": false,
  "venue": "Charles Koch Arena",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-30T21:41:02.187Z",
@@ -852,5 +852,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 78,
+  "home": 80
+ }
 }

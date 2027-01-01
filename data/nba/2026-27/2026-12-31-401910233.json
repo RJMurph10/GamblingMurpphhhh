@@ -7,18 +7,18 @@
   "id": "14",
   "abbr": "MIA",
   "name": "Miami Heat",
-  "score": 78
+  "score": 109
  },
  "home": {
   "id": "25",
   "abbr": "OKC",
   "name": "Oklahoma City Thunder",
-  "score": 78
+  "score": 114
  },
  "neutral": false,
  "venue": "Paycom Center",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-31T01:43:22.440Z",
@@ -3308,5 +3308,9 @@
    "Bennett Stirtz",
    "OKC"
   ]
+ },
+ "final": {
+  "away": 109,
+  "home": 114
  }
 }

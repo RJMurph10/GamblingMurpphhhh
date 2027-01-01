@@ -7,18 +7,18 @@
   "id": "172",
   "abbr": "COR",
   "name": "Cornell Big Red",
-  "score": 59
+  "score": 66
  },
  "home": {
   "id": "2250",
   "abbr": "GONZ",
   "name": "Gonzaga Bulldogs",
-  "score": 96
+  "score": 112
  },
  "neutral": false,
  "venue": "McCarthey Athletic Center",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-30T21:41:02.187Z",
@@ -818,5 +818,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 66,
+  "home": 112
+ }
 }

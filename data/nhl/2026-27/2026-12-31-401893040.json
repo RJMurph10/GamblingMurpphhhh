@@ -7,18 +7,18 @@
   "id": "28",
   "abbr": "WPG",
   "name": "Winnipeg Jets",
-  "score": 0
+  "score": 2
  },
  "home": {
   "id": "3",
   "abbr": "CGY",
   "name": "Calgary Flames",
-  "score": 3
+  "score": 5
  },
  "neutral": false,
  "venue": "Scotiabank Saddledome",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-30T16:31:25.584Z",
@@ -2879,5 +2879,9 @@
    "Alexander Command",
    "WPG"
   ]
+ },
+ "final": {
+  "away": 2,
+  "home": 5
  }
 }
