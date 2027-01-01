@@ -108,6 +108,8 @@ export interface PlayByPlayItem {
   /** Pass defender credited on an incomplete pass (the "[M.Roach]" part). Stored, not displayed. */
   defender?: string;
   scoring?: boolean;
+  /** From ESPN's scoreboard, before the game summary has it: no clock or down yet. */
+  early?: boolean;
 }
 
 /** One team's season leader in a category (cumulative stats for the season). */

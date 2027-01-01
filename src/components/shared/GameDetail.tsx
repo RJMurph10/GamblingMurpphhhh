@@ -8,7 +8,8 @@ import { PostedLinePregamePanel } from "@/components/shared/PostedLinePregamePan
 import { PREGAME_NOTES, footballLines, footballSide } from "@/lib/shared/pregame-notes";
 import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepEarlyPlays } from "@/lib/shared/early-plays";
 import { fieldSituation, latestPlay } from "@/lib/shared/live-field";
 import { isScoreOrKickoffPlay, useRunningGameClock } from "@/lib/shared/use-running-game-clock";
 import {
@@ -539,15 +540,15 @@ export function GameDetail({ gameId }: { gameId: string }) {
   const college = isCollegeId(gameId);
   const eventId = gameId.replace(/^espn-/, "");
 
+  const queryClient = useQueryClient();
   const { data: game, isLoading } = useQuery({
     queryKey: ["nfl-game", eventId],
 
-    queryFn: () =>
-      getLiveGame({
-        data: {
-          eventId,
-        },
-      }),
+    queryFn: async () =>
+      keepEarlyPlays(
+        queryClient.getQueryData<Game | null>(["nfl-game", eventId]),
+        await getLiveGame({ data: { eventId } }),
+      ),
 
     enabled: Boolean(eventId),
 
