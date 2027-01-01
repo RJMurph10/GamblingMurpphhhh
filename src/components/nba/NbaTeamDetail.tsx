@@ -9,6 +9,8 @@ import { PageTitle, Panel, PanelHeader } from "@/components/shared/booth";
 import { LineRecordStrip, RankLabel, sideRanking } from "@/components/shared/LineRecordStrip";
 import { SeasonSelect } from "@/components/shared/SeasonSelect";
 import { NBA_CURRENT_SEASON, NBA_PAST_SEASONS, loadPastNbaSeason } from "@/data/nba/past-seasons";
+import { PastHoopsRoster, PastHoopsStats, homeRoad } from "@/components/shared/PastHoops";
+import { usePastTeam, type PastHoopsTeam } from "@/lib/shared/past-teams";
 import { addGameUnits, newUnits, type TeamLineRecord } from "@/lib/shared/team-record";
 import { NbaLogo, statusText } from "@/components/nba/NbaBits";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -69,6 +71,8 @@ export function NbaTeamDetail({ team }: { team: NbaTeamRef }) {
   const row = standings.rows.find((r) => r.teamId === team.id);
   const division = divisionOf(team.abbr);
   const [tab, setTab] = useState("schedule");
+  // a past season's stats and roster are saved files; this season's are ESPN's
+  const pastTeam = usePastTeam<PastHoopsTeam>("nba", season, team.abbr, past && tab !== "schedule");
 
   const teamGames = useMemo(
     () =>
@@ -133,13 +137,8 @@ export function NbaTeamDetail({ team }: { team: NbaTeamRef }) {
       <Tabs value={tab} onValueChange={setTab} className="mt-6">
         <TabsList className="w-full justify-start overflow-x-auto rounded-none border-b border-line/10 bg-transparent p-0">
           <TabsTrigger value="schedule" className={tabClass}>Schedule</TabsTrigger>
-          {/* stats and roster are this season's (ESPN); a past season shows its schedule only */}
-          {past ? null : (
-            <>
-              <TabsTrigger value="stats" className={tabClass}>Stats</TabsTrigger>
-              <TabsTrigger value="roster" className={tabClass}>Roster</TabsTrigger>
-            </>
-          )}
+          <TabsTrigger value="stats" className={tabClass}>Stats</TabsTrigger>
+          <TabsTrigger value="roster" className={tabClass}>Roster</TabsTrigger>
         </TabsList>
         <TabsContent value="schedule" className="mt-5">
           <Panel padded={false}>
@@ -148,13 +147,27 @@ export function NbaTeamDetail({ team }: { team: NbaTeamRef }) {
           </Panel>
         </TabsContent>
         <TabsContent value="stats" className="mt-5">
-          <StatsTab team={team} row={row} all={standings.rows} rating={rating} />
+          {past ? (
+            <PastHoopsStats
+              data={pastTeam.team}
+              loading={pastTeam.isLoading}
+              split={homeRoad(teamGames, (t) => t.abbr === team.abbr)}
+              note={`${season} regular season`}
+              path="/nba/players/$playerId"
+            />
+          ) : (
+            <StatsTab team={team} row={row} all={standings.rows} rating={rating} />
+          )}
         </TabsContent>
         <TabsContent value="roster" className="mt-5">
-          <Panel padded={false}>
-            <PanelHeader title="Roster" aside={<span className="label-mono">ESPN · current roster</span>} />
-            <Roster team={team} />
-          </Panel>
+          {past ? (
+            <PastHoopsRoster data={pastTeam.team} loading={pastTeam.isLoading} season={season} path="/nba/players/$playerId" />
+          ) : (
+            <Panel padded={false}>
+              <PanelHeader title="Roster" aside={<span className="label-mono">ESPN · current roster</span>} />
+              <Roster team={team} />
+            </Panel>
+          )}
         </TabsContent>
       </Tabs>
     </>

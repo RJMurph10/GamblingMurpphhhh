@@ -10,7 +10,6 @@ import {
 import type { Game } from "@/data/shared/games";
 import { fetchGameDetail } from "@/lib/shared/espn-game-detail.server";
 import {
-  fetchTeamDepthChart,
   fetchTeamRosterForPage,
   fetchTeamSeasonStats,
   fetchTeamOverviewStats,
@@ -134,18 +133,6 @@ export const getTeamRoster = createServerFn({
       .parse(data),
   )
   .handler(async ({ data }) => fetchTeamRosterForPage(data.teamAbbr));
-
-export const getTeamDepthChart = createServerFn({
-  method: "GET",
-})
-  .inputValidator((data) =>
-    z
-      .object({
-        teamAbbr: z.string(),
-      })
-      .parse(data),
-  )
-  .handler(async ({ data }) => fetchTeamDepthChart(data.teamAbbr));
 
 export const getPlayerProfile = createServerFn({
   method: "GET",

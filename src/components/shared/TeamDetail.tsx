@@ -31,17 +31,23 @@ import { HeaderRank } from "@/components/shared/CollegeHoopsTeam";
 import { ConferenceMark, isIndependent } from "@/components/shared/ConferenceMark";
 import {
   getLiveSchedule,
-  getTeamDepthChart,
   getTeamRoster,
   getTeamSeasonStats,
   getTeamOverviewStats,
   getLeagueTeamOverviewStats,
 } from "@/lib/shared/espn.functions";
-import type { DepthChartEntry, LiveRosterPlayer, TeamSeasonStatRow, TeamOverviewStats, TeamSideTotals } from "@/lib/shared/espn-teams-players.server";
+import type { LiveRosterPlayer, TeamSeasonStatRow, TeamOverviewStats, TeamSideTotals } from "@/lib/shared/espn-teams-players.server";
+import {
+  pastFootballRoster,
+  pastFootballStats,
+  usePastTeam,
+  type PastFootballStats,
+  type PastFootballTeam,
+} from "@/lib/shared/past-teams";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 /**
- * A team's page: season metrics with ranks, then schedule / stats / roster / depth chart tabs.
+ * A team's page: season metrics with ranks, then schedule / stats / roster tabs.
  * Shared by NFL teams (ranked against all 32) and college teams (ranked within their
  * conference).
  */
@@ -57,7 +63,18 @@ export function TeamDetail({ team }: { team: Team }) {
   const currentSeason = college ? CFB_CURRENT_SEASON : NFL_CURRENT_SEASON;
   const [season, setSeason] = useState(currentSeason);
   const past = season !== currentSeason;
-  const activeTab = past ? "schedule" : tab;
+  const activeTab = tab;
+  // a past season's stats and roster are saved files (scripts/teams/past-teams.py); this season's are ESPN's
+  const pastTeam = usePastTeam<PastFootballTeam>(
+    college ? "cfb" : "nfl",
+    season,
+    team.id.replace(/^cfb-/, ""),
+    past && activeTab !== "schedule",
+  );
+  const pastStats = useMemo(
+    () => (pastTeam.team ? pastFootballStats(pastTeam.team) : null),
+    [pastTeam.team],
+  );
   const [selectedRanking, setSelectedRanking] = useState<{ label: string; key: string; higherIsBetter: boolean; compositeMetrics?: [string, boolean][] } | null>(null);
   const fallbackRoster = playersByTeam(team.id);
 
@@ -162,24 +179,16 @@ export function TeamDetail({ team }: { team: Team }) {
     queryKey: ["team-season-stats", key],
     queryFn: () => getTeamSeasonStats({ data: { teamAbbr: key } }),
     staleTime: 10 * 60 * 1000,
-    enabled: activeTab === "stats",
+    enabled: activeTab === "stats" && !past,
     retry: 1,
   });
   const { data: roster = [], isLoading: rosterLoading } = useQuery<LiveRosterPlayer[]>({
     queryKey: ["team-roster", key],
     queryFn: () => getTeamRoster({ data: { teamAbbr: key } }),
     staleTime: 60 * 60 * 1000,
-    enabled: activeTab === "roster",
+    enabled: activeTab === "roster" && !past,
     retry: 1,
   });
-  const { data: depthChart, isLoading: depthLoading } = useQuery({
-    queryKey: ["team-depth-chart", key],
-    queryFn: () => getTeamDepthChart({ data: { teamAbbr: key } }),
-    staleTime: 60 * 60 * 1000,
-    enabled: activeTab === "depth-chart",
-    retry: 1,
-  });
-
   // a past season shows the conference the school was in then
   const conference = (past && college ? pastCfbConference(season, team.id) : undefined) ?? {
     id: team.conferenceId,
@@ -329,14 +338,8 @@ export function TeamDetail({ team }: { team: Team }) {
       <Tabs value={activeTab} onValueChange={setActiveTab} className="mt-6">
         <TabsList className="w-full justify-start overflow-x-auto rounded-none border-b border-line/10 bg-transparent p-0">
           <TabsTrigger value="schedule" className="rounded-none border-b-2 border-transparent px-5 py-3 data-[state=active]:border-acc data-[state=active]:bg-transparent">Schedule</TabsTrigger>
-          {/* stats, roster and depth chart are this season's (ESPN); a past season shows its schedule only */}
-          {past ? null : (
-            <>
-              <TabsTrigger value="stats" className="rounded-none border-b-2 border-transparent px-5 py-3 data-[state=active]:border-acc data-[state=active]:bg-transparent">Stats</TabsTrigger>
-              <TabsTrigger value="roster" className="rounded-none border-b-2 border-transparent px-5 py-3 data-[state=active]:border-acc data-[state=active]:bg-transparent">Roster</TabsTrigger>
-              <TabsTrigger value="depth-chart" className="rounded-none border-b-2 border-transparent px-5 py-3 data-[state=active]:border-acc data-[state=active]:bg-transparent">Depth Chart</TabsTrigger>
-            </>
-          )}
+          <TabsTrigger value="stats" className="rounded-none border-b-2 border-transparent px-5 py-3 data-[state=active]:border-acc data-[state=active]:bg-transparent">Stats</TabsTrigger>
+          <TabsTrigger value="roster" className="rounded-none border-b-2 border-transparent px-5 py-3 data-[state=active]:border-acc data-[state=active]:bg-transparent">Roster</TabsTrigger>
         </TabsList>
 
         <TabsContent value="schedule" className="mt-5">
@@ -383,17 +386,36 @@ export function TeamDetail({ team }: { team: Team }) {
         </TabsContent>
 
         <TabsContent value="stats" className="mt-5">
-          <StatsTab stats={seasonStats} loading={statsLoading} />
+          {past ? (
+            <PastStatsTab
+              key={season}
+              stats={pastStats}
+              loading={pastTeam.isLoading}
+              note={college ? `${season} · every game` : `${season} · regular season`}
+              missing={(pastTeam.team?.sched ?? 0) - (pastTeam.team?.pg ?? 0)}
+            />
+          ) : (
+            <StatsTab stats={seasonStats} loading={statsLoading} />
+          )}
         </TabsContent>
 
         <TabsContent value="roster" className="mt-5">
+          {past ? (
+            pastTeam.team || pastTeam.isLoading ? (
+              <RosterTab
+                roster={pastTeam.team ? pastFootballRoster(pastTeam.team) : []}
+                loading={pastTeam.isLoading}
+                aside={`${season} season`}
+                linked={pastStats?.linked}
+              />
+            ) : (
+              <NoPast>No roster for this season.</NoPast>
+            )
+          ) : (
           <RosterTab roster={roster.length ? roster : fallbackRoster.map((p) => ({
             id: p.id, name: `${p.firstName} ${p.lastName}`, jersey: String(p.jersey), position: p.position,
           }))} loading={rosterLoading} />
-        </TabsContent>
-
-        <TabsContent value="depth-chart" className="mt-5">
-          <DepthChartTab depthChart={depthChart} loading={depthLoading} />
+          )}
         </TabsContent>
       </Tabs>
     </>
@@ -602,7 +624,7 @@ function stat(row: TeamSeasonStatRow, key: string): number {
 }
 
 /** The Stats tab: team totals (and what opponents did against them) or each player's season. */
-function StatsTab({ stats, loading }: { stats: any; loading: boolean }) {
+function StatsTab({ stats, loading, note }: { stats: any; loading: boolean; note?: string }) {
   const [view, setView] = useState<"team" | "players">("team");
   return (
     <div className="space-y-5">
@@ -622,15 +644,35 @@ function StatsTab({ stats, loading }: { stats: any; loading: boolean }) {
           </button>
         ))}
       </div>
-      {view === "team" ? <TeamTotals stats={stats} loading={loading} /> : <SeasonStats stats={stats} loading={loading} />}
+      {view === "team" ? <TeamTotals stats={stats} loading={loading} note={note} /> : <SeasonStats stats={stats} loading={loading} note={note} />}
     </div>
+  );
+}
+
+/** A past season's Stats tab: the same tables, from the saved files. */
+function PastStatsTab({ stats, loading, note, missing }: { stats: PastFootballStats | null; loading: boolean; note: string; missing: number }) {
+  if (!stats && !loading) return <NoPast>No stats for this season.</NoPast>;
+  return (
+    <StatsTab
+      stats={stats}
+      loading={loading}
+      note={missing > 0 ? `${note.split(" · ")[0]} · ${missing} ${missing === 1 ? "game has" : "games have"} no box score` : note}
+    />
+  );
+}
+
+function NoPast({ children }: { children: string }) {
+  return (
+    <Panel>
+      <p className="font-mono text-[11px] uppercase tracking-wider text-faint">{children}</p>
+    </Panel>
   );
 }
 
 type Side = TeamSideTotals;
 
 /** Team totals vs opponents: per game, rates and season sums from each game's box score. */
-function TeamTotals({ stats, loading }: { stats: any; loading: boolean }) {
+function TeamTotals({ stats, loading, note }: { stats: any; loading: boolean; note?: string }) {
   if (loading || !stats) return <LoadingPanel label="Loading season statistics…" />;
   const t = stats.team as { games: number; for: Side; against: Side } | undefined;
   if (!t?.games)
@@ -643,6 +685,7 @@ function TeamTotals({ stats, loading }: { stats: any; loading: boolean }) {
   const pg = (n: number) => (n / g).toFixed(1);
   const pct = (m: number, a: number) => (a ? `${Math.round((m / a) * 100)}%` : "—");
   const clock = (sec: number) => {
+    if (Number.isNaN(sec)) return "—";
     const avg = Math.round(sec / g);
     return `${Math.floor(avg / 60)}:${String(avg % 60).padStart(2, "0")}`;
   };
@@ -655,7 +698,12 @@ function TeamTotals({ stats, loading }: { stats: any; loading: boolean }) {
     ["First downs / game", (x) => pg(x.firstDowns)],
     ["3rd down", (x) => `${pct(x.thirdDownMade, x.thirdDownAtt)} (${x.thirdDownMade}/${x.thirdDownAtt})`],
     ["4th down", (x) => `${pct(x.fourthDownMade, x.fourthDownAtt)} (${x.fourthDownMade}/${x.fourthDownAtt})`],
-    ["Red zone TDs", (x) => `${pct(x.redZoneMade, x.redZoneAtt)} (${x.redZoneMade}/${x.redZoneAtt})`],
+    // past college seasons: not in the saved box scores
+    ...(Number.isNaN(t.for.redZoneAtt)
+      ? []
+      : ([
+          ["Red zone TDs", (x) => `${pct(x.redZoneMade, x.redZoneAtt)} (${x.redZoneMade}/${x.redZoneAtt})`],
+        ] as [string, (x: Side) => string][])),
     ["Turnovers", (x) => String(x.turnovers)],
     ["Penalties / game", (x) => `${pg(x.penalties)} (${pg(x.penaltyYards)} yds)`],
     ["Time of possession", (x) => clock(x.possession)],
@@ -676,40 +724,60 @@ function TeamTotals({ stats, loading }: { stats: any; loading: boolean }) {
         headers={["", "Team", "Opponents"]}
         rows={rows.map(([label, f]) => [label, f(t.for), f(t.against)])}
       />
+      {note ? <p className="px-4 pb-3 pt-2 text-xs text-mute">{note}</p> : null}
     </Panel>
   );
 }
 
-function SeasonStats({ stats, loading }: { stats: any; loading: boolean }) {
+function SeasonStats({ stats, loading, note }: { stats: any; loading: boolean; note?: string }) {
   if (loading || !stats) return <LoadingPanel label="Loading season statistics…" />;
   const passing = stats.offense.passing;
   const rushing = stats.offense.rushing;
   const receiving = stats.offense.receiving;
   const defense = stats.defense;
   const kicking = stats.kicking;
+  // a past season: only players still playing have a page to open, and a stat nobody kept is a dash
+  const { linked, noTackles } = stats as Partial<PastFootballStats>;
+  const shown = (row: TeamSeasonStatRow, k: string) => (linked && row.stats[k] === undefined ? "—" : stat(row, k));
+  const name = (row: TeamSeasonStatRow) =>
+    linked && !linked.has(row.id) ? row.name : <PlayerLink id={row.id} name={row.name} />;
+  const hasFF = !linked || defense.some((r: TeamSeasonStatRow) => r.stats.forcedFumbles !== undefined);
+  const defenders = linked
+    ? [...defense].sort((a: TeamSeasonStatRow, b: TeamSeasonStatRow) => stat(b, "totalTackles") - stat(a, "totalTackles") || stat(b, "interceptions") - stat(a, "interceptions"))
+    : defense;
   return (
     <div className="space-y-5">
       <Panel padded={false}>
-        <PanelHeader title="Passing" aside={<span className="label-mono">{stats.gamesPlayed} GP</span>} />
-        <StatTable headers={["Player", "GP", "C/ATT", "YDS", "AVG", "TD", "INT"]} rows={[...passing].sort((a: TeamSeasonStatRow, b: TeamSeasonStatRow) => stat(b,"passingYards") - stat(a,"passingYards")).map((r: TeamSeasonStatRow) => [<PlayerLink id={r.id} name={r.name} />, stat(r,"gamesPlayed"), `${stat(r,"completions")}/${stat(r,"passingAttempts")}`, stat(r,"passingYards"), (stat(r,"passingYards") / Math.max(stat(r,"passingAttempts"),1)).toFixed(1), stat(r,"passingTouchdowns"), stat(r,"interceptions")])} />
+        <PanelHeader title="Passing" aside={<span className="label-mono">{note ?? `${stats.gamesPlayed} GP`}</span>} />
+        <StatTable headers={["Player", "GP", "C/ATT", "YDS", "AVG", "TD", "INT"]} rows={[...passing].sort((a: TeamSeasonStatRow, b: TeamSeasonStatRow) => stat(b,"passingYards") - stat(a,"passingYards")).map((r: TeamSeasonStatRow) => [name(r), stat(r,"gamesPlayed"), `${stat(r,"completions")}/${stat(r,"passingAttempts")}`, stat(r,"passingYards"), (stat(r,"passingYards") / Math.max(stat(r,"passingAttempts"),1)).toFixed(1), stat(r,"passingTouchdowns"), stat(r,"interceptions")])} />
       </Panel>
       <div className="grid gap-5 lg:grid-cols-2">
         <Panel padded={false}>
           <PanelHeader title="Rushing" />
-          <StatTable headers={["Player", "GP", "CAR", "YDS", "AVG", "TD"]} rows={[...rushing].sort((a: TeamSeasonStatRow, b: TeamSeasonStatRow) => stat(b,"rushingYards") - stat(a,"rushingYards")).map((r: TeamSeasonStatRow) => [<PlayerLink id={r.id} name={r.name} />, stat(r,"gamesPlayed"), stat(r,"rushingAttempts"), stat(r,"rushingYards"), (stat(r,"rushingYards") / Math.max(stat(r,"rushingAttempts"),1)).toFixed(1), stat(r,"rushingTouchdowns")])} />
+          <StatTable headers={["Player", "GP", "CAR", "YDS", "AVG", "TD"]} rows={[...rushing].sort((a: TeamSeasonStatRow, b: TeamSeasonStatRow) => stat(b,"rushingYards") - stat(a,"rushingYards")).map((r: TeamSeasonStatRow) => [name(r), stat(r,"gamesPlayed"), stat(r,"rushingAttempts"), stat(r,"rushingYards"), (stat(r,"rushingYards") / Math.max(stat(r,"rushingAttempts"),1)).toFixed(1), stat(r,"rushingTouchdowns")])} />
         </Panel>
         <Panel padded={false}>
           <PanelHeader title="Receiving" />
-          <StatTable headers={["Player", "GP", "REC", "YDS", "AVG", "TD"]} rows={[...receiving].sort((a: TeamSeasonStatRow, b: TeamSeasonStatRow) => stat(b,"receivingYards") - stat(a,"receivingYards")).map((r: TeamSeasonStatRow) => [<PlayerLink id={r.id} name={r.name} />, stat(r,"gamesPlayed"), stat(r,"receptions"), stat(r,"receivingYards"), (stat(r,"receivingYards") / Math.max(stat(r,"receptions"),1)).toFixed(1), stat(r,"receivingTouchdowns")])} />
+          <StatTable headers={["Player", "GP", "REC", "YDS", "AVG", "TD"]} rows={[...receiving].sort((a: TeamSeasonStatRow, b: TeamSeasonStatRow) => stat(b,"receivingYards") - stat(a,"receivingYards")).map((r: TeamSeasonStatRow) => [name(r), stat(r,"gamesPlayed"), stat(r,"receptions"), stat(r,"receivingYards"), (stat(r,"receivingYards") / Math.max(stat(r,"receptions"),1)).toFixed(1), stat(r,"receivingTouchdowns")])} />
         </Panel>
       </div>
+      {noTackles ? (
+        defenders.length > 0 && (
+          <Panel padded={false}>
+            <PanelHeader title="Interceptions" />
+            <StatTable narrow headers={["Player", "INT"]} rows={defenders.map((r: TeamSeasonStatRow) => [name(r), stat(r, "interceptions")])} />
+            <p className="px-4 pb-3 pt-2 text-xs text-mute">ESPN has no tackles or sacks for this season.</p>
+          </Panel>
+        )
+      ) : (
       <Panel padded={false}>
         <PanelHeader title="Defense" />
-        <StatTable headers={["Player", "GP", "TKL", "SOLO", "SACK", "TFL", "PD", "INT", "FF"]} rows={defense.map((r: TeamSeasonStatRow) => [<PlayerLink id={r.id} name={r.name} />, stat(r,"gamesPlayed"), stat(r,"totalTackles"), stat(r,"soloTackles"), stat(r,"sacks"), stat(r,"tacklesForLoss"), stat(r,"passesDefended"), stat(r,"interceptions"), stat(r,"forcedFumbles")])} />
+        <StatTable headers={["Player", "GP", "TKL", "SOLO", "SACK", "TFL", "PD", "INT", ...(hasFF ? ["FF"] : [])]} rows={defenders.map((r: TeamSeasonStatRow) => [name(r), stat(r,"gamesPlayed"), shown(r,"totalTackles"), shown(r,"soloTackles"), shown(r,"sacks"), shown(r,"tacklesForLoss"), shown(r,"passesDefended"), shown(r,"interceptions"), ...(hasFF ? [shown(r,"forcedFumbles")] : [])])} />
       </Panel>
+      )}
       {kicking.length > 0 && <Panel padded={false}>
         <PanelHeader title="Kicking" />
-        <StatTable headers={["Player", "GP", "FG", "FGA", "XP", "XPA"]} rows={kicking.map((r: TeamSeasonStatRow) => [<PlayerLink id={r.id} name={r.name} />, stat(r,"gamesPlayed"), stat(r,"fieldGoalsMade"), stat(r,"fieldGoalAttempts"), stat(r,"extraPointsMade"), stat(r,"extraPointAttempts")])} />
+        <StatTable headers={["Player", "GP", "FG", "FGA", "XP", "XPA"]} rows={kicking.map((r: TeamSeasonStatRow) => [name(r), stat(r,"gamesPlayed"), stat(r,"fieldGoalsMade"), stat(r,"fieldGoalAttempts"), stat(r,"extraPointsMade"), stat(r,"extraPointAttempts")])} />
       </Panel>}
     </div>
   );
@@ -721,29 +789,24 @@ function StatTable({ headers, rows, narrow = false }: { headers: string[]; rows:
   return <div className="overflow-x-auto"><table className={`w-full text-sm ${narrow ? "" : "min-w-[560px]"}`}><thead><tr className="text-left font-mono text-[10px] uppercase tracking-wider text-faint">{headers.map((h) => <th key={h} className="px-3 py-2 font-normal first:px-4 last:px-4">{h}</th>)}</tr></thead><tbody className="divide-y divide-line/5">{rows.map((row, i) => <tr key={`${String(row[0])}-${i}`} className="hover:bg-line/5">{row.map((cell, j) => <td key={j} className={`px-3 py-2.5 ${j === 0 ? "px-4 font-medium" : "font-mono tabular-nums text-mute"}`}>{cell}</td>)}</tr>)}</tbody></table></div>;
 }
 
-function RosterTab({ roster, loading }: { roster: LiveRosterPlayer[]; loading: boolean }) {
+function RosterTab({ roster, loading, aside = "ESPN · current roster", linked }: {
+  roster: LiveRosterPlayer[];
+  loading: boolean;
+  aside?: string;
+  /** A past season: the players who still have a page to open. */
+  linked?: Set<string>;
+}) {
   if (loading) return <LoadingPanel label="Loading roster…" />;
   const groups = roster.reduce<Record<string, LiveRosterPlayer[]>>((acc, player) => {
     const key = player.position || "ATH";
     (acc[key] ??= []).push(player);
     return acc;
   }, {});
-  return <Panel padded={false}><PanelHeader title="Roster" aside={<span className="label-mono">ESPN · current roster</span>} /><div className="grid gap-0 sm:grid-cols-2 lg:grid-cols-3">{Object.entries(groups).map(([position, players]) => <div key={position} className="border-b border-r border-line/5"><div className="border-b border-line/5 px-4 py-2 font-mono text-[10px] uppercase tracking-wider text-faint">{position}</div>{players.map((p) => <div key={p.id} className="flex items-center gap-3 border-b border-line/5 px-4 py-3 last:border-0 hover:bg-line/5"><div className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-full bg-line/10">{p.headshot ? <img src={p.headshot} alt="" className="size-full object-cover" /> : <span className="font-mono text-[10px] text-mute">#{p.jersey ?? "—"}</span>}</div><div className="min-w-0"><PlayerRouteLink id={p.id} className="truncate font-medium hover:text-acc">{p.name}</PlayerRouteLink><div className="font-mono text-[10px] uppercase text-faint">#{p.jersey ?? "—"} · {p.position}{p.college ? ` · ${p.college}` : ""}</div></div></div>)}</div>)}</div></Panel>;
-}
-
-function DepthChartTab({ depthChart, loading }: { depthChart: any; loading: boolean }) {
-  if (loading || !depthChart) return <LoadingPanel label="Loading depth chart…" />;
-  const sections: [string, DepthChartEntry[]][] = [["Offense", depthChart.offense], ["Defense", depthChart.defense], ["Special Teams", depthChart.specialTeams]];
-  if (sections.every(([, entries]) => !entries.length)) return <DepthChartEmpty />;
-  return <div className="space-y-5">{sections.map(([title, entries]) => entries.length > 0 && <Panel key={title} padded={false}><PanelHeader title={title} aside={<span className="label-mono">Depth chart</span>} /><div className="grid gap-0 md:grid-cols-2">{entries.map((entry) => <div key={`${title}-${entry.key}`} className="border-b border-r border-line/5 p-4"><div className="mb-3 flex items-center justify-between"><div><div className="font-disp text-sm font-semibold uppercase">{entry.position}</div><div className="font-mono text-[10px] uppercase text-faint">{entry.abbreviation}</div></div></div><div className="space-y-2">{entry.players.map((player) => <div key={`${entry.key}-${player.id}-${player.rank}`} className="flex items-center gap-3 rounded-lg bg-line/5 px-3 py-2"><span className="grid size-5 shrink-0 place-items-center rounded-full bg-line/10 font-mono text-[9px] text-mute">{player.rank}</span><div className="grid size-8 shrink-0 place-items-center overflow-hidden rounded-full bg-line/10">{player.headshot ? <img src={player.headshot} alt="" className="size-full object-cover" /> : null}</div><PlayerRouteLink id={player.id} className="font-medium hover:text-acc">{player.name}</PlayerRouteLink></div>)}</div></div>)}</div></Panel>)}</div>;
+  return <Panel padded={false}><PanelHeader title="Roster" aside={<span className="label-mono">{aside}</span>} /><div className="grid gap-0 sm:grid-cols-2 lg:grid-cols-3">{Object.entries(groups).map(([position, players]) => <div key={position} className="border-b border-r border-line/5"><div className="border-b border-line/5 px-4 py-2 font-mono text-[10px] uppercase tracking-wider text-faint">{position === "ATH" && linked ? "Position not listed" : position}</div>{players.map((p) => <div key={p.id} className="flex items-center gap-3 border-b border-line/5 px-4 py-3 last:border-0 hover:bg-line/5"><div className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-full bg-line/10">{p.headshot ? <img src={p.headshot} alt="" className="size-full object-cover" /> : <span className="font-mono text-[10px] text-mute">#{p.jersey ?? "—"}</span>}</div><div className="min-w-0">{linked && !linked.has(p.id) ? <span className="truncate font-medium">{p.name}</span> : <PlayerRouteLink id={p.id} className="truncate font-medium hover:text-acc">{p.name}</PlayerRouteLink>}<div className="font-mono text-[10px] uppercase text-faint">#{p.jersey ?? "—"}{linked && p.position === "ATH" ? "" : ` · ${p.position}`}{p.college ? ` · ${p.college}` : ""}</div></div></div>)}</div>)}</div></Panel>;
 }
 
 /** A link to a player's page in the league being viewed. */
 function PlayerRouteLink({ id, className, children }: { id: string; className?: string; children: ReactNode }) {
   const league = useLeague();
   return <Link to={playerRoute(league)} params={{ playerId: id }} className={className}>{children}</Link>;
-}
-
-function DepthChartEmpty() {
-  return <Panel><p className="py-8 text-center font-mono text-[11px] uppercase tracking-wider text-faint">ESPN hasn&apos;t published a depth chart for this team.</p></Panel>;
 }

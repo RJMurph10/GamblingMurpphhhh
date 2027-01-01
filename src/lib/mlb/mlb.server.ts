@@ -18,6 +18,7 @@ import {
   type MlbStatus,
   type MlbTeamRef,
 } from "./mlb";
+import type { PastMlbTeam } from "@/lib/shared/past-teams";
 import { finalCached, finalLinesStore } from "../shared/final-cache.server";
 import { MLB_CLOSING_LINES, MLB_STARTERS } from "@/data/mlb/closing-lines";
 
@@ -681,4 +682,114 @@ export function fetchMlbGameDetail(gameId: string): Promise<MlbGameDetail | null
       return parseMlbSummary(await fetchJson(`${SITE}/summary?event=${id}`), id);
     });
   return finalCached(`mlb-game-v1-${gameId}`, load, (d) => d?.game.status === "final");
+}
+
+/* ---------- this season's players ---------- */
+
+const WEB = "https://site.web.api.espn.com/apis/common/v3/sports/baseball/mlb";
+
+/** One ESPN statistics row → stat name → value, for one kind of stats. */
+export function readMlbStats(entry: any, defs: any[]): (...names: string[]) => number | null {
+  const values = new Map<string, unknown>();
+  (entry?.categories ?? []).forEach((cat: any, i: number) => {
+    const names: string[] = defs[i]?.names ?? cat?.names ?? [];
+    names.forEach((n, j) => {
+      const v = cat?.values?.[j];
+      if (v != null && !values.has(n.toLowerCase())) values.set(n.toLowerCase(), v);
+    });
+  });
+  return (...names) => {
+    for (const n of names) if (values.has(n.toLowerCase())) return num(values.get(n.toLowerCase()));
+    return null;
+  };
+}
+
+type Reader = ReturnType<typeof readMlbStats>;
+
+/** Every player's season totals, batting or pitching. */
+function fetchMlbStats(season: number, category: "batting" | "pitching") {
+  return cached(`stats-${category}-${season}`, 30 * MINUTE, async () => {
+    const out = new Map<string, Reader>();
+    for (let page = 1; page <= 8; page++) {
+      const json = await fetchJson(
+        `${WEB}/statistics/byathlete?region=us&lang=en&contentorigin=espn&isqualified=false&page=${page}&limit=200&category=${category}&season=${season}&seasontype=2`,
+      ).catch(() => null);
+      const athletes: any[] = json?.athletes ?? [];
+      for (const a of athletes) {
+        const id = String(a?.athlete?.id ?? "");
+        if (id && !out.has(id)) out.set(id, readMlbStats(a, json?.categories ?? []));
+      }
+      if (athletes.length < 200) break;
+    }
+    return out;
+  });
+}
+
+/** Innings as ESPN writes them ("33.1" is 33 and a third) → outs. */
+export const outsOf = (innings: number | null) =>
+  innings === null ? null : Math.floor(innings) * 3 + Math.round((innings % 1) * 10);
+
+/**
+ * A club's roster now with each player's season so far, in the shape of the saved seasons
+ * (src/lib/shared/past-teams.ts). Before Opening Day there are no stats, just the roster.
+ */
+export function fetchMlbPlayers(teamId: string, season: number): Promise<PastMlbTeam> {
+  return cached(`players-${teamId}-${season}`, 30 * MINUTE, async () => {
+    const [json, batting, pitching] = await Promise.all([
+      fetchJson(`${SITE}/teams/${teamId}/roster`),
+      fetchMlbStats(season, "batting"),
+      fetchMlbStats(season, "pitching"),
+    ]);
+    const raw: any[] = (json?.athletes ?? []).flatMap((x: any) =>
+      Array.isArray(x?.items) ? x.items : [x],
+    );
+    const roster: PastMlbTeam["roster"] = [];
+    const bat: PastMlbTeam["bat"] = [];
+    const pit: PastMlbTeam["pit"] = [];
+    for (const a of raw) {
+      if (!a?.id || roster.some((p) => p[0] === String(a.id))) continue;
+      const id = String(a.id);
+      const position = String(a?.position?.abbreviation ?? "");
+      const i = roster.length;
+      roster.push([id, String(a.displayName ?? a.fullName ?? ""), String(a.jersey ?? ""), position, "", 1]);
+      const b = batting.get(id);
+      const p = pitching.get(id);
+      const pitcher = /^(P|SP|RP|CP)$/.test(position);
+      const ab = b?.("atBats");
+      if (b && ab && !pitcher)
+        bat.push([
+          i,
+          b("gamesPlayed") ?? 0,
+          ab,
+          b("runs"),
+          b("hits"),
+          b("homeRuns"),
+          b("RBIs", "RBI"),
+          b("walks"),
+          b("strikeouts"),
+          b("stolenBases"),
+          b("avg"),
+          b("onBasePct"),
+          b("slugAvg"),
+        ]);
+      const outs = outsOf(p?.("innings", "fullInnings") ?? null);
+      if (p && outs !== null)
+        pit.push([
+          i,
+          p("gamesPlayed") ?? 0,
+          p("gamesStarted"),
+          p("wins"),
+          p("losses"),
+          p("saves"),
+          outs,
+          p("strikeouts"),
+          p("walks"),
+          p("ERA"),
+          p("WHIP"),
+        ]);
+    }
+    bat.sort((x, y) => (y[2] ?? 0) - (x[2] ?? 0));
+    pit.sort((x, y) => (y[6] ?? 0) - (x[6] ?? 0));
+    return { g: 0, bat, pit, roster };
+  });
 }

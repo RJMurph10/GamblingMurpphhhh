@@ -1,13 +1,21 @@
 /**
  * An MLB team's page, laid out like the NFL, NBA and NHL team pages: logo and name with the record,
- * the straight-up / run line / over-under / runs-vs-the-line tiles, then Schedule and Stats tabs.
- * (MLB has no player or roster feed on the site yet, so there's no Players or Roster tab.)
+ * the straight-up / run line / over-under / runs-vs-the-line tiles, then Schedule, Stats (Team | Players)
+ * and Roster tabs.
  */
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { SeasonSelect } from "@/components/shared/SeasonSelect";
-import { MLB_LINES_NOTE, MLB_PAST_SEASONS, loadPastMlbSeason } from "@/data/mlb/past-seasons";
+import { PastNote, PastPlayerTable, PastRoster } from "@/components/shared/PastPlayers";
+import {
+  MLB_LINES_NOTE,
+  MLB_PAST_SEASONS,
+  MLB_STATS_THROUGH,
+  loadPastMlbSeason,
+} from "@/data/mlb/past-seasons";
+import { getMlbPlayers } from "@/lib/mlb/mlb.functions";
+import { usePastTeam, type PastMlbTeam } from "@/lib/shared/past-teams";
 import { PageTitle, Panel, PanelHeader } from "@/components/shared/booth";
 import { LineRecordStrip, RankLabel, sideRanking } from "@/components/shared/LineRecordStrip";
 import { MlbLogo } from "@/components/mlb/MlbBits";
@@ -148,11 +156,30 @@ export function MlbTeamDetail({
   const [season, setSeason] = useState<string | null>(null);
   const liveGames = games; // this season's games: their team names and logos dress past seasons
   // once this season's last game is played, next season appears first (empty until its schedule is out)
-  const over = liveGames.length > 0 && liveGames.every((g) => g.status === "final" || g.status === "postponed");
+  const over =
+    liveGames.length > 0 &&
+    liveGames.every((g) => g.status === "final" || g.status === "postponed");
   const nextSeason = over ? String(Number(currentSeason) + 1) : null;
   const shown = season ?? nextSeason ?? currentSeason;
   const upcoming = nextSeason !== null && shown === nextSeason;
   const past = !upcoming && shown !== currentSeason;
+  // the players: saved files through MLB_STATS_THROUGH, ESPN's roster and stats after
+  const saved = Number(shown) <= MLB_STATS_THROUGH;
+  const wantPlayers = tab !== "schedule";
+  const file = usePastTeam<PastMlbTeam>("mlb", shown, team.abbr, saved && wantPlayers);
+  const liveId = team.id;
+  const liveQ = useQuery({
+    queryKey: ["mlb-players", liveId, shown],
+    queryFn: () => getMlbPlayers({ data: { teamId: liveId, season: Number(shown) } }),
+    staleTime: 30 * 60_000,
+    enabled: !saved && wantPlayers,
+    retry: 1,
+  });
+  const people = {
+    data: saved ? file.team : (liveQ.data ?? null),
+    loading: saved ? file.isLoading : liveQ.isLoading,
+    season: shown,
+  };
   const pastQ = useQuery({
     queryKey: ["mlb-past-season", season, games.length > 0],
     queryFn: () => loadPastMlbSeason(season!, liveGames),
@@ -230,9 +257,7 @@ export function MlbTeamDetail({
           ...(nextSeason ? [nextSeason] : []),
           currentSeason,
           ...MLB_PAST_SEASONS.filter((y) => y !== currentSeason),
-        ].map(
-          (y) => ({ value: y, label: `${y} Season` }),
-        )}
+        ].map((y) => ({ value: y, label: `${y} Season` }))}
       />
 
       <LineRecordStrip record={record} spreadLabel="Run line" unit="runs" ranking={ranking} />
@@ -244,6 +269,9 @@ export function MlbTeamDetail({
           </TabsTrigger>
           <TabsTrigger value="stats" className={tabClass}>
             Stats
+          </TabsTrigger>
+          <TabsTrigger value="roster" className={tabClass}>
+            Roster
           </TabsTrigger>
         </TabsList>
         <TabsContent value="schedule" className="mt-5">
@@ -264,7 +292,16 @@ export function MlbTeamDetail({
           </Panel>
         </TabsContent>
         <TabsContent value="stats" className="mt-5">
-          <StatsTab team={team} row={row} all={standings.filter((r) => r.division)} games={games} />
+          <StatsTab
+            team={team}
+            row={row}
+            all={standings.filter((r) => r.division)}
+            games={games}
+            players={<Players {...people} />}
+          />
+        </TabsContent>
+        <TabsContent value="roster" className="mt-5">
+          <Roster {...people} upcoming={upcoming} />
         </TabsContent>
       </Tabs>
     </>
@@ -289,18 +326,95 @@ const rec = (r: MlbBetRecord) => `${r.wins}-${r.losses}${r.pushes ? `-${r.pushes
 const units = (u: number) => `${u > 0 ? "+" : ""}${u.toFixed(1)}u`;
 const tone = (u: number) => (u > 0.05 ? "text-win" : u < -0.05 ? "text-loss" : "");
 
+type PlayersProps = { data: PastMlbTeam | null; loading: boolean; season: string };
+
+/** Batters by plate appearances, then pitchers by innings. */
+function Players({ data, loading, season }: PlayersProps) {
+  if (!data?.bat.length && !data?.pit.length)
+    return (
+      <PastNote>{loading ? "Loading player stats…" : `No ${season} player stats yet.`}</PastNote>
+    );
+  const n = (v: number | null | undefined) => (v == null ? "—" : String(v));
+  const avg = (v: number | null | undefined) => (v == null ? "—" : v.toFixed(3).replace(/^0/, ""));
+  const two = (v: number | null | undefined) => (v == null ? "—" : v.toFixed(2));
+  const innings = (outs: number | null | undefined) =>
+    outs == null ? "—" : `${Math.floor(outs / 3)}.${outs % 3}`;
+  const aside = `${season} regular season`;
+  return (
+    <div className="space-y-5">
+      <PastPlayerTable
+        title="Batting"
+        aside={aside}
+        rows={data.bat}
+        roster={data.roster}
+        cols={[
+          ["GP", (r) => n(r[1])],
+          ["AVG", (r) => avg(r[10])],
+          ["HR", (r) => n(r[5])],
+          ["RBI", (r) => n(r[6])],
+          ["R", (r) => n(r[3])],
+          ["H", (r) => n(r[4])],
+          ["AB", (r) => n(r[2])],
+          ["SB", (r) => n(r[9])],
+          ["BB", (r) => n(r[7])],
+          ["SO", (r) => n(r[8])],
+          ["OBP", (r) => avg(r[11])],
+          ["SLG", (r) => avg(r[12])],
+        ]}
+      />
+      <PastPlayerTable
+        title="Pitching"
+        aside={aside}
+        rows={data.pit}
+        roster={data.roster}
+        cols={[
+          ["W-L", (r) => `${n(r[3])}-${n(r[4])}`],
+          ["ERA", (r) => two(r[9])],
+          ["GP", (r) => n(r[1])],
+          ["GS", (r) => n(r[2])],
+          ["SV", (r) => n(r[5])],
+          ["IP", (r) => innings(r[6])],
+          ["SO", (r) => n(r[7])],
+          ["BB", (r) => n(r[8])],
+          ["WHIP", (r) => two(r[10])],
+        ]}
+      />
+    </div>
+  );
+}
+
+const POSITIONS = "SP RP CP P C 1B 2B 3B SS IF LF CF RF OF DH".split(" ");
+
+function Roster({ data, loading, season, upcoming }: PlayersProps & { upcoming: boolean }) {
+  if (!data?.roster.length)
+    return <PastNote>{loading ? "Loading roster…" : "Roster unavailable."}</PastNote>;
+  const games = new Map<number, number>();
+  for (const r of [...data.bat, ...data.pit]) games.set(r[0], Math.max(games.get(r[0]) ?? 0, r[1]));
+  return (
+    <PastRoster
+      roster={data.roster}
+      games={games.size ? games : undefined}
+      order={(p) => POSITIONS.indexOf(p) + 1 || POSITIONS.length + 1}
+      aside={upcoming ? "ESPN · current roster" : `${season} season`}
+    />
+  );
+}
+
 /** Stats: scoring and the model (with league ranks), then the team against the closing lines. */
 function StatsTab({
   team,
   row,
   all,
   games,
+  players,
 }: {
   team: MlbTeamRef;
   row: MlbStandingRow | undefined;
   all: MlbStandingRow[];
   games: MlbGame[];
+  players: ReactNode;
 }) {
+  const [view, setView] = useState<"team" | "players">("team");
   const model = useMemo(() => {
     if (!games.length) return null;
     const r = mlbRatings(games);
@@ -323,8 +437,38 @@ function StatsTab({
   }, [games, team.id, all]);
   const b = useMemo(() => mlbTeamBetting(games, team.id), [games, team.id]);
   const diff = row ? row.runsFor - row.runsAgainst : 0;
+  const toggle = (
+    <div
+      className="flex gap-1 rounded-lg border border-line/10 bg-panel p-1"
+      role="tablist"
+      aria-label="Stats view"
+    >
+      {(["team", "players"] as const).map((v) => (
+        <button
+          key={v}
+          type="button"
+          role="tab"
+          aria-selected={view === v}
+          onClick={() => setView(v)}
+          className={`flex-1 rounded-md px-4 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider transition-colors ${
+            view === v ? "bg-acc text-black" : "text-mute hover:text-foreground"
+          }`}
+        >
+          {v === "team" ? "Team" : "Players"}
+        </button>
+      ))}
+    </div>
+  );
+  if (view === "players")
+    return (
+      <div className="space-y-5">
+        {toggle}
+        {players}
+      </div>
+    );
   return (
     <div className="space-y-5">
+      {toggle}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Metric
           label="Runs / game"
@@ -497,44 +641,25 @@ function ScheduleRow({ game: g, team }: { game: MlbGame; team: MlbTeamRef }) {
         )}
       </td>
       <td className="px-2 py-2.5 text-center">
-        {/* past seasons have no ESPN game page */}
-        {g.id.startsWith("sbr-") ? (
-          <div className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-1.5 font-mono font-semibold tabular-nums">
-            <span className="flex justify-end">
-              <span className="inline-flex items-center gap-1.5">
-                <span className="w-6 text-right">{showScore ? g.away.score : ""}</span>
-                <MlbLogo team={g.away.team} className="size-4" />
-              </span>
+        <Link
+          to="/mlb/games/$gameId"
+          params={{ gameId: g.id }}
+          className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-1.5 font-mono font-semibold tabular-nums hover:text-acc"
+        >
+          <span className="flex justify-end">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-6 text-right">{showScore ? g.away.score : ""}</span>
+              <MlbLogo team={g.away.team} className="size-4" />
             </span>
-            <span className="text-center font-sans font-normal text-mute">@</span>
-            <span className="flex justify-start">
-              <span className="relative inline-flex items-center gap-1.5">
-                <MlbLogo team={g.home.team} className="size-4" />
-                <span className="w-6 text-left">{showScore ? g.home.score : ""}</span>
-              </span>
+          </span>
+          <span className="text-center font-sans font-normal text-mute">@</span>
+          <span className="flex justify-start">
+            <span className="relative inline-flex items-center gap-1.5">
+              <MlbLogo team={g.home.team} className="size-4" />
+              <span className="w-6 text-left">{showScore ? g.home.score : ""}</span>
             </span>
-          </div>
-        ) : (
-          <Link
-            to="/mlb/games/$gameId"
-            params={{ gameId: g.id }}
-            className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-1.5 font-mono font-semibold tabular-nums hover:text-acc"
-          >
-            <span className="flex justify-end">
-              <span className="inline-flex items-center gap-1.5">
-                <span className="w-6 text-right">{showScore ? g.away.score : ""}</span>
-                <MlbLogo team={g.away.team} className="size-4" />
-              </span>
-            </span>
-            <span className="text-center font-sans font-normal text-mute">@</span>
-            <span className="flex justify-start">
-              <span className="relative inline-flex items-center gap-1.5">
-                <MlbLogo team={g.home.team} className="size-4" />
-                <span className="w-6 text-left">{showScore ? g.home.score : ""}</span>
-              </span>
-            </span>
-          </Link>
-        )}
+          </span>
+        </Link>
         {g.venue ? (
           <span
             className="mx-auto block max-w-full truncate text-[10px] font-normal text-faint"
