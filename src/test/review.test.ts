@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 // @ts-expect-error plain JS module without types
 import * as job from "../../scripts/review/review.mjs";
+import retired from "../../scripts/review/retired-cbb-totals.json";
 import { liveDrop, setLiveRecords, starsOf, trackedStars } from "@/lib/shared/star-tiers";
 
 const pick = (over: object) => ({
@@ -143,5 +144,23 @@ describe("stars lost on live results", () => {
     expect(starsOf("nba-prop-strong")).toBe(1);
     expect(starsOf("nba-reb")).toBe(1);
     expect(trackedStars("lead-b2b-blocks")).toBe(0);
+  });
+});
+
+describe("men's college totals cut from the rule", () => {
+  it("don't count for the rule that's left", () => {
+    const total = (id: string, result: string) => ({
+      id,
+      market: "total",
+      best: true,
+      tip: "2026-12-01",
+      result,
+    });
+    const by = job.liveElsewhere(
+      { cbb: [total("new-total", "win"), ...retired.map((id) => total(id, "loss"))] },
+      [],
+    );
+    expect(by.get("cbb-total-strong")).toHaveLength(1);
+    expect(by.get("cbb-total-retired")).toHaveLength(107);
   });
 });

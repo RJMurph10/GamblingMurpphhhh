@@ -15,6 +15,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
+import { createRequire } from "node:module";
 import { norm, parseCsv } from "../line-history/prop-leads.mjs";
 
 /** The day today's rules were set: from here the ★ rebound and QB rules' picks are live. */
@@ -533,11 +534,19 @@ const reasonsOf = (picks) => {
   return out;
 };
 
+/**
+ * Men's college totals posted this season before the rule was cut down (neutral courts on December 14, weak
+ * non-conference ones on December 27, 2026): 47-60, -17.3u. They went out as stars, so they stay in the season's
+ * star record; they don't count for or against the rule that's left.
+ */
+const RETIRED_CBB_TOTALS = new Set(createRequire(import.meta.url)("./retired-cbb-totals.json"));
+
 /** Rule of a pick logged before its game, by league; null when it has no star rule. */
 export function logRule(league, p) {
   if (league === "nba") return p.market === "total" && p.tag === "star" ? "nba-total" : null;
   if (league === "cbb") {
-    if (p.market === "total") return "cbb-total-strong";
+    if (p.market === "total")
+      return RETIRED_CBB_TOTALS.has(p.id) ? "cbb-total-retired" : "cbb-total-strong";
     // picks from before stars were saved: 6+ off, line 20 or less
     const strong = p.stars ? p.stars === 3 : p.edge >= 6 && Math.abs(p.line) <= 20;
     return strong ? "cbb-spread-strong" : "cbb-spread";
