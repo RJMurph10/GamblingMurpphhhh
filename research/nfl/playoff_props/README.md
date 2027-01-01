@@ -55,7 +55,7 @@ About 60 spots were checked, so one or two would look this good by luck.
 | QB in his first playoff start, bet against | 46-38 | +5% | 18-14 / 14-7 / 14-17 |
 | Over, whole playoffs | 146-156 | -8% | 44-52 / 51-46 / 51-58 |
 
-- **An honest test:** every spot that had won 58%+ through 2008, bet from 2009 on, went 399-368 (52.0%); through 2012, 367-356 (50.8%). As a group they don't beat the vig. Wild card unders are the one that kept going: 47-33 and 39-25.
+- **An honest test:** every spot that had won 58%+ through 2008, bet from 2009 on, went 399-368 (52.0%); through 2012, 367-356 (50.8%). As a group they don't beat the vig. Two were picked both times and kept winning: wild card unders (47-33, 39-25) and 7+ underdogs' team totals over (40-27, 29-21). Short underdogs, picked only in the second, went 23-13.
 - Wild card unders were up in two of the last five seasons (1-5 in 2022): no star. Outdoors 55-32, domes 17-16. Without the 15+ mph games, 61-45.
 - Short underdogs: regular season 709-720. 29 of 49 won outright, +13.5u on the moneyline.
 - The earlier note's home underdogs (36-19-3) counted the Super Bowl's listed home team. Really at home it's 26-13-2, and 4-0 at 7+ (not 6-0-1).
