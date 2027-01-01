@@ -6,6 +6,7 @@ import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageTitle, Panel, PanelHeader } from "@/components/shared/booth";
 import { LineRecordStrip, RankLabel, sideRanking } from "@/components/shared/LineRecordStrip";
+import { pastHoopsConference } from "@/lib/shared/past-hoops-conference";
 import { ConferenceMark } from "@/components/shared/ConferenceMark";
 import { WcbbEmpty, WcbbLogo } from "@/components/wcbb/WcbbBits";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -140,7 +141,11 @@ function WcbbTeamPage() {
   // short like the NFL's "AFC East", so the logo stays beside the name on a phone
   // the conference's logo (SEC, Big Ten, ACC...) where ESPN has one, else its name
   const confName = conf?.short ?? conf?.name ?? "Division I";
-  const eyebrow = <ConferenceMark key={confName} name={confName} full={conf?.name} />;
+  // a past season shows the conference the school was in then
+  const shownConf = past ? pastHoopsConference(pastQ.games, teamId) : confName;
+  const eyebrow = (
+    <ConferenceMark key={shownConf} name={shownConf} full={past ? undefined : conf?.name} />
+  );
 
   return (
     <>

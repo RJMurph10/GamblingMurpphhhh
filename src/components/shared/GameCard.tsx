@@ -30,7 +30,7 @@ export function GameCard({ game }: { game: Game }) {
     !["—", "-", "N/A", "NA"].includes(game.spread.trim().toUpperCase());
   const hasTotal = typeof game.total === "number" && game.total > 0;
   const hasMarket = hasSpread || hasTotal;
-  const bowl = bowlOf(game.note);
+  const bowl = bowlOf(game.note, game.kickoffIso);
 
   // Same red / green logic as the dashboard tables and the game page: finished games ("old"
   // lines) and live games (graded against the current score) turn green when the spread
