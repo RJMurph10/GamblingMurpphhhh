@@ -7,18 +7,18 @@
   "id": "314",
   "abbr": "IONA",
   "name": "Iona Gaels",
-  "score": 54
+  "score": 71
  },
  "home": {
   "id": "2561",
   "abbr": "SIE",
   "name": "Siena Saints",
-  "score": 67
+  "score": 84
  },
  "neutral": false,
  "venue": "MVP Arena",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-31T19:41:21.194Z",
@@ -933,5 +933,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 71,
+  "home": 84
+ }
 }
