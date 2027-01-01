@@ -363,6 +363,17 @@ export const TIER_RULES = {
     of: 3,
     cap: [1, "2022 and 2023 have no saved lines, and 2023 lost a little with estimated ones"],
   },
+  // part of the rule above, so its bets are in both records
+  "cfb-big-team-low": {
+    league: "College football",
+    name: "Favorite of 35+, team total over 46 or lower",
+    won: 28,
+    lost: 11,
+    units: 13.1,
+    up: 3,
+    of: 3,
+    cap: [1, "39 bets, and with estimated lines it lost in 2022"],
+  },
   "cfb-snow-wind": {
     league: "College football",
     name: "Snow + wind unders",

@@ -17,6 +17,7 @@ import {
 import { MODEL_SETTINGS, summarizeModel, unitsText, type MarketRecord } from "@/lib/shared/game-model";
 import { useCfbPriorSeason, useCfbSchedule } from "@/lib/cfb/use-cfb";
 import { PropTeam } from "@/components/shared/PropTeam";
+import { useFavoriteBets } from "@/components/cfb/use-big-favorites";
 import { useCfbPropPicks } from "@/components/shared/use-prop-picks";
 import { TeamLogo } from "@/components/shared/booth";
 import { teamById } from "@/data/shared/teams";
@@ -82,6 +83,7 @@ function CfbModel() {
   const priorSeason = useCfbPriorSeason();
   const rows = useMemo(() => runCfbModel(games, priorSeason), [games, priorSeason]);
   const propPicks = useCfbPropPicks();
+  const { record: big } = useFavoriteBets(games);
   const byAbbr = useMemo(() => {
     const ids = new Set(games.flatMap((g) => [g.awayTeamId, g.homeTeamId]));
     return new Map([...ids].flatMap((id) => {
@@ -221,6 +223,7 @@ function CfbModel() {
         </Panel>
         </>
       }
+      moreBest={big.all}
       props={{
         sport: "football",
         picks: propPicks.picks,

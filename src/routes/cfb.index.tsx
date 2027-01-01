@@ -9,8 +9,9 @@ import { summarizeModel, unitsText } from "@/lib/shared/game-model";
 import { buildSeasonPulse, changeTone, weekChangeText } from "@/lib/shared/season-pulse";
 import { useCfbPriorSeason, useCfbSchedule, useCfbTop25 } from "@/lib/cfb/use-cfb";
 import { BestBetsCard, BestBetsNote } from "@/components/shared/BestBetsCard";
+import { useFavoriteBets } from "@/components/cfb/use-big-favorites";
 import { useCfbPropPicks } from "@/components/shared/use-prop-picks";
-import { seasonBest } from "@/lib/shared/season-best";
+import { addTallies, recOf, seasonBest, tallyOf } from "@/lib/shared/season-best";
 
 export const Route = createFileRoute("/cfb/")({
   head: () => ({
@@ -55,17 +56,20 @@ function CfbDashboard() {
   const model = useMemo(() => summarizeModel(modelRows, "predictions"), [modelRows]);
   const bets = useMemo(() => summarizeModel(modelRows, "bets"), [modelRows]);
   const props = useCfbPropPicks();
+  const { record: big } = useFavoriteBets(source);
   const best = useMemo(
     () =>
       seasonBest(
-        bets.overall,
+        recOf(addTallies(tallyOf(bets.overall), big.all)),
         props.picks,
         bets.previous && {
-          lines: bets.previous.overall,
+          lines: recOf(
+            addTallies(tallyOf(bets.previous.overall), big.before(Date.now() - 7 * 86_400_000)),
+          ),
           at: new Date(Date.now() - 7 * 86_400_000),
         },
       ),
-    [bets, props.picks],
+    [bets, props.picks, big],
   );
   const prev = model.previous;
   const pctChange = (now: number | null, before: number | null | undefined) =>

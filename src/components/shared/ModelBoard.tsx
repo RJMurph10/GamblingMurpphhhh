@@ -17,7 +17,8 @@ import {
 import { BetTiming, type BetTimingKind } from "@/components/shared/BetTiming";
 import type { BestBetItem } from "@/components/shared/BestBetsNow";
 import { ModelDetails, ModelTabs, type PropsTab } from "@/components/shared/ModelTabs";
-import { footballLines, footballRule } from "@/lib/shared/model-tabs";
+import { footballLines, footballRule, type Tally } from "@/lib/shared/model-tabs";
+import { addTallies, tallyOf } from "@/lib/shared/season-best";
 import { gameScore, type Game } from "@/data/shared/games";
 import { teamById } from "@/data/shared/teams";
 import { homeLine } from "@/lib/shared/season-pulse";
@@ -448,6 +449,7 @@ export function ModelBoard({
   watchList,
   howItWorks,
   props,
+  moreBest,
 }: {
   rows: GameModelRow[];
   loading: boolean;
@@ -463,10 +465,13 @@ export function ModelBoard({
   howItWorks: ReactNode;
   /** The Props tab. */
   props: PropsTab;
+  /** ★ bets on games that this board doesn't work out itself: added to the ★ Best bets card. */
+  moreBest?: Tally;
 }) {
   // Every game's call (winner, spread side, over/under), and the best bets on their own.
   const summary = useMemo(() => summarizeModel(rows, "predictions"), [rows]);
   const bets = useMemo(() => summarizeModel(rows, "bets"), [rows]);
+  const best = moreBest ? addTallies(tallyOf(bets.overall), moreBest) : tallyOf(bets.overall);
   const latestCalibration = useMemo(
     () => [...rows].reverse().find((r) => r.calibration)?.calibration,
     [rows],
@@ -534,9 +539,9 @@ export function ModelBoard({
             {(["moneyline", "spread", "total"] as Market[]).map(card)}
             <StatCard
               label="★ Best bets"
-              value={recordText(bets.overall)}
-              note={`${bets.overall.winPct === null ? "—" : `${one(bets.overall.winPct)}% won`} · ${unitsText(bets.overall.units)}`}
-              tone={bets.overall.units > 0 ? "win" : bets.overall.units < 0 ? "loss" : "mute"}
+              value={`${best.w}-${best.l}${best.p ? `-${best.p}` : ""}`}
+              note={`${best.n ? `${one((100 * best.w) / best.n)}% won` : "—"} · ${unitsText(best.u)}`}
+              tone={best.u > 0 ? "win" : best.u < 0 ? "loss" : "mute"}
             />
             <StatCard
               label="★ Line moved our way"

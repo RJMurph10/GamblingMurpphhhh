@@ -5,6 +5,7 @@ import { starsOf } from "@/lib/shared/star-tiers";
 import { parseSpread, spreadFavorite } from "@/lib/shared/spread-favorite";
 import { PregameModelPanel } from "@/components/nfl/PregameModelPanel";
 import { PostedLinePregamePanel } from "@/components/shared/PostedLinePregamePanel";
+import { useFavoriteGameBets } from "@/components/cfb/use-big-favorites";
 import { PREGAME_NOTES, footballLines, footballSide } from "@/lib/shared/pregame-notes";
 import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
@@ -670,6 +671,7 @@ export function GameDetail({ gameId }: { gameId: string }) {
     useMemo(() => [...nflBets, ...nflProps, ...nflLeads], [nflBets, nflProps, nflLeads]),
   );
   const cfbProps = useCfbPropBets(gameId.replace(/^cfb-/, ""), college);
+  const cfbBig = useFavoriteGameBets(college && game ? game : undefined);
 
   // Hooks must run on every render, so this sits above the loading / missing-game early returns.
   const lastPlay = game?.playByPlay?.[0]?.text;
@@ -1024,7 +1026,7 @@ export function GameDetail({ gameId }: { gameId: string }) {
       </Panel>
 
       <GameBestBets
-        bets={college ? [...cfbGameBets(cfbPicks), ...cfbProps] : nflAll}
+        bets={college ? [...cfbGameBets(cfbPicks), ...cfbBig, ...cfbProps] : nflAll}
         game={{
           league: college ? "cfb" : "nfl",
           when: game.kickoffIso,
@@ -1733,8 +1735,12 @@ export function GameDetail({ gameId }: { gameId: string }) {
                     }
                   />
                   {isCollegeId(game.id) ? null : (
-                <GameQuarters away={fullName(away)} home={fullName(home)} when={game.kickoffIso ?? ""} />
-              )}
+                    <GameQuarters
+                      away={fullName(away)}
+                      home={fullName(home)}
+                      when={game.kickoffIso ?? ""}
+                    />
+                  )}
                 </section>
               ) : null}
             </>
@@ -1789,7 +1795,11 @@ export function GameDetail({ gameId }: { gameId: string }) {
             <section className="mt-6">
               <GamePropsTab game={game} away={away} home={home} />
               {isCollegeId(game.id) ? null : (
-                <GameQuarters away={fullName(away)} home={fullName(home)} when={game.kickoffIso ?? ""} />
+                <GameQuarters
+                  away={fullName(away)}
+                  home={fullName(home)}
+                  when={game.kickoffIso ?? ""}
+                />
               )}
             </section>
           ) : activeGameTab === "gamecast" ? (
