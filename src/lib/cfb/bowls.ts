@@ -16,6 +16,7 @@ const BOWLS: [RegExp, string, string][] = [
   [/vizio fiesta bowl/i, "Fiesta Bowl", "fiesta-vizio"],
   [/tostitos fiesta bowl/i, "Fiesta Bowl", "fiesta-tostitos"],
   [/capital one orange bowl/i, "Orange Bowl", "orange"],
+  [/discover orange bowl/i, "Orange Bowl", "orange-discover"],
   [/chick-fil-a peach bowl/i, "Peach Bowl", "peach"],
   // no sponsor on this one, so it's right for every season
   [/rose bowl/i, "Rose Bowl", "rose"],

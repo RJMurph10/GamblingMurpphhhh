@@ -13,6 +13,7 @@ describe("bowl logos", () => {
     ["Goodyear Cotton Bowl Classic - CFP Semifinal", "Cotton Bowl"],
     ["CFP Semifinal at the Vrbo Fiesta Bowl", "Fiesta Bowl"],
     ["Capital One Orange Bowl", "Orange Bowl"],
+    ["DISCOVER ORANGE BOWL", "Orange Bowl"],
     ["ALLSTATE SUGAR BOWL", "Sugar Bowl"],
     ["VALERO ALAMO BOWL", "Alamo Bowl"],
     ["Duke's Mayo Bowl", "Duke's Mayo Bowl"],
@@ -45,7 +46,6 @@ describe("bowl logos", () => {
   it("keeps a sponsor's logo off the seasons it didn't have the bowl", () => {
     for (const note of [
       "AT&T COTTON BOWL",
-      "DISCOVER ORANGE BOWL",
       "Chick-fil-A BOWL",
       "Kinder's Texas Bowl",
       "TAXACT CAMELLIA BOWL",
