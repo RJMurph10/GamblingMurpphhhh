@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { nflPlayoffRound } from "@/data/shared/games";
 import { loadPastNflSeason } from "@/data/nfl/past-seasons";
@@ -22,5 +23,9 @@ describe("NFL playoff rounds", () => {
       "broncos-patriots",
       "rams-seahawks",
     ]);
+  });
+  it("has a logo for every round", () => {
+    for (const logo of ["wild-card", "divisional", "afc-championship", "nfc-championship"])
+      expect(existsSync(`public/logos/nfl-playoffs/${logo}.png`)).toBe(true);
   });
 });
