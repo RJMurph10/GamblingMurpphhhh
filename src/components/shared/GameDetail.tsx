@@ -29,6 +29,8 @@ import {
   marketResultClass,
 } from "@/components/shared/booth";
 import { TitleRaceLine } from "@/components/shared/GameCard";
+import { BowlMark } from "@/components/cfb/BowlMark";
+import { bowlOf } from "@/lib/cfb/bowls";
 import { titleGameConference } from "@/lib/cfb/cfb-title-games";
 import {
   gameScore,
@@ -858,7 +860,10 @@ export function GameDetail({ gameId }: { gameId: string }) {
       {/* Traditional NFL Score Box */}
       <Panel className="p-4 sm:p-6">
         {college ? (
-          <TitleGameBanner note={game.note} />
+          <>
+            <TitleGameBanner note={game.note} />
+            <BowlBanner note={game.note} />
+          </>
         ) : (
           <NflRoundBanner game={game} home={home} />
         )}
@@ -1886,6 +1891,21 @@ function NflRoundBanner({ game, home }: { game: Game; home: Team | undefined }) 
         )
       ) : null}
       <span className={word}>{NFL_ROUND_LABEL[round]}</span>
+    </div>
+  );
+}
+
+/** The bowl's logo over the matchup, with the playoff round when it was one: "[Rose Bowl] Quarterfinal". */
+function BowlBanner({ note }: { note?: string }) {
+  const bowl = bowlOf(note);
+  if (!bowl) return null;
+  return (
+    <div
+      className="mb-3 flex items-center justify-center gap-3 font-disp text-base font-semibold uppercase tracking-[0.15em] text-ink sm:text-lg"
+      title={note}
+    >
+      <BowlMark key={bowl.logo} bowl={bowl} className="h-14 max-w-[7rem] sm:h-16 sm:max-w-[8rem]" />
+      {bowl.round ? <span>{bowl.round}</span> : null}
     </div>
   );
 }

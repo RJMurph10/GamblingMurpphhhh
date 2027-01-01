@@ -1,5 +1,7 @@
 /** A game as a card (Games pages): kickoff and status, both teams with scores, spread and total. */
 
+import { BowlMark } from "@/components/cfb/BowlMark";
+import { bowlOf } from "@/lib/cfb/bowls";
 import { Link } from "@tanstack/react-router";
 import { RankedLogo, SpreadBadge, marketResultClass } from "@/components/shared/booth";
 import { gameScore, type Game } from "@/data/shared/games";
@@ -28,6 +30,7 @@ export function GameCard({ game }: { game: Game }) {
     !["—", "-", "N/A", "NA"].includes(game.spread.trim().toUpperCase());
   const hasTotal = typeof game.total === "number" && game.total > 0;
   const hasMarket = hasSpread || hasTotal;
+  const bowl = bowlOf(game.note);
 
   // Same red / green logic as the dashboard tables and the game page: finished games ("old"
   // lines) and live games (graded against the current score) turn green when the spread
@@ -51,7 +54,15 @@ export function GameCard({ game }: { game: Game }) {
           <span className={game.status === "final" ? "text-mute" : "text-acc"}>{game.status}</span>
         </span>
       </div>
-      {game.note ? (
+      {bowl ? (
+        <div
+          className="mt-1.5 flex items-center gap-2 font-mono text-[10px] uppercase tracking-wider text-acc"
+          title={game.note}
+        >
+          <BowlMark key={bowl.logo} bowl={bowl} className="h-8 max-w-16" />
+          {bowl.round ?? bowl.name}
+        </div>
+      ) : game.note ? (
         <div className="mt-1 truncate font-mono text-[10px] uppercase tracking-wider text-acc">
           {game.note}
         </div>
