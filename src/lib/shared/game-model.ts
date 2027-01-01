@@ -93,6 +93,9 @@ export const MODEL_SETTINGS = {
    * ★ Resting team → over: week 18, one playoff team resting its starting QB (NFL_RESTING), and
    * either that team is at home or its opponent allows restOppAllowed+ points a game. Confirmed
    * rests 1999-2025: overs 31-11 (73.8%, +17.2u), 11-5 / 7-3 / 13-3 by era (claude/nfl-final-week-rest.md).
+   * This season's teams are found by scripts/nfl/final-week.mjs: nothing or almost nothing to play
+   * for, and the line 4+ points worse than it should be or another QB named. Picked that way, under
+   * 10 mph wind: overs 28-7 since 2002, 13-2 since 2018 (claude/nfl-week-18-stakes-jan-1-2027.md).
    */
   restFinalWeek: 18,
   restOppAllowed: 23,
@@ -794,7 +797,8 @@ export function anchorToMarket(
 }
 
 /**
- * ★ resting-team over: for each week-18 game where exactly one team is on NFL_RESTING, the resting
+ * ★ resting-team over: for each week-18 game where exactly one team is resting (on NFL_RESTING, or
+ * marked by the week 18 check, scripts/nfl/final-week.mjs), the resting
  * side, when that team is at home or its opponent allowed restOppAllowed+ points a game in its
  * earlier games this season.
  */
@@ -805,8 +809,8 @@ export function restingOverSides(schedule: Game[]): Map<string, "home" | "away">
     if (g.week !== MODEL_SETTINGS.restFinalWeek || g.postseason) continue;
     const list = NFL_RESTING[nflSeasonOfGame(g.kickoffIso ?? g.date)] ?? [];
     const rests = (id: string) => list.some((r) => r.team === abbr(id));
-    const home = rests(g.homeTeamId);
-    const away = rests(g.awayTeamId);
+    const home = g.resting === "home" || g.resting === "both" || rests(g.homeTeamId);
+    const away = g.resting === "away" || g.resting === "both" || rests(g.awayTeamId);
     if (home === away) continue; // neither, or both resting
     const side = home ? "home" : "away";
     const opp = home ? g.awayTeamId : g.homeTeamId;

@@ -2,8 +2,8 @@
  * Playoff teams resting their starting QB in week 18, for the ★ "Resting team → over" rule
  * (claude/nfl-final-week-rest.md). Team abbreviations as on the site.
  *
- * Update every week 18 as teams announce it (the starter is inactive or sits by choice, not
- * injured). 2022–25 are the confirmed rests (the usual QB started the team's first playoff game),
+ * From 2026 the week 18 check (scripts/nfl/final-week.mjs) finds them by itself; add one here only
+ * if it misses a team. 2022–25 are the confirmed rests (the usual QB started the team's first playoff game),
  * so the replayed seasons grade the rule.
  */
 export const NFL_RESTING: Record<number, { team: string; qb: string; for: string }[]> = {
@@ -25,7 +25,7 @@ export const NFL_RESTING: Record<number, { team: string; qb: string; for: string
     { team: "LAC", qb: "Trey Lance", for: "Justin Herbert" },
     { team: "PHI", qb: "Tanner McKee", for: "Jalen Hurts" },
   ],
-  // Fill in when teams announce it.
+  // Found automatically; anything here is added to that.
   2026: [],
 };
 

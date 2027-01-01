@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { FinalWeekPanel } from "@/components/nfl/FinalWeekPanel";
 import { PageTitle, Panel, TeamLogo } from "@/components/shared/booth";
 import type { Game } from "@/data/shared/games";
 import { divisions, teamById } from "@/data/shared/teams";
@@ -153,6 +154,8 @@ function FuturesPage() {
             : `${remaining} games left to simulate · re-run after every final score · Out = mathematically eliminated · <0.1% = never happened in ${SIMS.toLocaleString()} seasons, but still possible`}
         </p>
       </div>
+
+      {nextWeek !== null && nextWeek >= 17 && <FinalWeekPanel />}
 
       <div className="grid gap-6 lg:grid-cols-12">
         <section className="min-w-0 space-y-6 lg:col-span-8">

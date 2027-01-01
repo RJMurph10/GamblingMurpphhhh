@@ -8,6 +8,7 @@
 import { scheduleBusy } from "@/lib/shared/schedule-busy";
 import { finalCached, readFinal, writeFinal } from "@/lib/shared/final-cache.server";
 import type { Game } from "@/data/shared/games";
+import { fetchFinalWeek, restingSides } from "@/lib/nfl/final-week.server";
 import { gameScore, NFL_PLAYOFF_WEEKS } from "@/data/shared/games";
 import { teamByAbbr } from "@/data/shared/teams";
 import {
@@ -159,13 +160,20 @@ export function fetchNflWeeks(weeks: number[]): Promise<Game[]> {
 }
 
 async function loadWeeks(list: number[]): Promise<Game[]> {
-  const weeks = await Promise.all(list.map((w) => scheduleWeek(w)));
+  const [weeks, resting] = await Promise.all([
+    Promise.all(list.map((w) => scheduleWeek(w))),
+    list.includes(REGULAR_SEASON_WEEKS) ? fetchFinalWeek().then(restingSides) : null,
+  ]);
   const games: Game[] = [];
   for (const { week, events } of weeks) {
     for (const event of events) {
       const game = mapEvent(event, week);
       const round = NFL_PLAYOFF_WEEKS[week]?.round;
-      if (game) games.push(round ? { ...game, playoffRound: round } : game);
+      if (!game) continue;
+      if (round) game.playoffRound = round;
+      const rests = week === REGULAR_SEASON_WEEKS ? resting?.get(String(event.id)) : undefined;
+      if (rests) game.resting = rests;
+      games.push(game);
     }
   }
 

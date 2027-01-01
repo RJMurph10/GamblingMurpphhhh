@@ -76,6 +76,8 @@ jobs:
               # starting-QB corrections for the next week of games (nflverse lags trades and injuries): hourly
               if [ "$(date -u +%M)" -lt 6 ] || [ ! -f "site-repo/nfl/qb-starters-$season.json" ]; then
                 node app/scripts/nfl/qb-starters.mjs --season "$season" --out site-repo || echo "qb starters check failed"
+                # week 18: who has nothing to play for, and whether the line and props say the QB sits
+                case "$month" in 12|1) node app/scripts/nfl/final-week.mjs --season "$season" --out site-repo || echo "final week check failed" ;; esac
               fi
             fi
             if $ok && { [ "$month" -ge 10 ] || [ "$month" -le 6 ]; }; then
