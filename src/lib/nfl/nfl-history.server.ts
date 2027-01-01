@@ -208,7 +208,8 @@ export function parseGamesCsv(
         });
       }
     }
-    if (f[idx.type] !== "REG" || season < first || season > last) continue;
+    // past seasons teach the model from the regular season only; this season's playoffs are its own games
+    if ((f[idx.type] !== "REG" && season !== last) || season < first || season > last) continue;
     const awayScore = num(f[idx.awayScore]);
     const homeScore = num(f[idx.homeScore]);
     const week = Number(f[idx.week]);

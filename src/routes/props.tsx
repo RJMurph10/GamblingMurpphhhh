@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { PageTitle, Panel, PanelHeader } from "@/components/shared/booth";
 import { GamePropAnalysis, TeamLink } from "@/components/shared/GamePropAnalysis";
 import { QuarterPicks } from "@/components/nfl/QuarterModel";
-import type { Game } from "@/data/shared/games";
+import { weekName, type Game } from "@/data/shared/games";
 import { teamById } from "@/data/shared/teams";
 import { getLiveSchedule } from "@/lib/shared/espn.functions";
 import { buildSlateDays, defaultSlateDay, pickSlateWeek } from "@/lib/shared/prop-slate";
@@ -129,7 +129,7 @@ function PropsPage() {
   return (
     <>
       <PageTitle
-        eyebrow={week ? `Week ${week} · player projections` : "Player projections"}
+        eyebrow={week ? `${weekName(week)} · player projections` : "Player projections"}
         title="Player Props"
         aside={
           <Link

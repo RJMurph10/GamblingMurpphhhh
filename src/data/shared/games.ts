@@ -162,6 +162,22 @@ export interface GameOdds {
 
 export type NflPlayoffRound = "WC" | "DIV" | "CON" | "SB";
 
+/** The NFL playoff rounds as weeks, numbered on from the regular season like nflverse does. */
+export const NFL_PLAYOFF_WEEKS: Record<
+  number,
+  { round: NflPlayoffRound; name: string; games: number }
+> = {
+  19: { round: "WC", name: "Wild Card", games: 6 },
+  20: { round: "DIV", name: "Divisional", games: 4 },
+  21: { round: "CON", name: "Conference Championships", games: 2 },
+  22: { round: "SB", name: "Super Bowl", games: 1 },
+};
+
+/** "Week 12", or the playoff round's name. */
+export const weekName = (week: number) => NFL_PLAYOFF_WEEKS[week]?.name ?? `Week ${week}`;
+/** The same in a few letters: "Wk 12", "WC". */
+export const weekShort = (week: number) => NFL_PLAYOFF_WEEKS[week]?.round ?? `Wk ${week}`;
+
 /** ESPN's NFL postseason weeks (season type 3): 1 Wild Card, 2 Divisional, 3 Conference, 4 Pro Bowl, 5 Super Bowl. */
 export function nflPlayoffRound(seasonType: unknown, week: unknown): NflPlayoffRound | undefined {
   if (Number(seasonType) !== 3) return undefined;

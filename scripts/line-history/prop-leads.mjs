@@ -70,6 +70,8 @@ const WEST = new Set(["SEA", "SF", "LA", "LAC", "LV", "ARI"]);
 // the lightest third of defenses, 2024-26: snap-weighted pounds over their last 5 games
 const LIGHT_FRONT = 266.18;
 const LIGHT_LINE = 287.48;
+/** The regular season's last week; nflverse numbers the playoffs on from it. */
+const LAST_WEEK = 18;
 
 /** Lookups from nflverse's rows. Every one takes the week being bet and reads earlier weeks only. */
 export function nflContext({ games, snaps, stats, rosters, injuries, players }) {
@@ -111,6 +113,10 @@ export function nflContext({ games, snaps, stats, rosters, injuries, players }) 
   const weeksBefore = (t, wk) =>
     [...(teamSnaps.get(t)?.keys() ?? [])].filter((w) => w < wk).sort((a, b) => a - b);
 
+  const catches = (id, wk) => {
+    const mine = (statRows.get(id) ?? []).filter((s) => s.week < wk);
+    return mine.length >= 3 ? mean(mine.map((s) => Number(s.receptions) || 0)) : null;
+  };
   return {
     game: (id) => game.get(String(id)),
     player(t, name, wk) {
@@ -138,6 +144,21 @@ export function nflContext({ games, snaps, stats, rosters, injuries, players }) 
     qbCarries(id, wk) {
       const mine = (statRows.get(id) ?? []).filter((s) => s.week < wk && Number(s.attempts) >= 10);
       return mine.length ? mean(mine.map((s) => Number(s.carries) || 0)) : null;
+    },
+    /** Average catches this season; null before his third game. */
+    catches,
+    /** His team's leading receiver by catches a game, among the wide receivers able to play. */
+    topReceiver(t, id, wk) {
+      const mine = catches(id, wk) ?? 0;
+      return ![...status.values()].some(
+        (r) =>
+          r.team === t &&
+          r.gsis_id !== id &&
+          r.position === "WR" &&
+          r.status === "ACT" &&
+          !outs.has(`${r.gsis_id}|${wk}`) &&
+          (catches(r.gsis_id, wk) ?? 0) > mine,
+      );
     },
     lastRecYards(id, wk) {
       const s = (statRows.get(id) ?? []).filter((x) => x.week < wk).at(-1);
@@ -213,7 +234,21 @@ export function nflLeads(g, [name, abbr, market, line, over, under], ctx, histor
   }
   if (!p) return out;
   const back = p.pos === "RB" || p.pos === "FB";
-  if (market === "Carries" && p.pos === "QB" && road && line >= 4) {
+  const playoffs = wk > LAST_WEEK;
+  if (playoffs && market === "Rec yds" && p.pos === "WR" && spread !== null && spread <= -6) {
+    // a team expected to trail throws to its best receiver (research/nfl/playoff_props)
+    const avg = ctx.catches(p.id, wk);
+    // his team's leading receiver only: the others went 6-6. Getting 7+ 34-8, 6 or 6.5 8-6
+    if (avg >= 5 && ctx.topReceiver(t, p.id, wk))
+      add("playoff-top-wr", "over", `Averages ${avg.toFixed(1)} catches, +${-spread}`, -130);
+  }
+  if (playoffs && market === "Carries" && p.pos === "QB") {
+    // quarterbacks run more in January (research/nfl/playoff_props): the carries unders stop, and the over on
+    // one who averages 5+ is tracked instead
+    const avg = ctx.qbCarries(p.id, wk);
+    if (avg >= 5) add("playoff-qb-carries", "over", `Averages ${avg.toFixed(1)}`, -150);
+  }
+  if (!playoffs && market === "Carries" && p.pos === "QB" && road && line >= 4) {
     // split on Dec 26, 2026: line at or below his average 85-33 (+36.7%), the rest 52-35 (+5.5%)
     const avg = ctx.qbCarries(p.id, wk);
     const strong = avg != null && line <= avg;
@@ -404,6 +439,7 @@ async function loadNfl(season) {
     csv(f("stats_player", `stats_player_week_${season}`), [
       "player_id",
       "week",
+      "receptions",
       "receiving_yards",
       "target_share",
       "carries",

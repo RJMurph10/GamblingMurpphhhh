@@ -115,7 +115,7 @@ function FuturesPage() {
   const byId = useMemo(() => new Map(results.map((r) => [r.id, r])), [results]);
   const remaining = games.filter((g) => g.status !== "final").length;
   const nextWeek = useMemo(() => {
-    const open = games.filter((g) => g.status !== "final").map((g) => g.week);
+    const open = games.filter((g) => g.status !== "final" && !g.playoffRound).map((g) => g.week);
     return open.length ? Math.min(...open) : null;
   }, [games]);
   const sbBoard = useMemo(

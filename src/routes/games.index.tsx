@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { PageTitle, Panel, PanelHeader } from "@/components/shared/booth";
 import { GameCard } from "@/components/shared/GameCard";
-import type { Game } from "@/data/shared/games";
+import { weekName, type Game } from "@/data/shared/games";
 import { getLiveSchedule } from "@/lib/shared/espn.functions";
 
 export const Route = createFileRoute("/games/")({
@@ -62,7 +62,7 @@ function GamesPage() {
         {weeks.map((week) => (
           <Panel key={week} padded={false}>
             <PanelHeader
-              title={`Week ${week}`}
+              title={weekName(week)}
               aside={
                 <span className="label-mono">
                   {games.filter((g) => g.week === week).length} games

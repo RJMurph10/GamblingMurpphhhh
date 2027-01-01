@@ -8,7 +8,7 @@
 import { scheduleBusy } from "@/lib/shared/schedule-busy";
 import { finalCached, readFinal, writeFinal } from "@/lib/shared/final-cache.server";
 import type { Game } from "@/data/shared/games";
-import { gameScore } from "@/data/shared/games";
+import { gameScore, NFL_PLAYOFF_WEEKS } from "@/data/shared/games";
 import { teamByAbbr } from "@/data/shared/teams";
 import {
   REGULAR_SEASON_WEEKS,
@@ -88,8 +88,21 @@ const scoresAddUp = (e: any) =>
       lines.length > 0 && lines.reduce((a: number, b: number) => a + b, 0) === Number(c?.score)
     );
   });
-const weekDone = (w: { events: any[] }) =>
-  w.events.length > 0 && w.events.every((e) => eventFinal(e) && scoresAddUp(e));
+/** A playoff round is listed as its games are set, so it's done only with all of them. */
+const weekDone = (w: { week: number; events: any[] }) =>
+  w.events.length >= (NFL_PLAYOFF_WEEKS[w.week]?.games ?? 1) &&
+  w.events.every((e) => eventFinal(e) && scoresAddUp(e));
+
+/** ESPN's postseason week for each round (its week 4 is the Pro Bowl). */
+const ESPN_PLAYOFF_WEEK: Record<number, number> = { 19: 1, 20: 2, 21: 3, 22: 5 };
+/** The bracket is set after the last regular-season Sunday; before January there's nothing to ask for. */
+const PLAYOFFS_FROM = Date.UTC(SEASON + 1, 0, 1);
+
+/** Regular-season weeks, and the playoff rounds once they're near. */
+export const nflWeeks = (now = Date.now()) => [
+  ...Array.from({ length: REGULAR_SEASON_WEEKS }, (_, i) => i + 1),
+  ...(now >= PLAYOFFS_FROM ? Object.keys(NFL_PLAYOFF_WEEKS).map(Number) : []),
+];
 
 /**
  * One week's scoreboard events. A week whose games are all final (and whose scores add up) is kept
@@ -99,8 +112,9 @@ async function scheduleWeek(week: number): Promise<{ week: number; events: any[]
   const key = `nfl-week-${SEASON}-${week}-v2`;
   const hit = await readFinal<{ week: number; events: any[] }>(key);
   if (hit && weekDone(hit)) return hit;
+  const round = ESPN_PLAYOFF_WEEK[week];
   const loaded = await fetchJson(
-    `${SCOREBOARD}?dates=${SEASON}&seasontype=2&week=${week}&limit=100`,
+    `${SCOREBOARD}?dates=${SEASON}&seasontype=${round ? 3 : 2}&week=${round ?? week}&limit=100`,
   )
     .then((d) => ({ week, events: (d?.events ?? []) as any[] }))
     .catch(() => ({ week, events: [] as any[] }));
@@ -113,7 +127,7 @@ const QUIET_TTL_MS = 2 * 60_000;
 let lastSchedule: { at: number; games: Game[] } | null = null;
 
 /**
- * Full 2026 regular-season schedule with results, grouped by week. Rebuilt from ESPN every 1.5 seconds
+ * The full season's schedule with results, grouped by week, the playoffs included once they're set. Rebuilt from ESPN every 1.5 seconds
  * while a game is on (scores and scoring transitions); otherwise the last build is reused for 2 minutes,
  * so pages don't wait on ESPN's ten-odd scoreboards when nothing can have changed.
  */
@@ -132,11 +146,7 @@ export async function fetchSchedule(): Promise<Game[]> {
 }
 
 function buildSchedule(): Promise<Game[]> {
-  return cached(
-    "schedule",
-    () => loadWeeks(Array.from({ length: REGULAR_SEASON_WEEKS }, (_, i) => i + 1)),
-    1_500,
-  );
+  return cached("schedule", () => loadWeeks(nflWeeks()), 1_500);
 }
 
 /**
@@ -144,7 +154,7 @@ function buildSchedule(): Promise<Game[]> {
  * games laid over the saved schedule (src/lib/shared/snapshots.server.ts).
  */
 export function fetchNflWeeks(weeks: number[]): Promise<Game[]> {
-  const list = [...new Set(weeks)].filter((w) => w >= 1 && w <= REGULAR_SEASON_WEEKS).sort();
+  const list = [...new Set(weeks)].filter((w) => nflWeeks().includes(w)).sort((a, b) => a - b);
   return cached(`schedule-weeks-${list.join(",")}`, () => loadWeeks(list), 1_500);
 }
 
@@ -154,7 +164,8 @@ async function loadWeeks(list: number[]): Promise<Game[]> {
   for (const { week, events } of weeks) {
     for (const event of events) {
       const game = mapEvent(event, week);
-      if (game) games.push(game);
+      const round = NFL_PLAYOFF_WEEKS[week]?.round;
+      if (game) games.push(round ? { ...game, playoffRound: round } : game);
     }
   }
 

@@ -19,7 +19,7 @@ import type { BestBetItem } from "@/components/shared/BestBetsNow";
 import { ModelDetails, ModelTabs, type PropsTab } from "@/components/shared/ModelTabs";
 import { footballLines, footballRule, type Tally } from "@/lib/shared/model-tabs";
 import { addTallies, tallyOf } from "@/lib/shared/season-best";
-import { gameScore, type Game } from "@/data/shared/games";
+import { gameScore, weekName, weekShort, type Game } from "@/data/shared/games";
 import { teamById } from "@/data/shared/teams";
 import { homeLine } from "@/lib/shared/season-pulse";
 import { parkWindNote, WIND_RAIN_NOTE, WIND_SNOW_NOTE } from "@/lib/nfl/park-wind";
@@ -343,7 +343,7 @@ function UnitsByWeek({ data }: { data: { week: number; units: number; weekUnits:
             <span className="font-mono text-[10px] tabular-nums text-mute">
               {unitsText(d.weekUnits)}
             </span>
-            <span className="font-mono text-[9px] uppercase text-faint">Wk {d.week}</span>
+            <span className="font-mono text-[9px] uppercase text-faint">{weekShort(d.week)}</span>
           </div>
         );
       })}
@@ -617,12 +617,14 @@ export function ModelBoard({
 
                   <ModelDetails
                     title={
-                      nextWeek ? `Week ${nextWeek}: the model's numbers` : "The model's numbers"
+                      nextWeek
+                        ? `${weekName(nextWeek)}: the model's numbers`
+                        : "The model's numbers"
                     }
                   >
                     <Panel padded={false}>
                       <PanelHeader
-                        title={nextWeek ? `Week ${nextWeek} picks` : "Upcoming picks"}
+                        title={nextWeek ? `${weekName(nextWeek)} picks` : "Upcoming picks"}
                         aside={
                           <span className="font-mono text-[10px] uppercase tracking-wider text-mute">
                             Lines update until kickoff

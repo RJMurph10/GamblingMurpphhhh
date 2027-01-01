@@ -553,7 +553,8 @@ export function predictionsForGame(
     // ★ Best bets: a HOME underdog getting 7+ points (279-224, 55.5% at closing lines since
     // 1999).
     // Road underdogs of 7+ were dropped: they broke even or lost in every era (792-767, −47u).
-    const bigDog = nflRules && mLine >= MODEL_SETTINGS.bigUnderdogPts;
+    // The Super Bowl's "home" team isn't at home.
+    const bigDog = nflRules && mLine >= MODEL_SETTINGS.bigUnderdogPts && game.playoffRound !== "SB";
     // ★ Best bets: the road team after losing its previous game by 28+ (the college bounce-back
     // rule; on 27 NFL seasons it never saw: 118-92, 56.2%, positive in every era).
     const bounce =
