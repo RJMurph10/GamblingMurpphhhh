@@ -1,8 +1,8 @@
 {
- "updated": "2027-01-01T16:01:59.842Z",
+ "updated": "2027-01-01T19:45:10.350Z",
  "days": {
   "2027-01-02": {
-   "at": "2027-01-01T16:01:59.842Z",
+   "at": "2027-01-01T19:45:10.350Z",
    "bets": [
     {
      "key": "nfl|401873158|spread|home",
@@ -69,6 +69,121 @@
       "home": "LSU Tigers Tigers",
       "market": "spread",
       "side": "away"
+     }
+    },
+    {
+     "key": "nhl|401893049|total|under",
+     "league": "nhl",
+     "gameId": "401893049",
+     "when": "2027-01-03T00:00Z",
+     "away": "BUF",
+     "home": "TB",
+     "text": "Under 6.5",
+     "price": -115,
+     "stars": 1,
+     "rule": "nhl-total",
+     "note": "6.2 goals",
+     "result": null,
+     "units": 0,
+     "same": "nhl|401893049|total",
+     "side": "under",
+     "shop": {
+      "away": "Buffalo Sabres",
+      "home": "Tampa Bay Lightning",
+      "market": "total",
+      "side": "under"
+     }
+    },
+    {
+     "key": "nhl|401893053|total|under",
+     "league": "nhl",
+     "gameId": "401893053",
+     "when": "2027-01-03T00:00Z",
+     "away": "STL",
+     "home": "MIN",
+     "text": "Under 6.5",
+     "price": -110,
+     "stars": 1,
+     "rule": "nhl-total",
+     "note": "6.3 goals",
+     "result": null,
+     "units": 0,
+     "same": "nhl|401893053|total",
+     "side": "under",
+     "shop": {
+      "away": "St. Louis Blues",
+      "home": "Minnesota Wild",
+      "market": "total",
+      "side": "under"
+     }
+    },
+    {
+     "key": "nhl|401893055|total|under",
+     "league": "nhl",
+     "gameId": "401893055",
+     "when": "2027-01-03T00:00Z",
+     "away": "TOR",
+     "home": "SJ",
+     "text": "Under 6.5",
+     "price": -105,
+     "stars": 1,
+     "rule": "nhl-total",
+     "note": "6.3 goals",
+     "result": null,
+     "units": 0,
+     "same": "nhl|401893055|total",
+     "side": "under",
+     "shop": {
+      "away": "Toronto Maple Leafs",
+      "home": "San Jose Sharks",
+      "market": "total",
+      "side": "under"
+     }
+    },
+    {
+     "key": "nhl|401893057|total|under",
+     "league": "nhl",
+     "gameId": "401893057",
+     "when": "2027-01-03T02:00Z",
+     "away": "NJ",
+     "home": "LA",
+     "text": "Under 6.5",
+     "price": -115,
+     "stars": 1,
+     "rule": "nhl-total",
+     "note": "6.2 goals",
+     "result": null,
+     "units": 0,
+     "same": "nhl|401893057|total",
+     "side": "under",
+     "shop": {
+      "away": "New Jersey Devils",
+      "home": "Los Angeles Kings",
+      "market": "total",
+      "side": "under"
+     }
+    },
+    {
+     "key": "nhl|401893058|total|under",
+     "league": "nhl",
+     "gameId": "401893058",
+     "when": "2027-01-03T03:00Z",
+     "away": "VAN",
+     "home": "UTA",
+     "text": "Under 6.5",
+     "price": -118,
+     "stars": 1,
+     "rule": "nhl-total",
+     "note": "6.1 goals",
+     "result": null,
+     "units": 0,
+     "same": "nhl|401893058|total",
+     "side": "under",
+     "shop": {
+      "away": "Vancouver Canucks",
+      "home": "Utah Mammoth",
+      "market": "total",
+      "side": "under"
      }
     }
    ]
@@ -288,7 +403,7 @@
    ]
   },
   "2027-01-01": {
-   "at": "2027-01-01T16:01:59.842Z",
+   "at": "2027-01-01T19:45:10.350Z",
    "bets": [
     {
      "key": "wcbb|401922068|total|under",
@@ -355,6 +470,48 @@
      "order": 0.611,
      "same": "nba|2027-01-01|santialdama",
      "side": "Rebounds|under"
+    },
+    {
+     "key": "nba|2027-01-01|carterbryant|Rebounds|under",
+     "league": "nba",
+     "gameId": "401910235",
+     "when": "2027-01-01T22:00Z",
+     "away": "SA",
+     "home": "WSH",
+     "player": "Carter Bryant",
+     "team": "SA",
+     "text": "Under 5.5 rebounds",
+     "price": -134,
+     "book": "DraftKings",
+     "stars": 2,
+     "rule": "nba-prop",
+     "note": "projected 4.2 · pass below 5.5 or past −145 · Both rebound rules agree",
+     "result": null,
+     "units": 0,
+     "order": 0.601,
+     "same": "nba|2027-01-01|carterbryant",
+     "side": "Rebounds|under"
+    },
+    {
+     "key": "nba|2027-01-01|collinmurrayboyles|Blocks|under",
+     "league": "nba",
+     "gameId": "401910237",
+     "when": "2027-01-02T00:30Z",
+     "away": "LAC",
+     "home": "TOR",
+     "player": "Collin Murray-Boyles",
+     "team": "TOR",
+     "text": "Under 1.5 blocks",
+     "price": -136,
+     "book": "DraftKings",
+     "stars": 2,
+     "rule": "nba-prop",
+     "note": "projected 1.3 · pass below 1.5 or past −143",
+     "result": null,
+     "units": 0,
+     "order": 0.599,
+     "same": "nba|2027-01-01|collinmurrayboyles",
+     "side": "Blocks|under"
     },
     {
      "key": "nba|2027-01-01|alexsarr|Rebounds|under",
@@ -441,24 +598,6 @@
      "side": "Receptions|under"
     },
     {
-     "key": "nba|2027-01-01|victorwembanyama|Blocks|under",
-     "league": "nba",
-     "gameId": "401910235",
-     "when": "2027-01-01T22:00Z",
-     "away": "SA",
-     "home": "WSH",
-     "player": "Victor Wembanyama",
-     "team": "SA",
-     "text": "Under 2.5 blocks",
-     "price": 131,
-     "stars": 2,
-     "rule": "lead-b2b-blocks",
-     "result": null,
-     "units": 0,
-     "same": "nba|2027-01-01|victorwembanyama",
-     "side": "Blocks|under"
-    },
-    {
      "key": "nhl|401893043|total|under",
      "league": "nhl",
      "gameId": "401893043",
@@ -477,29 +616,6 @@
      "shop": {
       "away": "Boston Bruins",
       "home": "Chicago Blackhawks",
-      "market": "total",
-      "side": "under"
-     }
-    },
-    {
-     "key": "nhl|401893044|total|under",
-     "league": "nhl",
-     "gameId": "401893044",
-     "when": "2027-01-01T21:00Z",
-     "away": "NJ",
-     "home": "ANA",
-     "text": "Under 6.5",
-     "price": 114,
-     "stars": 1,
-     "rule": "nhl-total",
-     "note": "6.6 goals",
-     "result": null,
-     "units": 0,
-     "same": "nhl|401893044|total",
-     "side": "under",
-     "shop": {
-      "away": "New Jersey Devils",
-      "home": "Anaheim Ducks",
       "market": "total",
       "side": "under"
      }
