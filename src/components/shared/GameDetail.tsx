@@ -1844,11 +1844,6 @@ export function GameDetail({ gameId }: { gameId: string }) {
 }
 
 const NFL_ROUND_LABEL = { WC: "Wild Card", DIV: "Divisional", CON: "Championship" } as const;
-/** ESPN's AFC / NFC marks (their Pro Bowl "teams"); the conference's name in its color if one won't load. */
-const NFL_CONF_LOGO = {
-  AFC: "https://a.espncdn.com/i/teamlogos/nfl/500/afc.png",
-  NFC: "https://a.espncdn.com/i/teamlogos/nfl/500/nfc.png",
-} as const;
 
 /** Super Bowl LX = the 2025 season's game, played in February 2026. */
 export function superBowlNumber(kickoffIso: string | undefined): string {
@@ -1869,8 +1864,8 @@ export function superBowlNumber(kickoffIso: string | undefined): string {
 }
 
 /**
- * NFL playoff games, like college's title-game banner: "[AFC] Championship" / "[NFC] Wild Card" over the
- * matchup, and "Super Bowl LX" for the Super Bowl (no "Championship").
+ * NFL playoff games: the round's logo over the matchup (the game's own for the conference championships and the
+ * Super Bowl), or its name, "AFC Wild Card", when the logo doesn't load.
  */
 function NflRoundBanner({ game, home }: { game: Game; home: Team | undefined }) {
   const round = game.playoffRound;
@@ -1897,23 +1892,32 @@ function NflRoundBanner({ game, home }: { game: Game; home: Team | undefined }) 
       </div>
     );
   }
+  // each round's own logo, which says it all (the NFL's set since 2016: every season here)
+  const logo =
+    round === "WC"
+      ? "wild-card"
+      : round === "DIV"
+        ? "divisional"
+        : conf && `${conf.toLowerCase()}-championship`;
+  if (logo && logoOk)
+    return (
+      <div className="mb-3 flex items-center justify-center">
+        <img
+          src={`/logos/nfl-playoffs/${logo}.png`}
+          alt={[conf, NFL_ROUND_LABEL[round]].filter(Boolean).join(" ")}
+          className="h-16 w-auto object-contain sm:h-20"
+          onError={() => setLogoOk(false)}
+        />
+      </div>
+    );
   return (
     <div className="mb-3 flex items-center justify-center gap-2">
       {conf ? (
-        logoOk ? (
-          <img
-            src={NFL_CONF_LOGO[conf]}
-            alt={conf}
-            className="h-7 w-auto max-w-[3.5rem] object-contain sm:h-8"
-            onError={() => setLogoOk(false)}
-          />
-        ) : (
-          <span
-            className={`font-disp text-base font-bold uppercase tracking-wide sm:text-lg ${conf === "AFC" ? "text-loss" : "text-acc"}`}
-          >
-            {conf}
-          </span>
-        )
+        <span
+          className={`font-disp text-base font-bold uppercase tracking-wide sm:text-lg ${conf === "AFC" ? "text-loss" : "text-acc"}`}
+        >
+          {conf}
+        </span>
       ) : null}
       <span className={word}>{NFL_ROUND_LABEL[round]}</span>
     </div>
