@@ -134,35 +134,36 @@ export const WATCH_ANGLES: AngleDefinition[] = [
 WATCH_ANGLES.push(
   {
     id: "wild-card-under",
-    title: "Wild card game → under",
-    bet: "Under in the first round of the playoffs",
-    why: "Under won in each third of 1999 to 2025 (22-14, 22-14, 28-20). Chosen on the seasons through 2008, it went 47-33 after. But it was up in only two of the last five seasons (1-5 in 2022), and domes are 17-16, so no star.",
-    past: { wins: 72, losses: 48, pushes: 0, units: 17.45, seasons: "1999–2025" },
+    title: "Wild card game, teams that haven't met this season → under",
+    bet: "Under in the first round of the playoffs when it's the teams' first meeting of the season",
+    why: "First meetings landed 4.7 points under the total on average; rematches went 3.1 over and lost (36-37), so they're out. Up in each third of 1999 to 2025 (12-2, 10-4, 14-5), best with a spread under 7 (28-6, against 8-5). The later rounds and the regular season don't show it, and about one time in 25 luck alone gives a cut this good.",
+    past: { wins: 36, losses: 11, pushes: 0, units: 21.73, seasons: "1999–2025" },
   },
   {
     id: "playoff-short-dog",
     title: "Playoff underdog of less than 3 → the underdog",
     bet: "The underdog against the spread",
-    why: "Close playoff games have gone to the underdog in each third of 1999 to 2025 (5-3, 13-4, 18-11). Regular-season underdogs this small are 709-720, and only 54 playoff games fit, so this may be luck.",
+    why: "Close playoff games have gone to the underdog in each third of 1999 to 2025 (5-3, 13-4, 18-11). Regular-season underdogs this small are 709-720, and only 54 playoff games fit, so this may be luck. The wild card round carries it: 21-4, against 15-14 after. Strongest when the favorite's quarterback is making his first playoff start (9-0). On the moneyline they won 29 of 49 since 2006 (+13.5u).",
     past: { wins: 36, losses: 18, pushes: 2, units: 14.73, seasons: "1999–2025" },
   },
 );
 
-/** The playoff angles on one game. */
-export function playoffHitsForGame(game: Game, season: number): AngleHit[] {
+/** The playoff angles on one game. `met`: the two teams already played each other this season. */
+export function playoffHitsForGame(game: Game, season: number, met = false): AngleHit[] {
   if (!game.playoffRound) return [];
   const final = game.status === "final";
   const s = gameScore(game);
   const out: AngleHit[] = [];
-  if (game.playoffRound === "WC" && game.total > 0)
+  const line = homeLine(game);
+  if (game.playoffRound === "WC" && game.total > 0 && !met)
     out.push({
       angle: "wild-card-under",
       game,
       season,
+      note: `First meeting${line === null ? "" : Math.abs(line) < 7 ? " · 28-6 with a spread under 7" : " · 8-5 with a spread of 7+"}`,
       label: `Under ${game.total}`,
       ...settle(final ? game.total - (s.home + s.away) : null, final),
     });
-  const line = homeLine(game);
   if (line !== null && line !== 0 && Math.abs(line) < 3) {
     const home = line > 0;
     const margin = (home ? s.home - s.away : s.away - s.home) + Math.abs(line);
@@ -170,6 +171,7 @@ export function playoffHitsForGame(game: Game, season: number): AngleHit[] {
       angle: "playoff-short-dog",
       game,
       season,
+      note: game.playoffRound === "WC" ? "Wild card: 21-4" : "After the wild card round: 15-14",
       label: `${abbrOf(home ? game.homeTeamId : game.awayTeamId)} ${lineText(Math.abs(line))}`,
       ...settle(final ? margin : null, final),
     });
@@ -508,8 +510,10 @@ export function buildWatchList(
     .map(historyGameToGame)
     .filter((g): g is Game => !!g);
   hits.push(...totalGapHits(schedule, lastSeason, currentSeason));
+  const pairOf = (g: Game) => [g.homeTeamId, g.awayTeamId].sort().join("|");
+  const met = new Set(schedule.filter((g) => !g.playoffRound).map(pairOf));
   for (const game of schedule) {
-    hits.push(...playoffHitsForGame(game, currentSeason));
+    hits.push(...playoffHitsForGame(game, currentSeason, met.has(pairOf(game))));
     // nobody is at home in the Super Bowl
     if (game.playoffRound === "SB") continue;
     const c = game.status === "final" ? recorded.get(game.id) : forecasts[game.id];

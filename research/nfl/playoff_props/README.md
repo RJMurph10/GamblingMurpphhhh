@@ -66,9 +66,30 @@ About 60 spots were checked, so one or two would look this good by luck.
 - Books raise running quarterbacks' carries lines only from 98% to 105% of average; they really ran 115%.
 - QB pass TDs under with a total of 42 or less: 68% against 65% in the regular season at the usual 1.5. Nothing there.
 
+## The three spots, tuned (January 1, 2027, afternoon)
+Owner: "could we look to fine tune the 3 spots that stood out or add important context". A cut is used only if what it drops loses or breaks even. About 60 cuts were tried across the three.
+
+**Wild card under: first meetings only.** 72-48 becomes **36-11 (+21.7u, +46%)**; rematches went 36-37 and are dropped.
+- 12-2 / 10-4 / 14-5 by era; 7-3 since 2021 (none fit in 2022). Outdoors 26-8, domes 10-3, without 15+ mph wind 30-11. Spread under 7: 28-6, 7+: 8-5.
+- First meetings landed 4.7 points under the total on average, rematches 3.1 over.
+- Doubts: shuffling the results gives a cut this good 4% of the time. First meetings in the later rounds are 39-43, and late regular-season first meetings 1,132-1,093. About two bets a year.
+
+**Short underdog (under 3): rule unchanged, context added.**
+- Wild card 21-4, later rounds 15-14. Luck gives a split like that 12% of the time, so the later rounds stay in, marked.
+- The edge stops at 3: wild card dogs of exactly 3 are 11-10.
+- Favorite's QB in his first playoff start: 9-0. Home dogs 13-2, road 18-13, Super Bowl 5-3. Rematches 25-7, first meetings 11-11.
+- Moneyline since 2006: 29 of 49, +13.5u, average price +105.
+
+**Top receiver on a 6+ underdog, yards over: his team's No. 1 only.** 48-20 becomes **42-14 (75%)**; second receivers went 6-6.
+- Getting 7+: 34-8. Getting 6 or 6.5: 8-6.
+- Not garbage time: 28-6 when his team stayed within 9 or won, 20-14 when it lost by 10+ (both with second receivers). First-quarter yards are up as much as the fourth's (15.7 against 12.2 a game in the regular season).
+- It survives a tougher line: 36-20 with 5 yards added, 34-22 with 10, 32-24 with 15.
+- Catches over went 37-19. Tight ends don't show it (49-44). Against a defense that allows fewer yards than average 30-7, more 18-13.
+- Regular season, same spot: 49%. Real playoff lines: 2024 only.
+
 ## On the site
-- Watch list (tracked, no star): wild card unders, playoff underdogs of less than 3. Prop lead (tracked): the top receiver over.
+- Watch list (tracked, no star): wild card unders between teams that haven't met, playoff underdogs of less than 3. Prop lead (tracked): the top receiver over.
 - The NFL schedule now loads the playoffs as weeks 19 to 22 from January. Before this, playoff games wouldn't have shown or reached the picks. Team records, season leaders and standings stay regular season; the futures keep beaten teams out.
 - The home underdog star skips the Super Bowl.
 
-The 5+ cutoff was picked after seeing the history. Scripts read the workspace's files: `build.py`, `expected.py`, `rules.py`, `rules_2.py`, `real_lines.py`, `real_lines_by_position.py`, `qb_carries.py`, `replay.mjs`, `game_lines.py`, `game_lines_stress.py`, `props_by_spot.py`, `top_wr.py`, `spots_real_lines.py`.
+The 5+ cutoff was picked after seeing the history. Scripts read the workspace's files: `build.py`, `expected.py`, `rules.py`, `rules_2.py`, `real_lines.py`, `real_lines_by_position.py`, `qb_carries.py`, `replay.mjs`, `game_lines.py`, `game_lines_stress.py`, `props_by_spot.py`, `top_wr.py`, `spots_real_lines.py`, `tune_games.py`, `tune_top_wr.py`.

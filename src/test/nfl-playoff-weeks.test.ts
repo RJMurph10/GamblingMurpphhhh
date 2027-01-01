@@ -67,6 +67,14 @@ describe("playoff watch angles", () => {
     expect(playoffHitsForGame(div, 2026)).toEqual([]);
     expect(playoffHitsForGame(game({ playoffRound: undefined, week: 12 }), 2026)).toEqual([]);
   });
+  it("leaves out a wild card rematch's under, and says how the spread matters", () => {
+    const first = game({ id: "espn-9", week: 3, playoffRound: undefined, status: "final" });
+    const under = (list: Game[]) =>
+      buildWatchList([], 2026, list, {}).hits.filter((h) => h.angle === "wild-card-under");
+    expect(under([first, game({})])).toEqual([]);
+    expect(under([game({})])[0].note).toBe("First meeting · 28-6 with a spread under 7");
+    expect(under([game({ spread: "DEN -9.5" })])[0].note).toContain("8-5");
+  });
   it("grades them, and uses no home or travel angle in the Super Bowl", () => {
     const done = game({ status: "final", quarters: { home: [20], away: [19] } });
     expect(playoffHitsForGame(done, 2026).map((h) => h.result)).toEqual(["win", "win"]);

@@ -64,8 +64,8 @@ export const LEADS: Lead[] = [
   {
     key: "playoff-top-wr",
     league: "nfl",
-    name: "Playoffs: WR who averages 5+ catches, team getting 6+, receiving yards over, -130 or better",
-    past: [48, 20, 32],
+    name: "Playoffs: team's top WR, 5+ catches a game, getting 6+ points, receiving yards over, -130 or better",
+    past: [42, 14, 40],
     seasons: "1999–2025, lines estimated",
   },
   {

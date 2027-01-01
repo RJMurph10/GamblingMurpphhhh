@@ -113,6 +113,10 @@ export function nflContext({ games, snaps, stats, rosters, injuries, players }) 
   const weeksBefore = (t, wk) =>
     [...(teamSnaps.get(t)?.keys() ?? [])].filter((w) => w < wk).sort((a, b) => a - b);
 
+  const catches = (id, wk) => {
+    const mine = (statRows.get(id) ?? []).filter((s) => s.week < wk);
+    return mine.length >= 3 ? mean(mine.map((s) => Number(s.receptions) || 0)) : null;
+  };
   return {
     game: (id) => game.get(String(id)),
     player(t, name, wk) {
@@ -142,9 +146,19 @@ export function nflContext({ games, snaps, stats, rosters, injuries, players }) 
       return mine.length ? mean(mine.map((s) => Number(s.carries) || 0)) : null;
     },
     /** Average catches this season; null before his third game. */
-    catches(id, wk) {
-      const mine = (statRows.get(id) ?? []).filter((s) => s.week < wk);
-      return mine.length >= 3 ? mean(mine.map((s) => Number(s.receptions) || 0)) : null;
+    catches,
+    /** His team's leading receiver by catches a game, among the wide receivers able to play. */
+    topReceiver(t, id, wk) {
+      const mine = catches(id, wk) ?? 0;
+      return ![...status.values()].some(
+        (r) =>
+          r.team === t &&
+          r.gsis_id !== id &&
+          r.position === "WR" &&
+          r.status === "ACT" &&
+          !outs.has(`${r.gsis_id}|${wk}`) &&
+          (catches(r.gsis_id, wk) ?? 0) > mine,
+      );
     },
     lastRecYards(id, wk) {
       const s = (statRows.get(id) ?? []).filter((x) => x.week < wk).at(-1);
@@ -224,7 +238,9 @@ export function nflLeads(g, [name, abbr, market, line, over, under], ctx, histor
   if (playoffs && market === "Rec yds" && p.pos === "WR" && spread !== null && spread <= -6) {
     // a team expected to trail throws to its best receiver (research/nfl/playoff_props)
     const avg = ctx.catches(p.id, wk);
-    if (avg >= 5) add("playoff-top-wr", "over", `Averages ${avg.toFixed(1)} catches`, -130);
+    // his team's leading receiver only: the others went 6-6. Getting 7+ 34-8, 6 or 6.5 8-6
+    if (avg >= 5 && ctx.topReceiver(t, p.id, wk))
+      add("playoff-top-wr", "over", `Averages ${avg.toFixed(1)} catches, +${-spread}`, -130);
   }
   if (playoffs && market === "Carries" && p.pos === "QB") {
     // quarterbacks run more in January (research/nfl/playoff_props): the carries unders stop, and the over on

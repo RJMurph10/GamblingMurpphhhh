@@ -131,6 +131,7 @@ describe("NFL prop leads", () => {
           ...ctx,
           game: () => ({ ...ctx.game("9"), week: String(week), spread_line: spread }),
           catches: () => avg,
+          topReceiver: () => true,
         })
         .map((l: unknown[]) => [l[0], l[1]]);
     expect(at(19, "7", 6)).toEqual([["playoff-top-wr", "over"]]);
@@ -138,6 +139,30 @@ describe("NFL prop leads", () => {
     expect(at(19, "7", 4.5)).toEqual([]);
     expect(at(19, "7", 6, -140)).toEqual([]);
     expect(at(18, "7", 6)).toEqual([]);
+  });
+  it("means the top receiver who can play", () => {
+    const wr = (id: string, name: string) => ({
+      gsis_id: id,
+      position: "WR",
+      full_name: name,
+      team: "WAS",
+      week: "18",
+      status: "ACT",
+    });
+    const rows = (id: string, n: number) =>
+      [1, 2, 3].map((w) => ({ player_id: id, week: String(w), receptions: String(n) }));
+    const make = (out: boolean) =>
+      job.nflContext({
+        games: [],
+        snaps: [],
+        stats: [...rows("a", 7), ...rows("b", 5)],
+        rosters: [wr("a", "First Guy"), wr("b", "Second Guy")],
+        injuries: out ? [{ gsis_id: "a", week: "19", report_status: "Out" }] : [],
+        players: [],
+      });
+    expect(make(false).topReceiver("WAS", "a", 19)).toBe(true);
+    expect(make(false).topReceiver("WAS", "b", 19)).toBe(false);
+    expect(make(true).topReceiver("WAS", "b", 19)).toBe(true);
   });
   it("waits for a price", () => {
     expect(leads(["Run Passer", "WSH", "Carries", 4.5, null, null])).toEqual([]);

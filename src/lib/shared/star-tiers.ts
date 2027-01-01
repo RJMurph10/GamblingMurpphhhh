@@ -196,7 +196,7 @@ export const TIER_RULES = {
   "lead-playoff-top-wr": {
     league: "NFL",
     name: "Playoffs: top receiver on a 6+ underdog, receiving yards over",
-    // real lines: the 2024 playoffs only (48-20 since 1999 against lines we estimated)
+    // real lines: the 2024 playoffs only (42-14 since 1999 against lines we estimated)
     won: 4,
     lost: 0,
     units: 3.2,
