@@ -7,8 +7,16 @@
 
 import { parseSpread, spreadFavorite } from "./spread-favorite";
 import { nflverseGameYac } from "@/lib/nfl/nflverse-yac.server";
+import { isNewerPlay } from "@/lib/shared/early-plays";
 import { readFinal, writeFinal } from "@/lib/shared/final-cache.server";
-import type { BoxScoreLine, Drive, DriveResult, Game, TeamGameStats } from "@/data/shared/games";
+import type {
+  BoxScoreLine,
+  Drive,
+  DriveResult,
+  Game,
+  PlayByPlayItem,
+  TeamGameStats,
+} from "@/data/shared/games";
 import { registerTeams, teamByAbbr, teamById } from "@/data/shared/teams";
 import {
   CORE_ODDS,
@@ -1340,61 +1348,95 @@ async function loadGameDetail(
     base.drives = driveRows.map(mapEspnDrive);
 
     // Live play-by-play (newest first), straight from the drives in ESPN's summary feed.
-    const pbp: NonNullable<Game["playByPlay"]> = [];
+    const readPlay = (play: any, teamId: string | undefined, id: string): PlayByPlayItem | null => {
+      const rawText = String(play?.text ?? play?.shortText ?? "").trim();
+      // Drop end-of-quarter marker plays entirely.
+      if (
+        /\bend\s+(of\s+)?(the\s+)?(\d(st|nd|rd|th)\s+)?(quarter|q\d)\b|\bend\s+quarter\b/i.test(
+          rawText,
+        )
+      )
+        return null;
+      // Drop official timeouts entirely.
+      if (/\bofficial\s+time[\s-]?outs?\b/i.test(rawText)) return null;
+      // Remove the "(Shotgun)" formation tag but keep the rest of the play.
+      const cleanedText = rawText
+        // Formation tags like "(No Huddle)", "(Shotgun)" and "(No Huddle, Shotgun)" are not shown.
+        .replace(/\(\s*(?:no[- ]huddle|shotgun)(?:\s*,\s*(?:no[- ]huddle|shotgun))*\s*\)\s*/gi, "")
+        // Drop where the play ended ("to BUF 43", "ran ob at BUF 42", "sacked at BUF 12");
+        // the next play's header already shows the new spot.
+        .replace(/\s+to\s+(?:[A-Z]{2,4}\s+\d{1,2}|the\s+50)\b/g, "")
+        .replace(/\bsacked\s+at\s+[A-Z]{2,4}\s+\d{1,2}\b/gi, "sacked")
+        // Drop "ran ob" / "pushed ob" (with or without a spot after it).
+        .replace(/\s+(?:ran|pushed)\s+ob\b(?:\s+at\s+[A-Z]{2,4}\s+\d{1,2}\b)?/gi, "")
+        .replace(/\s{2,}/g, " ")
+        .replace(/\s+([.,;])/g, "$1")
+        .trim();
+      if (!cleanedText) return null;
+
+      const incomplete = formatIncompletePass(cleanedText);
+      const defended = stripPassDefender(incomplete.text);
+      const text = formatExtraPoint(
+        formatMadeFieldGoal(formatPassingPlay(formatRushingPlay(defended.text))),
+      );
+
+      const header = String(
+        play?.start?.downDistanceText ?? play?.start?.shortDownDistanceText ?? "",
+      ).trim();
+      return {
+        id,
+        quarter: Number(play?.period?.number) || undefined,
+        clock: play?.clock?.displayValue ? String(play.clock.displayValue) : undefined,
+        teamId,
+        header: header || undefined,
+        text,
+        defender: incomplete.defender ?? defended.defender,
+        scoring: Boolean(play?.scoringPlay),
+      };
+    };
+    const pbp: PlayByPlayItem[] = [];
     driveRows.forEach((dr: any) => {
       const driveTeamId = teamOf(dr?.team)?.id;
       const drivePlays: any[] = Array.isArray(dr?.plays) ? dr.plays : [];
       drivePlays.forEach((play: any, i: number) => {
-        const rawText = String(play?.text ?? play?.shortText ?? "").trim();
-        // Drop end-of-quarter marker plays entirely.
-        if (
-          /\bend\s+(of\s+)?(the\s+)?(\d(st|nd|rd|th)\s+)?(quarter|q\d)\b|\bend\s+quarter\b/i.test(
-            rawText,
-          )
-        )
-          return;
-        // Drop official timeouts entirely.
-        if (/\bofficial\s+time[\s-]?outs?\b/i.test(rawText)) return;
-        // Remove the "(Shotgun)" formation tag but keep the rest of the play.
-        const cleanedText = rawText
-          // Formation tags like "(No Huddle)", "(Shotgun)" and "(No Huddle, Shotgun)" are not shown.
-          .replace(
-            /\(\s*(?:no[- ]huddle|shotgun)(?:\s*,\s*(?:no[- ]huddle|shotgun))*\s*\)\s*/gi,
-            "",
-          )
-          // Drop where the play ended ("to BUF 43", "ran ob at BUF 42", "sacked at BUF 12");
-          // the next play's header already shows the new spot.
-          .replace(/\s+to\s+(?:[A-Z]{2,4}\s+\d{1,2}|the\s+50)\b/g, "")
-          .replace(/\bsacked\s+at\s+[A-Z]{2,4}\s+\d{1,2}\b/gi, "sacked")
-          // Drop "ran ob" / "pushed ob" (with or without a spot after it).
-          .replace(/\s+(?:ran|pushed)\s+ob\b(?:\s+at\s+[A-Z]{2,4}\s+\d{1,2}\b)?/gi, "")
-          .replace(/\s{2,}/g, " ")
-          .replace(/\s+([.,;])/g, "$1")
-          .trim();
-        if (!cleanedText) return;
-
-        const incomplete = formatIncompletePass(cleanedText);
-        const defended = stripPassDefender(incomplete.text);
-        const text = formatExtraPoint(
-          formatMadeFieldGoal(formatPassingPlay(formatRushingPlay(defended.text))),
+        const item = readPlay(
+          play,
+          teamOf(play?.team)?.id ?? driveTeamId,
+          String(play?.id ?? `${dr?.id ?? "d"}-${i}`),
         );
-
-        const header = String(
-          play?.start?.downDistanceText ?? play?.start?.shortDownDistanceText ?? "",
-        ).trim();
-        pbp.push({
-          id: String(play?.id ?? `${dr?.id ?? "d"}-${i}`),
-          quarter: Number(play?.period?.number) || undefined,
-          clock: play?.clock?.displayValue ? String(play.clock.displayValue) : undefined,
-          teamId: teamOf(play?.team)?.id ?? driveTeamId,
-          header: header || undefined,
-          text,
-          defender: incomplete.defender ?? defended.defender,
-          scoring: Boolean(play?.scoringPlay),
-        });
+        if (item) pbp.push(item);
       });
     });
-    base.playByPlay = pbp.reverse().slice(0, 60);
+    pbp.reverse();
+    // The field is drawn from the scoreboard, which gets a play before the summary does: show that
+    // play's text too, until the summary has it.
+    const sbComp = sbEvent?.competitions?.[0];
+    const newest = base.status === "live" ? sbComp?.situation?.lastPlay : undefined;
+    if (newest?.id) {
+      const side = sbComp.competitors?.find(
+        (c: any) => String(c?.team?.id ?? "") === String(newest.team?.id ?? "none"),
+      )?.homeAway;
+      // The down it was snapped on, when the summary's newest play ended where this one started.
+      const before = driveRows.flatMap((dr: any) => dr?.plays ?? []).at(-1)?.end;
+      const follows =
+        before?.yardLine !== undefined && before.yardLine === newest.start?.yardLine
+          ? { ...before, ...newest.start }
+          : newest.start;
+      const item = readPlay(
+        { ...newest, start: follows },
+        side === "home" ? base.homeTeamId : side === "away" ? base.awayTeamId : undefined,
+        String(newest.id),
+      );
+      const kind = `${newest.type?.text ?? ""} ${newest.text ?? ""}`;
+      if (item && item.text !== pbp[0]?.text && isNewerPlay(item.id, pbp[0]?.id))
+        pbp.unshift({
+          ...item,
+          quarter: item.quarter ?? (Number(sbComp.status?.period) || undefined),
+          scoring: Number(newest.scoreValue) > 0 && !/no good|missed|nullified/i.test(kind),
+          early: true,
+        });
+    }
+    base.playByPlay = pbp.slice(0, 60);
 
     const awayAbbr = teamById(base.awayTeamId)?.abbr;
     const homeAbbr = teamById(base.homeTeamId)?.abbr;
