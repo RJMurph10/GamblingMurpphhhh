@@ -1,6 +1,6 @@
 {
  "day": "2027-01-01",
- "updated": "2027-01-01T00:45:42.777Z",
+ "updated": "2027-01-01T00:52:00.450Z",
  "picks": [
   {
    "id": "401910239-spread",
@@ -15,7 +15,7 @@
    "best": false,
    "firstSeen": "2027-01-01T00:08:55.702Z",
    "latest": -16.5,
-   "latestAt": "2027-01-01T00:44:27.837Z",
+   "latestAt": "2027-01-01T00:52:00.450Z",
    "alerted": false,
    "shop": {
     "book": "DraftKings",
@@ -26,6 +26,38 @@
     "books": 2,
     "at": "2027-01-01T00:10:24.180Z"
    }
+  },
+  {
+   "id": "401910240-spread",
+   "game": "BOS @ UTAH",
+   "tip": "2027-01-02T02:30Z",
+   "market": "spread",
+   "pick": "BOS -7.5",
+   "line": 7.5,
+   "open": 7.5,
+   "model": -11.1,
+   "edge": 3.6,
+   "best": false,
+   "firstSeen": "2027-01-01T00:52:00.450Z",
+   "latest": 7.5,
+   "latestAt": "2027-01-01T00:52:00.450Z",
+   "alerted": false
+  },
+  {
+   "id": "401910240-total",
+   "game": "BOS @ UTAH",
+   "tip": "2027-01-02T02:30Z",
+   "market": "total",
+   "pick": "Over 223.5",
+   "line": 223.5,
+   "open": 223.5,
+   "model": 230.5,
+   "edge": 7,
+   "best": false,
+   "firstSeen": "2027-01-01T00:52:00.450Z",
+   "latest": 223.5,
+   "latestAt": "2027-01-01T00:52:00.450Z",
+   "alerted": false
   }
  ]
 }
