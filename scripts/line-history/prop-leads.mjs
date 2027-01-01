@@ -377,6 +377,8 @@ export function addPicks({ prev, league, upcoming, leadsOf, now }) {
           side,
           line: row[3],
           price,
+          // ESPN's board is DraftKings'; a line it has no price for is tagged with the book that does
+          book: g.bk?.[`${row[0]}|${row[2]}`] ?? "DraftKings",
           note,
           at: now.toISOString(),
         };

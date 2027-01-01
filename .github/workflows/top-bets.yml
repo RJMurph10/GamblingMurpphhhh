@@ -40,7 +40,8 @@ jobs:
         run: |
           url="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
           git clone -q --depth 1 --filter=blob:none --no-checkout --branch props-site "$url" site
-          git -C site sparse-checkout set --no-cone '/picks/top/'
+          # the saved prices too, for the best book on each bet
+          git -C site sparse-checkout set --no-cone '/picks/top/' '/best-lines/' '/*/upcoming.json'
           git -C site checkout -q props-site
           node_modules/.bin/tsx --tsconfig app/tsconfig.json app/scripts/top/save-top.ts https://gamblingmurpphhhh.lovable.app site/picks/top
           cd site

@@ -15,7 +15,6 @@ import { returnOf } from "@/lib/shared/star-tiers";
 import type { BetStatus } from "@/lib/shared/bet-status";
 import { isBestBet, PODIUM, ruleOf, type TopBet, type TopRecord } from "@/lib/shared/top-bets";
 
-const odds = (p: number) => (p > 0 ? `+${p}` : `−${-p}`);
 const units = (u: number) => `${u >= 0.05 ? "+" : u <= -0.05 ? "−" : ""}${Math.abs(u).toFixed(1)}u`;
 export const recordOf = (r: TopRecord) =>
   r.won + r.lost + r.pushed ? `${r.won}-${r.lost}${r.pushed ? `-${r.pushed}` : ""}` : "—";
@@ -85,9 +84,10 @@ function Result({ b, s }: { b: TopBet; s?: BetStatus }) {
   );
 }
 
-/** The price with its book beside it. */
+/** The best price before the game with every book that had it; for a graded bet, the one saved as it started. */
 function Price({ b, size }: { b: TopBet; size?: number }) {
-  const posted = { price: b.price, book: b.book, size };
+  const own = b.at ?? { books: b.book ? [b.book] : [], price: b.price };
+  const posted = { ...own, size };
   const prop = b.result ? null : propOf(b);
   if (prop) return <PropPrice league={b.league} when={b.when} bet={prop} {...posted} />;
   return b.shop && !b.result ? (
@@ -132,7 +132,7 @@ function BetRow({ b, rank, s }: { b: TopBet; rank: number | null; s?: BetStatus 
           )}
           {b.team ? <AbbrLogo league={b.league} abbr={b.team} /> : null}
           <span className="font-semibold">{b.player ?? b.text}</span>
-          {!b.player && b.price !== null ? (
+          {!b.player ? (
             <span className="font-mono text-xs text-mute">
               <Price b={b} />
             </span>
@@ -228,12 +228,10 @@ export function BetOfTheDay({
           <p className="font-disp text-2xl font-bold leading-tight">{b.player ?? b.text}</p>
           {b.player ? <p className="mt-0.5 text-base">{b.text}</p> : null}
         </div>
-        {b.price !== null ? (
-          <span className="ml-auto shrink-0 font-mono text-lg tabular-nums text-mute">
-            <Price b={b} size={24} />
-          </span>
-        ) : null}
       </div>
+      <p className="mt-2 font-mono text-lg tabular-nums text-foreground empty:hidden">
+        <Price b={b} size={24} />
+      </p>
       <p className="mt-3 flex items-center gap-2 text-faint">
         <span className="font-mono text-base text-acc" aria-label={`${b.stars} stars`}>
           {"★".repeat(b.stars)}

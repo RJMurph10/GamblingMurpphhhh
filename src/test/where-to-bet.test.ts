@@ -46,11 +46,17 @@ const bet = (x: Partial<PropBet> = {}): PropBet => ({
 
 describe("where to bet a prop", () => {
   it("names the book that takes the under", () => {
-    expect(whereProp(board, bet())).toEqual({ book: "FanDuel", line: 224.5, price: -112 });
+    expect(whereProp(board, bet())).toEqual({
+      book: "FanDuel",
+      books: ["FanDuel"],
+      line: 224.5,
+      price: -112,
+    });
   });
   it("uses DraftKings' 220+ for an over 219.5, never for an under", () => {
     expect(whereProp(board, bet({ side: "over", line: 219.5 }))).toEqual({
       book: "DraftKings",
+      books: ["DraftKings"],
       line: 219.5,
       price: -110,
     });
@@ -63,8 +69,38 @@ describe("where to bet a prop", () => {
     expect(whereProp(board, bet({ player: "Someone Else" }))).toBeNull();
     expect(whereProp(board, bet(), "2027-01-05T22:30Z")).toBeNull();
   });
+  it("names every book tied at the best price, DraftKings' own board price too", () => {
+    const row = ["Al Guard", "OKST", "Points", 20.5, -110, -105, null] as const;
+    const of = (bp: unknown, bk?: string) =>
+      whereProp(
+        [
+          {
+            ...board[0],
+            props: [[...row]],
+            bp: { "Al Guard|Points": bp },
+            bk: bk ? { "Al Guard|Points": bk } : {},
+          } as unknown as UpcomingPropGame,
+        ],
+        bet({ player: "Al Guard", market: "Points", line: 20.5 }),
+      );
+    // the pull's best is FanDuel's -105, and DraftKings has -105 on the board
+    expect(of([-110, "FanDuel", -105, "FanDuel"])).toMatchObject({
+      price: -105,
+      books: ["DraftKings", "FanDuel"],
+    });
+    expect(
+      of([-108, "FanDuel", 100, "BetMGM", null, ["BetMGM", "Caesars", "theScore Bet"]]),
+    ).toMatchObject({ price: 100, books: ["BetMGM", "Caesars", "theScore Bet"] });
+    // another book's tag, the same book twice
+    expect(of([-110, "FanDuel", -105, "FanDuel"], "FD")).toMatchObject({ books: ["FanDuel"] });
+    // the board moved past the morning's best
+    expect(of([-110, "FanDuel", -115, "FanDuel"])).toMatchObject({
+      price: -105,
+      books: ["DraftKings"],
+    });
+  });
   it("knows when the line has moved the wrong way", () => {
-    const w = { book: "FanDuel", line: 220.5, price: -110 };
+    const w = { book: "FanDuel", books: ["FanDuel"], line: 220.5, price: -110 };
     expect(isWorse(bet(), w)).toBe(true);
     expect(isWorse(bet({ side: "over" }), w)).toBe(false);
   });

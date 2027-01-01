@@ -33,6 +33,8 @@ export interface LivePick {
   /** Moneyline picks (NHL): the American price logged, and the profit at it. */
   price?: number;
   units?: number | null;
+  /** The best big book when the pick went out (scripts/picks/best-price.ts). `line` is from the pick's side. */
+  shop?: { book: string; line: number; price: number | null };
 }
 
 export interface LiveRecord {

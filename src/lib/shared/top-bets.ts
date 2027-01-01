@@ -11,7 +11,8 @@
  */
 import type { ShopRequest } from "./best-lines";
 import { easternDayOf } from "./home-dates";
-import type { LinePick, Result } from "./model-tabs";
+import type { BookedAt } from "./books";
+import { bookedAt, type LinePick, type Result } from "./model-tabs";
 import type { PropPick } from "./prop-picks";
 import type { LogoLeague } from "./team-logos";
 import { returnOf, TIER_RULES, type TierRule } from "./star-tiers";
@@ -44,6 +45,8 @@ export interface TopBet {
   price: number | null;
   /** The book the price was saved from, when we know it. */
   book?: string;
+  /** The best price before the game started and every book that had it. Shown, not graded: `price` is. */
+  at?: BookedAt;
   stars: 1 | 2 | 3;
   rule?: string;
   ruleName?: string;
@@ -117,6 +120,7 @@ export function topFromLines(league: LogoLeague, picks: LinePick[]): TopBet[] {
         team,
         text,
         price: p.price,
+        at: bookedAt(p),
         stars: p.stars as 1 | 2 | 3,
         rule: p.rule,
         ruleName: p.ruleName,
@@ -308,8 +312,14 @@ export interface TopFile {
 export function withResults(saved: TopBet[], now: TopBet[]): TopBet[] {
   const by = new Map(now.map((b) => [b.key, b]));
   return saved.map((b) => {
-    const n = b.result ? undefined : by.get(b.key);
-    return n?.result ? { ...b, result: n.result, units: n.units } : b;
+    const n = by.get(b.key);
+    // lists saved before they kept the sportsbook take it from the league's own line
+    const at = b.at ?? (b.book ? undefined : n?.at);
+    return {
+      ...b,
+      ...(at ? { at } : {}),
+      ...(!b.result && n?.result ? { result: n.result, units: n.units } : {}),
+    };
   });
 }
 

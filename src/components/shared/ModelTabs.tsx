@@ -18,6 +18,7 @@ import { splitMatchup, type LogoLeague } from "@/lib/shared/team-logos";
 import type { ShopLeague } from "@/lib/shared/best-lines";
 import {
   bestPicks,
+  bookedAt,
   inCommon,
   modelBoxes,
   recordText,
@@ -45,7 +46,6 @@ import {
 } from "@/lib/shared/prop-picks";
 
 const PAGE = 10;
-const odds = (p: number) => (p > 0 ? `+${p}` : `−${-p}`);
 const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : "PK");
 const tone = (u: number) => (u > 0 ? "text-win" : u < 0 ? "text-loss" : "text-mute");
 const starText = (n: number) => "★".repeat(n);
@@ -264,6 +264,7 @@ function LineRow({
 }) {
   const g = p.game;
   const s = g.status === "scheduled" ? null : g.score;
+  const at = bookedAt(p) ?? { books: [], price: null };
   const teamTotal = p.market === "total" && (p.side === "home" || p.side === "away");
   const shop =
     p.game.names && !p.result && !teamTotal
@@ -285,11 +286,9 @@ function LineRow({
           <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 font-mono text-sm font-semibold">
             {p.stars ? <span className="text-acc">{starText(p.stars)}</span> : null}
             <PickName p={p} logo={logo} />
-            {p.price !== null ? (
-              <span className="text-xs font-normal text-mute">
-                {shop ? <LinePrice {...shop} price={p.price} /> : odds(p.price)}
-              </span>
-            ) : null}
+            <span className="text-xs font-normal text-mute">
+              {shop ? <LinePrice {...shop} {...at} /> : <BookedPrice {...at} />}
+            </span>
             {p.tracked ? <Chip>Tracked</Chip> : null}
             {!p.stars && !p.tracked ? <Chip>Lean</Chip> : null}
             {p.backtest ? <Chip>Backtest</Chip> : null}
@@ -363,9 +362,9 @@ function PropRow({
           {p.side === "over" ? "Over" : "Under"} {p.line} {statName(p.market)}
           <span className="ml-1.5 text-mute">
             {p.result ? (
-              <BookedPrice book={p.book} price={p.price} />
+              <BookedPrice books={p.book} price={p.price} />
             ) : (
-              <PropPrice league={league} when={p.when} bet={p} price={p.price} book={p.book} />
+              <PropPrice league={league} when={p.when} bet={p} price={p.price} books={p.book} />
             )}
           </span>
         </p>

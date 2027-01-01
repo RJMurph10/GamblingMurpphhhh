@@ -3,6 +3,8 @@
  * week's calls, graded picks), shared by the NFL and college model pages.
  */
 
+import { footballQuote, quoteOf } from "@/lib/shared/model-tabs";
+import { BookedPrice } from "@/components/shared/WhereToBet";
 import { starsOf } from "@/lib/shared/star-tiers";
 import { useMemo, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
@@ -117,6 +119,17 @@ function HomeLogo({ game }: { game: Game }) {
   return home ? <TeamLogo team={home} className="size-4" /> : null;
 }
 
+/** The pick's book and price; totals and spreads are graded at the usual −110, which isn't a price anyone posted. */
+const chipPrice = (pick: ModelPick, game: Game) =>
+  (pick.market === "team-total"
+    ? undefined
+    : quoteOf(footballQuote(game), game.kickoffIso ?? "", {
+        market: pick.market,
+        side: pick.side,
+        line: pick.line ?? null,
+        price: pick.market === "moneyline" ? pick.odds : null,
+      })) ?? { books: [], price: null };
+
 function PickChip({ pick, game }: { pick: ModelPick; game: Game }) {
   return (
     <span
@@ -142,7 +155,9 @@ function PickChip({ pick, game }: { pick: ModelPick; game: Game }) {
         {MARKET_LABEL[pick.market]}
       </span>
       <PickLabel pick={pick} game={game} />
-      <span className="text-mute">{oddsText(pick.odds)}</span>
+      <span className="text-mute">
+        <BookedPrice {...chipPrice(pick, game)} size={12} />
+      </span>
       {pick.best && game.status === "scheduled" && timingOf(pick) ? (
         <BetTiming kind={timingOf(pick)!} className="ml-0.5" />
       ) : null}

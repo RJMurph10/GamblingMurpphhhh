@@ -18,6 +18,8 @@ export interface LeadPick {
   /** Line and price when the pick first qualified. */
   line: number;
   price: number;
+  /** The book, or its tag on the saved board; picks from before January 2027 have none and were DraftKings'. */
+  book?: string;
   /** Why this player fits, e.g. "121 yards last game". */
   note: string;
   at: string;

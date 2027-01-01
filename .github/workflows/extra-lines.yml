@@ -93,7 +93,7 @@ jobs:
             # PLL: fold the snapshots into the site's lines file (opener + latest consensus, every book)
             pll=$(ls pull/oddsapi/pll/*.json 2>/dev/null || true)
             if [ -n "$pll" ]; then node app/scripts/lacrosse/merge-pll-lines.mjs site-repo/lines/pll.json $pll; fi
-            for lg in cbb nba; do
+            for lg in cbb nba wcbb; do
               snaps=$(ls pull/sgo/$lg/*.json pull/oddsapi/$lg/*.json 2>/dev/null || true)
               if [ -n "$snaps" ]; then node app/scripts/line-history/merge-best-lines.mjs site-repo/best-lines/$lg.json $snaps; fi
             done

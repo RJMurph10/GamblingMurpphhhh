@@ -253,6 +253,8 @@ export function settlePicks(
 const STARS_FROM = "2026-11-05";
 
 type Draft = Omit<PropPick, "units" | "key"> & { key?: string };
+/** ESPN's saved prop lines are DraftKings' from the 2026-27 seasons on; before that they came from several books. */
+const dkBook = (when: string) => (when >= "2026-08" ? "DraftKings" : undefined);
 function pick(d: Draft): PropPick {
   const units = d.result === "win" ? payout(d.price ?? -110) : d.result === "loss" ? -1 : 0;
   return {
@@ -286,6 +288,7 @@ export function leadPropPicks(picks: LeadPick[], league: LeadLeague): PropPick[]
       side: p.side,
       line: p.line,
       price: p.price,
+      book: bookName(p.book ?? "DraftKings"),
       stars: leadStars(mine, p.lead),
       rule: `lead-${p.lead}`,
       note: p.note || undefined,
@@ -337,6 +340,7 @@ export function nflPropPicks(f: {
         side,
         line,
         price,
+        book: dkBook(row[0]),
         stars: s,
         rule: rest.ruleName ? undefined : rule,
         ruleName: rest.ruleName,
@@ -503,6 +507,7 @@ export function reboundPicks(
           side: "under",
           line: p[5],
           price: p[6],
+          book: dkBook(p[0]),
           stars: reboundStars(isRebStrong(p[5], p[7]), p[0]),
           rule: rule(p[5], p[7]),
           note: `projected ${p[7].toFixed(1)}`,
@@ -524,6 +529,7 @@ export function reboundPicks(
           side: "under",
           line: p.first.line,
           price: p.first.under,
+          book: "DraftKings",
           stars: reboundStars(isRebStrong(p.first.line, p.proj), p.date),
           rule: rule(p.first.line, p.proj),
           note: `projected ${p.proj.toFixed(1)}`,
@@ -571,7 +577,7 @@ export function cfbPropPicks(f: PropUndersFile, model?: ModelUndersFile | null):
         side: "under",
         line: p.first.line,
         price: p.first.under,
-        book: p.first.book ? bookName(p.first.book) : undefined,
+        book: p.first.book ? bookName(p.first.book) : "DraftKings",
         stars: cfbPropStars(p.market, { avg: p.avg, line: p.first.line, when: p.date }),
         rule: rule(p.market),
         note: [`averages ${p.avg}`, p.model ? modelNote(p.model) : ""].filter(Boolean).join(" · "),
@@ -594,7 +600,7 @@ export function cfbPropPicks(f: PropUndersFile, model?: ModelUndersFile | null):
           side: "under",
           line: p.first.line,
           price: p.first.under,
-          book: p.first.book ? bookName(p.first.book) : undefined,
+          book: p.first.book ? bookName(p.first.book) : "DraftKings",
           stars: 0,
           ruleName: "Projection model under, tracked",
           note: modelNote(p.model),

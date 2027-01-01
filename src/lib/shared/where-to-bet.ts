@@ -4,8 +4,9 @@
  * names a book that doesn't take its side.
  */
 import type { ShopRequest } from "./best-lines";
+import { knownBooks } from "./books";
 import { propKey } from "./model-props";
-import type { UpcomingPropGame } from "./prop-history.server";
+import type { BestSides, UpcomingPropGame } from "./prop-history.server";
 
 export const PROP_LEAGUES = ["nba", "nfl", "nhl", "mlb", "wnba", "cfb"] as const;
 export type PropBoardLeague = (typeof PROP_LEAGUES)[number];
@@ -18,6 +19,8 @@ export interface PropBet {
 }
 export interface Where {
   book: string;
+  /** Every book with this price, `book` first. */
+  books: string[];
   line: number;
   price: number;
 }
@@ -39,6 +42,30 @@ const TAGS: Record<string, string> = {
 export const bookName = (tag: string) => TAGS[tag] ?? tag;
 const who = (name: string) => propKey("", name);
 
+const pays = (p: number) => (p > 0 ? p / 100 : 100 / -p);
+
+/**
+ * One side's best price and every book that has it: the best across the big books, with the board's own price
+ * (DraftKings', or the tagged book's) beside it when it's the same, or instead when it's better.
+ */
+export function bestSide(
+  own: number | null | undefined,
+  tag: string | undefined,
+  best: BestSides | undefined,
+  side: "over" | "under",
+): { price: number; books: string[] } | null {
+  const [price, book, tied] =
+    side === "over" ? [best?.[0], best?.[1], best?.[4]] : [best?.[2], best?.[3], best?.[5]];
+  const mine = own != null ? [tag ? bookName(tag) : "DraftKings"] : [];
+  const theirs = tied ?? (book ? [book] : []);
+  const list = (b: string[]) => (knownBooks(b).length ? knownBooks(b) : b);
+  if (price == null || !theirs.length)
+    return own == null ? null : { price: own, books: list(mine) };
+  const gap = own == null ? -1 : pays(own) - pays(price);
+  if (gap > 1e-9) return { price: own!, books: list(mine) };
+  return { price, books: list(gap > -1e-9 ? [...mine, ...theirs] : theirs) };
+}
+
 /**
  * The best price on a prop's side. Same line first, then a saved alternate over ("220+" is over 219.5),
  * then wherever the main line has moved to. `when` picks the right game when a player has two on the board.
@@ -55,21 +82,16 @@ export function whereProp(
     const row = g.props.find((r) => r[2] === bet.market && who(r[0]) === me);
     if (!row) continue;
     const key = `${row[0]}|${row[2]}`;
-    const [, , , line, over, under] = row;
-    const best = g.bp?.[key];
-    const [price, book] = bet.side === "over" ? [best?.[0], best?.[1]] : [best?.[2], best?.[3]];
-    const own = bet.side === "over" ? over : under;
-    const tag = g.bk?.[key];
-    const main: Where | null =
-      price != null && book
-        ? { book, line, price }
-        : own != null
-          ? { book: tag ? bookName(tag) : "DraftKings", line, price: own }
-          : null;
+    const line = row[3];
+    const best = bestSide(row[bet.side === "over" ? 4 : 5], g.bk?.[key], g.bp?.[key], bet.side);
+    const main: Where | null = best && { book: best.books[0], line, ...best };
     if (main && main.line === bet.line) return main;
     if (bet.side === "over") {
       const rung = row[7]?.find((r) => r[0] === bet.line);
-      if (rung) return { book: rung[2] ?? "DraftKings", line: rung[0], price: rung[1] };
+      if (rung) {
+        const book = rung[2] ?? "DraftKings";
+        return { book, books: [book], line: rung[0], price: rung[1] };
+      }
     }
     return main ?? "none";
   }

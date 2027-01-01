@@ -82,11 +82,11 @@ describe("picks on a game page", () => {
     expect(lead[0]).toMatchObject({
       stars: 0,
       label: "Prop lead",
-      text: "Jayden Daniels under 4.5 carries (+114)",
+      text: "Jayden Daniels under 4.5 carries",
     });
     expect(
       loggedBets([log({ market: "moneyline", price: 120, pick: "BOS" })], "nhl", "401873145")[0],
-    ).toMatchObject({ stars: 0, label: "Tracked", text: "BOS (+120)" });
+    ).toMatchObject({ stars: 0, label: "Tracked", text: "BOS" });
   });
 
   it("shows one NHL moneyline a game, and the rest rule only earns a ★ on live picks", () => {
@@ -99,7 +99,7 @@ describe("picks on a game page", () => {
       {
         stars: 0,
         label: "Tracked",
-        text: "BOS ML (−140)",
+        text: "BOS ML",
         why: "Rested home team vs a team on a back-to-back",
       },
     ]);
@@ -107,7 +107,7 @@ describe("picks on a game page", () => {
     const same = bets(ml({}), rest());
     expect(same).toHaveLength(1);
     expect(same[0].why).toMatch(/also: rested home team/);
-    expect(bets(ml({ pick: "NYR ML" }), rest()).map((b) => b.text)).toEqual(["NYR ML (−140)"]);
+    expect(bets(ml({ pick: "NYR ML" }), rest()).map((b) => b.text)).toEqual(["NYR ML"]);
     // 50 live picks and ahead: a ★. Ahead on fewer, or behind: still tracked
     const past = (n: number, won: number) =>
       Array.from({ length: n }, (_, i) =>
@@ -157,7 +157,7 @@ describe("picks on a game page", () => {
       new Set(["9|cthree"]),
       new Set(props.map((p) => p.key)),
     );
-    expect(got.map((b) => b.text)).toEqual(["A One under 2.5 rebounds (−133)"]);
+    expect(got.map((b) => b.text)).toEqual(["A One under 2.5 rebounds"]);
     // a weaker rebound under, and those stopped being best bets after December 28
     expect(
       reboundBets("9", [slate("A One", "2026-12-29T23:30Z")], [], new Set(), new Set()),
@@ -244,14 +244,14 @@ describe("NFL player props on a game page", () => {
   it("lists every ★, once each, for this game only (neutral sites too)", () => {
     const got = nflPropBets(files, "GB @ CHI", at);
     expect(got.filter((b) => b.stars).map((b) => [b.text, b.result])).toEqual([
-      ["Caleb Williams over 220 passing yards (−110)", null],
-      ["Rome Odunze under 61.5 receiving yards (−110)", "win"],
+      ["Caleb Williams over 220 passing yards", null],
+      ["Rome Odunze under 61.5 receiving yards", "win"],
     ]);
   });
 
   it("keeps the stronger side when two rules clash, and joins rules that agree", () => {
     const got = mergeProps(nflPropBets(files, "GB @ CHI", at));
-    expect(got.map((b) => b.text)).not.toContain("Caleb Williams under 220 passing yards (−110)");
+    expect(got.map((b) => b.text)).not.toContain("Caleb Williams under 220 passing yards");
     const lead = (key: string, why: string, side: "over" | "under"): GameBet => ({
       key,
       stars: 0,
@@ -292,7 +292,7 @@ describe("NFL player props on a game page", () => {
     );
     expect([model.length, lead.length]).toEqual([1, 1]);
     const got = mergeProps([...model, ...lead]);
-    expect(got.map((b) => b.text)).toEqual(["Anthony Davis under 1.5 blocks (−119)"]);
+    expect(got.map((b) => b.text)).toEqual(["Anthony Davis under 1.5 blocks"]);
     expect(got[0].why).toMatch(/Projected 1\.3 .* also: Blocks under on the second night/);
   });
 });

@@ -157,6 +157,14 @@ export function WcbbGameDetailView({ gameId }: { gameId: string }) {
       <Header game={game} plays={data?.plays ?? []} />
       <GameBestBets
         bets={bets}
+        game={{
+          league: "wcbb",
+          when: game.date,
+          home: game.home.team,
+          away: game.away.team,
+          odds: game.odds,
+        }}
+        status={game.status}
         logo={(abbr) => {
           const t = [game.away.team, game.home.team].find((x) => x.abbr === abbr);
           return t ? <NbaLogo team={t} className="size-4 shrink-0" /> : null;

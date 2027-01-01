@@ -30,7 +30,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: app
-          sparse-checkout: scripts/cbb
+          sparse-checkout: |
+            scripts/cbb
+            scripts/line-history
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"

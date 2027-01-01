@@ -3,7 +3,7 @@
  * saved to props-site best-lines/<league>.json by the NFL props and extra-lines workflows), and the best
  * number available for a ★ pick. Pure functions.
  */
-export const SHOP_LEAGUES = ["nfl", "nba", "cbb", "nhl", "cfb"] as const;
+export const SHOP_LEAGUES = ["nfl", "nba", "cbb", "nhl", "cfb", "wcbb"] as const;
 export type ShopLeague = (typeof SHOP_LEAGUES)[number];
 
 export interface BookLine {
@@ -41,6 +41,8 @@ export interface ShopRequest {
 
 export interface BestLine {
   book: string;
+  /** Every book with this same number at this same price, `book` first. */
+  tied: string[];
   /** From the picked side (spread: that team's number; total: the total; moneyline: 0). */
   line: number;
   price: number | null;
@@ -166,8 +168,10 @@ export function bestLineFor(
   const payout = (p: number | null) => (p === null ? -1 : p > 0 ? p / 100 : 100 / -p);
   offers.sort((a, b) => better(b.line) - better(a.line) || payout(b.price) - payout(a.price));
   const dk = offers.find((o) => o.book === "draftkings");
+  const same = offers.filter((o) => o.line === offers[0].line && o.price === offers[0].price);
   return {
     book: bookName(offers[0].book),
+    tied: [...new Set(same.map((o) => bookName(o.book)))],
     line: offers[0].line,
     price: offers[0].price,
     books: offers.length,

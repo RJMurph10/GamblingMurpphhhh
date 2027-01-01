@@ -6,7 +6,7 @@
  */
 import { type LogoLeague } from "@/lib/shared/team-logos";
 import { MatchupText, PickText } from "@/components/shared/TeamText";
-import { BookLogo } from "@/components/shared/BookLogo";
+import { BookLogos } from "@/components/shared/BookLogo";
 import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { bestLineFor, type ShopLeague, type ShopRequest } from "@/lib/shared/best-lines";
@@ -149,7 +149,7 @@ export function BestBetsNow({
                           <span
                             title={`${best.books} books${best.at ? ` · as of ${new Date(best.at).toLocaleString()}` : ""}`}
                           >
-                            <BookLogo book={best.book} className="mr-1" />
+                            <BookLogos books={best.tied} />{" "}
                             <span
                               className={
                                 gain && gain > 0 ? "font-semibold text-win" : "text-foreground"
@@ -157,7 +157,7 @@ export function BestBetsNow({
                             >
                               {fmt(best.line, b.spread)}
                               {best.price !== null
-                                ? ` (${best.price > 0 ? "+" : ""}${best.price})`
+                                ? ` ${best.price > 0 ? "+" : "−"}${Math.abs(best.price)}`
                                 : ""}
                             </span>
                             {gain && gain > 0 ? <span className="text-win"> +{gain}</span> : null}

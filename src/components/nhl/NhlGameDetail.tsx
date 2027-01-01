@@ -108,7 +108,13 @@ export function NhlGameDetailView({ gameId }: { gameId: string }) {
       )}
       <GameBestBets
         bets={allBets}
-        game={{ league: "nhl", when: game.date, home: game.home.team, away: game.away.team }}
+        game={{
+          league: "nhl",
+          when: game.date,
+          home: game.home.team,
+          away: game.away.team,
+          odds: game.odds,
+        }}
         status={game.status}
         stat={nhlStat(data?.box ?? [])}
         missing={missingFrom((data?.box ?? []).flatMap((t) => t.groups.flatMap((g) => g.athletes)))}

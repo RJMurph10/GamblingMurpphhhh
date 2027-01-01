@@ -129,6 +129,16 @@ export type UpcomingPropRow = [
   ([number, number, string?][] | undefined)?,
 ];
 
+/** The best price on each side: [over, its book, under, its book, books tied on the over?, on the under?]. */
+export type BestSides = [
+  number | null,
+  string | null,
+  number | null,
+  string | null,
+  (string[] | null)?,
+  (string[] | null)?,
+];
+
 export interface UpcomingPropGame {
   id: string;
   date: string;
@@ -144,7 +154,7 @@ export interface UpcomingPropGame {
   /** "player|market" → another book's tag (FD, MGM, CZR…) where DraftKings had no price for the prop. */
   bk?: Record<string, string>;
   /** "player|market" → the best over and under price across the big books at this line, with each book. */
-  bp?: Record<string, [number | null, string | null, number | null, string | null]>;
+  bp?: Record<string, BestSides>;
   /**
    * NFL: DraftKings' touchdown-scorer prices (from the SportsGameOdds pull):
    * [player, team abbr, anytime, first TD, 2+ TDs, last TD, then where each of those opened (the first

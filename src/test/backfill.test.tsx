@@ -41,14 +41,14 @@ describe("picks filled in on finished games", () => {
     expect(bets[0]).toMatchObject({ stars: 2, label: "Best bet", backtest: true, result: "win" });
     render(<GameBestBets bets={bets} status="final" />);
     openBets();
-    expect(screen.getByText("Evan Mobley under 1.5 blocks (−120)")).toBeTruthy();
+    expect(screen.getByText("Evan Mobley under 1.5 blocks")).toBeTruthy();
     expect(screen.getByText("Finished with 1")).toBeTruthy();
     expect(screen.getByText("Backtest")).toBeTruthy();
     expect(screen.getByText("win")).toBeTruthy();
   });
   it("writes game bets like the live ones and lets a posted pick win", () => {
     expect(backfillBets([spread], "nfl", [])[0]).toMatchObject({
-      text: "IND +7.5 (−110)",
+      text: "IND +7.5",
       stars: 2,
     });
     const posted = { key: "spread", stars: 2, text: "IND +8.5" } as GameBet;
@@ -96,7 +96,7 @@ describe("picks filled in on finished games", () => {
       [{ id: "9", player: "B Player", market: "Rec yds" } as never],
       "9",
     );
-    expect(got.map((b) => b.text)).toEqual(["A Player under 42.5 receiving yards (−114)"]);
+    expect(got.map((b) => b.text)).toEqual(["A Player under 42.5 receiving yards"]);
     expect(got[0]).toMatchObject({ backtest: true, stars: 2, result: "win", actual: 22 });
   });
 });

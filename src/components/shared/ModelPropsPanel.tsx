@@ -1,4 +1,5 @@
 /** A league's model props: who qualifies now, then each group's live record beside its backtest, 1 unit a bet. */
+import { PropPrice } from "@/components/shared/WhereToBet";
 import { MatchupText } from "@/components/shared/TeamText";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -61,7 +62,10 @@ function PickRow({
       </div>
       <div className="shrink-0 text-right">
         <p className="text-sm">
-          Under {p.line} <span className="font-mono text-[11px] text-mute">{odds(p.price)}</span>
+          Under {p.line}{" "}
+          <span className="font-mono text-[11px] text-mute">
+            <PropPrice league={league} when={p.date} bet={p} price={p.price} books="DraftKings" />
+          </span>
         </p>
         <p className={`font-mono text-[11px] ${p.result ? color : "text-faint"}`}>
           {p.result === "void"

@@ -19,14 +19,12 @@ import {
 
 const units = (u: number) => `${u >= 0 ? "+" : ""}${u.toFixed(1)}u`;
 const pct = (r: number) => `${r >= 0 ? "+" : ""}${(100 * r).toFixed(1)}%`;
-const price = (p: number | null) => (p == null ? "" : p > 0 ? ` (+${p})` : ` (${p})`);
 
 function pickText(p: PllPick, away?: PllTeam, home?: PllTeam) {
-  const [, side, line, pr] = p;
-  if (side === "over" || side === "under")
-    return `${side === "over" ? "Over" : "Under"} ${line}${price(pr)}`;
+  const [, side, line] = p;
+  if (side === "over" || side === "under") return `${side === "over" ? "Over" : "Under"} ${line}`;
   const t = side === "home" ? home : away;
-  return `${t?.short ?? (side === "home" ? "Home" : "Away")} moneyline${price(pr)}`;
+  return `${t?.short ?? (side === "home" ? "Home" : "Away")} moneyline`;
 }
 
 const pllStars = (rule: string, tier: string) => {

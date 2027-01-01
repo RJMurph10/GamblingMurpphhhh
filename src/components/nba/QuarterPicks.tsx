@@ -1,7 +1,7 @@
 /** NBA 1st-quarter player props: the tracked picks, and whether betting early beats waiting. */
 import { useState } from "react";
 import { Panel, PanelHeader } from "@/components/shared/booth";
-import { BookLogo } from "@/components/shared/BookLogo";
+import { BookPrice } from "@/components/shared/BookLogo";
 import { AbbrLogo } from "@/components/shared/TeamText";
 import {
   quarterBet,
@@ -35,8 +35,10 @@ function Pick({ p, now }: { p: NbaQuarterPick; now: number }) {
       </div>
       <div className="shrink-0 text-right">
         <p className={`text-sm ${tone}`}>
-          {quarterBet(p)} <span className="font-mono text-[11px] text-mute">{odds(p.price)}</span>{" "}
-          <BookLogo book={p.book} />
+          {quarterBet(p)}{" "}
+          <span className="font-mono text-[11px] text-mute">
+            <BookPrice book={p.book}>{odds(p.price)}</BookPrice>
+          </span>
         </p>
         <p className="font-mono text-[10px] text-faint">{status}</p>
       </div>

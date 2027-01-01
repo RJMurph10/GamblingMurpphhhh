@@ -107,7 +107,13 @@ export function MlbGameDetailView({ gameId }: { gameId: string }) {
       {game.status === "live" ? <MlbLiveScoreboard game={game} /> : <Header game={game} />}
       <GameBestBets
         bets={bets}
-        game={{ league: "mlb", when: game.date, home: game.home.team, away: game.away.team }}
+        game={{
+          league: "mlb",
+          when: game.date,
+          home: game.home.team,
+          away: game.away.team,
+          odds: game.odds,
+        }}
         status={game.status}
       />
       {/* one column per tab (Props joined later: five didn't fit four columns and wrapped) */}

@@ -56,6 +56,6 @@ describe("college baseball dashboard tables", () => {
     expect(cells[4].className).toMatch(/text-loss/);
     expect(cells[5].textContent).toBe("9.5");
     expect(cells[5].className).toMatch(/text-win/); // 15 runs, over
-    expect(cells[6].textContent).toMatch(/North Carolina ML -154/);
+    expect(cells[6].textContent).toMatch(/North Carolina ML/);
   });
 });

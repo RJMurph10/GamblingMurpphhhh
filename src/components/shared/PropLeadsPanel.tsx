@@ -1,4 +1,5 @@
 /** Tracked prop leads for one league: who fits now, then each lead's live record beside its past seasons. */
+import { bookName } from "@/lib/shared/where-to-bet";
 import { MatchupText } from "@/components/shared/TeamText";
 import { leadStars } from "@/lib/shared/game-bets";
 import { useState } from "react";
@@ -49,11 +50,13 @@ function PickRow({ p }: { p: LeadPick }) {
         <p className="text-sm">
           {p.side === "under" ? "Under" : "Over"} {p.line}{" "}
           <span className="font-mono text-[11px] text-mute">
-            {p.result ? (
-              odds(p.price)
-            ) : (
-              <PropPrice league={p.league} when={p.date} bet={p} price={p.price} />
-            )}
+            <PropPrice
+              league={p.league}
+              when={p.date}
+              bet={p}
+              price={p.price}
+              books={bookName(p.book ?? "DraftKings")}
+            />
           </span>
         </p>
         <p className={`font-mono text-[11px] ${p.result ? color : "text-faint"}`}>

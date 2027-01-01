@@ -119,8 +119,8 @@ describe("college football favorites of 35+", () => {
 
     it("never offers the full-game spread for a 1st-half bet", () => {
       const [total, first] = bigFavoriteBets(now(game("scheduled", [], [])), "cfb-401");
-      expect(total!.text).toBe("ND team total over 43.5 (−115)");
-      expect(first!.text).toBe("ND 1st half −21.5 (−110)");
+      expect(total!.text).toBe("ND team total over 43.5");
+      expect(first!.text).toBe("ND 1st half −21.5");
       const home = { abbr: "ND", name: "Notre Dame Fighting Irish" };
       expect(shopOf(first!.text, "ND", home, { abbr: "SYR", name: "Syracuse Orange" })).toBeNull();
       // and the live tracker doesn't grade it on the full score

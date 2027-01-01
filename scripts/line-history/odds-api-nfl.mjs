@@ -15,6 +15,7 @@
  */
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { offer, saved } from "./best-books.mjs";
 
 const args = process.argv.slice(2);
 const opt = (n, d) => {
@@ -50,8 +51,6 @@ export const BOOKS = {
   hardrockbet: ["Hard Rock", "HR"],
 };
 
-const pay = (p) => (p > 0 ? p / 100 : 100 / -p);
-
 /** One bookmaker's priced lines: Map "player|market|line" → [player, market, line, over, under]. */
 export function linesOf(bookmaker) {
   const pairs = new Map();
@@ -82,10 +81,8 @@ export function pricesOf(body) {
   for (const [key, lines] of byBook)
     for (const [k, [name, label, line, o, u]] of lines) {
       const row = best.get(k) ?? [name, label, line, null, null, null, null];
-      if (o != null && (row[3] == null || pay(o) > pay(row[3])))
-        [row[3], row[4]] = [o, BOOKS[key][0]];
-      if (u != null && (row[5] == null || pay(u) > pay(row[5])))
-        [row[5], row[6]] = [u, BOOKS[key][0]];
+      offer(row, 3, o, BOOKS[key][0]);
+      offer(row, 5, u, BOOKS[key][0]);
       best.set(k, row);
     }
   // player / market pairs DraftKings prices on both sides (at any line)
@@ -99,7 +96,7 @@ export function pricesOf(body) {
       if (r[3] != null && r[4] != null && !have.has(`${r[0]}|${r[1]}`) && !others.has(k))
         others.set(k, [...r, BOOKS[key][1]]);
   }
-  return { props, bp: [...best.values()], others: [...others.values()] };
+  return { props, bp: [...best.values()].map(saved), others: [...others.values()] };
 }
 
 async function get(path, params = {}) {

@@ -23,14 +23,15 @@ import {
 
 const units = (u: number) => `${u >= 0 ? "+" : ""}${u.toFixed(1)}u`;
 const pctText = (r: number) => `${r >= 0 ? "+" : ""}${(100 * r).toFixed(1)}%`;
-const priceText = (p: number | null) => (p == null ? "" : p > 0 ? ` (+${p})` : ` (${p})`);
+/** A pick's price with its book, when the lines file says which. */
+const claxAt = (game: ClaxGame, p: ClaxPick) =>
+  game.odds?.provider ? { books: [game.odds.provider], price: p[3] } : undefined;
 
 function pickText(game: ClaxGame, p: ClaxPick) {
-  const [, side, line, price] = p;
-  if (side === "over" || side === "under")
-    return `${side === "over" ? "Over" : "Under"} ${line}${priceText(price)}`;
+  const [, side, line] = p;
+  if (side === "over" || side === "under") return `${side === "over" ? "Over" : "Under"} ${line}`;
   const team = side === "home" ? game.home.team : game.away.team;
-  return `${team.short || team.name} ${line > 0 ? `+${line}` : line}${priceText(price)}`;
+  return `${team.short || team.name} ${line > 0 ? `+${line}` : line}`;
 }
 
 function resultText(r: number | null) {
@@ -64,6 +65,7 @@ export function ClaxBestBets({ game }: { game: ClaxGame }) {
           stars: claxStars(p[0], p[5], record),
           label: "Best bet",
           text: pickText(game, p),
+          at: claxAt(game, p),
           why: RULES[p[0]]?.what ?? "",
           to: "/clax/model",
           result: p[4] === 1 ? "win" : p[4] === 0 ? "loss" : p[4] === 0.5 ? "push" : null,

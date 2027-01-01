@@ -63,6 +63,7 @@ export function CbbBestBetBanner({ row }: { row: CbbModelRow | null | undefined 
               when: row.game.date,
               home: row.game.home.team,
               away: row.game.away.team,
+              odds: row.game.odds,
             }
           : undefined
       }
