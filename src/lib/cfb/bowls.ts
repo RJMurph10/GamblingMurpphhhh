@@ -43,14 +43,20 @@ const BOWLS: [note: RegExp, name: string, file: string, from?: number, to?: numb
   [/san diego county credit union holiday bowl/i, "Holiday Bowl", "holiday-40", 2017, 2017],
   [/san diego county credit union holiday bowl/i, "Holiday Bowl", "holiday-petco", 2021],
   [/san diego county credit union holiday bowl/i, "Holiday Bowl", "holiday"],
+  [/directv holiday bowl/i, "Holiday Bowl", "holiday-directv"],
+  [/trust & will holiday bowl/i, "Holiday Bowl", "holiday-trust-will"],
+  [/the onion holiday bowl/i, "Holiday Bowl", "holiday-onion"],
   [/royal purple las vegas bowl/i, "Las Vegas Bowl", "las-vegas-royal-purple"],
   [/las vegas bowl presented by geico/i, "Las Vegas Bowl", "las-vegas-25"],
   [/^las vegas bowl$/i, "Las Vegas Bowl", "las-vegas-plain", 2017, 2017],
+  // the 35th, with no sponsor
+  [/^las vegas bowl$/i, "Las Vegas Bowl", "las-vegas-35", 2026, 2026],
   [/mitsubishi (motors )?las vegas bowl/i, "Las Vegas Bowl", "las-vegas-mitsubishi"],
   [/srs distribution las vegas bowl/i, "Las Vegas Bowl", "las-vegas"],
   [/franklin american.* music city bowl/i, "Music City Bowl", "music-city-franklin-20", 2017, 2017],
   [/franklin american.* music city bowl/i, "Music City Bowl", "music-city-franklin"],
   [/transperfect music city bowl/i, "Music City Bowl", "music-city"],
+  [/liberty mutual music city bowl/i, "Music City Bowl", "music-city-liberty-mutual"],
   [/new era pinstripe bowl/i, "Pinstripe Bowl", "pinstripe-new-era"],
   [/bad boy mowers pinstripe bowl/i, "Pinstripe Bowl", "pinstripe"],
   [/russell athletic bowl/i, "Russell Athletic Bowl", "pop-tarts-russell"],
@@ -68,6 +74,7 @@ const BOWLS: [note: RegExp, name: string, file: string, from?: number, to?: numb
   [/advocare.* texas bowl/i, "Texas Bowl", "texas-advocare"],
   [/academy.* texas bowl/i, "Texas Bowl", "texas-academy"],
   [/taxact texas bowl/i, "Texas Bowl", "texas"],
+  [/kinder['’]s texas bowl/i, "Texas Bowl", "texas-kinders"],
 ];
 
 /** The note without what follows a dash ("Goodyear Cotton Bowl Classic - CFP Semifinal"). */

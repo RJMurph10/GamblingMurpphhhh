@@ -49,6 +49,16 @@ describe("bowl logos", () => {
     // the Cheez-It Bowl was in Phoenix before it was in Orlando
     expect(file("CHEEZ-IT BOWL", "2018-12-27T02:00Z")).toBeUndefined();
     expect(file("CHEEZ-IT BOWL", "2020-12-29T22:30Z")).toBe("pop-tarts-cheez-it");
+    expect(file("DirecTV Holiday Bowl", "2024-12-28T01:00Z")).toBe("holiday-directv");
+    expect(file("Trust & Will Holiday Bowl", "2026-01-03T01:00Z")).toBe("holiday-trust-will");
+    expect(file("The Onion Holiday Bowl", "2026-12-28T22:00Z")).toBe("holiday-onion");
+    expect(file("Liberty Mutual Music City Bowl", "2025-12-30T22:30Z")).toBe(
+      "music-city-liberty-mutual",
+    );
+    expect(file("Kinder's Texas Bowl", "2027-01-01T00:30Z")).toBe("texas-kinders");
+    expect(file("LAS VEGAS BOWL", "2017-12-16T20:30Z")).toBe("las-vegas-plain");
+    expect(file("Las Vegas Bowl", "2026-12-31T20:45Z")).toBe("las-vegas-35");
+    expect(file("Las Vegas Bowl", "2027-12-31T20:45Z")).toBeUndefined();
   });
 
   it("has a file for every logo it names", () => {
@@ -63,17 +73,17 @@ describe("bowl logos", () => {
 
   it("keeps a sponsor's logo off the seasons it didn't have the bowl", () => {
     for (const note of [
-      "Kinder's Texas Bowl",
+      "Mercari Texas Bowl",
+      "Liberty Mutual Music City Kickoff",
       "Old El Paso Sun Bowl",
       "CAMPING WORLD INDEPENDENCE BOWL",
       "Cheez-It Citrus Bowl",
       "TAXACT CAMELLIA BOWL",
       "TransPerfect San Juan Bowl",
       "San Diego County Credit Union Poinsettia Bowl",
-      "Las Vegas Bowl",
     ]) {
       expect(bowlOf(note, "2026-12-31T19:00Z")).toBeUndefined();
-      expect(bowlName(note)).toBe(note);
+      if (/bowl/i.test(note)) expect(bowlName(note)).toBe(note);
     }
   });
 
