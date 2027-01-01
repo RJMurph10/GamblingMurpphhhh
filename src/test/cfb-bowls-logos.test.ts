@@ -68,6 +68,20 @@ describe("bowl logos", () => {
     expect(file("GameAbove Sports Bowl", "2025-12-26T18:00Z")).toBe("detroit-gameabove");
     expect(file("AWM New Orleans Bowl", "2026-12-19T17:00Z")).toBe("new-orleans-awm");
     expect(file("Ethos Citrus Bowl", "2027-01-01T18:00Z")).toBe("citrus-ethos");
+    expect(file("Military Bowl Presented by Peraton", "2022-12-28T19:00Z")).toBe(
+      "military-peraton",
+    );
+    for (const note of ["Military Bowl Presented by GoBowling.com", "Go Bowling Military Bowl"])
+      expect(file(note, "2023-12-27T19:00Z")).toBe("military-go-bowling");
+    expect(file("Freedom Mortgage Military Bowl", "2026-12-28T19:00Z")).toBe(
+      "military-freedom-mortgage",
+    );
+    expect(file("New Orleans Bowl", "2025-12-23T22:30Z")).toBe("new-orleans-2025");
+    expect(file("Hawaiʻi Bowl", "2024-12-25T01:00Z")).toBe("hawaii-2024");
+    expect(file("HAWAI'I BOWL", "2016-12-25T01:00Z")).toBe("hawaii-plain");
+    expect(file("Bahamas Bowl Presented by Atlantis Resorts", "2025-01-04T16:00Z")).toBe(
+      "bahamas-2024",
+    );
     expect(file("DirecTV Holiday Bowl", "2024-12-28T01:00Z")).toBe("holiday-directv");
     expect(file("Trust & Will Holiday Bowl", "2026-01-03T01:00Z")).toBe("holiday-trust-will");
     expect(file("The Onion Holiday Bowl", "2026-12-28T22:00Z")).toBe("holiday-onion");
@@ -97,7 +111,6 @@ describe("bowl logos", () => {
       "Old El Paso Sun Bowl",
       "CAMPING WORLD INDEPENDENCE BOWL",
       "New Orleans Bowl",
-      "Freedom Mortgage Military Bowl",
       "TAXACT CAMELLIA BOWL",
       "TransPerfect San Juan Bowl",
       "San Diego County Credit Union Poinsettia Bowl",

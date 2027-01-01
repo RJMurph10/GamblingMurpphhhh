@@ -86,6 +86,7 @@ const BOWLS: [note: RegExp, name: string, file: string, from?: number, to?: numb
   [/makers wanted bahamas bowl/i, "Bahamas Bowl", "bahamas-makers-wanted"],
   [/^bahamas bowl$/i, "Bahamas Bowl", "bahamas-2021", 2020, 2021],
   [/hometown lenders bahamas bowl/i, "Bahamas Bowl", "bahamas-hometown"],
+  [/^bahamas bowl presented by atlantis/i, "Bahamas Bowl", "bahamas-2024"],
   // Phoenix's bowl
   [/^buffalo wild wings bowl/i, "Buffalo Wild Wings Bowl", "phoenix-buffalo-wild-wings"],
   [/ticketcity cactus bowl/i, "Cactus Bowl", "phoenix-ticketcity"],
@@ -104,14 +105,21 @@ const BOWLS: [note: RegExp, name: string, file: string, from?: number, to?: numb
   [/sheraton hawai.?i bowl/i, "Hawai'i Bowl", "hawaii-sheraton-2013", 2012, 2013],
   [/sheraton hawai.?i bowl/i, "Hawai'i Bowl", "hawaii-sheraton", 2025],
   [/^hawai.?i bowl$/i, "Hawai'i Bowl", "hawaii-plain", 2014, 2017],
+  [/^hawai.?i bowl$/i, "Hawai'i Bowl", "hawaii-2024", 2024, 2024],
   [/sofi hawai.?i bowl/i, "Hawai'i Bowl", "hawaii-sofi-2018", 2018, 2018],
   [/sofi hawai.?i bowl/i, "Hawai'i Bowl", "hawaii-sofi-2019"],
   [/easypost hawai.?i bowl/i, "Hawai'i Bowl", "hawaii-easypost", 2022],
   [/^military bowl/i, "Military Bowl", "military-2013", 2010, 2013],
   [/^military bowl.*northrop/i, "Military Bowl", "military-10th", 2017, 2017],
   [/^military bowl.*northrop/i, "Military Bowl", "military-northrop-grumman"],
+  [/^military bowl.*peraton/i, "Military Bowl", "military-peraton"],
+  [/^military bowl.*go ?bowling/i, "Military Bowl", "military-go-bowling"],
+  [/go bowling military bowl/i, "Military Bowl", "military-go-bowling"],
+  [/freedom mortgage military bowl/i, "Military Bowl", "military-freedom-mortgage"],
   [/r\+l carriers new orleans bowl/i, "New Orleans Bowl", "new-orleans-rl-carriers"],
   [/awm new orleans bowl/i, "New Orleans Bowl", "new-orleans-awm"],
+  // no sponsor that year
+  [/^new orleans bowl$/i, "New Orleans Bowl", "new-orleans-2025", 2025, 2025],
   [/kinder['’]s texas bowl/i, "Texas Bowl", "texas-kinders"],
 ];
 
