@@ -74,7 +74,16 @@ const LIGHT_LINE = 287.48;
 const LAST_WEEK = 18;
 
 /** Lookups from nflverse's rows. Every one takes the week being bet and reads earlier weeks only. */
-export function nflContext({ games, snaps, stats, rosters, injuries, players }) {
+export function nflContext({
+  games,
+  snaps,
+  stats,
+  rosters,
+  injuries,
+  players,
+  /** Teams that rested in week 18 (scripts/nfl/final-week.mjs), nflverse abbreviations. */
+  rested = new Set(),
+}) {
   const byPfr = new Map(players.filter((p) => p.pfr_id).map((p) => [p.pfr_id, p]));
   const weightOf = new Map(players.map((p) => [p.gsis_id, Number(p.weight) || 0]));
   const game = new Map(games.filter((g) => g.espn).map((g) => [String(parseInt(g.espn, 10)), g]));
@@ -119,6 +128,7 @@ export function nflContext({ games, snaps, stats, rosters, injuries, players }) 
   };
   return {
     game: (id) => game.get(String(id)),
+    resting: (t, wk) => wk === LAST_WEEK && rested.has(t),
     player(t, name, wk) {
       const rows = (roster.get(`${t}|${norm(name)}`) ?? []).filter((r) => Number(r.week) <= wk);
       const r = rows.sort((a, b) => a.week - b.week).at(-1);
@@ -132,6 +142,8 @@ export function nflContext({ games, snaps, stats, rosters, injuries, players }) 
       let n = 0;
       for (const w of weeks.reverse()) {
         if (mine.has(w)) break;
+        // sitting out week 18 by choice isn't missing a game
+        if (w === LAST_WEEK && rested.has(t)) continue;
         n += 1;
       }
       return n;
@@ -222,7 +234,11 @@ export function nflLeads(g, [name, abbr, market, line, over, under], ctx, histor
   const spread = s.spread_line === "" ? null : Number(s.spread_line) * (road ? -1 : 1); // + = favored
   const p = ctx.player(t, name, wk);
   const out = [];
+  // week 18 resting team: the backup backs take the starter's work, so the backs' unders stop
+  // (2002-25: the second and third backs went over what they'd averaged 64-45; research/nfl/week18)
+  const fillIn = (p?.pos === "RB" || p?.pos === "FB") && ctx.resting(t, wk);
   const add = (lead, side, note, lo = -200, hi = 200) => {
+    if (fillIn && side === "under") return;
     const price = side === "under" ? under : over;
     if (priced(price, lo, hi)) out.push([lead, side, price, note]);
   };
@@ -421,7 +437,7 @@ async function csv(url, keep) {
   return parseCsv((url.endsWith(".gz") ? gunzipSync(buf) : buf).toString("utf8"), keep);
 }
 
-async function loadNfl(season) {
+async function loadNfl(season, finalWeek) {
   const f = (tag, file) => `${VERSE}/${tag}/${file}.csv.gz`;
   const [games, snaps, stats, rosters, injuries, players] = await Promise.all([
     csv("https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv", [
@@ -463,6 +479,11 @@ async function loadNfl(season) {
     rosters,
     injuries,
     players,
+    rested: new Set(
+      Object.entries(finalWeek?.teams ?? {})
+        .filter(([, x]) => x.resting)
+        .map(([t]) => team(t)),
+    ),
   });
 }
 
@@ -541,7 +562,10 @@ async function main() {
       let leadsOf = null;
       if (games.some((g) => Date.parse(g.date) > clock.getTime() && g.props?.length)) {
         if (league === "nfl") {
-          const ctx = await loadNfl(nflSeason);
+          const ctx = await loadNfl(
+            nflSeason,
+            await readJson(join(site, "nfl", `final-week-${nflSeason}.json`), null),
+          );
           const rows = historyOf(finished);
           const results = (n, m, d) =>
             rows(n, m, d)
