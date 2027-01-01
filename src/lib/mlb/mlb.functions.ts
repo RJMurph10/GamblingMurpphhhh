@@ -1,7 +1,13 @@
 import { etDays, gameFirst, scheduleFirst } from "@/lib/shared/snapshots.server";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { fetchMlbClosingLines, fetchMlbGameDetail, fetchMlbDays, fetchMlbSchedule } from "./mlb.server";
+import {
+  fetchMlbClosingLines,
+  fetchMlbGameDetail,
+  fetchMlbDays,
+  fetchMlbPlayers,
+  fetchMlbSchedule,
+} from "./mlb.server";
 import { withStoredOpeners } from "./openers.server";
 import { fetchWrigleyWind } from "./wrigley.server";
 import { fetchMlbWeather, fetchMlbPastWeather } from "./weather.server";
@@ -22,6 +28,11 @@ export const getMlbGameDetail = createServerFn({ method: "GET" })
   .handler(async ({ data }) =>
     gameFirst("mlb", data.gameId, () => fetchMlbGameDetail(data.gameId)),
   );
+
+/** A club's roster now with each player's season so far. */
+export const getMlbPlayers = createServerFn({ method: "GET" })
+  .inputValidator((data) => z.object({ teamId: z.string(), season: z.number() }).parse(data))
+  .handler(async ({ data }) => fetchMlbPlayers(data.teamId, data.season));
 
 /** Closing lines for up to 20 finished games (one month per call). */
 export const getMlbClosingLines = createServerFn({ method: "POST" })

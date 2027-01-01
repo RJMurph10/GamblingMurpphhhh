@@ -7,6 +7,8 @@ import type { MlbGame, MlbTeamRef } from "@/lib/mlb/mlb";
 
 /** Past seasons with saved games, newest first. */
 export const MLB_PAST_SEASONS = Array.from({ length: 16 }, (_, i) => String(2025 - i));
+/** The last season whose players and rosters are on file (public/data/past-teams/mlb); ESPN has later ones. */
+export const MLB_STATS_THROUGH = 2026;
 /** Seasons whose saved lines stop before the season's end. */
 export const MLB_LINES_NOTE: Record<string, string> = { "2025": "lines through Aug 16" };
 

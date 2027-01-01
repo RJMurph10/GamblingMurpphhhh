@@ -11,7 +11,7 @@ import type {
   TeamSideTotals,
 } from "@/lib/shared/espn-teams-players.server";
 
-export type PastTeamLeague = "nfl" | "cfb" | "nba" | "wnba" | "cbb" | "wcbb";
+export type PastTeamLeague = "nfl" | "cfb" | "nba" | "wnba" | "cbb" | "wcbb" | "nhl" | "mlb";
 
 /** [ESPN id, name, number, position, class or college, 1 if he's on a team this season]. */
 export type PastPerson = [string, string, string, string, string, 0 | 1];
@@ -46,6 +46,24 @@ export interface PastHoopsTeam {
   rank: N[];
   /** [place in the roster, games, starts, min, pts, reb, ast, stl, blk, FG%, 3P%], by points. */
   players: [number, number, number, ...N[]][];
+  roster: PastPerson[];
+}
+
+export interface PastNhlTeam {
+  g: number;
+  /** [place in the roster, GP, G, A, PTS, +/-, SOG, TOI], by points. */
+  skaters: [number, number, ...N[]][];
+  /** [place in the roster, GP, W, L, OTL, SV%, GAA, SO], by games. */
+  goalies: [number, number, ...N[]][];
+  roster: PastPerson[];
+}
+
+export interface PastMlbTeam {
+  g: number;
+  /** [place in the roster, GP, AB, R, H, HR, RBI, BB, SO, SB, AVG, OBP, SLG], by plate appearances. */
+  bat: [number, number, ...N[]][];
+  /** [place in the roster, GP, GS, W, L, SV, outs, SO, BB, ERA, WHIP], by innings. */
+  pit: [number, number, ...N[]][];
   roster: PastPerson[];
 }
 
@@ -147,7 +165,7 @@ export function pastFootballRoster(t: PastFootballTeam): LiveRosterPlayer[] {
 }
 
 /** One team's past season, or null when there's none on file. */
-export function usePastTeam<T extends PastFootballTeam | PastHoopsTeam>(
+export function usePastTeam<T extends PastFootballTeam | PastHoopsTeam | PastNhlTeam | PastMlbTeam>(
   league: PastTeamLeague,
   season: string | number,
   team: string,

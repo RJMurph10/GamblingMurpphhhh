@@ -4,6 +4,7 @@
  * empty: no sample games, scores or odds are ever substituted, and a missing line stays missing.
  */
 import {
+  canonAbbr,
   nhlHeadshot,
   nhlLogoFor,
   type NhlBoxGroup,
@@ -772,11 +773,31 @@ export function parseNhlSummary(json: any, gameId: string): NhlGameDetail | null
   return { game, plays, teamStats, box, injuries };
 }
 
+/**
+ * ESPN's id for a past-season game saved without one, "nhl-20190410-CBJ-TB" (day, road team, home team):
+ * that day's scoreboard has the match.
+ */
+export async function espnIdOfPastNhlGame(gameId: string): Promise<string | undefined> {
+  const m = /^nhl-(\d{8})-([A-Z]+)-([A-Z]+)$/.exec(gameId);
+  if (!m) return undefined;
+  // the Coyotes were PHX through 2013-14
+  const canon = (a: string) => (a === "PHX" ? "ARI" : canonAbbr(a));
+  const json = await fetchJson(`${SITE}/scoreboard?dates=${m[1]}&limit=100`);
+  const teamsOf = (e: any) =>
+    (e?.competitions?.[0]?.competitors ?? []).map((c: any) => canon(String(c?.team?.abbreviation ?? "")));
+  const found = (json?.events ?? []).find((e: any) => {
+    const t = teamsOf(e);
+    return t.includes(m[2]) && t.includes(m[3]);
+  });
+  return found?.id ? String(found.id) : undefined;
+}
+
 /** Play-by-play, box score and team stats for one game (15 s while live; finished games kept). */
 export function fetchNhlGameDetail(gameId: string): Promise<NhlGameDetail | null> {
   const load = () =>
-    cached(`game-${gameId}`, 15_000, async () =>
-      parseNhlSummary(await fetchJson(`${SITE}/summary?event=${gameId}`), gameId),
-    );
+    cached(`game-${gameId}`, 15_000, async () => {
+      const id = gameId.startsWith("nhl-") ? await espnIdOfPastNhlGame(gameId) : gameId;
+      return id ? parseNhlSummary(await fetchJson(`${SITE}/summary?event=${id}`), id) : null;
+    });
   return finalCached(`nhl-game-v1-${gameId}`, load, (d) => d?.game.status === "final");
 }

@@ -2,12 +2,14 @@
 Past seasons' team stats, player stats and rosters for the team pages' Stats and Roster tabs:
 public/data/past-teams/<league>/<season>.json, one entry per team.
 
-    python3 scripts/teams/past-teams.py <folder of downloads> [nfl cfb nba wnba cbb wcbb]
+    python3 scripts/teams/past-teams.py <folder of downloads> [nfl cfb nba wnba cbb wcbb nhl mlb]
 
-Sources (all keyed by ESPN's ids):
+Sources (ESPN's player ids, except the NHL's and MLB's own):
 - NFL: nflverse's weekly stats, weekly rosters and play-by-play (CC BY 4.0). Regular season.
 - College football: ESPN box scores and rosters saved by sportsdataverse (cfbfastR-cfb-data); 2013's rosters
   from cfbfastR-data, whose ESPN copy is mostly empty. Every game, bowls too.
+- NHL: the league's box scores saved by sportsdataverse (fastRhockey-nhl-data). Regular season.
+- MLB: the league's box scores, fetched first by mlb-box.py. Regular season.
 - Basketball: ESPN box scores saved by sportsdataverse. The pros' regular season; college's every game.
 The download addresses are in urls() (--urls prints them).
 """
@@ -38,6 +40,11 @@ def urls():
         yield f"{nv}/stats_team/stats_team_week_{y}.parquet", f"nfl_tw_{y}.parquet"
         yield f"{nv}/weekly_rosters/roster_weekly_{y}.parquet", f"nfl_wr_{y}.parquet"
         yield f"{nv}/pbp/play_by_play_{y}.parquet", f"pbp_{y}.parquet"
+    for y in range(2012, 2027):
+        for k in ("skater_box", "goalie_box", "rosters", "schedules", "shots_by_period"):
+            f = {"schedules": "nhl_schedule"}.get(k, k)
+            yield (f"{raw}/fastRhockey-nhl-data/main/nhl/{k}/parquet/{f}_{y}.parquet",
+                   f"nhl_{'sbp' if k == 'shots_by_period' else k}_{y}.parquet")
     for name, tag, y0 in HOOPS_FILES:
         for y in range(y0, 2028):
             yield f"{sv}/{tag}_player_boxscores/player_box_{y}.parquet", f"{name}_p_{y}.parquet"
@@ -419,6 +426,96 @@ def hoops(src, league, name, seasons, label, regular_only, key):
         save(league, label(y), out)
 
 
+# ---------------------------------------------------------------- NHL
+def nhl(src):
+    fix = {"TBL": "TB", "NJD": "NJ", "LAK": "LA", "SJS": "SJ", "UTA": "UTAH", "PHX": "ARI"}
+    for y in range(2012, 2027):
+        sched = pd.read_parquet(src(f"nhl_schedules_{y}"))
+        reg = set(sched[sched.game_type == "R"].game_id)
+        read = lambda k: pd.read_parquet(src(f"nhl_{k}_{y}"))
+        sk, go = (d[d.game_id.isin(reg)].copy() for d in (read("skater_box"), read("goalie_box")))
+        mins = lambda s: s.fillna("0:00").str.split(":").map(lambda v: int(v[0]) + int(v[1]) / 60)
+        names = read("rosters").drop_duplicates("player_id", keep="last").set_index("player_id").full_name
+        for d in (sk, go):
+            d["min"] = mins(d.toi)
+            d["pid"] = d.player_id.astype(str)
+            d["abbr"] = d.team_abbrev.replace(fix)
+        sk, go = sk[sk["min"] > 0], go
+        played = go[go["min"] > 0].copy()
+        alone = played.groupby(["game_id", "abbr"]).pid.transform("size") == 1
+        played["so"] = (alone & (played.goals_against == 0)).astype(int)
+        for c, k in (("w", "W"), ("l", "L"), ("o", "O")):
+            played[c] = (played.decision == k).astype(int)
+        out = {}
+        for abbr in sorted(sk.abbr.unique()):
+            people = People(set())
+            a, b, dressed = sk[sk.abbr == abbr], played[played.abbr == abbr], go[go.abbr == abbr]
+            every = pd.concat([a[["pid", "player_id", "player_name", "sweater_number", "position", "game_date"]],
+                               dressed.assign(position="G")[["pid", "player_id", "player_name", "sweater_number",
+                                                             "position", "game_date"]]])
+            latest = every.sort_values("game_date").drop_duplicates("pid", keep="last")
+            latest["name"] = latest.player_id.map(names).fillna(latest.player_name)
+            usual = every.groupby("pid").position.agg(lambda c: c.mode().iloc[0])
+            pos = {"L": "LW", "R": "RW"}
+            for x in latest.sort_values("name").itertuples():
+                people.add(x.pid, x.name, x.sweater_number, pos.get(usual[x.pid], usual[x.pid]))
+            g = a.groupby("pid")
+            t = g[["goals", "assists", "points", "plus_minus", "shots_on_goal"]].sum()
+            rows = [[people[i], int(g.size()[i]), *[num(v) for v in t.loc[i]],
+                     num(round(g["min"].mean()[i], 1))] for i in t.index]
+            h = b.groupby("pid")
+            v = h[["w", "l", "o", "saves", "shots_against", "goals_against", "min", "so"]].sum()
+            keep = [[people[i], int(h.size()[i]), int(x.w), int(x.l), int(x.o),
+                     num(round(x.saves / x.shots_against, 3)) if x.shots_against else None,
+                     num(round(60 * x.goals_against / x["min"], 2)), int(x.so)] for i, x in v.iterrows()]
+            out[abbr] = {"g": a.game_id.nunique(), "skaters": sorted(rows, key=lambda q: (-q[4], -q[2])),
+                         "goalies": sorted(keep, key=lambda q: -q[1]), "roster": people.rows}
+        save("nhl", f"{y - 1}-{str(y)[2:]}", out)
+
+
+# ---------------------------------------------------------------- MLB
+MLB_ID = {108: "LAA", 109: "ARI", 110: "BAL", 111: "BOS", 112: "CHC", 113: "CIN", 114: "CLE", 115: "COL",
+          116: "DET", 117: "HOU", 118: "KC", 119: "LAD", 120: "WSH", 121: "NYM", 133: "ATH", 134: "PIT",
+          135: "SD", 136: "SEA", 137: "SF", 138: "STL", 139: "TB", 140: "TEX", 141: "TOR", 142: "MIN",
+          143: "PHI", 144: "ATL", 145: "CHW", 146: "MIA", 147: "NYY", 158: "MIL"}
+
+
+def mlb(src):
+    """From mlb-box.py's files: every regular-season box score, added up by club."""
+    import pickle
+    bats = ["gp", "pa", "ab", "r", "h", "b2", "b3", "hr", "rbi", "bb", "so", "sb", "hbp", "sf"]
+    arms = ["gp", "gs", "w", "l", "sv", "outs", "h", "r", "er", "bb", "so", "hr"]
+    for y in range(2010, 2027):
+        rows = [x[1:] for x in pickle.load(open(src("x").replace("x.parquet", f"mlb/{y}.pkl"), "rb")) if x[0] == "P"]
+        d = pd.DataFrame(rows, columns=["game", "day", "id", "name", "no", "pos", "played", "club", "bat", "pit"])
+        d["pid"] = d.id.astype(str)
+        d["usual"] = d.played.map(lambda v: next((p for p in v if p not in ("PH", "PR")), None))
+        out = {}
+        for club, c in d.groupby("club"):
+            people = People(set())
+            latest = c.sort_values("day").drop_duplicates("pid", keep="last")
+            # where he played most; someone who never did, as he was listed
+            usual = c[c.usual.notna()].groupby("pid").usual.agg(lambda v: v.mode().iloc[0])
+            add = lambda col, names: pd.DataFrame(c[c[col].notna()][col].tolist(), columns=names).groupby(
+                c[c[col].notna()].pid.values).sum()
+            b, p = add("bat", bats), add("pit", arms)
+            starts = lambda i: i in p.index and p.gs[i] * 2 >= p.gp[i]
+            for x in latest.sort_values("name").itertuples():
+                pos = usual.get(x.pid, x.pos)
+                people.add(x.pid, x.name, x.no, ("SP" if starts(x.pid) else "RP") if pos == "P" else pos)
+            part = lambda a, n, k=3: num(round(a / n, k)) if n else None
+            hit = [[people[i], int(x.gp), int(x.ab), int(x.r), int(x.h), int(x.hr), int(x.rbi), int(x.bb), int(x.so),
+                    int(x.sb), part(x.h, x.ab), part(x.h + x.bb + x.hbp, x.ab + x.bb + x.hbp + x.sf),
+                    part(x.h + x.b2 + 2 * x.b3 + 3 * x.hr, x.ab), x.pa]
+                   for i, x in b.iterrows() if x.pa and people.rows[people[i]][3] not in ("SP", "RP")]
+            arm = [[people[i], int(x.gp), int(x.gs), int(x.w), int(x.l), int(x.sv), int(x.outs), int(x.so), int(x.bb),
+                    part(27 * x.er, x.outs, 2), part(3 * (x.h + x.bb), x.outs, 2)] for i, x in p.iterrows() if x.gp]
+            out[MLB_ID[club]] = {
+                "g": int(c[c.bat.notna()].game.nunique()), "bat": [q[:-1] for q in sorted(hit, key=lambda q: -q[-1])],
+                "pit": sorted(arm, key=lambda q: -q[6]), "roster": people.rows}
+        save("mlb", y, out)
+
+
 def saved_abbrs(league, label):
     def read(y):
         rows = json.load(open(os.path.join(DATA, league, "seasons", f"{label(y)}.json")))
@@ -439,6 +536,8 @@ def main():
     jobs = {
         "nfl": lambda: nfl(src),
         "cfb": lambda: cfb(src),
+        "nhl": lambda: nhl(src),
+        "mlb": lambda: mlb(src),
         "nba": lambda: hoops(src, "nba", "nba", range(2023, 2027), span, True, saved_abbrs("nba", span)),
         "wnba": lambda: hoops(src, "wnba", "wnba", range(2021, 2026), str, True, saved_abbrs("wnba", str)),
         "cbb": lambda: hoops(src, "cbb", "mens", range(2020, 2027), span, False, lambda y: (None, set())),

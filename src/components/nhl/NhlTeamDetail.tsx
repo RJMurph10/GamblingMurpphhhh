@@ -1,21 +1,34 @@
 /**
  * An NHL team's page, laid out like the NFL and NBA team pages: logo and name with the record, the
- * straight-up / puck line / over-under / vs-the-line tiles, then Schedule, Stats (Team | Players)
+ * season picker, the straight-up / puck line / over-under tiles, then Schedule, Stats (Team | Players)
  * and Roster tabs.
  */
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { PageTitle, Panel, PanelHeader } from "@/components/shared/booth";
 import { LineRecordStrip, RankLabel, sideRanking } from "@/components/shared/LineRecordStrip";
+import { PastNote, PastPlayerTable, PastRoster } from "@/components/shared/PastPlayers";
+import { SeasonSelect } from "@/components/shared/SeasonSelect";
+import {
+  loadPastNhlSeason,
+  nhlLinesNote,
+  nhlPastSeasonsOf,
+  nhlSeasonLabel,
+} from "@/data/nhl/past-seasons";
+import { usePastTeam, type PastNhlTeam, type PastPerson } from "@/lib/shared/past-teams";
 import { NhlLogo } from "@/components/nhl/NhlBits";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { addGameUnits, newUnits, type TeamLineRecord } from "@/lib/shared/team-record";
 import {
+  buildStandings,
+  canonAbbr,
   divisionOf,
   hasScore,
   nhlHeadshot,
   posGroup,
   statusText,
+  teamsFromGames,
   type NhlGame,
   type NhlPlayer,
   type NhlStandingRow,
@@ -146,9 +159,9 @@ function splits(games: NhlGame[], teamId: string) {
 
 export function NhlTeamDetail({
   team,
-  games,
-  standings,
-  loading,
+  games: liveGames,
+  standings: liveStandings,
+  loading: liveLoading,
 }: {
   team: NhlTeamRef;
   games: NhlGame[];
@@ -156,6 +169,37 @@ export function NhlTeamDetail({
   loading: boolean;
 }) {
   const [tab, setTab] = useState("schedule");
+  // the season picker: this season from ESPN, past seasons from the saved closing lines
+  const current = useMemo(
+    () => nhlSeasonLabel(liveGames.find((g) => g.part === "reg")?.date ?? Date.now()),
+    [liveGames],
+  );
+  const [picked, setSeason] = useState<string | null>(null);
+  const season = picked ?? current;
+  const past = season !== current;
+  const pastQ = useQuery({
+    queryKey: ["nhl-past-season", season, liveGames.length > 0],
+    queryFn: () => loadPastNhlSeason(season, teamsFromGames(liveGames)),
+    staleTime: Infinity,
+    enabled: past,
+  });
+  const pastStandings = useMemo(
+    () => (past ? buildStandings(pastQ.data ?? []).filter((r) => r.gp > 0) : []),
+    [past, pastQ.data],
+  );
+  const games = useMemo(
+    () => (past ? (pastQ.data ?? []) : liveGames),
+    [past, pastQ.data, liveGames],
+  );
+  const standings = past ? pastStandings : liveStandings;
+  const loading = past ? pastQ.isLoading : liveLoading;
+  // a past season's stats and roster are saved files; this season's are ESPN's
+  const pastTeam = usePastTeam<PastNhlTeam>(
+    "nhl",
+    season,
+    canonAbbr(team.abbr),
+    past && tab !== "schedule",
+  );
   const row = standings.find((r) => r.teamId === team.id);
   const division = divisionOf(team.abbr);
   const teamGames = useMemo(
@@ -200,6 +244,20 @@ export function NhlTeamDetail({
         </div>
       </div>
 
+      <SeasonSelect
+        value={season}
+        onChange={(v) => {
+          setSeason(v);
+          setTab("schedule");
+        }}
+        options={[current, ...nhlPastSeasonsOf(team.abbr).filter((y) => y !== current)].map(
+          (y) => ({
+            value: y,
+            label: `${y} Season`,
+          }),
+        )}
+      />
+
       <LineRecordStrip record={record} spreadLabel="Puck line" unit="goals" ranking={ranking} />
 
       <Tabs value={tab} onValueChange={setTab} className="mt-6">
@@ -218,22 +276,44 @@ export function NhlTeamDetail({
           <Panel padded={false}>
             <PanelHeader
               title="Schedule"
-              aside={<span className="label-mono">ESPN · this season</span>}
+              aside={
+                <span className="label-mono">
+                  {past
+                    ? [season, nhlLinesNote(season) || "closing lines"].join(" · ")
+                    : `${current} · ESPN`}
+                </span>
+              }
             />
             <Schedule team={team} games={teamGames} loading={loading} />
           </Panel>
         </TabsContent>
         <TabsContent value="stats" className="mt-5">
-          <StatsTab team={team} row={row} all={standings} games={games} split={split} />
+          <StatsTab
+            key={season}
+            team={team}
+            row={row}
+            all={standings}
+            games={games}
+            split={split}
+            players={
+              past ? (
+                <PastPlayers data={pastTeam.team} loading={pastTeam.isLoading} season={season} />
+              ) : undefined
+            }
+          />
         </TabsContent>
         <TabsContent value="roster" className="mt-5">
-          <Panel padded={false}>
-            <PanelHeader
-              title="Roster"
-              aside={<span className="label-mono">ESPN · current roster</span>}
-            />
-            <Roster team={team} />
-          </Panel>
+          {past ? (
+            <PastNhlRoster data={pastTeam.team} loading={pastTeam.isLoading} season={season} />
+          ) : (
+            <Panel padded={false}>
+              <PanelHeader
+                title="Roster"
+                aside={<span className="label-mono">ESPN · current roster</span>}
+              />
+              <Roster team={team} />
+            </Panel>
+          )}
         </TabsContent>
       </Tabs>
     </>
@@ -261,12 +341,15 @@ function StatsTab({
   all,
   games,
   split,
+  players,
 }: {
   team: NhlTeamRef;
   row: NhlStandingRow | undefined;
   all: NhlStandingRow[];
   games: NhlGame[];
   split: { home: string; road: string };
+  /** A past season's players, in place of this season's. */
+  players?: ReactNode;
 }) {
   const [view, setView] = useState<"team" | "players">("team");
   const rating = useMemo(() => {
@@ -364,7 +447,7 @@ function StatsTab({
           <Metric label="Road" value={split.road} sub="W-L-OTL" />
         </div>
       ) : (
-        <PlayerStats team={team} />
+        (players ?? <PlayerStats team={team} />)
       )}
     </div>
   );
@@ -591,6 +674,87 @@ function PlayerLink({ player: p }: { player: NhlPlayer }) {
       />
       {p.name}
     </Link>
+  );
+}
+
+/** A past player's name, linked when ESPN lists one player by that name now. */
+function usePastName() {
+  const q = useNhlPlayerIndex();
+  return useMemo(() => {
+    const ids = new Map<string, string | null>();
+    for (const p of q.data?.players ?? []) ids.set(p.name, ids.has(p.name) ? null : p.id);
+    return (person: PastPerson) => {
+      const id = ids.get(person[1]);
+      if (!id) return <span className="font-medium">{person[1]}</span>;
+      return (
+        <Link
+          to="/nhl/players/$playerId"
+          params={{ playerId: id }}
+          className="font-medium hover:text-acc"
+        >
+          {person[1]}
+        </Link>
+      );
+    };
+  }, [q.data]);
+}
+
+type PastProps = { data: PastNhlTeam | null; loading: boolean; season: string };
+
+function PastPlayers({ data, loading, season }: PastProps) {
+  const name = usePastName();
+  if (!data)
+    return <PastNote>{loading ? "Loading player stats…" : "No stats for this season."}</PastNote>;
+  const n = (v: number | null | undefined) => (v == null ? "—" : String(v));
+  const aside = `${season} regular season`;
+  return (
+    <div className="space-y-5">
+      <PastPlayerTable
+        title="Skaters"
+        aside={aside}
+        rows={data.skaters}
+        roster={data.roster}
+        name={name}
+        cols={[
+          ["GP", (r) => n(r[1])],
+          ["G", (r) => n(r[2])],
+          ["A", (r) => n(r[3])],
+          ["PTS", (r) => n(r[4])],
+          ["+/-", (r) => (r[5] != null && r[5] > 0 ? `+${r[5]}` : n(r[5]))],
+          ["SOG", (r) => n(r[6])],
+          ["TOI", (r) => fix(r[7])],
+        ]}
+      />
+      <PastPlayerTable
+        title="Goalies"
+        aside={aside}
+        rows={data.goalies}
+        roster={data.roster}
+        name={name}
+        cols={[
+          ["GP", (r) => n(r[1])],
+          ["W-L-OT", (r) => `${n(r[2])}-${n(r[3])}-${n(r[4])}`],
+          ["SV%", (r) => (r[5] == null ? "—" : r[5].toFixed(3).replace(/^0/, ""))],
+          ["GAA", (r) => fix(r[6], 2)],
+          ["SO", (r) => n(r[7])],
+        ]}
+      />
+    </div>
+  );
+}
+
+function PastNhlRoster({ data, loading, season }: PastProps) {
+  const name = usePastName();
+  if (!data)
+    return <PastNote>{loading ? "Loading roster…" : "No roster for this season."}</PastNote>;
+  return (
+    <PastRoster
+      roster={data.roster}
+      games={new Map([...data.skaters, ...data.goalies].map((r) => [r[0], r[1]]))}
+      order={(p) => POS_ORDER[posGroup(p)]}
+      aside={`${season} season`}
+      name={name}
+    />
   );
 }
 
