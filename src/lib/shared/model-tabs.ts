@@ -47,9 +47,33 @@ export interface GameQuote {
   spreadOddsAway?: number | null;
   overOdds?: number | null;
   underOdds?: number | null;
+  /** The same book's opening line, for a pick still at that number. */
+  open?: Omit<GameQuote, "open" | "provider"> | null;
 }
+/** A basketball game's line and its opener together. */
+export const hoopsQuote = (g: {
+  odds?: GameQuote | null;
+  open?: GameQuote["open"];
+}): GameQuote | null => (g.odds || g.open ? { ...g.odds, open: g.open ?? g.odds?.open } : null);
+
 /** ESPN's feed has been DraftKings since the 2026 seasons; older games came from several books and don't say which. */
 const DRAFTKINGS_FROM = "2026-04";
+
+/** A line's price on a pick's side, while it's at the pick's number. */
+function sidePrice(
+  o: Omit<GameQuote, "open"> | null | undefined,
+  p: { market: LineMarket; side: string; line: number | null },
+): number | null | undefined {
+  if (!o) return null;
+  const home = p.side === "home";
+  if (p.market === "moneyline") return home ? o.mlHome : o.mlAway;
+  if (p.market === "total") {
+    if (p.line !== o.total) return null;
+    return p.side === "over" ? o.overOdds : p.side === "under" ? o.underOdds : null;
+  }
+  if (o.spread == null || p.line !== (home ? o.spread : -o.spread)) return null;
+  return home ? o.spreadOddsHome : o.spreadOddsAway;
+}
 
 /** The book a pick's number is from, with its price for that side while it still has the same number. */
 export function quoteOf(
@@ -60,27 +84,8 @@ export function quoteOf(
   const named = bookKey(odds?.provider) ? odds!.provider! : undefined;
   const book = named ?? (when >= DRAFTKINGS_FROM ? "DraftKings" : undefined);
   if (!book) return undefined;
-  const o = odds ?? {};
-  const home = p.side === "home";
-  const now =
-    p.market === "moneyline"
-      ? home
-        ? o.mlHome
-        : o.mlAway
-      : p.market === "total"
-        ? p.line === o.total
-          ? p.side === "over"
-            ? o.overOdds
-            : p.side === "under"
-              ? o.underOdds
-              : null
-          : null
-        : o.spread != null && p.line === (home ? o.spread : -o.spread)
-          ? home
-            ? o.spreadOddsHome
-            : o.spreadOddsAway
-          : null;
-  return { books: [book], price: p.price ?? now ?? null };
+  const price = p.price ?? sidePrice(odds, p) ?? sidePrice(odds?.open, p) ?? null;
+  return { books: [book], price };
 }
 
 export interface LinePick {
@@ -368,6 +373,14 @@ export const footballQuote = (g: Game): GameQuote => ({
   spreadOddsAway: g.odds?.awaySpreadOdds,
   overOdds: g.odds?.overOdds,
   underOdds: g.odds?.underOdds,
+  open: {
+    spread: g.odds?.homeSpreadOpen,
+    total: g.odds?.totalOpen,
+    spreadOddsHome: g.odds?.homeSpreadOpenOdds,
+    spreadOddsAway: g.odds?.awaySpreadOpenOdds,
+    overOdds: g.odds?.overOpenOdds,
+    underOdds: g.odds?.underOpenOdds,
+  },
 });
 
 export function footballRef(g: Game): GameRef {
@@ -449,6 +462,7 @@ interface HoopsGame {
   away: HoopsSide;
   home: HoopsSide;
   odds?: GameQuote | null;
+  open?: GameQuote["open"];
   nonDivisionI?: boolean;
 }
 export interface HoopsRow {
@@ -509,6 +523,7 @@ export function hoopsRef(g: {
   away: HoopsSide;
   home: HoopsSide;
   odds?: GameQuote | null;
+  open?: GameQuote["open"];
 }): GameRef {
   return {
     id: g.id,
@@ -523,7 +538,7 @@ export function hoopsRef(g: {
     ...(g.away.team.name && g.home.team.name
       ? { names: { away: g.away.team.name, home: g.home.team.name } }
       : {}),
-    odds: g.odds,
+    odds: hoopsQuote(g),
   };
 }
 

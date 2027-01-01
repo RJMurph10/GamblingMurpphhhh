@@ -2,6 +2,7 @@
  * One WNBA game, laid out like the NBA game page: header (the live court card
  * during games), then Gamecast / Stats / Markets / Props / Information tabs.
  */
+import { hoopsQuote } from "@/lib/shared/model-tabs";
 import { AbbrLogo, TeamIcon } from "@/components/shared/TeamText";
 import { starsOf } from "@/lib/shared/star-tiers";
 import { GameBestBets, useWithBackfill } from "@/components/shared/GameBestBets";
@@ -163,7 +164,7 @@ export function WnbaGameDetailView({ gameId }: { gameId: string }) {
           when: game.date,
           home: game.home.team,
           away: game.away.team,
-          odds: game.odds,
+          odds: hoopsQuote(game),
         }}
         status={game.status}
         logo={(abbr) => {

@@ -7,7 +7,7 @@
  *     teams: { id: [abbr, name, short, nickname, color, logo, confId] },
  *     games: [[id, date, homeId, homeScore, awayId, awayScore, neutral, conf, type, line|null, note, location]] }
  *   lines: { gameId: line }  (pregame lines of live and upcoming games, yesterday through next week)
- *   opens: { gameId: [homeSpread, total] }  (their opening lines)
+ *   opens: { gameId: [homeSpread, total, home spread price, away, over, under] }  (their opening lines)
  *   ranks: { gameId: [homeRank, awayRank] }  (AP ranks on ESPN's scoreboard at game time; 0 = unranked)
  * game rows end with possessions (from the box score) and the opening [homeSpread, total]
  * line = [homeSpread, total, mlHome, mlAway, spreadOddsHome, spreadOddsAway, overOdds, underOdds]
@@ -20,7 +20,7 @@
  */
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { bestLine, openLine } from "./lines.mjs";
+import { bestLine, openOf } from "./lines.mjs";
 import { extraLineFor, loadSnapshots, teamNames } from "./extra-lines.mjs";
 
 const args = process.argv.slice(2);
@@ -63,7 +63,9 @@ const etDay = (iso) => new Date(Date.parse(iso) - 5 * 3_600_000).toISOString().s
 
 async function loggerRecord(g) {
   try {
-    return JSON.parse(await readFile(join(DATA, LEAGUE, SEASON, `${etDay(g.date)}-${g.id}.json`), "utf8"));
+    return JSON.parse(
+      await readFile(join(DATA, LEAGUE, SEASON, `${etDay(g.date)}-${g.id}.json`), "utf8"),
+    );
   } catch {
     return null;
   }
@@ -82,20 +84,6 @@ function closeOf(rec) {
   );
 }
 
-/** The opening spread and total: ESPN's own opener, else the first line the saver saw. */
-function openOf(rec) {
-  const L = rec?.lines ?? {};
-  const home = rec?.home;
-  const first = bestLine(L.open?.books, home) ?? bestLine(L.open?.scoreboard, home);
-  return (
-    openLine(L.final?.books, home) ??
-    openLine(L.close?.books, home) ??
-    openLine(L.open?.books, home) ??
-    openLine(L.open?.scoreboard, home) ??
-    (first ? [first[0], first[1]] : null)
-  );
-}
-
 async function loggerLine(g) {
   return closeOf(await loggerRecord(g));
 }
@@ -109,10 +97,15 @@ async function possessionsOf(id) {
     for (const x of t?.statistics ?? []) st[String(x?.name ?? "")] = String(x?.displayValue ?? "");
     const att = (k) => Number(String(st[k] ?? "").split("-")[1]);
     const one = (...ks) => {
-      for (const k of ks) if (st[k] !== undefined && Number.isFinite(Number(st[k]))) return Number(st[k]);
+      for (const k of ks)
+        if (st[k] !== undefined && Number.isFinite(Number(st[k]))) return Number(st[k]);
       return NaN;
     };
-    const p = att("fieldGoalsMade-fieldGoalsAttempted") - one("offensiveRebounds") + one("totalTurnovers", "turnovers") + 0.475 * att("freeThrowsMade-freeThrowsAttempted");
+    const p =
+      att("fieldGoalsMade-fieldGoalsAttempted") -
+      one("offensiveRebounds") +
+      one("totalTurnovers", "turnovers") +
+      0.475 * att("freeThrowsMade-freeThrowsAttempted");
     if (Number.isFinite(p)) each.push(p);
   }
   if (each.length !== 2) return null;
@@ -190,7 +183,8 @@ async function main() {
       for (const c of [h, a]) {
         const tm = c.team;
         // a team ESPN's conference list saved with no color: take the scoreboard's
-        if (file.teams[tm.id] && !file.teams[tm.id][4] && tm.color) file.teams[tm.id][4] = String(tm.color);
+        if (file.teams[tm.id] && !file.teams[tm.id][4] && tm.color)
+          file.teams[tm.id][4] = String(tm.color);
         if (!file.teams[tm.id])
           file.teams[tm.id] = [
             String(tm.abbreviation ?? ""),
@@ -302,7 +296,8 @@ async function main() {
   // other sources (The Odds API, SportsGameOdds) for games ESPN shows no line for: saved as snapshots in
   // props-site/extra-lines/<source>/<league>/ by .github/workflows/extra-lines.yml
   const snaps = [];
-  for (const src of ["oddsapi", "sgo"]) snaps.push(...(await loadSnapshots(join(OUT, "extra-lines", src, LEAGUE), 12)));
+  for (const src of ["oddsapi", "sgo"])
+    snaps.push(...(await loadSnapshots(join(OUT, "extra-lines", src, LEAGUE), 12)));
   let extraFinals = 0;
   let extraUpcoming = 0;
   if (snaps.length) {
@@ -320,7 +315,9 @@ async function main() {
     }
     // live and upcoming games (today and tomorrow, Eastern) with no line from ESPN
     for (const off of [0, 1]) {
-      const sb = await get(`${SITE}/scoreboard?dates=${ymd(now.getTime() - 5 * 3_600_000 + off * 86_400_000)}&groups=50&limit=1000`);
+      const sb = await get(
+        `${SITE}/scoreboard?dates=${ymd(now.getTime() - 5 * 3_600_000 + off * 86_400_000)}&groups=50&limit=1000`,
+      );
       for (const e of sb?.events ?? []) {
         const comp = e?.competitions?.[0];
         if (!comp || comp.status?.type?.completed) continue;
@@ -329,7 +326,12 @@ async function main() {
         const h = side("home");
         const a = side("away");
         if (!h || !a) continue;
-        const tn = (t) => ({ abbr: t.abbreviation ?? "", name: t.displayName ?? "", short: t.shortDisplayName ?? "", location: t.location ?? "" });
+        const tn = (t) => ({
+          abbr: t.abbreviation ?? "",
+          name: t.displayName ?? "",
+          short: t.shortDisplayName ?? "",
+          location: t.location ?? "",
+        });
         if (file.lines[id] && file.opens[id]) continue;
         const x = extraLineFor(snaps, String(e.date), { home: tn(h), away: tn(a) });
         if (!x) continue;
@@ -342,7 +344,9 @@ async function main() {
     }
   }
 
-  file.games = [...games.values()].sort((x, y) => x[1].localeCompare(y[1]) || x[0].localeCompare(y[0]));
+  file.games = [...games.values()].sort(
+    (x, y) => x[1].localeCompare(y[1]) || x[0].localeCompare(y[0]),
+  );
   file.tried = [...tried];
   file.ranks = ranks;
   file.updated = now.toISOString();

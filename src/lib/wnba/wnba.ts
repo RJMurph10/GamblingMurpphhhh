@@ -66,7 +66,7 @@ export interface WnbaGame {
   /** Possessions, from the box score (finished games). */
   possessions?: number;
   /** The opening line (from the hourly line saver / ESPN's opener). */
-  open?: { spread: number | null; total: number | null };
+  open?: import("../shared/saved-open").SavedOpen;
   /** Never set for the WNBA (kept so the shared model code reads the same as college basketball's). */
   nonDivisionI?: boolean;
   /** e.g. "Commissioner's Cup", "WNBA Finals - Game 3". */

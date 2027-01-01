@@ -2,6 +2,7 @@
  * One women's college basketball game, laid out like the NBA game page: header (the live court card
  * during games), then Gamecast / Stats / Markets / Information tabs.
  */
+import { hoopsQuote } from "@/lib/shared/model-tabs";
 import { AbbrLogo, TeamIcon } from "@/components/shared/TeamText";
 import { GameBestBets } from "@/components/shared/GameBestBets";
 import type { GameBet } from "@/lib/shared/game-bets";
@@ -162,7 +163,7 @@ export function WcbbGameDetailView({ gameId }: { gameId: string }) {
           when: game.date,
           home: game.home.team,
           away: game.away.team,
-          odds: game.odds,
+          odds: hoopsQuote(game),
         }}
         status={game.status}
         logo={(abbr) => {

@@ -31,7 +31,13 @@ import {
 import { possessionFromSummary } from "../shared/basketball-possession";
 import { parseGameInfo, parsePredictor } from "../shared/espn-core.server";
 import { nameMatch, type ShopFile } from "../shared/best-lines";
-import { finalCached, closingLookups, finalLinesStore, readFinal, writeFinal } from "../shared/final-cache.server";
+import {
+  finalCached,
+  closingLookups,
+  finalLinesStore,
+  readFinal,
+  writeFinal,
+} from "../shared/final-cache.server";
 import { athleteIdOf, findPropPrice, priceToAmerican } from "../shared/props.parse";
 import { buildNbaProbabilities } from "./nba-probabilities";
 
@@ -248,7 +254,25 @@ function parseOdds(o: any, awayAbbr: string, homeAbbr: string): NbaOdds | undefi
   const spreadOpen = lineNum(
     o.homeTeamOdds?.open?.pointSpread?.american ?? o.pointSpread?.home?.open?.line,
   );
+  const price = (...v: unknown[]) =>
+    v.map((x) => num(priceToAmerican(x as never))).find((x) => x !== null) ?? null;
+  const at = (when: "open" | "close") => ({
+    spreadOddsHome: price(
+      o.pointSpread?.home?.[when]?.odds,
+      o.homeTeamOdds?.[when]?.spread?.american,
+    ),
+    spreadOddsAway: price(
+      o.pointSpread?.away?.[when]?.odds,
+      o.awayTeamOdds?.[when]?.spread?.american,
+    ),
+    overOdds: price(o.total?.over?.[when]?.odds, o[when]?.over?.american),
+    underOdds: price(o.total?.under?.[when]?.odds, o[when]?.under?.american),
+  });
   const out: NbaOdds = {
+    ...at("close"),
+    ...(open !== null || spreadOpen !== null
+      ? { open: { spread: spreadOpen, total: open, ...at("open") } }
+      : {}),
     spread,
     total: total !== null && total > 0 ? total : null,
     ...(open !== null && open > 0 ? { totalOpen: open } : {}),
@@ -398,13 +422,23 @@ async function loadRange(from: Date, to: Date, ttl: number): Promise<NbaGame[]> 
 // core odds feed (any provider), then the game summary's pick center, like the NFL pages do.
 const oddsBackfill = new Map<string, { at: number; odds: NbaOdds | null }>();
 
+const spreadPrices = (o: NbaOdds | undefined) => ({
+  spreadOddsHome: o?.spreadOddsHome ?? null,
+  spreadOddsAway: o?.spreadOddsAway ?? null,
+});
+const totalPrices = (o: NbaOdds | undefined) => ({
+  overOdds: o?.overOdds ?? null,
+  underOdds: o?.underOdds ?? null,
+});
+
 async function loadClosingOdds(game: NbaGame): Promise<NbaOdds | null> {
   const acc: NbaOdds = { spread: null, total: null, mlHome: null, mlAway: null };
   const absorb = (raw: any) => {
     const o = parseOdds(raw, game.away.team.abbr, game.home.team.abbr);
     if (!o) return;
-    if (acc.spread === null) acc.spread = o.spread;
-    if (acc.total === null) acc.total = o.total;
+    if (acc.spread === null) Object.assign(acc, { spread: o.spread, ...spreadPrices(o) });
+    if (acc.total === null) Object.assign(acc, { total: o.total, ...totalPrices(o) });
+    if (!acc.open && o.open) acc.open = o.open;
     if (acc.totalOpen == null && o.totalOpen != null) acc.totalOpen = o.totalOpen;
     if (acc.spreadOpen == null && o.spreadOpen != null) acc.spreadOpen = o.spreadOpen;
     if (acc.mlHome === null) acc.mlHome = o.mlHome;
@@ -440,7 +474,9 @@ function oddsTtl(game: NbaGame, found: boolean): number {
 /** Upcoming games ESPN's scoreboard hasn't priced yet: those starting within 36 hours get looked up. */
 const SOON = 36 * HOUR;
 const startsSoon = (g: NbaGame) =>
-  g.status === "scheduled" && Date.parse(g.date) - Date.now() < SOON && Date.parse(g.date) > Date.now() - HOUR;
+  g.status === "scheduled" &&
+  Date.parse(g.date) - Date.now() < SOON &&
+  Date.parse(g.date) > Date.now() - HOUR;
 
 /**
  * The newest saved lines from every book (props-site best-lines/nba.json, The Rundown's pulls), for
@@ -574,7 +610,10 @@ async function withClosingOdds(games: NbaGame[]): Promise<NbaGame[]> {
   }
   const rest = todo.filter((g) => !stored.has(g.id));
   // Cached answers are free; only a bounded number of new lookups run per refresh.
-  const lookups = [...rest.filter(fresh), ...rest.filter((g) => !fresh(g)).slice(0, closingLookups())];
+  const lookups = [
+    ...rest.filter(fresh),
+    ...rest.filter((g) => !fresh(g)).slice(0, closingLookups()),
+  ];
   const found = new Map<string, NbaOdds>(stored);
   let next = 0;
   await Promise.all(
@@ -588,7 +627,9 @@ async function withClosingOdds(games: NbaGame[]): Promise<NbaGame[]> {
   );
   // upcoming games still without a line: the newest saved lines from every book
   const unpriced = todo.filter(
-    (g) => g.status === "scheduled" && (found.get(g.id)?.spread == null || found.get(g.id)?.total == null),
+    (g) =>
+      g.status === "scheduled" &&
+      (found.get(g.id)?.spread == null || found.get(g.id)?.total == null),
   );
   if (unpriced.length) {
     const file = await savedUpcomingLines();
@@ -623,6 +664,10 @@ async function withClosingOdds(games: NbaGame[]): Promise<NbaGame[]> {
     const merged: NbaOdds = {
       spread: g.odds?.spread ?? o.spread,
       total: g.odds?.total ?? o.total,
+      // each price comes with the number it was on
+      ...spreadPrices(g.odds?.spread != null ? g.odds : o),
+      ...totalPrices(g.odds?.total != null ? g.odds : o),
+      ...((g.odds?.open ?? o.open) ? { open: g.odds?.open ?? o.open } : {}),
       ...((g.odds?.totalOpen ?? o.totalOpen) != null
         ? { totalOpen: (g.odds?.totalOpen ?? o.totalOpen) as number }
         : {}),

@@ -31,6 +31,13 @@ export interface NbaOdds {
   spreadOpen?: number | null;
   mlHome: number | null;
   mlAway: number | null;
+  /** The prices on the spread and total above, when ESPN has them. */
+  spreadOddsHome?: number | null;
+  spreadOddsAway?: number | null;
+  overOdds?: number | null;
+  underOdds?: number | null;
+  /** The whole opening line with its prices. */
+  open?: import("../shared/saved-open").SavedOpen;
   provider?: string;
 }
 

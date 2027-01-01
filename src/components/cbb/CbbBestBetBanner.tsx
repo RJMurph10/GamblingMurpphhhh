@@ -4,6 +4,7 @@
  * model's total 6+ points off the opener (or a conference under), and the spread pick 6+ points off
  * the opening spread (both home-court games only; see src/lib/cbb/cbb-model.ts).
  */
+import { hoopsQuote } from "@/lib/shared/model-tabs";
 import { GameBestBets } from "@/components/shared/GameBestBets";
 import { CbbLogo } from "@/components/cbb/CbbBits";
 import { UNDER_CONFERENCES, type CbbModelRow, type PickResult } from "@/lib/cbb/cbb-model";
@@ -63,7 +64,7 @@ export function CbbBestBetBanner({ row }: { row: CbbModelRow | null | undefined 
               when: row.game.date,
               home: row.game.home.team,
               away: row.game.away.team,
-              odds: row.game.odds,
+              odds: hoopsQuote(row.game),
             }
           : undefined
       }
