@@ -1,7 +1,32 @@
 {
  "day": "2027-01-01",
- "updated": "2027-01-01T02:10:02.944Z",
+ "updated": "2027-01-01T02:15:36.391Z",
  "picks": [
+  {
+   "id": "401910238-spread",
+   "game": "PHI @ MIL",
+   "tip": "2027-01-02T01:00Z",
+   "market": "spread",
+   "pick": "MIL +11.5",
+   "line": 11.5,
+   "open": 11.5,
+   "model": -5.5,
+   "edge": 6,
+   "best": false,
+   "firstSeen": "2027-01-01T02:15:36.391Z",
+   "latest": 11.5,
+   "latestAt": "2027-01-01T02:15:36.391Z",
+   "alerted": false,
+   "shop": {
+    "book": "DraftKings",
+    "line": 11.5,
+    "price": -110,
+    "dkLine": 11.5,
+    "dkPrice": -110,
+    "books": 2,
+    "at": "2027-01-01T02:15:34.376Z"
+   }
+  },
   {
    "id": "401910239-spread",
    "game": "DAL @ HOU",
@@ -15,7 +40,7 @@
    "best": false,
    "firstSeen": "2027-01-01T00:08:55.702Z",
    "latest": -16.5,
-   "latestAt": "2027-01-01T02:10:02.944Z",
+   "latestAt": "2027-01-01T02:15:36.391Z",
    "alerted": false,
    "shop": {
     "book": "DraftKings",
@@ -40,8 +65,17 @@
    "best": false,
    "firstSeen": "2027-01-01T00:52:00.450Z",
    "latest": 7.5,
-   "latestAt": "2027-01-01T02:10:02.944Z",
-   "alerted": false
+   "latestAt": "2027-01-01T02:15:36.391Z",
+   "alerted": false,
+   "shop": {
+    "book": "FanDuel",
+    "line": -6.5,
+    "price": -115,
+    "dkLine": -7.5,
+    "dkPrice": -106,
+    "books": 2,
+    "at": "2027-01-01T02:15:34.376Z"
+   }
   },
   {
    "id": "401910240-total",
@@ -56,8 +90,17 @@
    "best": false,
    "firstSeen": "2027-01-01T00:52:00.450Z",
    "latest": 223.5,
-   "latestAt": "2027-01-01T02:10:02.944Z",
-   "alerted": false
+   "latestAt": "2027-01-01T02:15:36.391Z",
+   "alerted": false,
+   "shop": {
+    "book": "DraftKings",
+    "line": 223.5,
+    "price": -106,
+    "dkLine": 223.5,
+    "dkPrice": -106,
+    "books": 3,
+    "at": "2027-01-01T02:15:34.376Z"
+   }
   }
  ]
 }
