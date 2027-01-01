@@ -308,6 +308,10 @@ export function addPicks({ prev, league, upcoming, leadsOf, now }) {
   const picks = new Map((prev ?? []).map((p) => [keyOf(p), p]));
   for (const g of upcoming ?? []) {
     if (!(Date.parse(g.date) > now.getTime())) continue;
+    // a rescheduled game's posted picks follow it
+    for (const [k, p] of picks)
+      if (!p.result && p.league === league && p.id === String(g.id) && p.date !== g.date)
+        picks.set(k, { ...p, date: g.date });
     for (const row of g.props ?? [])
       for (const [lead, side, price, note] of leadsOf(g, row)) {
         const p = {

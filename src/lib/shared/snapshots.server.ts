@@ -352,6 +352,38 @@ export async function savedScheduleGame<G extends GameLike>(
   return gamesOf(snap?.data).find((g) => g.id === id) as G | undefined;
 }
 
+const bareId = (id: unknown) => String(id ?? "").replace(/^[a-z]+-/i, "");
+
+/** Rows (upcoming props, posted picks) at their game's start time in `games`; graded ones and unknown games as they are. */
+export function atStartNow<T extends { id: string; date: string; result?: unknown }>(
+  rows: T[],
+  games: readonly GameLike[],
+): T[] {
+  const starts = new Map(games.map((g) => [bareId(g.id), g.kickoffIso ?? g.date]));
+  return rows.map((r) => {
+    const now = r.result ? undefined : starts.get(bareId(r.id));
+    // football's `date` is a label ("Sat, Jan 2"), not a time
+    return now && /^\d{4}-\d\d-\d\dT/.test(now) && Date.parse(now) !== Date.parse(r.date)
+      ? { ...r, date: now }
+      : r;
+  });
+}
+
+/**
+ * The same, from the league's saved schedule. Props files keep the start a game had when its lines were last
+ * saved, so a game put back a day would drop off the board at its old time.
+ */
+export async function atScheduledStart<T extends { id: string; date: string; result?: unknown }>(
+  league: SnapshotLeague,
+  rows: T[],
+): Promise<T[]> {
+  if (!rows.length) return rows;
+  const snap = await readSnapshot<unknown>(`${league}/schedule.json`, SCHEDULE_TTL).catch(
+    () => null,
+  );
+  return atStartNow(rows, gamesOf(snap?.data));
+}
+
 /** A game page: the saved copy of a finished game; otherwise ESPN (the loader). */
 export async function gameFirst<T>(
   league: SnapshotLeague,
