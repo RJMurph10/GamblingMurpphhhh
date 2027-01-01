@@ -479,5 +479,243 @@
    ]
   }
  },
- "props": {}
+ "props": {
+  "open": {
+   "at": "2027-01-01T07:00:16.505Z",
+   "provider": 100,
+   "count": 5,
+   "rows": [
+  {"a":"3157465","t":"First Basket","ti":"94","cur":[null,960,null]},
+  {"a":"4395702","t":"First Basket","ti":"94","cur":[null,750,null]},
+  {"a":"4433621","t":"First Basket","ti":"94","cur":[null,505,null]},
+  {"a":"4684742","t":"First Basket","ti":"94","cur":[null,850,null]},
+  {"a":"5107199","t":"First Basket","ti":"94","cur":[null,730,null]}
+ ],
+   "sample": [
+    {
+     "competition": {
+      "id": "401910236"
+     },
+     "athlete": {
+      "id": "3157465"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "94",
+      "name": "First Basket"
+     },
+     "odds": {
+      "american": {
+       "value": "+960",
+       "open": "+960"
+      },
+      "decimal": {
+       "value": "10.60",
+       "open": "10.60"
+      },
+      "fraction": {
+       "value": "48/5",
+       "open": "48/5"
+      },
+      "total": {}
+     },
+     "lastUpdated": "2027-01-01T09:56Z",
+     "current": {},
+     "open": {}
+    },
+    {
+     "competition": {
+      "id": "401910236"
+     },
+     "athlete": {
+      "id": "4395702"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "94",
+      "name": "First Basket"
+     },
+     "odds": {
+      "american": {
+       "value": "+750",
+       "open": "+750"
+      },
+      "decimal": {
+       "value": "8.50",
+       "open": "8.50"
+      },
+      "fraction": {
+       "value": "15/2",
+       "open": "15/2"
+      },
+      "total": {}
+     },
+     "lastUpdated": "2027-01-01T09:56Z",
+     "current": {},
+     "open": {}
+    }
+   ]
+  },
+  "latest": {
+   "at": "2027-01-01T07:00:16.505Z",
+   "count": 5,
+   "rows": [
+  {"a":"3157465","t":"First Basket","ti":"94","cur":[null,960,null]},
+  {"a":"4395702","t":"First Basket","ti":"94","cur":[null,750,null]},
+  {"a":"4433621","t":"First Basket","ti":"94","cur":[null,505,null]},
+  {"a":"4684742","t":"First Basket","ti":"94","cur":[null,850,null]},
+  {"a":"5107199","t":"First Basket","ti":"94","cur":[null,730,null]}
+ ]
+  }
+ },
+ "names": {
+  "6478": [
+   "Nikola Vucevic",
+   "ORL"
+  ],
+  "2596112": [
+   "Javonte Green",
+   "DET"
+  ],
+  "2990962": [
+   "Taurean Prince",
+   "DET"
+  ],
+  "3133635": [
+   "Jevon Carter",
+   "ORL"
+  ],
+  "3157465": [
+   "Duncan Robinson",
+   "DET"
+  ],
+  "3908845": [
+   "John Collins",
+   "DET"
+  ],
+  "4065654": [
+   "Jonathan Isaac",
+   "ORL"
+  ],
+  "4066320": [
+   "Desmond Bane",
+   "ORL"
+  ],
+  "4066372": [
+   "Kevin Huerter",
+   "DET"
+  ],
+  "4277847": [
+   "Wendell Carter Jr.",
+   "ORL"
+  ],
+  "4278562": [
+   "Paul Reed",
+   "DET"
+  ],
+  "4278572": [
+   "Jamal Cain",
+   "ORL"
+  ],
+  "4348700": [
+   "Goga Bitadze",
+   "ORL"
+  ],
+  "4395702": [
+   "Isaiah Joe",
+   "DET"
+  ],
+  "4397140": [
+   "Kevin Porter Jr.",
+   "ORL"
+  ],
+  "4397204": [
+   "Colin Castleton",
+   "ORL"
+  ],
+  "4397449": [
+   "Elijah Harkless",
+   "DET"
+  ],
+  "4397882": [
+   "Tolu Smith",
+   "DET"
+  ],
+  "4432165": [
+   "Jalen Suggs",
+   "ORL"
+  ],
+  "4432166": [
+   "Cade Cunningham",
+   "DET"
+  ],
+  "4432573": [
+   "Paolo Banchero",
+   "ORL"
+  ],
+  "4433621": [
+   "Jalen Duren",
+   "DET"
+  ],
+  "4566434": [
+   "Franz Wagner",
+   "ORL"
+  ],
+  "4593034": [
+   "Alex Morales",
+   "ORL"
+  ],
+  "4683771": [
+   "Ronald Holland II",
+   "DET"
+  ],
+  "4684742": [
+   "Ausar Thompson",
+   "DET"
+  ],
+  "4700852": [
+   "Chaz Lanier",
+   "DET"
+  ],
+  "4702382": [
+   "Tristan da Silva",
+   "ORL"
+  ],
+  "4712849": [
+   "Anthony Black",
+   "ORL"
+  ],
+  "5037878": [
+   "Ugonna Onyenso",
+   "DET"
+  ],
+  "5107199": [
+   "Daniss Jenkins",
+   "DET"
+  ],
+  "5107251": [
+   "Izaiyah Nelson",
+   "ORL"
+  ],
+  "5107818": [
+   "Isaac Jones",
+   "DET"
+  ],
+  "5214637": [
+   "Noah Penda",
+   "ORL"
+  ],
+  "5239561": [
+   "Jase Richardson",
+   "ORL"
+  ],
+  "5258459": [
+   "Ebuka Okorie",
+   "DET"
+  ]
+ }
 }
