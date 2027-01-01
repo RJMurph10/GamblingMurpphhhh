@@ -252,6 +252,9 @@ def run(site, cache, season, now):
         ids.setdefault((g.away_team, g.home_team), []).append((g.gameday, gid))
     markets = json.load(open(f"{site}/markets/nfl.json"))
     offers, meta = [], {}
+    # week 18: a resting team's players don't split their yards the usual way (starters leave early), so no picks on them
+    final = f"{site}/nfl/final-week-{season}.json"
+    resting = {ALIAS.get(t, t) for t, x in json.load(open(final))["teams"].items() if x.get("resting")} if os.path.exists(final) else set()
     for g in markets["games"]:
         if g["commence"] <= now or not g.get("pp"):
             continue
@@ -263,6 +266,8 @@ def run(site, cache, season, now):
         for who, part, market, books in g["pp"]:
             s, p = MARKET.get(market), PART.get(part)
             i = data.who.get((season, a, key(who))) or data.who.get((season, h, key(who)))
+            if data.games.week[gid] == 18 and next((t for t in (a, h) if data.who.get((season, t, key(who)))), None) in resting:
+                continue
             if s in PRICED and p and i:
                 offers += [(gid, i, s, p, b, float(v[0]), v[1], v[2]) for b, v in books.items() if b in BOOKS and v[0] is not None and v[1] and v[2]]
     offers = pd.DataFrame(offers, columns=["game", "id", "stat", "part", "book", "line", "over", "under"])

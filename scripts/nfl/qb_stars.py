@@ -98,6 +98,12 @@ by_name = {}
 for r in known.itertuples():
     by_name.setdefault(norm(r.player_display_name), []).append(r)
 up_rows, up_lines = [], []
+# week 18: no projection for a resting team's quarterback. Starters who did play got about half their usual passes
+# and finished under what they'd averaged 33 of 38 times, 2002-25 (scripts/nfl/final-week.mjs, research/nfl/week18)
+try:
+    resting = {t for t, x in json.load(open(f"{args.site}/nfl/final-week-{SEASON}.json"))["teams"].items() if x.get("resting")}
+except Exception:
+    resting = set()
 sched = games[(games.season == SEASON)]
 for g in upcoming:
     day = (pd.Timestamp(g["date"]) - pd.Timedelta(hours=5)).strftime("%Y-%m-%d")
@@ -113,6 +119,8 @@ for g in upcoming:
         if gm.empty:
             continue
         gm = gm.iloc[0]
+        if p[1] in resting and int(gm.week) == 18:
+            continue
         home = gm.home_team == team
         up_rows.append(dict(season=SEASON, week=int(gm.week), game_id=gm.game_id, player_id=c.player_id,
                             player_display_name=c.player_display_name, team=team,

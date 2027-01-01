@@ -164,6 +164,40 @@ describe("NFL prop leads", () => {
     expect(make(false).topReceiver("WAS", "b", 19)).toBe(false);
     expect(make(true).topReceiver("WAS", "b", 19)).toBe(true);
   });
+  it("week 18 on a resting team: no unders on the backs, and sitting out isn't a missed game", () => {
+    const make = (rested: string[]) =>
+      job.nflContext({
+        games: [game("18", 18, "WAS", "NYG", "3.5")],
+        snaps: [16, 17]
+          .map((w) => snap(w, "WAS", "Slot", "WR", 0.5))
+          .concat(snap(18, "WAS", "Other", "WR", 0.5), snap(16, "WAS", "Back", "RB", 0.5)),
+        stats: [{ player_id: "rb", week: "16", receiving_yards: "10", target_share: "0.1" }],
+        rosters: [
+          {
+            gsis_id: "rb",
+            position: "RB",
+            full_name: "Big Back",
+            team: "WAS",
+            week: "4",
+            status: "ACT",
+          },
+        ],
+        injuries: [],
+        players: [
+          { gsis_id: "slot", pfr_id: "Slot", weight: "190" },
+          { gsis_id: "rb", pfr_id: "Back", weight: "210" },
+        ],
+        rested: new Set(rested),
+      });
+    const g = { id: "18", date: "2027-01-10T18:00Z" };
+    const row = ["Big Back", "WSH", "Receptions", 2.5, -110, -110];
+    expect(job.nflLeads(g, row, make([])).map((l: unknown[]) => l[0])).toEqual(["first-back"]);
+    expect(job.nflLeads(g, row, make(["WAS"]))).toEqual([]);
+    expect(make([]).missed("WAS", "slot", 19)).toBe(1);
+    expect(make(["WAS"]).missed("WAS", "slot", 19)).toBe(0);
+    expect(make(["WAS"]).resting("WAS", 18)).toBe(true);
+    expect(make(["WAS"]).resting("WAS", 19)).toBe(false);
+  });
   it("waits for a price", () => {
     expect(leads(["Run Passer", "WSH", "Carries", 4.5, null, null])).toEqual([]);
   });

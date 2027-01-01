@@ -249,6 +249,8 @@ export interface Game {
   note?: string;
   /** NFL playoff round: Wild Card, Divisional, Conference Championship, Super Bowl. */
   playoffRound?: NflPlayoffRound;
+  /** NFL week 18: the playoff team the math and the line (or the books' QB) say is resting. */
+  resting?: "home" | "away" | "both";
   /**
    * College: kickoff weather at the home stadium (kickoff to +3 h) saved by the cfb-open-totals
    * workflow: the forecast until kickoff, then frozen ("forecast"), or measured for games before
