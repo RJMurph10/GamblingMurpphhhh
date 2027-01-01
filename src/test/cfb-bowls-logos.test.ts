@@ -47,8 +47,17 @@ describe("bowl logos", () => {
     expect(file("BELK BOWL", "2019-12-31T17:00Z")).toBe("mayo-belk-2017");
     expect(file("OUTBACK BOWL", "2021-01-02T17:30Z")).toBe("reliaquest-outback-35");
     // the Cheez-It Bowl was in Phoenix before it was in Orlando
-    expect(file("CHEEZ-IT BOWL", "2018-12-27T02:00Z")).toBeUndefined();
+    expect(file("CHEEZ-IT BOWL", "2018-12-27T02:00Z")).toBe("phoenix-cheez-it");
     expect(file("CHEEZ-IT BOWL", "2020-12-29T22:30Z")).toBe("pop-tarts-cheez-it");
+    // January games belong to the fall before
+    expect(file("Cheez-It Citrus Bowl", "2023-01-02T18:00Z")).toBe("citrus-cheez-it");
+    expect(file("VRBO CITRUS BOWL", "2019-01-01T18:00Z")).toBe("citrus-vrbo-2018");
+    expect(file("VRBO CITRUS BOWL", "2020-01-01T18:00Z")).toBe("citrus-vrbo");
+    expect(file("CITRUS BOWL PRESENTED BY OVERTON'S", "2018-01-01T18:00Z")).toBe("citrus-overtons");
+    expect(file("MILITARY BOWL - PRES. BY NORTHROP GRUMMAN", "2013-12-27T19:30Z")).toBe(
+      "military-2013",
+    );
+    expect(file("EasyPost Hawaiʻi Bowl", "2023-12-24T03:30Z")).toBe("hawaii-easypost");
     expect(file("DirecTV Holiday Bowl", "2024-12-28T01:00Z")).toBe("holiday-directv");
     expect(file("Trust & Will Holiday Bowl", "2026-01-03T01:00Z")).toBe("holiday-trust-will");
     expect(file("The Onion Holiday Bowl", "2026-12-28T22:00Z")).toBe("holiday-onion");
@@ -77,7 +86,10 @@ describe("bowl logos", () => {
       "Liberty Mutual Music City Kickoff",
       "Old El Paso Sun Bowl",
       "CAMPING WORLD INDEPENDENCE BOWL",
-      "Cheez-It Citrus Bowl",
+      "Ethos Citrus Bowl",
+      "Cactus Bowl",
+      "Sheraton Hawaiʻi Bowl",
+      "AWM New Orleans Bowl",
       "TAXACT CAMELLIA BOWL",
       "TransPerfect San Juan Bowl",
       "San Diego County Credit Union Poinsettia Bowl",
