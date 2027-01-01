@@ -22,6 +22,15 @@ describe("past game pages", () => {
     expect(await findPastCfbGame("cfb-1")).toBeUndefined();
   });
 
+  it("lists each college football game once", () => {
+    for (const f of readdirSync("src/data/cfb/seasons")) {
+      const games = JSON.parse(readFileSync(`src/data/cfb/seasons/${f}`, "utf8")).map(
+        (r: unknown[]) => [r[2], r[3], r[4]].join(),
+      );
+      expect(new Set(games).size).toBe(games.length);
+    }
+  });
+
   it("has no quarter-point lines in college football", () => {
     for (const f of readdirSync("src/data/cfb/seasons"))
       for (const r of JSON.parse(readFileSync(`src/data/cfb/seasons/${f}`, "utf8")))
