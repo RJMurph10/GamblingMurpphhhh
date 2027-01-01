@@ -7,18 +7,18 @@
   "id": "2181",
   "abbr": "DRKE",
   "name": "Drake Bulldogs",
-  "score": 49
+  "score": 67
  },
  "home": {
   "id": "93",
   "abbr": "MUR",
   "name": "Murray State Racers",
-  "score": 50
+  "score": 88
  },
  "neutral": false,
  "venue": "CFSB Center",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-31T19:41:21.194Z",
@@ -615,5 +615,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 67,
+  "home": 88
+ }
 }

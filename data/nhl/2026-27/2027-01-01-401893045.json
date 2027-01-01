@@ -7,18 +7,18 @@
   "id": "15",
   "abbr": "PHI",
   "name": "Philadelphia Flyers",
-  "score": 1
+  "score": 2
  },
  "home": {
   "id": "18",
   "abbr": "SJ",
   "name": "San Jose Sharks",
-  "score": 0
+  "score": 1
  },
  "neutral": false,
  "venue": "SAP Center at San Jose",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-31T16:27:59.235Z",
@@ -2732,5 +2732,9 @@
    "Ivar Stenberg",
    "SJ"
   ]
+ },
+ "final": {
+  "away": 2,
+  "home": 1
  }
 }
