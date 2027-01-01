@@ -1128,8 +1128,12 @@ async function loadGameDetail(
     // the week's scoreboard event. Bowls and playoff games are on the postseason's scoreboard, not a
     // regular-season week's.
     const postseason = Number(d?.header?.season?.type) === 3;
+    // a past season's game is on that season's scoreboard
+    const season = Number(d?.header?.season?.year) || SEASON;
     const sb = await fetchJson(
-      postseason ? postseasonScoreboardUrl(league, week) : weekScoreboardUrl(league, week),
+      postseason
+        ? postseasonScoreboardUrl(league, week, season)
+        : weekScoreboardUrl(league, week, season),
     ).catch(() => null);
     if (college && sb) prepareCollege(sb);
     const sbEvent = sb?.events?.find((e: any) => String(e?.id) === String(eventId));

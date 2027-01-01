@@ -50,8 +50,18 @@ export const eventLeague = (eventId: string): { league: FeedLeague; id: string }
  */
 export function teamOf(apiTeam: any) {
   if (apiTeam?._key) return teamByAbbr(apiTeam._key);
-  return teamByAbbr(String(apiTeam?.abbreviation ?? ""));
+  const abbr = String(apiTeam?.abbreviation ?? "");
+  return teamByAbbr(abbr) ?? teamByAbbr(MOVED[abbr.toUpperCase()] ?? "");
 }
+/** NFL teams that moved, by the abbreviation an old game may still carry. */
+const MOVED: Record<string, string> = {
+  OAK: "LV",
+  SD: "LAC",
+  STL: "LAR",
+  LA: "LAR",
+  WAS: "WSH",
+  JAC: "JAX",
+};
 
 /** The two college teams of a game, to send to the browser with it. */
 export function collegeTeamRefs(game: Game): Team[] {

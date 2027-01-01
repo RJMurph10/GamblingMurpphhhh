@@ -101,3 +101,13 @@ export async function loadPastNflSeason(season: number): Promise<Game[]> {
   const mod = await load();
   return mod.default.map(pastGame);
 }
+
+/** A past game by its page id ("espn-401…"), for when ESPN has nothing on it. */
+export async function findPastNflGame(gameId: string): Promise<Game | undefined> {
+  const raw = gameId.replace(/^espn-/, "");
+  for (const load of Object.values(files)) {
+    const row = (await load()).default.find((r) => r[0] === raw);
+    if (row) return pastGame(row);
+  }
+  return undefined;
+}

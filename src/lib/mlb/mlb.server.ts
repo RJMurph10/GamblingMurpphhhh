@@ -634,11 +634,51 @@ export function parseMlbSummary(json: any, gameId: string): MlbGameDetail | null
   return { game, plays, box, teamStats, injuries };
 }
 
+/**
+ * ESPN's id for a past-season game. Ours is the archive's, "sbr-CHN201504050": the home team, the day,
+ * and 0 for a single game or 1 / 2 for a doubleheader's. ESPN's scoreboard for that day has the match.
+ */
+export async function espnIdOfPastGame(gameId: string): Promise<string | undefined> {
+  const m = /^sbr-([A-Z]{3})(\d{4})(\d\d)(\d\d)(\d)$/.exec(gameId);
+  if (!m) return undefined;
+  const abbr = (a: string) => ESPN_ABBR[a] ?? a;
+  const team = abbr(m[1]);
+  const json = await fetchJson(`${SITE}/scoreboard?dates=${m[2]}${m[3]}${m[4]}&limit=100`);
+  const played = parseEvents(json)
+    .filter((g) => g.status === "final")
+    .sort((a, b) => a.date.localeCompare(b.date));
+  const atHome = played.filter((g) => abbr(g.home.team.abbr) === team);
+  // a "home" game moved to the other team's park can be listed the other way around
+  const found = atHome.length ? atHome : played.filter((g) => abbr(g.away.team.abbr) === team);
+  return (found[Math.max(0, Number(m[5]) - 1)] ?? found[0])?.id;
+}
+/** The archive's team codes, and ESPN's own old ones, as the abbreviation ESPN uses now. */
+const ESPN_ABBR: Record<string, string> = {
+  ANA: "LAA",
+  CHA: "CHW",
+  CWS: "CHW",
+  CHN: "CHC",
+  FLA: "MIA",
+  FLO: "MIA",
+  KCA: "KC",
+  LAN: "LAD",
+  NYA: "NYY",
+  NYN: "NYM",
+  OAK: "ATH",
+  SDN: "SD",
+  SFN: "SF",
+  SLN: "STL",
+  TBA: "TB",
+  WAS: "WSH",
+};
+
 /** Play-by-play and box score for one game (15 s while live; finished games kept). */
 export function fetchMlbGameDetail(gameId: string): Promise<MlbGameDetail | null> {
   const load = () =>
-    cached(`game-${gameId}`, 15_000, async () =>
-      parseMlbSummary(await fetchJson(`${SITE}/summary?event=${gameId}`), gameId),
-    );
+    cached(`game-${gameId}`, 15_000, async () => {
+      const id = gameId.startsWith("sbr-") ? await espnIdOfPastGame(gameId) : gameId;
+      if (!id) return null;
+      return parseMlbSummary(await fetchJson(`${SITE}/summary?event=${id}`), id);
+    });
   return finalCached(`mlb-game-v1-${gameId}`, load, (d) => d?.game.status === "final");
 }

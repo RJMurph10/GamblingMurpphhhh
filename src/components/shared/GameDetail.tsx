@@ -28,7 +28,9 @@ import {
   SpreadBadge,
   marketResultClass,
 } from "@/components/shared/booth";
-import { TitleRaceLine } from "@/components/shared/GameCard";
+import { GameCard, TitleRaceLine } from "@/components/shared/GameCard";
+import { findPastCfbGame } from "@/data/cfb/past-seasons";
+import { findPastNflGame } from "@/data/nfl/past-seasons";
 import { BowlMark } from "@/components/cfb/BowlMark";
 import { bowlOf } from "@/lib/cfb/bowls";
 import { titleGameConference } from "@/lib/cfb/cfb-title-games";
@@ -578,6 +580,15 @@ export function GameDetail({ gameId }: { gameId: string }) {
     retry: 2,
   });
 
+  // ESPN has nothing on this game: our own saved result, if it's from a past season
+  const { data: savedGame, isLoading: savedLoading } = useQuery({
+    queryKey: ["past-football-game", gameId],
+    queryFn: async () =>
+      (await (college ? findPastCfbGame(gameId) : findPastNflGame(gameId))) ?? null,
+    enabled: !isLoading && !game,
+    staleTime: Infinity,
+  });
+
   const { data: seasonAverages } = useQuery({
     queryKey: ["team-season-averages", game?.awayTeamId, game?.homeTeamId],
     queryFn: () =>
@@ -683,8 +694,22 @@ export function GameDetail({ gameId }: { gameId: string }) {
     lastPlayText: lastPlay,
   });
 
-  if (isLoading) {
-    return <PageTitle eyebrow="2026 Season · ESPN" title="Loading game…" />;
+  if (isLoading || savedLoading) {
+    return <PageTitle eyebrow="ESPN" title="Loading game…" />;
+  }
+  if (!game && savedGame) {
+    return (
+      <>
+        <PageTitle eyebrow={savedGame.date} title="Final score" />
+        {/* the card is a link, so it needs a grid to fill the width */}
+        <div className="grid">
+          <GameCard game={savedGame} />
+        </div>
+        <p className="mt-3 text-sm text-mute">
+          Our saved result. ESPN isn't giving us the plays or stats for this game right now.
+        </p>
+      </>
+    );
   }
 
   if (!game) {
