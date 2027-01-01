@@ -5,6 +5,8 @@
 export interface Bowl {
   name: string;
   logo: string;
+  /** Words beside the logo, for the playoff games that aren't bowls: the CFP logo alone doesn't say which. */
+  label?: string;
 }
 
 /**
@@ -121,6 +123,25 @@ const BOWLS: [note: RegExp, name: string, file: string, from?: number, to?: numb
   // no sponsor that year
   [/^new orleans bowl$/i, "New Orleans Bowl", "new-orleans-2025", 2025, 2025],
   [/kinder['’]s texas bowl/i, "Texas Bowl", "texas-kinders"],
+  [/^advocare v100 bowl/i, "AdvoCare V100 Bowl", "independence-advocare"],
+  [/duck commander independence bowl/i, "Independence Bowl", "independence-duck-commander"],
+  [/camping world independence bowl/i, "Independence Bowl", "independence-camping-world"],
+  [/walk-on['’]s independence bowl/i, "Independence Bowl", "independence-walk-ons"],
+  [/radiance technologies independence bowl/i, "Independence Bowl", "independence-radiance"],
+  [/bell helicopter armed forces bowl/i, "Armed Forces Bowl", "armed-forces-bell-2013", 2013, 2013],
+  // the 15th and the 20th have their numerals on them
+  [/lockheed martin armed forces bowl/i, "Armed Forces Bowl", "armed-forces-2017", 2017, 2017],
+  [/lockheed martin armed forces bowl/i, "Armed Forces Bowl", "armed-forces-2022", 2022, 2022],
+  [/lockheed martin armed forces bowl/i, "Armed Forces Bowl", "armed-forces"],
+  [/famous idaho potato bowl/i, "Famous Idaho Potato Bowl", "potato-20", 2016, 2016],
+  [/famous idaho potato bowl/i, "Famous Idaho Potato Bowl", "potato"],
+  [/autozone liberty bowl/i, "Liberty Bowl", "liberty"],
+];
+
+/** The playoff games with no bowl: the CFP logo, and what to say beside it. */
+const PLAYOFF: [note: RegExp, label: string][] = [
+  [/^(cfp|college football playoff) first round/i, "Playoffs · First Round"],
+  [/^(cfp|college football playoff) national championship/i, "National Championship"],
 ];
 
 /** The note without what follows a dash ("Goodyear Cotton Bowl Classic - CFP Semifinal"). */
@@ -136,6 +157,13 @@ function seasonOf(kickoff: string | undefined): number | undefined {
 /** The bowl whose logo belongs on a college football game, from ESPN's note and the kickoff, or undefined. */
 export function bowlOf(note: string | undefined, kickoff?: string): Bowl | undefined {
   if (!note) return undefined;
+  const playoff = PLAYOFF.find(([re]) => re.test(note));
+  if (playoff)
+    return {
+      name: "College Football Playoff",
+      logo: "/logos/bowls/playoff.png",
+      label: playoff[1],
+    };
   const season = seasonOf(kickoff);
   const found = BOWLS.find(
     ([re, , , from, to]) =>

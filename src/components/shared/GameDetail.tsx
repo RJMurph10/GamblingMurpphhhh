@@ -1920,22 +1920,25 @@ function NflRoundBanner({ game, home }: { game: Game; home: Team | undefined }) 
   );
 }
 
-/** The bowl's logo, centered over the matchup; its name that season when there's no logo for it. */
+/** The bowl's logo (the CFP logo and the round for a playoff game with no bowl), centered over the matchup; its name that season when there's no logo for it. */
 function BowlBanner({ note, kickoff }: { note?: string; kickoff?: string }) {
   const bowl = bowlOf(note, kickoff);
   const name = bowlName(note);
   if (!bowl && !name) return null;
   return (
     <div
-      className="mb-3 flex justify-center text-center font-disp text-base font-semibold uppercase tracking-[0.15em] text-ink sm:text-lg"
+      className="mb-3 flex items-center justify-center gap-3 text-center font-disp text-base font-semibold uppercase tracking-[0.15em] text-ink sm:text-lg"
       title={note}
     >
       {bowl ? (
-        <BowlMark
-          key={bowl.logo}
-          bowl={bowl}
-          className="h-14 max-w-[7rem] sm:h-16 sm:max-w-[8rem]"
-        />
+        <>
+          <BowlMark
+            key={bowl.logo}
+            bowl={bowl}
+            className="h-14 max-w-[7rem] sm:h-16 sm:max-w-[8rem]"
+          />
+          {bowl.label}
+        </>
       ) : (
         name
       )}
