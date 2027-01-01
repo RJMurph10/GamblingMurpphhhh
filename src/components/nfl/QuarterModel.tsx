@@ -4,7 +4,7 @@
  */
 import { useState } from "react";
 import { Panel, PanelHeader } from "@/components/shared/booth";
-import { BookLogo } from "@/components/shared/BookLogo";
+import { BookPrice } from "@/components/shared/BookLogo";
 import { AbbrLogo } from "@/components/shared/TeamText";
 import {
   nflSeasonOf,
@@ -49,8 +49,9 @@ function Pick({ p }: { p: QuarterPick }) {
       <div className="shrink-0 text-right">
         <p className={`text-sm ${tone}`}>
           {p.side === "over" ? "Over" : "Under"} {p.line}{" "}
-          <span className="font-mono text-[11px] text-mute">{odds(p.price)}</span>{" "}
-          <BookLogo book={p.book} />
+          <span className="font-mono text-[11px] text-mute">
+            <BookPrice book={p.book}>{odds(p.price)}</BookPrice>
+          </span>
         </p>
         <p className="font-mono text-[10px] text-faint">
           {p.result === "void"

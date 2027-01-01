@@ -3,6 +3,8 @@
  * learned, track record by season, watch list, units by week, the next slate's picks, graded picks and
  * how it works.
  */
+import { quoteOf } from "@/lib/shared/model-tabs";
+import { BookedPrice } from "@/components/shared/WhereToBet";
 import { TeamIcon } from "@/components/shared/TeamText";
 import { useMemo } from "react";
 import { Link } from "@tanstack/react-router";
@@ -76,6 +78,10 @@ function Matchup({ game, scores = false }: { game: NhlGame; scores?: boolean }) 
   );
 }
 
+/** The book a game's line is from. */
+const bookOf = (g: NhlGame) =>
+  quoteOf(g.odds, g.date, { market: "moneyline", side: "home", line: null })?.books;
+
 function PickChip({ pick, game }: { pick: NhlPick; game: NhlGame }) {
   const team = pick.side === "home" ? game.home.team : pick.side === "away" ? game.away.team : null;
   return (
@@ -93,7 +99,9 @@ function PickChip({ pick, game }: { pick: NhlPick; game: NhlGame }) {
       </span>
       {team ? <NhlLogo team={team} className="size-4" /> : null}
       <span className="ml-0.5">{pick.market === "moneyline" ? "ML" : team ? pick.label.replace(team.abbr, "").trim() : pick.label}</span>
-      <span className="text-mute">{oddsText(pick.odds)}</span>
+      <span className="text-mute">
+        <BookedPrice books={bookOf(game)} price={pick.odds} size={12} />
+      </span>
     </span>
   );
 }
@@ -212,7 +220,8 @@ function WatchList({ games }: { games: NhlGame[] }) {
                         <span className="w-12 font-mono text-[11px] text-faint">{etShortLabel(etDayKey(h.game.date)).replace(/^\w+, /, "")}</span>
                         <Matchup game={h.game} />
                         <span className="font-mono text-xs">
-                          {h.side === "home" ? h.game.home.team.abbr : h.game.away.team.abbr} ML {oddsText(h.odds)}
+                          {h.side === "home" ? h.game.home.team.abbr : h.game.away.team.abbr} ML{" "}
+                          <BookedPrice books={bookOf(h.game)} price={h.odds} size={12} />
                         </span>
                         <span className="text-xs text-mute">{h.detail}</span>
                       </div>
@@ -226,7 +235,8 @@ function WatchList({ games }: { games: NhlGame[] }) {
                       <div key={h.game.id} className="flex flex-wrap items-center gap-2">
                         <Matchup game={h.game} scores />
                         <span className="font-mono text-xs">
-                          {h.side === "home" ? h.game.home.team.abbr : h.game.away.team.abbr} ML {oddsText(h.odds)}
+                          {h.side === "home" ? h.game.home.team.abbr : h.game.away.team.abbr} ML{" "}
+                          <BookedPrice books={bookOf(h.game)} price={h.odds} size={12} />
                         </span>
                         <span className={`font-mono text-[11px] uppercase ${resultClass(h.result)}`}>{h.result}</span>
                       </div>

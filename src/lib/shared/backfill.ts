@@ -4,7 +4,7 @@
  * that really was posted wins over one of these.
  */
 import type { GameBet } from "./game-bets";
-import { american, propText } from "./game-bets";
+import { propText } from "./game-bets";
 import { propKey } from "./model-props";
 import { TIER_RULES, trackedStars, type TierRule, type TierRuleId } from "./star-tiers";
 
@@ -57,10 +57,12 @@ export function backfillBets(
             ? ("Prop lead" as const)
             : ("Tracked" as const),
         text: player
-          ? propText({ player, side, line, market, price })
+          ? propText({ player, side, line, market })
           : market === "total"
-            ? `${side === "over" ? "Over" : "Under"} ${line} (${american(price ?? -110)})`
-            : `${team} ${market === "moneyline" ? "ML" : signed(line)} (${american(price ?? -110)})`,
+            ? `${side === "over" ? "Over" : "Under"} ${line}`
+            : `${team} ${market === "moneyline" ? "ML" : signed(line)}`,
+        // the saved lines these were worked out from are ESPN's DraftKings ones
+        at: { books: ["DraftKings"], price },
         team: team || undefined,
         why: [rule.name, note].filter(Boolean).join(" · "),
         to: PAGE[league][player ? 0 : 1],

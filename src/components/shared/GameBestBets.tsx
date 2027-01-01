@@ -20,7 +20,8 @@ import { getBackfill } from "@/lib/shared/backfill.functions";
 import { ACCENT_BAR, BarArrow } from "@/components/shared/SeasonSelect";
 import { progressOf, type Missing, type Progress, type StatNow } from "@/lib/shared/bet-progress";
 import { getCfbModelUnders, getCfbPropUnders } from "@/lib/cfb/cfb.functions";
-import { WhereLine, WhereProp } from "@/components/shared/WhereToBet";
+import { PostedRow, WhereLine, WhereProp } from "@/components/shared/WhereToBet";
+import { quoteOf, type GameQuote } from "@/lib/shared/model-tabs";
 import { lineOf, shopOf } from "@/lib/shared/where-to-bet";
 import { getLivePicks } from "@/lib/shared/live-results.functions";
 import { getModelProps } from "@/lib/shared/model-props.functions";
@@ -159,15 +160,20 @@ export interface BetGame {
   when: string | null | undefined;
   home: { abbr: string; name: string };
   away: { abbr: string; name: string };
+  /** The game's line with its book, for a pick that didn't save its own. */
+  odds?: GameQuote | null;
 }
 
-function BetAt({ b, game }: { b: GameBet; game: BetGame }) {
-  if (!game.when || b.result) return null;
-  if (b.track) return <WhereProp league={game.league} when={game.when} bet={b.track} />;
-  const shop = b.prop ? null : shopOf(b.text, b.team, game.home, game.away);
-  return shop ? (
-    <WhereLine league={game.league} when={game.when} shop={shop} line={lineOf(b.text)} />
-  ) : null;
+/** The books to bet it at with their price; once the game starts, the price it was posted at. */
+function BetAt({ b, game }: { b: GameBet; game?: BetGame }) {
+  const shop = game && !b.track && !b.prop ? shopOf(b.text, b.team, game.home, game.away) : null;
+  const line = lineOf(b.text);
+  const posted =
+    b.at ?? (shop && game?.when ? quoteOf(game.odds, game.when, { ...shop, line }) : undefined);
+  if (!game?.when || b.result) return <PostedRow at={posted} />;
+  const at = { league: game.league, when: game.when, posted };
+  if (b.track) return <WhereProp {...at} bet={b.track} />;
+  return shop ? <WhereLine {...at} shop={shop} line={line} /> : <PostedRow at={posted} />;
 }
 
 export function GameBestBets({
@@ -263,7 +269,7 @@ export function GameBestBets({
                     </span>
                   ) : null}
                 </div>
-                {game ? <BetAt b={b} game={game} /> : null}
+                <BetAt b={b} game={game} />
                 {p && b.track ? <PropProgress p={p} live={status === "live"} /> : null}
                 {none ? (
                   <p className="mt-1.5 font-mono text-[12px] text-mute">

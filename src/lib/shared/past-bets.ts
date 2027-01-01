@@ -67,6 +67,7 @@ export function readPastBets(file: PastBets): TopBet[] {
             team: team ?? "",
             market,
             side: side as PropPick["side"],
+            ...(when >= "2026-08" && league !== "cfb" ? { book: "DraftKings" } : {}),
           },
         ])
       : topFromLines(league, [

@@ -66,3 +66,21 @@ export function bookKey(book: string | null | undefined): string | null {
 
 /** Icons drawn dark on dark: shown on a white tile so they read on the dark panels (none today). */
 export const DARK_ICONS = new Set<string>();
+
+/** One book, or every book tied at a price. */
+export type Books = string | readonly string[] | null | undefined;
+
+/** The books we have a logo for, once each, in the order given. */
+export function knownBooks(books: Books): string[] {
+  const seen = new Set<string>();
+  return (typeof books === "string" ? [books] : (books ?? [])).filter((b) => {
+    const key = bookKey(b);
+    return key !== null && !seen.has(key) && seen.add(key);
+  });
+}
+
+/** A price and the books that have it. No price: the books have the line, but what they charged wasn't saved. */
+export interface BookedAt {
+  books: string[];
+  price: number | null;
+}

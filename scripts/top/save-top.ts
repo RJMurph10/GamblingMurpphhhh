@@ -9,6 +9,10 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { saveTop, type TopBet, type TopFile } from "../../src/lib/shared/top-bets";
 import { easternDayOf } from "../../src/lib/shared/home-dates";
+import { bestLineFor, type ShopFile } from "../../src/lib/shared/best-lines";
+import { lineOf, propOf, whereProp } from "../../src/lib/shared/where-to-bet";
+import type { UpcomingPropGame } from "../../src/lib/shared/prop-history.server";
+import type { BookedAt } from "../../src/lib/shared/books";
 
 async function readPage(url: string): Promise<TopBet[]> {
   const { chromium } = await import("playwright");
@@ -49,6 +53,34 @@ async function loadedDay(): Promise<string | null> {
   }
 }
 
+const FRESH = 6 * 3_600_000;
+const boards = new Map<string, Promise<unknown>>();
+/** A file saved beside the list on props-site, read once. */
+const beside = <T>(dir: string, file: string) => {
+  if (!boards.has(file))
+    boards.set(
+      file,
+      readFile(join(dir, "..", "..", file), "utf8").then(JSON.parse, () => null),
+    );
+  return boards.get(file) as Promise<T | null>;
+};
+/** The best price at the bet's own number now, with every book that has it; null when no fresh save says. */
+async function bestAt(dir: string, b: TopBet, now: number): Promise<BookedAt | null> {
+  const prop = propOf(b);
+  if (prop) {
+    const w = whereProp(
+      await beside<UpcomingPropGame[]>(dir, `${b.league}/upcoming.json`),
+      prop,
+      b.when,
+    );
+    return w && w !== "none" && w.line === prop.line ? { books: w.books, price: w.price } : null;
+  }
+  if (!b.shop) return null;
+  const w = bestLineFor(await beside<ShopFile>(dir, `best-lines/${b.league}.json`), b.shop, b.when);
+  const same = w && (b.shop.market === "moneyline" || w.line === lineOf(b.text));
+  return same && w.at && now - Date.parse(w.at) < FRESH ? { books: w.tied, price: w.price } : null;
+}
+
 async function main() {
   const [url, dir] = process.argv.slice(2);
   if (!url || !dir) throw new Error("usage: save-top.ts <site url> <out-dir>");
@@ -64,6 +96,19 @@ async function main() {
     const old = await load(path);
     const next = saveTop(old, mine, now, loaded);
     if (!Object.keys(next.days).length) continue;
+    // the last one before the start stays: the page has no live prices to show once a game is on
+    for (const [day, d] of Object.entries(next.days)) {
+      const before = old?.days[day];
+      const bets = await Promise.all(
+        d.bets.map(async (b) => {
+          const at = !b.result && Date.parse(b.when) > now ? await bestAt(dir, b, now) : null;
+          return at ? { ...b, at } : b;
+        }),
+      );
+      const same =
+        before && JSON.stringify(before) === JSON.stringify({ ...d, bets, at: before.at });
+      next.days[day] = same ? before : { ...d, bets };
+    }
     if (JSON.stringify(old?.days) === JSON.stringify(next.days)) continue;
     await writeFile(path, `${JSON.stringify(next, null, 1)}\n`);
     for (const [day, d] of Object.entries(next.days).slice(-3))

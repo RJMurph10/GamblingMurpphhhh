@@ -3,6 +3,7 @@ import { z } from "zod";
 import { cached } from "@/lib/shared/espn-core.server";
 import { nameMatch } from "@/lib/shared/best-lines";
 import type { CbbModelUndersFile } from "./model-unders";
+import type { BestSides } from "@/lib/shared/prop-history.server";
 
 const RAW = "https://raw.githubusercontent.com/RJMurph10/gamblingnfl/props-site/cbb/props";
 
@@ -16,7 +17,7 @@ export interface CbbPropBoard {
   /** [player, "home" | "away", market, line, over, under, opened] */
   props: [string, "home" | "away", string, number, number | null, number | null, number | null][];
   bk?: Record<string, string>;
-  bp?: Record<string, [number | null, string | null, number | null, string | null]>;
+  bp?: Record<string, BestSides>;
 }
 
 const etDay = (iso: string) => new Date(Date.parse(iso) - 5 * 3_600_000).toISOString().slice(0, 10);

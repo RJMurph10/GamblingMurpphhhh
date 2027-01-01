@@ -100,8 +100,8 @@ describe("on the site", () => {
   it("shows one moneyline, tracked, and the total, a best bet", () => {
     const bets = loggedBets(log, "nhl", "9");
     expect(bets.map((b) => [b.text, b.label, b.why])).toEqual([
-      ["BUF ML (−110)", "Tracked", "Both models beat the opening price"],
-      ["Under 6.5 (−115)", "Best bet", "Shot model expects 5.6 goals"],
+      ["BUF ML", "Tracked", "Both models beat the opening price"],
+      ["Under 6.5", "Best bet", "Shot model expects 5.6 goals"],
     ]);
   });
   it("lists them on the model page with the stars they've earned", () => {

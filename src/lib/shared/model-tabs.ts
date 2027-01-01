@@ -5,9 +5,11 @@
 import { teamById } from "@/data/shared/teams";
 import { gameScore, type Game } from "@/data/shared/games";
 import { isStrongWind } from "@/lib/nfl/wind-stars";
+import { bookKey, type BookedAt } from "./books";
 import type { GameModelRow, ModelPick } from "./game-model";
 import { mlbSpotRule, nhlTagStars, restStars } from "./game-bets";
 import type { LivePick } from "./live-results";
+import { homeLine } from "./season-pulse";
 import {
   returnOf,
   starsOf,
@@ -30,6 +32,55 @@ export interface GameRef {
   score?: [number, number] | null;
   /** Full names, to find the game in the sportsbooks' files. */
   names?: { away: string; home: string };
+  /** The line the site has for the game now, and the book it's from. */
+  odds?: GameQuote | null;
+}
+
+/** A game's posted line with its prices. `spread` is the home team's. */
+export interface GameQuote {
+  provider?: string;
+  spread?: number | null;
+  total?: number | null;
+  mlHome?: number | null;
+  mlAway?: number | null;
+  spreadOddsHome?: number | null;
+  spreadOddsAway?: number | null;
+  overOdds?: number | null;
+  underOdds?: number | null;
+}
+/** ESPN's feed has been DraftKings since the 2026 seasons; older games came from several books and don't say which. */
+const DRAFTKINGS_FROM = "2026-04";
+
+/** The book a pick's number is from, with its price for that side while it still has the same number. */
+export function quoteOf(
+  odds: GameQuote | null | undefined,
+  when: string,
+  p: { market: LineMarket; side: string; line: number | null; price?: number | null },
+): BookedAt | undefined {
+  const named = bookKey(odds?.provider) ? odds!.provider! : undefined;
+  const book = named ?? (when >= DRAFTKINGS_FROM ? "DraftKings" : undefined);
+  if (!book) return undefined;
+  const o = odds ?? {};
+  const home = p.side === "home";
+  const now =
+    p.market === "moneyline"
+      ? home
+        ? o.mlHome
+        : o.mlAway
+      : p.market === "total"
+        ? p.line === o.total
+          ? p.side === "over"
+            ? o.overOdds
+            : p.side === "under"
+              ? o.underOdds
+              : null
+          : null
+        : o.spread != null && p.line === (home ? o.spread : -o.spread)
+          ? home
+            ? o.spreadOddsHome
+            : o.spreadOddsAway
+          : null;
+  return { books: [book], price: p.price ?? now ?? null };
 }
 
 export interface LinePick {
@@ -41,6 +92,8 @@ export interface LinePick {
   line: number | null;
   /** American odds; null = no price saved (spreads and totals then count at -110). */
   price: number | null;
+  /** `price` is the usual -110, not one a book posted: it grades the pick and is never shown. */
+  assumed?: boolean;
   /** The model's reason: "62%", "3.1 pts off". */
   model?: string;
   stars: StarCount;
@@ -61,6 +114,10 @@ export interface LinePick {
   clv?: number | null;
   backtest?: boolean;
 }
+
+/** The book and price to show beside a pick; undefined when we don't know whose number it was. */
+export const bookedAt = (p: LinePick): BookedAt | undefined =>
+  quoteOf(p.game.odds, p.game.when, { ...p, price: p.assumed ? null : p.price });
 
 export const payout = (price: number) => (price > 0 ? price / 100 : 100 / -price);
 const unitsAt = (r: Result | null, price: number) =>
@@ -302,6 +359,17 @@ export function footballRule(p: ModelPick, g: Game): TierRuleId | undefined {
   return id in TIER_RULES ? (id as TierRuleId) : undefined;
 }
 
+export const footballQuote = (g: Game): GameQuote => ({
+  spread: homeLine(g),
+  total: g.total > 0 ? g.total : null,
+  mlHome: g.odds?.homeMoneyline,
+  mlAway: g.odds?.awayMoneyline,
+  spreadOddsHome: g.odds?.homeSpreadOdds,
+  spreadOddsAway: g.odds?.awaySpreadOdds,
+  overOdds: g.odds?.overOdds,
+  underOdds: g.odds?.underOdds,
+});
+
 export function footballRef(g: Game): GameRef {
   const s = g.status === "scheduled" ? null : gameScore(g);
   const score = s ? ([Number(s.away), Number(s.home)] as [number, number]) : null;
@@ -317,6 +385,7 @@ export function footballRef(g: Game): GameRef {
     ...(away && home
       ? { names: { away: `${away.city} ${away.name}`, home: `${home.city} ${home.name}` } }
       : {}),
+    odds: footballQuote(g),
   };
 }
 
@@ -333,6 +402,7 @@ export function footballLines(rows: GameModelRow[]): LinePick[] {
         side: p.side,
         line: p.line ?? null,
         price: p.odds ?? null,
+        assumed: p.market !== "moneyline",
         model:
           p.market === "moneyline"
             ? p.modelProb !== undefined
@@ -378,7 +448,7 @@ interface HoopsGame {
   status: string;
   away: HoopsSide;
   home: HoopsSide;
-  odds?: { mlHome?: number | null; mlAway?: number | null } | null;
+  odds?: GameQuote | null;
   nonDivisionI?: boolean;
 }
 export interface HoopsRow {
@@ -438,6 +508,7 @@ export function hoopsRef(g: {
   status: string;
   away: HoopsSide;
   home: HoopsSide;
+  odds?: GameQuote | null;
 }): GameRef {
   return {
     id: g.id,
@@ -452,6 +523,7 @@ export function hoopsRef(g: {
     ...(g.away.team.name && g.home.team.name
       ? { names: { away: g.away.team.name, home: g.home.team.name } }
       : {}),
+    odds: g.odds,
   };
 }
 

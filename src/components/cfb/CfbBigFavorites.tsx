@@ -1,4 +1,5 @@
 /** College football favorites of 35+: the 1st-half spread and the favorite's team total over. */
+import { BookedPrice } from "@/components/shared/WhereToBet";
 import { Panel, PanelHeader } from "@/components/shared/booth";
 import { TeamIcon } from "@/components/shared/TeamText";
 import { registeredCollegeTeams } from "@/data/shared/teams";
@@ -39,7 +40,9 @@ function Pick({ p }: { p: BigFavoritePick }) {
       <div className="shrink-0 text-right">
         <p className={`text-sm ${color}`}>
           {bigFavoriteBet(p)}{" "}
-          <span className="font-mono text-[11px] text-mute">{odds(p.price)}</span>
+          <span className="font-mono text-[11px] text-mute">
+            <BookedPrice books="DraftKings" price={p.price} />
+          </span>
         </p>
         {score ? <p className="font-mono text-[10px] text-faint">{score}</p> : null}
       </div>

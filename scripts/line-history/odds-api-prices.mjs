@@ -95,8 +95,9 @@ export async function loadPrices(dir, { allPulled = false } = {}) {
         );
       slot.at = g.at ?? slot.at;
       // best price per side across the big books, by player / market / line (newest pull wins)
-      for (const [n, label, line, o, ob, u, ub] of g.bp ?? [])
-        slot.bp.set(`${norm(n)}|${label}|${Number(line)}`, [o, ob, u, ub]);
+      // (and every book tied at it, when there's more than one)
+      for (const [n, label, line, ...sides] of g.bp ?? [])
+        slot.bp.set(`${norm(n)}|${label}|${Number(line)}`, sides);
       for (const [n, side] of Object.entries(g.sides ?? {})) slot.sides.set(norm(n), [n, side]);
       for (const [n, side, price, book] of g.tdb ?? [])
         slot.tdb.set(norm(n), [n, side, price, book]);
@@ -270,7 +271,7 @@ export async function loadPrices(dir, { allPulled = false } = {}) {
           return [Number(line), at[0], at[1]];
         return slot?.close.get(`${norm(player)}|${label}`) ?? null;
       },
-      /** The best over / under price across the big books at this line: [over, book, under, book] | null. */
+      /** The best over / under price across the big books at this line: [over, book, under, book, books tied on each?] | null. */
       best(home, date, player, label, line) {
         const t = Date.parse(date);
         const slot = byHome.get(norm(home))?.find((s) => Math.abs(s.t - t) < 12 * 3_600_000);

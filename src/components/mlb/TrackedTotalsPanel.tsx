@@ -1,4 +1,5 @@
 /** The second MLB totals model: tracked beside the ★ unders, no star until it proves itself live. */
+import { BookedPrice } from "@/components/shared/WhereToBet";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Panel, PanelHeader } from "@/components/shared/booth";
@@ -38,7 +39,9 @@ function Row({ p }: { p: TrackedTotal }) {
       <div className="shrink-0 text-right">
         <p className="text-sm">
           {p.side === "over" ? "Over" : "Under"} {p.line}{" "}
-          <span className="font-mono text-[11px] text-mute">{odds(p.price)}</span>
+          <span className="font-mono text-[11px] text-mute">
+            <BookedPrice books="DraftKings" price={p.price} />
+          </span>
         </p>
         <p className={`font-mono text-[11px] ${color}`}>
           {p.result === "void"

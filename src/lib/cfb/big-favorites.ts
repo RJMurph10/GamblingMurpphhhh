@@ -8,7 +8,7 @@ import type { Game } from "@/data/shared/games";
 import { teamById } from "@/data/shared/teams";
 import { daysOfBets } from "@/lib/shared/calendar";
 import { fetchJson } from "@/lib/shared/fetch-json";
-import { american, type GameBet } from "@/lib/shared/game-bets";
+import type { GameBet } from "@/lib/shared/game-bets";
 import { payout, tally, type Tally } from "@/lib/shared/model-tabs";
 import { starsOf, TIER_RULES, type TierRuleId } from "@/lib/shared/star-tiers";
 import type { TopBet } from "@/lib/shared/top-bets";
@@ -201,8 +201,9 @@ export function bigFavoriteBets(placed: PlacedFavorite[], gameId: string): GameB
         label: stars ? "Best bet" : "Tracked",
         text:
           p.kind === "half"
-            ? `${team} 1st half ${minus(p.line)} (${american(p.price)})`
-            : `${team} team total over ${p.line} (${american(p.price)})`,
+            ? `${team} 1st half ${minus(p.line)}`
+            : `${team} team total over ${p.line}`,
+        at: { books: ["DraftKings"], price: p.price },
         team,
         why: why(p),
         to: "/cfb/model",

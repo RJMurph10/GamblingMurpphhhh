@@ -229,10 +229,11 @@ export function startTime(iso: string): string {
   );
 }
 
+/** The price isn't here: it only goes beside the logo of the book that has it. */
 export const pickLabel = (p: CbasePick, homeName: string, awayName: string) =>
   p.k === "tot"
-    ? `${p.side === "over" ? "Over" : "Under"} ${p.line} ${american(p.price)}`
-    : `${p.side === "home" ? homeName : awayName} ${p.k === "ml" ? "ML" : signed(p.line, 1)} ${american(p.price)}`;
+    ? `${p.side === "over" ? "Over" : "Under"} ${p.line}`
+    : `${p.side === "home" ? homeName : awayName} ${p.k === "ml" ? "ML" : signed(p.line, 1)}`;
 
 export const pickKindName = (k: CbasePick["k"]) =>
   k === "ml" ? "moneyline" : k === "rl" ? "run line" : "total";

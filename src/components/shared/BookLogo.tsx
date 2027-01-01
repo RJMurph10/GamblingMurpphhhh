@@ -3,7 +3,7 @@
  * full name on hover and for screen readers. Unknown books fall back to the name as text.
  */
 import { useState } from "react";
-import { BOOK_DISPLAY, DARK_ICONS, bookKey } from "@/lib/shared/books";
+import { BOOK_DISPLAY, DARK_ICONS, bookKey, knownBooks, type Books } from "@/lib/shared/books";
 
 export function BookLogo({
   book,
@@ -38,21 +38,34 @@ export function BookLogo({
   );
 }
 
-/** "(logo) −105": a price with its book's logo in front. */
+/** The logos of every book tied at a price, side by side. */
+export function BookLogos({ books, size = 14 }: { books: Books; size?: number }) {
+  const list = knownBooks(books);
+  if (!list.length) return null;
+  return (
+    <span className="inline-flex flex-wrap items-center gap-0.5">
+      {list.map((b) => (
+        <BookLogo key={bookKey(b)} book={b} size={size} />
+      ))}
+    </span>
+  );
+}
+
+/** "(logos) −105": a price with every book that has it in front. */
 export function BookPrice({
   book,
   children,
   size = 14,
   className = "",
 }: {
-  book: string | null | undefined;
+  book: Books;
   children: React.ReactNode;
   size?: number;
   className?: string;
 }) {
   return (
     <span className={`inline-flex items-center gap-1 whitespace-nowrap ${className}`}>
-      {book ? <BookLogo book={book} size={size} /> : null}
+      <BookLogos books={book} size={size} />
       <span>{children}</span>
     </span>
   );

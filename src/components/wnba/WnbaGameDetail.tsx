@@ -158,7 +158,13 @@ export function WnbaGameDetailView({ gameId }: { gameId: string }) {
       <Header game={game} plays={data?.plays ?? []} />
       <GameBestBets
         bets={bets}
-        game={{ league: "wnba", when: game.date, home: game.home.team, away: game.away.team }}
+        game={{
+          league: "wnba",
+          when: game.date,
+          home: game.home.team,
+          away: game.away.team,
+          odds: game.odds,
+        }}
         status={game.status}
         logo={(abbr) => {
           const t = [game.away.team, game.home.team].find((x) => x.abbr === abbr);

@@ -27,6 +27,7 @@ import { dirname, join } from "node:path";
 import { booksOf } from "./sgo-games.mjs";
 import { fullLineOf, marketsOf, periodPropsOf } from "./sgo-markets.mjs";
 import { altGameOf, saveAltLadders } from "./sgo-alts.mjs";
+import { offer, saved } from "./best-books.mjs";
 
 const args = process.argv.slice(2);
 const opt = (n, d) => {
@@ -196,20 +197,17 @@ export const BOOK_NAMES = {
  * [[player, label, line, best over, its book, best under, its book]] (book names from BOOK_NAMES).
  */
 export function bestPricesOf(e) {
-  const pay = (p) => (p > 0 ? p / 100 : 100 / -p);
   const best = new Map();
   for (const book of Object.keys(BOOK_NAMES)) {
     for (const [name, label, line, o, u] of propsOf(e, book)) {
       const k = `${name}|${label}|${line}`;
       const row = best.get(k) ?? [name, label, line, null, null, null, null];
-      if (o != null && (row[3] == null || pay(o) > pay(row[3])))
-        [row[3], row[4]] = [o, BOOK_NAMES[book]];
-      if (u != null && (row[5] == null || pay(u) > pay(row[5])))
-        [row[5], row[6]] = [u, BOOK_NAMES[book]];
+      offer(row, 3, o, BOOK_NAMES[book]);
+      offer(row, 5, u, BOOK_NAMES[book]);
       best.set(k, row);
     }
   }
-  return [...best.values()];
+  return [...best.values()].map(saved);
 }
 
 /**

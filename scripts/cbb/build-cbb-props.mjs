@@ -11,10 +11,11 @@
  *          DraftKings when posted, else FanDuel, BetMGM, Caesars; the newest pull before tip-off, and
  *          the line in the first pull that had it ("opened")
  *   bk     "player|market" → the book's tag where the line isn't DraftKings' (FD, MGM, CZR)
- *   bp     "player|market" → [best over, its book, best under, its book] across the books at that line
+ *   bp     "player|market" → [best over, its book, best under, its book, books tied on each?] at that line
  */
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { offer, saved } from "../line-history/best-books.mjs";
 
 const args = process.argv.slice(2);
 const opt = (n, d) => {
@@ -58,7 +59,6 @@ const NAMES = {
 };
 
 const imp = (o) => (o < 0 ? -o / (-o + 100) : 100 / (o + 100));
-const payout = (o) => (o > 0 ? o / 100 : 100 / -o);
 const rank = (b) => (ORDER.includes(b) ? ORDER.indexOf(b) : ORDER.length);
 /** The game's day in US Eastern time (UTC−5), so a late tip stays on its own day. */
 export const etDay = (iso) => new Date(Date.parse(iso) - 5 * 3_600_000).toISOString().slice(0, 10);
@@ -104,14 +104,13 @@ export function boardOf(pulls) {
     props.push([player, side, label, line, over, under, opened(player, label, book)]);
     if (book !== "draftkings") bk[k] = TAGS[book] ?? book;
     // best price per side at this line across the books
-    const best = [null, null, null, null];
+    const row = [player, label, line, null, null, null, null];
     for (const r of rows) {
       if (r[3] !== line) continue;
-      if (r[4] != null && (best[0] == null || payout(r[4]) > payout(best[0])))
-        [best[0], best[1]] = [r[4], NAMES[r[6]] ?? r[6]];
-      if (r[5] != null && (best[2] == null || payout(r[5]) > payout(best[2])))
-        [best[2], best[3]] = [r[5], NAMES[r[6]] ?? r[6]];
+      offer(row, 3, r[4], NAMES[r[6]] ?? r[6]);
+      offer(row, 5, r[5], NAMES[r[6]] ?? r[6]);
     }
+    const best = saved(row).slice(3);
     if (best[0] != null || best[2] != null) bp[k] = best;
   }
   props.sort(

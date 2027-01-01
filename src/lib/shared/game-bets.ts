@@ -6,6 +6,8 @@
 import { isStrongWind } from "@/lib/nfl/wind-stars";
 import type { CbbModelUnder } from "@/lib/cbb/model-unders";
 import { bookName } from "./best-lines";
+import type { BookedAt } from "./books";
+import { bookName as tagName } from "./where-to-bet";
 import { LEADS, leadRecord, type LeadLeague, type LeadPick } from "./prop-leads";
 import type { TrackedProp } from "./bet-progress";
 import { liveRecord, type LivePick } from "./live-results";
@@ -32,8 +34,10 @@ export interface GameBet {
   /** 0 = not proven: a prop lead or a tracked pick. */
   stars: 0 | 1 | 2 | 3;
   label: "Best bet" | "Prop lead" | "Tracked";
-  /** "Under 41.5", "IND +7.5", "Jayden Daniels under 4.5 carries (+114)". */
+  /** "Under 41.5", "IND +7.5", "Jayden Daniels under 4.5 carries". Never the price: that goes beside its book's logo. */
   text: string;
+  /** The price it was posted at and the book; without it a game bet takes the page's own line (BetGame.odds). */
+  at?: BookedAt;
   /** The team whose logo goes beside the bet. */
   team?: string;
   why: string;
@@ -95,22 +99,18 @@ const UNITS: Record<string, string> = {
   "Rush+Rec yds": "rushing + receiving yards",
   "Tackles+Ast": "tackles + assists",
 };
-export const propText = (p: {
-  player: string;
-  side: string;
-  line: number;
-  market: string;
-  price?: number | null;
-}) =>
-  `${p.player} ${p.side} ${p.line} ${UNITS[p.market] ?? p.market.toLowerCase()}${p.price ? ` (${american(p.price)})` : ""}`;
+export const propText = (p: { player: string; side: string; line: number; market: string }) =>
+  `${p.player} ${p.side} ${p.line} ${UNITS[p.market] ?? p.market.toLowerCase()}`;
+/** ESPN's prop lines are DraftKings'; a saved tag names the book where DraftKings had no price. */
+const at = (price: number | null | undefined, tag?: string | null): BookedAt => ({
+  books: [tag ? tagName(tag) : "DraftKings"],
+  price: price ?? null,
+});
 
 /** Before the game: a posted pick whose line has moved out of range. (Every pick stops being live at the start.) */
-function gone(
-  p: { live: boolean; date: string; line: number; under: number | null },
-  what: string,
-): string {
+function gone(p: { live: boolean; date: string; line: number }, what: string): string {
   if (p.live || !(Date.parse(p.date) > Date.now())) return "";
-  return ` · now ${p.line}${p.under ? ` (${american(p.under)})` : ""}, no longer ${what}`;
+  return ` · now ${p.line}, no longer ${what}`;
 }
 
 /** A lead's stars now: none until it passes on live picks. */
@@ -134,6 +134,7 @@ export function leadBets(picks: LeadPick[], league: LeadLeague, gameId: string):
       stars,
       label,
       text: propText(p),
+      at: at(p.price, p.book),
       team: p.team,
       why: [LEADS.find((l) => l.key === p.lead)?.name, p.note].filter(Boolean).join(" · "),
       to: league === "nfl" ? "/model" : "/nba/props",
@@ -189,9 +190,10 @@ export function cbbModelBets(
       key: `cbb-model-${p.market}-${p.player}`,
       stars: 0,
       label: "Tracked",
-      text: propText({ ...p, side: "under", line: p.first.line, price: p.first.under }),
+      text: propText({ ...p, side: "under", line: p.first.line }),
+      at: { books: [bookName(p.first.book)], price: p.first.under },
       team: p.team,
-      why: `At ${bookName(p.first.book)}. Model: ${modelNote(p.model)}.`,
+      why: `Model: ${modelNote(p.model)}.`,
       to: "/cbb/model",
       result: p.result ?? null,
       actual: p.actual,
@@ -210,7 +212,8 @@ export function cfbModelBets(posted: TrackedUnder[], gameId: string, have: GameB
       key: `cfb-model-${p.market}-${p.player}`,
       stars: 0,
       label: "Tracked",
-      text: propText({ ...p, side: "under", line: p.first.line, price: p.first.under }),
+      text: propText({ ...p, side: "under", line: p.first.line }),
+      at: at(p.first.under, p.first.book),
       team: p.team,
       why: `Model: ${modelNote(p.model)}${gone(p, "a pick")}`,
       to: "/cfb/model",
@@ -228,7 +231,8 @@ export function cfbPropBets(posted: PostedUnder[], gameId: string): GameBet[] {
       key: `cfb-prop-${p.market}-${p.player}`,
       stars: cfbPropStars(p.market, { avg: p.avg, line: p.first.line, when: p.date }),
       label: "Best bet",
-      text: propText({ ...p, side: "under", line: p.first.line, price: p.first.under }),
+      text: propText({ ...p, side: "under", line: p.first.line }),
+      at: at(p.first.under, p.first.book),
       team: p.team,
       why: `Averages ${p.avg} in ${p.games} games, 20%+ below the line${p.model ? `. Model: ${modelNote(p.model)}` : ""}${gone(p, "a pick")}`,
       to: "/cfb/model",
@@ -253,7 +257,7 @@ export function cfbPastPropBets(
       key: `cfb-past-${market}-${player}`,
       stars: cfbPropStars(market, { avg, line, when }),
       label: "Best bet",
-      text: propText({ player, side: "under", line, market, price }),
+      text: propText({ player, side: "under", line, market }),
       team,
       why: `Averaged ${avg}, 20%+ below the line`,
       to: "/cfb/model",
@@ -278,6 +282,7 @@ export function modelPropBets(
       stars,
       label: stars ? "Best bet" : "Tracked",
       text: propText(p),
+      at: at(p.price),
       team: p.team,
       why: `Projected ${p.proj.toFixed(1)} · ${(100 * p.edge).toFixed(1)} pts better than the price needs`,
       to: league === "nba" ? "/nba/props" : "/nhl/props",
@@ -312,7 +317,8 @@ export function reboundBets(
     key: `reb-${player}`,
     stars: reboundStars(isRebStrong(line, proj), when),
     label: "Best bet",
-    text: propText({ player, side: "under", line, market: "Rebounds", price }),
+    text: propText({ player, side: "under", line, market: "Rebounds" }),
+    at: when >= "2026-10" ? at(price) : undefined,
     team,
     why: `Projected ${proj.toFixed(1)}, 10%+ below the line${gone}`,
     to: "/nba/props",
@@ -416,6 +422,15 @@ function oneMoneyline(list: LivePick[]): { p: LivePick; also: boolean }[] {
 }
 const REST_WHY = "Rested home team vs a team on a back-to-back";
 
+/** The logged pick's best book and price, noted when it went out; else DraftKings', whose line it is. */
+function loggedAt(p: LivePick, priced: boolean): BookedAt {
+  const own = Number(p.pick.match(/[+\-−]?\d+(?:\.\d+)?$/)?.[0].replace("−", "-") ?? NaN);
+  const s = p.shop;
+  if (s && s.price !== null && (p.market === "moneyline" || s.line === own))
+    return { books: [s.book], price: s.price };
+  return { books: ["DraftKings"], price: priced ? (p.price ?? null) : null };
+}
+
 /** Picks from a league's live log on one game, at the line first posted. Dropped picks don't show. */
 export function loggedBets(
   picks: LivePick[],
@@ -439,7 +454,8 @@ export function loggedBets(
       // NHL moneylines beat the opener in past seasons but aren't proven against DraftKings
       stars,
       label: stars ? "Best bet" : "Tracked",
-      text: `${p.pick}${(nhl || league === "mlb") && p.price ? ` (${american(p.price)})` : ""}`,
+      text: p.pick,
+      at: loggedAt(p, nhl || league === "mlb"),
       team: p.market === "total" ? undefined : p.pick.split(" ")[0],
       why: [
         (p.tag && TAGS[p.tag]) ||

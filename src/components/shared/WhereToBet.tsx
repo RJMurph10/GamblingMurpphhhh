@@ -1,9 +1,11 @@
 /**
- * "(logo) −112": the sportsbook with the best price on a pick's side right now. Shown only
- * before the game starts, and only when a saved price says that book takes the bet.
+ * "(logos) −112": every sportsbook with the best price on a pick's side right now. Shown only
+ * before the game starts, and only when a saved price says that book takes the bet. A price is only ever
+ * drawn beside the logo of a book that has it (owner, Jan 1, 2027), so a pick whose book we don't know has none.
  */
 import { useQuery } from "@tanstack/react-query";
-import { BookLogo } from "@/components/shared/BookLogo";
+import { BookLogos } from "@/components/shared/BookLogo";
+import { knownBooks, type BookedAt, type Books } from "@/lib/shared/books";
 import {
   bestLineFor,
   SHOP_LEAGUES,
@@ -26,12 +28,12 @@ const ahead = (when: string) => Date.parse(when) > Date.now();
 
 /** The logo and price; the number too when it isn't the pick's own. */
 function Where({
-  book,
+  books,
   number,
   price,
   note,
 }: {
-  book: string;
+  books: string[];
   number?: string;
   price: number;
   note?: string;
@@ -41,7 +43,7 @@ function Where({
       className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[12px]"
       suppressHydrationWarning
     >
-      <BookLogo book={book} size={20} />
+      <BookLogos books={books} size={20} />
       <span className="font-mono font-semibold text-foreground">
         {number ? `${number} ` : ""}
         {odds(price)}
@@ -94,67 +96,83 @@ function useLineWhere({ league, when, shop, line }: LineAt) {
   if (!best?.at || best.price === null || Date.now() - Date.parse(best.at) > LINES_FRESH)
     return null;
   return {
-    book: best.book,
+    books: best.tied,
     line: best.line,
     price: best.price,
     same: shop.market === "moneyline" || best.line === line,
   };
 }
 
-/** A price with its book's logo right before it. */
+/**
+ * A price with the logos of every book that has it right before it. Nothing when we don't know the book; only the
+ * logos when the book is known but not what it charged.
+ */
 export function BookedPrice({
-  book,
+  books,
   price,
   size = 16,
 }: {
-  book?: string | null;
+  books: Books;
   price: number | null;
   size?: number;
 }) {
-  if (price === null) return null;
+  if (!knownBooks(books).length) return null;
   return (
     <span
       className="inline-flex items-center gap-1 whitespace-nowrap align-middle"
       suppressHydrationWarning
     >
-      {book ? <BookLogo book={book} size={size} /> : null}
-      <span>{odds(price)}</span>
+      <BookLogos books={books} size={size} />
+      {price === null ? null : <span>{odds(price)}</span>}
     </span>
   );
 }
 
-/** The price to show beside a pick: the posted one, and the book it came from where that was saved. */
+/** What to show beside a pick when there's no live price at its number: the one it was posted at, and that book. */
 interface Posted {
   price: number | null;
-  book?: string | null;
+  books: Books;
   size?: number;
 }
 
-/** A prop's price: before the game the best book's at the pick's number, after that the posted one. */
-export function PropPrice({ price, book, size, ...at }: PropAt & Posted) {
+/** A prop's price: before the game the best books' at the pick's number, after that the posted one. */
+export function PropPrice({ price, books, size, ...at }: PropAt & Posted) {
   const w = usePropWhere(at);
   return w && w !== "none" && w.line === at.bet.line ? (
-    <BookedPrice book={w.book} price={w.price} size={size} />
+    <BookedPrice books={w.books} price={w.price} size={size} />
   ) : (
-    <BookedPrice book={book} price={price} size={size} />
+    <BookedPrice books={books} price={price} size={size} />
   );
 }
 
 /** A side's, total's or moneyline's price, the same way. */
-export function LinePrice({ price, book, size, ...at }: LineAt & Posted) {
+export function LinePrice({ price, books, size, ...at }: LineAt & Posted) {
   const w = useLineWhere(at);
   return w?.same ? (
-    <BookedPrice book={w.book} price={w.price} size={size} />
+    <BookedPrice books={w.books} price={w.price} size={size} />
   ) : (
-    <BookedPrice book={book} price={price} size={size} />
+    <BookedPrice books={books} price={price} size={size} />
   );
 }
 
+interface RowOpts {
+  moved?: boolean;
+  /** Shown when no live price is saved, and once the game has started. */
+  posted?: BookedAt;
+}
+/** The posted price on its own row. */
+export const PostedRow = ({ at }: { at?: BookedAt }) =>
+  at && knownBooks(at.books).length ? (
+    <span className="mt-1 block font-mono text-[12px] font-semibold text-foreground">
+      <BookedPrice books={at.books} price={at.price} size={20} />
+    </span>
+  ) : null;
+
 /** A row under a prop. `moved`: only when the best book's number isn't the pick's (the price has the rest). */
-export function WhereProp({ moved, ...at }: PropAt & { moved?: boolean }) {
+export function WhereProp({ moved, posted, ...at }: PropAt & RowOpts) {
   const w = usePropWhere(at);
   const { bet } = at;
-  if (!w) return null;
+  if (!w) return <PostedRow at={posted} />;
   const side = bet.side === "over" ? "Over" : "Under";
   if (w === "none")
     return (
@@ -166,7 +184,7 @@ export function WhereProp({ moved, ...at }: PropAt & { moved?: boolean }) {
   if (same && moved) return null;
   return (
     <Where
-      book={w.book}
+      books={w.books}
       number={same ? undefined : `${side} ${w.line}`}
       price={w.price}
       note={!same && isWorse(bet, w) ? "line moved, likely a pass" : undefined}
@@ -175,10 +193,11 @@ export function WhereProp({ moved, ...at }: PropAt & { moved?: boolean }) {
 }
 
 /** The same row for a side, total or moneyline. */
-export function WhereLine({ moved, ...at }: LineAt & { moved?: boolean }) {
+export function WhereLine({ moved, posted, ...at }: LineAt & RowOpts) {
   const w = useLineWhere(at);
   const { shop, line } = at;
-  if (!w || (w.same && moved)) return null;
+  if (!w) return <PostedRow at={posted} />;
+  if (w.same && moved) return null;
   const number =
     shop.market === "spread"
       ? w.line > 0
@@ -191,7 +210,7 @@ export function WhereLine({ moved, ...at }: LineAt & { moved?: boolean }) {
   const worse = !w.same && line != null && (shop.side === "over" ? w.line > line : w.line < line);
   return (
     <Where
-      book={w.book}
+      books={w.books}
       number={w.same ? undefined : number}
       price={w.price}
       note={worse ? "line moved" : undefined}

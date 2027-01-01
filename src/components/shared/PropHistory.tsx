@@ -3,12 +3,14 @@
  * prices) next to what the player actually did. NBA from 2022-23, NFL from 2024 (2022-23 has mostly
  * touchdown props), refreshed daily during the season.
  */
-import { BookLogo, BookPrice } from "@/components/shared/BookLogo";
+import { BookLogos, BookPrice } from "@/components/shared/BookLogo";
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { PageTitle, Panel, PanelHeader, TeamLogo } from "@/components/shared/booth";
 import { teamByAbbr } from "@/data/shared/teams";
 import { getPropHistory, getUpcomingProps } from "@/lib/shared/prop-history.functions";
+import { bestSide } from "@/lib/shared/where-to-bet";
+import type { BestSides } from "@/lib/shared/prop-history.server";
 import { PropTeam, PropTeamTabs } from "@/components/shared/PropTeam";
 import { PropSpecials } from "@/components/shared/PropSpecials";
 import { TdScorers } from "@/components/shared/TdScorers";
@@ -804,24 +806,20 @@ export function GamePropLines({
                     ) : null}
                     <td className="px-2 py-2 text-right align-top font-mono text-xs tabular-nums text-mute">
                       <BestPrice
+                        side="over"
                         price={r[4]}
                         tag={game.bk?.[`${r[0]}|${r[2]}`]}
-                        best={
-                          game.bp?.[`${r[0]}|${r[2]}`]?.slice(0, 2) as
-                            [number | null, string | null] | undefined
-                        }
+                        best={game.bp?.[`${r[0]}|${r[2]}`]}
                       />
                     </td>
                     <td
                       className={`${graded ? "px-2" : "px-4"} py-2 text-right align-top font-mono text-xs tabular-nums text-mute`}
                     >
                       <BestPrice
+                        side="under"
                         price={r[5]}
                         tag={game.bk?.[`${r[0]}|${r[2]}`]}
-                        best={
-                          game.bp?.[`${r[0]}|${r[2]}`]?.slice(2, 4) as
-                            [number | null, string | null] | undefined
-                        }
+                        best={game.bp?.[`${r[0]}|${r[2]}`]}
                       />
                     </td>
                     {graded ? (
@@ -840,8 +838,12 @@ export function GamePropLines({
                       <td colSpan={cols} className="px-0 pb-2 pt-0">
                         <PropLadder
                           line={r[3]}
-                          over={bestOver(r[4], game.bp?.[`${r[0]}|${r[2]}`])[0]}
-                          overBook={bestOver(r[4], game.bp?.[`${r[0]}|${r[2]}`])[1]}
+                          over={bestSide(
+                            r[4],
+                            game.bk?.[`${r[0]}|${r[2]}`],
+                            game.bp?.[`${r[0]}|${r[2]}`],
+                            "over",
+                          )}
                           ladder={ladder}
                           unit={r[2]}
                           width={wrapW}
@@ -904,13 +906,15 @@ const payout = (p: number) => (p > 0 ? p / 100 : 100 / -p);
  * one (highlighted when it beats DraftKings'), else DraftKings' (or the tagged book's when DraftKings had none).
  */
 function BestPrice({
+  side,
   price,
   tag,
   best,
 }: {
+  side: "over" | "under";
   price: number | null;
   tag?: string;
-  best?: [number | null, string | null];
+  best?: BestSides;
 }) {
   if (tag === "CLOSE" || tag === "LADDER")
     return (
@@ -919,17 +923,14 @@ function BestPrice({
         <BookTag book={tag} />
       </>
     );
-  const [bp, bb] = best ?? [null, null];
-  const useBest = bp != null && (price == null || payout(bp) >= payout(price));
-  const shown = useBest ? bp : price;
-  const book = useBest ? bb : shown != null ? (tag ? (TAG_NAMES[tag] ?? tag) : "DraftKings") : null;
-  const better = useBest && price != null && payout(bp!) > payout(price);
+  const at = bestSide(price, tag, best, side);
+  const better = at !== null && price !== null && payout(at.price) > payout(price);
   return (
     <span
       className={better ? "font-semibold text-acc" : undefined}
-      title={better && price != null ? `DraftKings: ${american(price)}` : undefined}
+      title={better ? `DraftKings: ${american(price)}` : undefined}
     >
-      <BookPrice book={book}>{american(shown)}</BookPrice>
+      <BookPrice book={at?.books}>{american(at?.price ?? null)}</BookPrice>
     </span>
   );
 }
@@ -1050,37 +1051,27 @@ function OverUnderCount({
  * DraftKings' alternate over lines as a swipeable strip, like the sportsbook's: the main line in the
  * middle, safer lines (minus prices) to the left, longer shots (plus prices) to the right.
  */
-/** The main line's over for the ladder: the best price at the big books when saved, else DraftKings'. */
-function bestOver(
-  dk: number | null,
-  bp?: [number | null, string | null, number | null, string | null],
-): [number | null, string | null] {
-  if (bp?.[0] != null && (dk == null || payout(bp[0]) >= payout(dk))) return [bp[0], bp[1]];
-  return [dk, dk != null ? "DraftKings" : null];
-}
-
 function PropLadder({
   line,
   over,
-  overBook,
   ladder,
   unit,
   width,
 }: {
   line: number;
-  over: number | null;
-  overBook?: string | null;
+  /** The main line's best over, with every book that has it. */
+  over: { price: number; books: string[] } | null;
   /** [line, over price, book (the best of the big books; DraftKings when missing)] */
   ladder: [number, number, string?][];
   unit: string;
   width?: number;
 }) {
   const rungs = useMemo(() => {
-    const all = ladder.map(([ln, o, bk]) => ({ ln, o, bk: bk ?? "DraftKings", main: false }));
+    const all = ladder.map(([ln, o, bk]) => ({ ln, o, bk: [bk ?? "DraftKings"], main: false }));
     if (!all.some((x) => x.ln === line))
-      all.push({ ln: line, o: over ?? NaN, bk: overBook ?? "DraftKings", main: true });
+      all.push({ ln: line, o: over?.price ?? NaN, bk: over?.books ?? [], main: true });
     return all.sort((a, b) => a.ln - b.ln);
-  }, [ladder, line, over, overBook]);
+  }, [ladder, line, over]);
   const [sel, setSel] = useState(line);
   const strip = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -1136,7 +1127,7 @@ function PropLadder({
               >
                 {Number.isFinite(x.o) ? (
                   <>
-                    <BookLogo book={x.bk} size={12} />
+                    <BookLogos books={x.bk.slice(0, 2)} size={12} />
                     {american(x.o)}
                   </>
                 ) : (
@@ -1155,8 +1146,10 @@ function PropLadder({
           />
         </div>
         <span className="font-mono text-[11px] tabular-nums text-foreground">
-          {what} · {american(Number.isFinite(picked.o) ? picked.o : null)}
-          {Number.isFinite(picked.o) ? ` at ${picked.bk}` : ""}
+          {what} ·{" "}
+          <BookPrice book={picked.bk}>
+            {american(Number.isFinite(picked.o) ? picked.o : null)}
+          </BookPrice>
           {pr != null ? ` · ${Math.round(pr * 100)}% implied` : ""}
         </span>
       </div>

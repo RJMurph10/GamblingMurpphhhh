@@ -174,7 +174,7 @@ describe("MLB pitching rules", () => {
         units: 0.89,
       },
     ]);
-    expect(loggedBets(log, "mlb", "2")).toMatchObject([{ stars: 1, text: "Under 9 (−112)" }]);
+    expect(loggedBets(log, "mlb", "2")).toMatchObject([{ stars: 1, text: "Under 9" }]);
   });
 
   it("gives all three rules one star until they win live", () => {

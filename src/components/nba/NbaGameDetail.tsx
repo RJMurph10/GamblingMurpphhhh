@@ -161,7 +161,13 @@ export function NbaGameDetailView({ gameId }: { gameId: string }) {
       <Header game={game} plays={data?.plays ?? []} box={data?.box ?? []} />
       <GameBestBets
         bets={bets}
-        game={{ league: "nba", when: game.date, home: game.home.team, away: game.away.team }}
+        game={{
+          league: "nba",
+          when: game.date,
+          home: game.home.team,
+          away: game.away.team,
+          odds: game.odds,
+        }}
         status={game.status}
         stat={nbaStat(data?.box ?? [])}
         missing={missingFrom((data?.box ?? []).flatMap((t) => t.players))}

@@ -1,6 +1,7 @@
 /**
  * Game page body, shared by the NFL and college game routes.
  */
+import { footballQuote } from "@/lib/shared/model-tabs";
 import { starsOf } from "@/lib/shared/star-tiers";
 import { parseSpread, spreadFavorite } from "@/lib/shared/spread-favorite";
 import { PregameModelPanel } from "@/components/nfl/PregameModelPanel";
@@ -1062,6 +1063,7 @@ export function GameDetail({ gameId }: { gameId: string }) {
           when: game.kickoffIso,
           home: { abbr: home.abbr, name: fullName(home) },
           away: { abbr: away.abbr, name: fullName(away) },
+          odds: footballQuote(game),
         }}
         status={game.status}
         stat={footballStat(game.boxScore ?? [])}
