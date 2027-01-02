@@ -1,0 +1,49 @@
+# One-time: ESPN's saved prop lines with prices for December 2025 to June 2026 (the first pull kept no prices).
+# Lives only on the playoff-props branch and writes its files there, under repull/.
+name: Playoff props re-pull
+on:
+  push:
+    branches: [playoff-props]
+    paths: [.github/workflows/playoff-props.yml]
+permissions:
+  contents: write
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - { league: nba, from: 2026-04-01, to: 2026-06-30 }
+          - { league: nhl, from: 2026-04-01, to: 2026-06-30 }
+          - { league: nba, from: 2025-12-01, to: 2026-03-31 }
+          - { league: nhl, from: 2025-12-01, to: 2026-03-31 }
+          - { league: nfl, from: 2025-12-01, to: 2026-02-12 }
+          - { league: cfb, from: 2025-11-01, to: 2026-01-25 }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: app
+          sparse-checkout: scripts/line-history
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node app/scripts/line-history/backfill-props.mjs --league ${{ matrix.league }} --from ${{ matrix.from }} --to ${{ matrix.to }} --out out/data
+      - name: Commit
+        run: |
+          set -e
+          url="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          [ -d out/data/${{ matrix.league }} ] || { echo "no games"; exit 0; }
+          tar czf pull.tgz -C out/data .
+          for attempt in 1 2 3 4 5 6; do
+            rm -rf dst; git clone -q --depth 1 --branch playoff-props --filter=blob:none "$url" dst
+            mkdir -p dst/repull; cp pull.tgz dst/repull/${{ matrix.league }}-${{ matrix.from }}.tgz
+            cd dst
+            git config user.name "line-history-bot"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A; git diff --cached --quiet && exit 0
+            git commit -q -m "Re-pull ${{ matrix.league }} ${{ matrix.from }}"; git push -q origin playoff-props && exit 0
+            cd ..; sleep $((attempt * 10))
+          done
+          exit 1
