@@ -1,12 +1,6 @@
 import { describe, expect, it } from "vitest";
 // @ts-expect-error plain JS module without types
-import {
-  BOOKS,
-  booksOf,
-  etDay,
-  sportsOn,
-  teamName,
-} from "../../scripts/line-history/rundown-games.mjs";
+import * as rundown from "../../scripts/line-history/rundown-games.mjs";
 import { bestOffers, fullGameRows } from "@/lib/nfl/more-markets";
 
 const price = (p: number, main = true) => ({ price: p, is_main_line: main });
@@ -83,6 +77,8 @@ const event = {
     },
   ],
 };
+
+const { BOOKS, booksOf, etDay, sportsOn, teamName } = rundown;
 
 describe("The Rundown game lines", () => {
   it("names teams the way the books do and uses the site's book keys", () => {
