@@ -216,7 +216,7 @@ function post({ prev, graded, upcoming, now, look }) {
     if (p.result) continue;
     if (actual.get(k) == null) {
       const days = (now.getTime() - Date.parse(p.date)) / 86_400_000;
-      if (days > (over.has(p.id) ? 0.5 : 5)) p.result = "void";
+      if (days > (over.has(p.id) ? 0.25 : 5)) p.result = "void";
       continue;
     }
     p.actual = actual.get(k);
@@ -342,7 +342,11 @@ async function refresh(season, logs) {
     { length: 16 },
     (_, i) => `${B}&dates=${season}&seasontype=2&week=${i + 1}`,
   );
-  urls.push(`${B}&dates=${season}1210-${Number(season) + 1}0125`);
+  // bowls and the playoff, a day at a time: the one long date range stopped returning them (none were logged
+  // from December 13 to January 1, 2027)
+  const last = Math.min(Date.now(), Date.UTC(Number(season) + 1, 0, 26));
+  for (let t = Date.UTC(Number(season), 11, 10); t <= last; t += 86_400_000)
+    urls.push(`${B}&dates=${new Date(t).toISOString().slice(0, 10).replace(/-/g, "")}`);
   const ids = new Set();
   for (const u of urls)
     for (const e of (await get(u))?.events ?? [])

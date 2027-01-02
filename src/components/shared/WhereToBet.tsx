@@ -13,6 +13,8 @@ import {
   type ShopRequest,
 } from "@/lib/shared/best-lines";
 import { getBestLines } from "@/lib/shared/best-lines.functions";
+import { PAST_FROM, pastBooks } from "@/lib/shared/past-books";
+import { getPastBooks } from "@/lib/shared/past-books.functions";
 import { getUpcomingProps } from "@/lib/shared/prop-history.functions";
 import {
   isWorse,
@@ -149,9 +151,29 @@ export function PropPrice({ price, books, size, ...at }: PropAt & Posted) {
   );
 }
 
-/** A side's, total's or moneyline's price, the same way. */
+/** Once a game has started: the best price at the pick's number before it did, with every book that had it. */
+function usePastBooks({ league, when, shop, line }: LineAt): BookedAt | null {
+  const board = (SHOP_LEAGUES as readonly string[]).includes(league)
+    ? (league as ShopLeague)
+    : null;
+  const t = Date.parse(when);
+  const on = Boolean(board) && !ahead(when) && t >= Date.parse(PAST_FROM);
+  const month = on ? new Date(t).toISOString().slice(0, 7) : "";
+  const q = useQuery({
+    queryKey: ["past-books", board, month],
+    queryFn: () => getPastBooks({ data: { league: board!, month } }),
+    enabled: on,
+    staleTime: 30 * 60_000,
+    retry: 1,
+  });
+  return on ? pastBooks(q.data, shop, when, line) : null;
+}
+
+/** A side's, total's or moneyline's price: the best books' now, or the best ones' before the game once it's on. */
 export function LinePrice({ price, books, size, ...at }: LineAt & Posted) {
   const w = useLineWhere(at);
+  const past = usePastBooks(at);
+  if (past) return <BookedPrice {...past} size={size} />;
   return w?.same ? (
     <BookedPrice books={w.books} price={w.price} size={size} />
   ) : (
@@ -225,8 +247,9 @@ export function WhereProp({ moved, posted, limit, ...at }: PropAt & RowOpts) {
 /** The same row for a side, total or moneyline. */
 export function WhereLine({ moved, posted, ...at }: LineAt & RowOpts) {
   const w = useLineWhere(at);
+  const past = usePastBooks(at);
   const { shop, line } = at;
-  if (!w) return <PostedRow at={posted} />;
+  if (!w) return <PostedRow at={moved ? posted : (past ?? posted)} />;
   if (w.same && moved) return null;
   const number =
     shop.market === "spread"
