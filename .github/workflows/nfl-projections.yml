@@ -1,0 +1,67 @@
+# NFL player projections (scripts/nfl/projections/project.py) for the games with prop lines posted:
+# props-site/nfl/projections.json, read by the props page, and nfl/projection-log-<season>.json, our number against the
+# line and the result for every prop, scored by week. Free nflverse stats and injuries; no odds requests. Display only:
+# no picks come from it. The morning load runs it after the boards; the schedule catches late injuries and new lines.
+name: NFL projections
+
+on:
+  schedule:
+    - cron: "12 1,14,20 * 1,2,9-12 *"
+    - cron: "42 15 * 1,2,9-12 0"
+  push:
+    branches: [main]
+    paths: [scripts/nfl/projections/project.py, .github/workflows/nfl-projections.yml]
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nfl-projections
+  cancel-in-progress: false
+
+jobs:
+  project:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: app
+          sparse-checkout: scripts/nfl
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: app/scripts/nfl/projections/requirements.txt
+      # past seasons' stats don't change; the season being played is always downloaded again
+      - uses: actions/cache@v4
+        with:
+          path: cache
+          key: nfl-projections-${{ hashFiles('app/scripts/nfl/projections/project.py') }}
+          restore-keys: nfl-projections-
+      - name: Project and publish
+        run: |
+          set -e
+          pip install -q -r app/scripts/nfl/projections/requirements.txt
+          url="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          clone() { rm -rf site && git clone -q --depth 1 --filter=blob:none --sparse --branch props-site "$url" site && git -C site sparse-checkout set --no-cone '/nfl/*.json'; }
+          clone
+          git clone -q --depth 1 --filter=blob:none --sparse --branch line-history "$url" lines
+          git -C lines sparse-checkout set data/injuries/nfl
+          python -W ignore app/scripts/nfl/projections/project.py --site site --data lines/data --cache cache
+          mkdir -p made && cp site/nfl/projections.json site/nfl/projection-log-*.json made/
+          for attempt in 1 2 3 4 5; do
+            clone
+            cp made/*.json site/nfl/
+            cd site
+            git config user.name "line-history-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add nfl/projections.json nfl/projection-log-*.json
+            if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+            git commit -q -m "NFL projections $(date -u +%Y-%m-%dT%H:%MZ)"
+            if git push -q origin props-site; then exit 0; fi
+            cd ..
+            sleep $((attempt * 15))
+          done
+          exit 1

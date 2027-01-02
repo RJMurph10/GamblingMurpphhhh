@@ -26,6 +26,7 @@ import {
   fetchSummaryFor,
 } from "@/lib/cfb/cfb-espn.server";
 import type { ProjStat } from "../cfb/cfb-projections";
+import { withNflModel, type NflProjectionsFile } from "../nfl/projection";
 import { nflverseGameYac } from "../nfl/nflverse-yac.server";
 import {
   MARKET_SOURCES,
@@ -865,6 +866,27 @@ export async function fetchGamePropProjections(
   homeAbbr: string,
 ): Promise<GamePropProjections> {
   if (eventId.startsWith("cfb-")) return collegePropProjections(eventId);
+  const [own, file] = await Promise.all([
+    ownPropProjections(eventId, awayAbbr, homeAbbr),
+    nflProjections(),
+  ]);
+  return withNflModel(own, file, eventId);
+}
+
+/** The saved NFL projections (scripts/nfl/projections), or null when they can't be read. */
+const nflProjections = () =>
+  memoize("nfl-projections-file", 5 * 60_000, async (): Promise<NflProjectionsFile | null> => {
+    const res = await fetch(
+      "https://raw.githubusercontent.com/RJMurph10/gamblingnfl/props-site/nfl/projections.json",
+    );
+    return res.ok ? ((await res.json()) as NflProjectionsFile) : null;
+  }).catch(() => null);
+
+async function ownPropProjections(
+  eventId: string,
+  awayAbbr: string,
+  homeAbbr: string,
+): Promise<GamePropProjections> {
   const id = eventId.replace(/^espn-/, "");
   return memoize(`prop-projections-${id}`, TOTALS_TTL_MS, async () => {
     const [schedule, analytics, priorSeason, availability] = await Promise.all([

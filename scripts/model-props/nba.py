@@ -158,7 +158,9 @@ def main():
         for gid, (g, players) in games.items():
             f = glob.glob(os.path.join(a.data, "nba", label, f"*-{gid}.json"))
             line = opener(read(f[0], {})) if f else None
-            slate.append((g, sorted(players), *(line or (np.nan, np.nan)), who))
+            # no opening line saved: an even game with the usual total. Left blank, the trees (which learned with a line)
+            # cut a 33-minute starter to 14, which would make every under look good
+            slate.append((g, sorted(players), *(line or (0.0, float(train.tot.mean()))), who))
         d = project(walker, slate, out, models, season)
         names = {(n, t): i for i, n, t, _ in who}
         by = {(str(r.gid), r.aid): r for r in d.itertuples()} if len(d) else {}

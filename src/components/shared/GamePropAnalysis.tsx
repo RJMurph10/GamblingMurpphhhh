@@ -810,9 +810,11 @@ export function GamePropAnalysis({ game, away, home }: { game: Game; away: Team;
               <>
                 Proj = model projection = recent form (latest games weighted most, pulled toward the
                 position average early in the season) × opponent defense vs. that position ×
-                expected game script. Range: {RANGE_METHOD_NOTE} Season figures come from ESPN box
-                scores of completed 2026 games; longest-play stats only count games with such a
-                play. Not sportsbook lines or advice.
+                expected game script. Rushing, receiving, attempts and completions use a model
+                learned from every game since 2014 that also knows who&apos;s out. Range:{" "}
+                {RANGE_METHOD_NOTE} Season figures come from ESPN box scores of completed 2026
+                games; longest-play stats only count games with such a play. Not sportsbook lines or
+                advice.
               </>
             )}
           </>
@@ -1157,7 +1159,16 @@ function AnalyticsTable({
                 {open ? (
                   <tr className="bg-panel2/30">
                     <td colSpan={columns} className="space-y-3 px-4 py-3 text-xs text-mute">
-                      {proj ? (
+                      {proj?.learned ? (
+                        <p>
+                          <span className="text-faint">Model: </span>
+                          <span className="text-foreground">
+                            {statText(summary.key, proj.projected)}
+                          </span>{" "}
+                          from his role, who&apos;s out, the passer, the defense, the spread and
+                          total, and the weather, learned from every game since 2014
+                        </p>
+                      ) : proj ? (
                         <p>
                           <span className="text-faint">Model: </span>
                           <span className="text-foreground">
