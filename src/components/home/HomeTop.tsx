@@ -1,4 +1,4 @@
-/** The bet of the day and the rest of today's top 3 on the home page; the Top Bets page has all ten. */
+/** The bet of the day and the rest of today's top 3 on the home page; the calendar's Top 10 tab has all ten. */
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -35,7 +35,11 @@ export function HomeTop({ bets, ready }: { bets: TopBet[]; ready: boolean }) {
   // nothing today: no empty box
   if (ready && !list.length) return null;
   const link = (
-    <Link to="/top" className="font-mono text-[11px] text-acc hover:underline">
+    <Link
+      to="/calendar"
+      search={{ view: "ten" }}
+      className="font-mono text-[11px] text-acc hover:underline"
+    >
       Top 10 →
     </Link>
   );

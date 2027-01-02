@@ -26,7 +26,6 @@ import { AssistantChat } from "@/components/shared/AssistantChat";
 /** The home page (every league): just itself; the league menu and the page's league row go everywhere else. */
 const homeNav = [
   { to: "/", label: "Home" },
-  { to: "/top", label: "Top 10" },
   { to: "/calendar", label: "Calendar" },
 ] as const;
 /** The pages that belong to every league. */

@@ -19,6 +19,9 @@ const units = (u: number) => `${u >= 0.05 ? "+" : u <= -0.05 ? "−" : ""}${Math
 export const recordOf = (r: TopRecord) =>
   r.won + r.lost + r.pushed ? `${r.won}-${r.lost}${r.pushed ? `-${r.pushed}` : ""}` : "—";
 export const unitsOf = (r: TopRecord) => (r.won + r.lost ? units(r.units) : "");
+/** A graded bet's color: green, red, yellow for a void, gray for a push. */
+export const resultTone = (r: string | null) =>
+  r === "win" ? "text-win" : r === "loss" ? "text-loss" : r === "void" ? "text-void" : "text-mute";
 export const toneOf = (u: number) =>
   u >= 0.05 ? "text-win" : u <= -0.05 ? "text-loss" : "text-mute";
 
@@ -73,7 +76,7 @@ function Result({ b, s }: { b: TopBet; s?: BetStatus }) {
         {new Date(b.when).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
       </span>
     );
-  const color = b.result === "win" ? "text-win" : b.result === "loss" ? "text-loss" : "text-mute";
+  const color = resultTone(b.result);
   return (
     <span className={`font-mono text-[11px] uppercase ${color}`}>
       {b.result}

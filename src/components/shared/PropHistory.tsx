@@ -987,7 +987,7 @@ function Outcome({
   if (actual === "dnp")
     return (
       <span
-        className="inline-block w-14 rounded bg-panel2 px-1.5 py-0.5 text-center font-mono text-[10px] font-bold uppercase tracking-wider text-faint ring-1 ring-line/10"
+        className="inline-block w-14 rounded bg-panel2 px-1.5 py-0.5 text-center font-mono text-[10px] font-bold uppercase tracking-wider text-void ring-1 ring-void/25"
         title="Didn't play: the bet is void"
       >
         void

@@ -17,7 +17,13 @@ const record = ([w, l, u]: [number, number, number]) =>
 
 function Pick({ p, now }: { p: NbaQuarterPick; now: number }) {
   const tone =
-    p.result === "win" ? "text-win" : p.result === "loss" ? "text-loss" : "text-foreground";
+    p.result === "win"
+      ? "text-win"
+      : p.result === "loss"
+        ? "text-loss"
+        : p.result === "void"
+          ? "text-void"
+          : "text-foreground";
   const status =
     p.result === "void"
       ? "Void"

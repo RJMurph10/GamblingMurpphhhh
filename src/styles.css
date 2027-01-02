@@ -47,6 +47,7 @@
   --color-acc: var(--acc);
   --color-win: var(--win);
   --color-loss: var(--loss);
+  --color-void: var(--void);
 
   --font-disp: "Barlow Condensed", system-ui, sans-serif;
   --font-body: "Inter", system-ui, sans-serif;
@@ -67,6 +68,8 @@
   --acc: oklch(0.782 0.129 212);
   --win: oklch(0.753 0.141 158);
   --loss: oklch(0.676 0.173 19);
+  /* A bet that was called off: the player never got in the game. */
+  --void: oklch(0.852 0.166 92);
   /* NBA live court: dark hardwood, its border and the rim. */
   --court: oklch(0.235 0.022 70);
   --court-edge: oklch(0.33 0.035 70);
