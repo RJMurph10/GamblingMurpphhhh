@@ -2,8 +2,9 @@
 
   NBA   2026 playoffs (and 11 January games): rebound and block unders, the live rule and weights, at DraftKings' last line
   NHL   2026 playoffs (and January 1 to March games with lines): blocked shots unders, the same way
-  MLB   August 17 to September 28, 2025: the two-model unders. The opener file stops there, so these count at ESPN BET's last line
-        (its "openers" that season match DraftKings' only 22% of the time; its last lines are within half a run 89% of the time)
+  MLB   August 17 to September 28, 2025: the two-model unders. The opener file stops there, so these use Action Network's
+        opening line (555 of 581 games; where both exist it matches DraftKings' opener 68% of the time and is within half a
+        run 99% of the time). The other 26 games use ESPN BET's last line.
 
 ESPN's playoff props had been saved without prices. The one-time job on the playoff-props branch pulled them again.
 Picks come from /tmp/fill (nba.pkl, nhl.pkl, mlb.pkl). A bet already on file stays as it is. Safe to run twice."""
