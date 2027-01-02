@@ -120,6 +120,13 @@ export const LEADS: Lead[] = [
     seasons: "2024–26",
   },
   {
+    key: "solo-tackles",
+    league: "nfl",
+    name: "Solo tackles under, line above his usual line",
+    past: [193, 109, 13.7],
+    seasons: "2025 and since Nov 15, 2026",
+  },
+  {
     key: "line-out",
     league: "nfl",
     name: "O-line starter out, RB rush + receiving yards under",

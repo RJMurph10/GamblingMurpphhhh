@@ -282,3 +282,16 @@ describe("saving and grading", () => {
     expect(new Set(LEADS.map((l) => l.key)).size).toBe(LEADS.length);
   });
 });
+
+describe("solo tackles above his usual line", () => {
+  const fits = (line: number, posted: number[]) =>
+    job
+      .nflLeads(g, ["Edge", "NYG", "Tackles", line, 110, -140], ctx, undefined, true, () => posted)
+      .map((l: unknown[]) => l[0]);
+  it("needs two earlier lines and a line a quarter tackle above their average", () => {
+    expect(fits(4.5, [3.5, 3.5])).toEqual(["solo-tackles"]);
+    expect(fits(4.5, [3.5])).toEqual([]);
+    expect(fits(3.5, [3.5, 3.5, 3.5])).toEqual([]);
+    expect(fits(2.5, [3.5, 3.5])).toEqual([]);
+  });
+});
