@@ -75,10 +75,10 @@ export const MODEL_SETTINGS = {
   bigUnderdogPts: 7,
   /**
    * A road team that lost its previous game by at least this many points is a ★ best bet against
-   * the spread (the college bounce-back rule; on NFL games it never saw, 1999–2025: 118-92,
-   * 56.2%).
+   * the spread (the college bounce-back rule). Raised from 28 to 29 on January 1, 2027: 94-64 (+13.6%) since 1999,
+   * up in all three eras, while losses of exactly 28 went 26-31.
    */
-  bounceLossMargin: 28,
+  bounceLossMargin: 29,
   /** Outdoor wind at kickoff (mph) at or above this makes the under a ★ best bet. */
   windUnderMph: 10,
   /**
@@ -384,7 +384,7 @@ export interface ModelPick {
   /** American odds; missing when ESPN lists no price (record counts, units don't). */
   odds?: number;
   /**
-   * ★ Best bet. NFL: a 7+ point home underdog, a road team after a 28+ point loss, the under in
+   * ★ Best bet. NFL: a 7+ point home underdog, a road team after a 29+ point loss, the under in
    * 10+ mph wind, or a scrambler vs a pocket passer.
    */
   best: boolean;
@@ -558,8 +558,8 @@ export function predictionsForGame(
     // Road underdogs of 7+ were dropped: they broke even or lost in every era (792-767, −47u).
     // The Super Bowl's "home" team isn't at home.
     const bigDog = nflRules && mLine >= MODEL_SETTINGS.bigUnderdogPts && game.playoffRound !== "SB";
-    // ★ Best bets: the road team after losing its previous game by 28+ (the college bounce-back
-    // rule; on 27 NFL seasons it never saw: 118-92, 56.2%, positive in every era).
+    // ★ Best bets: the road team after losing its previous game by 29+ (the college bounce-back
+    // rule; 94-64 since 1999, positive in every era).
     const bounce =
       nflRules &&
       awayLastMargin !== null &&

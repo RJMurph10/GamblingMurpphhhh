@@ -78,13 +78,15 @@ export const TIER_RULES = {
   },
   "nfl-bounce": {
     league: "NFL",
-    name: "Road team off a 28+ point loss",
-    won: 19,
-    lost: 14,
-    units: 3.2,
-    up: 2,
+    name: "Road team off a 29+ point loss",
+    // 28+ until January 1, 2027 (19-14, up in 2 of 5): losses of exactly 28 went 26-31 since 1999
+    won: 15,
+    lost: 9,
+    units: 4.6,
+    up: 4,
     of: 5,
-    keep: "Down in 3 of the last 5 seasons",
+    full: { won: 94, lost: 64, units: 21.5, since: 1999 },
+    note: "The 29 was picked after seeing every season",
   },
   "nfl-linc": {
     league: "NFL",

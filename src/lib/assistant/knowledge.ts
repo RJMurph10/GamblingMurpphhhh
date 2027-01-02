@@ -22,7 +22,7 @@ export function rulesText(league: AssistantLeague): string {
     return [
       "NFL ★ best bets (flat 1 unit at -110):",
       "- underdog: home team getting 7+ points, against the spread.",
-      "- bounce: road team against the spread after losing its previous game by 28+.",
+      "- bounce: road team against the spread after losing its previous game by 29+.",
       `- wind: the under in outdoor games with ${MODEL_SETTINGS.windUnderMph}+ mph wind at kickoff (forecast before the game; the stadium's weather record after). Best bet early: the total drops as the forecast firms.`,
       "- qb-style (scrambler vs pocket passer): turned OFF in November 2026. QB styles were too subjective and it went 7-18-1 in 2026. Older recorded picks may still carry this tag.",
       "Every game also gets a spread and total lean from the model; those are not best bets. The model's totals currently sit about 1 point over the market on every game, so a total lean alone means little.",

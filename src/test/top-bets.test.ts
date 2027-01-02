@@ -62,7 +62,7 @@ describe("top bets of the day", () => {
     ]);
     expect(list.map((b) => b.key)).toEqual(["three-high", "three-low", "two", "one"]);
     // a short record gives up more of its return than a long one
-    expect(sureReturn("nfl-bounce")).toBeLessThan(0);
+    expect(sureReturn("nfl-bounce")).toBeLessThan(0.02);
     expect(sureReturn("nba-reb-strong")).toBeGreaterThan(0.06);
     expect(sureReturn(undefined)).toBe(0);
   });

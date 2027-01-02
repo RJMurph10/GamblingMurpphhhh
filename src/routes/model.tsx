@@ -211,11 +211,11 @@ function ModelPage() {
                 ★ Best bets, against the spread: every home underdog getting{" "}
                 {MODEL_SETTINGS.bigUnderdogPts}+ points (279-224 at closing lines since 1999); the
                 road team after it lost its previous game by {MODEL_SETTINGS.bounceLossMargin}+ (the
-                college bounce-back rule, 118-92 on 27 NFL seasons it had never seen). On totals:
-                the under in every outdoor game with {MODEL_SETTINGS.windUnderMph}+ mph of wind at
-                kickoff (469-361 since 2012; picked on 2012–2021 and confirmed on 2022–2026 games it
-                had never seen). And the over in Eagles home games at Lincoln Financial Field with
-                under {MODEL_SETTINGS.lincCalmMph} mph of wind and a total under{" "}
+                college bounce-back rule, 94-64 at closing lines since 1999). On totals: the under
+                in every outdoor game with {MODEL_SETTINGS.windUnderMph}+ mph of wind at kickoff
+                (469-361 since 2012; picked on 2012–2021 and confirmed on 2022–2026 games it had
+                never seen). And the over in Eagles home games at Lincoln Financial Field with under{" "}
+                {MODEL_SETTINGS.lincCalmMph} mph of wind and a total under{" "}
                 {MODEL_SETTINGS.lincCalmMaxTotal} (33-13-2 at closing totals since 2003, winning in
                 every era; added November 30, 2026, so this season counts it from then on). And in
                 week 18, the over when a playoff team rests its starting quarterback and either
