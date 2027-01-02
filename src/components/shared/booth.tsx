@@ -1301,24 +1301,21 @@ export function RankedLogo({
   );
 }
 
-/** A playoff side nobody has won yet: the two teams still playing for it, or TBD. */
+/** A playoff side nobody has won yet: TBD (owner, January 1, 2027), with who's playing for it on hover. */
 export function OpenSide({
   from,
-  className = "size-4",
+  className = "text-[10px]",
 }: {
   from?: PlayoffFeeder;
   className?: string;
 }) {
   const teams = (from?.teams ?? []).map(teamById).filter((t): t is Team => !!t);
-  if (teams.length < 2) return <span className="font-mono text-[10px] uppercase text-mute">TBD</span>;
   return (
     <span
-      className="inline-flex items-center gap-0.5"
-      title={`Winner of ${teams.map(teamShort).join(" vs ")}`}
+      className={`font-mono uppercase text-mute ${className}`}
+      title={teams.length ? `Winner of ${teams.map(teamShort).join(" vs ")}` : undefined}
     >
-      <TeamLogo team={teams[0]} className={className} />
-      <span className="font-mono text-[10px] font-normal text-faint">/</span>
-      <TeamLogo team={teams[1]} className={className} />
+      TBD
     </span>
   );
 }
