@@ -193,5 +193,373 @@
    ]
   }
  },
- "props": {}
+ "props": {
+  "open": {
+   "at": "2027-01-02T17:27:36.291Z",
+   "provider": 100,
+   "count": 24,
+   "rows": [
+  {"a":null,"tm":"13","t":"1st Period Moneyline","ti":"139","cur":[null,160,null]},
+  {"a":null,"tm":"29","t":"1st Period Moneyline","ti":"139","cur":[null,215,null]},
+  {"a":null,"t":"1st Period Moneyline","ti":"139","cur":[null,170,null]},
+  {"a":null,"tm":"13","t":"1st Period Spread","ti":"140","op":[-0.5,null,null],"cur":[-0.5,null,null],"px":[154,154]},
+  {"a":null,"tm":"29","t":"1st Period Spread","ti":"140","op":[0.5,null,null],"cur":[0.5,null,null],"px":[-200,-200]},
+  {"a":null,"t":"1st Period Total Goals","ti":"141","op":[1.5,null,null],"cur":[1.5,null,null],"px":[-125,-125]},
+  {"a":null,"t":"1st Period Total Goals","ti":"141","op":[1.5,null,null],"cur":[1.5,null,null],"px":[-105,-105]},
+  {"a":null,"tm":"13","t":"2nd Period Moneyline","ti":"142","cur":[null,145,null]},
+  {"a":null,"tm":"29","t":"2nd Period Moneyline","ti":"142","cur":[null,190,null]},
+  {"a":null,"t":"2nd Period Moneyline","ti":"142","cur":[null,205,null]},
+  {"a":null,"tm":"13","t":"2nd Period Spread","ti":"143","op":[-0.5,null,null],"cur":[-0.5,null,null],"px":[145,145]},
+  {"a":null,"tm":"29","t":"2nd Period Spread","ti":"143","op":[0.5,null,null],"cur":[0.5,null,null],"px":[-188,-188]},
+  {"a":null,"t":"2nd Period Total Goals","ti":"144","op":[1.5,null,null],"cur":[1.5,null,null],"px":[-175,-175]},
+  {"a":null,"t":"2nd Period Total Goals","ti":"144","op":[1.5,null,null],"cur":[1.5,null,null],"px":[135,135]},
+  {"a":null,"tm":"13","t":"3rd Period Moneyline","ti":"145","cur":[null,130,null]},
+  {"a":null,"tm":"29","t":"3rd Period Moneyline","ti":"145","cur":[null,185,null]},
+  {"a":null,"t":"3rd Period Moneyline","ti":"145","cur":[null,255,null]},
+  {"a":null,"tm":"13","t":"3rd Period Spread","ti":"146","op":[-0.5,null,null],"cur":[-0.5,null,null],"px":[124,124]},
+  {"a":null,"tm":"29","t":"3rd Period Spread","ti":"146","op":[0.5,null,null],"cur":[0.5,null,null],"px":[-160,-160]},
+  {"a":null,"t":"3rd Period Total Goals","ti":"147","op":[2.5,null,null],"cur":[2.5,null,null],"px":[130,130]},
+  {"a":null,"t":"3rd Period Total Goals","ti":"147","op":[2.5,null,null],"cur":[2.5,null,null],"px":[-166,-166]},
+  {"a":null,"t":"Both Teams To Score","ti":"152","cur":[null,-1400,null]},
+  {"a":null,"t":"Both Teams To Score","ti":"152","cur":[null,600,null]},
+  {"a":null,"t":"Will There Be Overtime?","ti":"153","cur":[null,245,null]}
+ ],
+   "sample": [
+    {
+     "competition": {
+      "id": "401893062"
+     },
+     "team": {
+      "id": "13"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "139",
+      "name": "1st Period Moneyline"
+     },
+     "odds": {
+      "american": {
+       "value": "+160",
+       "open": "+160"
+      },
+      "decimal": {
+       "value": "2.60",
+       "open": "2.60"
+      },
+      "fraction": {
+       "value": "8/5",
+       "open": "8/5"
+      },
+      "total": {}
+     },
+     "lastUpdated": "2027-01-02T19:16Z",
+     "current": {},
+     "open": {}
+    },
+    {
+     "competition": {
+      "id": "401893062"
+     },
+     "team": {
+      "id": "29"
+     },
+     "provider": {
+      "id": "100"
+     },
+     "type": {
+      "id": "139",
+      "name": "1st Period Moneyline"
+     },
+     "odds": {
+      "american": {
+       "value": "+215",
+       "open": "+215"
+      },
+      "decimal": {
+       "value": "3.15",
+       "open": "3.15"
+      },
+      "fraction": {
+       "value": "43/20",
+       "open": "43/20"
+      },
+      "total": {}
+     },
+     "lastUpdated": "2027-01-02T19:16Z",
+     "current": {},
+     "open": {}
+    }
+   ]
+  },
+  "latest": {
+   "at": "2027-01-02T17:27:36.291Z",
+   "count": 24,
+   "rows": [
+  {"a":null,"tm":"13","t":"1st Period Moneyline","ti":"139","cur":[null,160,null]},
+  {"a":null,"tm":"29","t":"1st Period Moneyline","ti":"139","cur":[null,215,null]},
+  {"a":null,"t":"1st Period Moneyline","ti":"139","cur":[null,170,null]},
+  {"a":null,"tm":"13","t":"1st Period Spread","ti":"140","op":[-0.5,null,null],"cur":[-0.5,null,null],"px":[154,154]},
+  {"a":null,"tm":"29","t":"1st Period Spread","ti":"140","op":[0.5,null,null],"cur":[0.5,null,null],"px":[-200,-200]},
+  {"a":null,"t":"1st Period Total Goals","ti":"141","op":[1.5,null,null],"cur":[1.5,null,null],"px":[-125,-125]},
+  {"a":null,"t":"1st Period Total Goals","ti":"141","op":[1.5,null,null],"cur":[1.5,null,null],"px":[-105,-105]},
+  {"a":null,"tm":"13","t":"2nd Period Moneyline","ti":"142","cur":[null,145,null]},
+  {"a":null,"tm":"29","t":"2nd Period Moneyline","ti":"142","cur":[null,190,null]},
+  {"a":null,"t":"2nd Period Moneyline","ti":"142","cur":[null,205,null]},
+  {"a":null,"tm":"13","t":"2nd Period Spread","ti":"143","op":[-0.5,null,null],"cur":[-0.5,null,null],"px":[145,145]},
+  {"a":null,"tm":"29","t":"2nd Period Spread","ti":"143","op":[0.5,null,null],"cur":[0.5,null,null],"px":[-188,-188]},
+  {"a":null,"t":"2nd Period Total Goals","ti":"144","op":[1.5,null,null],"cur":[1.5,null,null],"px":[-175,-175]},
+  {"a":null,"t":"2nd Period Total Goals","ti":"144","op":[1.5,null,null],"cur":[1.5,null,null],"px":[135,135]},
+  {"a":null,"tm":"13","t":"3rd Period Moneyline","ti":"145","cur":[null,130,null]},
+  {"a":null,"tm":"29","t":"3rd Period Moneyline","ti":"145","cur":[null,185,null]},
+  {"a":null,"t":"3rd Period Moneyline","ti":"145","cur":[null,255,null]},
+  {"a":null,"tm":"13","t":"3rd Period Spread","ti":"146","op":[-0.5,null,null],"cur":[-0.5,null,null],"px":[124,124]},
+  {"a":null,"tm":"29","t":"3rd Period Spread","ti":"146","op":[0.5,null,null],"cur":[0.5,null,null],"px":[-160,-160]},
+  {"a":null,"t":"3rd Period Total Goals","ti":"147","op":[2.5,null,null],"cur":[2.5,null,null],"px":[130,130]},
+  {"a":null,"t":"3rd Period Total Goals","ti":"147","op":[2.5,null,null],"cur":[2.5,null,null],"px":[-166,-166]},
+  {"a":null,"t":"Both Teams To Score","ti":"152","cur":[null,-1400,null]},
+  {"a":null,"t":"Both Teams To Score","ti":"152","cur":[null,600,null]},
+  {"a":null,"t":"Will There Be Overtime?","ti":"153","cur":[null,245,null]}
+ ]
+  }
+ },
+ "names": {
+  "4973": [
+   "Brendan Smith",
+   "CBJ"
+  ],
+  "5503": [
+   "Erik Gudbranson",
+   "CBJ"
+  ],
+  "5734": [
+   "Cam Talbot",
+   "CBJ"
+  ],
+  "5837": [
+   "Vladimir Tarasenko",
+   "NYR"
+  ],
+  "2555315": [
+   "Charlie Coyle",
+   "CBJ"
+  ],
+  "2562637": [
+   "Mika Zibanejad",
+   "NYR"
+  ],
+  "2590852": [
+   "J.T. Miller",
+   "NYR"
+  ],
+  "3041996": [
+   "Sean Monahan",
+   "CBJ"
+  ],
+  "3042003": [
+   "Valeri Nichushkin",
+   "CBJ"
+  ],
+  "3042095": [
+   "Oliver Bjorkstrand",
+   "NYR"
+  ],
+  "3068087": [
+   "Damon Severson",
+   "CBJ"
+  ],
+  "3069266": [
+   "Joonas Korpisalo",
+   "NYR"
+  ],
+  "3114995": [
+   "Marcus Pettersson",
+   "NYR"
+  ],
+  "3151297": [
+   "Igor Shesterkin",
+   "NYR"
+  ],
+  "3151741": [
+   "Danton Heinen",
+   "CBJ"
+  ],
+  "3899939": [
+   "Ivan Provorov",
+   "CBJ"
+  ],
+  "3899972": [
+   "Zach Werenski",
+   "CBJ"
+  ],
+  "3939718": [
+   "Conor Garland",
+   "CBJ"
+  ],
+  "3942292": [
+   "Vladislav Gavrikov",
+   "NYR"
+  ],
+  "3942548": [
+   "Ryan Lomberg",
+   "CBJ"
+  ],
+  "4024959": [
+   "Dante Fabbro",
+   "CBJ"
+  ],
+  "4064781": [
+   "Mathieu Olivier",
+   "CBJ"
+  ],
+  "4197146": [
+   "Adam Fox",
+   "NYR"
+  ],
+  "4233619": [
+   "Urho Vaakanainen",
+   "NYR"
+  ],
+  "4233720": [
+   "Eeli Tolvanen",
+   "NYR"
+  ],
+  "4352775": [
+   "Isac Lundestrom",
+   "CBJ"
+  ],
+  "4352804": [
+   "Joe Veleno",
+   "NYR"
+  ],
+  "4378669": [
+   "Ryan McLeod",
+   "NYR"
+  ],
+  "4378683": [
+   "Sean Durzi",
+   "NYR"
+  ],
+  "4392782": [
+   "Jake Christiansen",
+   "CBJ"
+  ],
+  "4419649": [
+   "Marc Del Gaizo",
+   "NYR"
+  ],
+  "4565272": [
+   "Matthew Robertson",
+   "NYR"
+  ],
+  "4587588": [
+   "Pavel Dorofeyev",
+   "NYR"
+  ],
+  "4588750": [
+   "Tye Kartye",
+   "NYR"
+  ],
+  "4697382": [
+   "Alexis Lafreniere",
+   "NYR"
+  ],
+  "4697457": [
+   "Emil Andrae",
+   "CBJ"
+  ],
+  "4697468": [
+   "Will Cuylle",
+   "NYR"
+  ],
+  "4697705": [
+   "Dylan Garand",
+   "NYR"
+  ],
+  "4697820": [
+   "Matt Rempe",
+   "NYR"
+  ],
+  "4697824": [
+   "Mikael Pyyhtia",
+   "CBJ"
+  ],
+  "4781553": [
+   "Kent Johnson",
+   "CBJ"
+  ],
+  "4874725": [
+   "Cole Sillinger",
+   "CBJ"
+  ],
+  "4874882": [
+   "Scott Morrow",
+   "NYR"
+  ],
+  "4874919": [
+   "Matthew Knies",
+   "CBJ"
+  ],
+  "4894366": [
+   "Jet Greaves",
+   "CBJ"
+  ],
+  "4894729": [
+   "Arvid Soderblom",
+   "NYR"
+  ],
+  "4915856": [
+   "Dmitri Voronkov",
+   "CBJ"
+  ],
+  "4996099": [
+   "Max Sasson",
+   "NYR"
+  ],
+  "5080156": [
+   "Denton Mateychuk",
+   "CBJ"
+  ],
+  "5080211": [
+   "Luca Del Bel Belluz",
+   "CBJ"
+  ],
+  "5080232": [
+   "Adam Sykora",
+   "NYR"
+  ],
+  "5136617": [
+   "Adam Fantilli",
+   "CBJ"
+  ],
+  "5149204": [
+   "Gabe Perreault",
+   "NYR"
+  ],
+  "5172808": [
+   "Yegor Sidorov",
+   "NYR"
+  ],
+  "5188334": [
+   "Victor Mancini",
+   "NYR"
+  ],
+  "5188348": [
+   "Jaroslav Chmelar",
+   "NYR"
+  ],
+  "5188370": [
+   "Noah Laba",
+   "NYR"
+  ],
+  "5275582": [
+   "Jack Williams",
+   "CBJ"
+  ],
+  "5334662": [
+   "Alberts Smits",
+   "NYR"
+  ]
+ }
 }
