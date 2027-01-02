@@ -930,14 +930,15 @@ export const TIER_RULES = {
   "nll-road-dog": {
     league: "NLL",
     name: "Road underdog, against the spread",
-    won: 92,
-    lost: 54,
-    units: 19.5,
-    up: 4,
-    of: 4,
-    unseen: [32, 5.6],
+    // 2022-23 to January 1, 2027, at the saved price or -125 (the average of the real ones)
+    won: 126,
+    lost: 83,
+    units: 18,
+    up: 5,
+    of: 5,
+    unseen: [94, 5],
     tracked: true,
-    needs: "a regrade at real prices: about half its lines had none",
+    needs: "more games: 21 past ones added January 1 went 9-12",
   },
   "lead-good-pen": {
     league: "MLB",
