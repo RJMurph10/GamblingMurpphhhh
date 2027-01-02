@@ -24,7 +24,7 @@ import { join } from "node:path";
 import { offer, saved } from "../line-history/best-books.mjs";
 import { altGameOf, saveAltLadders } from "../line-history/sgo-alts.mjs";
 import { picksRoom, roomFor } from "../line-history/sgo-budget.mjs";
-import { booksOf, playerPropsOf } from "../line-history/sgo-games.mjs";
+import { booksOf, COLLEGE_BOOKS, playerPropsOf } from "../line-history/sgo-games.mjs";
 import { sgoTeamId } from "../live/halftime.mjs";
 import {
   fullLineOf,
@@ -325,7 +325,7 @@ async function saveLines(events, now) {
   const sets = {
     sgo: events.map((e) => of(e, { books: booksOf(e) })).filter((g) => g.books.length),
     "sgo-props": events
-      .map((e) => of(e, { id: e.eventID, props: playerPropsOf(e) }))
+      .map((e) => of(e, { id: e.eventID, props: playerPropsOf(e, COLLEGE_BOOKS) }))
       .filter((g) => g.props.length),
   };
   for (const [kind, games] of Object.entries(sets)) {

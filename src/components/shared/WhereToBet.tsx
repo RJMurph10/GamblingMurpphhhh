@@ -33,11 +33,13 @@ function Where({
   number,
   price,
   note,
+  good,
 }: {
   books: string[];
   number?: string;
   price: number;
   note?: string;
+  good?: string;
 }) {
   return (
     <span
@@ -50,6 +52,7 @@ function Where({
         {odds(price)}
       </span>
       {note ? <span className="text-[11px] text-loss">{note}</span> : null}
+      {good ? <span className="text-[11px] text-win">{good}</span> : null}
     </span>
   );
 }
@@ -187,19 +190,35 @@ export function WhereProp({ moved, posted, limit, ...at }: PropAt & RowOpts) {
   // the price on the pick's own number has gone past what it's worth
   const past =
     same && pastLimit(w.price, limit) ? `past our ${odds(limit!)} limit, pass` : undefined;
-  if (same && moved)
-    return past ? (
-      <span className="mt-1 block text-[11px] text-loss" suppressHydrationWarning>
-        {past}
-      </span>
-    ) : null;
-  return (
+  const better = w.better ? (
     <Where
-      books={w.books}
-      number={same ? undefined : `${side} ${w.line}`}
-      price={w.price}
-      note={!same && isWorse(bet, w) ? "line moved, likely a pass" : past}
+      books={w.better.books}
+      number={`${side} ${w.better.line}`}
+      price={w.better.price}
+      good="better number"
     />
+  ) : null;
+  if (same && moved)
+    return (
+      <>
+        {past ? (
+          <span className="mt-1 block text-[11px] text-loss" suppressHydrationWarning>
+            {past}
+          </span>
+        ) : null}
+        {better}
+      </>
+    );
+  return (
+    <>
+      <Where
+        books={w.books}
+        number={same ? undefined : `${side} ${w.line}`}
+        price={w.price}
+        note={!same && isWorse(bet, w) ? "line moved, likely a pass" : past}
+      />
+      {better}
+    </>
   );
 }
 

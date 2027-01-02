@@ -23,6 +23,8 @@ export interface Where {
   books: string[];
   line: number;
   price: number;
+  /** A better number than the pick's own, at another book for about the same price. */
+  better?: Omit<Where, "book" | "better">;
 }
 
 /** A prop's best book now, "none" when his line is up but no book takes that side, null when we can't tell. */
@@ -85,7 +87,14 @@ export function whereProp(
     const line = row[3];
     const best = bestSide(row[bet.side === "over" ? 4 : 5], g.bk?.[key], g.bp?.[key], bet.side);
     const main: Where | null = best && { book: best.books[0], line, ...best };
-    if (main && main.line === bet.line) return main;
+    const alt = g.bn?.[key]?.[bet.side === "over" ? 0 : 1];
+    const other = alt && { line: alt[0], price: alt[1], books: alt[2] };
+    const gain = other ? (bet.side === "over" ? bet.line - other.line : other.line - bet.line) : -1;
+    if (main && main.line === bet.line)
+      return other && gain > 0 ? { ...main, better: other } : main;
+    // the board has moved to a worse number, but another book still has the pick's (or a better one)
+    if (other && gain >= 0 && (!main || isWorse(bet, main)))
+      return { book: other.books[0], ...other };
     if (bet.side === "over") {
       const rung = row[7]?.find((r) => r[0] === bet.line);
       if (rung) {
