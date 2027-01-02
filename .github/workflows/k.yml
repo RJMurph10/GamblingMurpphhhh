@@ -1,0 +1,17 @@
+name: Kalshi MLB series prices
+on:
+  push:
+    branches: [kalshi-series]
+    paths: [probe/pull.py]
+permissions:
+  contents: write
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: probe }
+      - run: python3 probe/pull.py
+      - uses: actions/upload-artifact@v4
+        with: { name: kalshi, path: probe/kalshi-series.json.gz, retention-days: 7 }
