@@ -119,6 +119,16 @@ export function nameMatch(a: string, b: string): number {
   return n / small.size;
 }
 
+/**
+ * How well a saved game's two teams match a pick's (the worse of the two, 0-1). ESPN's "LA Clippers" is the
+ * sportsbooks' "Los Angeles Clippers"; spelled out here, where the opponent has to match too, because "Los Angeles
+ * Lakers" is close to it on its own.
+ */
+export function teamsMatch(home: string, away: string, req: { home: string; away: string }) {
+  const full = (s: string) => s.replace(/^LA\b/, "Los Angeles");
+  return Math.min(nameMatch(home, full(req.home)), nameMatch(away, full(req.away)));
+}
+
 /** The snapshot game for a pick: both teams match and the start is within 6 hours. */
 export function findGame(games: ShopGame[], req: ShopRequest, when: string): ShopGame | null {
   const t = Date.parse(when);
@@ -126,7 +136,7 @@ export function findGame(games: ShopGame[], req: ShopRequest, when: string): Sho
   let bestScore = 0;
   for (const g of games) {
     if (Math.abs(Date.parse(g.commence) - t) > 6 * 3_600_000) continue;
-    const s = Math.min(nameMatch(g.home, req.home), nameMatch(g.away, req.away));
+    const s = teamsMatch(g.home, g.away, req);
     if (s >= 0.6 && s > bestScore) {
       best = g;
       bestScore = s;

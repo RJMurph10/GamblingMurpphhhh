@@ -130,7 +130,7 @@ export function topFromLines(league: LogoLeague, picks: LinePick[]): TopBet[] {
         backtest: p.backtest,
         same: `${league}|${bare(p.game.id)}|${total ? `total${team ?? ""}` : "side"}`,
         side: p.side,
-        ...(p.game.names && !p.result && !(total && team)
+        ...(p.game.names && !(total && team)
           ? { shop: { ...p.game.names, market: p.market, side: p.side } }
           : {}),
       },

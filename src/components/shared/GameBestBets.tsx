@@ -170,7 +170,7 @@ function BetAt({ b, game }: { b: GameBet; game?: BetGame }) {
   const line = lineOf(b.text);
   const posted =
     b.at ?? (shop && game?.when ? quoteOf(game.odds, game.when, { ...shop, line }) : undefined);
-  if (!game?.when || b.result) return <PostedRow at={posted} />;
+  if (!game?.when || (b.result && !shop)) return <PostedRow at={posted} />;
   const at = { league: game.league, when: game.when, posted };
   if (b.track) return <WhereProp {...at} bet={b.track} limit={limitOf(b.why)} />;
   return shop ? <WhereLine {...at} shop={shop} line={line} /> : <PostedRow at={posted} />;

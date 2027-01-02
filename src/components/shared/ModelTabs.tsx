@@ -268,7 +268,7 @@ function LineRow({
   const at = bookedAt(p) ?? { books: [], price: null };
   const teamTotal = p.market === "total" && (p.side === "home" || p.side === "away");
   const shop =
-    p.game.names && !p.result && !teamTotal
+    p.game.names && !teamTotal
       ? {
           league,
           when: p.game.when,
@@ -294,7 +294,7 @@ function LineRow({
             {!p.stars && !p.tracked ? <Chip>Lean</Chip> : null}
             {p.backtest ? <Chip>Backtest</Chip> : null}
           </p>
-          {shop ? <WhereLine moved {...shop} /> : null}
+          {shop && !p.result ? <WhereLine moved {...shop} /> : null}
           <p className="mt-1 flex items-center gap-1.5 font-mono text-[11px] text-mute">
             {logo?.(g, "away") ?? g.away}
             {s ? <span className="tabular-nums text-foreground">{s[0]}</span> : null}

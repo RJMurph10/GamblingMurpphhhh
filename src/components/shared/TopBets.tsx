@@ -90,7 +90,7 @@ function Price({ b, size }: { b: TopBet; size?: number }) {
   const posted = { ...own, size };
   const prop = b.result ? null : propOf(b);
   if (prop) return <PropPrice league={b.league} when={b.when} bet={prop} {...posted} />;
-  return b.shop && !b.result ? (
+  return b.shop ? (
     <LinePrice league={b.league} when={b.when} shop={b.shop} line={lineOf(b.text)} {...posted} />
   ) : (
     <BookedPrice {...posted} />

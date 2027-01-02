@@ -133,6 +133,8 @@ jobs:
             node app/scripts/cfb/prop-unders.mjs --site site-repo || echo "CFB prop unders failed"
             # tracked NFL and NBA prop leads: new picks at the line and price when each first qualified
             node app/scripts/line-history/prop-leads.mjs --site site-repo || echo "prop leads failed"
+            # which books had the best price on each number, for picks on games that have started
+            node app/scripts/line-history/past-books.mjs --site site-repo || echo "past books failed"
             cd site-repo
             git config user.name "line-history-bot"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
