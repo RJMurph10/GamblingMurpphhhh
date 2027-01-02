@@ -223,6 +223,8 @@ export interface StatProjection {
   games: number;
   /** Starter, rotation player, or backup (backups at QB/K/P project to zero). */
   role: PlayerRole;
+  /** From the learned model (src/lib/nfl/projection.ts): the pieces above don't multiply to it. */
+  learned?: boolean;
 }
 
 /** A player's last-season per-game average in one stat. */
