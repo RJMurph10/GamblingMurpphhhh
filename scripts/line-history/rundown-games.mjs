@@ -25,6 +25,37 @@ const opt = (name, dflt) => {
 };
 
 export const SPORTS = { cfb: 1, nfl: 2, mlb: 3, nba: 4, cbb: 5, nhl: 6, wnba: 8 };
+/**
+ * Playoffs, spring training and the like are sports of their own there (checked January 1, 2027), so each is asked for
+ * beside the league while it could be on. A day with no games costs no points. [sport, first and last day (MMDD)].
+ */
+const EXTRA = {
+  nfl: [
+    [26, 110, 220], // playoffs
+    [25, 725, 910], // preseason
+  ],
+  nba: [
+    [24, 410, 630], // playoffs
+    [23, 925, 1025], // preseason
+    [32, 701, 725], // Summer League
+  ],
+  nhl: [
+    [28, 410, 630], // playoffs
+    [27, 915, 1010], // preseason
+  ],
+  mlb: [
+    [30, 215, 331], // spring training
+    [31, 925, 1110], // playoffs
+  ],
+};
+/** Every sport number a league's games can be under on a day ("2027-01-16"). */
+export function sportsOn(league, day) {
+  const k = Number(day.slice(5).replace("-", ""));
+  return [
+    SPORTS[league],
+    ...(EXTRA[league] ?? []).filter(([, from, to]) => k >= from && k <= to).map(([id]) => id),
+  ];
+}
 /** The Rundown's book ids → the keys the site's line files use. */
 export const BOOKS = {
   19: "draftkings",
@@ -126,8 +157,7 @@ export function booksOf(event) {
 }
 
 async function main() {
-  const sport = SPORTS[LEAGUE];
-  if (!sport || !OUT) {
+  if (!SPORTS[LEAGUE] || !OUT) {
     console.error(
       "usage: rundown-games.mjs --league nfl|cfb|nba|cbb|nhl|mlb|wnba --days 0,1 --out <dir>",
     );
@@ -139,9 +169,10 @@ async function main() {
   }
   const games = new Map();
   let points = 0;
-  for (const [i, n] of DAYS.entries()) {
+  const asks = DAYS.flatMap((n) => sportsOn(LEAGUE, etDay(n)).map((sport) => [sport, etDay(n)]));
+  for (const [i, [sport, day]] of asks.entries()) {
     if (i) await sleep(1_200); // the free plan allows 1 request a second
-    const url = `${BASE}/sports/${sport}/events/${etDay(n)}?offset=300&market_ids=1,2,3&affiliate_ids=${Object.keys(BOOKS).join(",")}&main_line=true`;
+    const url = `${BASE}/sports/${sport}/events/${day}?offset=300&market_ids=1,2,3&affiliate_ids=${Object.keys(BOOKS).join(",")}&main_line=true`;
     let res;
     for (let tries = 0; tries < 3; tries++) {
       res = await fetch(url, { headers: { "X-TheRundown-Key": KEY } });
@@ -149,7 +180,7 @@ async function main() {
       await sleep(1_500);
     }
     if (!res.ok) {
-      console.error(`${LEAGUE} ${etDay(n)}: HTTP ${res.status}`);
+      console.error(`${LEAGUE} ${day} (sport ${sport}): HTTP ${res.status}`);
       continue;
     }
     const used = Number(res.headers.get("x-datapoints") ?? 0);
@@ -165,7 +196,7 @@ async function main() {
       games.set(e.event_id, { id: e.event_id, home, away, commence: e.event_date, books });
     }
     console.log(
-      `${LEAGUE} ${etDay(n)}: ${(body.events ?? []).length} games listed, ${used} points (${leftDay} left today, ${leftMonth} this month)`,
+      `${LEAGUE} ${day} (sport ${sport}): ${(body.events ?? []).length} games listed, ${used} points (${leftDay} left today, ${leftMonth} this month)`,
     );
     if (leftDay < KEEP_DAY || leftMonth < KEEP_MONTH) {
       console.log(`${LEAGUE}: stopping, keeping ${KEEP_DAY} a day / ${KEEP_MONTH} a month`);

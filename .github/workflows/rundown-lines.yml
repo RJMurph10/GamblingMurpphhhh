@@ -1,7 +1,7 @@
 name: Game lines (The Rundown)
 
 # Every big book's full-game moneyline, spread and total (DraftKings, FanDuel, BetMGM, Caesars, theScore Bet,
-# Hard Rock) from The Rundown's free plan: 20,000 data points a day, 200,000 a month, 1 request a second,
+# Hard Rock; since mid-December 2026 the free plan sends only the first three) from The Rundown's free plan: 20,000 data points a day, 200,000 a month, 1 request a second,
 # pre-game main lines only. About 15–20 points a game; a full Saturday of college basketball is ~2,600.
 #   Morning: NBA today + tomorrow, NHL today, NFL the next 4 days, college football the next 3, college basketball
 #   (once a day: ~1,500 points on a weekday, ~3,300 on a Saturday). Afternoon: college football today. Evening: NBA, NHL and NFL today again (the close).
@@ -61,6 +61,9 @@ jobs:
             *)
               pull nba 0,1; pull nhl 0,1; pull nfl 0,1,2,3; pull cfb 0,1,2 ;;
           esac
+          # MLB from spring training to the World Series: today's and tomorrow's games (about 300 points a slate)
+          md=$(TZ=America/New_York date +%m%d)
+          if [ "${{ github.event.schedule }}" != "33 21 * * *" ] && [ "$md" -ge 0220 ] && [ "$md" -le 1110 ]; then pull mlb 0,1; fi
           if [ -z "$(find pull -name '*.json' 2>/dev/null)" ]; then echo "nothing pulled"; exit 0; fi
           url="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
           for attempt in 1 2 3 4 5; do

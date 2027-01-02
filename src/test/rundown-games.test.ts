@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 // @ts-expect-error plain JS module without types
-import { BOOKS, booksOf, etDay, teamName } from "../../scripts/line-history/rundown-games.mjs";
+import {
+  BOOKS,
+  booksOf,
+  etDay,
+  sportsOn,
+  teamName,
+} from "../../scripts/line-history/rundown-games.mjs";
 import { bestOffers, fullGameRows } from "@/lib/nfl/more-markets";
 
 const price = (p: number, main = true) => ({ price: p, is_main_line: main });
@@ -133,5 +139,18 @@ describe("The Rundown game lines", () => {
     expect(etDay(0, Date.parse("2026-12-05T05:00:00Z"))).toBe("2026-12-05");
     expect(etDay(0, Date.parse("2026-12-05T04:30:00Z"))).toBe("2026-12-04");
     expect(etDay(1, Date.parse("2026-12-05T04:30:00Z"))).toBe("2026-12-05");
+  });
+});
+
+describe("sportsOn", () => {
+  it("asks for the playoffs, which have their own sport number", () => {
+    expect(sportsOn("nfl", "2027-01-03")).toEqual([2]);
+    expect(sportsOn("nfl", "2027-01-16")).toEqual([2, 26]);
+    expect(sportsOn("nba", "2027-04-20")).toEqual([4, 24]);
+    expect(sportsOn("nhl", "2027-05-01")).toEqual([6, 28]);
+    expect(sportsOn("mlb", "2027-03-01")).toEqual([3, 30]);
+    expect(sportsOn("mlb", "2027-07-01")).toEqual([3]);
+    expect(sportsOn("mlb", "2027-10-05")).toEqual([3, 31]);
+    expect(sportsOn("cbb", "2027-03-20")).toEqual([5]);
   });
 });
