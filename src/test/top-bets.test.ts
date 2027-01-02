@@ -11,6 +11,8 @@ import {
   topRecord,
   TOP,
   type TopBet,
+  quoteMove,
+  scorecard,
 } from "@/lib/shared/top-bets";
 
 const bet = (key: string, over: Partial<TopBet> = {}): TopBet => ({
@@ -227,5 +229,60 @@ describe("the morning lock", () => {
   it("saves nothing when nothing changed", () => {
     const again = saveTop(morning, [b("a", 2), b("b", 2), b("c", 1)], at(`${day}T13:20:00Z`));
     expect(again.days).toEqual(morning.days);
+  });
+});
+
+describe("the live top three (from January 2, 2027)", () => {
+  const day = "2027-01-02";
+  const t = (h: string) => at(`${day}T${h}:00Z`);
+  const b = (k: string, stars: 1 | 2 | 3, h = "23:30") =>
+    bet(k, { stars, when: `${day}T${h}:00Z`, home: k });
+  const keys = (f: ReturnType<typeof saveTop>) => f.days[day].bets.map((x) => x.key);
+  const early = b("b", 2, "18:00");
+  const locked = saveTop(null, [b("a", 3), early, b("c", 2), b("d", 1, "18:00")], t("16:05"));
+
+  it("locks only the bet of the day; a stronger bet takes an open place", () => {
+    expect(locked.days[day].locked?.keys).toEqual(["a"]);
+    const next = saveTop(locked, [b("a", 3), early, b("c", 2), b("new", 3)], t("17:00"));
+    expect(keys(next).slice(0, 3)).toEqual(["a", "new", "b"]);
+  });
+
+  it("a bet whose game has started keeps its place, and a started bet can't move up", () => {
+    const list = [b("a", 3), early, b("x", 3), b("y", 3), b("d", 1, "18:00")];
+    const next = saveTop(locked, list, t("19:00"));
+    expect(keys(next).slice(0, 3).sort()).toEqual(["a", "b", "x"]);
+    // c and everything still open is gone from its model: c keeps the place instead of d, which has started
+    const bare = saveTop(locked, [b("a", 3), early, b("d", 1, "18:00")], t("19:00"));
+    expect(keys(bare)).toEqual(["a", "b", "c", "d"]);
+  });
+
+  it("never counts more than three a day, whatever comes later", () => {
+    let f = locked;
+    for (const [h, k] of [
+      ["18:30", "n1"],
+      ["20:00", "n2"],
+      ["21:30", "n3"],
+    ])
+      f = saveTop(f, [b("a", 3), early, b("c", 2, "19:00"), b(k, 3)], t(h));
+    expect(scorecard([f], at("2027-01-03T12:00:00Z"))?.bets).toHaveLength(3);
+  });
+
+  it("keeps the old lock on days before", () => {
+    const old = (k: string) => bet(k, { stars: 2, when: "2027-01-01T23:30:00Z", home: k });
+    const f = saveTop(null, [old("a"), old("b"), old("c")], at("2027-01-01T16:05:00Z"));
+    expect(f.days["2027-01-01"].locked?.keys).toHaveLength(3);
+  });
+
+  it("says whether the number moved our way", () => {
+    const q = (line: number | null, price: number) => ({ at: "", line, price, books: [] });
+    const m = (text: string, a: ReturnType<typeof q>, z: ReturnType<typeof q>) =>
+      quoteMove(bet("m", { text, seen: a, close: z }));
+    expect(m("Under 44.5", q(44.5, -110), q(43.5, -110))).toBe("better");
+    expect(m("Over 144.5", q(144.5, -110), q(143, -110))).toBe("worse");
+    expect(m("+7", q(7, -110), q(6.5, -110))).toBe("better");
+    expect(m("-3", q(-3, -110), q(-4, -110))).toBe("better");
+    expect(m("Under 2.5 rebounds", q(2.5, -120), q(2.5, -150))).toBe("better");
+    expect(m("ML", q(null, 120), q(null, 120))).toBe("same");
+    expect(quoteMove(bet("none"))).toBeNull();
   });
 });

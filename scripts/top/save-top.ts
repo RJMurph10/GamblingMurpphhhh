@@ -2,12 +2,19 @@
  * Saves the day's top ten bets before their games start (.github/workflows/top-bets.yml). The site works every
  * league's picks out in the browser, so this opens the Top Bets page, reads the bets it found and updates the
  * year's file. A bet can join or leave a day only until its game starts (saveTop in src/lib/shared/top-bets.ts).
+ * The Bet of the day locks in the morning; the rest of the top three stays live until each game starts.
  *
  *   npx tsx scripts/top/save-top.ts <site url> <out-dir>     (out-dir = picks/top on props-site)
  */
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { saveTop, type TopBet, type TopFile } from "../../src/lib/shared/top-bets";
+import {
+  PODIUM,
+  saveTop,
+  type Quote,
+  type TopBet,
+  type TopFile,
+} from "../../src/lib/shared/top-bets";
 import { easternDayOf } from "../../src/lib/shared/home-dates";
 import { bestLineFor, type ShopFile } from "../../src/lib/shared/best-lines";
 import { lineOf, propOf, whereProp } from "../../src/lib/shared/where-to-bet";
@@ -81,6 +88,25 @@ async function bestAt(dir: string, b: TopBet, now: number): Promise<BookedAt | n
   return same && w.at && now - Date.parse(w.at) < FRESH ? { books: w.tied, price: w.price } : null;
 }
 
+/** The best number and price at any book right now, even if the number has moved off the bet's own. */
+async function quoteNow(dir: string, b: TopBet, now: number): Promise<Quote | null> {
+  const at = new Date(now).toISOString();
+  const prop = propOf(b);
+  if (prop) {
+    const w = whereProp(
+      await beside<UpcomingPropGame[]>(dir, `${b.league}/upcoming.json`),
+      prop,
+      b.when,
+    );
+    return w && w !== "none" ? { at, line: w.line, price: w.price, books: w.books } : null;
+  }
+  if (!b.shop) return null;
+  const w = bestLineFor(await beside<ShopFile>(dir, `best-lines/${b.league}.json`), b.shop, b.when);
+  if (!w?.at || now - Date.parse(w.at) >= FRESH) return null;
+  const line = b.shop.market === "moneyline" ? null : w.line;
+  return { at, line, price: w.price, books: w.tied };
+}
+
 async function main() {
   const [url, dir] = process.argv.slice(2);
   if (!url || !dir) throw new Error("usage: save-top.ts <site url> <out-dir>");
@@ -100,9 +126,26 @@ async function main() {
     for (const [day, d] of Object.entries(next.days)) {
       const before = old?.days[day];
       const bets = await Promise.all(
-        d.bets.map(async (b) => {
-          const at = !b.result && Date.parse(b.when) > now ? await bestAt(dir, b, now) : null;
-          return at ? { ...b, at } : b;
+        d.bets.map(async (b, i) => {
+          const was = before?.bets.find((x) => x.key === b.key);
+          // for the top three's scorecard: the first look and the latest one before the start
+          const seen = b.seen ?? was?.seen;
+          const close = b.close ?? was?.close;
+          const kept = { ...b, ...(seen ? { seen } : {}), ...(close ? { close } : {}) };
+          if (b.result || Date.parse(b.when) <= now) return kept;
+          const at = await bestAt(dir, b, now);
+          const q = i < PODIUM || seen ? await quoteNow(dir, b, now) : null;
+          // the same quote keeps its time, so a quiet run saves nothing
+          const last =
+            q && close && JSON.stringify({ ...q, at: close.at }) === JSON.stringify(close)
+              ? close
+              : q;
+          return {
+            ...kept,
+            ...(at ? { at } : {}),
+            ...(q && !seen ? { seen: q } : {}),
+            ...(last ? { close: last } : {}),
+          };
         }),
       );
       const same =

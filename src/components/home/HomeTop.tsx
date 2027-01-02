@@ -4,6 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Panel, PanelHeader } from "@/components/shared/booth";
 import { BetOfTheDay, TopBetList } from "@/components/shared/TopBets";
+import { ScoreLine } from "@/components/shared/TopScorecard";
 import { useBetStatus } from "@/components/shared/use-bet-status";
 import { easternDayOf } from "@/lib/shared/home-dates";
 import { lockNote, PODIUM, topDays, type TopBet } from "@/lib/shared/top-bets";
@@ -58,7 +59,11 @@ export function HomeTop({ bets, ready }: { bets: TopBet[]; ready: boolean }) {
       {list.length > 1 ? (
         <Panel padded={false} className="mb-4">
           <PanelHeader title="Today's top 3" aside={link} />
+          <p className="px-4 pb-1 pt-2.5 text-[11px] text-faint">
+            Updates all day. Each bet is set when its game starts.
+          </p>
           <TopBetList bets={list.slice(1, PODIUM)} from={1} status={status} />
+          <ScoreLine now={now} />
         </Panel>
       ) : null}
     </>
