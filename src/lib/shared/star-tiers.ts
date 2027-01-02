@@ -276,6 +276,18 @@ export const TIER_RULES = {
     of: 3,
     tracked: true,
   },
+  "lead-solo-tackles": {
+    league: "NFL",
+    name: "Solo tackles under, line above his usual line",
+    // at one book's own prices: 2025 124-56, +43.6u; DraftKings since Nov 15, 2026 69-53, -2.2u. September to
+    // mid-November 2026 is left out: those lines are averaged across books
+    won: 193,
+    lost: 109,
+    units: 41.4,
+    up: 1,
+    of: 2,
+    tracked: true,
+  },
   "lead-line-out": {
     league: "NFL",
     name: "O-line starter out, running back under",

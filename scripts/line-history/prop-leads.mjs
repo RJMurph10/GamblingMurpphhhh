@@ -223,7 +223,14 @@ const priced = (p, lo, hi) => p != null && Math.abs(p) >= 100 && p >= lo && p <=
  *   first-back   prices worse than -130 (26-23, -6.4u)
  *   dog-kicker   prices worse than -130, and games on 5 days' rest or less (27-37, -15.7u)
  */
-export function nflLeads(g, [name, abbr, market, line, over, under], ctx, history, live = true) {
+export function nflLeads(
+  g,
+  [name, abbr, market, line, over, under],
+  ctx,
+  history,
+  live = true,
+  postedLines = undefined,
+) {
   const s = ctx.game(g.id);
   if (!s || line == null) return [];
   const wk = Number(s.week);
@@ -247,6 +254,14 @@ export function nflLeads(g, [name, abbr, market, line, over, under], ctx, histor
     const proj = 0.6 * mean(h) + 0.4 * mean(h.slice(-10));
     if (h.length >= 4 && 1 - proj / line >= 0.2)
       add("tackles", "under", `Averages ${proj.toFixed(1)}`, -160, 150);
+  }
+  if (market === "Tackles") {
+    // a solo tackles line above his usual one (Jan 2, 2027). At one book's prices: 2025 124-56 (+24%), DraftKings since
+    // Nov 15, 2026 69-53 (-2%), so tracked only: research/props/line_above_usual.py
+    const posted = postedLines?.(name, market, g.date) ?? [];
+    const usual = mean(posted);
+    if (posted.length >= 2 && line - usual >= 0.25)
+      add("solo-tackles", "under", `Usual line ${usual.toFixed(1)}`);
   }
   if (!p) return out;
   const back = p.pos === "RB" || p.pos === "FB";
@@ -573,7 +588,15 @@ async function main() {
             rows(n, m, d)
               .map((r) => r[2])
               .filter((v) => v != null);
-          leadsOf = (g, row) => nflLeads(g, row, ctx, results, !replay);
+          // one line a game, the earlier games only
+          const posted = (n, m, d) => [
+            ...new Map(
+              rows(n, m, d)
+                .filter((r) => r[1] != null)
+                .map((r) => [r[0], r[1]]),
+            ).values(),
+          ];
+          leadsOf = (g, row) => nflLeads(g, row, ctx, results, !replay, posted);
         } else if (league === "mlb") {
           // the grades are today's, so past games can't be replayed from them (research/mlb/pitching does that)
           const pens = replay ? null : await readJson(join(site, "mlb", "pens.json"), null);
