@@ -771,6 +771,10 @@ function parseGameOdds(odds: any): Game["odds"] {
     underOdds: pick(odds?.total?.under) ?? americanOdds(odds?.underOdds),
     homeSpreadOpen: lineNumber(odds?.pointSpread?.home?.open?.line),
     totalOpen: lineNumber(odds?.total?.over?.open?.line),
+    homeSpreadOpenOdds: americanOdds(odds?.pointSpread?.home?.open?.odds),
+    awaySpreadOpenOdds: americanOdds(odds?.pointSpread?.away?.open?.odds),
+    overOpenOdds: americanOdds(odds?.total?.over?.open?.odds),
+    underOpenOdds: americanOdds(odds?.total?.under?.open?.odds),
   };
   for (const key of Object.keys(out) as (keyof typeof out)[])
     if (out[key] === undefined) delete out[key];

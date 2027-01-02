@@ -1,18 +1,19 @@
 name: NBA prop edge finder
 
-# Once a day, late morning (4:10pm UTC ≈ 11:10am Eastern), when most of the day's props are posted: every
-# book's NBA player props from
-# SportsGameOdds (one event per game, about 10 a day), flags a book whose line or price is off the other
-# books' consensus (scripts/props/nba-edges.mjs), grades earlier flags from ESPN box scores, and publishes
-# props-site nba/edges-<season>.json, plus each prop's best price across the big books for the game
-# pages' props board (nba/odds-api/, read by the hourly line-history job). Skips the pull (grades only) when fewer than 300 of the month's
-# 2,500 SportsGameOdds events are left, so the NFL, NHL and college basketball pulls keep their share.
+# The day's full pull is in the morning load (morning-load.yml, 8 AM Central), before the bet of the day locks: every
+# book's NBA player props from SportsGameOdds (one event per game, about 8 a day). It flags a book whose line or price
+# is off the other books' consensus (scripts/props/nba-edges.mjs), grades earlier flags from ESPN box scores, and
+# publishes props-site nba/edges-<season>.json, each prop's best price across the big books with every book that ties it
+# (nba/odds-api/, read by the props board), and the same events' game lines, player props and alternate lines (the
+# extra-lines job pulled those events a second time until January 2027).
+# The afternoon run refreshes only the games one of our top player picks is in (4 at most), or makes the full pull when
+# the morning's didn't happen. The NBA's share of the month's 2,500 events: scripts/line-history/sgo-budget.mjs; when
+# it's used up, a full pull also gets only the top picks' games.
 # Needs the repository secret SPORTSGAMEODDS_API_KEY; without it the job only grades.
 
 on:
   schedule:
-    # late morning, not just before tip-off: GitHub often starts scheduled runs hours late, and a run after
-    # tip-off left the props board with DraftKings only (Dec 16: the 23:10 run started at 03:12 UTC)
+    # GitHub often starts scheduled runs hours late: this one has been starting around 4 PM Central
     - cron: "10 16 * 1-6,10-12 *"
     - cron: "40 14 * 1-6,10-12 *" # morning: grade last night's flags (no pull)
   workflow_dispatch:
@@ -56,7 +57,11 @@ jobs:
           url="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
           rm -rf site-repo && git clone -q --depth 1 --branch props-site "$url" site-repo
           mkdir -p out/nba && cp site-repo/nba/edges-*.json out/nba/ 2>/dev/null || true
-          node app/scripts/props/nba-edges.mjs --out out --hours "$HOURS" $NOPULL
+          # the morning load's full pull is in: only the top picks' games again
+          PICKS=""
+          today=$(TZ=America/Chicago date +%F)
+          if [ "${{ github.event_name }}" = "schedule" ] && ls site-repo/extra-lines/sgo-props/nba/"$today"T*.json >/dev/null 2>&1; then PICKS="--picks-only"; fi
+          node app/scripts/props/nba-edges.mjs --out out --hours "$HOURS" --site site-repo --lines-out pull --alts alts/nba $NOPULL $PICKS
           for attempt in 1 2 3 4 5; do
             rm -rf site-repo && git clone -q --depth 1 --branch props-site "$url" site-repo
             mkdir -p site-repo/nba/odds-api && cp out/nba/edges-*.json site-repo/nba/
@@ -67,6 +72,11 @@ jobs:
             if [ -f out/nba/more-markets.json ]; then
               node app/scripts/line-history/save-market-games.mjs site-repo/markets/nba out/nba/more-markets.json out/nba/best-lines.json
             fi
+            # the same events' game lines (line shopping), player props and alternate lines
+            if [ -d pull ]; then mkdir -p site-repo/extra-lines && cp -r pull/* site-repo/extra-lines/; fi
+            if [ -d alts ]; then mkdir -p site-repo/alt-lines && cp -r alts/* site-repo/alt-lines/; fi
+            snaps=$(ls pull/sgo/nba/*.json 2>/dev/null || true)
+            if [ -n "$snaps" ]; then mkdir -p site-repo/best-lines && node app/scripts/line-history/merge-best-lines.mjs site-repo/best-lines/nba.json $snaps; fi
             # best-price pulls older than 3 days aren't needed (the board only shows upcoming games)
             old=$(date -u -d '3 days ago' +%Y-%m-%dT%H)
             for f in site-repo/nba/odds-api/sgo-*.json; do

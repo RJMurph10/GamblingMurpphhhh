@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { render } from "@testing-library/react";
 // @ts-expect-error plain JS module without types
 import { offer, saved } from "../../scripts/line-history/best-books.mjs";
+// @ts-expect-error plain JS module without types
+import { openOf } from "../../scripts/cbb/lines.mjs";
 import { BookedPrice } from "@/components/shared/WhereToBet";
 import { bestLineFor, type ShopFile } from "@/lib/shared/best-lines";
 import { bookedAt, quoteOf, type LinePick } from "@/lib/shared/model-tabs";
@@ -83,6 +85,9 @@ describe("a game bet's own book", () => {
       books: ["DraftKings"],
       price: null,
     });
+    // the line moved, but the pick is the opener: the opener's own price
+    const moved = { ...odds, total: 141.5, underOdds: -110, open: odds };
+    expect(quoteOf(moved, when, under)).toEqual({ books: ["DraftKings"], price: -115 });
     // old seasons' lines don't say whose they were
     expect(quoteOf({ total: 148.5 }, "2024-01-01T21:00Z", under)).toBeUndefined();
   });
@@ -120,5 +125,27 @@ describe("a game bet's own book", () => {
     });
     const kept = { books: ["FanDuel", "BetMGM"], price: -108 };
     expect(withResults([{ ...old, at: kept }], [now])[0].at).toEqual(kept);
+  });
+});
+
+describe("a college game's saved opener", () => {
+  it("keeps the opening prices (Oregon at Penn State, January 1, 2027)", () => {
+    const side = (open: string, was: string, close: string, now: string) => ({
+      open: { line: open, odds: was },
+      close: { line: close, odds: now },
+    });
+    const board = {
+      provider: { id: "100", name: "DraftKings" },
+      total: {
+        over: side("o148.5", "-105", "o147.5", "-110"),
+        under: side("u148.5", "-115", "u147.5", "-110"),
+      },
+    };
+    const o = openOf({ home: { id: "213" }, lines: { open: { scoreboard: [board] } } });
+    expect([o[1], o[4], o[5]]).toEqual([148.5, -105, -115]);
+    // an opener whose prices ESPN left out borrows them only from the same number
+    const bare = { provider: board.provider, open: { total: { american: "150.5" } } };
+    const none = openOf({ lines: { close: { books: [bare] }, open: { scoreboard: [board] } } });
+    expect([none[1], none[5]]).toEqual([150.5, null]);
   });
 });

@@ -22,7 +22,16 @@ const opt = (n, d) => {
   const i = args.indexOf(`--${n}`);
   return i >= 0 ? args[i + 1] : d;
 };
-const BOOK = { draftkings: "DraftKings", fanduel: "FanDuel", betmgm: "BetMGM", caesars: "Caesars" };
+const BOOK = {
+  draftkings: "DraftKings",
+  fanduel: "FanDuel",
+  betmgm: "BetMGM",
+  caesars: "Caesars",
+  espnbet: "theScore Bet",
+  fanatics: "Fanatics",
+  hardrockbet: "Hard Rock",
+  bet365: "bet365",
+};
 const norm = (s) =>
   String(s ?? "")
     .toLowerCase()

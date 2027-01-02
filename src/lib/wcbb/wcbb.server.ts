@@ -1,3 +1,4 @@
+import { savedOpen } from "@/lib/shared/saved-open";
 import { collegeLogo } from "@/lib/shared/college-logos";
 /**
  * Server-only women's college basketball data (Division I):
@@ -332,7 +333,7 @@ export function withSavedLine(
   const o = file?.opens?.[g.id];
   const l = file?.lines?.[g.id];
   const out = { ...g };
-  if (o && !g.open) out.open = { spread: o[0] ?? null, total: o[1] ?? null };
+  if (o && !g.open) out.open = savedOpen(o);
   if (l)
     out.odds = mergeOdds(g.odds, {
       spread: l[0] ?? null,
@@ -380,7 +381,7 @@ function gameFromRow(row: NonNullable<SeasonFile["games"]>[number], teams: Map<s
     ...(note ? { note } : {}),
     ...(location ? { location } : {}),
     ...(possessions ? { possessions } : {}),
-    ...(open && (open[0] != null || open[1] != null) ? { open: { spread: open[0] ?? null, total: open[1] ?? null } } : {}),
+    ...(open && (open[0] != null || open[1] != null) ? { open: savedOpen(open) } : {}),
     away: { team: team(aId), score: aScore, periods: [] },
     home: { team: team(hId), score: hScore, periods: [] },
     ...(odds ? { odds } : {}),
@@ -483,7 +484,7 @@ async function loadSchedule(): Promise<WcbbSchedule> {
   // saver's last pregame line (one file, no per-game requests).
   for (const [id, g] of byId) {
     const o = file?.opens?.[id];
-    if (o && !g.open) byId.set(id, { ...g, open: { spread: o[0] ?? null, total: o[1] ?? null } });
+    if (o && !g.open) byId.set(id, { ...g, open: savedOpen(o) });
   }
   for (const [id, g] of byId) {
     const line = file?.lines?.[id];

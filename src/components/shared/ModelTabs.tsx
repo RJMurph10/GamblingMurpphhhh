@@ -14,6 +14,7 @@ import {
   WhereProp,
 } from "@/components/shared/WhereToBet";
 import { Panel, PanelHeader, StatCard } from "@/components/shared/booth";
+import { limitOf } from "@/lib/shared/where-to-bet";
 import { splitMatchup, type LogoLeague } from "@/lib/shared/team-logos";
 import type { ShopLeague } from "@/lib/shared/best-lines";
 import {
@@ -368,7 +369,7 @@ function PropRow({
             )}
           </span>
         </p>
-        {p.result ? null : <WhereProp moved league={league} when={p.when} bet={p} />}
+        {p.result ? null : <WhereProp moved league={league} when={p.when} bet={p} limit={limitOf(p.note)} />}
         <p className="mt-1 flex flex-wrap items-center gap-x-1 font-mono text-[10px] text-faint">
           <Matchup text={p.game} team={team} />
           {p.note ? ` · ${p.note}` : ""}

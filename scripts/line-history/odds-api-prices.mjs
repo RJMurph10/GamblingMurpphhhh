@@ -4,6 +4,7 @@
  */
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { shop } from "./best-books.mjs";
 
 const norm = (s) =>
   String(s ?? "")
@@ -96,8 +97,24 @@ export async function loadPrices(dir, { allPulled = false } = {}) {
       slot.at = g.at ?? slot.at;
       // best price per side across the big books, by player / market / line (newest pull wins)
       // (and every book tied at it, when there's more than one)
-      for (const [n, label, line, ...sides] of g.bp ?? [])
-        slot.bp.set(`${norm(n)}|${label}|${Number(line)}`, sides);
+      if (g.bp?.length) {
+        const source = f.includes("sgo") ? "sgo" : "odds-api";
+        const pull = {
+          at: Date.parse(g.at ?? `${f.match(/\d{4}-\d{2}-\d{2}T\d{2}/)?.[0]}:00:00Z`) || 0,
+          carries: new Set(),
+        };
+        const rows = new Map(); // "player|market" → Map(line → sides)
+        for (const [n, label, line, ...sides] of g.bp) {
+          const k = `${norm(n)}|${label}`;
+          if (!rows.has(k)) rows.set(k, new Map());
+          rows.get(k).set(Number(line), sides);
+          for (const b of [sides[1], sides[3], ...(sides[4] ?? []), ...(sides[5] ?? [])])
+            if (b) pull.carries.add(b);
+        }
+        // a prop's newest pull from each source; numbers from older pulls are gone
+        for (const [k, r] of rows)
+          slot.bp.set(k, { ...slot.bp.get(k), [source]: { ...pull, rows: r } });
+      }
       for (const [n, side] of Object.entries(g.sides ?? {})) slot.sides.set(norm(n), [n, side]);
       for (const [n, side, price, book] of g.tdb ?? [])
         slot.tdb.set(norm(n), [n, side, price, book]);
@@ -275,7 +292,15 @@ export async function loadPrices(dir, { allPulled = false } = {}) {
       best(home, date, player, label, line) {
         const t = Date.parse(date);
         const slot = byHome.get(norm(home))?.find((s) => Math.abs(s.t - t) < 12 * 3_600_000);
-        return slot?.bp.get(`${norm(player)}|${label}|${Number(line)}`) ?? null;
+        const pulls = slot?.bp.get(`${norm(player)}|${label}`);
+        return pulls ? shop(Object.values(pulls)).at(Number(line)) : null;
+      },
+      /** A better number than this line at another book, per side: [over, under], each [line, price, books] | null. */
+      better(home, date, player, label, line) {
+        const t = Date.parse(date);
+        const slot = byHome.get(norm(home))?.find((s) => Math.abs(s.t - t) < 12 * 3_600_000);
+        const pulls = slot?.bp.get(`${norm(player)}|${label}`);
+        return pulls ? shop(Object.values(pulls)).better(Number(line)) : null;
       },
       /** Another book's prices at exactly this line, where DraftKings has none: [over, under, book tag] | null. */
       other(home, date, player, label, line) {

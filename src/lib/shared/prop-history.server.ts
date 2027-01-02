@@ -139,6 +139,9 @@ export type BestSides = [
   (string[] | null)?,
 ];
 
+/** A better number than the board's at another book: [line, price, every book with it]. */
+export type BetterNumber = [number, number, string[]];
+
 export interface UpcomingPropGame {
   id: string;
   date: string;
@@ -155,6 +158,8 @@ export interface UpcomingPropGame {
   bk?: Record<string, string>;
   /** "player|market" → the best over and under price across the big books at this line, with each book. */
   bp?: Record<string, BestSides>;
+  /** "player|market" → a better number at another book at about the same price: [for the over, for the under]. */
+  bn?: Record<string, [BetterNumber | null, BetterNumber | null]>;
   /**
    * NFL: DraftKings' touchdown-scorer prices (from the SportsGameOdds pull):
    * [player, team abbr, anytime, first TD, 2+ TDs, last TD, then where each of those opened (the first

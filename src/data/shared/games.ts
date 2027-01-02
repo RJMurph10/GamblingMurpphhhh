@@ -158,6 +158,11 @@ export interface GameOdds {
   /** Opening lines (ESPN's provider), to show how the line has moved since it opened. */
   homeSpreadOpen?: number;
   totalOpen?: number;
+  /** The prices those opening lines had. */
+  homeSpreadOpenOdds?: number;
+  awaySpreadOpenOdds?: number;
+  overOpenOdds?: number;
+  underOpenOdds?: number;
 }
 
 export type NflPlayoffRound = "WC" | "DIV" | "CON" | "SB";

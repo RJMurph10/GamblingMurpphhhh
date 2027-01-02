@@ -10,7 +10,7 @@ import {
 import { AbbrLogo } from "@/components/shared/TeamText";
 import { LEAGUE_LOGOS } from "@/lib/shared/league-logos";
 import { LEAGUES } from "@/lib/shared/leagues";
-import { lineOf, propOf } from "@/lib/shared/where-to-bet";
+import { limitOf, lineOf, propOf } from "@/lib/shared/where-to-bet";
 import { returnOf } from "@/lib/shared/star-tiers";
 import type { BetStatus } from "@/lib/shared/bet-status";
 import { isBestBet, PODIUM, ruleOf, type TopBet, type TopRecord } from "@/lib/shared/top-bets";
@@ -101,7 +101,8 @@ function Price({ b, size }: { b: TopBet; size?: number }) {
 function BetAt({ b }: { b: TopBet }) {
   if (b.result) return null;
   const prop = propOf(b);
-  if (prop) return <WhereProp moved league={b.league} when={b.when} bet={prop} />;
+  if (prop)
+    return <WhereProp moved league={b.league} when={b.when} bet={prop} limit={limitOf(b.note)} />;
   return b.shop ? (
     <WhereLine moved league={b.league} when={b.when} shop={b.shop} line={lineOf(b.text)} />
   ) : null;

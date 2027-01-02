@@ -10,7 +10,7 @@ import { PageTitle, Panel, PanelHeader, TeamLogo } from "@/components/shared/boo
 import { teamByAbbr } from "@/data/shared/teams";
 import { getPropHistory, getUpcomingProps } from "@/lib/shared/prop-history.functions";
 import { bestSide } from "@/lib/shared/where-to-bet";
-import type { BestSides } from "@/lib/shared/prop-history.server";
+import type { BestSides, BetterNumber } from "@/lib/shared/prop-history.server";
 import { PropTeam, PropTeamTabs } from "@/components/shared/PropTeam";
 import { PropSpecials } from "@/components/shared/PropSpecials";
 import { TdScorers } from "@/components/shared/TdScorers";
@@ -810,6 +810,7 @@ export function GamePropLines({
                         price={r[4]}
                         tag={game.bk?.[`${r[0]}|${r[2]}`]}
                         best={game.bp?.[`${r[0]}|${r[2]}`]}
+                        other={graded ? null : game.bn?.[`${r[0]}|${r[2]}`]?.[0]}
                       />
                     </td>
                     <td
@@ -820,6 +821,7 @@ export function GamePropLines({
                         price={r[5]}
                         tag={game.bk?.[`${r[0]}|${r[2]}`]}
                         best={game.bp?.[`${r[0]}|${r[2]}`]}
+                        other={graded ? null : game.bn?.[`${r[0]}|${r[2]}`]?.[1]}
                       />
                     </td>
                     {graded ? (
@@ -871,7 +873,7 @@ export function GamePropLines({
         {hasOpen ? 'Move is the change since the line opened ("held" = no move). ' : ""}"—" for
         prices means no price was saved for that line
         {game.bp && Object.keys(game.bp).length
-          ? "; each price is the best at the big books (DraftKings, FanDuel, BetMGM, Caesars, theScore Bet, Fanatics, Hard Rock, bet365) on that line, with the book underneath, highlighted when it beats DraftKings"
+          ? "; each price is the best at the big books (DraftKings, FanDuel, BetMGM, Caesars, theScore Bet; Hard Rock on the main NFL props) on that line, highlighted when it beats DraftKings; a green number is a better line at another book for about the same price"
           : game.bk && Object.keys(game.bk).length
             ? "; the book under a price is where it came from (another book's where DraftKings had none, or CLOSE, the closing price averaged across books)"
             : ""}
@@ -910,11 +912,14 @@ function BestPrice({
   price,
   tag,
   best,
+  other,
 }: {
   side: "over" | "under";
   price: number | null;
   tag?: string;
   best?: BestSides;
+  /** A better number at another book, for about the same price. */
+  other?: BetterNumber | null;
 }) {
   if (tag === "CLOSE" || tag === "LADDER")
     return (
@@ -926,12 +931,22 @@ function BestPrice({
   const at = bestSide(price, tag, best, side);
   const better = at !== null && price !== null && payout(at.price) > payout(price);
   return (
-    <span
-      className={better ? "font-semibold text-acc" : undefined}
-      title={better ? `DraftKings: ${american(price)}` : undefined}
-    >
-      <BookPrice book={at?.books}>{american(at?.price ?? null)}</BookPrice>
-    </span>
+    <>
+      <span
+        className={better ? "font-semibold text-acc" : undefined}
+        title={better ? `DraftKings: ${american(price)}` : undefined}
+      >
+        <BookPrice book={at?.books}>{american(at?.price ?? null)}</BookPrice>
+      </span>
+      {other ? (
+        <span className="mt-1 block whitespace-nowrap text-[11px] text-win">
+          <BookPrice book={other[2]}>
+            {side === "over" ? "o" : "u"}
+            {other[0]} {american(other[1])}
+          </BookPrice>
+        </span>
+      ) : null}
+    </>
   );
 }
 

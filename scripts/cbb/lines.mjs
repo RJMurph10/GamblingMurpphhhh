@@ -6,7 +6,8 @@
  */
 export const american = (v) => {
   if (v == null || v === "") return null;
-  if (typeof v === "object") return american(v.american ?? v.alternateDisplayValue ?? v.value ?? v.odds);
+  if (typeof v === "object")
+    return american(v.american ?? v.alternateDisplayValue ?? v.value ?? v.odds);
   const s = String(v).trim().toUpperCase();
   if (s === "EVEN") return 100;
   const n = Number(s.replace(/^\+/, ""));
@@ -41,8 +42,12 @@ export function lineOf(o) {
     total !== null && total > 0 ? total : null,
     mlHome,
     mlAway,
-    american(h.close?.spread) ?? american(h.spreadOdds) ?? american(o?.pointSpread?.home?.close?.odds),
-    american(a.close?.spread) ?? american(a.spreadOdds) ?? american(o?.pointSpread?.away?.close?.odds),
+    american(h.close?.spread) ??
+      american(h.spreadOdds) ??
+      american(o?.pointSpread?.home?.close?.odds),
+    american(a.close?.spread) ??
+      american(a.spreadOdds) ??
+      american(o?.pointSpread?.away?.close?.odds),
     american(o?.overOdds) ?? american(o?.total?.over?.close?.odds),
     american(o?.underOdds) ?? american(o?.total?.under?.close?.odds),
   ];
@@ -83,7 +88,16 @@ export function oddsSwapped(o, home) {
 }
 
 /** The same line from the other team's side. */
-export const swapLine = (l) => [l[0] === null ? null : -l[0], l[1], l[3], l[2], l[5], l[4], l[6], l[7]];
+export const swapLine = (l) => [
+  l[0] === null ? null : -l[0],
+  l[1],
+  l[3],
+  l[2],
+  l[5],
+  l[4],
+  l[6],
+  l[7],
+];
 
 /**
  * The best book's line from a list of odds objects: DraftKings, then ESPN BET, then anything.
@@ -91,7 +105,10 @@ export const swapLine = (l) => [l[0] === null ? null : -l[0], l[1], l[3], l[2], 
  * round is turned around.
  */
 export function bestLine(books, home) {
-  const list = (books ?? []).filter(Boolean).filter(usable).sort((x, y) => rank(x) - rank(y));
+  const list = (books ?? [])
+    .filter(Boolean)
+    .filter(usable)
+    .sort((x, y) => rank(x) - rank(y));
   let fallback = null;
   for (const b of list) {
     const raw = lineOf(b);
@@ -103,27 +120,73 @@ export function bestLine(books, home) {
 }
 
 /**
- * The opening spread and total from the best book: [homeSpread, total]. ESPN's core odds keep them
+ * The opening spread and total from the best book, with their prices:
+ * [homeSpread, total, home spread price, away spread price, over price, under price]. ESPN's core odds keep them
  * per side (homeTeamOdds.open.pointSpread) and as open.total; scoreboard odds as pointSpread.home.open.
  */
 export function openLine(books, home) {
-  const list = (books ?? []).filter(Boolean).filter(usable).sort((x, y) => rank(x) - rank(y));
+  const list = (books ?? [])
+    .filter(Boolean)
+    .filter(usable)
+    .sort((x, y) => rank(x) - rank(y));
   for (const o of list) {
     const h = o?.homeTeamOdds ?? {};
     const a = o?.awayTeamOdds ?? {};
     const mlh = american(h.open?.moneyLine) ?? american(o?.moneyline?.home?.open?.odds);
     const mla = american(a.open?.moneyLine) ?? american(o?.moneyline?.away?.open?.odds);
-    const raw = num(h.open?.pointSpread?.american ?? h.open?.pointSpread?.alternateDisplayValue ?? o?.pointSpread?.home?.open?.line);
+    const raw = num(
+      h.open?.pointSpread?.american ??
+        h.open?.pointSpread?.alternateDisplayValue ??
+        o?.pointSpread?.home?.open?.line,
+    );
     let spread = raw;
     if (spread !== null && spread !== 0) {
-      if (mlh !== null && mla !== null && mlh !== mla) spread = mlh < mla ? -Math.abs(spread) : Math.abs(spread);
+      if (mlh !== null && mla !== null && mlh !== mla)
+        spread = mlh < mla ? -Math.abs(spread) : Math.abs(spread);
       else if (h.open?.favorite === true) spread = -Math.abs(spread);
       else if (a.open?.favorite === true) spread = Math.abs(spread);
     }
-    const t = num(o?.open?.total?.american ?? o?.open?.total?.alternateDisplayValue ?? o?.total?.over?.open?.line);
+    const t = num(
+      o?.open?.total?.american ??
+        o?.open?.total?.alternateDisplayValue ??
+        o?.total?.over?.open?.line,
+    );
     const total = t !== null && t > 0 ? t : null;
     if (spread === null && total === null) continue;
-    return [oddsSwapped(o, home) && spread !== null ? -spread : spread, total];
+    const at = (...v) => v.map(american).find((x) => x !== null) ?? null;
+    const sides = [
+      at(h.open?.spread, o?.pointSpread?.home?.open?.odds),
+      at(a.open?.spread, o?.pointSpread?.away?.open?.odds),
+    ];
+    const swapped = oddsSwapped(o, home);
+    if (swapped) sides.reverse();
+    return [
+      swapped && spread !== null ? -spread : spread,
+      total,
+      ...sides,
+      at(o?.open?.over, o?.total?.over?.open?.odds),
+      at(o?.open?.under, o?.total?.under?.open?.odds),
+    ];
   }
   return null;
+}
+
+/** The opening spread and total with their prices: ESPN's own opener, else the first line the saver saw. */
+export function openOf(rec) {
+  const L = rec?.lines ?? {};
+  const home = rec?.home;
+  const first = bestLine(L.open?.books, home) ?? bestLine(L.open?.scoreboard, home);
+  const seen = [
+    openLine(L.final?.books, home),
+    openLine(L.close?.books, home),
+    openLine(L.open?.books, home),
+    openLine(L.open?.scoreboard, home),
+    first ? [first[0], first[1], ...first.slice(4, 8)] : null,
+  ].filter(Boolean);
+  if (!seen.length) return null;
+  const [spread, total] = seen[0];
+  // some of ESPN's copies leave the prices out: take them from one with the same number
+  const price = (i) =>
+    seen.find((x) => x[i] != null && (i < 4 ? x[0] === spread : x[1] === total))?.[i] ?? null;
+  return [spread, total, price(2), price(3), price(4), price(5)];
 }

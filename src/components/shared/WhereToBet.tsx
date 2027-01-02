@@ -16,6 +16,7 @@ import { getBestLines } from "@/lib/shared/best-lines.functions";
 import { getUpcomingProps } from "@/lib/shared/prop-history.functions";
 import {
   isWorse,
+  pastLimit,
   PROP_LEAGUES,
   whereProp,
   type PropBet,
@@ -32,11 +33,13 @@ function Where({
   number,
   price,
   note,
+  good,
 }: {
   books: string[];
   number?: string;
   price: number;
   note?: string;
+  good?: string;
 }) {
   return (
     <span
@@ -49,6 +52,7 @@ function Where({
         {odds(price)}
       </span>
       {note ? <span className="text-[11px] text-loss">{note}</span> : null}
+      {good ? <span className="text-[11px] text-win">{good}</span> : null}
     </span>
   );
 }
@@ -156,6 +160,8 @@ export function LinePrice({ price, books, size, ...at }: LineAt & Posted) {
 }
 
 interface RowOpts {
+  /** The worst price to take, when the pick has one (limitOf). */
+  limit?: number | null;
   moved?: boolean;
   /** Shown when no live price is saved, and once the game has started. */
   posted?: BookedAt;
@@ -169,7 +175,7 @@ export const PostedRow = ({ at }: { at?: BookedAt }) =>
   ) : null;
 
 /** A row under a prop. `moved`: only when the best book's number isn't the pick's (the price has the rest). */
-export function WhereProp({ moved, posted, ...at }: PropAt & RowOpts) {
+export function WhereProp({ moved, posted, limit, ...at }: PropAt & RowOpts) {
   const w = usePropWhere(at);
   const { bet } = at;
   if (!w) return <PostedRow at={posted} />;
@@ -181,14 +187,38 @@ export function WhereProp({ moved, posted, ...at }: PropAt & RowOpts) {
       </span>
     );
   const same = w.line === bet.line;
-  if (same && moved) return null;
-  return (
+  // the price on the pick's own number has gone past what it's worth
+  const past =
+    same && pastLimit(w.price, limit) ? `past our ${odds(limit!)} limit, pass` : undefined;
+  const better = w.better ? (
     <Where
-      books={w.books}
-      number={same ? undefined : `${side} ${w.line}`}
-      price={w.price}
-      note={!same && isWorse(bet, w) ? "line moved, likely a pass" : undefined}
+      books={w.better.books}
+      number={`${side} ${w.better.line}`}
+      price={w.better.price}
+      good="better number"
     />
+  ) : null;
+  if (same && moved)
+    return (
+      <>
+        {past ? (
+          <span className="mt-1 block text-[11px] text-loss" suppressHydrationWarning>
+            {past}
+          </span>
+        ) : null}
+        {better}
+      </>
+    );
+  return (
+    <>
+      <Where
+        books={w.books}
+        number={same ? undefined : `${side} ${w.line}`}
+        price={w.price}
+        note={!same && isWorse(bet, w) ? "line moved, likely a pass" : past}
+      />
+      {better}
+    </>
   );
 }
 
