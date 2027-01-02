@@ -22,7 +22,7 @@ import { progressOf, type Missing, type Progress, type StatNow } from "@/lib/sha
 import { getCfbModelUnders, getCfbPropUnders } from "@/lib/cfb/cfb.functions";
 import { PostedRow, WhereLine, WhereProp } from "@/components/shared/WhereToBet";
 import { quoteOf, type GameQuote } from "@/lib/shared/model-tabs";
-import { lineOf, shopOf } from "@/lib/shared/where-to-bet";
+import { limitOf, lineOf, shopOf } from "@/lib/shared/where-to-bet";
 import { getLivePicks } from "@/lib/shared/live-results.functions";
 import { getModelProps } from "@/lib/shared/model-props.functions";
 import type { LeadLeague } from "@/lib/shared/prop-leads";
@@ -172,7 +172,7 @@ function BetAt({ b, game }: { b: GameBet; game?: BetGame }) {
     b.at ?? (shop && game?.when ? quoteOf(game.odds, game.when, { ...shop, line }) : undefined);
   if (!game?.when || b.result) return <PostedRow at={posted} />;
   const at = { league: game.league, when: game.when, posted };
-  if (b.track) return <WhereProp {...at} bet={b.track} />;
+  if (b.track) return <WhereProp {...at} bet={b.track} limit={limitOf(b.why)} />;
   return shop ? <WhereLine {...at} shop={shop} line={line} /> : <PostedRow at={posted} />;
 }
 

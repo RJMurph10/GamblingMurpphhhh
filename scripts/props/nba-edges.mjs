@@ -17,11 +17,15 @@
  * <out>/nba/edges-<season>.json (flags with results, record per tier).
  *
  *   SPORTSGAMEODDS_API_KEY=... node scripts/props/nba-edges.mjs --out site [--hours 16] [--no-pull] [--keep 300]
+ *     [--site props-site clone] [--picks-only] [--lines-out pull] [--alts alts/nba]
  */
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { offer, saved } from "../line-history/best-books.mjs";
+import { altGameOf, saveAltLadders } from "../line-history/sgo-alts.mjs";
+import { picksRoom, roomFor } from "../line-history/sgo-budget.mjs";
 import { booksOf, playerPropsOf } from "../line-history/sgo-games.mjs";
+import { sgoTeamId } from "../live/halftime.mjs";
 import {
   fullLineOf,
   HOOPS_PERIOD_STATS,
@@ -36,8 +40,14 @@ const opt = (n, d) => {
 };
 const OUT = opt("out", "site");
 const HOURS = Number(opt("hours", "16"));
-// 350: the NFL player props (sgo-nfl-props.mjs) come first
-const KEEP = Number(opt("keep", "350"));
+const KEEP = opt("keep", ""); // events to leave; by default the NBA's share (sgo-budget.mjs)
+// --site <props-site clone> with --picks-only: only the games one of our top NBA player picks is in, to refresh
+// their prices. Also what a full pull falls back to when the month's share is used up
+const SITE = opt("site", "");
+const PICKS_ONLY = args.includes("--picks-only");
+// also save the full pull's game lines, player props and alternate lines (the same events, no extra cost)
+const LINES_OUT = opt("lines-out", "");
+const ALTS_OUT = opt("alts", "");
 const PULL = !args.includes("--no-pull");
 const KEY = process.env.SPORTSGAMEODDS_API_KEY;
 const SGO = "https://api.sportsgameodds.com/v2";
@@ -270,6 +280,65 @@ const seasonOf = (iso) => {
   return d.getUTCMonth() >= 8 ? `${y}-${String(y + 1).slice(2)}` : `${y - 1}-${String(y).slice(2)}`;
 };
 
+/** Upcoming games with one of the day's top NBA player picks in them, soonest first. */
+export function gamesWithPicks(top, board, now, hours = HOURS) {
+  const ids = new Set(
+    Object.values(top?.days ?? {})
+      .flatMap((d) => d.bets ?? [])
+      .filter((b) => b.league === "nba" && b.player && !b.result)
+      .map((b) => String(b.gameId)),
+  );
+  return (board ?? [])
+    .filter((g) => {
+      const t = Date.parse(g.date);
+      return ids.has(String(g.id)) && t > now && t < now + hours * 3_600_000;
+    })
+    .sort((a, b) => a.date.localeCompare(b.date));
+}
+async function pickGames(now) {
+  if (!SITE) return [];
+  const read = (p) =>
+    readFile(join(SITE, p), "utf8").then(
+      (t) => JSON.parse(t),
+      () => null,
+    );
+  const day = new Date(now - 6 * 3_600_000).toISOString();
+  return gamesWithPicks(
+    await read(`picks/top/${day.slice(0, 4)}.json`),
+    await read("nba/upcoming.json"),
+    now,
+  );
+}
+
+/** The pull's game lines and player props in the shape sgo-games.mjs saves (extra-lines/sgo and sgo-props). */
+async function saveLines(events, now) {
+  const at = new Date(now).toISOString();
+  if (ALTS_OUT) await saveAltLadders(ALTS_OUT, "NBA", at, events.map(altGameOf));
+  if (!LINES_OUT || !events.length) return;
+  const name = (t) => t?.names?.long ?? t?.names?.medium ?? t?.teamID ?? "";
+  const of = (e, x) => ({
+    home: name(e.teams?.home),
+    away: name(e.teams?.away),
+    commence: e.status?.startsAt,
+    ...x,
+  });
+  const sets = {
+    sgo: events.map((e) => of(e, { books: booksOf(e) })).filter((g) => g.books.length),
+    "sgo-props": events
+      .map((e) => of(e, { id: e.eventID, props: playerPropsOf(e) }))
+      .filter((g) => g.props.length),
+  };
+  for (const [kind, games] of Object.entries(sets)) {
+    if (!games.length) continue;
+    const dir = join(LINES_OUT, kind, "nba");
+    await mkdir(dir, { recursive: true });
+    await writeFile(
+      join(dir, `${at.slice(0, 13)}.json`),
+      JSON.stringify({ at, source: "sgo", league: "NBA", games }),
+    );
+  }
+}
+
 async function pull(file, now) {
   const usage = (await sgo("/account/usage/"))?.data?.rateLimits?.["per-month"] ?? {};
   const used = num(usage["current-entities"]);
@@ -277,23 +346,42 @@ async function pull(file, now) {
   const left = used != null && max != null ? max - used : null;
   file.usage = { used, max, at: new Date(now).toISOString() };
   console.log(`SportsGameOdds month usage: ${used}/${max}`);
-  const room = left == null ? 15 : Math.min(30, left - KEEP);
-  if (room <= 0) {
+  const room = Math.min(30, KEEP !== "" ? (left ?? 15) - Number(KEEP) : roomFor("nba", left, now));
+  const picksOnly = PICKS_ONLY || room <= 0;
+  const events = [];
+  if (picksOnly) {
+    const spare = room > 0 ? Math.min(room, 4) : picksRoom(left, now);
+    const games = (await pickGames(now)).slice(0, spare);
     console.log(
-      `skipping the pull: ${left} events left this month (keeping ${KEEP} for the other pulls)`,
+      `${left} events left this month: ${games.length} games with a top pick (room for ${spare})`,
     );
-    file.skipped = { at: new Date(now).toISOString(), left };
-    return 0;
+    for (const g of games) {
+      const t = Date.parse(g.date);
+      const r = await sgo(
+        `/events/?${new URLSearchParams({
+          leagueID: "NBA",
+          oddsAvailable: "true",
+          teamID: sgoTeamId(g.home.name, "NBA"),
+          startsAfter: new Date(t - 3 * 3_600_000).toISOString(),
+          startsBefore: new Date(t + 3 * 3_600_000).toISOString(),
+          limit: "1",
+        })}`,
+      );
+      events.push(...(r?.data ?? []));
+    }
+    if (room <= 0) file.skipped = { at: new Date(now).toISOString(), left };
+  } else {
+    const q = new URLSearchParams({
+      leagueID: "NBA",
+      oddsAvailable: "true",
+      startsAfter: new Date(now).toISOString(),
+      startsBefore: new Date(now + HOURS * 3_600_000).toISOString(),
+      limit: String(room),
+    });
+    if (ALTS_OUT) q.set("includeAltLines", "true");
+    events.push(...((await sgo(`/events/?${q}`))?.data ?? []));
+    await saveLines(events, now);
   }
-  const q = new URLSearchParams({
-    leagueID: "NBA",
-    oddsAvailable: "true",
-    startsAfter: new Date(now).toISOString(),
-    startsBefore: new Date(now + HOURS * 3_600_000).toISOString(),
-    limit: String(room),
-  });
-  const res = await sgo(`/events/?${q}`);
-  const events = res?.data ?? [];
   const have = new Set(file.flags.map((f) => f.id));
   const seenStats = new Set();
   let added = 0;

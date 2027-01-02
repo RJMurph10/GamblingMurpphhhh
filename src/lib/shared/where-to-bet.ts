@@ -102,6 +102,15 @@ export function whereProp(
 export const isWorse = (bet: PropBet, w: Where) =>
   bet.side === "over" ? w.line > bet.line : w.line < bet.line;
 
+/** The worst price a pick's note says to take ("pass below 2.5 or past −161"), or null when it names none. */
+export function limitOf(note: string | undefined): number | null {
+  const m = note?.match(/\bpast ([+−-])(\d+)/);
+  return m ? (m[1] === "+" ? 1 : -1) * Number(m[2]) : null;
+}
+/** A price that pays less than the pick's limit. */
+export const pastLimit = (price: number, limit: number | null | undefined) =>
+  limit != null && pays(price) < pays(limit) - 1e-9;
+
 /** A top bet's prop, from its key ("nba|<day>|<player>|<market>|<side>") and text ("Under 6.5 rebounds"). */
 export function propOf(b: { key: string; player?: string; text: string }): PropBet | null {
   if (!b.player) return null;

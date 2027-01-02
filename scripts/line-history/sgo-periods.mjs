@@ -9,14 +9,14 @@
  *       markets: { <oddID>: { open: [line, price] | null, books: { <book>: [line, price, lastUpdatedAt] } } } }] }
  *   oddID = <stat>-<side>-<period>-<bet>-<pick>, e.g. points-all-1p-ou-over (1st-period total, over),
  *   points-home-1p-sp-home (1st-period spread, home), points-home-game-ml-home.
- * Stops while --keep events (350) are left: those are for the NFL player props (sgo-nfl-props.mjs, ~60
- * events a week), which come first.
+ * Uses the NHL's share of the month only (sgo-budget.mjs), or stops while --keep events are left.
  *
  *   SPORTSGAMEODDS_API_KEY=... node scripts/line-history/sgo-periods.mjs --league NHL --out pull/sgo-periods/nhl
  */
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { altGameOf, saveAltLadders } from "./sgo-alts.mjs";
+import { roomFor } from "./sgo-budget.mjs";
 
 const args = process.argv.slice(2);
 const opt = (n, d) => {
@@ -26,7 +26,7 @@ const opt = (n, d) => {
 const LEAGUE = opt("league", "NHL");
 const OUT = opt("out", "pull/sgo-periods/nhl");
 const HOURS = Number(opt("hours", "20"));
-const KEEP = Number(opt("keep", "350"));
+const KEEP = opt("keep", ""); // events to leave; by default the NHL's share (sgo-budget.mjs)
 // alternate spreads / totals from the same events (costs nothing extra): saved under this folder
 const ALTS_OUT = opt("alts", "");
 // which periods to keep (SportsGameOdds period ids)
@@ -81,21 +81,23 @@ async function main() {
     return;
   }
   const usage = await monthUsage().catch(() => null);
-  if (usage?.used != null && usage?.max != null && usage.max - usage.used < KEEP) {
-    console.log(`only ${usage.max - usage.used} events left this month; skipping`);
+  const now = Date.now();
+  const left = usage?.used != null && usage?.max != null ? usage.max - usage.used : null;
+  let room = KEEP !== "" ? (left ?? Infinity) - Number(KEEP) : roomFor("nhl", left, now);
+  if (room <= 0) {
+    console.log(`${left} events left this month, none for ${LEAGUE}; skipping`);
     return;
   }
-  const now = Date.now();
   const games = [];
   let cursor = "";
   const altGames = [];
-  for (let page = 0; page < 5; page += 1) {
+  for (let page = 0; page < 5 && room > 0; page += 1) {
     const q = new URLSearchParams({
       leagueID: LEAGUE,
       oddsAvailable: "true",
       startsAfter: new Date(now).toISOString(),
       startsBefore: new Date(now + HOURS * 3_600_000).toISOString(),
-      limit: "50",
+      limit: String(Math.min(50, room)),
     });
     if (ALTS_OUT) q.set("includeAltLines", "true");
     if (cursor) q.set("cursor", cursor);
@@ -113,6 +115,7 @@ async function main() {
           markets,
         });
     }
+    room -= r?.data?.length ?? 0;
     cursor = r?.nextCursor ?? "";
     if (!cursor) break;
   }

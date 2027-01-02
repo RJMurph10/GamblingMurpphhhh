@@ -9,10 +9,11 @@ name: Extra game lines (Odds API + SportsGameOdds)
 #     late in the day, so it pulls once a day close to tip-off: 4:40 PM Central on weekdays, 11:10 AM on
 #     weekends (earlier tip-offs)
 #   - men's college basketball from SportsGameOdds (free plan, 2,500 events a month: one pull a day, in the
-#     morning; if GitHub drops the morning run, the next run that day does it)
-#   - NBA from SportsGameOdds with the same morning pull, for line shopping (every book's lines). NBA and
-#     college football moneylines, spreads and totals come from The Rundown (rundown-lines.yml)
-# Both SportsGameOdds pulls also update props-site/best-lines/<league>.json (The Rundown, rundown-lines.yml, updates them too)
+#     morning; if GitHub drops the morning run, the next run that day does it). It comes last in the month's split
+#     (scripts/line-history/sgo-budget.mjs)
+# NBA lines come from nba-prop-edges.yml (every book, in the morning load) and The Rundown (rundown-lines.yml);
+# college football's from The Rundown too.
+# The men's pull also updates props-site/best-lines/cbb.json
 # (line shopping on the model pages; the NBA pregame model).
 # The men's pull also saves every posted player prop (DraftKings, FanDuel, BetMGM, Caesars) to
 # props-site/extra-lines/sgo-props/cbb/, building a college props history at no extra cost.
@@ -75,11 +76,9 @@ jobs:
           today=$(date -u +%Y-%m-%d)
           have=$(gh api "repos/${{ github.repository }}/contents/extra-lines/sgo/cbb?ref=props-site" --jq '.[].name' 2>/dev/null | grep -c "^$today" || true)
           if [ "$cron" = "10 15 * * *" ] || [ "${{ github.event_name }}" != "schedule" ] || [ "$have" = "0" ]; then
-            # player props come in the same events at no extra cost: saved to extra-lines/sgo-props/cbb
-            node app/scripts/line-history/sgo-games.mjs --league NCAAB --hours 30 --out pull/sgo/cbb --props pull/sgo-props/cbb --alts alts/cbb --markets more/cbb.json || echo "SportsGameOdds pull failed"
-            # NBA, for line shopping only (every book's lines; ~8 events a day)
-            # player props in the same events, no extra cost: the best book for each ★ rebound under
-            node app/scripts/line-history/sgo-games.mjs --league NBA --hours 30 --out pull/sgo/nba --props pull/sgo-props/nba --alts alts/nba || echo "SportsGameOdds NBA pull failed"
+            # (17 hours: the rest of the day, so a game isn't paid for twice); player props come in the same events
+            # at no extra cost: saved to extra-lines/sgo-props/cbb
+            node app/scripts/line-history/sgo-games.mjs --league NCAAB --hours 17 --out pull/sgo/cbb --props pull/sgo-props/cbb --alts alts/cbb --markets more/cbb.json || echo "SportsGameOdds pull failed"
           fi
           if [ -z "$(find pull -name '*.json' 2>/dev/null)" ]; then echo "nothing pulled"; exit 0; fi
           url="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"

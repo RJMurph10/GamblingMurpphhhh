@@ -3,14 +3,14 @@
  * Game lines from SportsGameOdds (free plan: 8 leagues, 2,500 events a month) for the next ~30 hours of one
  * league, every listed book. Saved in the shared extra-lines snapshot format (scripts/cbb/extra-lines.mjs):
  *   <out>/<YYYY-MM-DDTHH>.json  { at, source: "sgo", league, games: [{ home, away, commence, books: [...] }] }
- * Stops while --keep events (350) are left: those are for the NFL player props (sgo-nfl-props.mjs, ~60
- * events a week), which come first.
+ * Uses its share of the month only (sgo-budget.mjs), or stops while --keep events are left.
  *
  *   SPORTSGAMEODDS_API_KEY=... node scripts/line-history/sgo-games.mjs --league NCAAB --out pull/sgo/cbb \
  *     [--props pull/sgo-props/cbb]   (also save the player props in those events, at no extra cost)
  */
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { roomFor } from "./sgo-budget.mjs";
 import { altGameOf, saveAltLadders } from "./sgo-alts.mjs";
 import { fullLineOf, marketsOf } from "./sgo-markets.mjs";
 
@@ -22,7 +22,7 @@ const opt = (n, d) => {
 const LEAGUE = opt("league", "NCAAB");
 const OUT = opt("out", "pull/sgo/cbb");
 const HOURS = Number(opt("hours", "30"));
-const KEEP = Number(opt("keep", "350"));
+const KEEP = opt("keep", ""); // events to leave; by default this league's share (sgo-budget.mjs)
 // also save every posted player prop from the same events (costs nothing extra: one game = one event)
 const PROPS_OUT = opt("props", "");
 // alternate spreads / totals from the same events (costs nothing extra): saved under this folder
@@ -139,23 +139,28 @@ async function main() {
     return;
   }
   const usage = await monthUsage().catch(() => null);
-  if (usage?.used != null && usage?.max != null && usage.max - usage.used < KEEP) {
-    console.log(`only ${usage.max - usage.used} events left this month; skipping`);
+  const now = Date.now();
+  const left = usage?.used != null && usage?.max != null ? usage.max - usage.used : null;
+  let room =
+    KEEP !== ""
+      ? (left ?? Infinity) - Number(KEEP)
+      : roomFor(LEAGUE === "NBA" ? "nba" : "college", left, now);
+  if (room <= 0) {
+    console.log(`${left} events left this month, none for ${LEAGUE}; skipping`);
     return;
   }
-  const now = Date.now();
   const games = [];
   const propGames = [];
   const altGames = [];
   const markets = [];
   let cursor = "";
-  for (let page = 0; page < 10; page += 1) {
+  for (let page = 0; page < 10 && room > 0; page += 1) {
     const q = new URLSearchParams({
       leagueID: LEAGUE,
       oddsAvailable: "true",
       startsAfter: new Date(now).toISOString(),
       startsBefore: new Date(now + HOURS * 3_600_000).toISOString(),
-      limit: "100",
+      limit: String(Math.min(100, room)),
     });
     if (ALTS_OUT) q.set("includeAltLines", "true");
     if (cursor) q.set("cursor", cursor);
@@ -192,6 +197,7 @@ async function main() {
           props,
         });
     }
+    room -= r?.data?.length ?? 0;
     cursor = r?.nextCursor ?? "";
     if (!cursor) break;
   }

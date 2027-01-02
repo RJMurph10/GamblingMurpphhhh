@@ -12,8 +12,8 @@
  *
  * Polls ESPN's scoreboard (free) once a minute; a game is captured once, HALF_WAIT minutes after ESPN first
  * shows halftime (books often pause markets right at the break). Each capture costs one SportsGameOdds event
- * (free plan: 2,500 a month, shared with the other pulls); stops while --keep (350) are left: those are
- * for the NFL player props (sgo-nfl-props.mjs), which come first.
+ * (free plan: 2,500 a month, shared with the other pulls); leaves what football, the NBA and
+ * the NHL still need this month (sgo-budget.mjs).
  * Exits when no game of these leagues is before or at halftime within the look-ahead, or at --minutes.
  *
  *   SPORTSGAMEODDS_API_KEY=... node scripts/live/halftime.mjs --site site-repo [--leagues NFL,NBA]
@@ -23,6 +23,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
+import { reserveFor } from "../line-history/sgo-budget.mjs";
 
 const args = process.argv.slice(2);
 const opt = (n, d) => {
@@ -32,7 +33,8 @@ const opt = (n, d) => {
 const SITE = opt("site", "site-repo");
 const LEAGUES = opt("leagues", "NFL,NBA").split(",").filter(Boolean);
 const MINUTES = Number(opt("minutes", "345"));
-const KEEP = Number(opt("keep", "350"));
+// by default what football, the NBA and the NHL still need this month (sgo-budget.mjs)
+const KEEP = Number(opt("keep", "") || reserveFor("halftime", Date.now()));
 const LOOKAHEAD_MIN = Number(opt("lookahead", "100"));
 const HALF_WAIT_MS = Number(opt("wait", "5")) * 60_000;
 const DRY = args.includes("--dry");
