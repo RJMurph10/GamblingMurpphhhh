@@ -1,8 +1,8 @@
 {
- "updated": "2027-01-02T16:02:02.583Z",
+ "updated": "2027-01-02T16:29:07.166Z",
  "days": {
   "2027-01-02": {
-   "at": "2027-01-02T16:02:02.583Z",
+   "at": "2027-01-02T16:29:07.166Z",
    "bets": [
     {
      "key": "cbb|401925719|spread|home",
@@ -135,7 +135,7 @@
      "price": null,
      "stars": 2,
      "rule": "cbb-total-strong",
-     "note": "6.5 pts off the line",
+     "note": "6.5 pts off the line · line moved 2, pass",
      "result": null,
      "units": 0,
      "backtest": false,
@@ -255,7 +255,7 @@
    }
   },
   "2027-01-03": {
-   "at": "2027-01-02T15:26:11.746Z",
+   "at": "2027-01-02T16:29:07.166Z",
    "bets": [
     {
      "key": "nfl|401873169|total|under",
@@ -335,6 +335,52 @@
       "books": [
        "FanDuel"
       ]
+     }
+    },
+    {
+     "key": "nhl|401893061|total|under",
+     "league": "nhl",
+     "gameId": "401893061",
+     "when": "2027-01-03T20:00Z",
+     "away": "EDM",
+     "home": "PIT",
+     "text": "Under 6.5",
+     "price": -105,
+     "stars": 1,
+     "rule": "nhl-total",
+     "note": "6.3 goals",
+     "result": null,
+     "units": 0,
+     "same": "nhl|401893061|total",
+     "side": "under",
+     "shop": {
+      "away": "Edmonton Oilers",
+      "home": "Pittsburgh Penguins",
+      "market": "total",
+      "side": "under"
+     }
+    },
+    {
+     "key": "nhl|401893064|total|under",
+     "league": "nhl",
+     "gameId": "401893064",
+     "when": "2027-01-04T01:00Z",
+     "away": "PHI",
+     "home": "ANA",
+     "text": "Under 6.5",
+     "price": -115,
+     "stars": 1,
+     "rule": "nhl-total",
+     "note": "6.2 goals",
+     "result": null,
+     "units": 0,
+     "same": "nhl|401893064|total",
+     "side": "under",
+     "shop": {
+      "away": "Philadelphia Flyers",
+      "home": "Anaheim Ducks",
+      "market": "total",
+      "side": "under"
      }
     },
     {
