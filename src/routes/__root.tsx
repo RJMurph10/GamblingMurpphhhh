@@ -29,7 +29,7 @@ const homeNav = [
   { to: "/calendar", label: "Calendar" },
 ] as const;
 /** The pages that belong to every league. */
-const isHome = (pathname: string) => pathname === "/" || /^\/(calendar|top)(\/|$)/.test(pathname);
+const isHome = (pathname: string) => pathname === "/" || /^\/(calendar|top|live|stars|review|status)(\/|$)/.test(pathname);
 
 const nflNav = [
   { to: "/nfl", label: "Dashboard" },
@@ -391,10 +391,14 @@ function SiteHeader() {
 function SiteFooter() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const league = leagueFromPath(pathname);
+  const home = isHome(pathname);
   return (
     <footer className="mt-10 border-t border-line/10 px-4 py-5 sm:px-5">
       <p className="mx-auto max-w-[1400px] font-mono text-[10px] uppercase leading-relaxed tracking-wider text-faint">
-        Gambling{league.short} · {league.name} analytics & betting research ·{" "}
+        {home
+          ? "GamblingMurph · every league’s models & betting research"
+          : `Gambling${league.short} · ${league.name} analytics & betting research`}{" "}
+        ·{" "}
         {league.id === "cbase"
           ? "results from the NCAA, lines from ESPN"
           : league.id === "clax"

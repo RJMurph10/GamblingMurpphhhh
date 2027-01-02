@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { PageTitle, Panel, SampleBadge, TeamCard } from "@/components/shared/booth";
+import { PageTitle, Panel, TeamCard } from "@/components/shared/booth";
 import { divisions, teams } from "@/data/shared/teams";
 
 export const Route = createFileRoute("/teams/")({
@@ -24,7 +24,7 @@ export const Route = createFileRoute("/teams/")({
 function TeamsPage() {
   return (
     <>
-      <PageTitle eyebrow="Team index" title="All 32 Teams" aside={<SampleBadge />} />
+      <PageTitle eyebrow="Team index" title="All 32 Teams" />
       <div className="grid gap-4 lg:grid-cols-2">
         {divisions.map(({ conference, division }) => {
           const group = teams.filter(

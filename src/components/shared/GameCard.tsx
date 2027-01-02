@@ -4,7 +4,7 @@ import { BowlMark } from "@/components/cfb/BowlMark";
 import { bowlOf } from "@/lib/cfb/bowls";
 import { Link } from "@tanstack/react-router";
 import { RankedLogo, SpreadBadge, marketResultClass } from "@/components/shared/booth";
-import { gameScore, type Game } from "@/data/shared/games";
+import { gameScore, timeTbd, type Game } from "@/data/shared/games";
 import { teamById } from "@/data/shared/teams";
 import { isOpenSide } from "@/lib/cfb/playoff";
 import { isFarOff } from "@/components/shared/UpcomingByDay";
@@ -14,6 +14,8 @@ import { gameRoute, teamShort } from "@/lib/shared/league-links";
 function localKickoff(game: Game): string {
   if (!game.kickoffIso) return (game.kickoff ?? "").replace(/\s*(ET|EDT|EST)$/i, "");
   const d = new Date(game.kickoffIso);
+  if (timeTbd(game))
+    return `${d.toLocaleDateString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric" })} · time TBD`;
   // a week away or more, "Thu" would read as this Thursday
   const day: Intl.DateTimeFormatOptions =
     game.status === "scheduled" && isFarOff(game.kickoffIso)

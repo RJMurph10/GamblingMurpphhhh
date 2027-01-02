@@ -125,10 +125,14 @@ function Row({ game, row, showDate }: { game: CbbGame; row?: CbbModelRow; showDa
         </Link>
       </td>
       <td className="hidden whitespace-nowrap px-2 py-2.5 font-mono text-xs sm:table-cell">
-        {spreadText(game, game.odds?.spread)}
+        <LeadLogo game={game} text={spreadText(game, game.odds?.spread)} />
         {ats ? (
           <span className="ml-1 text-[10px] text-faint">
-            {ats === "push" ? "push" : `${(ats === "home" ? game.home : game.away).team.abbr} cov`}
+            {ats === "push" ? (
+              "push"
+            ) : (
+              <LeadLogo game={game} text={`${(ats === "home" ? game.home : game.away).team.abbr} cov`} />
+            )}
           </span>
         ) : null}
       </td>
@@ -139,9 +143,21 @@ function Row({ game, row, showDate }: { game: CbbGame; row?: CbbModelRow; showDa
       <td
         className={`hidden whitespace-nowrap px-4 py-2.5 text-right font-mono text-xs sm:table-cell ${resultClass(pick?.result)}`}
       >
-        {pick?.text ?? ""}
+        {pick ? <LeadLogo game={game} text={pick.text} /> : ""}
       </td>
     </tr>
+  );
+}
+
+/** A line's text ("DUKE -4.5") with its team as a logo. */
+function LeadLogo({ game, text }: { game: CbbGame; text: string }) {
+  const side = [game.away, game.home].find((s) => text.startsWith(`${s.team.abbr} `));
+  if (!side) return <>{text}</>;
+  return (
+    <span className="whitespace-nowrap">
+      <CbbLogo team={side.team} className="inline-block size-3.5 align-[-0.2em]" />{" "}
+      {text.slice(side.team.abbr.length + 1)}
+    </span>
   );
 }
 
@@ -194,8 +210,12 @@ function MobileMatchup({
       <span className="flex flex-wrap gap-x-3 font-mono text-[10px] text-faint">
         {spread && spread !== "—" ? (
           <span>
-            {spread}
-            {ats ? ` · ${ats === "push" ? "push" : `${(ats === "home" ? game.home : game.away).team.abbr} cov`}` : ""}
+            <LeadLogo game={game} text={spread} />
+            {ats ? " · " : ""}
+            {ats === "push" ? "push" : null}
+            {ats && ats !== "push" ? (
+              <LeadLogo game={game} text={`${(ats === "home" ? game.home : game.away).team.abbr} cov`} />
+            ) : null}
           </span>
         ) : null}
         {total != null ? (
@@ -204,7 +224,9 @@ function MobileMatchup({
             {ou ? ` · ${ou === "push" ? "P" : ou === "over" ? "O" : "U"}` : ""}
           </span>
         ) : null}
-        {pick ? <span className={resultClass(pick.result)}>model {pick.text}</span> : null}
+        {pick ? <span className={resultClass(pick.result)}>
+            model <LeadLogo game={game} text={pick.text} />
+          </span> : null}
         {game.nonDivisionI ? <span>non-D-I</span> : null}
       </span>
     </Link>

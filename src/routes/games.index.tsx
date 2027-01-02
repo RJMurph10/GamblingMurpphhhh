@@ -42,7 +42,10 @@ function GamesPage() {
   // Do not fall back to fake/local fixtures when the ESPN feed is empty or fails.
   const games: Game[] = liveGames ?? [];
   const live = games.length > 0;
-  const weeks = Array.from(new Set(games.map((g) => g.week))).sort((a, b) => b - a);
+  // this week first, then what's coming, then past weeks from the newest
+  const all = Array.from(new Set(games.map((g) => g.week))).sort((a, b) => a - b);
+  const open = all.filter((w) => games.some((g) => g.week === w && g.status !== "final"));
+  const weeks = [...open, ...all.filter((w) => !open.includes(w)).reverse()];
 
   return (
     <>

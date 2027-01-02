@@ -309,6 +309,10 @@ export interface Game {
 
 const sum = (nums: number[]) => nums.reduce((a, b) => a + b, 0);
 
+/** The league hasn't set the kickoff: ESPN sends midnight Eastern and "1/10 - TBD" (NFL week 18). */
+export const timeTbd = (game: Pick<Game, "status" | "clock">) =>
+  game.status === "scheduled" && /\bTBD\b/.test(game.clock ?? "");
+
 export const gameScore = (game: Game) => ({
   away: sum(game.quarters.away),
   home: sum(game.quarters.home),

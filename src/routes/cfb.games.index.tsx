@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { PageTitle, Panel, PanelHeader } from "@/components/shared/booth";
 import { CfbScopePicker } from "@/components/cfb/CfbScope";
@@ -60,8 +60,21 @@ function CfbGames() {
       const key = g.kickoffIso ? ET_DAY.format(new Date(g.kickoffIso)) : "Time TBA";
       map.set(key, [...(map.get(key) ?? []), g]);
     }
-    return [...map.entries()];
+    const list = [...map.entries()];
+    // the bowls run for six weeks: what's still to play first, then the finished days from the newest
+    if (!games.some((g) => g.postseason)) return list;
+    const done = ([, day]: [string, Game[]]) => day.every((g) => g.status === "final");
+    return [...list.filter((d) => !done(d)), ...list.filter(done).reverse()];
   }, [games]);
+
+  // the open week's tab is past the edge of a phone: bring it into view
+  const tabs = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = tabs.current;
+    const on = el?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (el && on)
+      el.scrollLeft = on.offsetLeft - el.offsetLeft - (el.clientWidth - on.clientWidth) / 2;
+  }, [week, weeks.length]);
 
   return (
     <>
@@ -71,7 +84,7 @@ function CfbGames() {
         aside={<CfbScopePicker scope={scope} onChange={setScope} conferences={conferences} />}
       />
       {weeks.length ? (
-        <div className="mb-4 flex gap-2 overflow-x-auto pb-1">
+        <div ref={tabs} className="mb-4 flex gap-2 overflow-x-auto pb-1">
           {weeks.map((w) => (
             <button
               key={w}

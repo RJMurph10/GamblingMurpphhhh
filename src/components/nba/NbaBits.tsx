@@ -109,12 +109,26 @@ export function NbaGameCard({ game, row }: { game: NbaGame; row?: NbaModelRow })
       </div>
       {hasSpread || hasTotal ? (
         <div className="mt-2 flex justify-between border-t border-line/10 pt-2 font-mono text-[10px] uppercase tracking-wider">
-          <span className={spreadClass}>{hasSpread ? spreadText(game, odds?.spread) : ""}</span>
+          <span className={spreadClass}>
+            {hasSpread ? <LeadLogo game={game} text={spreadText(game, odds?.spread)} /> : ""}
+          </span>
           <span className={totalClass}>{hasTotal ? `O/U ${odds?.total}` : ""}</span>
         </div>
       ) : null}
       {row ? <PickLine row={row} /> : null}
     </Link>
+  );
+}
+
+/** A line's text ("BOS -4.5") with its team as a logo. */
+function LeadLogo({ game, text }: { game: NbaGame; text: string }) {
+  const side = [game.away, game.home].find((s) => text.startsWith(`${s.team.abbr} `));
+  if (!side) return <>{text}</>;
+  return (
+    <span className="inline-flex items-center gap-1">
+      <NbaLogo team={side.team} className="size-4" />
+      {text.slice(side.team.abbr.length + 1)}
+    </span>
   );
 }
 
@@ -126,7 +140,8 @@ export function PickLine({ row }: { row: NbaModelRow }) {
   return (
     <div className="mt-1 flex justify-between font-mono text-[10px] uppercase tracking-wider text-faint">
       <span>
-        Model: {winner.abbr} by {Math.abs(pred.margin).toFixed(1)}
+        Model: <NbaLogo team={winner} className="mx-0.5 size-4" /> by{" "}
+        {Math.abs(pred.margin).toFixed(1)}
       </span>
       <span className="text-acc">{stars.length ? `★ ${stars.join(" + ")}` : `proj ${pred.total.toFixed(0)}`}</span>
     </div>

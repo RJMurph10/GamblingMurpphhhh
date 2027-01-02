@@ -98,31 +98,13 @@ function MarketCells({ game }: { game: NhlGame }) {
   );
 }
 
-function GameTableRow({ game }: { game: NhlGame }) {
-  return (
-    <tr className="hover:bg-line/5">
-      <td className="whitespace-nowrap px-4 py-2.5 font-mono text-mute">{shortDate(game.date)}</td>
-      <td suppressHydrationWarning className="whitespace-nowrap px-2 py-2.5 font-mono text-mute">
-        {game.status === "postponed" ? "PPD" : localTip(game.date)}
-      </td>
-      <td className="px-2 py-2.5 text-center">
-        <NhlMatchup game={game} />
-      </td>
-      <td className="truncate whitespace-nowrap px-2 py-2.5 font-mono text-mute">{game.venue || "—"}</td>
-      <MarketCells game={game} />
-    </tr>
-  );
-}
-
 const HEAD = (
   <thead>
     <tr className="text-left font-mono text-[10px] uppercase tracking-wider text-faint">
-      <th className="w-[11%] px-4 py-2 font-normal">Date</th>
-      <th className="w-[11%] px-2 py-2 font-normal">Time</th>
-      <th className="w-[28%] px-2 py-2 text-center font-normal">Matchup</th>
-      <th className="w-[20%] px-2 py-2 font-normal">Venue</th>
-      <th className="w-[15%] px-2 py-2 text-right font-normal">Puck line</th>
-      <th className="w-[15%] px-4 py-2 text-right font-normal">Total</th>
+      <th className="w-[21%] px-4 py-2 font-normal">Date</th>
+      <th className="w-[37%] px-2 py-2 text-center font-normal">Matchup</th>
+      <th className="w-[22%] whitespace-nowrap px-2 py-2 text-right font-normal">Puck line</th>
+      <th className="w-[20%] px-4 py-2 text-right font-normal">Total</th>
     </tr>
   </thead>
 );
@@ -131,14 +113,14 @@ const HEAD = (
 export function NhlGameTable({ games, emptyText }: { games: NhlGame[]; emptyText: string }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[680px] text-sm" style={{ tableLayout: "fixed" }}>
+      <table className="w-full min-w-[320px] text-sm" style={{ tableLayout: "fixed" }}>
         {HEAD}
         <tbody className="divide-y divide-line/5">
           {games.length ? (
-            games.map((g) => <GameTableRow key={g.id} game={g} />)
+            games.map((g) => <RecentRow key={g.id} game={g} />)
           ) : (
             <tr>
-              <td colSpan={6} className="px-4 py-6 text-center font-mono text-xs text-mute">
+              <td colSpan={4} className="px-4 py-6 text-center font-mono text-xs text-mute">
                 {emptyText}
               </td>
             </tr>
@@ -264,7 +246,7 @@ export function NhlRecentGames({ games, emptyText }: { games: NhlGame[]; emptyTe
   );
 }
 
-/** A finished game in the NFL's layout: date (arena under it, puck drop on hover), matchup, puck line, total. */
+/** A game in the NFL's layout: date (arena under it, puck drop on hover), matchup, puck line, total. */
 function RecentRow({ game }: { game: NhlGame }) {
   return (
     <tr className="hover:bg-line/5">
@@ -274,7 +256,9 @@ function RecentRow({ game }: { game: NhlGame }) {
         title={localTip(game.date)}
       >
         {shortDate(game.date)}
-        <span className="block text-[10px] text-faint">{localTip(game.date)}</span>
+        <span className="block text-[10px] text-faint">
+          {game.status === "postponed" ? "PPD" : localTip(game.date)}
+        </span>
       </td>
       <td className="px-2 py-2.5 text-center">
         <NhlMatchup game={game} />

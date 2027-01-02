@@ -141,7 +141,7 @@ function WcbbGamesPage() {
           }}
           placeholder="Find a team"
           aria-label="Find a team"
-          className="min-w-0 flex-1 rounded-full bg-panel2 px-3 py-1 font-mono text-[11px] ring-1 ring-line/10 placeholder:text-faint sm:max-w-[220px]"
+          className="min-w-[9rem] flex-1 rounded-full bg-panel2 px-3 py-1 font-mono text-[11px] ring-1 ring-line/10 placeholder:text-faint sm:max-w-[220px]"
         />
       </div>
       {isLoading ? (

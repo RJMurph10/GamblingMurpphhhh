@@ -80,10 +80,11 @@ function MlbDashboard() {
         .slice(0, 8),
     [games],
   );
-  const standings = useMemo(() => buildMlbStandings(games), [games]);
+  // the All-Star sides have no division
+  const standings = useMemo(() => buildMlbStandings(games).filter((s) => s.division), [games]);
   const wrigley = useWrigleyWind(games);
   const teams = useMemo(
-    () => [...standings.map((s) => s.team)].sort((a, b) => a.name.localeCompare(b.name)),
+    () => standings.map((s) => s.team).sort((a, b) => a.name.localeCompare(b.name)),
     [standings],
   );
 

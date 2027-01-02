@@ -71,7 +71,7 @@ export function PregameMarketsPanel({
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line/15 pb-3">
         <h2 className="font-disp text-xl font-bold uppercase tracking-tight">Pregame model</h2>
         {view ? (
-          <div className="text-right text-xs text-mute">
+          <div className="w-full text-xs text-mute sm:w-auto sm:text-right">
             <div>
               Spread:{" "}
               <span className="font-mono font-semibold text-foreground">

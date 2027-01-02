@@ -15,7 +15,7 @@ import {
   TeamLogo,
   marketResultClass,
 } from "@/components/shared/booth";
-import { gameScore, type Game } from "@/data/shared/games";
+import { gameScore, timeTbd, type Game } from "@/data/shared/games";
 import { playoffRound } from "@/lib/cfb/playoff";
 import { isCollegeId, teamById } from "@/data/shared/teams";
 import { useShownLine } from "@/components/shared/use-shown-line";
@@ -145,6 +145,7 @@ export function UpcomingGames({ games: all }: { games: Game[] }) {
       startOf={(g) => g.kickoffIso!}
       idOf={(g) => g.id}
       later={(g) => Boolean(playoffRound(g.note))}
+      noTime={timeTbd}
       cells={(g) => {
         const away = teamById(g.awayTeamId);
         const home = teamById(g.homeTeamId);

@@ -19,17 +19,17 @@ import { LiveResults } from "@/components/shared/LiveResults";
 import type { LivePick } from "@/lib/shared/live-results";
 
 const NHL_LIVE_GROUPS = [
-  { label: "★ Moneyline vs opener", test: (p: LivePick) => p.market === "moneyline" && p.best },
+  { label: "Tracked: moneyline vs opener", test: (p: LivePick) => p.market === "moneyline" && p.best },
   {
-    label: "★ Underdogs",
+    label: "Tracked: underdogs",
     test: (p: LivePick) => p.market === "moneyline" && p.best && (p.price ?? 0) > 0,
   },
   {
-    label: "★ Favorites",
+    label: "Tracked: favorites",
     test: (p: LivePick) => p.market === "moneyline" && p.best && (p.price ?? 0) < 0,
   },
   { label: "Tracked: both models, moneyline", test: (p: LivePick) => p.tag === "both" },
-  { label: "Tracked: shot model, total", test: (p: LivePick) => p.tag === "shots-total" },
+  { label: "★ Shot model, total", test: (p: LivePick) => p.tag === "shots-total" },
 ];
 import { NhlLogo } from "@/components/nhl/NhlBits";
 import { NhlShotForecast } from "@/components/nhl/NhlShotForecast";
@@ -333,7 +333,7 @@ export function NhlModelBoard({
           <LiveResults
             league="nhl"
             groups={NHL_LIVE_GROUPS}
-            footnote={`★ = the model's side when its win chance beats the no-vig opening moneyline by more than ${Math.round(TRACK_EDGE * 100)} points (2009-26 walk-forward: +148u on 2,437 bets, +6.1%; the close moved toward the pick 74% of the time). Logged by the picks job 4 times a day the first time it appears, graded at the price then; 1u per pick. Beat the close: points of no-vig win chance the closing price moved toward the pick.`}
+            footnote={`★ = totals worth 5%+ to the shot model. The moneyline is tracked, not a ★: the model's side when its win chance beats the no-vig opening moneyline by more than ${Math.round(TRACK_EDGE * 100)} points (2009-26 walk-forward: +148u on 2,437 bets, +6.1%; the close moved toward the pick 74% of the time). Logged by the picks job 4 times a day the first time it appears, graded at the price then; 1u per pick. Beat the close: points of no-vig win chance the closing price moved toward the pick.`}
           />
 
           <Panel padded={false}>

@@ -1,4 +1,6 @@
-import { TeamIcon } from "@/components/shared/TeamText";
+import { AbbrLogo } from "@/components/shared/TeamText";
+import { GradePill } from "@/components/shared/PlayerRanks";
+import { rankRows, useRanks, useRankSeasons } from "@/lib/shared/player-ranks";
 import { useMemo, useEffect, useState } from "react";
 import { showUpcoming } from "@/lib/shared/season-window";
 import { scheduleBusy } from "@/lib/shared/schedule-busy";
@@ -7,17 +9,8 @@ import { useQuery } from "@tanstack/react-query";
 import { LiveGamesPanel, RecentGamesPanel, UpcomingGames } from "@/components/shared/GameTables";
 import { QbNewsPanel } from "@/components/nfl/QbNewsPanel";
 import { useKickoffForecasts } from "@/components/nfl/WatchList";
-import {
-  PageTitle,
-  Panel,
-  PanelHeader,
-  SampleBadge,
-  StatCard,
-  TeamLogo,
-  TeamMark,
-} from "@/components/shared/booth";
+import { PageTitle, Panel, PanelHeader, StatCard, TeamLogo } from "@/components/shared/booth";
 import { weekName, type Game } from "@/data/shared/games";
-import { players } from "@/data/nfl/players";
 import { teams } from "@/data/shared/teams";
 import { getLiveSchedule, getPriorSeasonResults } from "@/lib/shared/espn.functions";
 import { summarizeModel, unitsText } from "@/lib/shared/game-model";
@@ -157,15 +150,12 @@ function Dashboard() {
     `${r.wins}-${r.losses}${r.pushes ? `-${r.pushes}` : ""}`;
   const note = (...parts: (string | undefined)[]) => parts.filter(Boolean).join(" · ");
 
-  const topPlayers = [...players].sort((a, b) => b.season.yards - a.season.yards).slice(0, 5);
-
   return (
     <>
       <section className="mb-6">
         <PageTitle
           eyebrow={isLive ? "Home dashboard · 2026 live schedule" : "Home dashboard"}
           title="Season Pulse"
-          aside={isLive ? undefined : <SampleBadge />}
         />
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <StatCard
@@ -274,88 +264,59 @@ function Dashboard() {
         </aside>
       </div>
 
-      <section className="mt-6">
-        <Panel padded={false}>
-          <PanelHeader
-            title="Player leaders"
-            aside={
-              <span className="flex items-center gap-3">
-                <SampleBadge />
-                <Link to="/players" className="font-mono text-[11px] text-acc">
-                  Search players →
-                </Link>
-              </span>
-            }
-          />
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[620px] text-sm">
-              <thead>
-                <tr className="text-left font-mono text-[10px] uppercase tracking-wider text-faint">
-                  <th className="px-4 py-2 font-normal">Player</th>
-                  <th className="px-2 py-2 font-normal">Pos</th>
-                  <th className="px-2 py-2 font-normal">Team</th>
-                  <th className="px-2 py-2 text-right font-normal">Yds</th>
-                  <th className="px-2 py-2 text-right font-normal">TD</th>
-                  <th className="px-4 py-2 font-normal">Share</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line/5">
-                {topPlayers.map((p) => {
-                  const team = teams.find((t) => t.id === p.teamId);
-                  const share = Math.round((p.season.yards / topPlayers[0]!.season.yards) * 100);
-                  return (
-                    <tr key={p.id} className="hover:bg-line/5">
-                      <td className="px-4 py-2.5">
-                        <Link
-                          to="/players/$playerId"
-                          params={{ playerId: p.id }}
-                          className="font-medium hover:text-acc"
-                        >
-                          {p.firstName} {p.lastName}
-                        </Link>
-                      </td>
-                      <td className="px-2 py-2.5 font-mono text-mute">{p.position}</td>
-                      <td className="px-2 py-2.5 font-mono text-mute">
-                        <TeamIcon team={team} />
-                      </td>
-                      <td className="px-2 py-2.5 text-right font-mono tabular-nums">
-                        {p.season.yards.toLocaleString()}
-                      </td>
-                      <td className="px-2 py-2.5 text-right font-mono tabular-nums">
-                        {p.season.tds}
-                      </td>
-                      <td className="px-4 py-2.5">
-                        <div className="h-1.5 w-24 rounded-full bg-panel2">
-                          <div
-                            className="h-1.5 rounded-full bg-acc"
-                            style={{ width: `${share}%` }}
-                          />
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </Panel>
-      </section>
-
-      <section className="mt-6">
-        <Panel className="flex flex-wrap items-center gap-3">
-          <TeamMark team={teams[13]!} size="sm" />
-          <p className="text-sm text-mute">
-            Backend is wired for your own Supabase project. Until real play-by-play data is
-            imported, every figure on this site is placeholder.
-          </p>
-          <Link
-            to="/props"
-            className="ml-auto rounded-lg bg-acc/10 px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-acc ring-1 ring-acc/25"
-          >
-            Prop model
-          </Link>
-        </Panel>
-      </section>
+      <TopPlayers />
     </>
+  );
+}
+
+/** This season's five best grades, from the Players page. */
+function TopPlayers() {
+  const season = useRankSeasons("nfl").data?.[0]?.[0];
+  const file = useRanks("nfl", season).data;
+  const top = useMemo(() => (file ? rankRows(file, "ALL").slice(0, 5) : []), [file]);
+  if (!file || !top.length) return null;
+  return (
+    <section className="mt-6">
+      <Panel padded={false}>
+        <PanelHeader
+          title="Top players"
+          aside={
+            <Link to="/players" className="font-mono text-[11px] text-acc">
+              View all →
+            </Link>
+          }
+        />
+        <ul className="divide-y divide-line/5">
+          {top.map((p) => (
+            <li key={p.id || p.name} className="flex items-center gap-3 px-4 py-2.5">
+              <AbbrLogo league="nfl" abbr={p.team} className="size-6" />
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-medium">
+                  {p.id ? (
+                    <Link
+                      to="/players/$playerId"
+                      params={{ playerId: p.id }}
+                      className="hover:text-acc"
+                    >
+                      {p.name}
+                    </Link>
+                  ) : (
+                    p.name
+                  )}
+                </span>
+                <span className="block text-[11px] text-mute">
+                  {p.pos} ·{" "}
+                  {(file.cols[p.pos] ?? [])
+                    .slice(0, 3)
+                    .map((c, i) => `${p.stats[i]} ${c}`)
+                    .join(" · ")}
+                </span>
+              </span>
+              <GradePill grade={p.grade} />
+            </li>
+          ))}
+        </ul>
+      </Panel>
+    </section>
   );
 }

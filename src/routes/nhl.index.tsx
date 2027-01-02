@@ -14,6 +14,7 @@ import { BestBetsCard, BestBetsNote } from "@/components/shared/BestBetsCard";
 import { useNhlPropPicks } from "@/components/shared/use-prop-picks";
 import { hoopsRef } from "@/lib/shared/model-tabs";
 import { seasonBest } from "@/lib/shared/season-best";
+import { nhlCounted } from "@/lib/shared/game-bets";
 
 export const Route = createFileRoute("/nhl/")({
   head: () => ({
@@ -65,7 +66,7 @@ function NhlDashboard() {
   const totChange = hasPrev ? change(pct(grade.total), pct(gradePrev.total)) : null;
   const plChange = hasPrev ? change(pct(grade.puckLine), pct(gradePrev.puckLine)) : null;
   const every = grade.moneyline.units + grade.puckLine.units + grade.total.units;
-  // ★ best bets: the logged picks (model vs the no-vig opening moneyline), graded at the logged price
+  // ★ best bets: the logged picks whose rule has a star, as the Model page and the home page count them
   const liveQ = useQuery({
     queryKey: ["live-picks", "nhl"],
     queryFn: () => getLivePicks({ data: { league: "nhl" } }),
@@ -73,15 +74,13 @@ function NhlDashboard() {
     retry: 1,
   });
   const star = useMemo(
-    () => liveRecord((liveQ.data ?? []).filter((p) => p.market === "moneyline" && p.best)),
+    () => liveRecord(nhlCounted(liveQ.data ?? [])),
     [liveQ.data],
   );
   const starPrev = useMemo(
     () =>
       liveRecord(
-        (liveQ.data ?? []).filter(
-          (p) => p.market === "moneyline" && p.best && Date.parse(p.tip) < weekAgo.getTime(),
-        ),
+        nhlCounted(liveQ.data ?? []).filter((p) => Date.parse(p.tip) < weekAgo.getTime()),
       ),
     [liveQ.data, weekAgo],
   );

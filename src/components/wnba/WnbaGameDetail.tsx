@@ -1070,7 +1070,9 @@ function Leaders({ game, leaders }: { game: NbaGame; leaders: NbaGameDetail["lea
     const isHome = side === "home";
     if (!l) return <div className="py-4" aria-hidden="true" />;
     const content = (
-      <div className={`flex min-w-0 items-center gap-2.5 ${isHome ? "flex-row-reverse" : ""}`}>
+      <div
+        className={`flex min-w-0 flex-col gap-1.5 sm:items-center sm:gap-2.5 ${isHome ? "items-end sm:flex-row-reverse" : "items-start sm:flex-row"}`}
+      >
         <img
           src={wnbaHeadshot(l.playerId ?? "")}
           alt=""
@@ -1081,7 +1083,7 @@ function Leaders({ game, leaders }: { game: NbaGame; leaders: NbaGameDetail["lea
           }}
         />
         <div className={`min-w-0 ${isHome ? "text-right" : "text-left"}`}>
-          <div className="truncate text-sm font-semibold text-foreground group-hover:text-acc">
+          <div className="text-sm font-semibold leading-tight text-foreground break-words group-hover:text-acc">
             {l.name}
           </div>
           <div className="mt-1 font-mono text-sm font-bold tabular-nums text-acc">{l.value}</div>
@@ -1103,7 +1105,7 @@ function Leaders({ game, leaders }: { game: NbaGame; leaders: NbaGameDetail["lea
         <p className="label-mono mt-1">Top individual performance for each team</p>
       </div>
       <div className="px-3 sm:px-5">
-        <div className="grid grid-cols-[minmax(0,1fr)_112px_minmax(0,1fr)] items-center gap-2 border-b border-line/10 py-3 font-mono text-[10px] uppercase tracking-wider text-faint sm:grid-cols-[minmax(0,1fr)_160px_minmax(0,1fr)]">
+        <div className="grid grid-cols-[minmax(0,1fr)_80px_minmax(0,1fr)] items-center gap-2 border-b border-line/10 py-3 font-mono text-[10px] uppercase tracking-wider text-faint sm:grid-cols-[minmax(0,1fr)_160px_minmax(0,1fr)]">
           <div className="flex items-center gap-2">
             <NbaLogo team={game.away.team} className="size-5" />
             <span>{game.away.team.short}</span>
@@ -1122,7 +1124,7 @@ function Leaders({ game, leaders }: { game: NbaGame; leaders: NbaGameDetail["lea
             return (
               <div
                 key={c}
-                className="grid grid-cols-[minmax(0,1fr)_112px_minmax(0,1fr)] items-center gap-2 sm:grid-cols-[minmax(0,1fr)_160px_minmax(0,1fr)]"
+                className="grid grid-cols-[minmax(0,1fr)_80px_minmax(0,1fr)] items-center gap-2 sm:grid-cols-[minmax(0,1fr)_160px_minmax(0,1fr)]"
               >
                 {cell(away, "away")}
                 <div className="text-center font-mono text-[10px] uppercase tracking-wider text-mute">
