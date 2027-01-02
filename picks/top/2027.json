@@ -1,8 +1,8 @@
 {
- "updated": "2027-01-02T18:14:52.099Z",
+ "updated": "2027-01-02T18:47:48.923Z",
  "days": {
   "2027-01-02": {
-   "at": "2027-01-02T18:14:52.099Z",
+   "at": "2027-01-02T18:47:48.923Z",
    "bets": [
     {
      "key": "cbb|401925719|spread|home",
@@ -40,7 +40,7 @@
      "price": null,
      "stars": 3,
      "rule": "cbb-spread-strong",
-     "note": "6.1 pts off the line · line moved 2, pass",
+     "note": "6.2 pts off the line · line moved 2, pass",
      "result": null,
      "units": 0,
      "same": "cbb|401925645|side",
@@ -190,7 +190,13 @@
      "units": 0,
      "order": 0.617,
      "same": "nba|2027-01-02|trejones",
-     "side": "Rebounds|under"
+     "side": "Rebounds|under",
+     "at": {
+      "books": [
+       "DraftKings"
+      ],
+      "price": -154
+     }
     },
     {
      "key": "nba|2027-01-02|zaccharierisacher|Rebounds|under",
@@ -211,13 +217,7 @@
      "units": 0,
      "order": 0.609,
      "same": "nba|2027-01-02|zaccharierisacher",
-     "side": "Rebounds|under",
-     "at": {
-      "books": [
-       "DraftKings"
-      ],
-      "price": -154
-     }
+     "side": "Rebounds|under"
     },
     {
      "key": "nba|2027-01-02|myrongardner|Rebounds|under",
@@ -243,7 +243,7 @@
       "books": [
        "DraftKings"
       ],
-      "price": -111
+      "price": -133
      }
     }
    ],
@@ -255,7 +255,7 @@
    }
   },
   "2027-01-03": {
-   "at": "2027-01-02T17:30:34.565Z",
+   "at": "2027-01-02T18:47:48.923Z",
    "bets": [
     {
      "key": "nfl|401873169|total|under",
@@ -356,6 +356,29 @@
      "shop": {
       "away": "Edmonton Oilers",
       "home": "Pittsburgh Penguins",
+      "market": "total",
+      "side": "under"
+     }
+    },
+    {
+     "key": "nhl|401893063|total|under",
+     "league": "nhl",
+     "gameId": "401893063",
+     "when": "2027-01-04T00:00Z",
+     "away": "CGY",
+     "home": "STL",
+     "text": "Under 6.5",
+     "price": 100,
+     "stars": 1,
+     "rule": "nhl-total",
+     "note": "6.4 goals",
+     "result": null,
+     "units": 0,
+     "same": "nhl|401893063|total",
+     "side": "under",
+     "shop": {
+      "away": "Calgary Flames",
+      "home": "St. Louis Blues",
       "market": "total",
       "side": "under"
      }
