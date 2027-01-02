@@ -43,7 +43,11 @@ function Upcoming({ p }: { p: PostedUnder }) {
       </div>
       <div className="shrink-0 text-right font-mono text-[12px] tabular-nums">
         <p>
-          {p.market} u{p.first.line} <span className="text-mute">{price(p.first.under)}</span>
+          {p.market} u{p.first.line}
+          {/* the same price shows once, beside the books that have it */}
+          {p.best && p.live && p.best[0] === p.first.under ? null : (
+            <span className="text-mute"> {price(p.first.under)}</span>
+          )}
         </p>
         {moved ? (
           <p className={`mt-0.5 text-[10px] ${p.live ? "text-faint" : "text-loss"}`}>
@@ -141,7 +145,7 @@ export function CfbPropUnders() {
               {recent.map((p) => (
                 <tr key={`${p[1]}-${p[3]}-${p[5]}`}>
                   <td className="px-4 py-2">
-                    {p[3]} <span className="font-mono text-[10px] text-faint">{p[4]}</span>
+                    {p[3]} <AbbrLogo league="cfb" abbr={p[4]} className="ml-1 size-4" />
                   </td>
                   <td className="px-2 py-2 font-mono text-[11px]">
                     {p[5]} u{p[6]}

@@ -5,7 +5,7 @@ import type { Team } from "@/data/shared/teams";
 import type { GameWeather } from "@/lib/shared/weather.server";
 import type { Game, PlayByPlayItem, PlayoffFeeder, SeasonLeader, TeamGameStats } from "@/data/shared/games";
 import { isOpenSide } from "@/lib/cfb/playoff";
-import { gameScore } from "@/data/shared/games";
+import { gameScore, timeTbd } from "@/data/shared/games";
 import { isCollegeId, teamByAbbr, teamById, teamLogo, teamLogoFallback } from "@/data/shared/teams";
 import { useMatchupColors } from "@/lib/shared/team-color";
 import { useRunningGameClock } from "@/lib/shared/use-running-game-clock";
@@ -156,7 +156,7 @@ export function SeasonLeaders({ game, away, home }: { game: Game; away: Team; ho
     const alignment = isHome ? "justify-end text-right" : "justify-start text-left";
     if (!leader) return <div className="py-4" aria-hidden="true" />;
     const content = (
-      <div className={`flex min-w-0 items-center gap-2.5 ${isHome ? "flex-row-reverse" : ""}`}>
+      <div className={`flex min-w-0 flex-col gap-1.5 sm:items-center sm:gap-2.5 ${isHome ? "items-end sm:flex-row-reverse" : "items-start sm:flex-row"}`}>
         <img
           src={
             leader.headshot ??
@@ -170,7 +170,7 @@ export function SeasonLeaders({ game, away, home }: { game: Game; away: Team; ho
           }}
         />
         <div className={`min-w-0 ${isHome ? "text-right" : "text-left"}`}>
-          <div className="truncate text-sm font-semibold text-foreground group-hover:text-acc">{leader.name}</div>
+          <div className="text-sm font-semibold leading-tight text-foreground break-words group-hover:text-acc">{leader.name}</div>
           {leader.position ? <div className="mt-0.5 text-[11px] text-mute">{leader.position}</div> : null}
           <div className="mt-1 font-mono text-sm font-bold tabular-nums text-acc">
             {leader.value}
@@ -201,7 +201,7 @@ export function SeasonLeaders({ game, away, home }: { game: Game; away: Team; ho
         <h2 className="font-disp text-xl font-semibold uppercase tracking-tight">Season leaders</h2>
       </div>
       <div className="px-3 sm:px-5">
-        <div className="grid grid-cols-[minmax(0,1fr)_112px_minmax(0,1fr)] items-center gap-2 border-b border-line/10 py-3 font-mono text-[10px] uppercase tracking-wider text-faint sm:grid-cols-[minmax(0,1fr)_160px_minmax(0,1fr)]">
+        <div className="grid grid-cols-[minmax(0,1fr)_80px_minmax(0,1fr)] items-center gap-2 border-b border-line/10 py-3 font-mono text-[10px] uppercase tracking-wider text-faint sm:grid-cols-[minmax(0,1fr)_160px_minmax(0,1fr)]">
           <div className="flex items-center gap-2">
             {isOpenSide(away.id) ? null : <TeamLogo team={away} className="size-5" />}
             <span>{teamShort(away)}</span>
@@ -221,7 +221,7 @@ export function SeasonLeaders({ game, away, home }: { game: Game; away: Team; ho
             {rows.map((row) => (
               <div
                 key={row.category}
-                className="grid grid-cols-[minmax(0,1fr)_112px_minmax(0,1fr)] items-center gap-2 sm:grid-cols-[minmax(0,1fr)_160px_minmax(0,1fr)]"
+                className="grid grid-cols-[minmax(0,1fr)_80px_minmax(0,1fr)] items-center gap-2 sm:grid-cols-[minmax(0,1fr)_160px_minmax(0,1fr)]"
               >
                 {playerCell(row.away, "away")}
                 <div className="px-1 text-center">
@@ -439,12 +439,6 @@ export function PageTitle({
   );
 }
 
-export function SampleBadge({ label = "Sample data" }: { label?: string }) {
-  return (
-    <span className="rounded-lg bg-panel px-3 py-1 font-mono text-[11px] text-mute">{label}</span>
-  );
-}
-
 export function StatCard({
   label,
   value,
@@ -462,7 +456,12 @@ export function StatCard({
   return (
     <Panel>
       <p className="label-mono">{label}</p>
-      <p className="mt-1 font-mono text-2xl tabular-nums sm:text-3xl">
+      {/* a long record gets smaller type on a phone instead of breaking across two lines */}
+      <p
+        className={`mt-1 whitespace-nowrap font-mono tabular-nums sm:text-3xl ${
+          value.length > 10 ? "text-base leading-8" : value.length > 7 ? "text-xl leading-8" : "text-2xl"
+        }`}
+      >
         {value}
         {unit ? <span className="text-base text-mute">{unit}</span> : null}
       </p>
@@ -1457,7 +1456,9 @@ export function GameRow({
 
   if (!away || !home) return null;
 
-  const kickoffTime = game.kickoffIso
+  const kickoffTime = timeTbd(game)
+    ? "TBD"
+    : game.kickoffIso
     ? new Date(game.kickoffIso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })
     : (game.time ?? game.kickoff.replace(/^\w+\s+/, "")).replace(/\s*(ET|EDT|EST)$/i, "");
 

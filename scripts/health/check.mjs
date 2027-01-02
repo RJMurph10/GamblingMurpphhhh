@@ -471,6 +471,18 @@ async function checkRules() {
 }
 await checkRules().catch((e) => add("Rules", "rules", "Rule checks", "warn", String(e)));
 
+// SportsGameOdds' free plan used up until the 6th: known, and it comes back by itself
+const sgo = checks.find((c) => c.id === "quota:sgo");
+if (sgo?.status === "fail") {
+  sgo.status = "warn";
+  sgo.detail += ", starts over on the 6th";
+  const nhl = checks.find((c) => c.id === "data:props-site/period-lines/nhl");
+  if (nhl?.status === "fail") {
+    nhl.status = "warn";
+    nhl.detail += ", paused until SportsGameOdds starts over on the 6th";
+  }
+}
+
 const path = join(SITE, "health", "status.json");
 let prev = { checks: [] };
 try {

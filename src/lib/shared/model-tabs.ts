@@ -234,11 +234,14 @@ export function modelBoxes(picks: LinePick[], spreadName = "Against the spread")
     of(backtest ? "★ Best bets · backtest" : "★ Best bets", best),
     {
       label: starred.length ? "★ Line moved our way" : "Line moved our way",
-      value: moved.length ? `${Math.round((100 * up) / moved.length)}%` : "—",
-      note: moved.length
-        ? `${moved.length} picks · against ${Math.round((100 * down) / moved.length)}%`
-        : "Needs games with an opening line",
-      tone: !moved.length ? "mute" : up > down ? "win" : "loss",
+      value: up + down ? `${Math.round((100 * up) / moved.length)}%` : "—",
+      note:
+        moved.length && !(up + down)
+          ? `${moved.length} picks · no moves saved yet`
+          : moved.length
+            ? `${moved.length} picks · against ${Math.round((100 * down) / moved.length)}%`
+            : "Needs games with an opening line",
+      tone: up === down ? "mute" : up > down ? "win" : "loss",
     },
   ];
 }

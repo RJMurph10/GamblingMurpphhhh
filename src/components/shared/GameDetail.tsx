@@ -37,6 +37,7 @@ import { BowlMark } from "@/components/cfb/BowlMark";
 import { bowlName, bowlOf } from "@/lib/cfb/bowls";
 import { titleGameConference } from "@/lib/cfb/cfb-title-games";
 import {
+  timeTbd,
   gameScore,
   type BoxScoreLine,
   type Game,
@@ -950,7 +951,7 @@ export function GameDetail({ gameId }: { gameId: string }) {
 
                     <span className="font-mono text-xs text-mute group-hover:text-acc">
                       {game.awayRank ? `#${game.awayRank} · ` : ""}
-                      {game.awayRecord ?? `${away.record.w}-${away.record.l}`}
+                      {game.awayRecord ?? (college ? `${away.record.w}-${away.record.l}` : "")}
                     </span>
                   </Link>
                 )}
@@ -1022,9 +1023,11 @@ export function GameDetail({ gameId }: { gameId: string }) {
                     </span>
 
                     <span className="font-mono text-[11px] text-mute">
-                      {game.kickoffIso && isFarOff(game.kickoffIso)
-                        ? localKickoff
-                        : localTime || game.date}
+                      {timeTbd(game)
+                        ? "Time TBD"
+                        : game.kickoffIso && isFarOff(game.kickoffIso)
+                          ? localKickoff
+                          : localTime || game.date}
                     </span>
                     <GameLocation game={game} />
                     {game.titleRace ? (
@@ -1075,7 +1078,7 @@ export function GameDetail({ gameId }: { gameId: string }) {
 
                     <span className="font-mono text-xs text-mute group-hover:text-acc">
                       {game.homeRank ? `#${game.homeRank} · ` : ""}
-                      {game.homeRecord ?? `${home.record.w}-${home.record.l}`}
+                      {game.homeRecord ?? (college ? `${home.record.w}-${home.record.l}` : "")}
                     </span>
                   </Link>
                 )}
@@ -1196,7 +1199,7 @@ export function GameDetail({ gameId }: { gameId: string }) {
                       <p className="label-mono mt-1">Top individual performance for each team</p>
                     </div>
                     <div className="px-3 sm:px-5">
-                      <div className="grid grid-cols-[minmax(0,1fr)_112px_minmax(0,1fr)] items-center gap-2 border-b border-line/10 py-3 text-[10px] font-mono uppercase tracking-wider text-faint sm:grid-cols-[minmax(0,1fr)_160px_minmax(0,1fr)]">
+                      <div className="grid grid-cols-[minmax(0,1fr)_80px_minmax(0,1fr)] items-center gap-2 border-b border-line/10 py-3 text-[10px] font-mono uppercase tracking-wider text-faint sm:grid-cols-[minmax(0,1fr)_160px_minmax(0,1fr)]">
                         <div className="flex items-center gap-2">
                           <TeamLogo team={away} className="size-5" />
                           <span>{teamShort(away)}</span>
@@ -1276,7 +1279,7 @@ export function GameDetail({ gameId }: { gameId: string }) {
                             const playerContent = (
                               <>
                                 <div
-                                  className={`flex min-w-0 items-center gap-2.5 ${isHome ? "flex-row-reverse" : ""}`}
+                                  className={`flex min-w-0 flex-col gap-1.5 sm:items-center sm:gap-2.5 ${isHome ? "items-end sm:flex-row-reverse" : "items-start sm:flex-row"}`}
                                 >
                                   <img
                                     src={headshotUrl(league, leaderData.line.playerId ?? "")}
@@ -1288,7 +1291,7 @@ export function GameDetail({ gameId }: { gameId: string }) {
                                     }}
                                   />
                                   <div className={`min-w-0 ${isHome ? "text-right" : "text-left"}`}>
-                                    <div className="truncate text-sm font-semibold text-foreground group-hover:text-acc">
+                                    <div className="text-sm font-semibold leading-tight text-foreground break-words group-hover:text-acc">
                                       {leaderData.line.name}
                                     </div>
                                     <div className="mt-0.5 text-[11px] text-mute">
@@ -1323,7 +1326,7 @@ export function GameDetail({ gameId }: { gameId: string }) {
                           return (
                             <div
                               key={leader.label}
-                              className="grid grid-cols-[minmax(0,1fr)_112px_minmax(0,1fr)] items-center gap-2 sm:grid-cols-[minmax(0,1fr)_160px_minmax(0,1fr)]"
+                              className="grid grid-cols-[minmax(0,1fr)_80px_minmax(0,1fr)] items-center gap-2 sm:grid-cols-[minmax(0,1fr)_160px_minmax(0,1fr)]"
                             >
                               {playerCell(awayLeader, "away")}
                               <div className="px-1 text-center">

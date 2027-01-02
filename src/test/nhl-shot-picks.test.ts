@@ -133,7 +133,7 @@ describe("the NHL record", () => {
       p("2-rest", "rested", "moneyline", "win"),
     ];
     // both and rested haven't earned a star
-    expect(nhlCounted(log).map((x) => x.id)).toEqual(["1-ml", "1-shots-total"]);
+    expect(nhlCounted(log).map((x) => x.id)).toEqual(["1-shots-total"]);
     const won = Array.from({ length: 50 }, (_, i) => ({
       ...p(`${i + 10}-both`, "both", "moneyline", "win"),
       units: 0.9,

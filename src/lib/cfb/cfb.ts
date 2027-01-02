@@ -209,13 +209,20 @@ export function parseEvent(event: any, week: number, fbsTeamIds?: Set<string>): 
   };
 }
 
-/** FBS conferences and their teams from ESPN's standings (group 80 = FBS). */
+/**
+ * FBS conferences and their teams from ESPN's standings (group 80 = FBS). A conference with divisions (the Sun Belt)
+ * lists its teams inside them: without those, all 14 were taken for FCS schools and the model skipped their games
+ * (found January 1, 2027).
+ */
 export function parseConferences(standings: any): CfbConference[] {
   return (standings?.children ?? []).map((c: any) => ({
     id: String(c.id),
     name: String(c.name ?? ""),
     abbr: String(c.abbreviation ?? c.shortName ?? ""),
-    teams: (c.standings?.entries ?? []).map((e: any) => {
+    teams: [
+      ...(c.standings?.entries ?? []),
+      ...(c.children ?? []).flatMap((d: any) => d.standings?.entries ?? []),
+    ].map((e: any) => {
       const stats: any[] = e.stats ?? [];
       return {
         ...parseTeamRef(e.team),

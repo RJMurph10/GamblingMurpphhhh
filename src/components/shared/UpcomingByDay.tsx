@@ -102,6 +102,7 @@ export function UpcomingByDay<G>({
   emptyText = "No upcoming games scheduled",
   tall = false,
   later,
+  noTime,
 }: {
   games: G[];
   /** The game's start time (ISO). */
@@ -118,6 +119,8 @@ export function UpcomingByDay<G>({
   tall?: boolean;
   /** Games to list however far off they are. */
   later?: (g: G) => boolean;
+  /** Games whose start time isn't set yet. */
+  noTime?: (g: G) => boolean;
 }) {
   const days = useMemo(() => {
     const out = upcomingDays(games, startOf, later);
@@ -182,13 +185,13 @@ export function UpcomingByDay<G>({
                         suppressHydrationWarning
                         className="whitespace-nowrap px-4 py-2.5 font-mono text-mute"
                       >
-                        {upcomingTime(startOf(g))}
+                        {noTime?.(g) ? "TBD" : upcomingTime(startOf(g))}
                       </td>
                       <td className="px-2 py-2.5 text-center">{c.matchup}</td>
                       <td className="whitespace-nowrap px-2 py-2.5 text-right font-mono tabular-nums text-mute">
                         <div className="flex items-center justify-end">{c.spread}</div>
                       </td>
-                      <td className="whitespace-nowrap px-4 py-2.5 text-right font-mono tabular-nums text-mute">
+                      <td className="whitespace-nowrap py-2.5 pl-0 pr-4 text-right font-mono tabular-nums text-mute">
                         {c.total}
                       </td>
                     </tr>

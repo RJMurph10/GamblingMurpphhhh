@@ -76,7 +76,7 @@ export function PllAwards({
           const t = r.team ? teamOf(data, r.team) : undefined;
           return (
             <div key={r.award} className="flex items-center gap-2 px-4 py-1.5 text-sm">
-              <span className="w-[45%] shrink-0 truncate text-[12px] text-mute" title={r.award}>
+              <span className="w-[45%] shrink-0 text-[12px] leading-snug text-mute" title={r.award}>
                 {r.award}
               </span>
               {t ? <PllLogo team={t} className="size-4" /> : null}

@@ -61,15 +61,15 @@ export function LiveResults({
         }
       />
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[520px] text-sm">
+        <table className="w-full text-sm sm:min-w-[520px]">
           <thead>
             <tr className="text-left font-mono text-[10px] uppercase tracking-wider text-faint">
               <th className="px-4 py-2 font-normal">Picks</th>
               <th className="px-2 py-2 text-right font-normal">W-L-P</th>
-              <th className="px-2 py-2 text-right font-normal">Win %</th>
-              <th className="px-2 py-2 text-right font-normal">Units</th>
+              <th className="whitespace-nowrap px-2 py-2 text-right font-normal">Win %</th>
+              <th className="px-4 py-2 text-right font-normal sm:px-2">Units</th>
               <th
-                className="px-4 py-2 text-right font-normal"
+                className="hidden px-4 py-2 text-right font-normal sm:table-cell"
                 title="Share of picks posted at a better number than the closing line, and the average points"
               >
                 Beat the close
@@ -79,17 +79,24 @@ export function LiveResults({
           <tbody className="divide-y divide-line/5">
             {rows.map(({ label, rec }) => (
               <tr key={label}>
-                <td className="px-4 py-2 font-mono text-xs">{label}</td>
+                <td className="px-4 py-2 font-mono text-xs">
+                  {label}
+                  {rec.beat === null ? null : (
+                    <span className="block text-[10px] text-faint sm:hidden">
+                      beat the close {rec.beat.toFixed(0)}%
+                    </span>
+                  )}
+                </td>
                 <td className="px-2 py-2 text-right font-mono text-xs tabular-nums">
                   {rec.wins}-{rec.losses}-{rec.pushes}
                 </td>
                 <td className="px-2 py-2 text-right font-mono text-xs tabular-nums">{pct(rec)}</td>
                 <td
-                  className={`px-2 py-2 text-right font-mono text-xs tabular-nums ${tone(rec.units)}`}
+                  className={`px-4 py-2 text-right font-mono text-xs tabular-nums sm:px-2 ${tone(rec.units)}`}
                 >
                   {units(rec.units)}
                 </td>
-                <td className="px-4 py-2 text-right font-mono text-xs tabular-nums text-mute">
+                <td className="hidden px-4 py-2 text-right font-mono text-xs tabular-nums text-mute sm:table-cell">
                   {rec.beat === null
                     ? "—"
                     : `${rec.beat.toFixed(0)}% · ${rec.avgClv! > 0 ? "+" : ""}${rec.avgClv!.toFixed(1)} pts`}
