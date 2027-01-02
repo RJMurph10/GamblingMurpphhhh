@@ -1,0 +1,18 @@
+name: MLB old lines test
+on:
+  push:
+    branches: [mlb-lines-probe]
+    paths: [probe/pull.py]
+permissions:
+  contents: write
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: probe }
+      - run: python3 probe/pull.py
+      - run: |
+          git config user.name "line-history-bot"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add probe; git commit -q -m "Old MLB lines test"; git push -q origin HEAD:mlb-lines-probe
