@@ -64,7 +64,7 @@ describe("NFL ★ best bets", () => {
     expect(pick.best).toBe(false);
   });
 
-  it("stars the road team after a 28+ point loss (and only 28+)", () => {
+  it("stars the road team after a 29+ point loss (and only 29+)", () => {
     const g = game("g3", 6, "jets", "chiefs", "KC -3");
     const pick = spreadPick(g, -3, -MODEL_SETTINGS.bounceLossMargin);
     expect(pick.best).toBe(true);

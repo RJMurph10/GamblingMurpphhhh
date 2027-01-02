@@ -342,7 +342,7 @@ export function reboundBets(
 /** Why a logged football or MLB pick is a ★, by its rule. */
 const TAGS: Record<string, string> = {
   underdog: "Home underdog getting 7+",
-  bounce: "Road team off a 28+ point loss",
+  bounce: "Road team off a 29+ point loss",
   wind: "Under in 10+ mph wind",
   linc: "Calm night at the Linc: the over",
   rest: "Week 18: a playoff team rests its quarterback",
