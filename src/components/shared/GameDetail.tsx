@@ -41,7 +41,6 @@ import {
   type BoxScoreLine,
   type Game,
   type GameProbabilityPoint,
-  type PlayoffFeeder,
 } from "@/data/shared/games";
 import { isOpenSide } from "@/lib/cfb/playoff";
 import { isFarOff } from "@/components/shared/UpcomingByDay";
@@ -924,7 +923,7 @@ export function GameDetail({ gameId }: { gameId: string }) {
                   <TimeoutDots remaining={game.timeouts.away} />
                 ) : null}
                 {isOpenSide(away.id) ? (
-                  <OpenSidePanel from={game.from?.away} />
+                  <OpenSide from={game.from?.away} className="text-lg sm:text-2xl" />
                 ) : (
                   <Link
                     to={teamRoute(away.id)}
@@ -1033,7 +1032,7 @@ export function GameDetail({ gameId }: { gameId: string }) {
                 </span>
 
                 {isOpenSide(home.id) ? (
-                  <OpenSidePanel from={game.from?.home} />
+                  <OpenSide from={game.from?.home} className="text-lg sm:text-2xl" />
                 ) : (
                   <Link
                     to={teamRoute(home.id)}
@@ -1942,21 +1941,6 @@ function NflRoundBanner({ game, home }: { game: Game; home: Team | undefined }) 
 }
 
 /** The bowl's logo (the CFP logo and the round for a playoff game with no bowl), centered over the matchup; its name that season when there's no logo for it. */
-/** The side of a playoff game nobody has won yet: who's playing for it, and when. */
-function OpenSidePanel({ from }: { from?: PlayoffFeeder }) {
-  const when = from?.when ? new Date(from.when) : null;
-  return (
-    <div className="flex flex-col items-center gap-1 text-center">
-      <OpenSide from={from} className="size-8 sm:size-12" />
-      <span suppressHydrationWarning className="font-mono text-xs text-mute">
-        {when
-          ? `Winner, ${when.toLocaleDateString([], { month: "short", day: "numeric" })}`
-          : "Not decided yet"}
-      </span>
-    </div>
-  );
-}
-
 function BowlBanner({ note, kickoff }: { note?: string; kickoff?: string }) {
   const bowl = bowlOf(note, kickoff);
   const name = bowlName(note);

@@ -3,7 +3,7 @@
 import { BowlMark } from "@/components/cfb/BowlMark";
 import { bowlOf } from "@/lib/cfb/bowls";
 import { Link } from "@tanstack/react-router";
-import { OpenSide, RankedLogo, SpreadBadge, marketResultClass } from "@/components/shared/booth";
+import { RankedLogo, SpreadBadge, marketResultClass } from "@/components/shared/booth";
 import { gameScore, type Game } from "@/data/shared/games";
 import { teamById } from "@/data/shared/teams";
 import { isOpenSide } from "@/lib/cfb/playoff";
@@ -77,20 +77,16 @@ export function GameCard({ game }: { game: Game }) {
       {game.titleRace ? <TitleRaceLine race={game.titleRace} /> : null}
       <div className="mt-2 space-y-1">
         {[
-          { team: away, pts: score.away, rank: game.awayRank, from: game.from?.away },
-          { team: home, pts: score.home, rank: game.homeRank, from: game.from?.home },
+          { team: away, pts: score.away, rank: game.awayRank },
+          { team: home, pts: score.home, rank: game.homeRank },
         ].map((side) => (
           <div key={side.team.id} className="flex items-center justify-between">
             <span className="flex min-w-0 items-center gap-2 font-disp text-lg font-bold uppercase leading-none tracking-tight text-ink">
-              {isOpenSide(side.team.id) && side.from ? (
-                <OpenSide from={side.from} />
-              ) : isOpenSide(side.team.id) ? null : (
-                <RankedLogo team={side.team} />
-              )}
+              {isOpenSide(side.team.id) ? null : <RankedLogo team={side.team} />}
               {side.rank ? (
                 <span className="font-mono text-[11px] font-semibold text-acc">#{side.rank}</span>
               ) : null}
-              <span className="truncate">{side.from ? "Winner" : teamShort(side.team)}</span>
+              <span className="truncate">{teamShort(side.team)}</span>
             </span>
             <span className="font-mono text-sm tabular-nums">
               {game.status === "scheduled" ? "—" : side.pts}
