@@ -16,6 +16,11 @@ on:
     - cron: "41 23 * * 6" # Sat 23:41 UTC → games in the next 60h
     - cron: "5 16 * 1,2,9-12 0" # Sun 16:05 UTC (10:05 / 11:05 Central): game lines only
   workflow_dispatch:
+    inputs:
+      hours:
+        description: "Props for games starting in the next N hours (6 credits a game)"
+        required: false
+        default: "60"
   push:
     branches: [nfl-prices]
     paths: [scripts/line-history/odds-api.trigger]
@@ -45,6 +50,7 @@ jobs:
           if [ -z "$ODDS_API_KEY" ]; then echo "ODDS_API_KEY secret not set; skipping."; exit 0; fi
           HOURS=60
           if [ "$(date -u +%u)" = "4" ]; then HOURS=30; fi
+          if [ -n "${{ inputs.hours }}" ]; then HOURS="${{ inputs.hours }}"; fi
           # Sunday morning is for the game lines only
           if [ "${{ github.event.schedule }}" != "5 16 * 1,2,9-12 0" ]; then
             node app/scripts/line-history/odds-api-nfl.mjs --out pull --hours $HOURS
