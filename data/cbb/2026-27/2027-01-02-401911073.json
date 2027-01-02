@@ -477,7 +477,7 @@
    ]
   },
   "close": {
-   "at": "2027-01-02T17:27:36.291Z",
+   "at": "2027-01-02T18:45:32.302Z",
    "scoreboard": [
     {
      "provider": {
@@ -485,12 +485,12 @@
       "name": "DraftKings",
       "priority": 1
      },
-     "details": "BGSU -1.5",
-     "overUnder": 160.5,
-     "spread": -1.5,
+     "details": "OHIO -1.5",
+     "overUnder": 161.5,
+     "spread": 1.5,
      "awayTeamOdds": {
-      "favorite": false,
-      "underdog": true,
+      "favorite": true,
+      "underdog": false,
       "team": {
        "id": "195",
        "uid": "s:40~l:41~t:195",
@@ -502,8 +502,8 @@
       "favoriteAtOpen": false
      },
      "homeTeamOdds": {
-      "favorite": true,
-      "underdog": false,
+      "favorite": false,
+      "underdog": true,
       "team": {
        "id": "189",
        "uid": "s:40~l:41~t:189",
@@ -519,7 +519,7 @@
       "shortDisplayName": "ML",
       "home": {
        "close": {
-        "odds": "-111",
+        "odds": "-105",
         "link": {
          "language": "en-US",
          "rel": [
@@ -551,7 +551,7 @@
       },
       "away": {
        "close": {
-        "odds": "-109",
+        "odds": "-115",
         "link": {
          "language": "en-US",
          "rel": [
@@ -587,8 +587,8 @@
       "shortDisplayName": "Spread",
       "home": {
        "close": {
-        "line": "-1.5",
-        "odds": "+100",
+        "line": "+1.5",
+        "odds": "-116",
         "link": {
          "language": "en-US",
          "rel": [
@@ -596,7 +596,7 @@
           "desktop",
           "bets"
          ],
-         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35282141%3Foutcomes%3D0HC87883522N150_1",
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35282141%3Foutcomes%3D0HC87883522P150_1",
          "text": "Home Point Spread",
          "shortText": "Home Point Spread",
          "isExternal": true,
@@ -609,7 +609,7 @@
            "gameId": 401911073,
            "betSide": "none",
            "betType": "straight",
-           "betDetails": "Spread:BGSU-1.5"
+           "betDetails": "Spread:BGSU+1.5"
           }
          }
         }
@@ -621,8 +621,8 @@
       },
       "away": {
        "close": {
-        "line": "+1.5",
-        "odds": "-121",
+        "line": "-1.5",
+        "odds": "-104",
         "link": {
          "language": "en-US",
          "rel": [
@@ -630,7 +630,7 @@
           "desktop",
           "bets"
          ],
-         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35282141%3Foutcomes%3D0HC87883522P150_3",
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35282141%3Foutcomes%3D0HC87883522N150_3",
          "text": "Away Point Spread",
          "shortText": "Away Point Spread",
          "isExternal": true,
@@ -643,7 +643,7 @@
            "gameId": 401911073,
            "betSide": "none",
            "betType": "straight",
-           "betDetails": "Spread:OHIO+1.5"
+           "betDetails": "Spread:OHIO-1.5"
           }
          }
         }
@@ -659,8 +659,8 @@
       "shortDisplayName": "Total",
       "over": {
        "close": {
-        "line": "o160.5",
-        "odds": "-107",
+        "line": "o161.5",
+        "odds": "-105",
         "link": {
          "language": "en-US",
          "rel": [
@@ -668,7 +668,7 @@
           "desktop",
           "bets"
          ],
-         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35282141%3Foutcomes%3D0OU87883522O16050_1",
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35282141%3Foutcomes%3D0OU87883522O16150_1",
          "text": "Over Odds",
          "shortText": "Over Odds",
          "isExternal": true,
@@ -681,7 +681,7 @@
            "gameId": 401911073,
            "betSide": "over",
            "betType": "straight",
-           "betDetails": "Over:160.5"
+           "betDetails": "Over:161.5"
           }
          }
         }
@@ -693,8 +693,8 @@
       },
       "under": {
        "close": {
-        "line": "u160.5",
-        "odds": "-113",
+        "line": "u161.5",
+        "odds": "-115",
         "link": {
          "language": "en-US",
          "rel": [
@@ -702,7 +702,7 @@
           "desktop",
           "bets"
          ],
-         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35282141%3Foutcomes%3D0OU87883522U16050_3",
+         "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35282141%3Foutcomes%3D0OU87883522U16150_3",
          "text": "Under Odds",
          "shortText": "Under Odds",
          "isExternal": true,
@@ -715,7 +715,7 @@
            "gameId": 401911073,
            "betSide": "under",
            "betType": "straight",
-           "betDetails": "Under:160.5"
+           "betDetails": "Under:161.5"
           }
          }
         }
@@ -770,16 +770,16 @@
       "name": "DraftKings",
       "priority": 1
      },
-     "details": "BGSU -1.5",
+     "details": "OHIO -1.5",
      "overUnder": 160.5,
-     "spread": -1.5,
-     "overOdds": -107,
-     "underOdds": -113,
+     "spread": 1.5,
+     "overOdds": -115,
+     "underOdds": -105,
      "awayTeamOdds": {
-      "favorite": false,
-      "underdog": true,
-      "moneyLine": -109,
-      "spreadOdds": -121,
+      "favorite": true,
+      "underdog": false,
+      "moneyLine": -115,
+      "spreadOdds": -104,
       "open": {
        "favorite": false,
        "pointSpread": {
@@ -805,24 +805,24 @@
       },
       "current": {
        "pointSpread": {
-        "alternateDisplayValue": "+1.5",
-        "american": "+1.5"
+        "alternateDisplayValue": "-1.5",
+        "american": "-1.5"
        },
        "spread": {
-        "value": 1.82,
-        "displayValue": "100/121",
-        "alternateDisplayValue": "-121",
-        "decimal": 1.82,
-        "fraction": "100/121",
-        "american": "-121"
+        "value": 1.96,
+        "displayValue": "25/26",
+        "alternateDisplayValue": "-104",
+        "decimal": 1.96,
+        "fraction": "25/26",
+        "american": "-104"
        },
        "moneyLine": {
-        "value": 1.91,
-        "displayValue": "100/109",
-        "alternateDisplayValue": "-109",
-        "decimal": 1.91,
-        "fraction": "100/109",
-        "american": "-109"
+        "value": 1.86,
+        "displayValue": "20/23",
+        "alternateDisplayValue": "-115",
+        "decimal": 1.86,
+        "fraction": "20/23",
+        "american": "-115"
        }
       },
       "team": {
@@ -830,10 +830,10 @@
       }
      },
      "homeTeamOdds": {
-      "favorite": true,
-      "underdog": false,
-      "moneyLine": -111,
-      "spreadOdds": 100,
+      "favorite": false,
+      "underdog": true,
+      "moneyLine": -105,
+      "spreadOdds": -116,
       "open": {
        "favorite": true,
        "pointSpread": {
@@ -859,24 +859,24 @@
       },
       "current": {
        "pointSpread": {
-        "alternateDisplayValue": "-1.5",
-        "american": "-1.5"
+        "alternateDisplayValue": "+1.5",
+        "american": "+1.5"
        },
        "spread": {
-        "value": 2,
-        "displayValue": "1/1",
-        "alternateDisplayValue": "+100",
-        "decimal": 2,
-        "fraction": "1/1",
-        "american": "+100"
+        "value": 1.86,
+        "displayValue": "25/29",
+        "alternateDisplayValue": "-116",
+        "decimal": 1.86,
+        "fraction": "25/29",
+        "american": "-116"
        },
        "moneyLine": {
-        "value": 1.9,
-        "displayValue": "100/111",
-        "alternateDisplayValue": "-111",
-        "decimal": 1.9,
-        "fraction": "100/111",
-        "american": "-111"
+        "value": 1.95,
+        "displayValue": "20/21",
+        "alternateDisplayValue": "-105",
+        "decimal": 1.95,
+        "fraction": "20/21",
+        "american": "-105"
        }
       },
       "team": {
@@ -909,20 +909,20 @@
      },
      "current": {
       "over": {
-       "value": 1.93,
-       "displayValue": "100/107",
-       "alternateDisplayValue": "-107",
-       "decimal": 1.93,
-       "fraction": "100/107",
-       "american": "-107"
+       "value": 1.86,
+       "displayValue": "20/23",
+       "alternateDisplayValue": "-115",
+       "decimal": 1.86,
+       "fraction": "20/23",
+       "american": "-115"
       },
       "under": {
-       "value": 1.88,
-       "displayValue": "100/113",
-       "alternateDisplayValue": "-113",
-       "decimal": 1.88,
-       "fraction": "100/113",
-       "american": "-113"
+       "value": 1.95,
+       "displayValue": "20/21",
+       "alternateDisplayValue": "-105",
+       "decimal": 1.95,
+       "fraction": "20/21",
+       "american": "-105"
       },
       "total": {
        "alternateDisplayValue": "160.5",
