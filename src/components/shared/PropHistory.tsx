@@ -766,6 +766,9 @@ export function GamePropLines({
               const key = `${r[0]}-${r[2]}`;
               const ladder = r[7]?.length ? r[7] : null;
               const isOpen = ladder != null && openKey === key;
+              // a better number sits under the price, so those rows start at the top; the rest line up
+              const bn = graded ? null : game.bn?.[`${r[0]}|${r[2]}`];
+              const priceAlign = bn?.[0] || bn?.[1] ? "align-top" : "align-middle";
               return (
                 <Fragment key={`${key}-${i}`}>
                   <tr className={`hover:bg-line/5 ${isOpen ? "bg-line/5" : ""}`}>
@@ -804,24 +807,26 @@ export function GamePropLines({
                         </td>
                       </>
                     ) : null}
-                    <td className="px-2 py-2 text-right align-top font-mono text-xs tabular-nums text-mute">
+                    <td
+                      className={`px-2 py-2 text-right ${priceAlign} font-mono text-xs tabular-nums text-mute`}
+                    >
                       <BestPrice
                         side="over"
                         price={r[4]}
                         tag={game.bk?.[`${r[0]}|${r[2]}`]}
                         best={game.bp?.[`${r[0]}|${r[2]}`]}
-                        other={graded ? null : game.bn?.[`${r[0]}|${r[2]}`]?.[0]}
+                        other={bn?.[0]}
                       />
                     </td>
                     <td
-                      className={`${graded ? "px-2" : "px-4"} py-2 text-right align-top font-mono text-xs tabular-nums text-mute`}
+                      className={`${graded ? "px-2" : "px-4"} py-2 text-right ${priceAlign} font-mono text-xs tabular-nums text-mute`}
                     >
                       <BestPrice
                         side="under"
                         price={r[5]}
                         tag={game.bk?.[`${r[0]}|${r[2]}`]}
                         best={game.bp?.[`${r[0]}|${r[2]}`]}
-                        other={graded ? null : game.bn?.[`${r[0]}|${r[2]}`]?.[1]}
+                        other={bn?.[1]}
                       />
                     </td>
                     {graded ? (
