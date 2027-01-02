@@ -219,7 +219,14 @@ const Chip = ({ children }: { children: ReactNode }) => (
 );
 
 function ResultText({ r, units, priced }: { r: string; units: number; priced: boolean }) {
-  const color = r === "win" ? "text-win" : r === "loss" ? "text-loss" : "text-mute";
+  const color =
+    r === "win"
+      ? "text-win"
+      : r === "loss"
+        ? "text-loss"
+        : r === "void"
+          ? "text-void"
+          : "text-mute";
   return (
     <span className={`font-mono text-[11px] uppercase ${color}`}>
       {r}

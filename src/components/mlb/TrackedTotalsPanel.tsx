@@ -27,7 +27,14 @@ const PAST: [string, number, number, number][] = [
 ];
 
 function Row({ p }: { p: TrackedTotal }) {
-  const color = p.result === "win" ? "text-win" : p.result === "loss" ? "text-loss" : "text-faint";
+  const color =
+    p.result === "win"
+      ? "text-win"
+      : p.result === "loss"
+        ? "text-loss"
+        : p.result === "void"
+          ? "text-void"
+          : "text-faint";
   return (
     <li className="flex items-start gap-3 px-4 py-2.5">
       <div className="min-w-0 flex-1">

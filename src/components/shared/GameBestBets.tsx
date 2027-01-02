@@ -262,7 +262,9 @@ export function GameBestBets({
                           ? "text-win"
                           : result === "loss"
                             ? "text-loss"
-                            : "text-mute"
+                            : result === "void"
+                              ? "text-void"
+                              : "text-mute"
                       }`}
                     >
                       {result}

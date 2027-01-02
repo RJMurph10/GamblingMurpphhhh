@@ -30,7 +30,13 @@ function recordText(r: LeadRecord) {
 
 function PickRow({ p }: { p: LeadPick }) {
   const color =
-    p.result === "win" ? "text-win" : p.result === "loss" ? "text-loss" : "text-foreground";
+    p.result === "win"
+      ? "text-win"
+      : p.result === "loss"
+        ? "text-loss"
+        : p.result === "void"
+          ? "text-void"
+          : "text-foreground";
   return (
     <li className="flex items-start gap-3 px-4 py-2.5">
       <div className="min-w-0 flex-1">

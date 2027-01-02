@@ -10,6 +10,7 @@ import {
   monthWeeks,
   shiftMonth,
   totalFor,
+  voidsOf,
   type LeagueDays,
 } from "@/lib/shared/calendar";
 
@@ -25,6 +26,18 @@ describe("the units calendar", () => {
     expect(Object.keys(days)).toEqual(["2026-12-27"]);
     expect(days["2026-12-27"].slice(0, 3)).toEqual([1, 1, 1]);
     expect(days["2026-12-27"][3]).toBeCloseTo(-0.09);
+  });
+  it("counts void bets by day and league, each once", () => {
+    const b = { league: "cfb", when: "2027-01-01T17:00Z", result: "void" };
+    const bets = [
+      { ...b, key: "a" },
+      { ...b, key: "a" },
+      { ...b, key: "b" },
+      { ...b, key: "c", league: "nba", when: "2027-01-02T01:00Z" },
+      { ...b, key: "d", result: "win" },
+    ];
+    expect(voidsOf(bets)).toEqual({ "2027-01-01": { cfb: 2, nba: 1 } });
+    expect(daysOfBets(bets.map((x) => ({ ...x, units: 0 })))["2027-01-01"]).toEqual([1, 0, 0, 0]);
   });
   it("grades each day's games by themselves and skips days without bets", () => {
     const rows = [

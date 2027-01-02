@@ -1,4 +1,7 @@
 /**
+ * Not in the menu since January 1, 2027 (owner: the calendar lists everything). KEEP THIS PAGE: the job that saves and
+ * locks the bet of the day opens it and reads `top-bets-data` (scripts/top/save-top.ts).
+ *
  * Top Bets (owner, Dec 27): each day's ten strongest ★ picks from every league in order: the bet of the day,
  * the top three, then the rest. A day's list is saved before its games start (scripts/top/save-top.ts); older days are what today's
  * rules would have picked, marked as a backtest.

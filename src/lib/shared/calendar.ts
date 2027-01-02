@@ -39,6 +39,26 @@ export function daysOfBets(
   return out;
 }
 
+/** How many void bets each day had, by league: they count for nothing, but the day should say so. */
+export function voidsOf(
+  bets: {
+    key: string;
+    league: string;
+    when: Date | string | number;
+    result: string | null | undefined;
+  }[],
+): Record<string, Record<string, number>> {
+  const out: Record<string, Record<string, number>> = {};
+  const seen = new Set<string>();
+  for (const b of bets) {
+    if (b.result !== "void" || seen.has(b.key)) continue;
+    seen.add(b.key);
+    const day = (out[easternDayOf(b.when)] ??= {});
+    day[b.league] = (day[b.league] ?? 0) + 1;
+  }
+  return out;
+}
+
 /** Each day's record from a league's own season grading, run on that day's games alone. */
 export function daysOfRows<R>(
   rows: R[],

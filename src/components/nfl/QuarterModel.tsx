@@ -36,7 +36,13 @@ function recordText(file: QuarterFile | null | undefined) {
 
 function Pick({ p }: { p: QuarterPick }) {
   const tone =
-    p.result === "win" ? "text-win" : p.result === "loss" ? "text-loss" : "text-foreground";
+    p.result === "win"
+      ? "text-win"
+      : p.result === "loss"
+        ? "text-loss"
+        : p.result === "void"
+          ? "text-void"
+          : "text-foreground";
   return (
     <li className="flex items-center gap-3 px-4 py-2.5">
       <AbbrLogo league="nfl" abbr={abbr(p.team)} className="size-6" />
