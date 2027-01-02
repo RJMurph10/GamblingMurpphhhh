@@ -7,18 +7,18 @@
   "id": "2217",
   "abbr": "FAIR",
   "name": "Fairfield Stags",
-  "score": 42
+  "score": 87
  },
  "home": {
   "id": "2520",
   "abbr": "RID",
   "name": "Rider Broncs",
-  "score": 34
+  "score": 67
  },
  "neutral": false,
  "venue": "Canastra Hammer Arena",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-31T19:41:21.194Z",
@@ -934,5 +934,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 87,
+  "home": 67
+ }
 }
