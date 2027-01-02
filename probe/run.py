@@ -19,16 +19,8 @@ def look(n, p):
                 for l in a.get("lines") or []: seen |= set(l.get("prices") or {})
         for b in seen: bk[b] += 1
     print(n, "|", s, "games", len(ev), "books", dict(bk.most_common(30)), "markets", dict(mk.most_common(12)), h); return j
-s, j, h = get("/sports"); print("sports", s, [(x.get("sport_id"), x.get("sport_name")) for x in j.get("sports", [])] if isinstance(j, dict) else j, h)
-s, j, h = get("/affiliates"); print("books", s, [(x.get("affiliate_id"), x.get("affiliate_name")) for x in j.get("affiliates", [])] if isinstance(j, dict) else j)
-t = "2027-01-02"
-look("NBA today, every book", f"/sports/4/events/{t}?offset=300&market_ids=1,2,3&main_line=true")
-look("NBA yesterday (finished)", "/sports/4/events/2027-01-01?offset=300&market_ids=1,2,3&affiliate_ids=19&main_line=true")
-look("NBA Dec 1", "/sports/4/events/2026-12-01?offset=300&market_ids=1,2,3&affiliate_ids=19&main_line=true")
-look("MLB Jul 1 2026", "/sports/3/events/2026-07-01?offset=300&market_ids=1,2,3&affiliate_ids=19&main_line=true")
-look("MLB Jul 3 2023", "/sports/3/events/2023-07-03?offset=300&market_ids=1,2,3&affiliate_ids=19&main_line=true")
-look("NBA openers today", f"/sports/4/openers/{t}?offset=300&market_ids=1,2,3&affiliate_ids=19")
-look("NBA markets on offer", f"/sports/4/markets/{t}?offset=300")
-look("NBA team totals, halves, quarters", f"/sports/4/events/{t}?offset=300&market_ids=94,4,5,6,7,8,9&affiliate_ids=19")
-look("markets list", "/markets")
-look("changes only", "/markets/delta?last_id=0&sport_id=4&market_ids=1,2,3&affiliate_ids=19")
+for n, i, days in (("WCBB", 46, ("2027-01-02", "2027-01-03", "2027-01-04")), ("CBB", 5, ("2027-01-02",)), ("NFL playoffs", 26, ("2027-01-09", "2027-01-10", "2027-01-16")), ("NFL", 2, ("2027-01-03", "2027-01-09", "2027-01-10")), ("CFB", 1, ("2027-01-08", "2027-01-18")), ("NHL", 6, ("2027-01-02",))):
+    for d in days:
+        j = look(f"{n} {d}", f"/sports/{i}/events/{d}?offset=300&market_ids=1,2,3&affiliate_ids=19,23,22,35,24,28&main_line=true")
+        if i in (46, 26) and isinstance(j, dict):
+            for e in (j.get("events") or [])[:3]: print("NBA-ish sample", [(t.get("name"), t.get("mascot"), t.get("abbreviation")) for t in e.get("teams") or []], [m.get("name") for m in e.get("markets") or []])
