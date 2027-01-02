@@ -1,9 +1,105 @@
 {
- "updated": "2027-01-02T00:57:29.662Z",
+ "updated": "2027-01-02T05:40:37.404Z",
  "days": {
   "2027-01-02": {
-   "at": "2027-01-02T00:57:29.662Z",
+   "at": "2027-01-02T05:40:37.404Z",
    "bets": [
+    {
+     "key": "cbb|401925719|spread|home",
+     "league": "cbb",
+     "gameId": "401925719",
+     "when": "2027-01-02T20:30Z",
+     "away": "BCU",
+     "home": "FAMU",
+     "team": "FAMU",
+     "text": "+16.5",
+     "price": null,
+     "stars": 3,
+     "rule": "cbb-spread-strong",
+     "note": "6.6 pts off the line",
+     "result": null,
+     "units": 0,
+     "same": "cbb|401925719|side",
+     "side": "home",
+     "shop": {
+      "away": "Bethune-Cookman Wildcats",
+      "home": "Florida A&M Rattlers",
+      "market": "spread",
+      "side": "home"
+     }
+    },
+    {
+     "key": "cbb|401925645|spread|away",
+     "league": "cbb",
+     "gameId": "401925645",
+     "when": "2027-01-02T22:00Z",
+     "away": "UAPB",
+     "home": "AAMU",
+     "team": "UAPB",
+     "text": "+14.5",
+     "price": null,
+     "stars": 3,
+     "rule": "cbb-spread-strong",
+     "note": "6.1 pts off the line · line moved 2, pass",
+     "result": null,
+     "units": 0,
+     "same": "cbb|401925645|side",
+     "side": "away",
+     "shop": {
+      "away": "Arkansas-Pine Bluff Golden Lions",
+      "home": "Alabama A&M Bulldogs",
+      "market": "spread",
+      "side": "away"
+     }
+    },
+    {
+     "key": "cbb|401925054|total|over",
+     "league": "cbb",
+     "gameId": "401925054",
+     "when": "2027-01-02T21:30Z",
+     "away": "NOLA",
+     "home": "NWST",
+     "text": "Over 135.5",
+     "price": null,
+     "stars": 2,
+     "rule": "cbb-total-strong",
+     "note": "8.9 pts off the line",
+     "result": null,
+     "units": 0,
+     "backtest": false,
+     "same": "cbb|401925054|total",
+     "side": "over",
+     "shop": {
+      "away": "LSU New Orleans Privateers",
+      "home": "Northwestern State Demons",
+      "market": "total",
+      "side": "over"
+     }
+    },
+    {
+     "key": "cbb|401925645|total|over",
+     "league": "cbb",
+     "gameId": "401925645",
+     "when": "2027-01-02T22:00Z",
+     "away": "UAPB",
+     "home": "AAMU",
+     "text": "Over 137.5",
+     "price": null,
+     "stars": 2,
+     "rule": "cbb-total-strong",
+     "note": "9.8 pts off the line",
+     "result": null,
+     "units": 0,
+     "backtest": false,
+     "same": "cbb|401925645|total",
+     "side": "over",
+     "shop": {
+      "away": "Arkansas-Pine Bluff Golden Lions",
+      "home": "Alabama A&M Bulldogs",
+      "market": "total",
+      "side": "over"
+     }
+    },
     {
      "key": "cbb|401917396|total|over",
      "league": "cbb",
@@ -70,12 +166,32 @@
      "units": 0,
      "order": 0.579,
      "same": "cfb|2027-01-02|lloydavant",
+     "side": "Rec yds|under"
+    },
+    {
+     "key": "cfb|2027-01-02|prestonbowman|Rec yds|under",
+     "league": "cfb",
+     "gameId": "401923399",
+     "when": "2027-01-02T21:30Z",
+     "away": "OHIO",
+     "home": "NDSU",
+     "player": "Preston Bowman",
+     "team": "OHIO",
+     "text": "Under 50.5 receiving yards",
+     "price": -112,
+     "book": "FanDuel",
+     "stars": 2,
+     "rule": "cfb-prop-rec",
+     "note": "averages 38.5",
+     "result": null,
+     "units": 0,
+     "same": "cfb|2027-01-02|prestonbowman",
      "side": "Rec yds|under",
      "at": {
       "books": [
        "FanDuel"
       ],
-      "price": -114
+      "price": -112
      }
     },
     {
@@ -86,7 +202,7 @@
      "away": "ISU",
      "home": "LSU",
      "team": "ISU",
-     "text": "+7",
+     "text": "+6.5",
      "price": -110,
      "stars": 1,
      "rule": "cfb-bowl-cold",
@@ -95,16 +211,16 @@
      "same": "cfb|cfb-401874395|side",
      "side": "away",
      "shop": {
-      "away": "Iowa State Cyclones Cyclones",
-      "home": "LSU Tigers Tigers",
+      "away": "Iowa State Cyclones",
+      "home": "LSU Tigers",
       "market": "spread",
       "side": "away"
      },
      "at": {
       "books": [
-       "BetMGM"
+       "FanDuel"
       ],
-      "price": -112
+      "price": -105
      }
     },
     {
@@ -134,124 +250,6 @@
        "DraftKings"
       ],
       "price": -135
-     }
-    },
-    {
-     "key": "nhl|401893053|total|under",
-     "league": "nhl",
-     "gameId": "401893053",
-     "when": "2027-01-03T00:00Z",
-     "away": "STL",
-     "home": "MIN",
-     "text": "Under 6.5",
-     "price": -110,
-     "stars": 1,
-     "rule": "nhl-total",
-     "note": "6.3 goals",
-     "result": null,
-     "units": 0,
-     "same": "nhl|401893053|total",
-     "side": "under",
-     "shop": {
-      "away": "St. Louis Blues",
-      "home": "Minnesota Wild",
-      "market": "total",
-      "side": "under"
-     },
-     "at": {
-      "books": [
-       "DraftKings"
-      ],
-      "price": -122
-     }
-    },
-    {
-     "key": "nhl|401893055|total|under",
-     "league": "nhl",
-     "gameId": "401893055",
-     "when": "2027-01-03T00:00Z",
-     "away": "TOR",
-     "home": "SJ",
-     "text": "Under 6.5",
-     "price": -105,
-     "stars": 1,
-     "rule": "nhl-total",
-     "note": "6.3 goals",
-     "result": null,
-     "units": 0,
-     "same": "nhl|401893055|total",
-     "side": "under",
-     "shop": {
-      "away": "Toronto Maple Leafs",
-      "home": "San Jose Sharks",
-      "market": "total",
-      "side": "under"
-     },
-     "at": {
-      "books": [
-       "DraftKings"
-      ],
-      "price": -115
-     }
-    },
-    {
-     "key": "nhl|401893057|total|under",
-     "league": "nhl",
-     "gameId": "401893057",
-     "when": "2027-01-03T02:00Z",
-     "away": "NJ",
-     "home": "LA",
-     "text": "Under 6.5",
-     "price": -115,
-     "stars": 1,
-     "rule": "nhl-total",
-     "note": "6.2 goals",
-     "result": null,
-     "units": 0,
-     "same": "nhl|401893057|total",
-     "side": "under",
-     "shop": {
-      "away": "New Jersey Devils",
-      "home": "Los Angeles Kings",
-      "market": "total",
-      "side": "under"
-     },
-     "at": {
-      "books": [
-       "DraftKings",
-       "BetMGM",
-       "FanDuel"
-      ],
-      "price": -115
-     }
-    },
-    {
-     "key": "nhl|401893058|total|under",
-     "league": "nhl",
-     "gameId": "401893058",
-     "when": "2027-01-03T03:00Z",
-     "away": "VAN",
-     "home": "UTA",
-     "text": "Under 6.5",
-     "price": -118,
-     "stars": 1,
-     "rule": "nhl-total",
-     "note": "6.1 goals",
-     "result": null,
-     "units": 0,
-     "same": "nhl|401893058|total",
-     "side": "under",
-     "shop": {
-      "away": "Vancouver Canucks",
-      "home": "Utah Mammoth",
-      "market": "total",
-      "side": "under"
-     },
-     "at": {
-      "books": [
-       "DraftKings"
-      ],
-      "price": -122
      }
     }
    ]
@@ -546,8 +544,8 @@
      "stars": 2,
      "rule": "nba-prop",
      "note": "projected 1.8 · pass below 2.5 or past −161",
-     "result": null,
-     "units": 0,
+     "result": "loss",
+     "units": -1,
      "order": 0.627,
      "same": "nba|2027-01-01|camthomas",
      "side": "Rebounds|under",
@@ -573,8 +571,8 @@
      "stars": 2,
      "rule": "nba-prop",
      "note": "projected 5.1 · pass below 6.5 or past −150 · Both rebound rules agree",
-     "result": null,
-     "units": 0,
+     "result": "loss",
+     "units": -1,
      "order": 0.611,
      "same": "nba|2027-01-01|santialdama",
      "side": "Rebounds|under"
@@ -615,8 +613,8 @@
      "stars": 2,
      "rule": "nba-prop",
      "note": "projected 1.3 · pass below 1.5 or past −143",
-     "result": null,
-     "units": 0,
+     "result": "win",
+     "units": 0.7352941176470589,
      "order": 0.599,
      "same": "nba|2027-01-01|collinmurrayboyles",
      "side": "Blocks|under"
@@ -657,8 +655,8 @@
      "stars": 2,
      "rule": "nba-prop-strong",
      "note": "projected 2.4 · pass below 4.5 or past −180 · Both rebound rules agree",
-     "result": null,
-     "units": 0,
+     "result": "win",
+     "units": 0.6578947368421053,
      "order": 0.684,
      "same": "nba|2027-01-01|joshokogie",
      "side": "Rebounds|under"
@@ -678,8 +676,8 @@
      "stars": 2,
      "rule": "nba-prop-strong",
      "note": "projected 2.1 · pass below 3.5 or past −149 · Both rebound rules agree",
-     "result": null,
-     "units": 0,
+     "result": "win",
+     "units": 0.8771929824561403,
      "order": 0.609,
      "same": "nba|2027-01-01|maxchristie",
      "side": "Rebounds|under"
