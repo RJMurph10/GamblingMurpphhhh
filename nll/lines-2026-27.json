@@ -6,7 +6,8 @@
   "bet365 screenshot showed spreads only.",
   "GA@BUF: DraftKings and FanDuel have Buffalo -1.5; bet365 and theScore have Georgia -1.5.",
   "Rush @ FireWolves (Nov 27): FanDuel line from a betonlacrosse.com preview; spread and total prices weren't shown, capture time is approximate.",
-  "Dec 5 previews (owner's screenshots of betonlacrosse.com, Dec 4): Colorado @ Las Vegas (FanDuel) and Vancouver @ Saskatchewan (bet365). Colorado's moneyline -176/+142 is the same pair as the FanDuel Rush @ FireWolves preview line saved Nov 27."
+  "Dec 5 previews (owner's screenshots of betonlacrosse.com, Dec 4): Colorado @ Las Vegas (FanDuel) and Vancouver @ Saskatchewan (bet365). Colorado's moneyline -176/+142 is the same pair as the FanDuel Rush @ FireWolves preview line saved Nov 27.",
+  "Weeks 5 and 6 previews read from betonlacrosse.com on Jan 1, 2027: Georgia @ Oshawa and Vancouver @ Buffalo (FanDuel), Toronto @ Buffalo (DraftKings), Halifax @ Calgary (bet365; the page says 9 p.m. ET, the league schedule 8 p.m.). No preview found for Calgary @ Halifax (week 2), week 4 or Georgia @ Colorado (Jan 1)."
  ],
  "snapshots": [
   {
@@ -402,6 +403,122 @@
    },
    "week": 2,
    "via": "betonlacrosse.com preview (odds via bet365); spread/total prices not shown"
+  },
+  {
+   "captured": null,
+   "book": "fanduel",
+   "game": "Georgia Swarm @ Oshawa FireWolves",
+   "start": "2026-12-26T22:00:00Z",
+   "live": false,
+   "spread": {
+    "away": [
+     -1.5,
+     null
+    ],
+    "home": [
+     1.5,
+     null
+    ]
+   },
+   "total": {
+    "line": 22.5,
+    "over": null,
+    "under": -110
+   },
+   "moneyline": {
+    "away": -122,
+    "home": 100
+   },
+   "week": 5,
+   "via": "betonlacrosse.com preview (odds via FanDuel); spread prices not shown",
+   "pick": "Under 22.5"
+  },
+  {
+   "captured": null,
+   "book": "draftkings",
+   "game": "Toronto Rock @ Buffalo Bandits",
+   "start": "2026-12-27T23:00:00Z",
+   "live": false,
+   "spread": {
+    "away": [
+     1.5,
+     null
+    ],
+    "home": [
+     -1.5,
+     null
+    ]
+   },
+   "total": {
+    "line": 20.5,
+    "over": null,
+    "under": null
+   },
+   "moneyline": {
+    "away": 120,
+    "home": -154
+   },
+   "week": 5,
+   "via": "betonlacrosse.com preview (odds via DraftKings); spread/total prices not shown",
+   "pick": "Toronto ML"
+  },
+  {
+   "captured": null,
+   "book": "fanduel",
+   "game": "Vancouver Warriors @ Buffalo Bandits",
+   "start": "2027-01-03T00:00:00Z",
+   "live": false,
+   "spread": {
+    "away": [
+     1.5,
+     null
+    ],
+    "home": [
+     -1.5,
+     null
+    ]
+   },
+   "total": {
+    "line": 20.5,
+    "over": -110,
+    "under": null
+   },
+   "moneyline": {
+    "away": -105,
+    "home": -115
+   },
+   "week": 6,
+   "via": "betonlacrosse.com preview (odds via FanDuel); spread prices not shown",
+   "pick": "Over 20.5"
+  },
+  {
+   "captured": null,
+   "book": "bet365",
+   "game": "Halifax Thunderbirds @ Calgary Roughnecks",
+   "start": "2027-01-03T01:00:00Z",
+   "live": false,
+   "spread": {
+    "away": [
+     -1.5,
+     null
+    ],
+    "home": [
+     1.5,
+     null
+    ]
+   },
+   "total": {
+    "line": 22.5,
+    "over": null,
+    "under": null
+   },
+   "moneyline": {
+    "away": -140,
+    "home": 110
+   },
+   "week": 6,
+   "via": "betonlacrosse.com preview (odds via bet365); spread/total prices not shown",
+   "pick": "Calgary ML"
   }
  ],
  "results": {
