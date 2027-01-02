@@ -1,8 +1,8 @@
 {
- "updated": "2027-01-02T14:00:30.439Z",
+ "updated": "2027-01-02T14:52:38.318Z",
  "days": {
   "2027-01-02": {
-   "at": "2027-01-02T14:00:30.439Z",
+   "at": "2027-01-02T14:52:38.318Z",
    "bets": [
     {
      "key": "cbb|401925719|spread|home",
@@ -48,30 +48,6 @@
      "shop": {
       "away": "Arkansas-Pine Bluff Golden Lions",
       "home": "Alabama A&M Bulldogs",
-      "market": "spread",
-      "side": "away"
-     }
-    },
-    {
-     "key": "wcbb|401922072|spread|away",
-     "league": "wcbb",
-     "gameId": "401922072",
-     "when": "2027-01-03T01:00Z",
-     "away": "NEB",
-     "home": "UCLA",
-     "team": "NEB",
-     "text": "+9.5",
-     "price": null,
-     "stars": 3,
-     "rule": "wcbb-short-strong",
-     "note": "opponent missing 63 more minutes",
-     "result": null,
-     "units": 0,
-     "same": "wcbb|401922072|side",
-     "side": "away",
-     "shop": {
-      "away": "Nebraska Cornhuskers",
-      "home": "UCLA Bruins",
       "market": "spread",
       "side": "away"
      }
@@ -159,7 +135,7 @@
      "price": null,
      "stars": 2,
      "rule": "cbb-total-strong",
-     "note": "6.5 pts off the line · line moved 2, pass",
+     "note": "6.5 pts off the line",
      "result": null,
      "units": 0,
      "backtest": false,
@@ -217,6 +193,33 @@
      "side": "Rebounds|under"
     },
     {
+     "key": "nba|2027-01-02|zaccharierisacher|Rebounds|under",
+     "league": "nba",
+     "gameId": "401910245",
+     "when": "2027-01-03T00:30Z",
+     "away": "DAL",
+     "home": "ATL",
+     "player": "Zaccharie Risacher",
+     "team": "DAL",
+     "text": "Under 5.5 rebounds",
+     "price": -149,
+     "book": "DraftKings",
+     "stars": 2,
+     "rule": "nba-prop",
+     "note": "projected 4.5 · pass below 5.5 or past −149",
+     "result": null,
+     "units": 0,
+     "order": 0.609,
+     "same": "nba|2027-01-02|zaccharierisacher",
+     "side": "Rebounds|under",
+     "at": {
+      "books": [
+       "DraftKings"
+      ],
+      "price": -149
+     }
+    },
+    {
      "key": "nba|2027-01-02|myrongardner|Rebounds|under",
      "league": "nba",
      "gameId": "401910244",
@@ -246,7 +249,7 @@
    ]
   },
   "2027-01-03": {
-   "at": "2027-01-02T14:00:30.439Z",
+   "at": "2027-01-02T14:52:38.318Z",
    "bets": [
     {
      "key": "nfl|401873169|total|under",
@@ -290,90 +293,6 @@
      }
     },
     {
-     "key": "nfl|2027-01-03|kylemccord|Pass yds|over",
-     "league": "nfl",
-     "gameId": "",
-     "when": "2027-01-03T18:00Z",
-     "away": "BUF",
-     "home": "MIA",
-     "player": "Kyle McCord",
-     "team": "MIA",
-     "text": "Over 171.5 passing yards",
-     "price": -112,
-     "stars": 2,
-     "rule": "nfl-qb-over",
-     "note": "projected 202",
-     "result": null,
-     "units": 0,
-     "order": 0.178,
-     "same": "nfl|2027-01-03|kylemccord",
-     "side": "Pass yds|over",
-     "seen": {
-      "at": "2027-01-02T12:40:19.558Z",
-      "line": 171.5,
-      "price": -112,
-      "books": [
-       "DraftKings"
-      ]
-     },
-     "close": {
-      "at": "2027-01-02T12:40:19.558Z",
-      "line": 171.5,
-      "price": -112,
-      "books": [
-       "DraftKings"
-      ]
-     },
-     "at": {
-      "books": [
-       "DraftKings"
-      ],
-      "price": -112
-     }
-    },
-    {
-     "key": "nfl|2027-01-03|jameiswinston|Pass yds|over",
-     "league": "nfl",
-     "gameId": "",
-     "when": "2027-01-03T18:00Z",
-     "away": "NYG",
-     "home": "DAL",
-     "player": "Jameis Winston",
-     "team": "NYG",
-     "text": "Over 222.5 passing yards",
-     "price": -112,
-     "stars": 2,
-     "rule": "nfl-qb-over",
-     "note": "projected 255",
-     "result": null,
-     "units": 0,
-     "order": 0.147,
-     "same": "nfl|2027-01-03|jameiswinston",
-     "side": "Pass yds|over",
-     "seen": {
-      "at": "2027-01-02T12:40:19.558Z",
-      "line": 222.5,
-      "price": -112,
-      "books": [
-       "DraftKings"
-      ]
-     },
-     "close": {
-      "at": "2027-01-02T12:40:19.558Z",
-      "line": 222.5,
-      "price": -112,
-      "books": [
-       "DraftKings"
-      ]
-     },
-     "at": {
-      "books": [
-       "DraftKings"
-      ],
-      "price": -112
-     }
-    },
-    {
      "key": "nfl|401873161|spread|home",
      "league": "nfl",
      "gameId": "espn-401873161",
@@ -394,6 +313,22 @@
       "home": "Miami Dolphins",
       "market": "spread",
       "side": "home"
+     },
+     "seen": {
+      "at": "2027-01-02T14:52:38.318Z",
+      "line": 16.5,
+      "price": -105,
+      "books": [
+       "FanDuel"
+      ]
+     },
+     "close": {
+      "at": "2027-01-02T14:52:38.318Z",
+      "line": 16.5,
+      "price": -105,
+      "books": [
+       "FanDuel"
+      ]
      }
     },
     {
@@ -409,7 +344,7 @@
      "price": -113,
      "stars": 1,
      "rule": "nfl-weather-wr",
-     "note": "wind 20 mph",
+     "note": "wind 23 mph",
      "result": null,
      "units": 0,
      "same": "nfl|2027-01-03|jamesonwilliams",
@@ -419,6 +354,22 @@
        "theScore Bet"
       ],
       "price": 100
+     },
+     "seen": {
+      "at": "2027-01-02T14:52:38.318Z",
+      "line": 64.5,
+      "price": 100,
+      "books": [
+       "theScore Bet"
+      ]
+     },
+     "close": {
+      "at": "2027-01-02T14:52:38.318Z",
+      "line": 64.5,
+      "price": 100,
+      "books": [
+       "theScore Bet"
+      ]
      }
     },
     {
@@ -445,7 +396,8 @@
      },
      "at": {
       "books": [
-       "BetMGM"
+       "BetMGM",
+       "theScore Bet"
       ],
       "price": -110
      }
