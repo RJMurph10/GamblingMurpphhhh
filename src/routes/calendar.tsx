@@ -10,6 +10,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Panel } from "@/components/shared/booth";
 import { SeasonSelect } from "@/components/shared/SeasonSelect";
 import { BetOfTheDay, TopBetList, type StatusMap } from "@/components/shared/TopBets";
+import { TopScorecard } from "@/components/shared/TopScorecard";
 import { useBetStatus } from "@/components/shared/use-bet-status";
 import { RecordPanel } from "@/components/home/RecordPanel";
 import { useAllModels } from "@/components/home/use-all-models";
@@ -521,6 +522,8 @@ function CalendarPage() {
           )}
         </Panel>
       ) : null}
+
+      {view === "three" ? <TopScorecard now={now} /> : null}
 
       <RecordPanel
         backtest={backtest}

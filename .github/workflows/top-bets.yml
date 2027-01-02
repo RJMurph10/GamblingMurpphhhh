@@ -1,6 +1,8 @@
 # Saves each day's top ten ★ bets before their games start (scripts/top/save-top.ts), so the Top Bets page's
-# record can't change afterward. The bet of the day and top three lock at 11 AM Eastern (LOCK_HOUR in top-bets.ts).
-# GitHub skips many scheduled runs, so it tries every 20 minutes. Opens the published site's own page; no odds requests.
+# record can't change afterward. The bet of the day locks at 11 AM Eastern (LOCK_HOUR in top-bets.ts); the rest of the
+# top three stays live until each game starts, so the list has to be saved often.
+# GitHub skips nearly all of the scheduled runs, so it also starts when Line history finishes (about every half hour
+# while games are on) if the last save is 15+ minutes old. Opens the published site's own page; no odds requests.
 # Output: props-site/picks/top/<year>.json.
 name: Top bets
 
@@ -8,17 +10,44 @@ on:
   schedule:
     - cron: "7,27,47 12-23 * * *"
     - cron: "7,27,47 0-4 * * *"
+  workflow_run:
+    workflows: [Line history]
+    types: [completed]
+    branches: [main]
   workflow_dispatch: {}
 
 permissions:
   contents: write
+  actions: read
 
 concurrency:
   group: top-bets
   cancel-in-progress: false
 
 jobs:
+  due:
+    runs-on: ubuntu-latest
+    outputs:
+      go: ${{ steps.age.outputs.go }}
+    steps:
+      - id: age
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          go=yes
+          if [ "${{ github.event_name }}" = "workflow_run" ]; then
+            # the last run that really saved: a skipped one finishes in seconds
+            last=$(gh api "repos/${{ github.repository }}/actions/workflows/top-bets.yml/runs?status=success&per_page=20" \
+              --jq '[.workflow_runs[] | select(((.updated_at|fromdate) - (.run_started_at|fromdate)) > 40)][0].run_started_at // empty' || true)
+            if [ -n "$last" ] && [ $(( ($(date +%s) - $(date -d "$last" +%s)) / 60 )) -lt 15 ]; then go=no; fi
+            hour=$((10#$(TZ=America/Chicago date +%H)))
+            if [ "$hour" -ge 1 ] && [ "$hour" -lt 6 ]; then go=no; fi
+          fi
+          echo "go=$go" >> "$GITHUB_OUTPUT"
+
   save:
+    needs: due
+    if: needs.due.outputs.go == 'yes'
     runs-on: ubuntu-24.04 # playwright 1.56 has no browser for newer ones
     timeout-minutes: 15
     steps:

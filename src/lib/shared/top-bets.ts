@@ -28,6 +28,20 @@ export const bestOf = (list: TopBet[]): TopBet[] => (isBestBet(list[0]) ? list.s
 export const GAME_LIMIT = 2;
 export const GAME_LIMIT_FROM = "2026-12-29";
 
+/** From this day only the Bet of the day locks; the rest of the top three moves until each game starts (owner, Jan 1). */
+export const LIVE_TOP3_FROM = "2027-01-02";
+/** How many of a day's bets the morning lock holds. */
+const lockSize = (day: string) => (day >= LIVE_TOP3_FROM ? 1 : PODIUM);
+
+/** The best number and price for a bet at one moment, with every book that had it. */
+export interface Quote {
+  at: string;
+  /** Null on a moneyline. */
+  line: number | null;
+  price: number | null;
+  books: string[];
+}
+
 export interface TopBet {
   key: string;
   league: LogoLeague;
@@ -47,6 +61,9 @@ export interface TopBet {
   book?: string;
   /** The best price before the game started and every book that had it. Shown, not graded: `price` is. */
   at?: BookedAt;
+  /** Top three only, from the save job: when it first made the list, and the last look before its game started. */
+  seen?: Quote;
+  close?: Quote;
   stars: 1 | 2 | 3;
   rule?: string;
   ruleName?: string;
@@ -267,11 +284,11 @@ export function topRecord(bets: Pick<TopBet, "result" | "units">[]): TopRecord {
 export interface SavedDay {
   at: string;
   bets: TopBet[];
-  /** The bet of the day and the top three once they're locked, in order: from then on nothing replaces them. */
+  /** The bet of the day once it's locked (the whole top three before LIVE_TOP3_FROM): nothing replaces it. */
   locked?: { at: string; keys: string[] };
 }
 
-/** The bet of the day and top three lock at 11 AM Eastern, or 90 minutes before the first of the top three starts. */
+/** The bet of the day locks at 11 AM Eastern, or 90 minutes before it starts. */
 export const LOCK_HOUR = 11;
 const LOCK_LEAD = 90 * 60_000;
 const easternHour = (t: number) =>
@@ -282,9 +299,11 @@ const easternHour = (t: number) =>
       timeZone: "America/New_York",
     }).format(new Date(t)),
   );
-/** Only the top three hurry the lock: an early game further down can't become the bet of the day once it's started. */
+/** Only the bets that will lock hurry it: an early game further down can't become the bet of the day once it's started. */
 const startsSoon = (top: TopBet[], now: number) =>
-  top.slice(0, PODIUM).some((b) => Date.parse(b.when) - LOCK_LEAD <= now);
+  top
+    .slice(0, top[0] ? lockSize(easternDayOf(top[0].when)) : 0)
+    .some((b) => Date.parse(b.when) - LOCK_LEAD <= now);
 export const lockDue = (day: string, top: TopBet[], now: number) =>
   easternDayOf(now) === day && (easternHour(now) >= LOCK_HOUR || startsSoon(top, now));
 
@@ -295,11 +314,11 @@ export const lockDue = (day: string, top: TopBet[], now: number) =>
 export const waitForLoad = (loadedDay: string | null | undefined, top: TopBet[], now: number) =>
   loadedDay !== easternDayOf(now) && easternHour(now) < LOCK_HOUR + 1 && !startsSoon(top, now);
 
-/** Locks what's on top when it's time. Waits for a ★★ or better number one; fills up to three as bets come in. */
+/** Locks what's on top when it's time. Waits for a ★★ or better number one. */
 function lock(day: string, d: SavedDay, now: number, loadedDay?: string | null): SavedDay {
   if (!isBestBet(d.bets[0]) || !lockDue(day, d.bets, now)) return d;
   if (!d.locked && loadedDay !== undefined && waitForLoad(loadedDay, d.bets, now)) return d;
-  const keys = d.bets.slice(0, PODIUM).map((b) => b.key);
+  const keys = d.bets.slice(0, lockSize(day)).map((b) => b.key);
   if (d.locked && d.locked.keys.length >= keys.length) return d;
   return { ...d, locked: { at: d.locked?.at ?? new Date(now).toISOString(), keys } };
 }
@@ -346,6 +365,8 @@ function fill(kept: TopBet[], next: TopBet[]): TopBet[] {
  */
 export function dayTop(ranked: TopBet[], saved: SavedDay | undefined, now: number): TopBet[] {
   if (!saved) return fill([], ranked);
+  const one = ranked[0] ?? saved.bets[0];
+  if (one && easternDayOf(one.when) >= LIVE_TOP3_FROM) return liveTop(ranked, saved, now);
   const started = (b: TopBet) => Date.parse(b.when) <= now;
   const place = (b: TopBet) => {
     const i = saved.locked?.keys.indexOf(b.key) ?? -1;
@@ -372,6 +393,44 @@ export function dayTop(ranked: TopBet[], saved: SavedDay | undefined, now: numbe
   const first = saved.bets[0];
   if (!isBestBet(first) || !started(first)) return list;
   return [...list.filter((b) => b.key === first.key), ...list.filter((b) => b.key !== first.key)];
+}
+
+/**
+ * A day whose top three is live. The Bet of the day stays once it's locked. Each other place goes to the strongest bet
+ * still to start, until the bet in it starts: then that place is taken for good, win or lose. So the record is the
+ * three bets that were up when their own games began, never more, and a game already on can't join.
+ */
+function liveTop(ranked: TopBet[], saved: SavedDay, now: number): TopBet[] {
+  const started = (b: TopBet) => Date.parse(b.when) <= now;
+  const lockedKey = saved.locked?.keys[0];
+  const head = saved.bets.slice(0, PODIUM);
+  const inHead = new Set(head.map((b) => b.key));
+  const kept = withResults(
+    saved.bets.filter((b) => started(b) || b.key === lockedKey),
+    ranked,
+  );
+  const have = new Set(kept.map((b) => b.same));
+  const open = ranked.filter((b) => !started(b) && !have.has(b.same));
+  const held = kept.filter((b) => b.key === lockedKey || inHead.has(b.key));
+  const podium = [...held, ...open.slice(0, PODIUM - held.length)];
+  // nothing left to take a place: the bet that had it keeps it, so a started bet can't move up
+  for (const b of head)
+    if (podium.length < PODIUM && !podium.some((x) => x.same === b.same)) podium.push(b);
+  const taken = new Set(podium.map((b) => b.same));
+  const rest = fill(
+    [...podium, ...kept.filter((b) => !taken.has(b.same))],
+    open.filter((b) => !taken.has(b.same)),
+  ).slice(podium.length);
+  const first =
+    podium.find((b) => b.key === lockedKey) ??
+    podium.find((b) => b.key === head[0]?.key && started(b) && isBestBet(b));
+  // once the whole list has started its order is final
+  if ([...podium, ...rest].every(started)) return [...podium, ...rest];
+  return [
+    ...(first ? [first] : []),
+    ...rankBets(podium.filter((b) => b !== first)),
+    ...rankBets(rest),
+  ];
 }
 
 /** Every day's top ten: the saved list where there is one, else today's rules on that day's lines. */
@@ -439,4 +498,51 @@ export function lockNote(
   return Date.parse(top.when) > now && !lockDue(easternDayOf(top.when), day.bets, now)
     ? null
     : undefined;
+}
+
+/** Did the market move our way between making the top three and the start? The number first, then the price. */
+export function quoteMove(b: TopBet): "better" | "worse" | "same" | null {
+  const [a, z] = [b.seen, b.close];
+  if (!a || !z) return null;
+  if (a.line !== null && z.line !== null && a.line !== z.line) {
+    // we wanted it low on an over, high on an under or a spread
+    const over = /^over\b/i.test(b.text);
+    return (over ? a.line < z.line : a.line > z.line) ? "better" : "worse";
+  }
+  if (a.price === null || z.price === null) return null;
+  const pays = (p: number) => (p > 0 ? p / 100 : 100 / -p);
+  const d = pays(a.price) - pays(z.price);
+  return Math.abs(d) < 1e-9 ? "same" : d > 0 ? "better" : "worse";
+}
+
+export interface Scorecard {
+  since: string;
+  record: TopRecord;
+  /** Graded and waiting, newest first. */
+  bets: { day: string; bet: TopBet }[];
+  better: number;
+  worse: number;
+  same: number;
+}
+/** The top three as posted: only days the job saved before the games, and only bets whose games have started. */
+export function scorecard(
+  files: (TopFile | null | undefined)[],
+  now: number,
+  n: number = PODIUM,
+): Scorecard | null {
+  const bets = files
+    .flatMap((f) => Object.entries(f?.days ?? {}))
+    .flatMap(([day, d]) => d.bets.slice(0, n).map((bet) => ({ day, bet })))
+    .filter(({ bet }) => Date.parse(bet.when) <= now)
+    .sort((a, b) => b.bet.when.localeCompare(a.bet.when));
+  if (!bets.length) return null;
+  const count = (m: string) => bets.filter(({ bet }) => quoteMove(bet) === m).length;
+  return {
+    since: bets.reduce((a, b) => (b.day < a ? b.day : a), bets[0].day),
+    record: topRecord(bets.map((b) => b.bet)),
+    bets,
+    better: count("better"),
+    worse: count("worse"),
+    same: count("same"),
+  };
 }
