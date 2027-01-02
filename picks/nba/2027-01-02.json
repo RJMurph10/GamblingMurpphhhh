@@ -1,7 +1,23 @@
 {
  "day": "2027-01-02",
- "updated": "2027-01-02T00:13:25.851Z",
+ "updated": "2027-01-02T00:20:00.838Z",
  "picks": [
+  {
+   "id": "401910242-spread",
+   "game": "NY @ DEN",
+   "tip": "2027-01-02T22:00Z",
+   "market": "spread",
+   "pick": "NY +4.5",
+   "line": -4.5,
+   "open": -4.5,
+   "model": 3.3,
+   "edge": 1.2,
+   "best": false,
+   "firstSeen": "2027-01-02T00:20:00.838Z",
+   "latest": -4.5,
+   "latestAt": "2027-01-02T00:20:00.838Z",
+   "alerted": false
+  },
   {
    "id": "401910243-spread",
    "game": "MIN @ IND",
@@ -15,7 +31,7 @@
    "best": false,
    "firstSeen": "2027-01-01T23:52:37.052Z",
    "latest": 2.5,
-   "latestAt": "2027-01-02T00:13:25.851Z",
+   "latestAt": "2027-01-02T00:20:00.838Z",
    "alerted": false,
    "shop": {
     "book": "DraftKings",
@@ -40,8 +56,17 @@
    "best": false,
    "firstSeen": "2027-01-02T00:01:48.406Z",
    "latest": 5.5,
-   "latestAt": "2027-01-02T00:13:25.851Z",
-   "alerted": false
+   "latestAt": "2027-01-02T00:20:00.838Z",
+   "alerted": false,
+   "shop": {
+    "book": "FanDuel",
+    "line": 6.5,
+    "price": -115,
+    "dkLine": 5.5,
+    "dkPrice": -104,
+    "books": 3,
+    "at": "2027-01-02T00:19:57.616Z"
+   }
   },
   {
    "id": "401910246-spread",
@@ -56,7 +81,7 @@
    "best": false,
    "firstSeen": "2027-01-01T23:52:37.052Z",
    "latest": 6.5,
-   "latestAt": "2027-01-02T00:13:25.851Z",
+   "latestAt": "2027-01-02T00:20:00.838Z",
    "alerted": false,
    "shop": {
     "book": "FanDuel",
