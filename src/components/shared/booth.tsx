@@ -203,13 +203,13 @@ export function SeasonLeaders({ game, away, home }: { game: Game; away: Team; ho
       <div className="px-3 sm:px-5">
         <div className="grid grid-cols-[minmax(0,1fr)_112px_minmax(0,1fr)] items-center gap-2 border-b border-line/10 py-3 font-mono text-[10px] uppercase tracking-wider text-faint sm:grid-cols-[minmax(0,1fr)_160px_minmax(0,1fr)]">
           <div className="flex items-center gap-2">
-            <TeamLogo team={away} className="size-5" />
+            {isOpenSide(away.id) ? null : <TeamLogo team={away} className="size-5" />}
             <span>{teamShort(away)}</span>
           </div>
           <div className="text-center">Category</div>
           <div className="flex items-center justify-end gap-2 text-right">
             <span>{teamShort(home)}</span>
-            <TeamLogo team={home} className="size-5" />
+            {isOpenSide(home.id) ? null : <TeamLogo team={home} className="size-5" />}
           </div>
         </div>
         {rows.length === 0 ? (

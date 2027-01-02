@@ -916,14 +916,27 @@ export function GameDetail({ gameId }: { gameId: string }) {
           const homeWon = isFinal && score.home > score.away;
 
           return (
-            <div className="mx-auto flex max-w-2xl items-center justify-between">
+            // equal sides, so VS / FINAL sits under the bowl logo however long each record is
+            <div className="mx-auto grid max-w-2xl grid-cols-[1fr_auto_1fr] items-center">
               {/* Away Team */}
-              <div className="flex items-center gap-3 sm:gap-6">
+              <div
+                className={`flex items-center gap-3 sm:gap-6 ${
+                  game.status === "scheduled" ? "justify-center" : "justify-start"
+                }`}
+              >
                 {game.status === "live" && game.timeouts ? (
                   <TimeoutDots remaining={game.timeouts.away} />
                 ) : null}
                 {isOpenSide(away.id) ? (
-                  <OpenSide from={game.from?.away} className="text-lg sm:text-2xl" />
+                  // TBD where the other side's logo is, with its record line left blank
+                  <span className="flex flex-col items-center gap-1">
+                    <span className="flex h-10 items-center sm:h-14">
+                      <OpenSide from={game.from?.away} className="text-lg sm:text-2xl" />
+                    </span>
+                    <span aria-hidden className="text-xs">
+                      &nbsp;
+                    </span>
+                  </span>
                 ) : (
                   <Link
                     to={teamRoute(away.id)}
@@ -942,13 +955,15 @@ export function GameDetail({ gameId }: { gameId: string }) {
                   </Link>
                 )}
 
-                <span
-                  className={`font-mono text-3xl sm:text-5xl font-bold tabular-nums ${
-                    awayWon ? "text-acc" : ""
-                  }`}
-                >
-                  {game.status !== "scheduled" ? score.away : ""}
-                </span>
+                {game.status !== "scheduled" ? (
+                  <span
+                    className={`font-mono text-3xl sm:text-5xl font-bold tabular-nums ${
+                      awayWon ? "text-acc" : ""
+                    }`}
+                  >
+                    {score.away}
+                  </span>
+                ) : null}
               </div>
 
               {/* Center Status Box */}
@@ -1022,17 +1037,31 @@ export function GameDetail({ gameId }: { gameId: string }) {
               </div>
 
               {/* Home Team */}
-              <div className="flex items-center gap-3 sm:gap-6">
-                <span
-                  className={`font-mono text-3xl sm:text-5xl font-bold tabular-nums ${
-                    homeWon ? "text-acc" : ""
-                  }`}
-                >
-                  {game.status !== "scheduled" ? score.home : ""}
-                </span>
+              <div
+                className={`flex items-center gap-3 sm:gap-6 ${
+                  game.status === "scheduled" ? "justify-center" : "justify-end"
+                }`}
+              >
+                {game.status !== "scheduled" ? (
+                  <span
+                    className={`font-mono text-3xl sm:text-5xl font-bold tabular-nums ${
+                      homeWon ? "text-acc" : ""
+                    }`}
+                  >
+                    {score.home}
+                  </span>
+                ) : null}
 
                 {isOpenSide(home.id) ? (
-                  <OpenSide from={game.from?.home} className="text-lg sm:text-2xl" />
+                  // TBD where the other side's logo is, with its record line left blank
+                  <span className="flex flex-col items-center gap-1">
+                    <span className="flex h-10 items-center sm:h-14">
+                      <OpenSide from={game.from?.home} className="text-lg sm:text-2xl" />
+                    </span>
+                    <span aria-hidden className="text-xs">
+                      &nbsp;
+                    </span>
+                  </span>
                 ) : (
                   <Link
                     to={teamRoute(home.id)}

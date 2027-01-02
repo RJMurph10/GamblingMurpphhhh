@@ -32,7 +32,8 @@ export function BookLogo({
       height={size}
       loading="lazy"
       onError={() => setBroken(true)}
-      className={`inline-block shrink-0 rounded-[3px] align-[-0.15em] ${DARK_ICONS.has(key) ? "bg-white p-px" : ""} ${className}`}
+      // max-w-none: in a tight table column an image otherwise shrinks to a sliver
+      className={`inline-block max-w-none shrink-0 rounded-[3px] align-[-0.15em] ${DARK_ICONS.has(key) ? "bg-white p-px" : ""} ${className}`}
       style={{ width: size, height: size }}
     />
   );
@@ -43,7 +44,9 @@ export function BookLogos({ books, size = 14 }: { books: Books; size?: number })
   const list = knownBooks(books);
   if (!list.length) return null;
   return (
-    <span className="inline-flex flex-wrap items-center gap-0.5">
+    <span
+      className={`inline-flex items-center gap-0.5 ${list.length > 3 ? "flex-wrap" : "shrink-0"}`}
+    >
       {list.map((b) => (
         <BookLogo key={bookKey(b)} book={b} size={size} />
       ))}
