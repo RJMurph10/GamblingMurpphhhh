@@ -7,18 +7,18 @@
   "id": "82",
   "abbr": "UIC",
   "name": "UIC Flames",
-  "score": 46
+  "score": 66
  },
  "home": {
   "id": "2057",
   "abbr": "BEL",
   "name": "Belmont Bruins",
-  "score": 58
+  "score": 78
  },
  "neutral": false,
  "venue": "Curb Event Center Arena",
  "seasonType": 2,
- "state": "in",
+ "state": "post",
  "lines": {
   "open": {
    "at": "2026-12-31T19:41:21.194Z",
@@ -789,5 +789,9 @@
    ]
   }
  },
- "props": {}
+ "props": {},
+ "final": {
+  "away": 66,
+  "home": 78
+ }
 }
