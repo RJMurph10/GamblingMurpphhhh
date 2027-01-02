@@ -279,7 +279,9 @@ export function rekeyCollegeTeams(json: unknown): Team[] {
       espnId,
       league: "cfb",
       abbr: String(o.abbreviation || prev?.abbr || ""),
-      city: String(o.location ?? o.shortDisplayName ?? o.displayName ?? prev?.city ?? ""),
+      // a game with odds lists its teams again without the school: "Notre Dame Fighting Irish" must not
+      // replace "Notre Dame"
+      city: String(o.location ?? prev?.city ?? o.shortDisplayName ?? o.displayName ?? ""),
       name: String(o.name ?? prev?.name ?? ""),
       conference: prev?.conference ?? "",
       division: "",

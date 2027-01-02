@@ -3,16 +3,23 @@
 import { BowlMark } from "@/components/cfb/BowlMark";
 import { bowlOf } from "@/lib/cfb/bowls";
 import { Link } from "@tanstack/react-router";
-import { RankedLogo, SpreadBadge, marketResultClass } from "@/components/shared/booth";
+import { OpenSide, RankedLogo, SpreadBadge, marketResultClass } from "@/components/shared/booth";
 import { gameScore, type Game } from "@/data/shared/games";
 import { teamById } from "@/data/shared/teams";
+import { isOpenSide } from "@/lib/cfb/playoff";
+import { isFarOff } from "@/components/shared/UpcomingByDay";
 import { gameRoute, teamShort } from "@/lib/shared/league-links";
 
 /** Kickoff in the viewer's own time zone, e.g. "Sun 1:00 PM" (no hardcoded ET). */
 function localKickoff(game: Game): string {
   if (!game.kickoffIso) return (game.kickoff ?? "").replace(/\s*(ET|EDT|EST)$/i, "");
   const d = new Date(game.kickoffIso);
-  return `${d.toLocaleDateString([], { weekday: "short" })} ${d.toLocaleTimeString([], {
+  // a week away or more, "Thu" would read as this Thursday
+  const day: Intl.DateTimeFormatOptions =
+    game.status === "scheduled" && isFarOff(game.kickoffIso)
+      ? { month: "short", day: "numeric" }
+      : { weekday: "short" };
+  return `${d.toLocaleDateString([], day)} ${d.toLocaleTimeString([], {
     hour: "numeric",
     minute: "2-digit",
   })}`;
@@ -48,7 +55,7 @@ export function GameCard({ game }: { game: Game }) {
       <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-faint">
         <span suppressHydrationWarning>{localKickoff(game)}</span>
         <span className="flex items-center gap-1.5">
-          {game.fcs ? (
+          {game.fcs && !isOpenSide(away.id) && !isOpenSide(home.id) ? (
             <span className="rounded px-1 text-[9px] text-faint ring-1 ring-line/15">FCS</span>
           ) : null}
           <span className={game.status === "final" ? "text-mute" : "text-acc"}>{game.status}</span>
@@ -70,16 +77,20 @@ export function GameCard({ game }: { game: Game }) {
       {game.titleRace ? <TitleRaceLine race={game.titleRace} /> : null}
       <div className="mt-2 space-y-1">
         {[
-          { team: away, pts: score.away, rank: game.awayRank },
-          { team: home, pts: score.home, rank: game.homeRank },
+          { team: away, pts: score.away, rank: game.awayRank, from: game.from?.away },
+          { team: home, pts: score.home, rank: game.homeRank, from: game.from?.home },
         ].map((side) => (
           <div key={side.team.id} className="flex items-center justify-between">
             <span className="flex min-w-0 items-center gap-2 font-disp text-lg font-bold uppercase leading-none tracking-tight text-ink">
-              <RankedLogo team={side.team} />
+              {isOpenSide(side.team.id) && side.from ? (
+                <OpenSide from={side.from} />
+              ) : isOpenSide(side.team.id) ? null : (
+                <RankedLogo team={side.team} />
+              )}
               {side.rank ? (
                 <span className="font-mono text-[11px] font-semibold text-acc">#{side.rank}</span>
               ) : null}
-              <span className="truncate">{teamShort(side.team)}</span>
+              <span className="truncate">{side.from ? "Winner" : teamShort(side.team)}</span>
             </span>
             <span className="font-mono text-sm tabular-nums">
               {game.status === "scheduled" ? "—" : side.pts}

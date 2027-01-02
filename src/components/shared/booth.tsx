@@ -3,7 +3,8 @@ import { useState, type ReactNode, type SyntheticEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import type { Team } from "@/data/shared/teams";
 import type { GameWeather } from "@/lib/shared/weather.server";
-import type { Game, PlayByPlayItem, SeasonLeader, TeamGameStats } from "@/data/shared/games";
+import type { Game, PlayByPlayItem, PlayoffFeeder, SeasonLeader, TeamGameStats } from "@/data/shared/games";
+import { isOpenSide } from "@/lib/cfb/playoff";
 import { gameScore } from "@/data/shared/games";
 import { isCollegeId, teamByAbbr, teamById, teamLogo, teamLogoFallback } from "@/data/shared/teams";
 import { useMatchupColors } from "@/lib/shared/team-color";
@@ -1300,6 +1301,28 @@ export function RankedLogo({
   );
 }
 
+/** A playoff side nobody has won yet: the two teams still playing for it, or TBD. */
+export function OpenSide({
+  from,
+  className = "size-4",
+}: {
+  from?: PlayoffFeeder;
+  className?: string;
+}) {
+  const teams = (from?.teams ?? []).map(teamById).filter((t): t is Team => !!t);
+  if (teams.length < 2) return <span className="font-mono text-[10px] uppercase text-mute">TBD</span>;
+  return (
+    <span
+      className="inline-flex items-center gap-0.5"
+      title={`Winner of ${teams.map(teamShort).join(" vs ")}`}
+    >
+      <TeamLogo team={teams[0]} className={className} />
+      <span className="font-mono text-[10px] font-normal text-faint">/</span>
+      <TeamLogo team={teams[1]} className={className} />
+    </span>
+  );
+}
+
 /**
  * Matchup link used in game tables. A 3-column grid (1fr / @ / 1fr) keeps the
  * "@" in the exact center of the cell on every row, regardless of score width,
@@ -1336,13 +1359,21 @@ export function MatchupLink({
             </span>
           ) : null}
           <span className="w-6 text-right">{awayScore}</span>
-          <RankedLogo team={away} rank={game.awayRank} />
+          {isOpenSide(away.id) ? (
+            <OpenSide from={game.from?.away} />
+          ) : (
+            <RankedLogo team={away} rank={game.awayRank} />
+          )}
         </span>
       </span>
       <span className="text-center font-sans font-normal text-mute">@</span>
       <span className="flex justify-start">
         <span className="relative inline-flex items-center gap-1.5">
-          <RankedLogo team={home} rank={game.homeRank} />
+          {isOpenSide(home.id) ? (
+            <OpenSide from={game.from?.home} />
+          ) : (
+            <RankedLogo team={home} rank={game.homeRank} />
+          )}
           <span className="w-6 text-left">{homeScore}</span>
           {/* overtime shows on the game page (FINAL/OT), not in the row */}
           {homeBall ? (

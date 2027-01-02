@@ -24,6 +24,7 @@ import {
   SeasonLeaders,
   PlayByPlay,
   StatComparison,
+  OpenSide,
   TeamLogo,
   TimeoutDots,
   SpreadBadge,
@@ -40,7 +41,10 @@ import {
   type BoxScoreLine,
   type Game,
   type GameProbabilityPoint,
+  type PlayoffFeeder,
 } from "@/data/shared/games";
+import { isOpenSide } from "@/lib/cfb/playoff";
+import { isFarOff } from "@/components/shared/UpcomingByDay";
 import { isCollegeId, registerTeams, teamById, type Team } from "@/data/shared/teams";
 import {
   headshotUrl,
@@ -734,9 +738,10 @@ export function GameDetail({ gameId }: { gameId: string }) {
 
   // Local user kickoff formatting
   const localKickoff = game.kickoffIso
-    ? `${new Date(game.kickoffIso).toLocaleDateString([], {
-        weekday: "short",
-      })} ${new Date(game.kickoffIso).toLocaleTimeString([], {
+    ? `${new Date(game.kickoffIso).toLocaleDateString(
+        [],
+        isFarOff(game.kickoffIso) ? { month: "short", day: "numeric" } : { weekday: "short" },
+      )} ${new Date(game.kickoffIso).toLocaleTimeString([], {
         hour: "numeric",
         minute: "2-digit",
       })}`
@@ -918,21 +923,25 @@ export function GameDetail({ gameId }: { gameId: string }) {
                 {game.status === "live" && game.timeouts ? (
                   <TimeoutDots remaining={game.timeouts.away} />
                 ) : null}
-                <Link
-                  to={teamRoute(away.id)}
-                  params={{ teamId: away.id }}
-                  className="group flex flex-col items-center gap-1 text-center"
-                >
-                  <TeamLogo
-                    team={away}
-                    className="size-10 sm:size-14 transition-transform group-hover:scale-105"
-                  />
+                {isOpenSide(away.id) ? (
+                  <OpenSidePanel from={game.from?.away} />
+                ) : (
+                  <Link
+                    to={teamRoute(away.id)}
+                    params={{ teamId: away.id }}
+                    className="group flex flex-col items-center gap-1 text-center"
+                  >
+                    <TeamLogo
+                      team={away}
+                      className="size-10 sm:size-14 transition-transform group-hover:scale-105"
+                    />
 
-                  <span className="font-mono text-xs text-mute group-hover:text-acc">
-                    {game.awayRank ? `#${game.awayRank} · ` : ""}
-                    {game.awayRecord ?? `${away.record.w}-${away.record.l}`}
-                  </span>
-                </Link>
+                    <span className="font-mono text-xs text-mute group-hover:text-acc">
+                      {game.awayRank ? `#${game.awayRank} · ` : ""}
+                      {game.awayRecord ?? `${away.record.w}-${away.record.l}`}
+                    </span>
+                  </Link>
+                )}
 
                 <span
                   className={`font-mono text-3xl sm:text-5xl font-bold tabular-nums ${
@@ -999,7 +1008,9 @@ export function GameDetail({ gameId }: { gameId: string }) {
                     </span>
 
                     <span className="font-mono text-[11px] text-mute">
-                      {localTime || game.date}
+                      {game.kickoffIso && isFarOff(game.kickoffIso)
+                        ? localKickoff
+                        : localTime || game.date}
                     </span>
                     <GameLocation game={game} />
                     {game.titleRace ? (
@@ -1021,21 +1032,25 @@ export function GameDetail({ gameId }: { gameId: string }) {
                   {game.status !== "scheduled" ? score.home : ""}
                 </span>
 
-                <Link
-                  to={teamRoute(home.id)}
-                  params={{ teamId: home.id }}
-                  className="group flex flex-col items-center gap-1 text-center"
-                >
-                  <TeamLogo
-                    team={home}
-                    className="size-10 sm:size-14 transition-transform group-hover:scale-105"
-                  />
+                {isOpenSide(home.id) ? (
+                  <OpenSidePanel from={game.from?.home} />
+                ) : (
+                  <Link
+                    to={teamRoute(home.id)}
+                    params={{ teamId: home.id }}
+                    className="group flex flex-col items-center gap-1 text-center"
+                  >
+                    <TeamLogo
+                      team={home}
+                      className="size-10 sm:size-14 transition-transform group-hover:scale-105"
+                    />
 
-                  <span className="font-mono text-xs text-mute group-hover:text-acc">
-                    {game.homeRank ? `#${game.homeRank} · ` : ""}
-                    {game.homeRecord ?? `${home.record.w}-${home.record.l}`}
-                  </span>
-                </Link>
+                    <span className="font-mono text-xs text-mute group-hover:text-acc">
+                      {game.homeRank ? `#${game.homeRank} · ` : ""}
+                      {game.homeRecord ?? `${home.record.w}-${home.record.l}`}
+                    </span>
+                  </Link>
+                )}
                 {game.status === "live" && game.timeouts ? (
                   <TimeoutDots remaining={game.timeouts.home} />
                 ) : null}
@@ -1927,6 +1942,21 @@ function NflRoundBanner({ game, home }: { game: Game; home: Team | undefined }) 
 }
 
 /** The bowl's logo (the CFP logo and the round for a playoff game with no bowl), centered over the matchup; its name that season when there's no logo for it. */
+/** The side of a playoff game nobody has won yet: who's playing for it, and when. */
+function OpenSidePanel({ from }: { from?: PlayoffFeeder }) {
+  const when = from?.when ? new Date(from.when) : null;
+  return (
+    <div className="flex flex-col items-center gap-1 text-center">
+      <OpenSide from={from} className="size-8 sm:size-12" />
+      <span suppressHydrationWarning className="font-mono text-xs text-mute">
+        {when
+          ? `Winner, ${when.toLocaleDateString([], { month: "short", day: "numeric" })}`
+          : "Not decided yet"}
+      </span>
+    </div>
+  );
+}
+
 function BowlBanner({ note, kickoff }: { note?: string; kickoff?: string }) {
   const bowl = bowlOf(note, kickoff);
   const name = bowlName(note);

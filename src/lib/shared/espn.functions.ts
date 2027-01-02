@@ -74,8 +74,11 @@ async function loadLiveGame(eventId: string) {
     [game.awayTeamId, game.homeTeamId].some((t) => /^cfb--\d+$/.test(t))
   ) {
     const { fetchCfbSchedule } = await import("@/lib/cfb/cfb-espn.server");
-    const sched = (await fetchCfbSchedule().catch(() => [])).find((g) => g.id === game.id);
-    if (sched?.titleRace) {
+    const { fillPlayoff } = await import("@/lib/cfb/playoff");
+    const sched = fillPlayoff(await fetchCfbSchedule().catch(() => [])).find(
+      (g) => g.id === game.id,
+    );
+    if (sched?.titleRace || sched?.from || (sched && sched.awayTeamId !== game.awayTeamId)) {
       return {
         ...game,
         awayTeamId: sched.awayTeamId,
@@ -84,6 +87,7 @@ async function loadLiveGame(eventId: string) {
         awayRank: sched.awayRank,
         homeRank: sched.homeRank,
         titleRace: sched.titleRace,
+        from: sched.from,
         venue: sched.venue && sched.venue !== "TBD" ? sched.venue : game.venue,
         location: sched.location && sched.location !== "TBD" ? sched.location : game.location,
       };

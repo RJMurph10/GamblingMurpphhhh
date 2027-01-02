@@ -8,6 +8,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { Game } from "@/data/shared/games";
 import { registerTeams, teamById, type Team } from "@/data/shared/teams";
 import { conferenceTeams, type CfbConference } from "./cfb";
+import { fillPlayoff } from "./playoff";
 import {
   getCfbConferences,
   getCfbPriorSeasonResults,
@@ -33,7 +34,7 @@ export function useCfbSchedule(refetchMs: number | false = 60_000, enabled = tru
     retry: 1,
   });
   const games: Game[] = useMemo(() => {
-    const list = Array.isArray(query.data) ? query.data : [];
+    const list = fillPlayoff(Array.isArray(query.data) ? query.data : []);
     for (const g of list) registerTeams(g.teamRefs);
     return list;
   }, [query.data]);
