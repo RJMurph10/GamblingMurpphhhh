@@ -1,8 +1,8 @@
 {
- "updated": "2027-01-02T05:40:37.404Z",
+ "updated": "2027-01-02T12:40:19.558Z",
  "days": {
   "2027-01-02": {
-   "at": "2027-01-02T05:40:37.404Z",
+   "at": "2027-01-02T12:40:19.558Z",
    "bets": [
     {
      "key": "cbb|401925719|spread|home",
@@ -63,7 +63,7 @@
      "price": null,
      "stars": 2,
      "rule": "cbb-total-strong",
-     "note": "8.9 pts off the line",
+     "note": "9.0 pts off the line",
      "result": null,
      "units": 0,
      "backtest": false,
@@ -87,7 +87,7 @@
      "price": null,
      "stars": 2,
      "rule": "cbb-total-strong",
-     "note": "9.8 pts off the line",
+     "note": "9.8 pts off the line · line moved 3, pass",
      "result": null,
      "units": 0,
      "backtest": false,
@@ -111,7 +111,7 @@
      "price": null,
      "stars": 2,
      "rule": "cbb-total-strong",
-     "note": "6.5 pts off the line",
+     "note": "6.5 pts off the line · line moved 2, pass",
      "result": null,
      "units": 0,
      "backtest": false,
@@ -148,114 +148,111 @@
      }
     },
     {
-     "key": "cfb|2027-01-02|lloydavant|Rec yds|under",
-     "league": "cfb",
-     "gameId": "401874432",
-     "when": "2027-01-02T17:00Z",
-     "away": "OU",
-     "home": "WIS",
-     "player": "Lloyd Avant",
-     "team": "OU",
-     "text": "Under 10.5 receiving yards",
-     "price": -114,
-     "book": "FanDuel",
+     "key": "nba|2027-01-02|trejones|Rebounds|under",
+     "league": "nba",
+     "gameId": "401910246",
+     "when": "2027-01-03T01:00Z",
+     "away": "LAL",
+     "home": "CHI",
+     "player": "Tre Jones",
+     "team": "CHI",
+     "text": "Under 3.5 rebounds",
+     "price": -149,
+     "book": "DraftKings",
      "stars": 2,
-     "rule": "cfb-prop-rec",
-     "note": "averages 8.2 · projected 7.7, 58% under",
+     "rule": "nba-prop",
+     "note": "projected 2.7 · pass below 3.5 or past −155",
      "result": null,
      "units": 0,
-     "order": 0.579,
-     "same": "cfb|2027-01-02|lloydavant",
-     "side": "Rec yds|under"
+     "order": 0.617,
+     "same": "nba|2027-01-02|trejones",
+     "side": "Rebounds|under"
     },
     {
-     "key": "cfb|2027-01-02|prestonbowman|Rec yds|under",
-     "league": "cfb",
-     "gameId": "401923399",
-     "when": "2027-01-02T21:30Z",
-     "away": "OHIO",
-     "home": "NDSU",
-     "player": "Preston Bowman",
-     "team": "OHIO",
-     "text": "Under 50.5 receiving yards",
-     "price": -112,
-     "book": "FanDuel",
-     "stars": 2,
-     "rule": "cfb-prop-rec",
-     "note": "averages 38.5",
-     "result": null,
-     "units": 0,
-     "same": "cfb|2027-01-02|prestonbowman",
-     "side": "Rec yds|under",
-     "at": {
-      "books": [
-       "FanDuel"
-      ],
-      "price": -112
-     }
-    },
-    {
-     "key": "cfb|cfb-401874395|spread|away",
-     "league": "cfb",
-     "gameId": "cfb-401874395",
+     "key": "nba|2027-01-02|zaccharierisacher|Rebounds|under",
+     "league": "nba",
+     "gameId": "401910245",
      "when": "2027-01-03T00:30Z",
-     "away": "ISU",
-     "home": "LSU",
-     "team": "ISU",
-     "text": "+6.5",
-     "price": -110,
-     "stars": 1,
-     "rule": "cfb-bowl-cold",
+     "away": "DAL",
+     "home": "ATL",
+     "player": "Zaccharie Risacher",
+     "team": "DAL",
+     "text": "Under 5.5 rebounds",
+     "price": -149,
+     "book": "DraftKings",
+     "stars": 2,
+     "rule": "nba-prop",
+     "note": "projected 4.5 · pass below 5.5 or past −149 · Both rebound rules agree",
      "result": null,
      "units": 0,
-     "same": "cfb|cfb-401874395|side",
-     "side": "away",
-     "shop": {
-      "away": "Iowa State Cyclones",
-      "home": "LSU Tigers",
-      "market": "spread",
-      "side": "away"
-     },
-     "at": {
-      "books": [
-       "FanDuel"
-      ],
-      "price": -105
-     }
-    },
-    {
-     "key": "nhl|401893049|total|under",
-     "league": "nhl",
-     "gameId": "401893049",
-     "when": "2027-01-03T00:00Z",
-     "away": "BUF",
-     "home": "TB",
-     "text": "Under 6.5",
-     "price": -115,
-     "stars": 1,
-     "rule": "nhl-total",
-     "note": "6.2 goals",
-     "result": null,
-     "units": 0,
-     "same": "nhl|401893049|total",
-     "side": "under",
-     "shop": {
-      "away": "Buffalo Sabres",
-      "home": "Tampa Bay Lightning",
-      "market": "total",
-      "side": "under"
-     },
+     "order": 0.609,
+     "same": "nba|2027-01-02|zaccharierisacher",
+     "side": "Rebounds|under",
      "at": {
       "books": [
        "DraftKings"
       ],
-      "price": -135
+      "price": -149
+     }
+    },
+    {
+     "key": "nba|2027-01-02|buddyhield|Rebounds|under",
+     "league": "nba",
+     "gameId": "401910246",
+     "when": "2027-01-03T01:00Z",
+     "away": "LAL",
+     "home": "CHI",
+     "player": "Buddy Hield",
+     "team": "CHI",
+     "text": "Under 3.5 rebounds",
+     "price": -133,
+     "book": "DraftKings",
+     "stars": 2,
+     "rule": "nba-prop",
+     "note": "projected 2.8 · pass below 3.5 or past −138",
+     "result": null,
+     "units": 0,
+     "order": 0.59,
+     "same": "nba|2027-01-02|buddyhield",
+     "side": "Rebounds|under",
+     "at": {
+      "books": [
+       "DraftKings"
+      ],
+      "price": -129
+     }
+    },
+    {
+     "key": "nba|2027-01-02|myrongardner|Rebounds|under",
+     "league": "nba",
+     "gameId": "401910244",
+     "when": "2027-01-03T00:00Z",
+     "away": "MIA",
+     "home": "NO",
+     "player": "Myron Gardner",
+     "team": "MIA",
+     "text": "Under 5.5 rebounds",
+     "price": 103,
+     "book": "DraftKings",
+     "stars": 2,
+     "rule": "nba-prop",
+     "note": "projected 4.9 · pass below 5.5 or past −103 · Both rebound rules agree",
+     "result": null,
+     "units": 0,
+     "order": 0.516,
+     "same": "nba|2027-01-02|myrongardner",
+     "side": "Rebounds|under",
+     "at": {
+      "books": [
+       "DraftKings"
+      ],
+      "price": 102
      }
     }
    ]
   },
   "2027-01-03": {
-   "at": "2027-01-02T00:57:29.662Z",
+   "at": "2027-01-02T12:40:19.558Z",
    "bets": [
     {
      "key": "nfl|401873169|total|under",
@@ -285,6 +282,24 @@
        "FanDuel"
       ],
       "price": -115
+     },
+     "seen": {
+      "at": "2027-01-02T12:40:19.558Z",
+      "line": 49.5,
+      "price": -115,
+      "books": [
+       "DraftKings",
+       "FanDuel"
+      ]
+     },
+     "close": {
+      "at": "2027-01-02T12:40:19.558Z",
+      "line": 49.5,
+      "price": -115,
+      "books": [
+       "DraftKings",
+       "FanDuel"
+      ]
      }
     },
     {
@@ -300,10 +315,10 @@
      "price": -112,
      "stars": 2,
      "rule": "nfl-qb-over",
-     "note": "projected 201",
+     "note": "projected 202",
      "result": null,
      "units": 0,
-     "order": 0.171,
+     "order": 0.178,
      "same": "nfl|2027-01-03|kylemccord",
      "side": "Pass yds|over",
      "at": {
@@ -311,6 +326,22 @@
        "DraftKings"
       ],
       "price": -112
+     },
+     "seen": {
+      "at": "2027-01-02T12:40:19.558Z",
+      "line": 171.5,
+      "price": -112,
+      "books": [
+       "DraftKings"
+      ]
+     },
+     "close": {
+      "at": "2027-01-02T12:40:19.558Z",
+      "line": 171.5,
+      "price": -112,
+      "books": [
+       "DraftKings"
+      ]
      }
     },
     {
@@ -337,6 +368,22 @@
        "DraftKings"
       ],
       "price": -112
+     },
+     "seen": {
+      "at": "2027-01-02T12:40:19.558Z",
+      "line": 222.5,
+      "price": -112,
+      "books": [
+       "DraftKings"
+      ]
+     },
+     "close": {
+      "at": "2027-01-02T12:40:19.558Z",
+      "line": 222.5,
+      "price": -112,
+      "books": [
+       "DraftKings"
+      ]
      }
     },
     {
@@ -360,6 +407,31 @@
       "home": "Miami Dolphins",
       "market": "spread",
       "side": "home"
+     }
+    },
+    {
+     "key": "nfl|2027-01-03|jamesonwilliams|Rec yds|under",
+     "league": "nfl",
+     "gameId": "",
+     "when": "2027-01-03T21:25Z",
+     "away": "DET",
+     "home": "CHI",
+     "player": "Jameson Williams",
+     "team": "DET",
+     "text": "Under 64.5 receiving yards",
+     "price": -113,
+     "stars": 1,
+     "rule": "nfl-weather-wr",
+     "note": "wind 20 mph",
+     "result": null,
+     "units": 0,
+     "same": "nfl|2027-01-03|jamesonwilliams",
+     "side": "Rec yds|under",
+     "at": {
+      "books": [
+       "theScore Bet"
+      ],
+      "price": 100
      }
     },
     {
@@ -423,7 +495,7 @@
    ]
   },
   "2027-01-04": {
-   "at": "2027-01-02T00:57:29.662Z",
+   "at": "2027-01-02T12:40:19.558Z",
    "bets": [
     {
      "key": "nfl|2027-01-04|christianwatson|Rec yds|under",
@@ -438,7 +510,7 @@
      "price": -112,
      "stars": 1,
      "rule": "nfl-weather-wr",
-     "note": "wind 18 mph",
+     "note": "wind 17 mph",
      "result": null,
      "units": 0,
      "same": "nfl|2027-01-04|christianwatson",
@@ -448,6 +520,22 @@
        "DraftKings"
       ],
       "price": -112
+     },
+     "seen": {
+      "at": "2027-01-02T12:40:19.558Z",
+      "line": 67.5,
+      "price": -112,
+      "books": [
+       "DraftKings"
+      ]
+     },
+     "close": {
+      "at": "2027-01-02T12:40:19.558Z",
+      "line": 67.5,
+      "price": -112,
+      "books": [
+       "DraftKings"
+      ]
      }
     },
     {
@@ -463,7 +551,7 @@
      "price": -111,
      "stars": 1,
      "rule": "nfl-weather-wr",
-     "note": "wind 18 mph",
+     "note": "wind 17 mph",
      "result": null,
      "units": 0,
      "same": "nfl|2027-01-04|matthewgolden",
@@ -473,6 +561,22 @@
        "DraftKings"
       ],
       "price": -111
+     },
+     "seen": {
+      "at": "2027-01-02T12:40:19.558Z",
+      "line": 59.5,
+      "price": -111,
+      "books": [
+       "DraftKings"
+      ]
+     },
+     "close": {
+      "at": "2027-01-02T12:40:19.558Z",
+      "line": 59.5,
+      "price": -111,
+      "books": [
+       "DraftKings"
+      ]
      }
     },
     {
@@ -488,7 +592,7 @@
      "price": -112,
      "stars": 1,
      "rule": "nfl-weather-wr",
-     "note": "wind 18 mph",
+     "note": "wind 17 mph",
      "result": null,
      "units": 0,
      "same": "nfl|2027-01-04|nicocollins",
@@ -498,6 +602,22 @@
        "DraftKings"
       ],
       "price": -112
+     },
+     "seen": {
+      "at": "2027-01-02T12:40:19.558Z",
+      "line": 53.5,
+      "price": -112,
+      "books": [
+       "DraftKings"
+      ]
+     },
+     "close": {
+      "at": "2027-01-02T12:40:19.558Z",
+      "line": 53.5,
+      "price": -112,
+      "books": [
+       "DraftKings"
+      ]
      }
     }
    ]
