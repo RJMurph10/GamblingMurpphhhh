@@ -147,6 +147,12 @@ export interface GameInfo {
   weather?: { summary: string; link?: string; source?: string };
 }
 
+/** The game whose winner fills an open side: its two teams, and when it starts. */
+export interface PlayoffFeeder {
+  teams: [string, string];
+  when?: string;
+}
+
 /** American odds for a game's markets, e.g. homeMoneyline -175, awayMoneyline +145. */
 export interface GameOdds {
   homeMoneyline?: number;
@@ -281,6 +287,8 @@ export interface Game {
     alive: string[];
     hostKnown?: boolean;
   };
+  /** College playoff: a side still open gets the winner of this game. */
+  from?: { away?: PlayoffFeeder; home?: PlayoffFeeder };
   /** College: the team names ESPN shows on a TBD title game's placeholder sides ("Louisiana Tech" at "TBD"). */
   tbdHint?: { away?: string; home?: string };
   /** Short TV network / streaming label from the scoreboard, e.g. "AMZN", "CBS", "FOX". */
